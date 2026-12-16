@@ -1,0 +1,1506 @@
+{
+ "id": "spacex-it-windows-systems-engineer-ts",
+ "company": "SpaceX",
+ "role": "IT Windows System Engineer",
+ "team": "Information Technology · 기밀망(air-gapped) Windows 시스템",
+ "jobs": [
+  "ats-greenhouse:spacex:8877633002"
+ ],
+ "researched_at": "2026-12-16",
+ "updated_at": "2026-12-16",
+ "tldr": {
+  "what": "SpaceX IT 팀에서 **Windows 서버와 그 위 서비스**(Active Directory·Kerberos 로그인, DHCP·DNS, IIS·MS-SQL·NPS, Exchange 메일)를 설계·구축·운영합니다. 무대는 회사 본망이 아니라 **인터넷과 끊긴 작은 기밀망**이고, 본망의 기술 기준을 그 안에 옮겨 심습니다.[1]",
+  "env": "근무지는 캘리포니아 호손이고 지금 유효한 TS·TS/SCI·DOE Q 인가가 필수입니다.[1] 같은 IT 팀의 기밀망 보안 엔지니어 공고가 같은 망을 지키는 짝 자리이고[2], 멤피스의 같은 이름 공고(인가 없음)는 회사 본망 Windows 인프라 팀 자리입니다.[3] 정부 기밀을 다루는 계약 회사의 전산망은 국방부 규칙(32 CFR 117)에 따라 보안 계획·변경 통제·감시를 갖춰야 합니다.[8]",
+  "oneline": "인터넷 없는 작은 기밀망에서 AD·DNS·DHCP·메일·DB 서버를 혼자서도 끝까지 세우고 지키는 Windows 엔지니어 자리."
+ },
+ "fit": {
+  "good": [
+   "AD·DNS·DHCP 처럼 모두가 기대는 기본 서비스를 안 멈추게 돌리는 데서 보람을 느끼는 사람[1]",
+   "Windows 가 주력이지만 Linux·네트워크도 겁내지 않는 사람 — 공고가 둘 다 1년 이상을 요구한다[1]",
+   "반복 작업을 PowerShell·스크립트로 바꾸는 걸 좋아하는 사람[1][3]",
+   "클라우드 없이 사내 서버로 직접 설치·운영하는 환경이 편한 사람[1]"
+  ],
+  "hard": [
+   "지금 유효한 TS·TS/SCI·DOE Q 인가가 필수다 — 개인이 혼자 딸 수 없다[1][8]",
+   "ITAR 문구와 인가 요건 때문에 미국 시민이 아니면 사실상 지원이 어렵다[1][43]",
+   "학위가 있어도 IT 시스템 경력 5년, 없으면 7년 — 주니어 자리가 아니다[1]",
+   "기밀망 안에서는 인터넷 검색·클라우드 도구 없이 문제를 풀어야 한다[1] {추론}",
+   "필요하면 긴 시간·주말 근무와 국내외 출장(10% 미만)이 있다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "도메인에 붙은 Linux 서버에서만 Kerberos 로그인이 실패합니다. 어디부터 보나요?",
+   "a": "AD·Kerberos 자격 줄 — 시각 차이 허용치(권장 5분), DNS, 도메인 가입 상태 순서로 좁힌다.[12][14][15]"
+  },
+  {
+   "q": "인터넷이 없는 망에서 Windows 업데이트는 어떻게 들여오고 배포하나요?",
+   "a": "업무 '망 분리 환경' 줄 — 끊긴 WSUS 로 내보내기·가져오기, 반입 검사와 변경 통제.[29][8] {추론}"
+  },
+  {
+   "q": "DHCP 서버가 한 대뿐입니다. 멈추면 무슨 일이 생기고, 어떻게 이중화하나요?",
+   "a": "우대 DHCP 줄 — 새 장비가 주소를 못 받는다. DHCP 장애 조치로 두 대가 임대를 나눠 갖게 한다.[16][17]"
+  },
+  {
+   "q": "Windows Server 2016 지원이 2027년 1월에 끝납니다. 기밀망 서버들을 어떤 순서로 올리나요?",
+   "a": "우대 2016/2019 줄 — 수명 주기 표, 변경 통제, 새 DC 를 먼저 추가하고 옛 DC 를 내린다.[27][28][10] {추론}"
+  },
+  {
+   "q": "Exchange 서버 한 대가 죽어도 메일이 안 끊기게 하려면?",
+   "a": "우대 Exchange 줄 — 데이터베이스 가용성 그룹(DAG)과 같은 판 유지.[24]"
+  },
+  {
+   "q": "같은 설정을 서버 30대에 똑같이 넣고, 누가 손으로 바꾸면 알아채려면 무엇을 쓰나요?",
+   "a": "우대 형상 관리 줄 — DSC·Ansible 같은 원하는 상태 도구와 Git.[31][32][34]"
+  }
+ ],
+ "caveat": "SpaceX 기밀망 IT 팀의 발표·기술 블로그는 찾지 못했습니다. 회사 자료는 이 공고(Greenhouse 공개 API 원문, 급여·인가 수당·복리후생 문단 포함)와 같은 IT 팀의 기밀망 보안 공고, 멤피스 Windows 공고, 호손 가상화·저장소 공고, 증권 신고서입니다. Windows 서비스의 동작은 Microsoft 공식 문서로, 기밀망 운영 방식은 국방부 규칙(32 CFR 117)·NIST 문서로 '보통 이런 것'을 보였고, 실제 SpaceX 의 구성·도구는 공개되지 않았습니다. 2026-12-16 조회 기준입니다.",
+ "resources": [
+  {
+   "id": "ms-adds",
+   "title": "Active Directory Domain Services overview",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "AD 의 기본 낱말(숲·도메인·DC·복제)을 공식 문서로. AD·Kerberos 자격 줄과 2016/2019 우대 줄의 출발점.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ms-kerberos",
+   "title": "Kerberos authentication overview in Windows Server",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Windows 에서 Kerberos 가 하는 일과 표가 오가는 흐름. AD·Kerberos 자격 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "realmd",
+   "title": "realmd documentation",
+   "kind": "doc",
+   "url": "https://www.freedesktop.org/software/realmd/docs/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Linux 를 AD 도메인에 가입시키는 도구. '여러 플랫폼 인증' 요건을 랩에서 해 보는 데 쓴다.",
+   "by": "freedesktop.org"
+  },
+  {
+   "id": "ms-dns",
+   "title": "Domain Name System (DNS) in Windows and Windows Server",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Windows DNS 서버의 역할과 AD 통합 영역. 우대 DHCP·DNS 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ms-dhcp-failover",
+   "title": "DHCP failover in Windows Server",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "DHCP 서버 두 대가 임대를 나눠 갖는 장애 조치. 고가용성 업무 줄과 DHCP 우대 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ms-nps",
+   "title": "Network Policy Server (NPS) overview",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/nps/nps-top",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Microsoft 의 RADIUS 서버 — 무선·VPN 접속을 AD 계정으로 인증. 우대 NPS 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "sql-backup",
+   "title": "Back up and Restore of SQL Server Databases",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "백업 종류와 복원 시험. MS-SQL 우대 줄과 '끝까지 책임' 업무 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "exchange-dag",
+   "title": "Database availability groups (Exchange Server)",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/exchange/high-availability/database-availability-groups/database-availability-groups",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "메일함 서버를 묶어 고장을 견디는 구조. Exchange 우대 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ms-wsus",
+   "title": "Plan Your WSUS Deployment",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/plan/plan-your-wsus-deployment",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "인터넷과 끊긴 WSUS 서버 구성이 나온다. 망 분리 환경 업무 줄의 업데이트 반입.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ms-gpo",
+   "title": "Group Policy overview for Windows Server",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "기준 설정을 컴퓨터에 내려보내는 그룹 정책의 적용 순서. 기준 정하기·지키기 업무 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ms-hyperv",
+   "title": "Hyper-V virtualization in Windows Server and Windows",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/hyper-v-overview",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Windows 가상화의 기본. '물리·가상 환경의 Windows 서버' 자격 줄과 랩 만들기.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ms-perf",
+   "title": "Windows Server Performance Tuning Guidelines",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows-server/administration/performance-tuning/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "서버 역할·하위 시스템별 성능 조정. 우대 '성능 조정' 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ps-overview",
+   "title": "What is PowerShell?",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/powershell/scripting/overview",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "PowerShell 의 셸·언어·설정 관리 세 얼굴. 스크립트 자격 줄과 자동화 업무 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ps-dsc",
+   "title": "Microsoft Desired State Configuration overview",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/powershell/dsc/overview",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "서버가 있어야 할 상태를 코드로 적고 어긋남을 찾는 도구. 형상 관리·IaC 우대 줄.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "ansible",
+   "title": "Ansible Documentation",
+   "kind": "doc",
+   "url": "https://docs.ansible.com/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Windows·Linux 서버에 같은 설정을 코드로. 형상 관리 우대 줄.",
+   "by": "Red Hat"
+  },
+  {
+   "id": "git-book-ko",
+   "title": "Pro Git (한국어판)",
+   "kind": "doc",
+   "url": "https://git-scm.com/book/ko/v2",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "Git 의 브랜치·병합·되돌리기를 한국어로. 버전 관리 우대 줄.",
+   "by": "스콧 섀컨·벤 스트라웁 · git-scm.com"
+  },
+  {
+   "id": "nist-128",
+   "title": "Guide for Security-Focused Configuration Management of Information Systems (NIST SP 800-128)",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "기준 설정·변경 통제·보안 영향 분석을 한 흐름으로. 변경 통제·기준 문서 업무 줄.",
+   "by": "NIST"
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Site Reliability Engineering — Monitoring Distributed Systems",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "무엇을 재고 언제 경보를 울리나. 우대 '감시·지표' 줄.",
+   "by": "Google"
+  },
+  {
+   "id": "learn-ps-lunches",
+   "title": "Learn PowerShell in a Month of Lunches (4판)",
+   "kind": "book",
+   "url": "https://www.manning.com/books/learn-powershell-in-a-month-of-lunches",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "하루 한 장씩 PowerShell 기본을 손으로 익힌다. 스크립트 1년 요건의 첫 교재.",
+   "by": "Manning"
+  },
+  {
+   "id": "mastering-ws2022",
+   "title": "마스터링 윈도우 서버 2022",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000012200181",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "Windows Server 의 AD·DNS·DHCP·Hyper-V 를 한국어로 한 권에. 2016/2019 우대 줄과 서버 3년 요건 — 판은 2022 지만 다루는 역할은 같다.",
+   "by": "윌리엄 파넥 · 책만"
+  },
+  {
+   "id": "ubuntu-linux-ko",
+   "title": "이것이 우분투 리눅스다",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942484",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "Linux 설치·명령·서버 운영을 실습으로. 'Linux 1년' 자격 줄.",
+   "by": "우재남 · 한빛미디어"
+  },
+  {
+   "id": "huni-cisco",
+   "title": "후니의 쉽게 쓴 시스코 네트워킹",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%9B%84%EB%8B%88%EC%9D%98%20%EC%89%BD%EA%B2%8C%20%EC%93%B4%20%EC%8B%9C%EC%8A%A4%EC%BD%94%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "IP·스위칭·라우팅을 쉬운 한국어로. 네트워크 자격 줄과 IPv4·라우팅·방화벽 우대 줄. 판이 여럿이라 최신 판을 고른다.",
+   "by": "진강훈 · 성안당"
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Windows Server 랩과 AD",
+   "time": "3주",
+   "goal": "가상화 위에 DC 두 대와 멤버 서버를 세우고, DNS 로 DC 를 찾아 Kerberos 로 로그인하는 흐름을 설명할 수 있다.",
+   "resources": [
+    "ms-adds",
+    "ms-kerberos",
+    "ms-dns",
+    "ms-hyperv",
+    "mastering-ws2022"
+   ],
+   "task": "Hyper-V(또는 무료 가상화)로 DC 2대·파일 서버·PC 를 세우고 가상 사용자 30명·그룹 10개를 만든 뒤, DC 한 대를 끄고도 로그인·이름 찾기가 되는지 확인한 기록과 Kerberos 표가 오가는 그림을 남긴다."
+  },
+  {
+   "title": "핵심 서비스 이중화와 복구",
+   "time": "2~3주",
+   "goal": "DHCP·NPS·MS-SQL 을 세우고, 한 대가 멈췄을 때와 백업을 복원했을 때 무엇이 이어지는지 보일 수 있다.",
+   "resources": [
+    "ms-dhcp-failover",
+    "ms-nps",
+    "sql-backup",
+    "ms-gpo"
+   ],
+   "task": "DHCP 두 대를 장애 조치로 묶어 한 대를 끈 뒤 임대가 이어지는지, 가상 데이터를 넣은 SQL 데이터베이스를 백업해 다른 서버에 복원하고 행 수가 같은지 확인한 표를 남긴다."
+  },
+  {
+   "title": "Linux·네트워크를 같은 로그인으로",
+   "time": "2주",
+   "goal": "Linux 서버를 AD 에 가입시키고, 로그인 실패를 시계·DNS·네트워크 중 어디인지 가를 수 있다.",
+   "resources": [
+    "realmd",
+    "ubuntu-linux-ko",
+    "huni-cisco"
+   ],
+   "task": "Linux 서버 하나를 랩 AD 에 가입시켜 AD 계정으로 SSH 로그인하고, 시계를 일부러 10분 어긋나게 했을 때의 실패 메시지와 고친 뒤를 비교해 남긴다."
+  },
+  {
+   "title": "PowerShell 과 설정 코드",
+   "time": "3주",
+   "goal": "여러 서버의 상태를 스크립트로 모으고, 서버 역할 하나를 코드로 처음부터 다시 만들 수 있다.",
+   "resources": [
+    "ps-overview",
+    "learn-ps-lunches",
+    "ps-dsc",
+    "ansible",
+    "git-book-ko"
+   ],
+   "task": "서버 목록을 돌며 OS 판·지원 종료일·디스크 여유·서비스 상태를 모아 CSV 로 내는 스크립트와, 파일 서버 역할을 DSC 나 Ansible 로 다시 만드는 설정을 Git 저장소 하나에 올린다."
+  },
+  {
+   "title": "끊긴 망 운영과 변경 통제",
+   "time": "계속",
+   "goal": "인터넷 없는 랩에 업데이트를 들여와 배포하고, 그 과정을 변경 요청서와 지표 표로 남길 수 있다.",
+   "resources": [
+    "ms-wsus",
+    "nist-128",
+    "exchange-dag",
+    "sre-monitoring",
+    "ms-perf"
+   ],
+   "task": "랩을 인터넷과 끊고 WSUS 내보내기·가져오기로 업데이트 한 번을 반입·배포한 절차서와 변경 요청서를 쓰고, 핵심 서비스마다 가용성 목표·지표·경보 표를 만든다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 $130,000~$175,000**(호손) — 유효한 인가로 기밀 사업에 정식 브리핑되면 **10%(연 최대 $20,000)** 가 더 붙는다",
+  "rows": [
+   {
+    "label": "이 공고",
+    "value": "$130,000~$175,000",
+    "amount": 17875,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 수준과 금액은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+   },
+   {
+    "label": "같은 IT 팀 IT Security Engineer (TS 인가)",
+    "value": "L1 $130,000~$160,000 · L2 $150,000~$195,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손 기밀망 보안 자리, 같은 인가 수당 문구. 막대는 Level 1 하한 [2]"
+   },
+   {
+    "label": "같은 호손 IT 부서 Infrastructure Engineer (가상화·저장소)",
+    "value": "$130,000~$175,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "인가 요건 없음 [4]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 호손 공고에는 숫자가 있습니다[46]. 같은 이름의 멤피스(테네시) 공고에는 급여가 없습니다[3]. 인가 수당은 '인가가 있다'가 아니라 '기밀 사업에 정식으로 브리핑된 뒤'부터입니다[1]. 기본급 위에 주식·보너스가 있을 수 있다고만 적혀 금액은 알 수 없고[1], 증권 신고서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았습니다[5]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "기밀 인가 수당",
+    "detail": "유효한 인가가 있고 기밀 사업에 정식으로 브리핑되면 기본급의 10%, 연 최대 $20,000"
+   },
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식·스톡옵션 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-10-08 게시, 2026-12-12 갱신) [1]. 같은 IT 팀 기밀망 보안 공고에도 같은 문단과 인가 수당 문구가 있다 [2]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "note": "공고 근무지는 'Hawthorne, CA' 다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소이고 [6], 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [7]. 기밀 작업 공간이 어느 건물인지는 공개되지 않았다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Work closely with other SpaceX IT administrators and engineers to gather requirements, research, evaluate, design, plan, deploy, and support enterprise software platforms and related technologies",
+   "short": "IT 관리자·엔지니어와 함께 사내 소프트웨어 플랫폼을 고르고, 설계하고, 깔고, 계속 돌보는 일.",
+   "why": "공고는 이 자리를 IT 팀의 한 사람으로, SpaceX 사람과 시스템을 지원한다고 소개합니다.[1] 같은 IT 팀 기밀망 보안 공고도 첫 줄이 거의 같고(플랫폼 대신 '보안 도구'), 멤피스 Windows 공고는 대상을 'Microsoft 사내 소프트웨어 플랫폼'으로 좁혀 적었습니다.[2][3]",
+   "actually": {
+    "items": [
+     "**요구 모으기** — 엔지니어가 기밀망에서 해야 하는 일(파일 공유·메일·설계 도구 라이선스 서버·DB)을 먼저 듣는다. {추론}",
+     "**평가** — 후보 제품을 시험 환경에 깔아, 인터넷 없이도 설치·갱신·라이선스 인증이 되는지 본다. 이 망은 외부와 끊겨 있기 때문이다.[1] {추론}",
+     "**대상 플랫폼** — 우대 줄이 꼽은 AD·DNS·DHCP·IIS·MS-SQL·NPS·Exchange 가 이 자리가 돌볼 대표 서비스다.[1]",
+     "**지원** — 깐 뒤의 패치·백업·장애 처리까지 같은 사람이 맡는다.[1]"
+    ]
+   },
+   "how_far": "플랫폼을 직접 개발하는 자리가 아니라, Microsoft·상용 제품을 이 환경에 맞게 고르고 설치·운영하는 자리입니다. 도입 결정 문서(왜 이것인가·대안·위험)를 쓸 수 있으면 됩니다. {추론}",
+   "study": [
+    "ms-adds"
+   ],
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "in a world-class environment that meets the needs of the demanding SpaceX engineering teams. Build highly-resilient, high-performance, scalable, and flexible systems.",
+   "short": "까다로운 엔지니어링 팀이 쓰는 환경이라, 쉽게 멈추지 않고 빠르고 늘리기 쉬운 시스템을 만드는 일.",
+   "why": "같은 문장이 같은 IT 팀 기밀망 보안 공고와 멤피스 Windows 공고에도 있어 IT 팀 공통 기준입니다.[2][3] AD·DNS·DHCP 가 멈추면 로그인·이름 찾기·주소 받기가 함께 멈추므로, Microsoft 는 이 서비스들에 이중화 기능(DC 복제·DHCP 장애 조치·장애 조치 클러스터)을 둡니다.[11][17][36]",
+   "actually": {
+    "items": [
+     "**회복력** — 도메인 컨트롤러(DC, 로그인을 처리하는 AD 서버)를 둘 이상 두고 서로 복제한다. 하나가 서도 로그인이 된다.[11]",
+     "**DHCP 이중화** — 두 서버가 임대 정보를 나눠 가져 한쪽이 멈추면 다른 쪽이 받는다.[17]",
+     "**DB·메일** — MS-SQL 은 Always On 가용성 그룹, Exchange 는 데이터베이스 가용성 그룹(DAG)으로 서버 하나의 고장을 견딘다.[20][24]",
+     "**가상화** — Hyper-V 같은 가상화 위에 서버를 올리고, 장애 조치 클러스터로 호스트 고장 때 가상 머신을 다른 호스트로 옮긴다.[35][36]"
+    ]
+   },
+   "how_far": "작은 기밀망이라 서버 대수가 적어도 '하나가 멈추면 무엇이 같이 멈추나'를 표로 갖고 있고, 핵심 서비스는 최소 두 대로 두는 데까지입니다. {추론}",
+   "study": [
+    "ms-dhcp-failover",
+    "exchange-dag",
+    "ms-hyperv"
+   ],
+   "refs": [
+    2,
+    3,
+    11,
+    17,
+    20,
+    24,
+    35,
+    36
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Take lessons learned and technology standards from the SpaceX Enterprise and apply them in smaller air-gapped environments.",
+   "short": "회사 본망에서 검증된 기술 기준과 교훈을, 인터넷과 끊긴 작은 기밀망에 옮겨 심는 일.",
+   "why": "공고가 이 자리의 무대를 '더 작은 망 분리(air-gapped) 환경'이라고 직접 적었습니다.[1] 같은 IT 팀 보안 공고는 같은 줄에서 그 환경을 '기밀 환경'이라 불러, 두 자리가 같은 망을 맡는다는 것을 보여 줍니다.[2] 정부 기밀을 다루는 계약 회사의 전산망은 별도 보안 계획을 세우고 정부 감독 기관의 승인을 받아야 합니다.[8]",
+   "actually": {
+    "items": [
+     "**같은 기준, 다른 수단** — 본망은 클라우드 연동(멤피스 공고의 Entra ID 혼합 구성 같은 것[3])을 쓸 수 있어도, 기밀망은 같은 정책을 사내 서버로 다시 만들어야 한다. {추론}",
+     "**업데이트 반입** — 인터넷에 못 붙는 망에서는 WSUS(Windows 업데이트 배포 서버)를 '끊긴 서버'로 두고, 바깥에서 받은 업데이트를 옮겨 가져온다.[29]",
+     "**작은 규모** — 사용자·서버가 적어 대형 구성이 과할 때가 있다. 같은 통제를 더 가벼운 구성으로. {추론}",
+     "**문서로 옮기기** — 본망의 설정 기준을 기밀망 보안 계획·설정 점검표로 옮긴다. 정부 규칙이 이 문서들을 요구한다.[8]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "끊긴 망에 Windows 업데이트가 들어가는 길(보통 이런 것)",
+     "steps": [
+      "바깥 WSUS · 인터넷에서 업데이트를 받아 승인",
+      "내보내기 · 승인한 업데이트와 목록을 파일로",
+      "반입 검사 · 매체 검사와 변경 승인",
+      "가져오기 · 끊긴 WSUS 에 올림",
+      "배포 · 시험 서버 → 전체 서버 순서",
+      "확인 · 설치 결과를 모아 빠진 서버 찾기"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "본망 기준을 그대로 복사하는 것이 아니라, 인터넷이 있어야 돌아가는 부분(업데이트·라이선스 인증·클라우드 연동)을 찾아 대체하는 데까지입니다. {추론}",
+   "study": [
+    "ms-wsus",
+    "nist-128"
+   ],
+   "refs": [
+    1,
+    2,
+    3,
+    8,
+    29
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Exercise a high degree of responsibility for the processes, systems, and tools you create and manage; all supporting the goal of making humanity an interplanetary species.",
+   "short": "내가 만든 절차·시스템·도구는 끝까지 내가 책임진다는 뜻 — 만들고 넘기는 자리가 아니다.",
+   "why": "같은 문장이 같은 IT 팀 보안 공고와 멤피스 Windows 공고에도 있습니다.[2][3] 정부 규칙은 기밀 전산망의 자체 점검을 최소 12개월마다 요구해, 만든 사람이 계속 관리해야 하는 구조입니다.[8]",
+   "actually": {
+    "items": [
+     "**운영 문서** — DC·DHCP·SQL 이 멈추면 누가 어떤 순서로 살리나를 적어 둔다.",
+     "**주인 표시** — 서버·서비스마다 담당자·패치 주기·마지막 복구 시험일을 기록한다. {추론}",
+     "**복구 시험** — 백업은 실제로 복원해 봐야 믿을 수 있다. SQL Server 문서도 백업을 복원해 보는 시험을 권한다.[21]"
+    ]
+   },
+   "how_far": "사람이 적은 환경이라 '다른 팀이 해 주겠지'가 통하지 않습니다. 내가 휴가일 때도 돌아가게 문서를 남기는 것이 최소선입니다. {추론}",
+   "study": [
+    "sql-backup"
+   ],
+   "refs": [
+    2,
+    3,
+    8,
+    21
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Make recommendations, justify, and implement improvements using an accepted change control methodology.",
+   "short": "개선안을 내고 이유를 설명한 뒤, 정해진 변경 승인 절차를 밟아 적용하는 일.",
+   "why": "같은 줄이 같은 IT 팀 두 공고에도 있습니다.[2][3] 정부 규칙은 기밀 전산망에 변경 통제 절차를 두고, 보안에 영향 있는 변경은 재승인이 필요할 수 있다고 적었습니다.[8] NIST 800-53 의 CM-3(설정 변경 통제)이 같은 통제입니다.[9]",
+   "actually": {
+    "items": [
+     "**변경 요청서** — 무엇을·왜·영향받는 서비스·되돌리는 법·시험 결과.",
+     "**보안 영향 분석** — 기밀망에서는 변경이 보안 통제에 무슨 영향을 주는지 먼저 본다.[10]",
+     "**적용과 기록** — 정해진 시간에 적용하고 결과를 남긴다. 다음 점검의 증거가 된다. {추론}"
+    ]
+   },
+   "how_far": "급한 패치도 '긴급 변경' 경로로 적용하고 사후 기록을 채우는 것이 보통입니다. 절차를 건너뛰는 것은 안 됩니다. {추론}",
+   "study": [
+    "nist-128"
+   ],
+   "refs": [
+    2,
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work within a diverse group to design and deliver creative solutions and resolve problems in a timely and proactive manner by interacting with internal business units.",
+   "short": "여러 부서 사람과 부딪히며, 문제가 커지기 전에 먼저 찾아 풀어내는 일.",
+   "why": "IT 팀 공고들에 같은 줄이 있는 공통 문장입니다.[2][3] 이 공고 우대 마지막 줄도 사내외 고객·업체·관리자와 공식·비공식 자리에서 소통하는 능력을 꼽았습니다.[1]",
+   "actually": {
+    "items": [
+     "**사용자 불편 듣기** — 엔지니어가 '설계 도구 라이선스 서버에 안 붙는다'고 하면 DNS·방화벽·인증서 중 어디인지 같이 찾는다. {추론}",
+     "**먼저 알리기** — OS 지원 종료처럼 날짜가 정해진 문제를 미리 알린다(Windows Server 2016 연장 지원은 2027-01-12 에 끝난다).[27]"
+    ]
+   },
+   "how_far": "기술 설명을 '왜 이렇게 해야 하나'로 비전문가에게 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    27
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define, document and follow standards and best practices for systems design, testing, and implementation.",
+   "short": "서버를 설계·시험·적용하는 기준을 정하고, 글로 남기고, 스스로 지키는 일.",
+   "why": "같은 IT 팀 보안 공고와 같은 문장입니다.[2] 정부 규칙이 기밀 전산망에 보안 계획·설정 점검표·형상 관리 계획 같은 문서를 요구합니다.[8]",
+   "actually": {
+    "items": [
+     "**빌드 기준서** — 서버 역할(DC·파일·SQL·웹)마다 설치할 역할·기능, 디스크 배치, 이름 규칙.",
+     "**그룹 정책(GPO)** — 기준 설정을 문서로만 두지 않고 AD 그룹 정책으로 컴퓨터에 내려보낸다.[47]",
+     "**시험 절차** — 변경 전 시험 환경에서 무엇을 확인하나.",
+     "**운영 절차서** — 계정 생성·폐기, DC 추가·제거처럼 반복되는 일의 순서."
+    ]
+   },
+   "how_far": "문서가 실제 설정과 맞는지 주기적으로 대조하는 것까지가 '지킨다'입니다 — 다음 줄의 자동화가 그 도구입니다. {추론}",
+   "study": [
+    "ms-gpo",
+    "nist-128"
+   ],
+   "refs": [
+    2,
+    8,
+    47
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive scripting and automation to develop solutions to common problems.",
+   "short": "자주 생기는 문제를 손 대신 스크립트·자동화로 풀도록 앞장서는 일.",
+   "why": "공고 업무 마지막 줄이고, 자격요건에도 스크립트 경험 1년이 따로 있습니다.[1] 같은 이름의 멤피스 공고는 '명령 몇 줄을 넘어 큰 PowerShell 스크립트와 자동화 흐름을 짠 경험'을 우대로 적어, 이 팀이 말하는 스크립트가 주로 PowerShell 임을 보여 줍니다.[3]",
+   "actually": {
+    "items": [
+     "**점검 자동화** — 매일 아침 DC 복제 상태·디스크 여유·서비스 상태를 모아 한 장으로.[11] {추론}",
+     "**계정 일** — 입사·퇴사 때 계정·그룹을 한 번에 만들고 지운다. PowerShell 의 AD 명령 모음이 이 일을 한다.[51]",
+     "**조용한 고장 찾기** — 서버 시계가 DC 와 어긋나는 것처럼 아직 장애는 아니지만 곧 로그인을 막을 문제를 미리 찾는다(자격요건 AD 줄의 예).[14]"
+    ]
+   },
+   "how_far": "스크립트가 도는 것으로 끝이 아니라, 결과가 남고 다른 사람이 읽고 고칠 수 있게 Git 에 두는 데까지입니다(우대 버전 관리 줄).[34] {추론}",
+   "study": [
+    "ps-overview",
+    "learn-ps-lunches"
+   ],
+   "refs": [
+    1,
+    3,
+    11,
+    14,
+    34,
+    51
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in a STEM discipline and 5+ years of experience in IT systems; or 7+ years of experience in IT systems in lieu of a bachelor’s degree.",
+   "short": "이공계 학사 + IT 시스템 경력 5년, 또는 학위 없이 IT 시스템 경력 7년 이상.",
+   "why": "같은 IT 팀 기밀망 보안 공고는 학위 대신 경력 4년을 받고[2], 같은 이름의 멤피스 Windows 공고는 학위+3년 또는 5년을 적었습니다.[3] 기밀망 자리가 본망 자리보다 2년 더 긴 경력을 요구합니다.[1][3]",
+   "how_far": "학위가 있어도 5년이 필요해 신입·주니어 자리가 아닙니다. 경력은 'IT 시스템'이면 되어 서버·인프라 운영 경력이 그대로 셉니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of experience with Windows servers in physical and virtualized enterprise level environments.",
+   "short": "실제 서버와 가상 서버 양쪽에서 기업 규모 Windows 서버를 다뤄 본 경험 3년 이상.",
+   "why": "이 자리의 대상이 Windows 기반 서비스이고[1], 같은 호손 IT 부서에는 가상화·저장소 전담 공고가 따로 있어 서버가 가상화 위에서도 돈다는 것을 보여 줍니다.[4]",
+   "actually": {
+    "items": [
+     "**물리** — 서버 펌웨어·RAID·원격 관리 카드, 부팅 안 되는 서버 살리기. {추론}",
+     "**가상** — Hyper-V 같은 가상화 위 가상 머신의 CPU·메모리·디스크 배분과 호스트 장애 대비.[35][36]",
+     "**기업 규모** — 서버 한 대가 아니라 역할이 나뉜 여러 대(DC·파일·SQL·웹)를 함께 운영한다. {추론}"
+    ]
+   },
+   "how_far": "면접에서 '내가 살린 서버 장애 하나'를 원인·조치·재발 방지로 말할 수 있으면 됩니다. {추론}",
+   "level": {
+    "basic": "서버 관리자로 역할·기능을 설치하고 이벤트 로그를 읽는다",
+    "work": "가상화 호스트 위에 서버를 배치·이중화하고 장애를 고친다",
+    "team": "인터넷 없는 망에서 같은 일을 혼자 끝낸다"
+   },
+   "study": [
+    "mastering-ws2022",
+    "ms-hyperv"
+   ],
+   "refs": [
+    1,
+    4,
+    35,
+    36
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of experience with Active Directory, Kerberos, and multi-platform authentication/identification environments.",
+   "short": "AD·Kerberos 와, Windows·Linux 가 섞인 로그인·신원 환경을 다뤄 본 경험 3년 이상.",
+   "why": "같은 이름의 멤피스 공고는 이 문장을 우대로 두었는데 기밀망 자리는 필수로 올렸습니다.[1][3] 작은 망에서는 Windows 와 Linux 를 같은 AD 로그인으로 묶는 일까지 이 자리가 맡기 때문으로 읽힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**AD** — 사용자·컴퓨터·그룹을 담는 디렉터리. DC 끼리 복제하고, 로그인과 권한 판단의 기준이 된다.[11]",
+     "**Kerberos** — 비밀번호를 매번 보내지 않고 DC 가 발급한 '표(ticket)'로 서버에 들어가는 인증 방식. Windows 도메인 로그인의 기본이다.[12][13]",
+     "**시각** — 표에 시각이 찍혀 있어, 컴퓨터 시계가 DC 와 허용치(권장 5분) 넘게 어긋나면 로그인이 실패한다(아래 예).[14]",
+     "**여러 플랫폼** — Linux 서버를 AD 에 가입시켜 같은 계정으로 들어가게 한다. realmd 같은 도구가 가입을 맡는다.[15]",
+     "**공격 대상** — AD 는 커버로스팅·골든 티켓 같은 Kerberos 공격의 표적이라, 운영자도 이 기법 이름과 막는 법을 알아야 한다.[48]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "서버 시계가 DC 와 얼마나 어긋났나 — Kerberos 허용치 넘는 서버 찾기",
+     "body": "가상 서버 셋의 시각을 DC 시각과 비교합니다. 허용치는 Microsoft 권장값 5분입니다(직접 돌린 출력).[14] 실제로는 w32tm·chrony 같은 시간 동기화 도구의 상태를 함께 봅니다. {추론}",
+     "lang": "python",
+     "code": "from datetime import datetime\ndc_time = datetime(2026, 12, 16, 9, 0, 0)\nhosts = {\"WS-ENG-014\": datetime(2026, 12, 16, 9, 0, 41),\n         \"RHEL-BUILD-02\": datetime(2026, 12, 16, 9, 7, 12),\n         \"WS-ENG-031\": datetime(2026, 12, 16, 8, 54, 30)}\nMAX_SKEW_MIN = 5\nfor name, t in hosts.items():\n    skew = abs((t - dc_time).total_seconds()) / 60\n    state = \"로그인 실패 위험\" if skew > MAX_SKEW_MIN else \"정상\"\n    print(f\"{name:14} 차이 {skew:4.1f}분 -> {state}\")\n# WS-ENG-014     차이  0.7분 -> 정상\n# RHEL-BUILD-02  차이  7.2분 -> 로그인 실패 위험\n# WS-ENG-031     차이  5.5분 -> 로그인 실패 위험"
+    }
+   ],
+   "how_far": "Kerberos 표가 어떻게 오가는지 그림으로 설명하고, '로그인이 안 된다'를 시계·DNS·서비스 이름 등록 중 어디인지로 좁힐 수 있으면 됩니다. {추론}",
+   "level": {
+    "basic": "사용자·그룹을 만들고 그룹 정책을 연결한다",
+    "work": "복제·DNS·Kerberos 장애를 이벤트 로그로 가린다",
+    "team": "Linux 까지 같은 AD 로그인으로 묶어 혼자 운영한다"
+   },
+   "study": [
+    "ms-adds",
+    "ms-kerberos",
+    "realmd"
+   ],
+   "refs": [
+    1,
+    3,
+    11,
+    12,
+    13,
+    14,
+    15,
+    48
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience with networking technologies and the Linux operating system environment.",
+   "short": "네트워크 기술과 Linux 운영체제를 1년 이상 다뤄 본 경험.",
+   "why": "공고 소개가 Microsoft 기술에 더해 네트워크·Linux 경험과 능력을 원한다고 적었습니다.[1] 작은 기밀망에는 전담 네트워크·Linux 담당이 따로 없을 수 있어 Windows 담당이 함께 봐야 하기 때문으로 읽힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**네트워크** — IP 주소·서브넷·기본 경로를 읽고, ping·tracert·nslookup 으로 어디서 막혔나 좁힌다. {추론}",
+     "**사설 주소** — 기밀망 같은 내부망은 보통 사설 주소 대역(10.x 등)을 쓴다.[52]",
+     "**Linux** — 패키지 설치·서비스 관리·로그 보기, AD 에 가입된 Linux 의 로그인 문제 보기.[15]"
+    ]
+   },
+   "how_far": "1년이라 깊이보다 '막혔을 때 어느 층(주소·이름·포트·인증)인지 가를 수 있나'가 기준입니다. {추론}",
+   "level": {
+    "basic": "명령줄로 주소·경로·서비스 상태를 확인한다",
+    "work": "방화벽·DNS 문제를 Windows·Linux 양쪽에서 가린다",
+    "team": "네트워크 담당 없이 작은 망의 연결 문제를 혼자 좁힌다"
+   },
+   "study": [
+    "ubuntu-linux-ko",
+    "huni-cisco"
+   ],
+   "refs": [
+    1,
+    15,
+    52
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ year of scripting experience.",
+   "short": "스크립트를 1년 이상 써 본 경험 — 이 팀에서는 주로 PowerShell 이다.",
+   "why": "업무 마지막 줄이 스크립트·자동화를 맡기고[1], 같은 이름의 멤피스 공고는 PowerShell 을 '전문가 수준'으로 우대합니다.[3]",
+   "actually": {
+    "items": [
+     "**PowerShell** — Windows 를 명령과 스크립트로 관리하는 셸. 결과가 글자가 아니라 객체라 걸러 내고 표로 만들기 쉽다.[30]",
+     "**흔한 첫 과제** — 서버 목록을 돌며 OS 판과 지원 종료일을 모으기(아래 예), 오래 안 쓴 계정 찾기.[27][28]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "서버 목록에서 지원 종료가 다가온 OS 찾기",
+     "body": "가상 서버 다섯 대. 종료일은 Microsoft 수명 주기 표의 연장 지원 종료일입니다(2016: 2027-01-12, 2019: 2029-01-09, 2022: 2031-10-14).[27][28][49] 1년 안에 끝나는 서버를 '지금 계획'으로 찍습니다(직접 돌린 출력). 실제로는 AD 컴퓨터 개체에 적힌 OS 판을 PowerShell 로 뽑아 같은 비교를 합니다.[51] {추론}",
+     "lang": "python",
+     "code": "from datetime import date\neos = {\"2016\": date(2027, 1, 12), \"2019\": date(2029, 1, 9), \"2022\": date(2031, 10, 14)}\nservers = [(\"DC01\", \"2016\"), (\"DC02\", \"2019\"), (\"FS01\", \"2016\"), (\"SQL01\", \"2019\"), (\"WEB01\", \"2022\")]\ntoday = date(2026, 12, 16)\nfor name, ver in servers:\n    left = (eos[ver] - today).days\n    flag = \"지금 계획\" if left < 365 else \"\"\n    print(f\"{name:6} Windows Server {ver}  지원 종료까지 {left:5}일 {flag}\")\n# DC01   Windows Server 2016  지원 종료까지    27일 지금 계획\n# DC02   Windows Server 2019  지원 종료까지   755일\n# FS01   Windows Server 2016  지원 종료까지    27일 지금 계획\n# SQL01  Windows Server 2019  지원 종료까지   755일\n# WEB01  Windows Server 2022  지원 종료까지  1763일"
+    }
+   ],
+   "how_far": "1년이면 반복 작업 하나를 스크립트로 바꿔 동료가 쓰게 해 본 경험 정도입니다. 언어는 PowerShell 이 가장 가깝고 Python·Bash 도 셉니다. {추론}",
+   "level": {
+    "basic": "남이 쓴 스크립트를 읽고 값을 바꿔 돌린다",
+    "work": "함수·오류 처리·로그를 갖춘 스크립트를 쓴다",
+    "team": "여러 서버를 원격으로 돌며 결과를 모으고 Git 으로 관리한다"
+   },
+   "study": [
+    "ps-overview",
+    "learn-ps-lunches"
+   ],
+   "refs": [
+    1,
+    3,
+    27,
+    28,
+    30,
+    49,
+    51
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Active Top Secret, Top Secret SCI, or DOE Level Q clearance.",
+   "short": "지금 유효한 미국 최고 기밀(TS)·TS/SCI·에너지부 Q 인가 중 하나를 이미 가지고 있어야 한다는 조건.",
+   "why": "이 자리는 기밀망의 사람과 시스템을 지원합니다.[1] 계약 회사 직원은 정부가 적격을 판정하고 업무상 '알 필요'가 있어야 기밀에 접근할 수 있습니다.[8]",
+   "actually": {
+    "items": [
+     "**TS/SCI** — SCI 는 등급이 아니라 정보원·수집 방법에 관한 정보를 따로 칸막이하는 통제 체계라, 최고 기밀과 같은 조사를 써서 TS/SCI 로 함께 적는다.[40]",
+     "**DOE Q** — 에너지부 인가로, 상호 인정 지침상 최고 기밀과 같은 것으로 본다.[39]",
+     "**혼자 신청 못 한다** — 회사가 직원·고용 예정자에 대해서만 신청할 수 있다.[8]",
+     "**'Active'** — 지금 유효해야 하고, 보유자는 재조사나 지속 심사를 받는다.[39]",
+     "**보상** — 인가가 있는 사람이 기밀 사업에 정식 브리핑되면 기본급의 10%(연 최대 $20,000)를 더 받는다.[1]"
+    ]
+   },
+   "how_far": "준비로 채울 수 있는 줄이 아닙니다. 인가가 없다면 같은 이름의 멤피스 공고(인가 줄 없음)를 보는 것이 현실적입니다.[3] {추론}",
+   "refs": [
+    1,
+    3,
+    8,
+    39,
+    40
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Active Top Secret or TS/SCI with Polygraph. Note that an active clearance may provide the opportunity for you to work on sensitive SpaceX missions. If so, you will be subject to pre-employment drug and random drug and alcohol testing.",
+   "short": "폴리그래프까지 거친 인가가 있으면 민감한 임무를 맡을 수 있고, 그때는 약물·알코올 검사를 받는다는 안내.",
+   "why": "공고가 추가 요건 칸에 적은 안내입니다.[1] 에너지부는 일부 직위에 채용 전 폴리그래프·방첩 폴리그래프 검사를 요구하고(10 CFR 709)[39][41], 국방부 계약 회사는 민감한 직위의 직원에게 약물 검사를 하는 프로그램을 둬야 합니다(DFARS 252.223-7004).[42]",
+   "actually": {
+    "items": [
+     "**with Polygraph** — 인가 등급이 아니라 그 인가를 받을 때 폴리그래프 검사를 거쳤다는 뜻으로 읽힌다.[39][40] {추론}",
+     "**민감 임무** — 인가가 있으면 기회가 '있을 수 있다'고 적었을 뿐, 모두가 들어가는 것은 아니다.[1]",
+     "**검사** — 민감 임무에 배정되면 입사 전 약물 검사와 불시 약물·알코올 검사를 받는다.[1]"
+    ]
+   },
+   "how_far": "공부할 것이 아니라 받아들일 근무 조건입니다. 폴리그래프는 기관이 필요할 때 받게 하는 것이라 혼자 준비할 수 없습니다. {추론}",
+   "refs": [
+    1,
+    39,
+    40,
+    41,
+    42
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to do some travel domestically and globally (<10%) in the future as needed.",
+   "short": "앞으로 필요하면 국내외 출장(근무의 10% 미만)을 갈 수 있어야 한다는 조건.",
+   "why": "공고의 추가 요건입니다.[1] 본망 기준을 여러 사업장의 작은 기밀망에 옮기는 일이라 현장에 가야 할 때가 있는 것으로 읽힙니다. {추론}",
+   "how_far": "근무 조건이라 지원 전에 받아들일 수 있는지 스스로 정합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work extended hours and weekends as needed.",
+   "short": "필요하면 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "공고의 추가 요건이고, 같은 이름의 멤피스 공고에도 같은 줄이 있습니다.[1][3] 서비스를 멈추는 변경은 사용자가 적은 시간에 하는 경우가 많습니다. {추론}",
+   "how_far": "근무 조건이라 지원 전에 받아들일 수 있는지 스스로 정합니다. {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[43]",
+   "how_far": "이 자리는 그 위에 TS 급 인가가 필수라 미국 시민권이 사실상 전제입니다 — 정부 규칙은 인가 신청자의 시민권 증빙을 받게 합니다.[8] {추론}",
+   "refs": [
+    8,
+    43
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[44]",
+   "refs": [
+    44
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[45] SpaceX 매출의 약 5분의 1이 연방 정부에서 나옵니다.[5]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    5,
+    45
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in creating repeatable, reliable, scalable systems architectures, with high availability, fault tolerance, performance tuning, monitoring, and statistics/metrics collection.",
+   "short": "같은 구성을 반복해 찍어 내고, 멈추지 않고, 느려지면 고치고, 숫자로 지켜보는 시스템 설계 능력.",
+   "why": "같은 문장이 멤피스 Windows 공고 우대에도 있어 Windows 인프라 쪽 공통 기준입니다.[3] 그 공고는 SCOM·Icinga 같은 감시 도구와 자동 복구 서비스 경험을 따로 꼽았습니다.[3]",
+   "actually": {
+    "items": [
+     "**반복 가능** — 서버를 손이 아니라 기준서·설정 코드로 만들어, 열 번 만들어도 같다.[31]",
+     "**고가용성·장애 허용** — 핵심 서비스는 두 대 이상, 한 대가 멈추면 다른 쪽이 받는다.[17][24][36]",
+     "**성능 조정** — Microsoft 성능 조정 지침처럼 CPU·메모리·디스크·네트워크 중 어디가 막혔나 재고 고친다.[38]",
+     "**감시·지표** — 평균만 보지 않고 백분위·가용성 목표로 본다. 평균은 튀는 값 하나에 흔들린다(아래 예).[37]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가용성 목표를 '멈춰도 되는 분'으로, 응답 시간은 평균 대신 백분위로",
+     "body": "가용성 99.9% 는 30일에 약 43분만 멈춰도 된다는 뜻입니다. 가상 응답 시간 10개에서 튀는 값 하나(450ms)가 평균을 끌어올려, 백분위가 대부분의 요청이 겪는 값에 더 가깝습니다(직접 돌린 출력).[37]",
+     "lang": "python",
+     "code": "for target in (0.99, 0.999, 0.9999):\n    minutes = (1 - target) * 30 * 24 * 60\n    print(f\"가용성 {target*100:g}% -> 30일에 멈춰도 되는 시간 {minutes:6.1f}분\")\nlat = sorted([120, 95, 101, 88, 450, 99, 105, 97, 110, 93])\np90 = lat[int(0.9 * len(lat)) - 1]\nprint(\"평균\", sum(lat) / len(lat), \"ms / 90번째 백분위\", p90, \"ms\")\n# 가용성 99% -> 30일에 멈춰도 되는 시간  432.0분\n# 가용성 99.9% -> 30일에 멈춰도 되는 시간   43.2분\n# 가용성 99.99% -> 30일에 멈춰도 되는 시간    4.3분\n# 평균 135.8 ms / 90번째 백분위 120 ms"
+    }
+   ],
+   "how_far": "설계를 처음부터 하는 자리라기보다, 맡은 서비스마다 '목표·지표·경보'를 정해 두고 숫자로 상태를 말할 수 있는 데까지입니다. {추론}",
+   "study": [
+    "sre-monitoring",
+    "ms-perf"
+   ],
+   "refs": [
+    3,
+    17,
+    24,
+    31,
+    36,
+    37,
+    38
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expert working knowledge (including the ability to setup, configure, upgrade, manage, and troubleshoot) Windows-based systems and services such as DHCP, DNS, IIS, MS-SQL, NPS, etc.",
+   "short": "DHCP·DNS·IIS·MS-SQL·NPS 같은 Windows 서비스를 설치부터 고장 수리까지 깊게 다루는 능력.",
+   "why": "이 자리가 돌볼 대표 서비스 목록입니다.[1] AD 는 DNS 로 DC 를 찾기 때문에 DNS 가 흔들리면 로그인까지 흔들립니다.[50]",
+   "actually": {
+    "items": [
+     "**DHCP** — 컴퓨터에 IP 주소를 자동으로 빌려준다. 주소 범위가 차면 새 장비가 망에 못 붙는다(아래 예).[16]",
+     "**DNS** — 이름을 주소로 바꾼다. AD 는 DNS 의 서비스 기록(SRV)으로 가까운 DC 를 찾는다.[18][50]",
+     "**IIS** — Windows 의 웹 서버. 사내 웹 앱·내부 포털을 올린다.[19]",
+     "**MS-SQL** — 사내 앱의 데이터베이스. 백업·복원과 가용성 그룹이 운영의 중심이다.[20][21]",
+     "**NPS** — RADIUS(네트워크 접속 인증 규약) 서버. 무선·VPN·스위치 접속을 AD 계정으로 인증한다.[22][23]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "DHCP 주소 범위가 얼마나 찼나",
+     "body": "가상 범위 10.20.8.50~250(주소 201개)에 178개가 임대 중입니다. 80% 를 넘으면 경고합니다 — 문턱은 예시값입니다(직접 돌린 출력). 실제로는 DHCP 서버의 범위 통계를 PowerShell 로 뽑아 같은 계산을 합니다. {추론}",
+     "lang": "python",
+     "code": "import ipaddress\nscope_start = ipaddress.ip_address(\"10.20.8.50\")\nscope_end = ipaddress.ip_address(\"10.20.8.250\")\nsize = int(scope_end) - int(scope_start) + 1\nleased = 178\nuse = leased / size\nprint(f\"범위 {scope_start}~{scope_end}: 주소 {size}개, 임대 {leased}개, 사용률 {use:.0%}\")\nif use >= 0.8:\n    print(f\"경고: 80% 넘음 — 남은 주소 {size - leased}개. 범위를 넓히거나 임대 기간을 줄인다\")\n# 범위 10.20.8.50~10.20.8.250: 주소 201개, 임대 178개, 사용률 89%\n# 경고: 80% 넘음 — 남은 주소 23개. 범위를 넓히거나 임대 기간을 줄인다"
+    }
+   ],
+   "how_far": "'Expert' 라고 적었지만 다섯 모두 깊이 알 필요는 없고, 각각 '설치 → 이중화 → 흔한 고장 하나 고치기'를 직접 해 본 수준이면 면접에서 말할 거리가 됩니다. {추론}",
+   "study": [
+    "ms-dns",
+    "ms-dhcp-failover",
+    "ms-nps",
+    "sql-backup",
+    "mastering-ws2022"
+   ],
+   "refs": [
+    1,
+    16,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    50
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Enterprise Microsoft Exchange deployments.",
+   "short": "기업 규모 Microsoft Exchange(사내 메일 서버)를 구축·운영해 본 경험.",
+   "why": "기밀망은 인터넷 메일·클라우드 메일을 쓸 수 없어 사내 메일 서버를 직접 둡니다. {추론} Exchange 2019 의 지원은 2025-10-14 에 끝났고, 후속판은 2025-07-01 에 나온 Exchange Server 구독판(SE)입니다.[25][26]",
+   "actually": {
+    "items": [
+     "**구조** — 메일함 서버와 메일을 주고받는 흐름(송수신 커넥터), 사용자 접속으로 나뉜다.[53]",
+     "**이중화** — 메일함 서버 최대 16대를 데이터베이스 가용성 그룹(DAG)으로 묶어 서버 하나의 고장을 견딘다. DAG 안 서버는 같은 Exchange 판이어야 한다.[24]",
+     "**판 올리기** — 지원이 끝난 2019 를 구독판으로 옮기는 일이 지금 사내 설치형 Exchange 운영의 큰 숙제다.[25][26] {추론}"
+    ]
+   },
+   "how_far": "Exchange 경험이 없으면 랩에서 메일함 서버 두 대로 DAG 를 만들고 한 대를 끈 뒤 메일이 이어지는지 보는 정도가 출발선입니다. {추론}",
+   "study": [
+    "exchange-dag"
+   ],
+   "refs": [
+    24,
+    25,
+    26,
+    53
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in source code and version control tools.",
+   "short": "스크립트·설정을 Git 같은 버전 관리 도구로 관리하는 능력.",
+   "why": "업무가 스크립트·자동화를 맡기고[1], 같은 이름의 멤피스 공고는 CI/CD 파이프라인을 우대로 적었습니다.[3] 정부 규칙은 기밀 전산망에 형상 관리 계획을 요구하는데[8], 설정을 버전 관리에 두면 '언제 누가 무엇을 바꿨나'가 저절로 남습니다. {추론}",
+   "actually": {
+    "items": [
+     "**Git** — 스크립트·GPO 백업·설정 파일을 저장소에 두고, 바꿀 때마다 이유를 커밋 메시지로 남긴다.[34]",
+     "**검토** — 바꾼 내용을 동료가 보고 합친다. 변경 통제의 증거가 된다. {추론}",
+     "**망 분리** — 기밀망 안에도 사내 Git 서버가 따로 필요하다. 바깥 저장소 서비스를 못 쓴다. {추론}"
+    ]
+   },
+   "how_far": "브랜치·병합·되돌리기를 손에 익히고, 내 스크립트 저장소를 하나 가지고 있으면 됩니다. {추론}",
+   "study": [
+    "git-book-ko"
+   ],
+   "refs": [
+    1,
+    3,
+    8,
+    34
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with configuration management, provisioning, infrastructure as code, and other DevOps concepts and tools.",
+   "short": "서버 설정·생성을 코드로 적어 자동으로 같은 상태를 만드는 DevOps 도구를 다뤄 본 경험.",
+   "why": "같은 이름의 멤피스 공고에도 같은 우대가 있어(CI/CD·SRE 까지 넓혀서) IT 팀이 서버를 코드로 다루는 쪽으로 가고 있음을 보여 줍니다.[3] 정부 규칙이 요구하는 설정 점검표·형상 관리 계획을 설정 코드가 그대로 증명해 줍니다.[8] {추론}",
+   "actually": {
+    "items": [
+     "**원하는 상태(DSC)** — '이 서버엔 이 역할이 깔려 있고 이 설정이어야 한다'를 적으면 도구가 맞춰 주고 어긋남을 알려 준다.[31]",
+     "**Ansible** — 에이전트 없이 여러 서버(Windows 포함)에 같은 설정을 넣는다.[32]",
+     "**프로비저닝** — Terraform 같은 도구로 가상 머신 생성까지 코드로 적는다.[33]"
+    ]
+   },
+   "how_far": "도구 하나(DSC 나 Ansible)로 서버 역할 하나를 처음부터 다시 만들 수 있으면 됩니다. 기밀망에서는 이 도구와 모듈도 반입해서 써야 합니다. {추론}",
+   "study": [
+    "ps-dsc",
+    "ansible"
+   ],
+   "refs": [
+    3,
+    8,
+    31,
+    32,
+    33
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong familiarity with Windows Server 2016/2019 (i.e. AD, DNS, DHCP, etc).",
+   "short": "Windows Server 2016·2019 의 AD·DNS·DHCP 를 잘 알아야 한다는 뜻 — 지금 기밀망 서버가 이 판이라는 신호다.",
+   "why": "공고가 판 번호를 직접 적었습니다.[1] 2016 의 연장 지원은 2027-01-12, 2019 는 2029-01-09 에 끝나므로[27][28], 이 자리는 곧 지원이 끝나는 서버를 새 판으로 옮기는 일을 만날 것으로 보입니다. {추론}",
+   "actually": {
+    "items": [
+     "**지원 종료 관리** — 서버마다 OS 판과 종료일을 표로 두고 1년 전에 교체 계획을 세운다(자격요건 스크립트 줄의 예).[27][28]",
+     "**연장 보안 업데이트** — 2016 은 종료 뒤 유료 연장 보안 업데이트(ESU) 기간이 수명 주기 표에 있다.[27]",
+     "**올리는 순서** — 새 판 DC 를 추가해 복제가 끝나면 옛 DC 를 내린다. 메일·DB 처럼 OS 와 묶인 앱은 지원 판을 먼저 확인한다.[11] {추론}"
+    ]
+   },
+   "how_far": "2016·2019 에서 AD·DNS·DHCP 를 설치·이중화해 본 경험이면 충분하고, 새 판으로 옮기는 계획을 말할 수 있으면 더 좋습니다. {추론}",
+   "study": [
+    "mastering-ws2022",
+    "ms-adds"
+   ],
+   "refs": [
+    1,
+    11,
+    27,
+    28
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Networking experience in IPv4, switching, routing, firewalls and HA architecture.",
+   "short": "IPv4 주소·스위치·라우터·방화벽과 이중화 구조를 다뤄 본 경험.",
+   "why": "같은 문장이 멤피스 Windows 공고에도 있습니다.[3] Windows 서비스 장애의 상당수가 서버가 아니라 그 앞 네트워크(막힌 포트·잘못된 경로)에서 생기기 때문으로 읽힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**IPv4** — 주소·서브넷 마스크·게이트웨이. 내부망은 사설 주소 대역을 쓴다.[52]",
+     "**스위칭** — 같은 망 안의 전달과 VLAN(한 스위치를 여러 망으로 나누기). {추론}",
+     "**라우팅·방화벽** — 망 사이 경로와, AD 가 쓰는 DNS·Kerberos 같은 통신을 통과시키는 규칙.[12][18] {추론}",
+     "**HA** — 스위치·방화벽도 두 대로 두어 한 대 고장에 버틴다. {추론}"
+    ]
+   },
+   "how_far": "네트워크 장비를 설계하는 자리가 아니라, 서버 쪽에서 '네트워크 문제다'를 증거로 말하고 네트워크 담당과 같이 고칠 수 있는 데까지입니다. {추론}",
+   "study": [
+    "huni-cisco"
+   ],
+   "refs": [
+    3,
+    12,
+    18,
+    52
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Must be comfortable working with mission critical and sensitive systems, with a sense of urgency appropriate to the responsibilities.",
+   "short": "멈추면 안 되는 민감한 시스템을, 일의 무게에 맞는 긴장감으로 다룰 수 있어야 한다는 뜻.",
+   "why": "같은 문장이 멤피스 Windows 공고에도 있습니다.[3] 기밀망은 사고가 나면 정부 감독 기관에 보고·평가해야 하는 환경입니다.[8]",
+   "actually": {
+    "items": [
+     "**변경 전 확인** — 되돌리는 법을 먼저 정하고 시험 환경에서 해 본다.[10]",
+     "**장애 때** — 원인보다 복구가 먼저, 기록은 그 뒤에 빠짐없이. {추론}"
+    ]
+   },
+   "how_far": "실수했을 때 숨기지 않고 바로 알리는 태도가 최소선입니다. {추론}",
+   "refs": [
+    3,
+    8,
+    10
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communications skills with the ability to communicate with internal/external customers, vendors, management etc. in both formal and informal situations.",
+   "short": "사내외 고객·업체·관리자와 공식·비공식 자리 모두에서 잘 소통하는 능력.",
+   "why": "같은 문장이 멤피스 Windows 공고에 있습니다.[3] 업무 다섯째 줄도 사내 부서와 부딪히며 문제를 풀라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**업체** — Microsoft 지원·장비 업체에 문제를 재현 가능한 형태로 넘긴다. 기밀망에서는 로그를 그대로 못 넘길 수 있어 요약하는 능력이 필요하다. {추론}",
+     "**관리자** — 변경 요청서·장애 보고서를 짧게 쓴다. {추론}"
+    ]
+   },
+   "how_far": "영어 업무 환경이라 장애 보고서 한 장을 영어로 쓸 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · IT Windows System Engineer - Top Secret Clearance (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8877633002",
+   "kind": "posting",
+   "date": "2026-10-08 게시 · 2026-12-12 갱신",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 급여 $130,000~$175,000, 인가 수당 10%(최대 $20,000), 복리후생 문단, 추가 요건(폴리그래프·출장·근무 시간)"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · IT Security Engineer - Top Secret Clearance (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8784792002",
+   "kind": "posting",
+   "date": "2026-09-04 게시",
+   "note": "같은 IT 팀 기밀망 보안 자리 — 같은 업무 문장들, 학위 대신 경력 4년, 급여 L1 $130,000~$160,000 · L2 $150,000~$195,000, 같은 인가 수당"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · IT Windows Systems Engineer (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8927740002",
+   "kind": "posting",
+   "date": "2026-11-04 게시",
+   "note": "인가 없는 같은 이름 자리 — IT Windows Infrastructure 팀, PKI·HSM, 전문가 수준 PowerShell, SCOM·Icinga, Entra ID 혼합, CI/CD · 학위+3년 또는 5년 · AD·Kerberos 는 우대 · 급여 표기 없음"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · IT Infrastructure Engineer, Virtualization & Storage (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8875925002",
+   "kind": "posting",
+   "date": "2026-10-07 게시",
+   "note": "같은 호손 IT 부서의 가상화·저장소 자리 · 급여 $130,000~$175,000"
+  },
+  {
+   "n": 5,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "2025년 매출의 약 5분의 1이 연방 정부 · 직원 평균 급여 없음(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 6,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 7,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 8,
+   "title": "eCFR · 32 CFR Part 117 (NISPOM) — § 117.10 인가 적격 · § 117.18 정보 시스템 보안",
+   "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-D/part-117",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "정부가 적격 판정, 회사는 직원에 대해서만 신청, 시민권 증빙 · 기밀 전산망의 보안 계획·변경 통제와 재승인·감시·12개월 자체 점검·형상 관리 계획·설정 점검표·사고 보고(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 9,
+   "title": "NIST SP 800-53 Rev. 5 · Security and Privacy Controls",
+   "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+   "kind": "reference",
+   "note": "CM-3 설정 변경 통제"
+  },
+  {
+   "n": 10,
+   "title": "NIST SP 800-128 · Security-Focused Configuration Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final",
+   "kind": "reference",
+   "note": "기준 설정·변경 통제·보안 영향 분석"
+  },
+  {
+   "n": 11,
+   "title": "Microsoft Learn · Active Directory Domain Services overview",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview",
+   "kind": "reference",
+   "note": "디렉터리·DC·복제"
+  },
+  {
+   "n": 12,
+   "title": "Microsoft Learn · Kerberos authentication overview in Windows Server",
+   "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "RFC 4120 · The Kerberos Network Authentication Service (V5)",
+   "url": "https://www.rfc-editor.org/rfc/rfc4120",
+   "kind": "reference",
+   "note": "표(ticket) 기반 인증 규약"
+  },
+  {
+   "n": 14,
+   "title": "Microsoft Learn · Maximum tolerance for computer clock synchronization",
+   "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization",
+   "kind": "reference",
+   "note": "Kerberos 정책 — 시각 차이 허용치, 권장 5분"
+  },
+  {
+   "n": 15,
+   "title": "realmd documentation",
+   "url": "https://www.freedesktop.org/software/realmd/docs/",
+   "kind": "reference",
+   "note": "Linux 를 AD 같은 도메인에 가입시키는 도구"
+  },
+  {
+   "n": 16,
+   "title": "Microsoft Learn · What is DHCP Server in Windows Server?",
+   "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Microsoft Learn · DHCP failover in Windows Server",
+   "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover",
+   "kind": "reference",
+   "note": "두 서버가 임대·범위 정보를 공유해 한쪽이 멈추면 다른 쪽이 받는다"
+  },
+  {
+   "n": 18,
+   "title": "Microsoft Learn · Domain Name System (DNS) in Windows and Windows Server",
+   "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-top",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Microsoft Learn · Introduction to IIS Architectures",
+   "url": "https://learn.microsoft.com/en-us/iis/get-started/introduction-to-iis/introduction-to-iis-architecture",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Microsoft Learn · What is an Always On Availability Group?",
+   "url": "https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/overview-of-always-on-availability-groups-sql-server",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Microsoft Learn · Back up and Restore of SQL Server Databases",
+   "url": "https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases",
+   "kind": "reference",
+   "note": "백업을 복원해 보는 시험을 권한다"
+  },
+  {
+   "n": 22,
+   "title": "Microsoft Learn · Network Policy Server (NPS) overview",
+   "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/nps/nps-top",
+   "kind": "reference",
+   "note": "Microsoft 의 RADIUS 서버·프록시"
+  },
+  {
+   "n": 23,
+   "title": "RFC 2865 · Remote Authentication Dial In User Service (RADIUS)",
+   "url": "https://www.rfc-editor.org/rfc/rfc2865",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Microsoft Learn · Database availability groups (Exchange Server)",
+   "url": "https://learn.microsoft.com/en-us/exchange/high-availability/database-availability-groups/database-availability-groups",
+   "kind": "reference",
+   "note": "메일함 서버 최대 16대, 같은 Exchange 판이어야 함"
+  },
+  {
+   "n": 25,
+   "title": "Microsoft Lifecycle · Exchange Server 2019",
+   "url": "https://learn.microsoft.com/en-us/lifecycle/products/exchange-server-2019",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "연장 지원 종료 2025-10-14"
+  },
+  {
+   "n": 26,
+   "title": "Microsoft Lifecycle · Exchange Server Subscription Edition",
+   "url": "https://learn.microsoft.com/en-us/lifecycle/products/exchange-server-subscription-edition",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "2025-07-01 시작, 현대 수명 주기 정책"
+  },
+  {
+   "n": 27,
+   "title": "Microsoft Lifecycle · Windows Server 2016",
+   "url": "https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2016",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "연장 지원 종료 2027-01-12 · 그 뒤 유료 ESU 3년"
+  },
+  {
+   "n": 28,
+   "title": "Microsoft Lifecycle · Windows Server 2019",
+   "url": "https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2019",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "연장 지원 종료 2029-01-09"
+  },
+  {
+   "n": 29,
+   "title": "Microsoft Learn · Plan Your WSUS Deployment",
+   "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/plan/plan-your-wsus-deployment",
+   "kind": "reference",
+   "note": "인터넷과 끊긴(disconnected) WSUS 서버 구성"
+  },
+  {
+   "n": 30,
+   "title": "Microsoft Learn · What is PowerShell?",
+   "url": "https://learn.microsoft.com/en-us/powershell/scripting/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Microsoft Learn · Desired State Configuration overview",
+   "url": "https://learn.microsoft.com/en-us/powershell/dsc/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Ansible Documentation",
+   "url": "https://docs.ansible.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "HashiCorp · What is Terraform",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Pro Git (한국어판)",
+   "url": "https://git-scm.com/book/ko/v2",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "Microsoft Learn · Hyper-V virtualization in Windows Server and Windows",
+   "url": "https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/hyper-v-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "Microsoft Learn · Failover Clustering",
+   "url": "https://learn.microsoft.com/en-us/windows-server/failover-clustering/failover-clustering-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "Google · Site Reliability Engineering — Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "평균보다 분포·백분위를 보라"
+  },
+  {
+   "n": 38,
+   "title": "Microsoft Learn · Windows Server Performance Tuning Guidelines",
+   "url": "https://learn.microsoft.com/en-us/windows-server/administration/performance-tuning/",
+   "kind": "reference"
+  },
+  {
+   "n": 39,
+   "title": "U.S. Department of Energy · Departmental Vetting Policy and Outreach FAQs",
+   "url": "https://www.energy.gov/ehss/departmental-personnel-security-faqs",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "Q 는 상호 인정 지침상 최고 기밀과 같다 · 일부 직위는 채용 전 폴리그래프·방첩 폴리그래프 요구 · 재조사·지속 심사"
+  },
+  {
+   "n": 40,
+   "title": "Wikipedia · Sensitive compartmented information",
+   "url": "https://en.wikipedia.org/wiki/Sensitive_compartmented_information",
+   "kind": "reference",
+   "note": "SCI 는 등급이 아니라 통제 체계, TS/SCI 로 함께 적는다, 폴리그래프가 들어갈 수 있다"
+  },
+  {
+   "n": 41,
+   "title": "eCFR · 10 CFR Part 709 (DOE Counterintelligence Evaluation Program)",
+   "url": "https://www.ecfr.gov/current/title-10/chapter-III/part-709",
+   "kind": "reference",
+   "note": "에너지부 방첩 평가 — 폴리그래프 검사 대상 직위"
+  },
+  {
+   "n": 42,
+   "title": "eCFR · DFARS 252.223-7004 Drug-Free Work Force",
+   "url": "https://www.ecfr.gov/current/title-48/chapter-2/subchapter-H/part-252/subpart-252.2/section-252.223-7004",
+   "kind": "reference",
+   "note": "국방부 계약 회사의 약물 없는 직장 프로그램 — 민감 직위 직원 검사"
+  },
+  {
+   "n": 43,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 44,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 45,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 46,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+  },
+  {
+   "n": 47,
+   "title": "Microsoft Learn · Group Policy overview for Windows Server",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 48,
+   "title": "LG CNS 보도자료 · 퍼플랩 액티브 디렉터리 공격 기법 보고서",
+   "url": "https://www.lg.co.kr/media/release/28109",
+   "kind": "news",
+   "date": "2024-09",
+   "note": "대표 AD 공격 기법 10가지 — 커버로스팅·DCSync·골든 티켓 등과 방어 권고(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 49,
+   "title": "Microsoft Lifecycle · Windows Server 2022",
+   "url": "https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2022",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "연장 지원 종료 2031-10-14"
+  },
+  {
+   "n": 50,
+   "title": "Microsoft Learn · Locating Active Directory Domain Controllers",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator",
+   "kind": "reference",
+   "note": "DNS SRV 기록으로 DC 찾기"
+  },
+  {
+   "n": 51,
+   "title": "Microsoft Learn · ActiveDirectory PowerShell Module",
+   "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/",
+   "kind": "reference",
+   "note": "Get-ADUser·Get-ADComputer 등"
+  },
+  {
+   "n": 52,
+   "title": "RFC 1918 · Address Allocation for Private Internets",
+   "url": "https://www.rfc-editor.org/rfc/rfc1918",
+   "kind": "reference",
+   "note": "사설 주소 대역 10/8·172.16/12·192.168/16"
+  },
+  {
+   "n": 53,
+   "title": "Microsoft Learn · Exchange Server architecture",
+   "url": "https://learn.microsoft.com/en-us/exchange/architecture/architecture",
+   "kind": "reference"
+  }
+ ]
+}
