@@ -1,0 +1,1245 @@
+{
+  "id": "spacex-starshield-embedded-platform",
+  "company": "SpaceX",
+  "role": "Starshield 임베디드 소프트웨어 엔지니어 · 플랫폼",
+  "team": "Starshield Software · Platform",
+  "jobs": [
+    "ats-greenhouse:spacex:8880385002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "정부·국방 고객용 위성 사업 스타실드(Starshield)에서 위성·지상 장비가 **켜지고, 돌고, 안전하게 지켜지는 바닥 소프트웨어** — 초기 부트로더(전원을 켜면 맨 먼저 도는 프로그램)·리눅스 커널·드라이버·CPU 와 FPGA 를 다루는 펌웨어 — 를 맡습니다. 만든 코드는 개발·시험·궤도 운용까지 직접 책임집니다.[1]",
+    "env": "캘리포니아 호손 근무입니다.[1] 스타실드는 스타링크 기술과 발사 능력으로 정부에 지구 관측·통신·탑재체 호스팅을 제공하는 사업이고,[8] 공고는 '정보기관·국방에 정보를 제때 확실하게 전하려고 튼튼한 임베디드 시스템을 빨리 띄우고 고친다'고 소개했습니다.[1] 스타링크 쪽은 위성 리눅스 컴퓨터가 회사가 서명한 소프트웨어만 돌고 대략 매주 새 판을 올린다고 밝혔습니다.[3][4]",
+    "oneline": "스타링크 OS/플랫폼 자리와 업무가 거의 같지만[2] **보안 부팅을 '지원'이 아니라 '설계·구현'** 하고, 플랫폼과 임무 소프트웨어 사이 접점을 정하며, **최고 기밀(Top Secret) 인가와 ITAR 신분이 조건**입니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Maintain and update in-house branches of open-source software such as Linux, Buildroot, and U-Boot",
+      "short": "리눅스 커널·Buildroot·U-Boot 를 회사용으로 고친 갈래를 관리하고, 원본 새 판을 따라 올리는 일.",
+      "why": "공고는 이 팀이 초기 부트로더·리눅스 커널·드라이버까지 '응용 소프트웨어가 기대는 층'을 만든다고 적었습니다.[1] 공개된 스타링크 단말 분석에서도 부팅을 **회사가 손본 U-Boot** 가 이어받았습니다.[6] 원본에 회사 패치를 얹은 갈래가 있으면 원본 새 판·보안 수정이 나올 때마다 옮겨 줄 사람이 필요합니다 {추론}.",
+      "actually": {
+        "intro": "세 오픈소스가 맡는 일과 '회사 갈래 관리'의 뜻입니다.",
+        "items": [
+          "**U-Boot** — 커널보다 먼저 돌아 메모리를 깨우고 커널 이미지를 읽어 넘기는 부트로더. 서명된 이미지만 넘기게 설정할 수 있다.[12]",
+          "**Linux 커널** — 장치 드라이버와 네트워크를 품은 운영체제 핵심. 버스·장치·드라이버를 짝짓는 틀이 있다.[15]",
+          "**Buildroot** — 크로스 컴파일러(다른 CPU 용으로 빌드하는 도구)·커널·부트로더·루트 파일 시스템을 한 번에 구워 장비에 올릴 이미지를 만든다.[13]",
+          "**어느 커널을 기준으로 삼나** — 커널은 몇 개 판을 '장기 지원(longterm)'으로 정해 중요한 버그 수정만 오래 옮겨 준다.[14] 회사 갈래는 보통 이런 판 위에 얹는다 {추론}.",
+          "**옮기기** — 원본 새 판 위에 회사 패치를 다시 얹고(rebase) 충돌을 풀고, 본류에 이미 들어간 패치는 뺀다 {추론}.",
+          "**보안 수정 따라가기** — 커널 안정판에 들어가는 수정은 본류에 먼저 들어간 것만 받는 규칙이 있어,[39] 그 수정을 회사 갈래로 가져와 장비에 내보낸다 {추론}."
+        ]
+      },
+      "flows": [
+        {
+          "caption": "원본 새 판을 회사 갈래로 옮기는 흐름(보통 이런 순서) {추론}",
+          "steps": [
+            "원본 새 판 · 커널 장기 지원판·U-Boot·Buildroot 가 새 판을 낸다",
+            "패치 다시 얹기 · 회사 패치를 rebase, 충돌 해결",
+            "빌드 · Buildroot 로 전체 이미지를 굽는다",
+            "시험대 · 실제 보드·비행 컴퓨터 시험대에서 부팅·회귀 시험",
+            "배포 · 몇 기 먼저, 문제 없으면 전체로"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "언제 새 판으로 옮길지는 팀이 정합니다 {추론}. 지원자는 **git 으로 패치 묶음을 새 기준 위에 다시 얹고 충돌을 푸는 일**, 커널·U-Boot 를 직접 빌드해 보드에서 부팅해 본 경험이면 출발선입니다 {추론}.",
+      "refs": [
+        1,
+        6,
+        12,
+        13,
+        14,
+        15,
+        39
+      ],
+      "study": [
+        "melp-ko",
+        "bootlin-el",
+        "buildroot-manual",
+        "pro-git-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Design and implement platform security: secure boot, runtime integrity, and the features that keep this layer trustworthy on orbit",
+      "short": "회사가 서명한 것만 부팅하고, 켠 뒤에도 바뀌지 않았음을 확인하는 보안 장치를 직접 설계·구현하는 일.",
+      "why": "공고 소개가 이 팀을 '우주선과 지상 시스템을 부팅하고, 돌리고, **지키는**' 소프트웨어 팀이라고 했습니다.[1] 위성은 손으로 고칠 수 없고 통신이 주기적으로 끊기며 방사선으로 저장 장치 비트가 뒤집히기도 하는 환경이라,[10] 국방 고객의 정보를 다루는 장비는 바닥부터 스스로를 확인할 수 있어야 합니다 {추론}. 스타링크 쪽은 위성이 SpaceX 가 서명한 소프트웨어만 돌린다고 밝혔고,[4] 회사 보안 글은 보안 부팅을 다층 방어의 한 겹으로 들었습니다.[5]",
+      "actually": {
+        "intro": "회사는 스타실드의 보안 설계를 공개하지 않았습니다. 공개된 스타링크 단말 분석과 공개 설계 문서로 본 '보통 이런 구조'입니다.",
+        "items": [
+          "**믿음의 사슬(보안 부팅)** — 칩 안 첫 코드가 다음 단계 이미지의 서명·해시를 확인하고, 그 단계가 또 다음을 확인한다(ROM → TF-A → U-Boot → 커널).[6][16]",
+          "**U-Boot 서명 확인** — 빌드 때 이미지 해시에 서명하고, 부팅 때 U-Boot 안 공개키로 확인한다.[12]",
+          "**실행 중 무결성(runtime integrity)** — 켠 뒤에도 읽기 전용 파일 시스템이 바뀌지 않았는지 블록 해시로 확인(dm-verity),[17] 실행한 파일을 해시로 재서 목록에 쌓는 커널 기능(IMA)도 있다.[18]",
+          "**공격 사례에서 배우기** — 전압을 순간 흔들어 스타링크 단말의 서명 확인을 건너뛴 공격이 2022년 공개됐고 회사는 업데이트로 대응했다.[7]",
+          "**키 관리** — 서명 키를 어디에 두고 누가 서명하나, 키가 새면 어떻게 바꾸나 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "믿음의 사슬 흉내 — 한 단계만 바뀌어도 거기서 멈춘다",
+          "body": "빌드 때 단계마다 해시를 적어 두고(실제로는 이 목록에 서명한다), 부팅 때 차례로 견줍니다.",
+          "lang": "python",
+          "code": "import hashlib\nstages = {\"bl2\": b\"bl2-code\", \"uboot\": b\"u-boot-code\", \"kernel\": b\"kernel-code\"}\nmanifest = {k: hashlib.sha256(v).hexdigest() for k, v in stages.items()}\ndef boot(images):\n    for name in [\"bl2\", \"uboot\", \"kernel\"]:\n        if hashlib.sha256(images[name]).hexdigest() != manifest[name]:\n            return f\"{name}: hash mismatch -> stop\"\n    return \"all stages verified -> userspace\"\nprint(boot(stages))\nbad = dict(stages); bad[\"uboot\"] = b\"u-boot-code+patch\"\nprint(boot(bad))\n# 출력:\n# all stages verified -> userspace\n# uboot: hash mismatch -> stop"
+        },
+        {
+          "title": "측정값 쌓기 — 순서까지 기록된다",
+          "body": "IMA·TPM 이 쓰는 '덧붙여 해시하기(extend)'입니다. 새 값 = 해시(이전 값 + 측정값)라 지울 수 없고, 같은 파일이라도 실행 순서가 다르면 결과가 다릅니다.[18]",
+          "lang": "python",
+          "code": "import hashlib\ndef run(files):\n    pcr = b\"\\x00\" * 32\n    for f in files:\n        pcr = hashlib.sha256(pcr + hashlib.sha256(f).digest()).digest()\n    return pcr\na = run([b\"/sbin/init\", b\"/usr/bin/mission_app\"])\nb = run([b\"/usr/bin/mission_app\", b\"/sbin/init\"])\nprint(\"pcr\", a.hex()[:16]); print(\"order swapped same?\", a == b)\n# 출력:\n# pcr 9e3565958b200a33\n# order swapped same? False"
+        }
+      ],
+      "how_far": "스타링크 OS/플랫폼 공고는 같은 일을 'Support' 라고 적었는데 이 공고는 **'Design and implement'** 입니다.[1][2] 정책(무엇을 막을지)은 보안 담당·고객 요구와 함께 정하겠지만 {추론}, 부트 단계마다 확인이 실제로 켜지게 만들고 새 보드·새 판에서도 깨지지 않게 하는 코드는 이 자리 몫입니다 {추론}. 최소선은 U-Boot 서명 부팅과 dm-verity 를 직접 켜 보고, 서명 안 된 이미지가 거부되는 로그를 남겨 본 경험입니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        10,
+        12,
+        16,
+        17,
+        18
+      ],
+      "study": [
+        "uboot-fit",
+        "tfa-tbb",
+        "dm-verity",
+        "kernel-ima",
+        "quarkslab"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Support Platform-specific test infrastructure",
+      "short": "부트로더·커널·드라이버처럼 바닥 기능을 자동으로 시험하는 장비와 코드를 돌보는 일.",
+      "why": "공고는 개발·시험·궤도 지원까지 이 팀이 맡는다고 적었습니다.[1] 바닥 기능은 실제 보드가 있어야 시험되니 따로 시험대가 필요합니다 {추론}. SpaceX 는 비행 컴퓨터·센서를 붙인 시험대(HITL)와 한 달 약 100만 번의 CI 빌드를 돌린다고 소개했습니다.[26]",
+      "actually": {
+        "items": [
+          "**보드 시험대** — 실제 보드 여러 대를 전원·시리얼 콘솔째 원격으로 켜고 끄며 새 이미지를 시험한다 {추론}. 회사는 비행 컴퓨터를 붙인 맞춤 시험대를 쓴다.[26]",
+          "**부팅·보안 시험** — 새 이미지가 끝까지 부팅하는지, 서명 틀린 이미지는 정말 거부되는지 {추론}.",
+          "**커널 안 시험** — 커널에는 단위 시험 틀(KUnit)이 있어 드라이버 일부를 하드웨어 없이 시험할 수 있다.[25]",
+          "**CI 연결** — 코드를 합칠 때마다 자동으로 빌드·시험하고, 실패하면 누가 고칠지 정한다.[26]"
+        ]
+      },
+      "how_far": "시험대를 새로 설계하기보다 **기존 시험이 계속 돌게 유지하고 새 기능에 시험을 붙이는 일**이 먼저입니다 {추론}. 파이썬으로 시리얼 로그를 읽어 통과·실패를 가르는 스크립트 정도를 써 봤으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        25,
+        26
+      ],
+      "study": [
+        "kunit",
+        "so-testing",
+        "bootlin-el"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own device drivers and board-level firmware for in-house and vendor components",
+      "short": "회사가 만든 부품과 사 온 부품을 리눅스가 쓸 수 있게 드라이버와 보드 펌웨어를 맡는 일.",
+      "why": "공고 소개가 'Starshield 비행체 노드의 CPU 와 FPGA 하드웨어를 확실하게 제어하는 데 필요한 모든 펌웨어'를 이 팀 범위로 적었습니다.[1] 리눅스에서 하드웨어를 쓰려면 그 장치의 드라이버가 있어야 합니다.[15] 업무 줄은 'Support' 가 아니라 **'Own'** 입니다.[1]",
+      "actually": {
+        "items": [
+          "**드라이버 모델** — 장치·버스·드라이버를 짝지어 장치가 보이면 드라이버가 붙게 하는 커널의 틀.[15]",
+          "**드라이버 기본기** — 문자 장치·동시성(락)·인터럽트·DMA(CPU 대신 장치가 메모리를 옮기는 것). 고전 교재가 이 순서로 설명한다.[35]",
+          "**FPGA 다루기** — 커널에는 FPGA 를 프로그램하는 'FPGA Manager' 와, 프로그램하는 동안 잘못된 신호가 새지 않게 막는 'Bridge' 틀이 따로 있다.[21]",
+          "**보드 수준 펌웨어** — 장치 트리(보드에 어떤 장치가 어디 있는지 알려 주는 표)·전원 순서·부트로더의 보드 초기화 {추론}.",
+          "**사 온 부품** — 제조사가 준 드라이버를 회사 커널 판에 맞게 고치고 버그를 잡는다 {추론}."
+        ]
+      },
+      "how_far": "\"Own\" 이라 고장이 나면 이 자리가 먼저 불립니다 {추론}. 작은 문자 장치 드라이버나 I2C 센서 드라이버를 **처음부터 하나 써서 보드에서 돌려 본** 정도가 출발선이고,[36] 공개 교육 과정도 그런 실습을 둡니다.[36]",
+      "refs": [
+        1,
+        15,
+        21,
+        35,
+        36
+      ],
+      "study": [
+        "ldd3",
+        "bootlin-kernel",
+        "kernel-driver-model",
+        "kernel-fpga"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Define and maintain interfaces between the platform layer and userspace / mission software",
+      "short": "임무 소프트웨어가 바닥(커널·드라이버)을 어떤 창구로 쓰는지 정하고, 판이 바뀌어도 안 깨지게 지키는 일.",
+      "why": "공고는 이 팀을 '응용 소프트웨어가 기대는 층'이라고 소개했습니다.[1] 위에서 도는 임무 소프트웨어 팀은 바닥이 바뀌어도 자기 코드가 계속 돌기를 바랍니다 {추론}. 리눅스도 커널 안쪽 함수는 자주 바꾸되, 사용자 프로그램이 쓰는 시스템 호출 창구는 깨지 않는다는 원칙을 문서로 두었습니다.[20]",
+      "actually": {
+        "items": [
+          "**창구의 종류** — 장치 파일과 ioctl, sysfs, 네트워크 장치, 공유 메모리 같은 것으로 임무 소프트웨어가 장치를 쓴다 {추론}.",
+          "**안정성 등급** — 커널은 사용자 공간 창구를 '안정·시험·폐기 예정' 같은 등급으로 문서화하고, 안정 창구는 적어도 2년 하위 호환을 약속한다.[19]",
+          "**판 번호와 하위 호환** — 메시지 구조에 판 번호를 두고, 새 칸은 끝에만 붙인다 {추론}.",
+          "**문서** — 창구마다 무엇을 보장하고 무엇을 안 하는지 적어 둔다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "새 칸을 가운데 넣으면 옛 프로그램이 틀린 값을 읽는다",
+          "body": "플랫폼이 보내는 상태 구조(판 번호·온도·플래그)에 전압 칸을 더하는 두 방법입니다. 옛 임무 프로그램은 여전히 앞 10바이트를 옛 모양으로 읽습니다.",
+          "lang": "python",
+          "code": "import struct\nv1 = struct.Struct(\"<IIH\")       # version, temp_mC, flags\nv2_mid = struct.Struct(\"<IHIH\")   # version, NEW voltage, temp_mC, flags\nv2_end = struct.Struct(\"<IIHH\")   # version, temp_mC, flags, NEW voltage\nmsg = v2_mid.pack(2, 3300, 41500, 1)\nprint(\"old app reads mid-insert:\", v1.unpack(msg[:v1.size]))\nmsg = v2_end.pack(2, 41500, 1, 3300)\nprint(\"old app reads end-append:\", v1.unpack(msg[:v1.size]))\n# 출력:\n# old app reads mid-insert: (2, 2719747300, 0)\n# old app reads end-append: (2, 41500, 1)"
+        }
+      ],
+      "how_far": "창구를 '정의'한다는 것은 혼자 정한다는 뜻이 아니라 임무 소프트웨어 팀과 맞춰 문서로 남긴다는 뜻입니다 {추론}. 사용자 프로그램이 쓰는 장치 창구(ioctl·sysfs)를 하나 만들어 보고, 판이 바뀔 때 하위 호환을 어떻게 지켰는지 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        19,
+        20
+      ],
+      "study": [
+        "kernel-abi",
+        "ldd3",
+        "tlpi-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Work with Electrical, FPGA, and application software teams to take boards from prototype through on-orbit operations",
+      "short": "회로·FPGA·응용 소프트웨어 팀 사이에서 보드를 시제품부터 궤도 운용까지 데려가는 일.",
+      "why": "바닥 소프트웨어는 아래로는 회로·FPGA, 위로는 응용 소프트웨어와 맞닿아 있습니다 {추론}. 공고는 이 팀이 만든 것을 개발·시험·궤도 지원까지 끝까지 맡는다고 적었습니다.[1] 스타링크 쪽은 소프트웨어 개발자가 생산 현장 옆에서 일하고 생산 라인의 위성으로 시험한다고 했습니다.[3]",
+      "actually": {
+        "items": [
+          "**전기 팀과** — 보드 회로가 바뀌면 장치 트리·전원 순서를 맞춘다. 안 켜질 때 하드웨어 문제인지 소프트웨어 문제인지 가른다 {추론}.",
+          "**FPGA 팀과** — FPGA 가 노출하는 레지스터 지도를 받아 드라이버로 옮기고, FPGA 이미지를 언제 어떻게 올릴지 맞춘다.[21][22]",
+          "**응용 소프트웨어 팀과** — 그들이 쓸 창구와 성능 약속을 맞춘다(업무 5줄) {추론}.",
+          "**궤도 운용** — 궤도에서 나온 문제를 텔레메트리(원격 상태 기록)로 분석해 소프트웨어로 피해 간다 {추론}. SpaceX 는 로켓에 디버거를 못 붙이니 모든 것에 지표를 단다고 발표했다.[27]"
+        ]
+      },
+      "how_far": "프로젝트 관리자가 아니라 **기술 문제를 들고 직접 가서 푸는** 역할입니다 {추론}. 데이터시트·회로도를 읽고 '이 핀이 이 레지스터'라고 짚을 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        3,
+        21,
+        22,
+        27
+      ],
+      "study": [
+        "melp-ko",
+        "kernel-fpga"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in computer science, engineering, math, or scientific discipline; OR 2+ years of professional experience in software development in lieu of a degree",
+      "short": "컴퓨터·공학·수학·과학 학사, 또는 학위 대신 소프트웨어 개발 경력 2년.",
+      "why": "SpaceX 공고 다수가 같은 틀로 학위와 실무 경력을 바꿔 칠 수 있게 적습니다.[1][2][37]",
+      "actually": {
+        "items": [
+          "**학위 길** — 전공이 컴퓨터가 아니어도 공학·수학·과학이면 된다.[1]",
+          "**경력 길** — 소프트웨어 개발 2년. 스타링크 같은 자리 공고는 인턴도 센다고 적었지만 이 공고에는 그 말이 없다.[1][2]"
+        ]
+      },
+      "how_far": "기본 문턱입니다. 실제 판단은 다음 줄(C·C++·Rust 시스템 개발)과 우대 줄의 커널·보안 부팅 경험으로 갈립니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        37
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "System-level development experience in C, C++, or Rust",
+      "short": "C·C++·Rust 중 하나로 운영체제 가까운 '시스템 수준' 코드를 짜 본 경험.",
+      "why": "부트로더·커널·드라이버는 C 로 쓰여 있습니다 {추론}. 스타링크 위성·지상 소프트웨어는 거의 C++ 이고,[3] 리눅스 커널은 Rust 코드를 위한 문서·빠른 시작 안내를 따로 두고 있습니다.[24] 같은 스타링크 공고는 파이썬까지 넣었지만 이 공고는 세 시스템 언어만 적었습니다.[1][2]",
+      "actually": {
+        "items": [
+          "**'시스템 수준'의 뜻** — 메모리·포인터·비트를 직접 다루고, 운영체제 기능(시스템 호출·인터럽트·장치)과 맞닿은 코드 {추론}.",
+          "**C** — 커널·U-Boot·드라이버 코드 {추론}.",
+          "**C++** — 위성의 대부분 제어 소프트웨어. 시작할 때 메모리를 다 잡고 그 뒤로는 새로 잡지 않는다.[3]",
+          "**Rust** — 메모리 실수를 언어가 막아 주는 시스템 언어. 커널 안에서도 쓸 수 있다.[24]"
+        ]
+      },
+      "level": {
+        "basic": "C 로 포인터·구조체·비트 연산을 쓰고, 시스템 호출로 파일·소켓을 다룬다 {추론}",
+        "work": "C 로 메모리를 직접 관리하는 코드를 쓰고 gdb 로 고친다. 크로스 컴파일해 보드에서 돌린다 {추론}",
+        "team": "커널·부트로더의 C 코드를 읽고 고치며, 동적 할당 없이 정해진 시간 안에 도는 코드를 쓴다.[3]"
+      },
+      "how_far": "\"or\" 라 하나만 깊어도 문턱은 넘습니다.[1] 다만 업무 대부분이 커널·U-Boot 의 C 코드를 읽는 일이라 C 는 사실상 필요합니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        3,
+        24
+      ],
+      "study": [
+        "melp-ko",
+        "tlpi-ko",
+        "rust-book-ko",
+        "rust-kernel"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+      "short": "입사 뒤 미국 정부의 최고 기밀 인가를 받아 유지해야 하고, 못 받으면 업무 조정이나 해고까지 될 수 있다.",
+      "why": "스타실드는 국가 안보 사업이고,[8] 공고도 고객을 정보기관과 국방이라고 적었습니다.[1] 스타실드가 정찰국(NRO)과의 기밀 계약으로 위성망을 만든다는 익명 소식통 보도도 있습니다.[9]",
+      "actually": {
+        "items": [
+          "**순서** — 입사 제안을 받은 뒤 신청을 시작하고, 당장 필요 없더라도 빨리 시작하라고 공고가 권했다.[1]",
+          "**조사** — 최고 기밀 같은 고민감 직위는 Tier 5 신원 조사이고 SF-86 질문서를 쓴다.[28]",
+          "**못 받으면** — 업무를 바꾸거나 고용을 끝낼 수 있다고 공고가 밝혔다.[1]",
+          "**수당** — 유효한 인가가 있는 사람이 기밀 사업에 정식으로 들어가면 기본급의 10%(연 최대 $20,000)를 더 준다고 같은 공고에 적혀 있다.[1]"
+        ]
+      },
+      "how_far": "지원 때 인가가 있을 필요는 없습니다.[1] 다만 최고 기밀 인가는 보통 미국 시민권자에게 나온다고 알려져 있어 {추론}, 시민권이 없으면 이 줄이 사실상 문턱입니다.",
+      "refs": [
+        1,
+        8,
+        9,
+        28
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work extended hours and weekends as needed",
+      "short": "필요하면 야근·주말 근무를 할 수 있어야 한다는 조건.",
+      "why": "공고 '추가 요건' 칸에 따로 적힌 조건입니다.[1] 같은 회사 스타링크 OS/플랫폼 공고에도 같은 문장이 있습니다.[2]",
+      "actually": {
+        "items": [
+          "**몰리는 때** — 발사 전, 새 보드가 처음 들어올 때, 궤도에서 문제가 났을 때 {추론}.",
+          "**당직** — 이 공고에는 당직 순번이 적혀 있지 않다.[1]"
+        ]
+      },
+      "how_far": "면접에서 근무 시간과 당직을 직접 물어보는 것이 좋습니다 {추론}.",
+      "refs": [
+        1,
+        2
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+      "why": "우주 기술은 미국 국무부의 무기 수출 규정(ITAR) 대상이고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[29] 그래서 SpaceX 공고 거의 전부에 이 문장이 붙습니다.[1][2]",
+      "actually": {
+        "items": [
+          "**지원 가능** — 미국 시민·국민, 영주권자, 난민, 망명자.[1]",
+          "**그 밖** — 국무부 허가를 받을 수 있으면 된다고 적었지만, 회사가 허가를 받아 줄지는 공고에 없다.[1]",
+          "**간주 수출** — 미국 안에서 외국인 직원에게 기술을 보여 주는 것도 수출이다.[29]"
+        ]
+      },
+      "how_far": "한국 국적만 있다면 이 공고에 지원하기 어렵습니다. 이 자리는 최고 기밀 인가까지 걸려 있어 더 그렇습니다.[1][29]",
+      "refs": [
+        1,
+        2,
+        29
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않고 실력과 자격으로만 뽑는다는 고용 평등 안내.",
+      "why": "미국 고용 평등 법이 이런 기준으로 채용을 차별하는 것을 금지하며, 회사들이 공고 끝에 이 문장을 붙입니다.[30]",
+      "actually": {
+        "items": [
+          "**요건이 아니다** — 지원자가 채울 조건이 아니라 회사의 약속이다.[30]",
+          "**보호 기준** — 인종·피부색·종교·성별·출신·나이·장애 등.[1][30]"
+        ]
+      },
+      "how_far": "준비할 것은 없습니다.",
+      "refs": [
+        1,
+        30
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 연락하라는 안내.",
+      "why": "미국 연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 두어야 합니다.[31] 스타실드는 정부 고객 사업입니다.[1][8]",
+      "actually": {
+        "items": [
+          "**적극 조치 계획** — 참전 군인·장애인 고용을 늘리려는 회사 계획서.[31]",
+          "**합리적 편의** — 면접 때 필요한 도움(시간 연장·통역 등)을 요청할 수 있다.[1]"
+        ]
+      },
+      "how_far": "요건이 아닙니다. 필요하면 공고에 적힌 주소로 연락합니다.[1]",
+      "refs": [
+        1,
+        8,
+        31
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing in the Linux kernel",
+      "short": "리눅스 커널 안쪽(드라이버·부팅·보안 기능)을 직접 고쳐 본 경험.",
+      "why": "업무 여섯 줄 중 넷이 커널 안 일입니다(갈래 관리·실행 중 무결성·드라이버·사용자 공간 창구).[1] SpaceX 는 배포판 커널을 그대로 쓰지 않고 평가해 고르며 한 번 고르면 잘 바꾸지 않는다고 발표했습니다.[27]",
+      "actually": {
+        "items": [
+          "**드라이버** — 회사·사 온 부품을 리눅스가 알아보게 하는 코드.[15]",
+          "**보안 기능** — dm-verity·IMA 같은 커널 무결성 기능을 켜고 맞춘다.[17][18]",
+          "**패치 내기** — 커널 공식 절차: 한 패치 한 변경, checkpatch 검사, 관리자 찾기, Signed-off-by.[11]",
+          "**커널 안 시험** — KUnit 으로 드라이버 일부를 시험한다.[25]"
+        ]
+      },
+      "how_far": "커널 모듈 하나를 빌드해 올려 보고 dmesg 로 확인해 본 경험이면 이야기 거리가 됩니다 {추론}. 본류에 받아들여진 작은 패치 하나가 있으면 더 좋습니다 {추론}.",
+      "refs": [
+        1,
+        11,
+        15,
+        17,
+        18,
+        25,
+        27
+      ],
+      "study": [
+        "ldd3",
+        "bootlin-kernel",
+        "kernel-patches",
+        "kunit"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working with computer architecture and modern secure boot flows",
+      "short": "CPU·메모리·캐시 같은 컴퓨터 구조와, 요즘 칩의 보안 부팅 순서를 다뤄 본 경험.",
+      "why": "업무 둘째 줄이 보안 부팅을 설계·구현하는 일이고,[1] 바닥 소프트웨어는 칩 구조를 알아야 씁니다 {추론}.",
+      "actually": {
+        "items": [
+          "**컴퓨터 구조** — 메모리 지도, 캐시, 인터럽트, DMA, 예외 단계(EL0~EL3 같은 권한 층) {추론}.",
+          "**ARM 의 부팅 단계** — 칩 안 ROM → TF-A(BL1·BL2·BL31) → U-Boot → 커널. 단계마다 인증서로 다음 이미지 해시를 확인한다.[16]",
+          "**스타링크 단말의 실제** — 쿼드코어 Cortex-A53 SoC 위에서 TF-A 의 첫 단계가 서명과 SHA-512 해시를 확인했다.[7]"
+        ]
+      },
+      "how_far": "부팅 단계 이름을 외우기보다 **각 단계가 무엇을 믿고 무엇을 확인하는지** 그림으로 그릴 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        7,
+        16
+      ],
+      "study": [
+        "tfa-tbb",
+        "uboot-fit",
+        "quarkslab"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with ARM and/or FPGA SoC embedded systems",
+      "short": "ARM 칩, 또는 CPU 와 FPGA 를 한 칩에 담은 SoC 기반 임베디드 보드를 다뤄 본 경험.",
+      "why": "공고는 이 팀이 스타실드 비행체 노드의 **CPU 와 FPGA 하드웨어**를 제어하는 펌웨어를 맡는다고 적었습니다.[1] 공개 분석에서 스타링크 단말은 ARM Cortex-A53 SoC 를 썼습니다.[7]",
+      "actually": {
+        "items": [
+          "**FPGA SoC 란** — ARM 코어와 다시 짤 수 있는 논리 회로(FPGA)를 한 칩에 담은 것. 예로 AMD Zynq UltraScale+ MPSoC 는 Cortex-A53 네 개·Cortex-R5F 둘과 프로그래머블 로직을 묶었다.[23] 회사가 어느 칩을 쓰는지는 공개되지 않았다.",
+          "**리눅스에서 FPGA 올리기** — FPGA Manager 가 이미지를 쓰고, Region 이 장치 트리와 묶어 올린 뒤 장치를 찾는다.[21][22]",
+          "**크로스 컴파일** — PC 에서 ARM 용으로 빌드한다.[13]",
+          "**연습용 보드** — 공개 교육 과정은 STM32MP1·BeagleBone·i.MX93 같은 ARM 보드로 실습한다.[40]"
+        ]
+      },
+      "how_far": "ARM 보드에 **직접 빌드한 커널과 부트로더를 올려 부팅해 본** 경험이면 이야기 거리가 됩니다 {추론}. FPGA SoC 보드에서 FPGA 이미지를 리눅스로 올려 본 경험이 있으면 'and/or' 의 둘째까지 채웁니다 {추론}.",
+      "refs": [
+        1,
+        7,
+        13,
+        21,
+        22,
+        23,
+        40
+      ],
+      "study": [
+        "melp-ko",
+        "bootlin-el",
+        "kernel-fpga"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with testing, continuous integration, build, deployment, and continuous monitoring",
+      "short": "시험·CI·빌드·배포·운영 감시가 한 줄로 이어지는 흐름을 다뤄 본 경험.",
+      "why": "스타링크는 자주 합치고, CI 에서 망 시뮬레이션을 돌리고, 몇 기 먼저 → 전체로 매주 배포하며 실패하면 되돌린다고 설명했습니다.[3] SpaceX 는 모든 것에 지표를 달고 코드 판과 함께 기록한다고 발표했습니다.[27]",
+      "actually": {
+        "items": [
+          "**시험** — 단위 시험 → 시뮬레이션 → 실제 하드웨어 시험대.[3][26]",
+          "**빌드** — 같은 소스에서 늘 같은 이미지가 나오게(재현 가능한 빌드) {추론}.",
+          "**배포** — 서명 → 몇 기 → 확대 → 문제 시 되돌림.[3]",
+          "**감시** — 배포 뒤 위성이 보내는 상태로 새 판이 괜찮은지 본다.[27]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "스타링크가 밝힌 배포 흐름[3]",
+          "steps": [
+            "합치기 · 주 갈래에 자주 합친다",
+            "CI · 단위 시험·망 시뮬레이션",
+            "몇 기 · 궤도의 몇 기에 올려 시험",
+            "확대 · 지수적으로 나머지에",
+            "되돌림 · 실패하면 옛 판으로"
+          ],
+          "mine_from": 2
+        }
+      ],
+      "how_far": "도구 이름보다 **'이 커널 변경이 궤도의 위성을 못 켜게 만들지 않는다는 걸 어떻게 아나'**에 답할 수 있는 것이 핵심입니다 {추론}.",
+      "refs": [
+        3,
+        26,
+        27
+      ],
+      "study": [
+        "so-blog",
+        "so-testing"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements",
+      "short": "요구가 자주 바뀌는 환경에서도 일을 계속 굴리는 능력.",
+      "why": "공고는 국가 안보 고객이 '느린 사업이나 깨지기 쉬운 소프트웨어를 기다릴 수 없다'며 빨리 띄우고 고치는 방식을 강조했습니다.[1]",
+      "actually": {
+        "items": [
+          "**예** — 시제품 보드 판이 바뀌어 장치 트리·드라이버를 다시 맞춘다 {추론}.",
+          "**예** — 고객 요구로 보안 기능의 우선순위가 바뀐다 {추론}."
+        ]
+      },
+      "how_far": "바뀐 요구를 받아 계획을 고쳐 끝낸 경험 하나를 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to obtain and maintain a Top Secret or Top Secret SCI clearance",
+      "short": "최고 기밀, 또는 그 위 칸막이 정보(SCI) 인가까지 받고 유지할 수 있으면 좋다.",
+      "why": "자격 줄은 최고 기밀(TS)을 조건으로 걸었고, 우대 줄은 SCI 까지 받을 수 있는 사람을 더 반깁니다.[1] SCI 는 특정 정보 칸막이에 따로 읽혀 들어가야 보는 정보입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**받을 수 있나** — 신원 조사가 국적·해외 접촉·재정·전과 등을 본다(SF-86 질문서).[28]",
+          "**유지** — 받고 끝이 아니라 계속 조건을 지켜야 유지된다 {추론}.",
+          "**수당** — 유효한 인가 보유자가 기밀 사업에 정식으로 들어가면 10%(연 최대 $20,000) 수당.[1]"
+        ]
+      },
+      "how_far": "지원 때 인가가 없어도 됩니다 — '받을 수 있다'가 우대 조건입니다.[1]",
+      "refs": [
+        1,
+        28
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "애플리케이션보다 그 아래 — 부팅·커널·드라이버·보안 — 가 궁금한 사람[1]",
+      "보안 부팅을 남이 정한 대로 켜는 것보다 직접 설계해 보고 싶은 사람[1]",
+      "CPU 와 FPGA 가 섞인 보드를 다뤄 보고 싶은 사람[1]",
+      "학위 대신 소프트웨어 실무 2년으로 지원하려는 사람[1]"
+    ],
+    "hard": [
+      "최고 기밀 인가를 받아 유지해야 하고, 못 받으면 해고될 수 있다[1]",
+      "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][29]",
+      "필요하면 야근·주말 근무가 조건이다[1]",
+      "호손(캘리포니아) 근무다[1]",
+      "기밀 사업이라 한 일을 밖에 말하기 어렵다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "ROM 에서 임무 소프트웨어까지, 각 단계는 무엇으로 다음 단계를 믿나요? 켠 뒤에는 무엇으로 확인하나요?",
+      "a": "업무 둘째 줄 — 인증서·해시로 이어지는 믿음의 사슬, U-Boot 서명, dm-verity·IMA.[12][16][17][18]"
+    },
+    {
+      "q": "회사 패치 200개가 얹힌 커널을 새 장기 지원판으로 옮겨야 합니다. 어떻게 하겠어요?",
+      "a": "업무 첫 줄 — 본류에 들어간 패치 빼기, rebase, 시험대 회귀 시험.[1][14]"
+    },
+    {
+      "q": "임무 소프트웨어 팀이 쓰는 상태 구조에 칸 하나를 더해야 합니다. 옛 프로그램이 안 깨지게 하려면?",
+      "a": "업무 다섯째 줄 — 판 번호·끝에 붙이기·안정 창구 원칙.[19][20]"
+    },
+    {
+      "q": "FPGA 이미지가 바뀌었는데 리눅스에서 장치가 안 보입니다. 어디부터 보겠어요?",
+      "a": "FPGA Manager·Region·장치 트리 순서와 FPGA 팀이 준 레지스터 지도.[21][22]"
+    },
+    {
+      "q": "시제품 보드에 전원을 넣었는데 콘솔에 아무것도 안 찍힙니다. 무엇부터 보겠어요?",
+      "a": "업무 여섯째 줄 — 하드웨어 문제와 소프트웨어 문제를 가르는 순서.[1]"
+    }
+  ],
+  "resources": [
+    {
+      "id": "so-blog",
+      "title": "Network protocols in orbit: Building a space-based ISP",
+      "by": "Charles R. Martin · Ben Popper · Stack Overflow Blog · 2021",
+      "kind": "doc",
+      "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "스타링크 소프트웨어 리드 인터뷰. 언어·시험 층·몇 기 먼저 → 확대·되돌림 배포 — 회사가 바닥 소프트웨어를 어떻게 내보내는지 보는 회사 쪽 설명."
+    },
+    {
+      "id": "so-testing",
+      "title": "Testing software so it's reliable enough for space",
+      "by": "Stack Overflow Blog · 2021",
+      "kind": "doc",
+      "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "SpaceX 의 비행 컴퓨터 시험대(HITL)와 CI 규모 — 업무 '시험 인프라' 줄과 우대 CI 줄."
+    },
+    {
+      "id": "melp-ko",
+      "title": "임베디드 리눅스 프로그래밍 완전정복",
+      "by": "프랭크 바스케즈 · 크리스 시먼즈 · 김기주 · 김병극 · 송지연 옮김 · 에이콘출판 · 2023",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000009264952",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "툴체인·U-Boot·장치 트리·커널·루트 파일 시스템·Buildroot 를 한 권으로 — 업무 첫 줄과 보드 시제품 줄의 바닥 전체."
+    },
+    {
+      "id": "ldd3",
+      "title": "Linux Device Drivers, Third Edition",
+      "by": "Jonathan Corbet · Alessandro Rubini · Greg Kroah-Hartman · O'Reilly",
+      "kind": "book",
+      "url": "https://lwn.net/Kernel/LDD3/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "드라이버 줄을 위한 고전. 문자 장치·동시성·장치 모델·DMA·ioctl. 옛 커널 기준이라 API 는 낡았으니 개념용으로 읽는다."
+    },
+    {
+      "id": "tlpi-ko",
+      "title": "리눅스 API 의 모든 것 (The Linux Programming Interface)",
+      "by": "마이클 커리스크 · 김기주 외 옮김 · 에이콘출판",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A6%AC%EB%88%85%EC%8A%A4%20API%EC%9D%98%20%EB%AA%A8%EB%93%A0%20%EA%B2%83",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "사용자 프로그램 쪽에서 본 시스템 호출·파일·ioctl·메모리 — '시스템 수준 C' 자격 줄과 임무 소프트웨어 창구 줄을 반대편에서 이해하기."
+    },
+    {
+      "id": "bootlin-el",
+      "title": "Embedded Linux system development training",
+      "by": "Bootlin",
+      "kind": "course",
+      "url": "https://bootlin.com/training/embedded-linux/",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "why": "툴체인·U-Boot·커널 빌드·루트 파일 시스템·Buildroot 를 ARM 보드로 실습. 교재(슬라이드)는 무료로 공개돼 있다."
+    },
+    {
+      "id": "bootlin-kernel",
+      "title": "Embedded Linux kernel and driver development training",
+      "by": "Bootlin",
+      "kind": "course",
+      "url": "https://bootlin.com/training/kernel/",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "why": "장치 트리·장치 모델·인터럽트·락, I2C 드라이버 직접 쓰기 — 'Own device drivers' 줄과 커널 우대 줄."
+    },
+    {
+      "id": "kernel-driver-model",
+      "title": "Driver Model — The Linux Kernel documentation",
+      "by": "Linux kernel",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/driver-api/driver-model/index.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "버스·장치·드라이버를 짝짓는 틀과 platform 장치 — 자체 부품 드라이버를 쓸 때 출발점."
+    },
+    {
+      "id": "kernel-fpga",
+      "title": "FPGA Subsystem — The Linux Kernel documentation",
+      "by": "Linux kernel",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/driver-api/fpga/index.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "FPGA Manager·Bridge·Region — 'CPU 와 FPGA 하드웨어를 제어하는 펌웨어'와 FPGA SoC 우대 줄을 리눅스 쪽에서."
+    },
+    {
+      "id": "kernel-abi",
+      "title": "Linux ABI description — The Linux Kernel documentation",
+      "by": "Linux kernel",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/admin-guide/abi.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "사용자 공간 창구를 안정성 등급으로 나눠 문서화하는 법 — '플랫폼과 임무 소프트웨어 사이 창구 정의' 줄의 본보기."
+    },
+    {
+      "id": "kernel-patches",
+      "title": "Submitting patches: the essential guide to getting your code into the kernel",
+      "by": "Linux kernel",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/process/submitting-patches.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "커널 우대 줄을 채우는 공식 절차 — 한 패치 한 변경, checkpatch, 관리자 찾기, Signed-off-by."
+    },
+    {
+      "id": "kunit",
+      "title": "KUnit — Linux Kernel Unit Testing",
+      "by": "Linux kernel",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/dev-tools/kunit/index.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "커널 코드를 하드웨어 없이 단위 시험하는 틀 — 시험 인프라 줄과 시험·CI 우대 줄."
+    },
+    {
+      "id": "uboot-fit",
+      "title": "U-Boot FIT Signature Verification",
+      "by": "U-Boot",
+      "kind": "doc",
+      "url": "https://docs.u-boot.org/en/latest/usage/fit/signature.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "U-Boot 가 서명된 커널만 넘기게 하는 법 — 보안 부팅 설계 줄의 부트로더 쪽."
+    },
+    {
+      "id": "tfa-tbb",
+      "title": "Trusted Firmware-A · Trusted Board Boot",
+      "by": "Trusted Firmware 프로젝트",
+      "kind": "doc",
+      "url": "https://trustedfirmware-a.readthedocs.io/en/latest/design/trusted-board-boot.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "ARM 칩의 ROM → TF-A → 다음 단계로 이어지는 인증서 사슬 — 보안 부팅 설계 줄과 우대 '보안 부팅 흐름' 줄."
+    },
+    {
+      "id": "dm-verity",
+      "title": "dm-verity",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/admin-guide/device-mapper/verity.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "켠 뒤에도 파일 시스템이 바뀌지 않았는지 확인 — 'runtime integrity'."
+    },
+    {
+      "id": "kernel-ima",
+      "title": "IMA Template Management Mechanism — The Linux Kernel documentation",
+      "by": "Linux kernel",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/security/IMA-templates.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "실행한 파일을 재서 측정 목록에 쌓는 IMA 의 기록 형식 — runtime integrity 의 또 한 방법."
+    },
+    {
+      "id": "quarkslab",
+      "title": "Diving into Starlink's User Terminal Firmware",
+      "by": "Quarkslab · 2023",
+      "kind": "doc",
+      "url": "https://blog.quarkslab.com/starlink.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "SpaceX 보안팀의 도움으로 단말 펌웨어를 분석한 글 — TF-A + 손본 U-Boot + dm-verity 감싸기. 같은 회사 바닥이 실제로 어떻게 생겼는지 보는 가장 가까운 공개 자료."
+    },
+    {
+      "id": "buildroot-manual",
+      "title": "The Buildroot user manual",
+      "by": "Buildroot",
+      "kind": "doc",
+      "url": "https://buildroot.org/downloads/manual/manual.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "툴체인·커널·부트로더·루트 파일 시스템을 한 번에 굽는 법 — 업무 첫 줄의 Buildroot."
+    },
+    {
+      "id": "pro-git-ko",
+      "title": "Pro Git 2판 (한국어 번역)",
+      "by": "Scott Chacon · Ben Straub",
+      "kind": "book",
+      "url": "https://git-scm.com/book/ko/v2",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "rebase·충돌 해결 — 회사 갈래를 원본 새 판으로 옮기는 손기술."
+    },
+    {
+      "id": "rust-book-ko",
+      "title": "The Rust Programming Language (한국어 번역)",
+      "by": "Steve Klabnik · Carol Nichols",
+      "kind": "book",
+      "url": "https://doc.rust-kr.org/",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "자격 줄의 Rust. C 를 이미 안다면 소유권·빌림만으로도 시스템 코드의 메모리 실수를 다르게 보게 된다."
+    },
+    {
+      "id": "rust-kernel",
+      "title": "Rust — The Linux Kernel documentation",
+      "by": "Linux kernel",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/rust/index.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "커널 안에서 Rust 를 쓰는 빠른 시작·코딩 규칙 — Rust 로 시스템 경험을 쌓은 사람이 커널 쪽으로 넘어가는 다리."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "바닥 지도 그리기",
+      "time": "1~2주",
+      "goal": "전원을 켠 순간부터 임무 프로그램이 돌기까지 단계(ROM·TF-A·U-Boot·커널·루트 파일 시스템)와 단계마다 무엇을 확인하는지 설명할 수 있다.",
+      "resources": [
+        "so-blog",
+        "quarkslab",
+        "tfa-tbb",
+        "melp-ko"
+      ],
+      "task": "QEMU 의 ARM 가상 보드로 Buildroot 기본 이미지를 구워 부팅하고, 시리얼 로그에서 단계가 바뀌는 줄에 표시를 단 메모와 '믿음의 사슬' 그림 한 장을 만든다."
+    },
+    {
+      "title": "직접 굽고 갈래 옮기기",
+      "time": "2~4주",
+      "goal": "커널·U-Boot·Buildroot 를 소스에서 빌드하고, 자기 패치를 얹은 갈래를 새 판으로 옮길 수 있다.",
+      "resources": [
+        "melp-ko",
+        "buildroot-manual",
+        "bootlin-el",
+        "pro-git-ko"
+      ],
+      "task": "커널 장기 지원판에 부팅 메시지 한 줄을 찍는 작은 패치 3개를 얹은 갈래를 만들고, 다음 장기 지원판 위로 rebase 해 충돌을 풀고 다시 부팅한다."
+    },
+    {
+      "title": "드라이버 하나와 창구 하나",
+      "time": "3~4주",
+      "goal": "장치 트리에 장치를 적고 드라이버를 써서, 사용자 프로그램이 판 번호가 붙은 창구로 값을 읽게 할 수 있다.",
+      "resources": [
+        "ldd3",
+        "bootlin-kernel",
+        "kernel-driver-model",
+        "kernel-abi",
+        "kunit"
+      ],
+      "task": "가짜 센서(고정 값을 돌려주는 platform 장치) 드라이버를 쓰고 ioctl 로 판 번호가 붙은 구조를 돌려준다. 칸을 하나 더한 2판에서도 1판용 파이썬 읽기 프로그램이 안 깨지는지 시험하고, KUnit 시험 하나를 붙인다."
+    },
+    {
+      "title": "서명 부팅과 실행 중 무결성",
+      "time": "2~3주",
+      "goal": "서명된 이미지만 부팅하고, 켠 뒤 파일 시스템이 바뀌면 알아채는 장비를 만들 수 있다.",
+      "resources": [
+        "uboot-fit",
+        "dm-verity",
+        "kernel-ima"
+      ],
+      "task": "U-Boot FIT 서명을 켜고 서명 안 한 커널이 거부되는 로그를 남긴다. 루트 파일 시스템에 dm-verity 를 걸고 한 바이트를 바꿔 읽기 오류가 나는 것을 확인한다."
+    },
+    {
+      "title": "FPGA SoC 맛보기 (선택)",
+      "time": "계속",
+      "goal": "리눅스에서 FPGA 이미지를 올리고 그 안의 장치를 드라이버로 쓰는 흐름을 안다.",
+      "resources": [
+        "kernel-fpga",
+        "rust-kernel"
+      ],
+      "task": "FPGA SoC 개발 보드가 있으면 FPGA Manager 로 비트스트림을 올리고 장치 트리 조각으로 GPIO 장치를 붙여 본다. 보드가 없으면 커널 문서의 Manager·Bridge·Region 관계를 그림으로 정리한다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 기본급 **Level 1 연 $125,000~$160,000 · Level 2 연 $145,000~$195,000**(호손) — 인가 보유자가 기밀 사업에 들어가면 10%(최대 $20,000) 더. 주식·보너스는 따로",
+    "rows": [
+      {
+        "label": "이 공고 · Level 1",
+        "value": "연 $125,000 ~ $160,000",
+        "amount": 17188,
+        "basis": "공고 · 2026년",
+        "note": "호손 근무 기본급. 수준과 금액은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+      },
+      {
+        "label": "이 공고 · Level 2",
+        "value": "연 $145,000 ~ $195,000",
+        "amount": 19938,
+        "basis": "공고 · 2026년",
+        "note": "막대는 하한 [1]"
+      },
+      {
+        "label": "이 공고 · 인가 수당",
+        "value": "기본급의 10%, 연 최대 $20,000",
+        "basis": "공고 · 2026년",
+        "note": "유효한 인가가 있고 기밀 사업에 정식으로 들어간 뒤부터 [1]"
+      },
+      {
+        "label": "레드먼드 Starlink 임베디드 OS/플랫폼",
+        "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "업무가 거의 같은 스타링크 자리(워싱턴주, 인가 조건 없음). 막대는 Level 1 하한 [2]"
+      },
+      {
+        "label": "호손 Software Engineer (Starshield)",
+        "value": "L1 $125,000~$150,000 · L2 $145,000~$175,000",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 스타실드 소프트웨어 일반 공고. 막대는 Level 1 하한 [37]"
+      },
+      {
+        "label": "New Graduate Software Engineer (Starshield)",
+        "value": "L1 $125,000~$160,000 · L2 $145,000~$195,000",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 팀 신입 공고 — 이 공고와 범위가 같다. 막대는 Level 1 하한 [38]"
+      }
+    ],
+    "how": "SpaceX 공고는 실제 직급과 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적습니다 [1]. 캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터) [32]. 기본급 밖에 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않은 값입니다 {추론}. 회사 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "주식·장기 보상",
+        "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "회사 주식을 할인된 값에 살 수 있다"
+      },
+      {
+        "name": "건강보험",
+        "detail": "종합 의료·안과·치과 보장"
+      },
+      {
+        "name": "퇴직연금",
+        "detail": "401(k) 제도"
+      },
+      {
+        "name": "보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+      },
+      {
+        "name": "병가",
+        "detail": "법 기준 이상의 유급 병가 적립"
+      },
+      {
+        "name": "인가 수당",
+        "detail": "유효한 인가 보유자가 기밀 사업에 들어가면 10%(연 최대 $20,000)"
+      },
+      {
+        "name": "그 밖",
+        "detail": "여러 할인과 혜택"
+      }
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단(2026-12-12 갱신본)을 옮겼다 [1]. 금액·매칭 비율 같은 세부는 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 호손 단지",
+    "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [34]",
+    "note": "공고 근무지는 'Hawthorne, CA' 다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [33]. 기밀 사업 자리라 실제 근무 건물이 이 주소인지는 확인하지 않았다 {추론}."
+  },
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Embedded Software Engineer, Platform (Starshield) (Hawthorne, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8880385002?gh_jid=8880385002",
+      "kind": "posting",
+      "date": "2026-10-08 게시 · 12-12 갱신",
+      "note": "Greenhouse 공개 API 로 원문 확인(12-16) — 스타실드 = 정보기관·국방에 정보를 제때 전달, 팀은 부팅·실행·보안 소프트웨어, 초기 부트로더·커널·드라이버·CPU 와 FPGA 펌웨어, 개발·시험·궤도 지원. 업무 6·자격 2+추가 요건·우대 6. Level 1 $125,000~$160,000 · Level 2 $145,000~$195,000, 인가 수당 10%(최대 $20,000)"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX 채용 · Embedded Software Engineer, OS/Platform (Starlink) (Redmond, WA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8752935002?gh_jid=8752935002",
+      "kind": "posting",
+      "note": "업무가 거의 같은 스타링크 자리 — 보안 부팅은 'Support', 언어에 파이썬 포함, 학위 대신 경력에 인턴 인정, L1 $125,000~$165,000 · L2 $145,000~$200,000 (같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 3,
+      "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+      "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+      "kind": "company",
+      "date": "2021-05-11",
+      "note": "스타링크 소프트웨어 리드 인터뷰 — 거의 C++ + 파이썬 시제품, 임베디드 리눅스, 초기 메모리 할당, 몇 기 먼저 → 되돌림 → 지수적 확대, 매주 배포, CI 망 시뮬레이션, 생산 현장의 개발자(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 4,
+      "title": "Silicon UK · SpaceX Starlink Satellites 'Run Linux Computers In Space'",
+      "url": "https://silicon.co.uk/workspace/spacex-starlink-linux-345634",
+      "kind": "news",
+      "date": "2020-06-09",
+      "note": "스타링크 소프트웨어 책임자 공개 질의응답 보도 — SpaceX 서명 소프트웨어만 실행, 대략 매주 업데이트. 2020년 숫자(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 5,
+      "title": "Starlink · Starlink Welcomes Security Researchers (Bring on the Bugs)",
+      "url": "https://api.starlink.com/public-files/StarlinkWelcomesSecurityResearchersBringOnTheBugs.pdf",
+      "kind": "company",
+      "date": "2022-08",
+      "note": "회사가 직접 쓴 보안 원칙 — 다층 방어·보안 부팅(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 6,
+      "title": "Quarkslab · Diving into Starlink's User Terminal Firmware",
+      "url": "https://blog.quarkslab.com/starlink.html",
+      "kind": "reference",
+      "date": "2023-08-29",
+      "note": "SpaceX 보안팀이 루트 접근을 준 단말 분석 · TF-A + 손본 U-Boot · dm-verity 감싸기(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 7,
+      "title": "Lennert Wouters · Glitched on Earth by Humans (Black Hat USA 2022 발표 자료)",
+      "url": "https://i.blackhat.com/USA-22/Wednesday/US-22-Wouters-Glitched-On-Earth.pdf",
+      "kind": "reference",
+      "date": "2022-08",
+      "note": "쿼드코어 Cortex-A53 SoC · TF-A BL1 의 서명·SHA-512 확인 · 전압 글리치 · 회사의 업데이트 대응(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 8,
+      "title": "SpaceX · Starshield — Supporting National Security",
+      "url": "https://www.spacex.com/starshield",
+      "kind": "company",
+      "note": "스타링크 기술과 발사 능력으로 정부 고객에게 지구 관측·통신·탑재체 호스팅(페이지는 스크립트로 그려져 본문을 직접 못 읽음 — 같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 9,
+      "title": "Reuters · Musk's SpaceX is building spy satellite network for US intelligence agency, sources say (KSL 전재)",
+      "url": "https://www.ksl.com/article/50952595",
+      "kind": "news",
+      "date": "2024-03-16",
+      "note": "스타실드가 정찰국(NRO)과 기밀 계약으로 위성망을 만든다는 익명 소식통 보도 — NRO 는 논평 거부(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 10,
+      "title": "LWN · Introducing Space Grade Linux",
+      "url": "https://lwn.net/Articles/1036168",
+      "kind": "reference",
+      "date": "2025-09-09",
+      "note": "우주 환경의 어려움(통신 끊김·방사선 고장·저장 장치 비트 뒤집힘) — SpaceX 내부 정보는 없음(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 11,
+      "title": "Linux kernel · Submitting patches",
+      "url": "https://docs.kernel.org/process/submitting-patches.html",
+      "kind": "reference",
+      "note": "한 패치 한 변경, checkpatch, MAINTAINERS·get_maintainer.pl, Signed-off-by"
+    },
+    {
+      "n": 12,
+      "title": "U-Boot · FIT Signature Verification",
+      "url": "https://docs.u-boot.org/en/latest/usage/fit/signature.html",
+      "kind": "reference",
+      "note": "mkimage 로 서명, U-Boot 안 공개키로 부팅 때 확인"
+    },
+    {
+      "n": 13,
+      "title": "The Buildroot user manual",
+      "url": "https://buildroot.org/downloads/manual/manual.html",
+      "kind": "reference",
+      "note": "툴체인·커널·부트로더·루트 파일 시스템 생성"
+    },
+    {
+      "n": 14,
+      "title": "kernel.org · Active kernel releases",
+      "url": "https://www.kernel.org/category/releases.html",
+      "kind": "reference",
+      "note": "본류·안정판·장기 지원(longterm)판 — 장기 지원판은 옛 판에 중요한 버그 수정만 옮겨 준다(12-16 확인)"
+    },
+    {
+      "n": 15,
+      "title": "Linux kernel · Driver Model",
+      "url": "https://docs.kernel.org/driver-api/driver-model/index.html",
+      "kind": "reference",
+      "note": "버스·장치·드라이버 짝짓기, platform 장치"
+    },
+    {
+      "n": 16,
+      "title": "Trusted Firmware-A · Trusted Board Boot",
+      "url": "https://trustedfirmware-a.readthedocs.io/en/latest/design/trusted-board-boot.html",
+      "kind": "reference",
+      "note": "인증서 체인으로 부트 단계 이미지 해시를 확인하는 공개 설계"
+    },
+    {
+      "n": 17,
+      "title": "Linux kernel documentation · dm-verity",
+      "url": "https://docs.kernel.org/admin-guide/device-mapper/verity.html",
+      "kind": "reference",
+      "note": "블록 해시 트리로 읽기 전용 파일 시스템 무결성 확인"
+    },
+    {
+      "n": 18,
+      "title": "Linux kernel · IMA Template Management Mechanism",
+      "url": "https://docs.kernel.org/security/IMA-templates.html",
+      "kind": "reference",
+      "note": "Integrity Measurement Architecture 의 측정 목록 형식 — 무엇을 측정 목록에 넣을지 정하는 템플릿(12-16 확인)"
+    },
+    {
+      "n": 19,
+      "title": "Linux kernel · Linux ABI description",
+      "url": "https://docs.kernel.org/admin-guide/abi.html",
+      "kind": "reference",
+      "note": "사용자 공간 창구를 stable·testing·obsolete·removed 로 나눔, stable 은 적어도 2년 하위 호환(12-16 확인)"
+    },
+    {
+      "n": 20,
+      "title": "Linux kernel · The Linux Kernel Driver Interface (stable-api-nonsense)",
+      "url": "https://docs.kernel.org/process/stable-api-nonsense.html",
+      "kind": "reference",
+      "note": "커널 안 창구는 안정을 약속하지 않지만 사용자 프로그램이 쓰는 시스템 호출 창구는 깨지 않는다(12-16 확인)"
+    },
+    {
+      "n": 21,
+      "title": "Linux kernel · FPGA subsystem — Introduction",
+      "url": "https://docs.kernel.org/driver-api/fpga/intro.html",
+      "kind": "reference",
+      "note": "FPGA Manager(장치별 프로그램 방법)·Bridge(프로그램 중 잘못된 신호 차단)·Region(12-16 확인)"
+    },
+    {
+      "n": 22,
+      "title": "Linux kernel · FPGA Region",
+      "url": "https://docs.kernel.org/driver-api/fpga/fpga-region.html",
+      "kind": "reference",
+      "note": "Region 이 Manager 와 Bridge 를 묶고, 장치 트리 층이 프로그램 뒤 장치를 찾는다(12-16 확인)"
+    },
+    {
+      "n": 23,
+      "title": "AMD · Zynq UltraScale+ MPSoC",
+      "url": "https://www.amd.com/en/products/adaptive-socs-and-fpgas/soc/zynq-ultrascale-plus-mpsoc.html",
+      "kind": "reference",
+      "note": "FPGA SoC 의 한 예 — Cortex-A53 네 개(또는 둘)·Cortex-R5F 둘·프로그래머블 로직(12-16 확인). SpaceX 가 이 칩을 쓴다는 뜻이 아니다"
+    },
+    {
+      "n": 24,
+      "title": "Linux kernel · Rust",
+      "url": "https://docs.kernel.org/rust/index.html",
+      "kind": "reference",
+      "note": "커널 안 Rust 문서 — 빠른 시작·코딩 규칙·아키텍처 지원·시험(12-16 확인)"
+    },
+    {
+      "n": 25,
+      "title": "Linux kernel · KUnit — Linux Kernel Unit Testing",
+      "url": "https://docs.kernel.org/dev-tools/kunit/index.html",
+      "kind": "reference",
+      "note": "커널 단위 시험 틀(12-16 확인)"
+    },
+    {
+      "n": 26,
+      "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+      "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+      "kind": "company",
+      "date": "2021-05-11",
+      "note": "SpaceX Software Delivery Engineering 인터뷰 — 비행 컴퓨터·센서를 붙인 맞춤 HITL 시험대, 월 약 100만 CI 빌드, 책임 엔지니어가 재현→수정→리뷰→병합 뒤 CI 확인(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 27,
+      "title": "LWN.net · ELC: SpaceX lessons learned",
+      "url": "https://lwn.net/Articles/540368/",
+      "kind": "news",
+      "date": "2013-03-06",
+      "note": "SpaceX 비행 소프트웨어 리드의 임베디드 리눅스 컨퍼런스 발표 보도 — 비행 제어부터 지상까지 리눅스, 로켓에 디버거를 못 붙여 지표로, 커널을 평가해 고르고 잘 안 바꿈, 모든 것에 지표·텔레메트리를 코드 판과 함께(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 28,
+      "title": "DCSA · Case Types & Forms",
+      "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+      "kind": "reference",
+      "note": "Tier 5 조사(최고 기밀 등 고민감 직위)에는 SF-86 질문서(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 29,
+      "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+      "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+      "kind": "reference",
+      "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)"
+    },
+    {
+      "n": 30,
+      "title": "EEOC · Prohibited Employment Policies/Practices",
+      "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+      "kind": "reference"
+    },
+    {
+      "n": 31,
+      "title": "U.S. DOL OFCCP · Section 503",
+      "url": "https://www.dol.gov/agencies/ofccp/section-503",
+      "kind": "reference",
+      "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"
+    },
+    {
+      "n": 32,
+      "title": "California Labor Code § 432.3",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 33,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+      "kind": "company",
+      "date": "2022",
+      "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 34,
+      "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+      "url": "https://clui.org/ludb/site/space-x-headquarters",
+      "kind": "reference",
+      "note": "호손 공항 동쪽 끝 건물 무리가 SpaceX 의 주 연구개발·생산 단지(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 35,
+      "title": "LWN · Linux Device Drivers, Third Edition",
+      "url": "https://lwn.net/Kernel/LDD3/",
+      "kind": "reference",
+      "note": "무료 공개판, 2.6.10 커널 기준"
+    },
+    {
+      "n": 36,
+      "title": "Bootlin · Embedded Linux kernel and driver development training",
+      "url": "https://bootlin.com/training/kernel/",
+      "kind": "reference",
+      "note": "장치 트리·장치 모델·인터럽트, I2C 장치 드라이버 직접 쓰기 실습"
+    },
+    {
+      "n": 37,
+      "title": "SpaceX 채용 · Software Engineer (Starshield) (Hawthorne, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8605075002?gh_jid=8605075002",
+      "kind": "posting",
+      "note": "같은 사업 소프트웨어 일반 공고 — 학사 또는 경력 2년, L1 $125k~150k · L2 $145k~175k(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 38,
+      "title": "SpaceX 채용 · New Graduate Software Engineer (Starshield)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8743440002?gh_jid=8743440002",
+      "kind": "posting",
+      "note": "같은 팀 신입 — L1 $125k~160k · L2 $145k~195k, 인가 수당 10%(최대 $20k)(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 39,
+      "title": "Linux kernel · Everything you ever wanted to know about Linux -stable releases",
+      "url": "https://docs.kernel.org/process/stable-kernel-rules.html",
+      "kind": "reference",
+      "note": "안정판에 들어가는 수정의 규칙 — 회사 갈래로 보안 수정을 옮길 때 기준(12-16 확인)"
+    },
+    {
+      "n": 40,
+      "title": "Bootlin · Embedded Linux system development training",
+      "url": "https://bootlin.com/training/embedded-linux/",
+      "kind": "reference",
+      "note": "툴체인·U-Boot·커널·루트 파일 시스템·빌드 시스템, STM32MP1·BeagleBone·i.MX93 실습"
+    }
+  ],
+  "caveat": "회사가 스타실드 위성의 부팅·보안·칩 구조를 공개하지 않았습니다(기밀 사업입니다). 회사 쪽 근거는 이 공고 원문과 2013~2022년 스타링크·SpaceX 인터뷰·발표·보안 글이고, 부팅 구조는 위성이 아니라 **스타링크 사용자 단말**을 분석한 공개 연구입니다. 나머지는 리눅스·U-Boot·TF-A 공개 문서로 '보통 이런 방식'을 보였습니다."
+}
