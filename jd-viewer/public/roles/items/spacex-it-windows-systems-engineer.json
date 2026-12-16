@@ -1,0 +1,1307 @@
+{
+ "id": "spacex-it-windows-systems-engineer",
+ "company": "SpaceX",
+ "role": "IT Windows Systems Engineer",
+ "team": "Information Technology · Windows Infrastructure 팀 · 멤피스",
+ "jobs": [
+  "ats-greenhouse:spacex:8927740002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "회사 전체 직원이 로그인하고 인증서를 받고 서버에 들어가는 **윈도우 바탕 시설** — 액티브 디렉터리(AD, 사내 계정·권한 장부), 인증서 발급 기관(PKI), 연합 로그인(AD FS)·클라우드 계정(Entra ID) — 을 설계·구축·운영합니다.[1]",
+  "env": "근무지는 멤피스(xAI 를 합친 뒤 AI 슈퍼컴퓨터 Colossus 가 있는 도시)지만 팀은 **SpaceX 전체**의 시스템을 맡습니다.[1][4] 바꿀 때는 정해진 변경 관리 절차를 밟습니다.[1]",
+  "oneline": "앱 개발이 아니라 **계정·인증·암호 키의 뼈대**를 지키는 윈도우 엔지니어. PowerShell 자동화와 감시·자동 복구가 함께 붙습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Work closely with other SpaceX engineers to gather requirements, research, evaluate, design, plan, deploy, and support Microsoft enterprise software platforms and related technologies",
+   "short": "엔지니어들이 쓰는 마이크로소프트 사내 플랫폼을 요구 수집부터 배포·운영까지 끝까지 맡는 일.",
+   "why": "이 팀은 SpaceX 전체 시스템을 받친다고 적었습니다.[1] 직원 계정·로그인·인증서가 멈추면 공장·설계·시험 조직이 다 같이 멈추므로, 쓰는 쪽 요구를 먼저 듣고 고르는 순서를 문장에 적었습니다 {추론}.",
+   "actually": {
+    "intro": "'마이크로소프트 사내 플랫폼'은 이 공고 안에서 이런 것들입니다.[1]",
+    "items": [
+     "**액티브 디렉터리(AD)** — 사람·컴퓨터 계정과 그룹, 로그인 규칙을 담는 장부.[11]",
+     "**AD 인증서 서비스(AD CS)** — 사내 인증서를 찍어 주는 발급 기관.[6]",
+     "**AD 연합 서비스(AD FS)** — 한 번 로그인으로 다른 앱에도 들어가게 하는 연합 로그인.[10]",
+     "**Entra ID** — 마이크로소프트 클라우드 쪽 계정. 사내 AD 와 이어 쓰는 '하이브리드'.[19]",
+     "흐름: 요구 수집 → 제품·방식 비교 → 설계 → 계획(변경 일정) → 배포 → 운영 지원.[1]"
+    ]
+   },
+   "how_far": "제품을 처음부터 만드는 게 아니라 **고르고 엮고 운영하는** 일입니다. 요구를 듣고 두세 가지 방식을 장단점으로 비교해 문서로 내놓을 수 있으면 첫 줄은 채웁니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    6,
+    10,
+    11,
+    19
+   ],
+   "study": [
+    "this-is-winserver",
+    "az800"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build highly-resilient, high-performance, scalable, and flexible systems.",
+   "short": "서버 하나가 죽어도 로그인·인증서 발급이 멈추지 않게 겹겹이 짓는 일.",
+   "why": "같은 회사 기밀 환경 Windows 공고도 이 문장을 똑같이 씁니다 — 팀 공통 기준입니다.[2] 계정·인증 시설은 모든 서비스의 앞단이라 한 대짜리로 두면 그 한 대가 회사 전체의 약점이 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**도메인 컨트롤러 여러 대** — AD 는 여러 서버가 서로 복제해 한 대가 죽어도 로그인이 된다.[31]",
+     "**장애 조치 클러스터** — 한 서버의 역할을 다른 서버가 이어받는다.[36]",
+     "**부하 분산** — AD FS 같은 웹 앞단을 여러 대에 나눠 받는다.[37]",
+     "**복구 계획** — AD 숲 전체가 망가졌을 때 되살리는 절차를 미리 적고 연습한다.[32]"
+    ]
+   },
+   "how_far": "이중화를 '켜 봤다'보다 **한 대를 일부러 꺼 보고 무엇이 멈추는지 확인해 본** 경험이 설득력 있습니다 {추론}.",
+   "refs": [
+    2,
+    31,
+    32,
+    36,
+    37
+   ],
+   "study": [
+    "ad-secure",
+    "this-is-winserver"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Make recommendations, justify, and implement improvements using an accepted change control methodology.",
+   "short": "고치자고 제안하고 근거를 대고, 정해진 변경 절차(검토·승인·되돌리기 계획)를 밟아 적용하는 일.",
+   "why": "같은 회사 Windows 공고 두 곳이 똑같이 '받아들여진 변경 관리 방법'을 적었습니다.[1][2] 인증·인증서 시설은 바꿨다가 틀리면 회사 전체 로그인이 막히므로 바꾸는 법 자체를 규칙으로 둡니다 {추론}.",
+   "actually": {
+    "intro": "IT 서비스 관리 표준(ITIL)이 말하는 변경 관리의 보통 모양입니다.[33]",
+    "items": [
+     "**변경 요청** — 무엇을·왜·언제·누가, 영향받는 시스템.",
+     "**위험 평가와 승인** — 위험이 크면 검토 회의를 거친다.",
+     "**되돌리기 계획** — 실패하면 어떻게 원래대로 돌리나를 미리 적는다. Entra 인증 전환 문서도 되돌리기 계획과 작업 창을 따로 잡으라고 한다.[21]",
+     "**사후 기록** — 결과와 배운 점을 남긴다."
+    ]
+   },
+   "how_far": "'justify'가 들어 있어 **왜 바꾸나를 숫자(장애 건수·걸린 시간)로 설명**하는 힘을 봅니다 {추론}. 변경 요청서를 직접 써 본 적이 있으면 좋습니다.",
+   "refs": [
+    1,
+    2,
+    21,
+    33
+   ],
+   "study": [
+    "itil",
+    "sre-toil"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work within diverse groups to design and deliver creative solutions and resolve problems in a timely and proactive manner by interacting with internal business units.",
+   "short": "다른 부서와 직접 이야기해 문제를 먼저 찾아 풀고, 늦지 않게 해결하는 일.",
+   "why": "이 팀은 회사 전체를 지원하므로 고객이 사내 여러 부서입니다.[1] 기밀 환경 Windows 공고에도 같은 문장이 있습니다.[2]",
+   "actually": {
+    "items": [
+     "새 공장·사무실이 생기면 계정·인증서·서버 자리를 같이 설계한다 {추론}.",
+     "어떤 부서 앱이 옛 인증 방식에 묶여 있으면 바꿀 길을 그 부서와 같이 찾는다 {추론}.",
+     "'proactive' — 터지기 전에 만료 예정 인증서·쌓이는 경고를 먼저 알린다 {추론}."
+    ]
+   },
+   "how_far": "기술 판단을 기술 모르는 사람에게 설명하고, 일정을 약속하고 지키는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive designs, implementations, and support in the following areas:",
+   "short": "아래 세 분야(구조·보안·자동화)에서 설계부터 운영까지 앞장서라는 머리말.",
+   "why": "공고가 일의 무게를 세 분야로 나눴습니다 — 바로 아래 세 줄입니다.[1] 'Drive'는 시키는 일만이 아니라 방향을 정하는 쪽이라는 뜻입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Architecture: making considerations for interoperability, scale, efficiency, and business continuity for users within and across environments.",
+   "short": "여러 환경(사내·클라우드·리눅스·기밀망)이 서로 맞물리고, 커져도·장애가 나도 일이 이어지게 구조를 짜는 일.",
+   "why": "SpaceX 에는 일반 사내망 말고도 망이 떨어진 기밀 환경이 있고, 그쪽 Windows 공고는 회사 표준을 그 작은 환경에 옮기라고 적었습니다.[2] 'within and across environments'가 이 뜻입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**상호 운용** — 윈도우·리눅스·맥이 같은 계정으로 로그인. Kerberos 는 여러 운영체제가 쓰는 표준이다.[13]",
+     "**규모** — 사이트(건물·도시)마다 도메인 컨트롤러를 두고 복제 경로를 설계한다.[31]",
+     "**업무 연속성** — 사이트 하나가 끊겨도 그 사이트 직원은 로그인한다. 숲 전체 복구 계획도 따로.[32]",
+     "**환경 사이** — 사내 AD ↔ Entra ID, 사내 ↔ 기밀망 사이의 신뢰를 어디까지 열지.[2][19]"
+    ]
+   },
+   "how_far": "구조도를 그리고 '이 상자가 죽으면 누가 무엇을 못 하나'를 칸마다 답할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    13,
+    19,
+    31,
+    32
+   ],
+   "study": [
+    "ad-secure",
+    "entra-hybrid"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Security: building PKI standards and ensuring access and data is protected. KMS, HSM, certificate management, encryption methods, etc.",
+   "short": "사내 인증서 체계(PKI)의 규칙을 세우고, 암호 키를 금고 장비(HSM)·키 관리 서비스(KMS)에 지키는 일.",
+   "why": "회사의 와이파이·VPN·스마트카드 로그인·서버 간 암호화가 다 사내 인증서에 기댑니다. 인증서 위치 설정이 틀리면 VPN 연결·스마트카드 로그인이 실패한다고 마이크로소프트 설계 문서가 적었습니다.[7] 그래서 공고가 보안 분야를 인증서·키로 채웠습니다.[1]",
+   "actually": {
+    "intro": "PKI(공개 키 기반 구조)는 '누가 누구인지'를 인증서로 보증하는 체계입니다.[14] 보통 이렇게 짓습니다.[7]",
+    "items": [
+     "**계층** — 꺼 둔(오프라인) 최상위 기관 → 실제로 발급하는 하위 기관. 최상위 키는 거의 안 쓰니 꺼서 보관한다.[7]",
+     "**템플릿** — 인증서 종류(웹 서버·사용자·도메인 컨트롤러)마다 누가 받나, 얼마나 사나를 정한 틀.[8]",
+     "**폐기 목록(CRL) 자리** — 취소된 인증서 목록을 어디에 둘지 발급 전에 정한다. 나중에 바꾸면 이미 나간 인증서는 옛 자리를 본다.[7]",
+     "**HSM** — 키를 꺼낼 수 없게 만든 전용 장비. 발급 기관 키를 넣고, 발급 기관보다 먼저 설치한다.[7] 연방 기준(FIPS 140) 검증을 받은 모듈을 쓴다.[16]",
+     "**KMS** — 키를 만들고 돌리고 폐기하는 관리 서비스. 클라우드 HSM 도 AD CS 키 보호를 지원한다.[17]",
+     "**키 수명** — 키마다 쓰는 기간(cryptoperiod)을 정하고 바꾼다.[15]",
+     "**잘못 설정된 템플릿 공격** — 템플릿 하나를 잘못 열면 일반 사용자가 관리자 인증서를 받는다는 연구가 있다(ESC1~8).[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "30일 안에 만료될 인증서 찾기 (가상 목록, 직접 돌린 출력)",
+     "body": "인증서 관리의 시작은 '언제 끝나나'를 놓치지 않는 것입니다. 실제로는 발급 기관 데이터베이스나 인증서 저장소에서 읽습니다.[8]",
+     "lang": "python",
+     "code": "from datetime import date\n\ntoday = date(2026, 12, 16)\ncerts = [  # 가상 인증서 목록 (주체, 템플릿, 만료일)\n    (\"CN=adfs.corp.example\", \"WebServer\", date(2026, 12, 30)),\n    (\"CN=dc01.corp.example\", \"KerberosAuth\", date(2027, 6, 1)),\n    (\"CN=Issuing CA 01\", \"SubCA\", date(2027, 1, 10)),\n]\nfor subj, tmpl, end in sorted(certs, key=lambda c: c[2]):\n    left = (end - today).days\n    if left <= 30:\n        print(f\"{subj:22} {tmpl:12} {left} days left\")\n\n# CN=adfs.corp.example   WebServer    14 days left\n# CN=Issuing CA 01       SubCA        25 days left"
+    }
+   ],
+   "how_far": "공고의 '규칙을 세운다(building PKI standards)'는 운영을 넘어 **템플릿·수명·키 보관 규칙을 정하는** 자리입니다.[1] 최소선은 두 단계 PKI 를 실습으로 세우고 템플릿·폐기 목록·갱신을 설명하는 것입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    9,
+    14,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "adcs-docs",
+    "pki-design",
+    "certified-preowned",
+    "bulletproof-tls",
+    "nist-80057"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Scripting and automation: developing solutions to address issues at scale.",
+   "short": "같은 일을 수천 대·수만 명에게 해야 할 때 손 대신 스크립트로 푸는 일.",
+   "why": "우대사항이 'cmdlet 실행을 넘어 큰 스크립트와 자동화 절차'를 짠 수준을 요구합니다.[1] 손으로 반복하는 일은 규모와 함께 늘기만 하니 줄여야 한다는 것이 SRE 의 원칙입니다.[25]",
+   "actually": {
+    "items": [
+     "계정 대량 생성·정리, 그룹 권한 점검을 CSV 하나로 {추론}.",
+     "인증서 만료 점검·자동 갱신 {추론}.",
+     "서버 설정이 기준에서 틀어졌는지 확인하고 맞추기(원하는 상태 구성, DSC).[28]",
+     "감시에서 경고가 뜨면 정해진 복구를 자동으로.[23]"
+    ]
+   },
+   "how_far": "'at scale' — 한 대에서 되는 스크립트가 아니라 **실패한 대상을 골라 다시 돌리고 기록이 남는** 스크립트가 기준입니다 {추론}.",
+   "refs": [
+    1,
+    23,
+    25,
+    28
+   ],
+   "study": [
+    "ps-lunches",
+    "ps-scripting",
+    "sre-toil"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in Computer Science or a STEM discipline and 3+ years of systems engineering experience; OR 5+ years of systems engineering experience in lieu of a degree.",
+   "short": "이공계 학사 + 시스템 엔지니어링 3년, 또는 학위 없이 5년.",
+   "why": "학위가 없으면 경력 2년을 더 쳐 줍니다.[1] 기밀 환경 Windows 공고는 학사+5년 또는 7년이라, 이 자리가 한 단계 아래 문턱입니다.[2]",
+   "how_far": "'시스템 엔지니어링' 경력은 서버·계정·네트워크를 운영한 경력입니다. 앱 개발만 했다면 인프라를 맡은 기간을 따로 적어야 읽힙니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Windows operating system engineering and architecture.",
+   "short": "윈도우를 '쓰는' 수준이 아니라 설치 이미지·정책·서비스 구조를 설계해 본 경험.",
+   "why": "필수 요건은 이 한 줄뿐이고, 나머지 기술은 모두 우대사항에 있습니다.[1] 그만큼 윈도우 운영체제 자체를 깊게 아는지가 첫 관문입니다 {추론}.",
+   "actually": {
+    "items": [
+     "그룹 정책으로 수천 대 설정을 한 번에 바꾸고, 실제로 적용됐는지 확인한다 {추론}.",
+     "도메인 컨트롤러·DNS 의 관계 — AD 는 DNS 로 서로를 찾는다.[42]",
+     "보안 기준(특권 계정 줄이기·관리용 컴퓨터 분리).[31]"
+    ]
+   },
+   "level": {
+    "basic": "Windows Server 설치·역할·서비스·이벤트 로그·그룹 정책",
+    "work": "AD·DNS·인증서·클러스터를 엮은 구성, 성능·장애 분석",
+    "team": "회사 전체 표준을 정하고 여러 환경(사내·기밀망)에 옮기는 수준 [2]"
+   },
+   "refs": [
+    1,
+    2,
+    31,
+    42
+   ],
+   "study": [
+    "this-is-winserver",
+    "az800"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work extended hours and weekends as needed.",
+   "short": "장애나 큰 변경 작업이 있으면 밤·주말에도 일할 수 있어야 한다는 뜻.",
+   "why": "계정·인증 시설의 큰 변경은 사람들이 일하지 않는 시간에 합니다. Entra 인증 전환 문서도 업무 외 시간에 작업 창을 잡으라고 권합니다.[21] SpaceX 의 다른 Windows 공고에도 같은 요건이 있습니다.[2]",
+   "how_far": "면접에서 당번·야간 작업 방식은 물어봐도 되는 질문입니다. SRE 책은 당번 부담에 상한을 두라고 권합니다.[43]",
+   "refs": [
+    2,
+    21,
+    43
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[38] 사내 IT 는 그 자료가 오가는 시스템을 쥐므로 같은 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다 {추론}.",
+   "refs": [
+    1,
+    38
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[39]",
+   "refs": [
+    39
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[40]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    40
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Active Directory, Kerberos, and multi-platform authentication and identification environments.",
+   "short": "AD 와 Kerberos(티켓으로 로그인을 증명하는 방식)로 윈도우·리눅스·맥을 한 계정에 묶어 본 경험.",
+   "why": "기밀 환경 Windows 공고는 이 줄을 '3년 이상'으로 필수에 넣었습니다.[2] 여기서는 우대지만 업무의 중심입니다 {추론}.",
+   "actually": {
+    "intro": "Kerberos 는 비밀번호를 서버마다 보내지 않고, 발급 서버가 준 '티켓'으로 신원을 증명합니다.[11][13]",
+    "items": [
+     "**티켓 받기** — 로그인 때 도메인 컨트롤러에서 티켓 발급용 티켓(TGT)을 받는다.[11]",
+     "**서비스 티켓** — 파일 서버·웹 앱에 갈 때 그 서비스용 티켓을 따로 받는다.[11]",
+     "**시계** — 티켓에 시각이 박혀 있어 컴퓨터 시계가 기본 5분 넘게 어긋나면 로그인이 실패한다.[12]",
+     "**다른 운영체제** — 리눅스·맥도 같은 표준(RFC 4120)으로 AD 에 붙는다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "시계가 5분 넘게 어긋나면 (직접 돌린 출력)",
+     "body": "Kerberos 기본 허용치 5분[12]을 넘는 컴퓨터를 골라내는 계산입니다. '로그인이 가끔 안 된다'는 문의의 흔한 원인입니다 {추론}.",
+     "lang": "python",
+     "code": "from datetime import datetime, timedelta\n\nMAX_SKEW = timedelta(minutes=5)  # Kerberos 기본 허용 시계 차이\ndc = datetime(2026, 12, 16, 9, 0, 0)\nfor name, client in [(\"pc-a\", dc + timedelta(minutes=2)), (\"pc-b\", dc - timedelta(minutes=7))]:\n    skew = abs(client - dc)\n    print(name, \"skew\", skew, \"->\", \"OK\" if skew <= MAX_SKEW else \"KRB_AP_ERR_SKEW\")\n\n# pc-a skew 0:02:00 -> OK\n# pc-b skew 0:07:00 -> KRB_AP_ERR_SKEW"
+    }
+   ],
+   "how_far": "티켓 흐름을 그림으로 그리고 '시계·DNS 이름·서비스 이름(SPN)' 중 무엇이 틀렸는지 로그로 가려낼 수 있으면 실무 수준입니다 {추론}.",
+   "refs": [
+    2,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "this-is-winserver",
+    "ad-secure"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience (including the ability to setup, configure, upgrade, manage, and troubleshoot) with Windows-based systems and services",
+   "short": "사내 인증서 발급(AD CS)과 연합 로그인(AD FS)을 실물·가상 서버 모두에서 세우고 올리고 고쳐 본 경험.",
+   "why": "업무의 보안 분야(PKI)와 구조 분야(여러 환경을 잇는 로그인)를 받치는 두 제품입니다.[1] 괄호 안에 '설치·설정·업그레이드·관리·장애 해결'을 다 적어 한 번 깔아 본 정도가 아님을 밝혔습니다.[1]",
+   "actually": {
+    "items": [
+     "**AD CS** — 발급 기관 역할을 설치하고 템플릿으로 자동 발급한다.[6][8]",
+     "**AD FS** — 사내 AD 계정으로 바깥 앱(웹 서비스)에 한 번에 로그인하게 하는 토큰 발급 서버.[10]",
+     "**업그레이드** — 발급 기관을 새 서버로 옮길 때 키와 데이터베이스를 함께 옮긴다. HSM 을 쓰면 제조사 절차를 따른다.[7]",
+     "**실물과 가상** — 최상위 발급 기관은 꺼 둔 실물·가상 서버로 두는 경우가 많다.[7]"
+    ]
+   },
+   "how_far": "실습 환경에서 두 단계 PKI 와 AD FS 한 대를 세우고, 인증서 만료로 AD FS 로그인이 깨졌을 때 고치는 순서를 말할 수 있으면 충분히 읽힙니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    8,
+    10
+   ],
+   "study": [
+    "adcs-docs",
+    "pki-design",
+    "az800"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with cryptography fundamentals: PKI standards, data encryption or key management.",
+   "short": "인증서 표준(X.509)·암호화·키 관리의 기본 원리를 아는 것.",
+   "why": "업무의 보안 분야가 PKI·KMS·HSM·암호화 방식을 직접 적었습니다.[1] 제품 설정 화면 너머의 원리를 알아야 규칙을 세울 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**X.509 인증서** — 이름·공개 키·유효 기간·용도·발급자 서명을 담는 표준 형식.[14]",
+     "**대칭·비대칭** — 데이터는 빠른 대칭 키로 암호화하고, 그 키를 공개 키로 감싸 보낸다 {추론}.",
+     "**키 수명** — 키는 종류별로 쓸 기간을 정하고 바꾼다.[15]",
+     "**짧아지는 인증서** — 공개 웹 인증서 최대 수명이 2026년 3월부터 줄어 2029년엔 47일이 된다. 사내 PKI 도 갱신 자동화를 피하기 어렵다는 흐름이다.[18]"
+    ]
+   },
+   "how_far": "알고리즘을 직접 짜는 게 아니라 **어떤 키를 어디에 얼마 동안 두나를 정하는** 수준입니다 {추론}.",
+   "refs": [
+    1,
+    14,
+    15,
+    18
+   ],
+   "study": [
+    "serious-crypto",
+    "bulletproof-tls",
+    "nist-80057"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in creating repeatable, reliable, scalable systems architectures, with high availability, fault tolerance, performance tuning, monitoring, and statistics/metrics collection.",
+   "short": "같은 구조를 여러 번 찍어 낼 수 있고, 안 죽고, 숫자로 상태를 보는 시스템을 짠 경험.",
+   "why": "기밀 환경 Windows 공고도 같은 문장을 우대합니다 — 팀이 반복해 보는 능력입니다.[2] '반복 가능'은 회사 표준을 다른 환경에 그대로 옮겨야 하기 때문입니다.[2]",
+   "actually": {
+    "items": [
+     "**고가용성** — 클러스터·부하 분산.[36][37]",
+     "**지표** — 지연·트래픽·오류·포화 네 가지를 먼저 본다(SRE 의 네 가지 황금 신호).[26]",
+     "**반복 가능** — 손 설치 대신 스크립트·코드로 같은 서버를 다시 만든다.[28][30]"
+    ]
+   },
+   "refs": [
+    2,
+    26,
+    28,
+    30,
+    36,
+    37
+   ],
+   "study": [
+    "sre-toil",
+    "ad-secure"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expert level PowerShell experience; beyond running cmdlets, experience with writing larger scripts and automation-driven processes.",
+   "short": "PowerShell 명령 몇 줄이 아니라, 오류 처리·로그·테스트까지 갖춘 큰 스크립트와 자동화 절차를 짜 본 경험.",
+   "why": "업무의 자동화 분야를 받치는 언어입니다.[1] 'cmdlet 실행을 넘어'라고 굳이 적어 수준을 밝혔습니다.[1]",
+   "level": {
+    "basic": "파이프라인·객체·Get/Set 명령·원격 세션",
+    "work": "함수·모듈·try/catch 오류 처리·로그, CSV/JSON 입력으로 일괄 처리",
+    "team": "수천 대·수만 계정을 대상으로 하는 자동화를 git 으로 관리하고 테스트를 붙임 [1]"
+   },
+   "actually": {
+    "items": [
+     "**오류 처리** — 실패한 대상만 모아 다시 돌린다. 오류를 멈춤으로 바꿔 잡는 법(-ErrorAction Stop·try/catch).[27]",
+     "**구성 관리** — '이 서버는 이래야 한다'를 선언하고 맞춘다(DSC).[28]",
+     "**테스트** — 스크립트에도 Pester 테스트를 붙인다.[29]"
+    ]
+   },
+   "how_far": "자주 하는 일 하나를 골라 **되돌리기와 기록이 있는 모듈**로 만들어 git 에 올려 두면 면접에서 보여 줄 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "ps-lunches",
+    "ps-scripting",
+    "ps-docs",
+    "pester"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in building robust monitoring and automated remediation services for critical systems (SCOM, Icinga, or equivalent).",
+   "short": "핵심 시스템을 감시하고, 문제가 생기면 사람이 오기 전에 자동으로 고치는 장치를 만든 경험.",
+   "why": "로그인·인증서 시설은 멈추면 회사가 멈추는 '핵심 시스템'입니다 {추론}. 공고가 감시 도구 이름(SCOM·Icinga)까지 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**SCOM** — 마이크로소프트 감시 제품. 감시할 앱마다 '관리 팩'을 들여와 무엇을 볼지 정한다.[22]",
+     "**자동 복구** — SCOM 감시 규칙은 오류 상태가 되면 진단·복구 작업을 자동으로 돌릴 수 있다. 일부는 기본으로 꺼져 있어 켜야 한다.[23]",
+     "**Icinga** — 오픈소스 감시 도구. 리눅스·윈도우 섞인 곳에서 쓴다.[24]",
+     "**무엇을 보나** — 복제 오류, 인증서 만료 임박, 서비스 멈춤, 디스크·시계 어긋남 {추론}."
+    ]
+   },
+   "how_far": "경고가 너무 많으면 아무도 안 봅니다. **사람이 꼭 봐야 할 경고만 남기고 나머지는 자동 복구**로 돌린 경험이 핵심입니다.[26]",
+   "refs": [
+    1,
+    22,
+    23,
+    24,
+    26
+   ],
+   "study": [
+    "scom-docs",
+    "icinga-docs",
+    "sre-toil"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with hybrid scenarios with EntraID and Active Directory.",
+   "short": "사내 AD 계정을 마이크로소프트 클라우드 계정(Entra ID)과 이어 한 사람이 한 계정으로 쓰게 한 경험.",
+   "why": "사내 AD 와 클라우드 계정을 둘 다 쓰는 것이 '하이브리드 신원'입니다.[19] 업무의 '환경 사이' 구조가 이 일입니다.[1]",
+   "actually": {
+    "items": [
+     "**동기화** — Entra Connect 나 Cloud Sync 로 사내 계정을 클라우드에 복사한다.[19]",
+     "**인증 방식 셋** — 비밀번호 해시 동기화(PHS) · 통과 인증(PTA) · 연합(AD FS).[20]",
+     "**옮겨 가기** — 마이크로소프트는 AD FS 연합에서 클라우드 인증으로 옮기는 길을 문서로 두고, PHS 와 일부 사용자부터 시험하는 '단계적 전환'을 권한다.[21]"
+    ]
+   },
+   "how_far": "세 인증 방식의 장단점과, AD FS 가 죽으면 각 방식에서 무엇이 멈추나를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "entra-hybrid",
+    "az800"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with configuration management, provisioning, CI/CD pipelines, infrastructure as code, and other DevOps and/or SRE best practices, concepts and tools.",
+   "short": "서버 설정·생성을 코드로 적고, 바꿀 때 검토·자동 배포를 거치는 DevOps·SRE 방식에 익숙한 것.",
+   "why": "기밀 환경 Windows 공고도 구성 관리·코드형 인프라를 우대합니다.[2] 회사 표준을 여러 환경에 '반복 가능하게' 옮기려면 코드여야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**구성 관리** — DSC 로 서버의 바라는 상태를 선언.[28]",
+     "**코드형 인프라** — Terraform 같은 도구로 가상 서버·네트워크를 코드로 만든다.[30]",
+     "**파이프라인** — 스크립트를 git 에 올리면 테스트(Pester)가 돌고 승인 뒤 배포 {추론}.[29]",
+     "**SRE** — 반복 노동 줄이기, 지표 기반 감시.[25][26]"
+    ]
+   },
+   "refs": [
+    2,
+    25,
+    26,
+    28,
+    29,
+    30
+   ],
+   "study": [
+    "terraform-intro",
+    "pester",
+    "sre-toil"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to support deployment of HSMs and cryptographic solutions.",
+   "short": "암호 키 금고 장비(HSM)를 들여와 발급 기관·서비스에 붙이는 작업을 도울 수 있는 것.",
+   "why": "업무의 보안 분야에 HSM 이 적혀 있습니다.[1] 발급 기관 키를 HSM 에 두려면 HSM 을 발급 기관보다 먼저 설치·설정해야 합니다.[7]",
+   "actually": {
+    "items": [
+     "**형태** — 서버에 꽂는 카드, 네트워크 장비, 클라우드 HSM. 발급 기관 여러 대가 네트워크 HSM 하나를 같이 쓸 수 있다 {추론}.[17]",
+     "**인증** — 연방 FIPS 140 검증 목록에 있는 모듈인지 본다.[16]",
+     "**관리자 확인** — 키를 쓸 때마다 관리자 확인을 받게 하는 옵션이 HSM 과 같이 쓰인다.[7]",
+     "**백업** — HSM 키 백업은 제조사 절차를 따른다.[7]"
+    ]
+   },
+   "how_far": "'support'라 HSM 전문가가 아니라 **윈도우 쪽(발급 기관·클러스터)과 HSM 을 이어 붙이는** 몫입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    16,
+    17
+   ],
+   "study": [
+    "pki-design",
+    "nist-80057"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of developing web and C#/. Net applications and build processes.",
+   "short": "C#·.NET 웹 앱이 어떻게 만들어지고 빌드되는지 읽을 줄 아는 것.",
+   "why": "사내 도구·셀프서비스 화면(인증서 신청·계정 요청)을 .NET 으로 만들거나, 개발팀 앱의 인증 연동을 돕는 데 쓰입니다 {추론}. 크롤러가 이 공고의 기술로 C# 을 뽑은 근거가 이 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "**C# 기초** — 형식·클래스·비동기.[34]",
+     "**ASP.NET Core** — .NET 웹 앱 틀. 인증(Kerberos·토큰) 설정이 여기서 일어난다.[35]",
+     "**빌드** — dotnet build/publish 로 만든 결과물을 서버에 배포 {추론}."
+    ]
+   },
+   "how_far": "'Understanding'이라 앱을 짜는 개발자 수준은 아닙니다. 작은 웹 앱을 하나 빌드·배포해 보고, 인증 설정을 읽을 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    34,
+    35
+   ],
+   "study": [
+    "csharp-tour"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Networking experience in IPv4, switching, routing, firewalls and high availability architecture.",
+   "short": "IP 주소·스위치·라우터·방화벽을 이해해, 로그인이 안 될 때 네트워크 탓인지 가려낼 수 있는 것.",
+   "why": "기밀 환경 Windows 공고에도 같은 줄이 있습니다.[2] AD·Kerberos·인증서 확인은 모두 네트워크로 오가므로 방화벽에 포트 하나가 막혀도 로그인이 깨집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**DNS** — AD 는 DNS 로 도메인 컨트롤러를 찾는다.[42]",
+     "**방화벽** — Kerberos·LDAP·폐기 목록(HTTP) 길이 열려 있어야 한다 {추론}.[7]",
+     "**고가용성** — 부하 분산·이중 경로.[37]"
+    ]
+   },
+   "how_far": "네트워크 장비를 설정하는 자리는 아닙니다. 패킷 캡처나 연결 시험으로 **어디서 막혔나를 짚을 수 있는** 수준이면 됩니다 {추론}.",
+   "refs": [
+    2,
+    7,
+    37,
+    42
+   ],
+   "study": [
+    "network-1pct"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Comfortable working with mission critical and sensitive systems, with a sense of urgency appropriate to the responsibilities.",
+   "short": "멈추면 회사가 멈추는 시스템을 만지는 무게를 알고, 급할 때 급하게 움직일 수 있는 것.",
+   "why": "같은 문장이 기밀 환경 Windows 공고에도 있습니다.[2] 발급 기관 키나 AD 관리자 권한은 새면 회사 전체가 위험해지는 자산입니다.[9][31]",
+   "how_far": "급하다고 절차를 건너뛰지 않는 것도 포함입니다. 장애 때 무엇을 먼저 하고 무엇을 기록했는지 이야기할 사례 하나를 준비합니다 {추론}.",
+   "refs": [
+    2,
+    9,
+    31
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills with the ability to communicate with internal/external customers, vendors, management etc. in both formal and informal situations.",
+   "short": "사내 부서·납품사(HSM·소프트웨어 제조사)·경영진과 문서와 대화 모두로 일을 풀 수 있는 것.",
+   "why": "HSM 키 백업·발급 기관 이전은 제조사 절차를 따라야 해서 납품사와 일할 일이 생깁니다.[7] 변경을 제안하고 근거를 대는 업무도 결국 설명입니다.[1]",
+   "refs": [
+    1,
+    7
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "로그인·인증서가 '그냥 되는' 이유를 끝까지 파고드는 사람",
+   "반복 작업을 보면 PowerShell 부터 여는 사람[1]",
+   "규칙을 정하고 문서로 남기는 걸 즐기는 사람[1]",
+   "보안과 편의 사이에서 근거로 설득하는 사람"
+  ],
+  "hard": [
+   "밤·주말 작업 가능이 필수 요건이다[1]",
+   "ITAR 때문에 미국 시민·영주권자가 아니면 사실상 지원이 어렵다[38]",
+   "앱을 만드는 일보다 지키고 바꾸는 일이 중심이다",
+   "변경마다 절차와 승인이 있어 빠르게 바꾸기 어렵다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "어떤 사용자만 가끔 로그인이 안 됩니다. 무엇부터 보겠어요?",
+   "a": "시계 차이(5분)·DNS·서비스 이름 순서로 Kerberos 를 의심.[12]"
+  },
+  {
+   "q": "두 단계 PKI 에서 최상위 발급 기관을 왜 꺼 두나요? 폐기 목록은 어디에 둡니까?",
+   "a": "최상위 키 보호와 발급 전 CDP·AIA 자리 확정.[7]"
+  },
+  {
+   "q": "일반 사용자가 관리자 인증서를 받을 수 있는 템플릿 설정은 무엇인가요?",
+   "a": "요청자가 주체 이름을 정하게 둔 인증용 템플릿 — ESC1.[9]"
+  },
+  {
+   "q": "AD FS 연합을 클라우드 인증으로 옮기려면 어떤 순서로 하겠어요?",
+   "a": "PHS 준비 → 단계적 전환으로 일부 사용자 시험 → 작업 창·되돌리기 계획.[21]"
+  },
+  {
+   "q": "수천 대에 같은 설정을 바꾸는 스크립트가 중간에 실패하면?",
+   "a": "실패 대상만 모아 다시 돌리기, 기록, 되돌리기.[27]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · IT Windows Systems Engineer (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8927740002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "이 공고 — Greenhouse API 로 원문 확인(2026-11-04 게시). Windows Infrastructure 팀, 회사 전체 지원. 급여·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · IT Windows System Engineer - Top Secret Clearance (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8877633002",
+   "kind": "posting",
+   "date": "2026-10",
+   "note": "같은 회사 Windows 자리 — 학사+5년, AD·Kerberos 3년 필수, 회사 표준을 망 분리 환경에 옮김. 기본급 $130,000~$175,000, 보상·복지 칸"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · IT Systems Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946218002",
+   "kind": "posting",
+   "note": "X 의 IT Systems 팀 Windows 자리 — 기본급 $100,000~$198,000. 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 4,
+   "title": "TechCrunch · SpaceX acquires xAI",
+   "url": "https://techcrunch.com/2026/02/02/elon-musk-spacex-acquires-xai-data-centers-space-merger/",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "멤피스 데이터센터를 가진 xAI 를 SpaceX 가 인수 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 5,
+   "title": "CoStar · xAI 의 옛 일렉트로룩스 공장 임차(3231 Paul R. Lowry Road)",
+   "url": "https://www.costar.com/article/7380752/xai-lease-of-delta-industrial-park",
+   "kind": "news",
+   "note": "멤피스 Colossus I 주소 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 6,
+   "title": "Microsoft Learn · What is Active Directory Certificate Services?",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/active-directory-certificate-services-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 7,
+   "title": "Microsoft Learn · PKI design considerations using AD CS",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/pki-design-considerations",
+   "kind": "reference",
+   "note": "HSM 을 발급 기관보다 먼저 설치, 관리자 확인 옵션, 발급 전 AIA·CDP 확정, 오프라인 최상위 기관의 폐기 목록, 잘못된 자리의 결과(VPN·스마트카드 실패)"
+  },
+  {
+   "n": 8,
+   "title": "Microsoft Learn · Certificate template concepts in Windows Server",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/certificate-template-concepts",
+   "kind": "reference"
+  },
+  {
+   "n": 9,
+   "title": "SpecterOps · Certified Pre-Owned: Abusing Active Directory Certificate Services",
+   "url": "https://specterops.io/wp-content/uploads/sites/3/2022/06/Certified_Pre-Owned.pdf",
+   "kind": "reference",
+   "date": "2021",
+   "note": "AD CS 설정 실수로 권한을 얻는 공격 유형(ESC1~ESC8)"
+  },
+  {
+   "n": 10,
+   "title": "Microsoft Learn · Active Directory Federation Services Overview",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/ad-fs-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "Microsoft Learn · Kerberos authentication overview in Windows Server",
+   "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Microsoft Learn · Maximum tolerance for computer clock synchronization",
+   "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization",
+   "kind": "reference",
+   "note": "Kerberos 시계 허용치 기본 5분"
+  },
+  {
+   "n": 13,
+   "title": "IETF RFC 4120 · The Kerberos Network Authentication Service (V5)",
+   "url": "https://datatracker.ietf.org/doc/html/rfc4120",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "IETF RFC 5280 · Internet X.509 PKI Certificate and CRL Profile",
+   "url": "https://datatracker.ietf.org/doc/html/rfc5280",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+   "kind": "reference",
+   "note": "키 종류별 사용 기간(cryptoperiod)"
+  },
+  {
+   "n": 16,
+   "title": "NIST · Cryptographic Module Validation Program (FIPS 140)",
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Microsoft Learn · Overview of Azure Cloud HSM",
+   "url": "https://learn.microsoft.com/en-gb/azure/cloud-hsm/overview",
+   "kind": "reference",
+   "note": "클라우드 HSM 이 AD CS 발급 기관 키 보호를 지원"
+  },
+  {
+   "n": 18,
+   "title": "CA/Browser Forum · Ballot SC081v3 (인증서 최대 수명 단축 일정)",
+   "url": "https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/",
+   "kind": "reference",
+   "date": "2025-04",
+   "note": "공개 TLS 인증서 최대 398일 → 47일, 2026-03부터 2029-03까지 단계적"
+  },
+  {
+   "n": 19,
+   "title": "Microsoft Learn · What is hybrid identity with Microsoft Entra ID?",
+   "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/whatis-hybrid-identity",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Microsoft Learn · Authentication for Microsoft Entra hybrid identity solutions",
+   "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/choose-ad-authn",
+   "kind": "reference",
+   "note": "PHS·PTA·연합 비교"
+  },
+  {
+   "n": 21,
+   "title": "Microsoft Learn · Migrate from federation to cloud authentication",
+   "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/migrate-from-federation-to-cloud-authentication",
+   "kind": "reference",
+   "note": "PHS 권장, 단계적 전환으로 시험, 업무 외 시간 작업 창과 되돌리기 계획"
+  },
+  {
+   "n": 22,
+   "title": "Microsoft Learn · Operations Manager Key Concepts",
+   "url": "https://learn.microsoft.com/en-us/system-center/scom/key-concepts",
+   "kind": "reference",
+   "note": "관리 팩이 무엇을 감시할지 정한다"
+  },
+  {
+   "n": 23,
+   "title": "Microsoft Learn · Enable Recovery and Diagnostic Tasks (SCOM)",
+   "url": "https://learn.microsoft.com/en-us/system-center/scom/manage-enable-recovery-and-diagnostic-tasks?view=sc-om-2025",
+   "kind": "reference",
+   "note": "감시 규칙이 오류 상태일 때 복구 작업 자동 실행, 일부는 기본으로 꺼짐"
+  },
+  {
+   "n": 24,
+   "title": "Icinga 2 · About",
+   "url": "https://icinga.com/docs/icinga-2/latest/doc/01-about/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 사람이 볼 경고만 남기기"
+  },
+  {
+   "n": 27,
+   "title": "Microsoft Learn · Everything you wanted to know about exceptions (PowerShell)",
+   "url": "https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-exceptions",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Microsoft Learn · Desired State Configuration overview",
+   "url": "https://learn.microsoft.com/en-us/powershell/dsc/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Pester · Quick Start",
+   "url": "https://pester.dev/docs/quick-start",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "HashiCorp · What is Terraform",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Microsoft Learn · Best practices for securing Active Directory",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Microsoft Learn · AD Forest Recovery — devising a plan",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-devise-a-plan",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "PeopleCert(Axelos) · ITIL service management",
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "kind": "reference",
+   "note": "IT 서비스 관리 표준 — 변경 관리 절차의 바탕"
+  },
+  {
+   "n": 34,
+   "title": "Microsoft Learn · A tour of C#",
+   "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "Microsoft Learn · Overview of ASP.NET Core",
+   "url": "https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "Microsoft Learn · Failover Clustering in Windows Server",
+   "url": "https://learn.microsoft.com/en-us/windows-server/failover-clustering/failover-clustering-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "Microsoft Learn · Network Load Balancing",
+   "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/network-load-balancing",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 39,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 41,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 42,
+   "title": "Microsoft Learn · DNS in Windows and Windows Server",
+   "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 43,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "note": "당번은 시간의 25% 이하"
+  }
+ ],
+ "caveat": "SpaceX IT Windows Infrastructure 팀이 직접 쓴 기술 글·발표는 찾지 못했습니다. 회사 근거는 이 공고와 같은 회사의 다른 Windows 공고이고, PKI·HSM·Kerberos·하이브리드 신원·감시의 구체적 방법은 Microsoft·IETF·NIST·SRE 공개 문서로 \"보통 이렇게 한다\"를 보였습니다. SpaceX 가 이 방법을 그대로 쓰는지는 공개되지 않았습니다. 공고 원문은 2026-12 확인 기준입니다.",
+ "resources": [
+  {
+   "id": "this-is-winserver",
+   "title": "이것이 윈도우 서버다",
+   "by": "우재남 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%EA%B2%83%EC%9D%B4%20%EC%9C%88%EB%8F%84%EC%9A%B0%20%EC%84%9C%EB%B2%84%EB%8B%A4",
+   "why": "필수 요건 '윈도우 운영체제 엔지니어링'의 바닥 — 서버 설치·AD·DNS·그룹 정책을 실습 환경에서 직접 세워 본다."
+  },
+  {
+   "id": "az800",
+   "title": "Microsoft Learn · Windows Server Hybrid Administrator Associate (AZ-800/801)",
+   "by": "Microsoft",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/windows-server-hybrid-administrator/",
+   "why": "사내 AD·인증서·하이브리드(Entra) 운영을 한 과정으로 묶는다. 무료 학습 경로로 우대사항 여러 줄을 한 번에 훑는다."
+  },
+  {
+   "id": "adcs-docs",
+   "title": "Active Directory Certificate Services 문서",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/",
+   "why": "업무의 PKI 와 우대사항 AD CS 줄 — 발급 기관 설치·템플릿·이전 절차의 원문."
+  },
+  {
+   "id": "pki-design",
+   "title": "PKI design considerations using AD CS",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/pki-design-considerations",
+   "why": "HSM 순서·키 길이·이름·수명·폐기 목록 자리 — 'PKI 규칙을 세운다'는 업무가 정해야 하는 항목 목록."
+  },
+  {
+   "id": "certified-preowned",
+   "title": "Certified Pre-Owned",
+   "by": "Will Schroeder · Lee Christensen · SpecterOps · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://specterops.io/wp-content/uploads/sites/3/2022/06/Certified_Pre-Owned.pdf",
+   "why": "AD CS 를 잘못 설정하면 어떻게 뚫리나. 템플릿 규칙을 세우는 사람이 막아야 할 것들의 목록."
+  },
+  {
+   "id": "bulletproof-tls",
+   "title": "Bulletproof TLS and PKI (2판)",
+   "by": "Ivan Ristić · Feisty Duck",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.feistyduck.com/books/bulletproof-tls-and-pki/",
+   "why": "인증서·체인·폐기·TLS 설정을 운영자 눈으로. 암호 기초 우대사항의 실무 쪽."
+  },
+  {
+   "id": "serious-crypto",
+   "title": "Serious Cryptography (2판)",
+   "by": "Jean-Philippe Aumasson · No Starch Press",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://nostarch.com/seriouscrypto",
+   "why": "대칭·비대칭·해시·키 교환의 원리. '암호화 방식'을 고를 때 왜 그걸 고르나를 설명할 힘."
+  },
+  {
+   "id": "nist-80057",
+   "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+   "why": "키 관리(KMS·HSM) 규칙의 기준 문서 — 키 종류별 사용 기간과 보관·폐기."
+  },
+  {
+   "id": "entra-hybrid",
+   "title": "Microsoft Entra 하이브리드 신원 문서",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/whatis-hybrid-identity",
+   "why": "Entra ID + AD 우대사항 — 동기화·인증 방식 고르기·AD FS 에서 옮기기까지."
+  },
+  {
+   "id": "ad-secure",
+   "title": "Best practices for securing Active Directory",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory",
+   "why": "특권 계정 줄이기·관리용 컴퓨터 분리 — '민감한 시스템' 줄과 AD 구조 설계의 기준."
+  },
+  {
+   "id": "ps-lunches",
+   "title": "Learn PowerShell in a Month of Lunches (4판)",
+   "by": "Travis Plunk · James Petty · Tyler Leonhardt · Manning · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.manning.com/books/learn-powershell-in-a-month-of-lunches",
+   "why": "PowerShell 의 객체·파이프라인·원격 실행. cmdlet 을 '실행하는' 단계까지."
+  },
+  {
+   "id": "ps-scripting",
+   "title": "Learn PowerShell Scripting in a Month of Lunches (2판)",
+   "by": "James Petty · Don Jones · Jeffery Hicks · Manning",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/learn-powershell-scripting-in-a-month-of-lunches-second-edition",
+   "why": "공고가 말한 'cmdlet 실행을 넘어' — 함수·모듈·오류 처리·도구 만들기."
+  },
+  {
+   "id": "ps-docs",
+   "title": "PowerShell 문서",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/ko-kr/powershell/scripting/overview",
+   "why": "한국어 공식 문서. 예외 처리·DSC 같은 깊은 주제도 여기서 이어진다."
+  },
+  {
+   "id": "pester",
+   "title": "Pester · Quick Start",
+   "by": "Pester 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pester.dev/docs/quick-start",
+   "why": "PowerShell 스크립트에 테스트를 붙이는 도구 — CI/CD 우대사항과 큰 스크립트 줄을 잇는다."
+  },
+  {
+   "id": "scom-docs",
+   "title": "System Center Operations Manager 문서",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/system-center/scom/welcome",
+   "why": "공고가 이름을 댄 감시 도구 — 관리 팩과 진단·복구 작업(자동 복구)."
+  },
+  {
+   "id": "icinga-docs",
+   "title": "Icinga 2 문서",
+   "by": "Icinga",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://icinga.com/docs/icinga-2/latest/doc/01-about/",
+   "why": "공고가 이름을 댄 오픈소스 감시 도구. 실습 환경에서 무료로 감시·경고를 세워 볼 수 있다."
+  },
+  {
+   "id": "sre-toil",
+   "title": "Site Reliability Engineering · Eliminating Toil",
+   "by": "Google · O'Reilly · 2016 · 웹 무료",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "why": "자동화·감시·변경 관리 줄의 생각 틀. 같은 책의 감시 장과 당번 장도 이어 읽는다."
+  },
+  {
+   "id": "itil",
+   "title": "ITIL service management",
+   "by": "PeopleCert(Axelos)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "why": "'받아들여진 변경 관리 방법'이 보통 가리키는 표준. 자격증까지 필요하진 않고 변경 관리 흐름만 익힌다."
+  },
+  {
+   "id": "terraform-intro",
+   "title": "What is Terraform",
+   "by": "HashiCorp",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "why": "코드형 인프라 우대사항 — 서버·네트워크를 코드로 만들고 바꾸는 방식의 대표 도구."
+  },
+  {
+   "id": "csharp-tour",
+   "title": "A tour of C#",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/",
+   "why": "C#·.NET 이해 우대사항 — 작은 웹 앱 하나를 빌드해 보는 출발점."
+  },
+  {
+   "id": "network-1pct",
+   "title": "성공과 실패를 결정하는 1%의 네트워크 원리",
+   "by": "",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%84%B1%EA%B3%B5%EA%B3%BC%20%EC%8B%A4%ED%8C%A8%EB%A5%BC%20%EA%B2%B0%EC%A0%95%ED%95%98%EB%8A%94%201%25%EC%9D%98%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%20%EC%9B%90%EB%A6%AC",
+   "why": "IP·DNS·스위치·라우터·방화벽을 요청 하나의 여정으로 따라간다. 네트워크 우대사항의 바닥."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "윈도우 서버와 AD 바닥 다지기",
+   "time": "2~4주",
+   "goal": "도메인을 세우고 계정·그룹·그룹 정책·DNS 의 관계를 설명할 수 있다.",
+   "resources": [
+    "this-is-winserver",
+    "az800"
+   ],
+   "task": "가상 머신 셋(도메인 컨트롤러 2대·클라이언트 1대)으로 도메인을 만들고, 한 대를 꺼도 로그인이 되는지, 클라이언트 시계를 7분 틀면 어떻게 되는지 확인해 기록한다."
+  },
+  {
+   "title": "PKI 를 직접 세우기",
+   "time": "2~3주",
+   "goal": "두 단계 PKI 를 세우고 템플릿·폐기 목록·갱신을 설명한다.",
+   "resources": [
+    "adcs-docs",
+    "pki-design",
+    "bulletproof-tls"
+   ],
+   "task": "오프라인 최상위 기관 + 발급 기관을 세우고 웹 서버 인증서 템플릿을 만든다. 인증서 하나를 폐기해 클라이언트가 거부하는지 확인하고, 만료 30일 전 목록을 뽑는 스크립트를 짠다."
+  },
+  {
+   "title": "PowerShell 로 자동화",
+   "time": "3~4주",
+   "goal": "오류 처리·기록·테스트가 있는 모듈을 짠다.",
+   "resources": [
+    "ps-lunches",
+    "ps-scripting",
+    "pester"
+   ],
+   "task": "가상 사용자 500명 CSV 로 계정을 만들고 그룹에 넣는 모듈을 만든다. 일부러 틀린 줄을 섞어 실패한 줄만 다시 돌리게 하고, Pester 테스트를 붙여 git 에 올린다."
+  },
+  {
+   "title": "하이브리드와 연합 로그인",
+   "time": "2주",
+   "goal": "AD FS·PHS·PTA 의 차이와 옮겨 가는 순서를 설명한다.",
+   "resources": [
+    "entra-hybrid",
+    "az800"
+   ],
+   "task": "무료 Entra 테넌트에 실습 AD 를 Cloud Sync 로 이어 계정 몇 개를 동기화하고, 세 인증 방식의 장애 시나리오를 표로 정리한다."
+  },
+  {
+   "title": "감시·자동 복구와 보안 점검 (계속)",
+   "time": "계속",
+   "goal": "핵심 서비스가 멈추면 경고하고 정해진 복구를 자동으로 돌린다.",
+   "resources": [
+    "icinga-docs",
+    "scom-docs",
+    "sre-toil",
+    "certified-preowned",
+    "ad-secure"
+   ],
+   "task": "Icinga 로 도메인 컨트롤러 서비스·인증서 만료·시계 차이를 감시하고, 서비스가 멈추면 다시 켜는 자동 복구를 붙인다. 2단계 PKI 템플릿을 Certified Pre-Owned 의 ESC1 기준으로 점검해 본다."
+  }
+ ],
+ "pay": {
+  "summary": "이 멤피스 공고에는 급여 범위가 없다. 같은 회사 기밀 환경 Windows 자리(호손)는 **기본급 연 $130,000~$175,000** 이다",
+  "rows": [
+   {
+    "label": "이 공고 (Memphis, TN)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여·복지 칸이 없다 [1]"
+   },
+   {
+    "label": "IT Windows System Engineer - Top Secret Clearance (호손)",
+    "value": "연 $130,000 ~ $175,000",
+    "amount": 17875,
+    "basis": "같은 회사 다른 공고 · 2026년",
+    "peer": true,
+    "note": "학사+5년과 기밀 인가가 필요해 이 자리보다 문턱이 높다. 인가 프로그램에 들어가면 10%(최대 $20,000) 가산. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [2]"
+   },
+   {
+    "label": "IT Systems Engineer (팰로앨토, X IT 팀)",
+    "value": "연 $100,000 ~ $198,000",
+    "amount": 13750,
+    "basis": "같은 회사 다른 공고 · 2026년",
+    "peer": true,
+    "note": "Windows·VMware 자리, 3년 이상. 막대는 하한 [3]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "같은 회사 다른 공고 · 2026년",
+    "note": "회사 주식·스톡옵션·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [2]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 호손·팰로앨토 공고에만 숫자가 있다 [41]. 테네시 근무라 같은 숫자라고 볼 수 없고, 수준(Level)과 기본급은 사람마다 정한다고 적었다 [2] {추론}. SpaceX 의 직원 평균 급여 공시 숫자는 찾지 못했다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 적립(법 기준 이상)"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 멤피스 공고에는 복지 칸이 없어, 같은 회사 Windows 자리인 호손 공고(2026-12 확인)의 '보상과 복지' 칸을 옮겼다 [2]. 멤피스 근무에 똑같이 적용되는지는 적혀 있지 않다 {추론}. 금액·회사 부담 비율은 없다."
+ },
+ "location": {
+  "name": "SpaceXSI Colossus I (멤피스) — 공고 근무지 Memphis, TN",
+  "address": "3231 Paul R. Lowry Road, Memphis, TN, USA",
+  "map_url": "https://map.naver.com/p/search/3231%20Paul%20R.%20Lowry%20Road%20Memphis%20TN",
+  "near": "남부 멤피스, 미시시피 주 경계 가까이 {추론}",
+  "note": "공고에는 도시(Memphis, TN)만 있다 [1]. 주소는 멤피스 Colossus I 건물(CoStar 보도)이다 [5]. 이 IT 팀이 그 건물에 앉는지는 적혀 있지 않다 {추론}."
+ }
+}
