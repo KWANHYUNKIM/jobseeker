@@ -4,7 +4,8 @@
  "role": "Power Electronics Engineer, AI Satellites",
  "team": "Starmind(AI 위성) 전력전자 — 위성과 궤도 데이터센터의 전력 변환·제어 장치를 설계하는 팀",
  "jobs": [
-  "ats-greenhouse:spacex:8931110002"
+  "ats-greenhouse:spacex:8931110002",
+  "ats-greenhouse:spacex:8627410002"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -50,6 +51,44 @@
     "erickson",
     "hanbit-pe",
     "ltspice"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide engineering expertise in design, system analysis, and testing of high voltage systems, including lithium-ion batteries, solid state load switches, DC-DC power converters, and power distribution optimization",
+   "short": "스타십의 고전압 배터리·전자식 스위치·전원 변환기·배선 분배를 설계하고 계통 전체로 따져 보고 시험하는 일.",
+   "why": "스타십 항전 팀 공고입니다.[2] 스타십은 플랩을 배터리와 전기 모터로 움직이고[25], V3 부터는 유압을 없애 엔진 방향 조절(짐벌)과 플랩을 모두 전기로 움직인다고 보도됐습니다.[26] 큰 모터를 돌리려면 전압을 높여 전류를 줄이는 고전압 계통이 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**리튬 이온 배터리** — 셀을 직렬로 이어 수백 V 를 만들고, 셀 전압·온도를 감시합니다.[20]",
+     "**고체 부하 스위치(solid state load switch)** — 기계식 릴레이 대신 반도체로 부하를 켜고 끄며, 과전류면 스스로 끊습니다. NASA 의 SDO 위성도 주 부하 분배를 이런 고체 전원 제어기(SSPC)로 했습니다.[27]",
+     "**DC-DC 변환기** — 고전압 배터리에서 항전 장비가 쓰는 낮은 전압을 만듭니다.[8]",
+     "**분배 최적화** — 어느 부하를 어느 스위치·전선에 묶을지, 한 곳이 고장 나도 나머지가 사는지(단일 고장 허용)를 따집니다.[27]",
+     "**계통 분석** — 배터리·스위치·변환기·부하를 한 그림에 놓고 전압 강하·돌입 전류·고장 전류를 계산합니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "고전압 배터리에 부하를 바로 붙이면 생기는 돌입 전류",
+     "body": "가상의 숫자입니다(직접 돌린 출력). 셀 96개 직렬 팩에 입력 축전기 1000µF 짜리 모터 구동기를 스위치로 바로 붙이면 순간 전류가 수천 A 가 됩니다. 그래서 저항으로 먼저 채우는(프리차지) 순서나 전류를 제한하는 고체 스위치를 씁니다 {추론}.",
+     "lang": "python",
+     "code": "cells = 96\nprint(f'pack voltage: {cells*3.0:.0f} V (empty) ~ {cells*4.2:.0f} V (full)')\nV, C, R_path = cells*4.2, 1000e-6, 0.05   # 배선·스위치 저항 50 mOhm\nprint(f'inrush without precharge: {V/R_path:.0f} A peak')\nR_pre = 100.0\ntau = R_pre*C\nprint(f'precharge: peak {V/R_pre:.2f} A, 95% charged after {3*tau*1000:.0f} ms')\n# pack voltage: 288 V (empty) ~ 403 V (full)\n# inrush without precharge: 8064 A peak\n# precharge: peak 4.03 A, 95% charged after 300 ms"
+    }
+   ],
+   "how_far": "최소선은 배터리 → 스위치 → 변환기 → 부하로 이어지는 작은 계통을 직접 꾸미고 돌입 전류·전압 강하·과전류 차단을 재 본 경험입니다 {추론}. 같은 회사 스타민드 전원 공고의 첫 업무는 DC-DC 변환기에만 초점을 둡니다 — 이 자리는 계통 전체가 범위입니다.[1][2]",
+   "refs": [
+    1,
+    2,
+    8,
+    20,
+    25,
+    26,
+    27
+   ],
+   "study": [
+    "sdo-eps",
+    "erickson",
+    "jsc20793"
    ]
   },
   {
@@ -147,6 +186,26 @@
    ],
    "study": [
     "erickson",
+    "ltspice"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience with high voltage systems, lithium-ion batteries, solid state load switches, DC-DC power converters, or power distribution (personal projects, research, internships, and extracurricular academic projects qualify)",
+   "short": "고전압·배터리·전자식 스위치·변환기·전력 분배 중 하나라도 1년 — 개인 프로젝트·연구·동아리도 인정.",
+   "why": "공고가 다섯 분야 중 하나면 되고, 개인 프로젝트·연구·인턴·학생 활동도 경험으로 센다고 적었습니다.[2]",
+   "how_far": "학생 포뮬러(전기차)·학생 위성·드론 동아리에서 배터리 팩이나 전원 분배 기판을 직접 만들고 시험한 1년이면 문턱을 넘는 것으로 읽힙니다 {추론}. 고전압 작업은 안전 절차(차단·절연 확인)를 지킨 경험을 같이 말할 수 있어야 합니다 {추론}.",
+   "level": {
+    "basic": "배터리 셀 직렬·병렬, 옴의 법칙·전력 계산, 퓨즈·스위치로 회로 보호",
+    "work": "배터리 팩 또는 전원 분배 기판을 직접 만들고 돌입 전류·전압 강하를 측정",
+    "team": "수백 V 고전압 계통의 안전 절차와 고장 허용 설계"
+   },
+   "refs": [
+    2
+   ],
+   "study": [
+    "hanbit-pe",
+    "jsc20793",
     "ltspice"
    ]
   },
@@ -250,6 +309,58 @@
   },
   {
    "section": "preference",
+   "quote": "Previous experience with DC-DC power converters, electric motors, lithium-ion batteries, or solid state load switches",
+   "short": "변환기·전기 모터·리튬 배터리·고체 스위치 중 하나를 실제로 다뤄 본 경험.",
+   "why": "자격요건의 분야 목록에 **전기 모터**가 더해졌습니다.[2] 스타십 플랩과 엔진 짐벌이 전기 모터로 움직이기 때문으로 보입니다.[25][26] {추론}",
+   "actually": {
+    "items": [
+     "**DC-DC 변환기** — 전압을 바꾸는 회로입니다.[8]",
+     "**전기 모터** — 전류를 회전하는 힘(토크)으로 바꾸고, 구동기(인버터)가 전류를 조절합니다.[28]",
+     "**리튬 이온 배터리** — 충전·방전 한계와 보호 회로를 압니다.[20]",
+     "**고체 부하 스위치** — 반도체로 켜고 끄고 과전류를 끊습니다.[27]"
+    ]
+   },
+   "how_far": "넷 중 하나를 깊게(직접 설계·측정) 다뤘으면 우대 줄을 채웁니다. 넷을 다 얕게 아는 것보다 낫습니다 {추론}.",
+   "refs": [
+    2,
+    8,
+    20,
+    25,
+    26,
+    27,
+    28
+   ],
+   "study": [
+    "erickson",
+    "chapman",
+    "sdo-eps"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with electric drivetrains in aircraft flight control surfaces, electric vehicle traction systems, or similar applications",
+   "short": "비행기 조종면이나 전기차 바퀴를 모터로 움직이는 구동계를 다뤄 본 경험.",
+   "why": "스타십의 플랩(앞뒤 날개판)은 공기를 받아 자세를 잡는 조종면인데, 테슬라 계열 모터와 배터리로 움직인다고 머스크가 밝혔습니다.[25] V3 는 플랩마다 구동기 하나에 모터 셋을 넣어 하나가 고장 나도 움직이게 했다고 보도됐습니다.[26]",
+   "actually": {
+    "items": [
+     "**구동계(drivetrain)** — 배터리 → 인버터(직류를 모터용 교류로) → 모터 → 감속기 → 움직이는 면(또는 바퀴)입니다.[28]",
+     "**조종면** — 공기 힘을 이기며 빠르게 정확한 각도로 움직여야 해서 순간 전력이 큽니다 {추론}.",
+     "**전원 쪽 일** — 모터가 순간에 끌어가는 큰 전류에 배터리 전압이 얼마나 처지는지, 모터가 되돌려 보내는 전류(회생)를 어디로 보낼지 따집니다 {추론}.",
+     "**이중화** — 모터 여러 개를 한 구동기에 묶어 하나가 죽어도 나머지가 움직입니다.[26]"
+    ]
+   },
+   "how_far": "전기차 학생 팀의 모터·인버터 계통이나 드론·RC 비행기 서보 구동 경험이면 '비슷한 응용'에 들어갑니다 {추론}. 이 자리는 전원 쪽이라 모터 제어 알고리즘보다 모터가 계통에 주는 부하(전류·전압 변동)를 설명할 수 있는 것이 먼저입니다 {추론}.",
+   "refs": [
+    25,
+    26,
+    28
+   ],
+   "study": [
+    "chapman"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Experience in modeling, simulation, and testing of power electronics",
    "short": "전원 회로를 수식·시뮬레이션으로 미리 보고, 만든 뒤 시험으로 맞춰 본 경험.",
    "why": "스타십 항전 전원 공고에도 같은 줄이 있습니다.[2] 시제품을 만들기 전에 시뮬레이션으로 실수를 줄입니다 {추론}.",
@@ -269,6 +380,33 @@
    "study": [
     "erickson",
     "ltspice"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in modeling, simulation, and testing of electrical power systems",
+   "short": "배터리부터 부하까지 전원 계통 전체를 모델로 돌려 보고 시험으로 맞춰 본 경험.",
+   "why": "공고의 업무가 회로 하나가 아니라 계통·하위 계통의 설계 비교와 검증 시험입니다.[2] 스타민드 공고의 '전력전자 모델링' 줄과 달리 대상이 계통 전체입니다.[1][2]",
+   "actually": {
+    "items": [
+     "**계통 모델** — 배터리(전압이 충전 상태에 따라 변함)·전선 저항·스위치·변환기·부하를 묶어 비행 중 전력 흐름을 시간순으로 봅니다 {추론}.",
+     "**고장 경우** — 스위치 하나가 열리거나 부하가 단락됐을 때 나머지 부하가 사는지 봅니다. SDO 위성 전원은 모든 기능에 단일 고장 허용을 설계 목표로 삼았습니다.[27]",
+     "**회로 시뮬레이션** — 변환기·스위치 같은 부품 수준은 SPICE(LTspice)로 봅니다.[21]",
+     "**검증 시험** — 요구 사항마다 시험·분석·검사·시연 중 무엇으로 확인할지 정합니다.[17]"
+    ]
+   },
+   "how_far": "작은 계통(배터리·스위치 둘·부하 셋)의 전력 예산 표와 시간 시뮬레이션을 만들고, 실제 측정과 비교해 차이를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    17,
+    21,
+    27
+   ],
+   "study": [
+    "ltspice",
+    "sdo-eps",
+    "nasa-seh"
    ]
   },
   {
@@ -737,6 +875,38 @@
    "kind": "reference",
    "date": "2015",
    "note": "Horowitz · Hill — 연산 증폭기·피드백·디지털 논리"
+  },
+  {
+   "n": 25,
+   "title": "Teslarati · SpaceX Starship to use Tesla battery packs and motors",
+   "url": "https://www.teslarati.com/spacex-starship-tesla-battery-packs-motors",
+   "kind": "news",
+   "date": "2019",
+   "note": "머스크가 스타십 플랩을 강력한 전기 모터 여러 개와 배터리로 움직인다고 밝힌 것을 전함(검색 결과로 확인)"
+  },
+  {
+   "n": 26,
+   "title": "Slashdot · SpaceX Unveils Sweeping Starship V3 Upgrades (Teslarati 요약)",
+   "url": "https://tech.slashdot.org/story/26/05/15/0225226/",
+   "kind": "news",
+   "date": "2026-05-15",
+   "note": "V3: 플랩 하나에 구동기 둘 → 구동기 하나·모터 셋(이중화·무게·비용), 유압을 없애고 엔진 짐벌·플랩을 모두 전기로(2차 보도, 검색 결과로 확인)"
+  },
+  {
+   "n": 27,
+   "title": "NASA NTRS 20090027804 · Design and Development of the Solar Dynamics Observatory (SDO) Electrical Power System",
+   "url": "https://ntrs.nasa.gov/citations/20090027804",
+   "kind": "reference",
+   "date": "2009",
+   "note": "Keys 외(NASA Goddard) — 주 부하 분배의 개폐·과전류 보호를 고체 전원 제어기(SSPC)로, 모든 전원 기능에 단일 고장 허용"
+  },
+  {
+   "n": 28,
+   "title": "Electric Machinery Fundamentals (5th ed.)",
+   "url": "https://www.mheducation.com/highered/product/electric-machinery-fundamentals-chapman/M9780073529547.html",
+   "kind": "reference",
+   "date": "2011",
+   "note": "Stephen J. Chapman, McGraw-Hill — 직류·유도·동기 전동기와 구동"
   }
  ],
  "caveat": "스타민드는 2026년에 발표된 새 사업이라 회사가 전원 구조·버스 전압·변환기 설계를 공개한 자료가 없습니다. 회사 근거는 이 공고와 같은 회사의 다른 공고(같은 업무 문장의 스타십 항전 전원 공고 등), 스타민드 소개를 옮긴 기사뿐이고, 설계·제어·신뢰성·방사선·배터리 안전은 교재와 NASA·미 국방부·TI 등 공개 문서로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 텍사스 공고라 연봉이 없어 같은 회사 다른 근무지 공고의 값을 참고로 실었습니다.",
@@ -905,6 +1075,28 @@
    "free": true,
    "level": "심화",
    "why": "우주 장비가 거치는 환경 시험의 공개 기준. 우대 '거친 환경용 시험·포장'."
+  },
+  {
+   "id": "sdo-eps",
+   "title": "Design and Development of the Solar Dynamics Observatory (SDO) Electrical Power System",
+   "by": "D. Keys 외 · NASA Goddard · 2009",
+   "kind": "doc",
+   "url": "https://ntrs.nasa.gov/citations/20090027804",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "실제 위성 전원 계통이 부하마다 고체 스위치(SSPC)로 켜고 끄고 과전류를 끊는 구조를 본다. 업무·자격의 '고체 부하 스위치·전력 분배'."
+  },
+  {
+   "id": "chapman",
+   "title": "Electric Machinery Fundamentals (5th ed.)",
+   "by": "Stephen J. Chapman · McGraw-Hill · 2011",
+   "kind": "book",
+   "url": "https://www.mheducation.com/highered/product/electric-machinery-fundamentals-chapman/M9780073529547.html",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "전동기가 전류를 힘(토크)으로 바꾸는 원리부터 구동까지. 우대 '전기 모터·전동 구동계'의 첫 책."
   }
  ],
  "study_path": [
@@ -1031,5 +1223,6 @@
   "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
   "near": "오스틴 동쪽 배스트롭 카운티 {추론}",
   "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [22]. 스타민드 팀의 실제 건물은 면접 때 확인한다 {추론}."
- }
+ },
+ "updated_at": "2026-12-16"
 }
