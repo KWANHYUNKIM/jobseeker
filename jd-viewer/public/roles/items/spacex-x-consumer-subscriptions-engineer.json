@@ -1,0 +1,964 @@
+{
+ "id": "spacex-x-consumer-subscriptions-engineer",
+ "company": "SpaceX",
+ "role": "Software Engineer, Consumer Subscriptions",
+ "team": "SpaceXSI · Consumer Subscriptions (X Premium · SuperGrok · Grok Build)",
+ "jobs": [
+  "ats-greenhouse:spacex:8971811002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "X Premium·SuperGrok·Grok Build 의 **구독 결제와 수익화 시스템 전체** — 가입·갱신·실패·환불, 할인 제안, 푸시·이메일 발송, 나라별 결제 수단, 제품 묶음 — 를 만들고 그 팀을 꾸리는 자리입니다.[1]",
+  "env": "SpaceXSI 는 2026년 2월 SpaceX 가 Grok·X 를 가진 xAI 를 인수해 생긴 조직입니다.[7] 2026년 10월 SpaceXSI 는 Grok·Cursor·X 를 한 구독으로 묶은 **The X Subscription**(무료·$8·$30·$100·$200)을 내놓았고, 옛 SuperGrok·X Premium 구독도 그대로 살아 있습니다.[2][3] 결제는 웹·애플 앱스토어·구글 플레이 세 길로 들어옵니다.[3][4]",
+  "oneline": "필수는 '소비자 서비스 백엔드 2년' 하나지만, 우대사항과 본문은 **결제를 깊게 해 본 5년 이상 리더**를 그립니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build the complete billing infrastructure for consumer subscriptions end-to-end, ensuring world-class reliability, security, and scalability",
+   "short": "가입·갱신·결제 실패·환불까지, 구독 돈의 흐름 전체를 틀림없이 처리하는 시스템을 짓는 일.",
+   "why": "공고는 이 자리가 X Premium·SuperGrok·Grok Build 의 결제·수익화 인프라 **전체**를 맡는다고 적었습니다.[1] 2026년 10월 12일 SpaceXSI 는 다섯 등급(무료·$8·$30·$100·$200, 연간 $80~$2,000)의 The X Subscription 을 내놓았습니다.[2][3] 기존 SuperGrok·X Premium 구독은 바꾸기 전까지 그대로 이어지고, 새 요금제로 옮기면 옛 요금제의 남은 기간을 일할 환불합니다.[2][3] 출시 보도도 기존 X Premium 계정은 당분간 그대로 두고, 올리는 사람만 옛 구독을 끊고 남은 기간을 돌려준다고 전했습니다.[30] 옛 상품과 새 상품이 한 시스템 안에 같이 사는 셈입니다. {추론}",
+   "flows": [
+    {
+     "caption": "구독 한 건이 사는 동안 — 공개 문서로 본 보통의 흐름[10][11][13]",
+     "steps": [
+      "가입 · 웹 카드 결제 또는 앱스토어·구글 플레이 구매",
+      "권한 켜기 · 이 사람이 지금 어느 등급을 쓸 수 있나",
+      "갱신 · 매달·매년 자동 청구",
+      "실패 · 유예 기간과 재시도",
+      "변경 · 업그레이드·다운그레이드와 일할 계산",
+      "끝 · 해지·환불·만료로 권한 끄기"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "actually": {
+    "intro": "구독 결제 시스템이 실제로 다루는 것입니다.",
+    "items": [
+     "**결제 길이 셋** — 웹(grok.com)·구글 플레이로 산 것은 SpaceXSI 가 환불하고, 앱스토어로 산 것은 애플이 취소·환불한다.[4] 앱스토어로 낸 Grok Build 는 새 요금제로 옮겨도 저절로 끊기지 않아 사용자가 직접 해지해야 한다고 회사 문서가 적었다.[3]",
+     "**상점 알림 받기** — 애플은 SUBSCRIBED(가입)·DID_RENEW(갱신)·DID_FAIL_TO_RENEW(갱신 실패)·EXPIRED(만료)·REFUND(환불) 같은 서버 알림을 보낸다.[10] 구글은 Pub/Sub 로 '바뀌었다'만 알리고 실제 상태는 API 로 다시 물어야 하며, messageId 로 중복 알림을 거르라고 한다.[11]",
+     "**두 번 청구 막기** — 결제 요청에 멱등 키(Idempotency-Key, 같은 요청임을 알리는 이름표)를 붙이면 재시도해도 한 번만 처리된다. Stripe 는 키를 최소 24시간 두고, 255자까지 받는다.[12]",
+     "**실패한 결제 되살리기** — Stripe 의 Smart Retries 는 기본값으로 2주 안에 최대 8번 다시 청구한다.[13] 앱스토어·구글 플레이에도 유예 기간(grace period)·계정 보류(on hold) 상태가 따로 있다.[10][11]",
+     "**중간에 바꾸기** — 달 중간 업그레이드는 안 쓴 옛 요금을 돌려주고 남은 기간의 새 요금을 받는다(일할 계산, proration).[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "세 상점의 알림을 '권한' 표 하나로 — 같은 알림이 두 번 와도 한 번만",
+     "body": "알림 이름은 애플[10]·구글[11] 문서의 것이고, 웹 쪽 이름은 Stripe 식 예입니다. 실제 X 의 구조는 공개되지 않았습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "EVENT_TO_STATE = {\n    (\"apple\", \"SUBSCRIBED\"): \"active\",\n    (\"apple\", \"DID_RENEW\"): \"active\",\n    (\"apple\", \"DID_FAIL_TO_RENEW\"): \"grace\",\n    (\"apple\", \"EXPIRED\"): \"expired\",\n    (\"google\", \"SUBSCRIPTION_RENEWED\"): \"active\",\n    (\"google\", \"SUBSCRIPTION_IN_GRACE_PERIOD\"): \"grace\",\n    (\"google\", \"SUBSCRIPTION_ON_HOLD\"): \"on_hold\",\n    (\"web\", \"invoice.paid\"): \"active\",\n    (\"web\", \"invoice.payment_failed\"): \"grace\",\n}\nseen, users = set(), {}\n\ndef handle(source, event_id, user, event):\n    if (source, event_id) in seen:          # 다시 보낸 같은 알림\n        return f\"{event_id}: 이미 처리함\"\n    seen.add((source, event_id))\n    users[user] = EVENT_TO_STATE.get((source, event), \"unknown\")\n    return f\"{event_id}: {user} -> {users[user]}\"\n\nfor e in [(\"google\", \"m1\", \"u1\", \"SUBSCRIPTION_RENEWED\"),\n          (\"google\", \"m1\", \"u1\", \"SUBSCRIPTION_RENEWED\"),\n          (\"apple\", \"n7\", \"u2\", \"DID_FAIL_TO_RENEW\"),\n          (\"web\", \"evt_9\", \"u3\", \"invoice.paid\")]:\n    print(handle(*e))\nprint(users)\n# 출력:\n# m1: u1 -> active\n# m1: 이미 처리함\n# n7: u2 -> grace\n# evt_9: u3 -> active\n# {'u1': 'active', 'u2': 'grace', 'u3': 'active'}"
+    },
+    {
+     "title": "달 중간 업그레이드의 일할 계산 — 돈은 Decimal 로",
+     "body": "첫 줄은 Stripe 문서의 예($10 → $20, 절반 지점: −5 + 10 = 5)[14]이고, 둘째 줄은 Plus $8 → Premium $30 을 30일 중 12일째에 바꾼 가상 예입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "from decimal import Decimal as D, ROUND_HALF_UP\n\ndef prorate(old, new, used_days, period_days=30):\n    left = D(period_days - used_days) / D(period_days)\n    credit = -(D(old) * left)   # 안 쓴 옛 요금 돌려주기\n    debit = D(new) * left       # 남은 기간 새 요금\n    q = lambda x: x.quantize(D(\"0.01\"), ROUND_HALF_UP)\n    return q(credit), q(debit), q(credit + debit)\n\nprint(prorate(\"10\", \"20\", 15))\nprint(prorate(\"8\", \"30\", 12))\n# 출력:\n# (Decimal('-5.00'), Decimal('10.00'), Decimal('5.00'))\n# (Decimal('-4.80'), Decimal('18.00'), Decimal('13.20'))"
+    }
+   ],
+   "how_far": "카드사나 상점의 결제 자체를 만드는 일이 아니라, 그 위에서 **'누가 지금 무엇을 쓸 수 있나'(권한)를 한 번도 틀리지 않게** 유지하는 일입니다. {추론} 공고가 적은 세 기준 — 신뢰성·보안·확장성 — 이 면접의 축이 될 것입니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    10,
+    11,
+    12,
+    13,
+    14,
+    30
+   ],
+   "study": [
+    "stripe-billing",
+    "apple-asn",
+    "play-rtdn",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and build sophisticated promotional offer infrastructure and internal tools to supercharge the revenue organization",
+   "short": "할인·무료 체험·쿠폰을 '누구에게 얼마 동안' 줄지 수익 팀이 직접 걸 수 있게 하는 시스템과 관리 도구.",
+   "why": "공고는 이 시스템을 수익 조직(revenue organization)을 돕는 도구로 적었습니다.[1] 새 요금제 출시도 '새 고객부터 오늘, 며칠 안에 전 세계'처럼 대상을 나눠 열었고, 기존 구독자에게는 같은 값 이하로 갈아타는 길을 줬습니다.[2] 이런 '누구에게 어떤 조건' 규칙이 곧 제안(offer) 시스템입니다. {추론}",
+   "actually": {
+    "items": [
+     "**앱스토어의 제안 네 가지** — 처음 구독자용 체험(구독 그룹당 한 번), 기존·옛 구독자용 프로모션, 코드(18자리 1회용 또는 직접 정한 이름), 떠난 사람을 부르는 win-back. 프로모션은 받을 사람의 규칙을 개발자가 정한다.[15]",
+     "**구글 플레이** — 한 구독 상품 안에 기본 요금제(base plan)와 제안(offer)을 여럿 둔다. 예: 처음 구독자용 체험, 이미 구독한 사람용 업그레이드 제안.[16]",
+     "**웹** — 쿠폰·체험을 결제 서버에 직접 둔다. 연간 결제가 월 결제 열 달 값보다 싼 것(Plus 연 $80 대 월 $8 × 12)도 늘 켜진 제안이다.[3]",
+     "**내부 도구** — 대상 조건·기간·한도를 화면에서 넣고, 켜기 전에 '몇 명이 받게 되나'를 보여 주고, 누가 언제 바꿨는지 남긴다. {추론}"
+    ]
+   },
+   "how_far": "어떤 할인을 할지는 수익·마케팅 팀이 정합니다. 개발자는 그 규칙을 세 상점에 같은 뜻으로 걸고, **겹치는 할인과 체험 되풀이 같은 악용**을 막습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    15,
+    16
+   ],
+   "study": [
+    "apple-subs",
+    "play-subs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop comprehensive communications systems enabling intelligent push, email, and in-app messaging that drive engagement and conversions",
+   "short": "푸시·이메일·앱 안 메시지를 맞는 사람에게, 너무 많지 않게, 규칙을 지키며 보내는 발송 시스템.",
+   "why": "구독은 '결제 실패했어요', '체험이 끝나요', '이 등급이면 이것도 돼요' 같은 메시지로 유지되고 늘어납니다. 공고는 이 발송이 참여와 전환(유료 가입)을 이끈다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**푸시 두 종류** — 알림 메시지(앱이 백그라운드면 SDK 가 알아서 띄운다)와 데이터 메시지(앱이 받아서 처리). 둘 다 4,096바이트까지.[19]",
+     "**우선순위** — '높음'은 잠든 안드로이드 기기도 깨우지만, 7일 동안 사용자에게 보이는 알림을 만들지 않으면 FCM 이 '보통'으로 낮춘다.[20]",
+     "**접히는 메시지** — 아직 안 간 같은 종류 알림은 새것으로 바뀐다(collapse_key). 기기당 접는 키는 4개까지다.[31]",
+     "**이메일 규칙** — 미국 CAN-SPAM 은 수신 거부를 10영업일 안에 반영하고, 거부 수단이 보낸 뒤 30일 넘게 작동해야 하며, 위반 메일 한 통당 최대 $53,088 을 물릴 수 있다고 적는다.[21]",
+     "**발송기 안쪽** — 사람마다 하루 한도·조용한 시간·채널 순서(앱 안 → 푸시 → 이메일)·중복 방지 키. {추론}"
+    ]
+   },
+   "how_far": "문구와 캠페인은 마케팅이 정하고, 개발자는 '보낼까 말까'를 정하는 규칙 엔진, 발송 큐와 재시도, 수신 거부 반영을 맡습니다. {추론}",
+   "refs": [
+    1,
+    19,
+    20,
+    21,
+    31
+   ],
+   "study": [
+    "fcm-docs",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Implement market-specific billing methods and compliance solutions to accelerate global expansion",
+   "short": "나라마다 다른 결제 수단·세금·규제를 맞춰서, 새 나라에서도 구독 결제가 되게 하는 일.",
+   "why": "출시 글은 새 요금제를 '며칠 안에 전 세계 모두에게' 열겠다고 했습니다.[2] 정가에는 판매세가 빠져 있고 필요한 곳에서는 결제 때 세금이 붙습니다.[3] 2025년 Premium+ 값을 올릴 때도 미국 월 $40, 영국 £35, 프랑스·독일 €38 로 나라마다 달랐습니다.[8]",
+   "actually": {
+    "items": [
+     "**인도 정기 결제(RBI e-mandate)** — 처음 한 번 추가 인증으로 위임을 등록하고, 청구 24시간 전에 사전 알림(거절 가능)을 보내며, 15,000루피가 넘으면 매번 추가 인증을 받는다. Stripe 는 카드 청구를 요청 26시간 뒤에 시도한다.[17]",
+     "**재시도 예외** — 인도 발행 카드는 Smart Retries 재시도 대상에서 빠진다.[13] 나라마다 '실패하면 다시 청구'의 규칙이 다르다는 뜻이다. {추론}",
+     "**세금** — 고객 위치와 상품 종류로 VAT·GST·판매세를 계산하고 신고 기준을 넘었는지 추적한다(Stripe Tax 같은 도구).[18]",
+     "**상점의 몫** — 앱스토어 자동 갱신 구독은 첫해 가격의 70%, 유료 1년이 지나면 85%를 개발자가 받는다.[15] 같은 등급도 결제 길마다 남는 돈이 다르다. {추론}"
+    ]
+   },
+   "how_far": "어느 나라에 어떤 수단을 붙일지는 사업·법무가 정합니다. 개발자는 결제 대행사 연동과 **그 나라에서만 다른 흐름**(사전 알림·재인증·세금 표시)을 구현하고 시험합니다. {추론}",
+   "refs": [
+    2,
+    3,
+    8,
+    13,
+    15,
+    17,
+    18
+   ],
+   "study": [
+    "stripe-india",
+    "stripe-billing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Architect compelling product bundles across the X ecosystem tailored to different markets and consumer needs",
+   "short": "Grok·X·코딩 도구를 한 요금제로 묶듯, 여러 제품을 한 구독으로 묶는 상품 구조를 설계하는 일.",
+   "why": "The X Subscription 이 바로 그 묶음입니다. 회사는 Premium($30)이 따로 사면 월 $90 이던 SuperGrok·Cursor Pro·X Premium+ 혜택을 담는다고 적었습니다.[2] 등급마다 쓸 수 있는 양을 Plus 의 4·15·50배로 정했고[2], 팀 좌석은 같은 값에 SSO·관리자 기능·통합 청구를 줍니다.[2]",
+   "actually": {
+    "items": [
+     "**상품 목록(카탈로그)** — 등급 → 포함 기능(체크 표시·광고 줄이기·Grok Bot) → 사용량 한도 → 가격(월·연, 나라별).[2][3]",
+     "**권한 한 벌** — Grok Bot 은 Premium·Super·Ultra 에만 있다.[3] X 앱·Grok·코딩 도구가 '이 사람이 지금 Grok Bot 을 쓸 수 있나'에 같은 답을 내야 한다. {추론}",
+     "**사용량** — Grok Bot 은 좌석마다의 주간 공용 사용량에서 깎이고, Grok Build 의 외부 모델은 포함 사용량 밖이라 처음부터 충전 크레딧을 쓴다.[3] 웹에서만 사는 추가 크레딧은 $5 부터, 산 날부터 1년 뒤 만료된다.[4]",
+     "**나라·사람에 맞춘 묶음** — 2026년 3월에는 월 $10 짜리 SuperGrok Lite 를 일부 사용자에게 시험했다는 보도가 있다.[9]"
+    ]
+   },
+   "how_far": "무엇을 묶고 얼마를 받을지는 사업 쪽이 정합니다. 개발자는 **새 묶음을 코드 배포 없이 설정으로 추가**하고, 옛 묶음 가입자를 깨지 않게 하는 카탈로그·권한 구조를 맡습니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    9
+   ],
+   "study": [
+    "ddia",
+    "stripe-billing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build intelligent models and systems that serve the right messages, offers, and information to users at the optimal time",
+   "short": "누구에게 어떤 제안·메시지를 언제 보일지, 데이터로 고르고 결과로 다시 배우는 시스템.",
+   "why": "같은 할인도 사람과 때에 따라 효과가 다릅니다. 공고는 이 고르기를 '모델과 시스템'으로 만들라고 적었습니다.[1] 같은 회사는 X 피드에서 사람마다 행동 확률을 예측해 순서를 정하는 코드를 공개했습니다.[32]",
+   "actually": {
+    "items": [
+     "**맥락 밴딧(contextual bandit)** — 사용자 특징을 보고 고르면서 결과로 배우는 방법. 야후 첫 화면 뉴스 실험(이벤트 3,300만 건 넘게)에서 맥락을 안 보는 방법보다 클릭이 12.5% 많았다.[22]",
+     "**탐색과 활용** — 지금 가장 좋아 보이는 제안만 보이면 더 나은 것을 영영 모른다. 그래서 가끔 다른 것도 보인다(아래 예).",
+     "**실험으로 확인** — 새 고르기 규칙을 일부에게만 켜고 기존 규칙과 비교한다.[23]",
+     "**무엇을 잴까** — 그날의 가입이 아니라 환불·해지까지 지난 '남는 매출'을 봐야 할인 남발을 피한다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "어떤 제안을 보일까 — 톰슨 샘플링",
+     "body": "세 제안의 진짜 전환율(가상: 4.0%·5.5%·3.0%)을 모른 채 2만 번 보이며 배웁니다. 결과적으로 가장 좋은 '연간 결제'에 대부분이 몰립니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\ntrue_rate = {\"첫 달 반값\": 0.040, \"연간 결제\": 0.055, \"7일 무료 체험\": 0.030}\nab = {k: [1, 1] for k in true_rate}   # 베타 분포(성공+1, 실패+1)\nshown = {k: 0 for k in true_rate}\nfor _ in range(20000):\n    pick = max(ab, key=lambda k: random.betavariate(*ab[k]))\n    shown[pick] += 1\n    if random.random() < true_rate[pick]:\n        ab[pick][0] += 1\n    else:\n        ab[pick][1] += 1\nfor k in true_rate:\n    print(f\"{k}: 보인 횟수 {shown[k]:>5}  관측 전환율 {(ab[k][0] - 1) / max(shown[k], 1):.3f}\")\n# 출력:\n# 첫 달 반값: 보인 횟수   718  관측 전환율 0.032\n# 연간 결제: 보인 횟수 18500  관측 전환율 0.053\n# 7일 무료 체험: 보인 횟수   782  관측 전환율 0.032"
+    }
+   ],
+   "how_far": "새 모델을 연구하는 자리가 아니라, **고르기 서비스·노출 기록·실험 파이프라인**을 만들어 모델을 실제로 돌리는 자리입니다. {추론}",
+   "refs": [
+    1,
+    22,
+    23,
+    32
+   ],
+   "study": [
+    "linucb",
+    "bandit-book",
+    "kohavi"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Hands-on ownership and development of key features for X Premium and SuperGrok products",
+   "short": "팀을 이끌면서도 직접 코드를 짜, X Premium·SuperGrok 의 핵심 기능을 맡아 내보내는 일.",
+   "why": "공고 본문은 이 자리가 전담 팀을 꾸리고 이끈다고 적으면서, 업무 마지막 줄에 'Hands-on'(직접 손으로)을 따로 적었습니다.[1] 기존 SuperGrok·X Premium 요금제는 바꾸거나 해지하기 전까지 이어지므로[3], 새 요금제와 별개로 옛 상품도 계속 돌봐야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**X 쪽 혜택** — 체크 표시·크리에이터 도구·광고 줄이기는 Plus 등급부터 들어간다.[2]",
+     "**Grok 쪽 혜택** — SuperGrok 의 혜택은 Premium 등급에 들어갔다.[2]",
+     "**창구가 다르다** — X Premium 환불은 X 가, SuperGrok 웹·구글 플레이 환불은 SpaceXSI 가 한다.[4] 두 회사가 합쳐지며 생긴 이음매를 메우는 일이 기능 작업에 섞인다. {추론}"
+    ]
+   },
+   "how_far": "설계 문서만 쓰는 관리자가 아니라 코드 리뷰·배포·장애 당번까지 하는 엔지니어입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of experience with backend systems for consumer applications",
+   "short": "일반 사용자가 쓰는 서비스의 백엔드 2년 — 필수 요건은 이것 하나뿐이다.",
+   "why": "필수 요건은 이 한 줄이고 나머지는 우대사항입니다.[1] 같은 SpaceXSI 안에서 X Money 선임 백엔드 공고는 5년[5], X 광고 제품 공고는 1년(인턴 포함)[6]을 요구합니다.",
+   "how_far": "결제 경험은 필수가 아닙니다.[1] 다만 본문이 '팀을 꾸리고 이끈다'고 적어서 실제 합격선은 우대사항(5년·리더 경험)에 가까울 수 있습니다. {추론}",
+   "refs": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[25] 그래서 구독 결제처럼 로켓과 무관한 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[26]",
+   "how_far": "지원 자격이 아니라 회사의 약속입니다.[1]",
+   "refs": [
+    1,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[27]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exceptional software engineering background with deep experience building large-scale, high-stakes systems (billing, payments, or transactional platforms preferred)",
+   "short": "돈이 오가서 틀리면 안 되는 큰 시스템 — 청구·결제·거래 — 을 깊게 만들어 본 경험.",
+   "why": "결제의 버그는 곧 두 번 청구되거나 환불이 안 된 고객입니다. {추론} 결제 대행사들이 멱등 키[12]와 재시도 규칙[13]을 따로 문서로 두는 것도 그래서입니다.",
+   "actually": {
+    "items": [
+     "**한 번만 처리** — 네트워크가 끊겨 재시도해도 한 번만 청구되게 멱등 키를 쓴다. 같은 키로 다른 값을 보내면 오류가 난다.[12]",
+     "**알림 순서 믿지 않기** — 상점 알림은 늦거나 겹쳐 온다. 구글은 알림 뒤에 API 로 실제 상태를 다시 묻게 한다.[11]",
+     "**대조** — 상점·결제 대행사 정산 기록과 우리 권한 표를 매일 맞춰 본다. {추론}",
+     "**상태 기계** — 구독 상태(가입·유예·보류·만료)와 허용되는 전이를 명시하고, 그 밖의 전이는 거부한다. {추론}[10][11]"
+    ]
+   },
+   "refs": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "ddia",
+    "stripe-billing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven ability to lead technical initiatives and influence or directly manage engineering teams",
+   "short": "기술 과제를 앞에서 끌고, 팀원을 설득하거나 직접 관리해 본 경험.",
+   "why": "공고 본문은 이 자리가 성장·커머스 인프라·구독·프로모션·결제·개인화를 맡는 **전담 팀을 꾸리고 이끈다**고 적었습니다.[1]",
+   "how_far": "사람 관리 경험이 없다면 '여러 팀이 걸린 기술 과제를 내가 끝까지 끌었다'는 사례 하나가 최소선입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong track record delivering complex backend systems for consumer applications at scale",
+   "short": "많은 사람이 쓰는 서비스의 복잡한 백엔드를 실제로 내보낸 기록.",
+   "why": "공고는 이 시스템이 전 세계 수억 명을 상대한다고 적었습니다.[1]",
+   "how_far": "이력서에 '무엇을 만들었나'보다 '몇 명이 쓰고 어떤 숫자가 바뀌었나'를 적습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Passion for revenue-generating products and creating exceptional user experiences",
+   "short": "돈을 버는 제품과 좋은 사용자 경험, 둘 다에 끌리는 마음.",
+   "why": "결제 화면은 매출과 사용자 경험이 정면으로 만나는 곳입니다. {추론} 회사도 새 요금제를 '따로 사면 $90'이라는 가치로 설명하고, 갈아타는 사람에게 남은 기간을 일할 환불했습니다.[2]",
+   "actually": {
+    "items": [
+     "**정직한 해지·환불** — 갈아탈 때 일할 환불, 환불 금액은 원래 결제 수단으로 따로 돌아간다.[3]",
+     "**보내지 않을 용기** — 이메일 수신 거부는 법으로 10영업일 안에 반영해야 한다.[21]"
+    ]
+   },
+   "refs": [
+    2,
+    3,
+    21
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "5+ years of experience working on large-scale consumer applications, ideally in monetization, subscriptions, or fintech",
+   "short": "큰 소비자 서비스에서 5년 이상, 그중 수익화·구독·핀테크면 가장 좋다.",
+   "why": "필수는 2년이지만 우대는 5년입니다.[1] 같은 회사의 X Money 선임 백엔드 공고도 5년을 요구합니다.[5]",
+   "how_far": "핀테크가 아니어도 '돈이 오가는 기능'(결제·쿠폰·포인트·광고 청구)을 맡아 본 기간을 따로 적어 두면 이 줄과 맞습니다. {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience leading engineering efforts in a fast-paced, high-growth environment",
+   "short": "빨리 바뀌고 빨리 크는 곳에서 엔지니어링을 이끈 경험.",
+   "why": "요금제가 2년도 안 되어 여러 번 바뀌었습니다 — 2025년 2월 Premium+ 값 인상[8], 2026년 3월 SuperGrok Lite 시험[9], 2026년 10월 다섯 등급 통합 요금제 출시[2].",
+   "how_far": "바뀐 요금 체계를 짧은 기간에 세 상점과 웹에 똑같이 반영해 본 경험이 가장 가까운 증거입니다. {추론}",
+   "refs": [
+    2,
+    8,
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in distributed systems, global payments infrastructure, personalization engines, or A/B testing frameworks",
+   "short": "넷 중 하나 이상에 깊은 전문성 — 분산 시스템·전 세계 결제·개인화·A/B 실험.",
+   "why": "넷은 업무 줄과 그대로 맞닿습니다 — 결제 인프라(업무①④), 개인화(업무⑥), 실험(업무⑥의 확인).[1]",
+   "actually": {
+    "items": [
+     "**분산 시스템** — 같은 메시지가 두 번 와도 한 번만 반영하기, 정확히 한 번 처리.[24]",
+     "**전 세계 결제** — 인도 사전 알림·재인증, 나라별 세금.[17][18]",
+     "**개인화** — 맥락 밴딧.[22]",
+     "**A/B 실험** — 표본 크기와 유의성, 지표 고르기.[23]"
+    ]
+   },
+   "refs": [
+    1,
+    17,
+    18,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "ddia",
+    "linucb",
+    "kohavi"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency with high-performance languages and tools such as Go, Python, Java, Rust, or similar",
+   "short": "Go·Python·Java·Rust 중 하나를 깊게 — '또는 비슷한 것'이라 넷 다는 아니다.",
+   "why": "공고 기술 목록이 이 넷입니다.[1] 같은 회사가 공개한 X 피드 순위 코드는 서빙이 Rust, 학습이 Python(JAX)입니다.[32]",
+   "level": {
+    "basic": "한 언어로 HTTP 서버와 테스트를 쓰고, 돈 계산을 float 가 아닌 정수·Decimal 로 한다",
+    "work": "결제 웹훅을 받아 중복 없이 처리하는 서버 · 재시도·타임아웃·트랜잭션을 다룬다",
+    "team": "Go·Rust 로 많은 요청을 동시에 처리하는 권한 서비스 · 여러 언어로 된 기존 코드를 읽고 고친다"
+   },
+   "refs": [
+    1,
+    32
+   ],
+   "study": [
+    "go-tour",
+    "rust-book"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "돈 숫자가 1센트라도 어긋나면 못 참는 사람",
+   "결제·구독을 해 봤고 이제 팀을 꾸려 보고 싶은 사람[1]",
+   "할인·메시지의 효과를 실험으로 재는 게 즐거운 사람[22][23]",
+   "AI 제품(Grok)의 수익 모델을 처음부터 짜 보고 싶은 사람[2]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][25]",
+   "요금제가 자주 바뀌어 옛 상품과 새 상품을 같이 돌봐야 한다[2][3]",
+   "결제 길(웹·앱스토어·구글 플레이)마다 규칙과 환불 창구가 달라 예외가 많다[3][4]",
+   "필수는 2년이지만 팀을 이끄는 자리라 실제 기대치는 높을 수 있다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "결제 대행사 응답이 오기 전에 네트워크가 끊겼습니다. 다시 보내면 두 번 청구되지 않나요?",
+   "a": "멱등 키 — 업무①.[12]"
+  },
+  {
+   "q": "애플 '갱신 실패' 알림과 구글 '유예 기간' 알림을 받았을 때 사용자의 권한은 어떻게 하나요?",
+   "a": "유예 기간 동안의 권한과 상태 기계 — 업무①.[10][11]"
+  },
+  {
+   "q": "$8 요금제를 30일 중 12일 쓰고 $30 으로 올렸습니다. 얼마를 청구하나요?",
+   "a": "일할 계산 — 업무①의 예시.[14]"
+  },
+  {
+   "q": "인도 사용자의 정기 결제는 미국과 무엇이 다른가요?",
+   "a": "사전 알림 24시간·15,000루피 넘는 재인증 — 업무④.[17]"
+  },
+  {
+   "q": "할인 제안 세 개 중 무엇을 보일지 어떻게 정하고, 잘 정했는지 어떻게 아나요?",
+   "a": "밴딧과 A/B 실험, 그리고 무엇을 지표로 삼나 — 업무⑥.[22][23]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Consumer Subscriptions (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8971811002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "SpaceXSI · X Premium·SuperGrok·Grok Build · 필수 경력 2년 · 기본급 $140,000~$225,000 · 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceXSI · Introducing The X Subscription",
+   "url": "https://grok.com/news/x-subscription",
+   "kind": "company",
+   "date": "2026-10-12",
+   "note": "무료·$8·$30·$100·$200 · 사용량 Plus 의 4·15·50배 · Premium = 따로 사면 월 $90 · 기존 구독 유지 또는 전환 시 일할 환불 · 팀 좌석"
+  },
+  {
+   "n": 3,
+   "title": "Grok 문서 · The X Subscription — Plans and usage",
+   "url": "https://docs.grok.com/x-subscription/pricing",
+   "kind": "company",
+   "note": "연간 $80~$2,000 · Grok Bot 은 Premium 이상 · 주간 공용 사용량 · 판매세 별도 · 앱스토어 Grok Build 는 갈아타도 자동 해지 안 됨"
+  },
+  {
+   "n": 4,
+   "title": "Grok 문서 · FAQ (구독·환불)",
+   "url": "https://docs.grok.com/grok/faq",
+   "kind": "company",
+   "note": "웹·구글 플레이 환불은 SpaceXSI, 앱스토어는 애플, X Premium 은 X · 추가 크레딧 $5 부터·1년 뒤 만료"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Sr. Software Engineer, X Money",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957074002",
+   "kind": "posting",
+   "note": "같은 SpaceXSI 의 선임 백엔드 · 경력 5년 · $180,000~$330,000"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Software Engineer, Ads Product",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946067002",
+   "kind": "posting",
+   "note": "같은 SpaceXSI 의 X 광고 · 경력 1년(인턴 포함) · $140,000~$225,000"
+  },
+  {
+   "n": 7,
+   "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+   "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"
+  },
+  {
+   "n": 8,
+   "title": "TechCrunch · X doubles its Premium+ plan prices after xAI releases Grok 3",
+   "url": "https://techcrunch.com/2025/02/18/x-doubles-its-premium-plan-prices-after-xai-releases-grok-3",
+   "kind": "news",
+   "date": "2025-02-19",
+   "note": "Premium+ 미국 월 $40·연 $350, 영국 £35, 프랑스·독일 €38"
+  },
+  {
+   "n": 9,
+   "title": "Business Today · xAI makes Grok affordable with new SuperGrok Lite plan",
+   "url": "https://www.businesstoday.in/technology/story/xai-makes-grok-affordable-with-new-supergrok-lite-plan-check-price-and-what-it-offers-522462-2026-03-26",
+   "kind": "news",
+   "date": "2026-03-26",
+   "note": "월 $10 · 일부 사용자 시험 · 머스크가 올린 화면 기준"
+  },
+  {
+   "n": 10,
+   "title": "Apple 문서 · App Store Server Notifications V2 — notificationType",
+   "url": "https://developer.apple.com/documentation/appstoreservernotifications/notificationtype",
+   "kind": "reference",
+   "note": "SUBSCRIBED·DID_RENEW·DID_FAIL_TO_RENEW(GRACE_PERIOD)·EXPIRED·REFUND·OFFER_REDEEMED 등"
+  },
+  {
+   "n": 11,
+   "title": "Android 문서 · Real-time developer notifications reference",
+   "url": "https://developer.android.com/google/play/billing/rtdn-reference",
+   "kind": "reference",
+   "note": "Pub/Sub 전달 · 상태는 subscriptionsv2.get 으로 다시 조회 · messageId 로 중복 거르기 · RENEWED·IN_GRACE_PERIOD·ON_HOLD 등"
+  },
+  {
+   "n": 12,
+   "title": "Stripe 문서 · Idempotent requests",
+   "url": "https://docs.stripe.com/api/idempotent_requests",
+   "kind": "reference",
+   "note": "Idempotency-Key · 최대 255자 · 최소 24시간 보관"
+  },
+  {
+   "n": 13,
+   "title": "Stripe 문서 · Smart Retries",
+   "url": "https://docs.stripe.com/billing/revenue-recovery/smart-retries",
+   "kind": "reference",
+   "note": "기본 2주 안에 최대 8회 · 인도 발행 카드는 재시도 안 함"
+  },
+  {
+   "n": 14,
+   "title": "Stripe 문서 · Prorations",
+   "url": "https://docs.stripe.com/billing/subscriptions/prorations",
+   "kind": "reference",
+   "note": "$10 → $20 절반 지점: −5 + 10 = 5"
+  },
+  {
+   "n": 15,
+   "title": "Apple · Auto-renewable subscriptions",
+   "url": "https://developer.apple.com/app-store/subscriptions/",
+   "kind": "reference",
+   "note": "제안 네 가지(체험·프로모션·코드·win-back) · 첫해 70%, 유료 1년 뒤 85%"
+  },
+  {
+   "n": 16,
+   "title": "Android 문서 · About subscriptions (base plans · offers)",
+   "url": "https://developer.android.com/google/play/billing/subscriptions",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Stripe 문서 · India recurring payments",
+   "url": "https://docs.stripe.com/india-recurring-payments",
+   "kind": "reference",
+   "note": "e-mandate · 청구 24시간 전 사전 알림 · 15,000루피 넘으면 추가 인증 · 카드 청구는 26시간 뒤"
+  },
+  {
+   "n": 18,
+   "title": "Stripe 문서 · Stripe Tax",
+   "url": "https://docs.stripe.com/tax",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Firebase 문서 · Set the message type",
+   "url": "https://firebase.google.com/docs/cloud-messaging/customize-messages/set-message-type",
+   "kind": "reference",
+   "note": "알림 메시지와 데이터 메시지 · 4,096바이트"
+  },
+  {
+   "n": 20,
+   "title": "Firebase 문서 · Android message priority",
+   "url": "https://firebase.google.com/docs/cloud-messaging/android-message-priority",
+   "kind": "reference",
+   "note": "높음·보통 · 7일 동안 보이는 알림이 없으면 낮춤"
+  },
+  {
+   "n": 21,
+   "title": "FTC · CAN-SPAM Act: A Compliance Guide for Business",
+   "url": "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business",
+   "kind": "reference",
+   "note": "수신 거부 10영업일 · 30일 작동 · 통당 최대 $53,088(2024년 1월 개정 표기)"
+  },
+  {
+   "n": 22,
+   "title": "Li · Chu · Langford · Schapire · A Contextual-Bandit Approach to Personalized News Article Recommendation (WWW 2010)",
+   "url": "https://arxiv.org/abs/1003.0146",
+   "kind": "reference",
+   "date": "2010",
+   "note": "야후 첫 화면 3,300만 건 넘는 이벤트 · 맥락 없는 밴딧보다 클릭 12.5% 높음"
+  },
+  {
+   "n": 23,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://www.cambridge.org/9781108724265",
+   "kind": "reference",
+   "date": "2020"
+  },
+  {
+   "n": 24,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly, 2017)",
+   "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
+   "kind": "reference",
+   "date": "2017"
+  },
+  {
+   "n": 25,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 26,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 28,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값"
+  },
+  {
+   "n": 29,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차"
+  },
+  {
+   "n": 30,
+   "title": "TheBlaze · The X Subscription launch",
+   "url": "https://www.theblaze.com/tech/the-x-subscription-launch",
+   "kind": "news",
+   "date": "2026-10-26",
+   "note": "출시 보도 — 기존 X Premium 계정은 당분간 그대로, 올리면 옛 구독 취소·남은 기간 환불"
+  },
+  {
+   "n": 31,
+   "title": "Firebase 문서 · Collapsible and non-collapsible messages",
+   "url": "https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types",
+   "kind": "reference",
+   "note": "collapse_key · 기기당 키 4개 · 안 접히는 메시지는 안드로이드 기기당 100개"
+  },
+  {
+   "n": 32,
+   "title": "xai-org/x-algorithm — X For You 피드 추천 코드",
+   "url": "https://github.com/xai-org/x-algorithm",
+   "kind": "company",
+   "date": "2026",
+   "note": "Rust 서빙 · JAX 학습 · 행동 확률 예측과 가중합 점수"
+  }
+ ],
+ "caveat": "구독 팀의 기술 발표·블로그는 찾지 못했습니다. 그래서 회사가 공개한 요금제 발표·문서[2][3][4]로 '무엇을 파는가'를 보이고, 결제 시스템의 안쪽은 애플·구글·Stripe 의 공식 문서로 '보통 이렇게 한다'를 보였습니다 — X 가 Stripe 를 쓴다는 근거는 없습니다. 출시 보도 가운데 Grok Bot·Cursor 의 관계는 회사 문서와 엇갈려 회사 문서를 따랐습니다. 공식 X Premium 도움말 페이지는 이번에 열리지 않아(403) 현재 X Premium 단독 가격은 싣지 않았습니다. 코드 예시의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "stripe-billing",
+   "title": "Stripe 문서 — Billing (Subscriptions · Prorations · Smart Retries · Idempotency)",
+   "by": "Stripe",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.stripe.com/billing/subscriptions/prorations",
+   "why": "구독의 생애(가입·갱신·실패·변경·해지)와 일할 계산·재시도·멱등 키를 예시 숫자로 정리한 문서. 업무①의 바탕 그림을 가장 빨리 잡는다."
+  },
+  {
+   "id": "apple-asn",
+   "title": "App Store Server Notifications V2 — notificationType",
+   "by": "Apple 개발자 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.apple.com/documentation/appstoreservernotifications/notificationtype",
+   "why": "앱스토어 구독이 서버에 알려 주는 사건의 전 목록. 업무①의 권한 표를 만들 때 하나씩 '이때 권한은?'을 정해 본다."
+  },
+  {
+   "id": "play-rtdn",
+   "title": "Google Play — Real-time developer notifications reference",
+   "by": "Android 개발자 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/google/play/billing/rtdn-reference",
+   "why": "구글 플레이 구독 알림의 종류와 '알림 뒤 API 로 다시 묻기'·중복 거르기 규칙. 애플 쪽과 견줘 보면 업무①의 어려움이 보인다."
+  },
+  {
+   "id": "apple-subs",
+   "title": "Auto-renewable subscriptions (offers · 수수료)",
+   "by": "Apple",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.apple.com/app-store/subscriptions/",
+   "why": "체험·프로모션·코드·win-back 네 가지 제안과 누가 받을 수 있나, 앱스토어 몫. 업무②④용."
+  },
+  {
+   "id": "play-subs",
+   "title": "Google Play — About subscriptions (base plans · offers)",
+   "by": "Android 개발자 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.android.com/google/play/billing/subscriptions",
+   "why": "한 구독 상품에 기본 요금제와 제안을 여럿 다는 구조. 업무②⑤의 상품 설계를 상점 쪽에서 본다."
+  },
+  {
+   "id": "stripe-india",
+   "title": "Stripe 문서 — India recurring payments",
+   "by": "Stripe",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.stripe.com/india-recurring-payments",
+   "why": "'나라마다 다른 결제'의 대표 예. 사전 알림·추가 인증·청구 시점이 왜 바뀌는지 업무④를 구체로 본다."
+  },
+  {
+   "id": "fcm-docs",
+   "title": "Firebase Cloud Messaging — 메시지 종류·우선순위·접히는 메시지",
+   "by": "Firebase 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://firebase.google.com/docs/cloud-messaging/customize-messages/set-message-type",
+   "why": "푸시가 실제로 어떻게 전달되고 어떤 때 밀리거나 바뀌는지. 업무③ 발송 시스템의 바닥."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "트랜잭션·정확히 한 번 처리·복제 — 돈이 오가는 분산 시스템(우대 1·7줄)의 원리를 한 권으로. 원서는 O'Reilly 2017."
+  },
+  {
+   "id": "linucb",
+   "title": "A Contextual-Bandit Approach to Personalized News Article Recommendation",
+   "by": "Li 외 · WWW 2010",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/1003.0146",
+   "why": "사용자 특징을 보고 고르며 배우는 방법(LinUCB)의 고전. 업무⑥ '맞는 제안을 맞는 때에'의 이론 바탕."
+  },
+  {
+   "id": "bandit-book",
+   "title": "Bandit Algorithms for Website Optimization",
+   "by": "John Myles White · O'Reilly · 2012",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/bandit-algorithms-for/9781449341565/",
+   "why": "얇은 책. 엡실론 탐욕·소프트맥스·UCB 를 짧은 코드로 — 업무⑥의 예시를 직접 늘려 볼 때."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cambridge.org/9781108724265",
+   "why": "A/B 실험을 믿을 수 있게 설계·해석하는 법. 우대 'A/B testing frameworks' 줄과 할인 효과 재기의 교과서."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "공고 언어 중 결제 웹훅 서버를 가장 빨리 만들어 볼 수 있는 것. 고루틴·채널까지."
+  },
+  {
+   "id": "rust-book",
+   "title": "The Rust Programming Language",
+   "by": "Steve Klabnik · Carol Nichols · Rust 공식",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://doc.rust-lang.org/book/",
+   "why": "같은 회사가 공개한 서빙 코드가 Rust 다. 소유권·오류 처리까지 읽으면 따라갈 수 있다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "구독의 한살이 그리기",
+   "time": "1주",
+   "goal": "가입부터 해지까지 구독 상태와 그때의 권한을 세 결제 길(웹·앱스토어·구글)별로 설명할 수 있다.",
+   "resources": [
+    "stripe-billing",
+    "apple-asn",
+    "play-rtdn"
+   ],
+   "task": "애플·구글 알림 종류를 표 하나에 모아 '이 알림이 오면 권한은?' 칸을 채우고, 업무①의 6단계 흐름 그림에 대응시킨다."
+  },
+  {
+   "title": "틀리지 않는 결제 서버",
+   "time": "2~3주",
+   "goal": "같은 알림이 두 번·늦게·순서가 바뀌어 와도 권한이 맞는 웹훅 서버를 만든다.",
+   "resources": [
+    "go-tour",
+    "ddia",
+    "stripe-billing"
+   ],
+   "task": "Go 로 가상 결제 알림 1만 건(중복 5%, 순서 뒤섞임 포함)을 받는 서버를 만들고 PostgreSQL 에 권한 표를 둔다. 멱등 키·상태 전이 검사·일할 계산을 붙이고, 마지막에 '정산 기록 대 권한 표' 대조 스크립트로 어긋난 건수가 0인지 확인한다."
+  },
+  {
+   "title": "제안과 상품 묶음",
+   "time": "1~2주",
+   "goal": "체험·프로모션·코드·업그레이드 제안과 등급별 묶음을 설정 데이터로 표현한다.",
+   "resources": [
+    "apple-subs",
+    "play-subs"
+   ],
+   "task": "가상 등급 다섯 개(무료~최상위, 월·연 가격, 포함 기능, 사용량 배수)와 제안 네 가지를 JSON 카탈로그로 만들고, '이 사용자는 지금 어떤 제안을 받을 수 있나'를 답하는 함수를 쓴다. 체험을 두 번 받는 경우를 막는 테스트를 넣는다."
+  },
+  {
+   "title": "나라마다 다른 결제와 발송 규칙",
+   "time": "1~2주",
+   "goal": "인도 사전 알림 같은 나라별 흐름과 푸시·이메일 발송 한도를 구현할 수 있다.",
+   "resources": [
+    "stripe-india",
+    "fcm-docs"
+   ],
+   "task": "2단계 서버에 '인도면 청구 24시간 전 알림, 15,000루피 넘으면 재인증' 규칙과, 사람마다 하루 푸시 2회·조용한 시간·이메일 수신 거부 반영을 붙인다."
+  },
+  {
+   "title": "맞는 제안을 맞는 때에",
+   "time": "계속",
+   "goal": "밴딧으로 제안을 고르고, A/B 로 고르기 규칙을 비교해 믿을지 판단한다.",
+   "resources": [
+    "bandit-book",
+    "linucb",
+    "kohavi"
+   ],
+   "task": "업무⑥의 톰슨 샘플링 예를 사용자 특징(나라·가입 기간)을 보는 형태로 늘리고, 가상 트래픽 절반에 기존 고정 제안을 둬 '남는 매출'(환불 뺀 값)로 비교한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **기본급 $140,000~$225,000** — 주식·보너스는 따로, 같은 회사 선임 결제 백엔드보다 상한이 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$140,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$225,000",
+    "amount": 30938,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Software Engineer, Ads Product",
+    "value": "$140,000~$225,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 1년 자리, 팰로앨토. 범위가 똑같다. 막대는 하한 [6]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Sr. Software Engineer, X Money",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 5년 이상 선임 결제 백엔드. 막대는 하한 [5]"
+   }
+  ],
+  "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 경력 1년 광고 자리와 범위가 같아[6] 팀을 이끄는 사람이 뽑히면 수준(level)을 따로 매길 가능성이 있다 {추론}. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [28], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [29]. 구독 팀이 어느 건물인지는 확인되지 않았다 {추론}."
+ }
+}
