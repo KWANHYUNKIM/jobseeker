@@ -1,0 +1,476 @@
+{
+  "id": "spacex-x-safety-software-engineer",
+  "company": "SpaceX",
+  "role": "Software Engineer, Safety",
+  "team": "SpaceXSI · Safety(신뢰·안전, 브랜드 안전, 법무·운영 도구)",
+  "jobs": ["ats-greenhouse:spacex:8966712002"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "X·Grok 같은 SpaceXSI 제품 전체에서 **유해 게시물을 걸러 내고 조치하는 사람들의 도구**를 만듭니다 — 신고 처리 대기열, 검토자 화면, 광고 옆 콘텐츠 통제, 수사기관 요청 처리, 운영 사건 관리까지 화면·API·서버·DB 를 다 맡는 풀스택 자리입니다.[1]",
+    "env": "회사는 SpaceX 가 xAI(Grok·X)를 인수해 생긴 SpaceXSI 이고[4], 업무 줄은 Java·Scala 백엔드와 PostgreSQL·MySQL, 우대 줄은 React·Angular·Vue 와 REST·GraphQL·Docker·Kubernetes 를 적었습니다.[1] X 는 반기마다 수백만 건의 계정 정지·게시물 조치를 공개하고[5], 2026년 초에는 Grok 이미지 생성 문제로 여러 나라 규제기관의 조사를 받았습니다.[16][17]",
+    "oneline": "**모더레이터·법무·광고 운영팀의 '업무 시스템'을 만드는 풀스택 엔지니어** — 모델보다 대기열·권한·기록·연동이 일의 중심입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design, build, develop, and deploy mission-critical tooling for content moderation and enforcement, abuse and risk detection, brand safety controls",
+      "short": "신고 검토·조치, 악용 탐지, 광고 옆 콘텐츠 통제, 법적 요청 처리, 검토자·운영 사건 관리 도구를 만드는 일.",
+      "why": "공고는 이 자리를 SpaceXSI 의 모든 조직·제품에서 신뢰·안전(trust and safety — 이용자를 해로운 콘텐츠·행동에서 지키는 일)을 가능하게 하는 도구를 만드는 사람으로 적었습니다.[1] X 는 2024년 하반기에만 괴롭힘 한 항목에서 94만 개 넘는 계정을 정지했다고 공개했고[5], 이런 양은 사람과 모델이 함께 쓰는 도구 없이는 처리할 수 없습니다. {추론}",
+      "flows": [
+        {
+          "caption": "신고 한 건이 처리되는 길 — 업계에서 보통 쓰는 흐름(TSPA 교육 과정의 모더레이션 운영 장)[21]",
+          "steps": ["들어옴 · 이용자 신고·모델 탐지·수사기관 요청·광고주 문의", "분류 · 정책(스팸·괴롭힘·아동 안전…)과 심각도 매기기", "대기열 · 언어·전문 분야·기한(SLA)별로 검토자에게 나누기", "검토 · 검토자 화면에서 맥락 보고 판단", "조치 · 지우기·노출 줄이기·라벨·계정 정지", "기록·통보 · 이유를 남기고 당사자·규제기관에 알림", "이의 제기 · 다시 검토해 되돌리기"],
+          "mine_from": 1
+        }
+      ],
+      "actually": {
+        "intro": "공고가 나열한 여섯 도구는 보통 이런 모양입니다.",
+        "items": [
+          "**모더레이션·조치** — X 의 조치는 게시물·DM 하나, 계정 하나, 또는 둘을 섞어 걸 수 있습니다.[6] 도구는 그 조치를 한 번에 정확한 대상에 걸고 되돌릴 수 있어야 합니다.",
+          "**악용·위험 탐지** — 스팸·가짜 계정·불법 상품 거래처럼 패턴으로 잡는 것. X 는 2024년 하반기 불법·규제 상품 거래로 50만 개 넘는 계정을 정지했다고 밝혔습니다.[5]",
+          "**브랜드 안전 통제** — 광고주가 '이런 게시물 바로 옆에는 내 광고를 싣지 말라'고 정하는 기능(adjacency controls).[9]",
+          "**법적 요청 처리** — 수사기관의 보존·정보 요청을 전용 접수 사이트로 받아 처리합니다.[7] Grok 쪽은 SpaceXSI 이름의 별도 안내가 있습니다.[8]",
+          "**검토자 작업 흐름·운영 사건 관리** — 대기열, 검토 화면, 두 사람 확인, 품질 점검, 이의 제기 처리.[21]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "대기열 순서 — 심각도·신고 수·남은 기한으로 점수 매기기(가상 숫자)",
+          "body": "아동 안전 신고 1건이 스팸 신고 40건보다 먼저 옵니다. 실제 가중치는 정책팀이 정하고, 엔지니어는 그 규칙을 바꾸기 쉬운 곳에 둡니다. {추론}",
+          "lang": "python",
+          "code": "import heapq\ncases = [(\"c1\",\"스팸\",3,10),(\"c2\",\"아동 안전\",1,2),(\"c3\",\"괴롭힘\",12,30),(\"c4\",\"스팸\",40,5),(\"c5\",\"폭력 위협\",2,50)]\nseverity = {\"아동 안전\":100,\"폭력 위협\":50,\"괴롭힘\":20,\"스팸\":5}\nsla_min  = {\"아동 안전\":60,\"폭력 위협\":240,\"괴롭힘\":1440,\"스팸\":2880}\nq = []\nfor cid, pol, reports, age in cases:\n    urgency = age / sla_min[pol]\n    score = severity[pol] + min(reports, 20) + 30 * urgency\n    heapq.heappush(q, (-score, cid, pol))\nwhile q:\n    s, cid, pol = heapq.heappop(q)\n    print(cid, pol, round(-s, 1))\n# c2 아동 안전 102.0\n# c5 폭력 위협 58.2\n# c3 괴롭힘 32.6\n# c4 스팸 25.1\n# c1 스팸 8.1"
+        }
+      ],
+      "how_far": "무엇을 지우고 무엇을 남길지(정책)는 신뢰·안전·법무팀이 정합니다. 이 자리는 그 정책을 빠르고 틀림없이 적용하는 도구와, 판단을 나중에 설명할 수 있게 남기는 기록을 만듭니다. {추론} 최소선은 대기열 하나를 화면·API·DB 까지 끝까지 만들어 본 경험입니다. {추론}",
+      "refs": [1, 5, 6, 7, 8, 9, 21],
+      "study": ["tspa", "x-transparency", "the-algorithm"]
+    },
+    {
+      "section": "task",
+      "quote": "Monitor and optimize applications for security compliance.",
+      "short": "검토 도구 자체가 새지 않게 — 권한·접근 기록·취약점을 지켜보고 고치는 일.",
+      "why": "검토 도구는 신고된 개인정보, 수사기관 요청 내용, 계정 정지 권한을 다룹니다.[7] 수사기관이 요청한 계정 기록은 정식 절차가 올 때까지 90일 동안 '공개하지 않고' 보존한다고 X 는 적었습니다.[7] 이런 도구가 뚫리면 남의 계정을 정지하거나 요청 내용을 볼 수 있게 되니, 일반 서비스보다 접근 통제가 엄격해야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "**최소 권한** — 검토자는 맡은 대기열만, 법무 요청은 법무팀만 보게 역할별 권한을 나눕니다. 깨진 접근 통제는 OWASP Top 10 의 첫 번째 항목입니다.[29]",
+          "**행(row) 단위 권한** — PostgreSQL 은 같은 표 안에서도 사용자마다 볼 수 있는 행을 정하는 기능을 줍니다.[30]",
+          "**접근 기록** — 누가 언제 어떤 계정·사건을 열어 봤는지 남겨 나중에 감사합니다. {추론}",
+          "**의존성·취약점 점검** — 라이브러리 취약점 경고를 지켜보고 올립니다.[29]"
+        ]
+      },
+      "how_far": "보안 정책은 보안팀이 정하고, 이 자리는 자기 도구가 그 기준을 지키는지 보고 고칩니다. {추론} 역할별 권한과 접근 기록을 설계에 처음부터 넣을 수 있으면 됩니다.",
+      "refs": [7, 29, 30],
+      "study": ["owasp-top10", "wiki-spring-security", "pg-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Build and maintain scalable back-end systems using languages like Java and Scala.",
+      "short": "옛 트위터부터 이어 온 JVM(자바·스칼라) 백엔드 위에서 안전 시스템을 만들고 고치는 일.",
+      "why": "트위터는 Rails 한 덩어리로는 커질 수 없어 백엔드를 작은 JVM 서비스로 쪼갰고[18], 서비스끼리 부르는 RPC 도구 Finagle 을 스칼라로 만들어 공개했습니다.[18] 트위터가 공개한 추천 코드에서도 노출을 거르는 visibility 라이브러리가 스칼라입니다.[11][12] X 의 안전 시스템이 이 위에 있으니 Java·Scala 를 적었을 것입니다. {추론}",
+      "actually": {
+        "items": [
+          "**Scala** — JVM 위에서 도는 함수형·객체지향 언어. 자바 라이브러리를 그대로 씁니다.",
+          "**서비스 사이 호출** — Finagle 같은 RPC 로 서로 부르며, 기한·재시도·실패 처리를 붙입니다.[18]",
+          "**노출 거르기 규칙** — 게시물을 보는 사람마다 '보여 줄까·라벨을 붙일까·내릴까'를 정하는 규칙 엔진(visibilitylib).[12]"
+        ]
+      },
+      "level": {
+        "basic": "자바나 스칼라로 HTTP API 서버를 만들고 테스트를 쓴다",
+        "work": "스칼라의 Option·Future·패턴 매칭으로 실패를 다루고, 서비스끼리 부를 때 기한·재시도를 건다",
+        "team": "공개된 visibilitylib 같은 규칙 엔진 코드를 읽고, 새 정책을 규칙 하나로 더한다"
+      },
+      "how_far": "스칼라를 몰라도 자바를 잘 쓰면 시작할 수 있습니다 — 공고도 'Java and Scala 같은 언어'라고만 적었습니다.[1] 남의 스칼라 코드를 읽고 고칠 수 있으면 첫 단계로 충분합니다. {추론}",
+      "refs": [1, 11, 12, 18],
+      "study": ["scala-tour", "scala-pis", "the-algorithm"]
+    },
+    {
+      "section": "task",
+      "quote": "Integrate with and maintain secure, reliable databases (e.g., PostgreSQL or MySQL).",
+      "short": "사건·조치·이의 제기 기록을 잃지도 고치지도 않게 PostgreSQL·MySQL 에 두는 일.",
+      "why": "EU 디지털서비스법(DSA)은 플랫폼이 조치할 때마다 '이유서(statement of reasons)'를 EU 데이터베이스에 내게 하고, 같은 고유 번호를 두 번 내면 오류로 돌려보냅니다.[13] 미국 법은 아동 성착취물 신고(NCMEC 사이버팁라인) 내용을 1년 보존하게 합니다.[14] 조치 기록이 바뀌거나 사라지면 법적 의무를 못 지킵니다. {추론}",
+      "actually": {
+        "items": [
+          "**덧붙이기만 하는 기록(append-only)** — 조치는 고치지 않고 새 줄로 쌓아 '언제 누가 왜'를 그대로 둡니다. {추론}",
+          "**지금 상태 = 마지막 줄** — 라벨 → 삭제 → 이의 제기로 복구처럼 쌓인 기록에서 현재 상태를 계산합니다.",
+          "**보존 기한** — 법이 정한 기간이 지나면 지우고, 법적 보존이 걸린 것은 지우지 않습니다.[7][14]",
+          "**고유 번호** — 외부(DSA 데이터베이스)에 보낼 때 중복을 막는 키를 둡니다.[13]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "조치 기록을 고칠 수 없게 — 트리거로 UPDATE 막기(파이썬 sqlite3 로 직접 실행, 가상 데이터)",
+          "body": "PostgreSQL 에서도 트리거·권한(UPDATE 권한 회수)으로 같은 효과를 냅니다. 고치려면 '되돌림' 줄을 새로 씁니다.",
+          "lang": "python",
+          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE enforcement_action(\n  id INTEGER PRIMARY KEY, case_id TEXT, actor TEXT, action TEXT, policy TEXT, at TEXT);\nCREATE TRIGGER no_update BEFORE UPDATE ON enforcement_action\n  BEGIN SELECT RAISE(ABORT, 'append-only'); END;\nINSERT INTO enforcement_action(case_id,actor,action,policy,at) VALUES\n ('c3','model:v7','label','괴롭힘','09:00'),\n ('c3','reviewer:42','remove','괴롭힘','09:20'),\n ('c3','appeal:7','restore','괴롭힘','11:05');\n\"\"\")\nfor r in db.execute(\"\"\"SELECT case_id, action, actor, at FROM enforcement_action\n                       WHERE id = (SELECT max(id) FROM enforcement_action WHERE case_id='c3')\"\"\"):\n    print(\"지금 상태:\", r)\ntry:\n    db.execute(\"UPDATE enforcement_action SET action='remove' WHERE id=3\")\nexcept sqlite3.DatabaseError as e:\n    print(\"고치기 시도:\", e)\n# 지금 상태: ('c3', 'restore', 'appeal:7', '11:05')\n# 고치기 시도: append-only"
+        }
+      ],
+      "level": {
+        "basic": "표를 설계하고 JOIN·GROUP BY·인덱스로 조회한다",
+        "work": "트랜잭션·고유 제약·행 단위 권한으로 기록이 틀어지지 않게 한다",
+        "team": "덧붙이기만 하는 조치 원장과 보존 기한·법적 보존을 함께 설계한다"
+      },
+      "how_far": "DB 운영(복제·백업)은 플랫폼팀이 맡을 가능성이 큽니다. {추론} 이 자리는 표 설계·쿼리·마이그레이션과 기록의 정확성을 책임집니다. {추론}",
+      "refs": [7, 13, 14, 30],
+      "study": ["pg-docs", "ddia"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with trust and safety, brand safety, legal, and operations stakeholders to understand their needs and translate them into actionable technical solutions.",
+      "short": "정책·광고·법무·운영 담당자의 말을 듣고 화면·기능으로 바꿔 내는 일.",
+      "why": "이 자리의 '사용자'는 회사 안의 검토자·정책 담당자·변호사·광고 영업입니다.[1] 2026년 1월 Grok 이미지 문제 때 X 는 며칠 사이에 생성 기능을 유료 이용자로 좁히고, 법으로 금지된 나라에서는 실제 인물 사진을 노출 많은 옷으로 바꾸는 편집을 막았습니다.[16] 이런 정책 결정이 나오면 곧바로 도구와 규칙에 들어가야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "**정책 문장 → 규칙** — '이 나라에서는 이 기능 금지'를 나라·기능·대상별 설정으로 옮깁니다.[16]",
+          "**법무의 요구 → 절차** — 요청 범위가 너무 넓으면 처리하지 않는다는 등 수사기관 안내의 규칙을 접수 화면 검사로 옮깁니다.[7]",
+          "**광고 영업의 요구 → 수치** — 광고주에게 보여 줄 브랜드 안전 측정값(외부 측정사 IAS·DoubleVerify)을 붙입니다.[10]"
+        ]
+      },
+      "how_far": "무엇을 할지는 담당 조직이 정하고, 이 자리는 그것이 기술적으로 가능한지·얼마나 걸리는지·무엇을 놓치는지를 말해 주고 만듭니다. {추론}",
+      "refs": [1, 7, 10, 16]
+    },
+    {
+      "section": "task",
+      "quote": "Develop APIs and middleware to connect systems and facilitate seamless data exchange, including data pipelines and insights that support safety operations.",
+      "short": "탐지 모델·제품·외부 기관을 잇는 API 와, 안전 운영의 숫자를 내는 데이터 파이프라인을 만드는 일.",
+      "why": "X 는 반기마다 정책별 조치 건수를 투명성 보고서로 내고[5], EU 에는 DSA 투명성 보고서와 조치마다 이유서를 냅니다.[13][27] 이 숫자는 검토 도구의 기록에서 나와야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "**외부로 보내기** — DSA 데이터베이스는 이유서를 API 로 받고, 여러 건을 한 번에 보내는 엔드포인트를 권합니다.[13]",
+          "**제품으로 보내기** — 조치 결과를 피드·검색이 읽어 노출을 거릅니다(visibilitylib 의 '내리기·라벨·순위 낮추기').[12]",
+          "**모델에서 받기** — 탐지 모델의 점수를 받아 대기열에 넣거나 자동 조치합니다. 트위터는 NSFW·악용 탐지 모델 일부의 학습 코드를 공개했지만 나머지는 악용될까 봐 공개하지 않았습니다.[11]",
+          "**운영 숫자** — 정책별 처리 건수·처리 시간·이의 제기 후 되돌림 비율. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "탐지 모델의 문턱을 바꾸면 — 정밀도·재현율(가상 게시물 10건)",
+          "body": "문턱을 올리면 걸린 것은 거의 다 진짜 위반이지만(정밀도) 놓치는 것이 늘어납니다(재현율). 자동 삭제는 높은 문턱, 사람 검토 대기열은 낮은 문턱으로 나누는 이유입니다. {추론}",
+          "lang": "python",
+          "code": "data = [(0.97,1),(0.91,1),(0.88,0),(0.80,1),(0.72,0),(0.65,1),(0.40,0),(0.35,0),(0.20,1),(0.05,0)]\npos = sum(y for _, y in data)\nfor t in (0.9, 0.7, 0.5):\n    flag = [y for s, y in data if s >= t]\n    tp = sum(flag)\n    print(f\"문턱 {t}: 걸린 {len(flag)}건, 정밀도 {tp/len(flag):.2f}, 재현율 {tp/pos:.2f}\")\n# 문턱 0.9: 걸린 2건, 정밀도 1.00, 재현율 0.40\n# 문턱 0.7: 걸린 5건, 정밀도 0.60, 재현율 0.60\n# 문턱 0.5: 걸린 6건, 정밀도 0.67, 재현율 0.80"
+        }
+      ],
+      "how_far": "모델을 만드는 것은 ML 팀이고, 이 자리는 그 점수를 받아 쓰는 연결부와 숫자를 세는 파이프라인을 맡습니다. {추론}",
+      "refs": [5, 11, 12, 13, 27],
+      "study": ["the-algorithm", "x-transparency", "ddia"]
+    },
+    {
+      "section": "task",
+      "quote": "Ensure high performance, reliability, and scalability in all applications.",
+      "short": "사건이 터져 신고가 몰려도 검토 도구가 느려지거나 멈추지 않게 하는 일.",
+      "why": "Grok 이미지 사태처럼 한 번에 문제가 커지면 영국·EU·캘리포니아 등 여러 규제기관이 동시에 조사에 나섭니다.[17] 그 순간 검토 도구가 느려지면 처리 기한을 못 지킵니다. {추론}",
+      "actually": {
+        "items": [
+          "**네 가지 신호** — 지연·트래픽·오류·포화를 지켜봅니다.[28]",
+          "**대기열 길이·처리 시간** — 정책별로 쌓인 건수와 기한 안 처리 비율을 경보로 겁니다. {추론}",
+          "**몰릴 때** — 같은 게시물에 대한 신고 수천 건을 한 사건으로 묶어 검토자가 한 번만 보게 합니다. {추론}"
+        ]
+      },
+      "how_far": "도구마다 대시보드·경보를 두고, 느린 쿼리를 찾아 고칠 수 있으면 됩니다. {추론}",
+      "refs": [17, 28],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Write clean, maintainable, and well-documented code.",
+      "short": "정책이 자주 바뀌니 남이 읽고 고치기 쉬운 코드와 문서를 남기는 일.",
+      "why": "X 의 노출 제한 라벨은 처음에 혐오 행위에만 붙다가 괴롭힘·선거·폭력적 발언 정책으로 넓어졌습니다.[6] 정책이 넓어질 때마다 규칙 코드를 고쳐야 하니 읽기 쉬워야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "**규칙과 코드 나누기** — 정책별 가중치·기한은 설정으로 빼서 코드 배포 없이 바꿉니다. {추론}",
+          "**왜를 남기기** — 규칙마다 어느 정책·법 조항 때문인지 주석·문서로 잇습니다. {추론}",
+          "**테스트** — 정책 하나를 바꿨을 때 다른 정책 결과가 안 바뀌었는지 확인합니다."
+        ]
+      },
+      "how_far": "코드 리뷰를 통과할 수준의 이름·구조·테스트·설명서면 됩니다. {추론}",
+      "refs": [6],
+      "study": ["wiki-practical-testing"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's or master's degree in computer science or software engineering.",
+      "short": "컴퓨터공학·소프트웨어공학 학사 이상이면 된다 — 경력 연수는 적지 않았다.",
+      "why": "공고의 기본 자격은 이 한 줄뿐이고 경력 연수를 따로 적지 않았습니다.[1] 기본급 범위가 같은 회사 경력 1년 광고 엔지니어 공고와 같습니다.[1][2]",
+      "how_far": "학위가 있으면 기본 자격은 채웁니다. 실제 판단은 우대 줄(풀스택·API·SQL·클라우드)로 할 것입니다. {추론}",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+      "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[22] 그래서 로켓과 무관한 안전 도구 자리에도 회사 공통 문구가 붙습니다.[1]",
+      "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+      "refs": [1, 22]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+      "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[23]",
+      "how_far": "지원 자격이 아니라 회사의 약속입니다.[1]",
+      "refs": [1, 23]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[24]",
+      "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+      "refs": [1, 24]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency in JavaScript/TypeScript and one or more front-end frameworks (React, Angular, or Vue.js).",
+      "short": "검토자가 하루 종일 쓰는 화면을 TypeScript 와 React·Angular·Vue 중 하나로 만드는 힘.",
+      "why": "공고가 찾는 사람은 '풀스택' 엔지니어이고[1], 검토자 작업 흐름 도구가 업무 줄에 있습니다.[1] 검토자는 한 건을 몇 초~몇 분 안에 판단하니 화면이 곧 처리 속도입니다. {추론}",
+      "actually": {
+        "items": [
+          "**검토 화면** — 게시물·작성자 이력·신고 이유·비슷한 과거 사건을 한 화면에 모읍니다. {추론}",
+          "**키보드 단축키·일괄 처리** — 같은 스팸 100건을 한 번에 조치합니다. {추론}",
+          "**보기 괴로운 콘텐츠** — 이미지를 흐리게 먼저 보여 주는 등 검토자를 보호합니다. TSPA 교육 과정은 검토자 건강을 모더레이션 운영의 한 부분으로 다룹니다.[21]"
+        ]
+      },
+      "level": {
+        "basic": "TypeScript 로 타입을 적고, React 등으로 목록·상세·폼 화면을 만든다",
+        "work": "서버에서 받은 대기열을 페이지로 나눠 보이고, 단축키·일괄 선택·낙관적 갱신을 넣는다",
+        "team": "검토자 처리 속도와 실수율을 재며 화면을 고친다"
+      },
+      "refs": [1, 21],
+      "study": ["ts-handbook", "react-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong experience with back-end frameworks.",
+      "short": "스프링 같은 백엔드 프레임워크로 인증·트랜잭션·API 를 많이 만들어 본 경험.",
+      "why": "업무 줄의 Java·Scala 백엔드와 DB 연동을 실제로 하려면 프레임워크가 주는 인증·트랜잭션·검증을 써야 합니다.[1] 공고는 특정 프레임워크 이름을 적지 않았습니다.[1]",
+      "actually": {
+        "items": [
+          "**자바** — Spring Boot(인증·권한·트랜잭션)",
+          "**스칼라** — 트위터가 공개한 Finagle 기반 서비스 틀[18]"
+        ]
+      },
+      "how_far": "하나를 깊이 쓰면 다른 것은 금방 따라갑니다. 역할별 권한(검토자·법무·관리자)을 프레임워크로 걸어 본 경험이 이 자리와 가장 가깝습니다. {추론}",
+      "refs": [1, 18],
+      "study": ["wiki-spring-security", "wiki-spring-boot"]
+    },
+    {
+      "section": "preference",
+      "quote": "Expertise in designing and working with RESTful APIs and/or GraphQL.",
+      "short": "REST 와 GraphQL 로 화면·다른 서비스가 쓰기 좋은 API 를 설계하는 힘.",
+      "why": "트위터 앱들은 2017년부터 내부 전용 GraphQL API 를 썼고, 그 플랫폼은 스칼라로 지었다고 발표했습니다.[20] 2020년에는 공개 API 도 데이터 조회를 하나의 GraphQL 층으로 모았다고 썼습니다.[19]",
+      "actually": {
+        "items": [
+          "**GraphQL** — 화면이 필요한 칸만 골라 한 번에 받는 질의 언어. 검토 화면은 게시물·작성자·신고·이력을 한 번에 받아야 해서 잘 맞습니다. {추론}",
+          "**REST** — 외부 기관·다른 팀이 쓰는 단순한 API. DSA 데이터베이스 제출도 REST API 입니다.[13]",
+          "**멱등성(같은 요청을 두 번 보내도 결과가 같음)** — 조치 API 는 재시도로 계정을 두 번 정지하면 안 됩니다. {추론}"
+        ]
+      },
+      "level": {
+        "basic": "자원·HTTP 메서드·상태 코드를 맞게 쓴 REST API 를 만든다",
+        "work": "GraphQL 스키마를 짜고 N+1 조회를 묶어 푼다 · 조치 API 에 멱등 키를 둔다",
+        "team": "여러 팀이 쓰는 안전 API 의 버전·권한·호출량 한도를 정한다"
+      },
+      "refs": [13, 19, 20],
+      "study": ["graphql-learn", "wiki-http-basic"]
+    },
+    {
+      "section": "preference",
+      "quote": "Hands-on experience with SQL databases.",
+      "short": "사건·조치 기록을 SQL 로 직접 설계하고 조회해 본 경험.",
+      "why": "업무 줄이 PostgreSQL·MySQL 을 적었고[1], 운영팀이 묻는 '어제 이 정책으로 몇 건 조치했나'는 결국 SQL 로 답합니다. {추론}",
+      "actually": {
+        "items": [
+          "정책별·나라별 하루 조치 건수 세기(GROUP BY)",
+          "이의 제기 후 되돌려진 비율 — 조치 표와 이의 제기 표 JOIN",
+          "검토자별 처리 시간 중앙값 — 기록 시각의 차이"
+        ]
+      },
+      "level": {
+        "basic": "SELECT·JOIN·GROUP BY 로 건수와 비율을 센다",
+        "work": "실행 계획을 보고 인덱스를 고르며, 큰 표를 기간별로 나눈다",
+        "team": "덧붙이기만 하는 조치 원장에서 현재 상태·통계를 빠르게 뽑는 표와 뷰를 설계한다"
+      },
+      "refs": [1],
+      "study": ["pg-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with cloud platforms (AWS, Azure, or GCP) and containerization tools like Docker or Kubernetes.",
+      "short": "만든 도구를 컨테이너로 묶어 클라우드·쿠버네티스에 올려 본 경험.",
+      "why": "공고는 클라우드 셋 중 아무거나와 Docker·Kubernetes 를 적었습니다.[1] 업무 첫 줄이 '배포(deploy)'까지 맡긴다고 적었으니 내 도구를 직접 올리고 지켜볼 일이 있습니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "Dockerfile 로 서비스 묶기 · 쿠버네티스 Deployment·Service 로 띄우기",
+          "비밀 값(DB 비밀번호·외부 API 키)을 코드 밖에 두기 — 보안 준수 업무와 이어집니다.[29]"
+        ]
+      },
+      "how_far": "클러스터 운영은 플랫폼팀 몫이고, 이 자리는 자기 서비스를 올리고 로그·지표를 볼 줄 알면 됩니다. {추론}",
+      "refs": [1, 29],
+      "study": ["wiki-docker", "wiki-kubernetes"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong problem-solving skills and a commitment to delivering quality solutions.",
+      "short": "정답이 없는 운영 문제를 쪼개 풀고, 틀리면 사람이 다치는 도구를 꼼꼼히 내는 자세.",
+      "why": "안전 도구의 실수는 잘못된 계정 정지나, 반대로 아동 안전 신고를 놓치는 일이 됩니다. 아동 성착취물은 미국 법으로 신고 의무가 있습니다.[14] {추론}",
+      "actually": {
+        "items": [
+          "'검토 대기 시간이 늘었다' → 신고가 늘었나·검토자가 줄었나·화면이 느려졌나로 쪼개기 {추론}",
+          "새 규칙을 먼저 그림자 모드(조치하지 않고 결과만 기록)로 돌려 보고 켜기 {추론}"
+        ]
+      },
+      "refs": [14]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent communication skills, with the ability to collaborate effectively across teams.",
+      "short": "개발자가 아닌 정책·법무·광고 담당자와 말이 통하는 힘.",
+      "why": "업무 줄에 함께 일할 조직으로 신뢰·안전, 브랜드 안전, 법무, 운영을 적었습니다.[1] 공고는 SpaceXSI 의 모든 제품과 일한다고도 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "법무의 요구를 듣고 '이 요청은 이 화면에서 이렇게 처리된다'를 그림으로 설명하기 {추론}",
+          "할 수 없는 것을 언제·왜 못 하는지 말하기 {추론}"
+        ]
+      },
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "A security-first mindset, with a commitment to protecting the privacy of our users' data.",
+      "short": "검토 도구가 다루는 이용자 개인정보를 꼭 필요한 사람만 보게 설계하는 습관.",
+      "why": "X 는 수사기관에 게시물 내용을 내주려면 수색 영장이나 그에 맞는 절차가 있어야 하고, 법이 막지 않는 한 요청 사실을 당사자에게 알린다고 적었습니다.[7] 내부 도구가 이 원칙을 깨면 안 됩니다. {추론}",
+      "actually": {
+        "items": [
+          "검토자에게 꼭 필요한 칸만 보이기(전화번호·이메일 가리기) {추론}",
+          "법무 요청 자료는 따로 두고 열람마다 기록 {추론}",
+          "깨진 접근 통제·민감 정보 노출 같은 흔한 취약점 피하기[29]"
+        ]
+      },
+      "refs": [7, 29],
+      "study": ["owasp-top10"]
+    },
+    {
+      "section": "preference",
+      "quote": "A demonstrated ability to succeed in fast-paced, dynamic environments.",
+      "short": "규제·사건이 터지면 우선순위가 하루 만에 바뀌는 곳에서 버티는 힘.",
+      "why": "2026년 1월 Grok 이미지 문제 때 X 는 1월 9일 유료 이용자 제한, 1월 14일 나라별 편집 차단을 내놓았고[16], 같은 달 EU 집행위원회가 조사를 열었습니다.[17] 이런 일이 생기면 안전 도구는 며칠 안에 바뀌어야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "급한 정책 변경을 기능 스위치(feature flag)로 나라·대상별로 켜고 끄기 {추론}",
+          "급히 낸 것을 나중에 테스트·문서로 메우기 {추론}"
+        ]
+      },
+      "refs": [16, 17]
+    }
+  ],
+  "resources": [
+    {"id": "tspa", "title": "Trust & Safety Curriculum", "by": "Trust & Safety Professional Association(TSPA)", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.tspa.org/curriculum/ts-fundamentals/", "why": "모더레이션 팀 구성·품질 점검·이의 제기·지표를 업계 사람들이 정리한 무료 교재. 업무 첫 줄(검토자 작업 흐름·사건 관리)의 '사용자'가 무엇을 하는지 먼저 안다."},
+    {"id": "x-transparency", "title": "X Transparency Center — Global Transparency Report · DSA Transparency Report", "by": "X", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://transparency.x.com/dsa-transparency-report.html", "why": "X 가 스스로 공개한 정책별 조치 건수. 내가 만들 도구가 어떤 숫자를 내야 하는지(업무 '데이터 파이프라인·인사이트' 줄) 본다."},
+    {"id": "the-algorithm", "title": "twitter/the-algorithm — visibilitylib · trust_and_safety_models", "by": "Twitter(X) · AGPL-3.0", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/twitter/the-algorithm", "why": "회사가 공개한 코드로 '내리기·라벨·순위 낮추기' 규칙 엔진(스칼라)과 악용 탐지 모델이 실제로 어떻게 생겼는지 읽는다."},
+    {"id": "scala-tour", "title": "Tour of Scala", "by": "Scala 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://docs.scala-lang.org/tour/tour-of-scala.html", "why": "자바를 아는 사람이 스칼라 문법(케이스 클래스·패턴 매칭·Option)을 하루 이틀에 훑는다 — 업무 Java·Scala 줄."},
+    {"id": "scala-pis", "title": "Programming in Scala, Fifth Edition", "by": "Martin Odersky · Lex Spoon · Bill Venners · Frank Sommers · Artima · 2021", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.artima.com/shop/programming_in_scala_5ed", "why": "스칼라 만든 사람이 쓴 책. 남의 스칼라 서비스 코드를 읽고 고칠 수준까지."},
+    {"id": "pg-docs", "title": "PostgreSQL 공식 문서 — Row Security Policies 외", "by": "PostgreSQL Global Development Group", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html", "why": "행 단위 권한·트리거·인덱스 — 업무 DB 줄과 보안 준수 줄을 PostgreSQL 기능으로 채운다."},
+    {"id": "ts-handbook", "title": "The TypeScript Handbook", "by": "TypeScript 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.typescriptlang.org/docs/handbook/intro.html", "why": "우대 JavaScript/TypeScript 줄. 검토 화면의 데이터 모양을 타입으로 묶는다."},
+    {"id": "react-docs", "title": "React 공식 문서 — 학습하기", "by": "React", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://ko.react.dev/learn", "why": "우대 프런트엔드 프레임워크 줄. 목록·상세·폼이 많은 내부 도구 화면부터."},
+    {"id": "graphql-learn", "title": "Learn GraphQL", "by": "GraphQL 재단 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://graphql.org/learn/", "why": "우대 REST·GraphQL 줄. 스키마·질의·변경(mutation)을 공식 문서로."},
+    {"id": "owasp-top10", "title": "OWASP Top 10", "by": "OWASP Foundation", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://owasp.org/Top10/", "why": "업무 '보안 준수'와 우대 '보안 우선' 줄. 깨진 접근 통제부터 내부 도구에서 흔한 구멍을 안다."},
+    {"id": "ddia", "title": "Designing Data-Intensive Applications", "by": "Martin Kleppmann · O'Reilly · 2017", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/", "why": "기록을 잃지 않는 저장·이벤트 로그·스트림 처리 — 조치 원장과 운영 숫자 파이프라인의 원리."},
+    {"id": "sre-book", "title": "Site Reliability Engineering (온라인 무료판)", "by": "Google · O'Reilly · 2016", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/table-of-contents/", "why": "업무 '성능·신뢰성' 줄. 'Monitoring Distributed Systems' 장의 네 가지 신호부터."},
+    {"id": "wiki-spring-security", "title": "스프링 시큐리티 완전 정복", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/spring-security", "why": "역할별 권한·인증을 오간 HTTP 와 필터 목록으로 본다 — 검토자·법무·관리자 권한을 나누는 연습."},
+    {"id": "wiki-spring-boot", "title": "스프링 부트 — 핵심 원리와 활용", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/spring-boot", "why": "우대 '백엔드 프레임워크' 줄을 자바 쪽에서 채운다."},
+    {"id": "wiki-http-basic", "title": "모든 개발자를 위한 HTTP 웹 기본 지식", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/http-basic", "why": "REST API 설계의 바탕 — 메서드·상태 코드·캐시."},
+    {"id": "wiki-practical-testing", "title": "Practical Testing — 실용적인 테스트 가이드", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/practical-testing", "why": "정책 규칙을 바꿀 때 다른 결과가 안 바뀌었는지 지키는 테스트."},
+    {"id": "wiki-docker", "title": "개발자를 위한 도커", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/docker", "why": "직접 친 명령과 출력으로 컨테이너를 익힌다 — 우대 컨테이너 줄."},
+    {"id": "wiki-kubernetes", "title": "쿠버네티스 입문", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/kubernetes", "why": "내 도구를 쿠버네티스에 올리고 Pending·CrashLoopBackOff 를 읽는 법."}
+  ],
+  "study_path": [
+    {"title": "안전 운영이 무엇인지 알기", "time": "1주", "goal": "신고 한 건이 들어와 조치·이의 제기까지 가는 길과, 정책별 조치 숫자가 어떻게 공개되는지 설명할 수 있다.", "resources": ["tspa", "x-transparency"], "task": "TSPA 교육 과정의 모더레이션 운영 장을 읽고, X 투명성 보고서에서 정책 다섯 개의 조치 건수를 표로 옮긴 뒤 업무 첫 줄의 7단계 흐름에 단계마다 입력·출력을 적는다."},
+    {"title": "검토 대기열 서비스 만들기", "time": "2~3주", "goal": "신고를 받아 심각도·기한으로 줄 세우고, 검토자에게 나눠 주는 백엔드를 만든다.", "resources": ["wiki-spring-boot", "scala-tour", "pg-docs"], "task": "Spring Boot(또는 스칼라)와 PostgreSQL 로 가상 신고 1만 건을 받는 API 를 만들고, 업무 첫 줄 예시의 점수로 대기열을 뽑는다. 조치 표는 UPDATE 를 막고 '되돌림' 줄을 쌓는 방식으로 만든다."},
+    {"title": "검토자 화면과 권한", "time": "2주", "goal": "검토자·법무·관리자가 서로 다른 것만 보는 화면을 만든다.", "resources": ["ts-handbook", "react-docs", "graphql-learn", "wiki-spring-security", "owasp-top10"], "task": "React+TypeScript 로 검토 화면(게시물·신고 이유·작성자 이력, 단축키로 조치)을 만들고 GraphQL 로 한 번에 받는다. 역할 셋을 만들어 검토자가 법무 요청 표를 못 여는지, 열람이 기록되는지 테스트한다."},
+    {"title": "숫자 내기와 배포", "time": "2주", "goal": "정책별 조치 건수·처리 시간을 매일 세고, 서비스를 컨테이너로 올려 지켜본다.", "resources": ["ddia", "sre-book", "wiki-docker", "wiki-kubernetes"], "task": "조치 원장에서 정책·나라별 하루 건수와 처리 시간 중앙값을 내는 집계 작업을 만들고, DSA 이유서 형식처럼 고유 번호를 붙여 내보낸다. 전체를 Docker 로 묶어 로컬 쿠버네티스에 올리고 대기열 길이 경보를 단다."},
+    {"title": "공개 코드로 실제를 보기", "time": "계속", "goal": "트위터가 공개한 노출 거르기 규칙과 탐지 모델 코드를 읽고 내 서비스와 견준다.", "resources": ["the-algorithm", "scala-pis"], "task": "visibilitylib 의 README 와 규칙 하나를 따라가 '내리기·라벨·순위 낮추기'가 어디서 정해지는지 한 쪽으로 정리하고, 2단계 대기열에 탐지 점수 문턱 두 개(자동 조치·사람 검토)를 붙여 정밀도·재현율을 잰다."}
+  ],
+  "pay": {
+    "summary": "공고 표기 **기본급 $140,000~$225,000** — 같은 회사 X 광고 엔지니어와 같은 범위, 주식·보너스는 따로",
+    "rows": [
+      {"label": "공고 표기 기본급(하한)", "value": "$140,000", "amount": 19250, "basis": "공고 · 2026년", "note": "팰로앨토 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"},
+      {"label": "공고 표기 기본급(상한)", "value": "$225,000", "amount": 30938, "basis": "공고 · 2026년", "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"},
+      {"label": "같은 SpaceXSI 의 Software Engineer, Ads Product", "value": "$140,000~$225,000", "amount": 19250, "peer": true, "basis": "공고 · 2026년", "note": "경력 1년 자리, 팰로앨토. 막대는 하한 [2]"},
+      {"label": "같은 X 의 Data Visualization Engineer", "value": "$100,000~$198,000", "amount": 13750, "peer": true, "basis": "공고 · 2026년", "note": "경력 1년 자리, 팰로앨토. 막대는 하한 [3]"}
+    ],
+    "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+      {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+      {"name": "퇴직연금", "detail": "401(k) 제도"},
+      {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+      {"name": "병가", "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"},
+      {"name": "그 밖", "detail": "여러 할인과 혜택"}
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+  },
+  "location": {
+    "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+    "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+    "postal": "94304",
+    "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+    "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [26], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [25]. 안전 팀이 어느 건물인지는 확인되지 않았다 {추론}."
+  },
+  "fit": {
+    "good": [
+      "모델보다 '사람이 쓰는 업무 도구'를 끝까지 만드는 게 좋은 풀스택 개발자[1]",
+      "권한·기록·보존 기한처럼 틀리면 안 되는 설계를 좋아하는 사람[7][14]",
+      "정책·법무 담당자와 이야기하며 요구를 기능으로 바꾸는 데 익숙한 사람[1]",
+      "X·Grok 규모의 실제 악용과 규제를 가까이서 다뤄 보고 싶은 사람[5][17]"
+    ],
+    "hard": [
+      "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][22]",
+      "사건·규제 조사가 터지면 우선순위가 갑자기 바뀐다[16][17] {추론}",
+      "도구를 만들다 보면 해로운 콘텐츠를 테스트 자료로 볼 일이 생길 수 있다 {추론}",
+      "X 의 안전 정책·인력 운영은 보도에서 자주 비판받는 주제다[15][17]"
+    ]
+  },
+  "interview": [
+    {"q": "아동 안전 신고 1건과 스팸 신고 40건이 동시에 들어왔습니다. 대기열 순서를 어떻게 정하나요?", "a": "심각도·신고 수·남은 기한을 섞은 점수 — 업무 첫 줄 예시.[21]"},
+    {"q": "검토자가 잘못 지운 게시물을 이의 제기로 되돌렸습니다. 조치 기록 표에는 무엇이 남아야 하나요?", "a": "덧붙이기만 하는 원장·현재 상태 계산·외부 보고 고유 번호 — 업무 DB 줄.[13][14]"},
+    {"q": "탐지 모델 점수로 자동 삭제할 문턱과 사람 검토로 보낼 문턱을 어떻게 나누나요?", "a": "정밀도·재현율 맞바꿈 — 업무 API·파이프라인 줄 예시.[11]"},
+    {"q": "검토자는 맡은 대기열만, 법무 요청은 법무팀만 보게 하려면 어디에 권한을 두나요?", "a": "역할별 권한·행 단위 권한·열람 기록 — 업무 보안 준수 줄.[29][30]"},
+    {"q": "특정 나라에서만 어떤 생성 기능을 오늘 안에 막아야 합니다. 어떻게 내보내나요?", "a": "나라·대상별 기능 스위치와 그림자 모드 — Grok 이미지 제한 사례.[16]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · Software Engineer, Safety (Palo Alto, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8966712002", "kind": "posting", "date": "2026-12", "note": "SpaceXSI · 풀스택 · Java·Scala·PostgreSQL/MySQL · 기본급 $140,000~$225,000 · 복리후생 문단"},
+    {"n": 2, "title": "SpaceX 채용 · Software Engineer, Ads Product (Palo Alto, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8946067002", "kind": "posting", "note": "같은 SpaceXSI 경력 1년 자리 · 기본급 $140,000~$225,000"},
+    {"n": 3, "title": "SpaceX 채용 · Data Visualization Engineer (Palo Alto, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8946222002", "kind": "posting", "note": "같은 X 의 경력 1년 자리 · 기본급 $100,000~$198,000"},
+    {"n": 4, "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal", "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions", "kind": "news", "date": "2026-02", "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"},
+    {"n": 5, "title": "X · Global Transparency Report H2 2024", "url": "https://transparency.x.com/content/dam/transparency-twitter/2025/x-global-transparency-report_h2_2024.pdf", "kind": "company", "date": "2025", "note": "2024-07~12 · 괴롭힘 관련 정지 940,218 계정 · 불법·규제 상품 50만 넘는 계정 정지 — 수치는 Statista 요약으로 대조"},
+    {"n": 6, "title": "X 도움말 · Our range of enforcement options", "url": "https://help.x.com/en/rules-and-policies/enforcement-options", "kind": "company", "note": "게시물·DM·계정 단위 조치 · 노출 제한 라벨(혐오 행위 → 괴롭힘·선거·폭력적 발언으로 확대, 캘리포니아 법무장관 제출 보고서 인용)"},
+    {"n": 7, "title": "X 도움말 · Guidelines for law enforcement", "url": "https://help.x.com/en/rules-and-policies/x-law-enforcement-support", "kind": "company", "note": "90일 보존(비공개) · 내용은 영장 필요 · 이용자 통보 · 너무 넓은 요청 처리 안 함 · legalrequests.x.com 접수"},
+    {"n": 8, "title": "SpaceXSI for Law Enforcement", "url": "https://x.ai/legal/law-enforcement", "kind": "company", "note": "Grok 등 SpaceXSI 서비스의 수사기관 안내 — 검색 결과 제목으로 확인"},
+    {"n": 9, "title": "X Business · Adjacency Controls & 3rd-Party Measurement", "url": "https://business.x.com/en/blog/adjacency-controls-third-party-measurement", "kind": "company", "note": "광고 옆 콘텐츠 통제 · 1,900 넘는 광고주 · 효과 99% · 100% 보장은 못 한다고 밝힘"},
+    {"n": 10, "title": "X Business · 3rd-Party Brand Safety Measurement Is Now Live", "url": "https://business.x.com/en/blog/third-party-brand-safety-measurement", "kind": "company", "note": "IAS·DoubleVerify 측정 · GARM 기준 99% 넘는 노출이 안전한 콘텐츠 옆"},
+    {"n": 11, "title": "twitter/the-algorithm (GitHub)", "url": "https://github.com/twitter/the-algorithm", "kind": "company", "date": "2023-03", "note": "trust_and_safety_models — NSFW·악용 탐지 모델 일부 학습 코드 공개, 나머지 모델·규칙은 비공개"},
+    {"n": 12, "title": "twitter/the-algorithm · visibilitylib README", "url": "https://raw.githubusercontent.com/twitter/the-algorithm/main/visibilitylib/README.md", "kind": "company", "date": "2023-03", "note": "법 준수·제품 품질·신뢰·매출 보호를 위한 노출 거르기 · 내리기(Drop)·라벨·전면 경고·순위 단서"},
+    {"n": 13, "title": "EU DSA Transparency Database · API and Schema", "url": "https://transparency.dsa.ec.europa.eu/page/api-documentation", "kind": "reference", "note": "이유서 API 제출 · 여러 건 묶음 엔드포인트 권장 · 같은 puid 중복 제출은 오류 · 2025-07-01 새 형식"},
+    {"n": 14, "title": "18 U.S. Code § 2258A — Reporting requirements of providers (Cornell LII)", "url": "https://www.law.cornell.edu/uscode/text/18/2258A", "kind": "reference", "note": "NCMEC 사이버팁라인 신고 의무 · 2024 REPORT Act(Pub. L. 118-59)로 보존 90일 → 1년"},
+    {"n": 15, "title": "Fortune · Elon Musk's X vows 100-person content moderation office in Texas", "url": "https://fortune.com/2024/01/27/elon-musk-x-100-person-content-moderation-office/", "kind": "news", "date": "2024-01-27", "note": "오스틴 신뢰·안전 센터 · 아동 착취 대응 상근 모더레이터 100명 계획"},
+    {"n": 16, "title": "Al Jazeera · Elon Musk's AI bot Grok limits image generation amid deepfakes backlash", "url": "https://www.aljazeera.com/news/2026/1/9/elon-musks-ai-bot-grok-limits-image-generation-amid-deepfakes-backlash", "kind": "news", "date": "2026-01-09", "note": "1월 9일 이미지 생성·편집을 유료 이용자로 제한 · 1월 14일 불법인 나라에서 실제 인물 노출 편집 차단(같은 주 보도들)"},
+    {"n": 17, "title": "The Star(Reuters) · Analysis: Musk dealt blow over Grok deepfakes, but regulatory fight far from over", "url": "https://www.thestar.com.my/tech/tech-news/2026/01/16/analysis-musk-dealt-blow-over-grok-deepfakes-but-regulatory-fight-far-from-over", "kind": "news", "date": "2026-01-16", "note": "영국 Ofcom·EU 집행위원회(1월 26일)·캘리포니아 법무장관·호주 eSafety 조사, 말레이시아·인도네시아 일시 차단"},
+    {"n": 18, "title": "Twitter Engineering · Finagle: A Protocol-Agnostic RPC System", "url": "https://blog.twitter.com/2011/finagle-protocol-agnostic-rpc-system", "kind": "company", "date": "2011", "note": "스칼라 RPC 도구 · 2013 braindump 글의 '백엔드를 작은 JVM 서비스로 쪼갬'과 함께 확인"},
+    {"n": 19, "title": "X Engineering · Rebuilding Twitter's public API", "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2020/rebuild_twitter_public_api_2020", "kind": "company", "date": "2020", "note": "데이터 조회를 하나의 GraphQL 층으로 모음"},
+    {"n": 20, "title": "InfoQ · Steve Cosenza — Twitter public API 발표", "url": "https://www.infoq.com/presentations/twitter-public-api", "kind": "company", "note": "2017년부터 앱들이 내부 전용 GraphQL API 사용 · 스칼라와 GraphQL 로 지은 플랫폼 — 발표 요약으로 확인"},
+    {"n": 21, "title": "Trust & Safety Professional Association · Trust & Safety Curriculum", "url": "https://www.tspa.org/curriculum/ts-fundamentals/", "kind": "reference", "note": "Content Moderation and Operations 장 — 팀 구성·품질 점검·이의 제기·지표"},
+    {"n": 22, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"},
+    {"n": 23, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+    {"n": 24, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치"},
+    {"n": 25, "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease", "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease", "kind": "news", "date": "2025-10-30", "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차"},
+    {"n": 26, "title": "CB Insights · xAI 회사 정보", "url": "https://www.cbinsights.com/company/xai", "kind": "reference", "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값"},
+    {"n": 27, "title": "X · DSA Transparency Report", "url": "https://transparency.x.com/dsa-transparency-report.html", "kind": "company", "note": "EU 디지털서비스법에 따른 X 의 정기 보고서 목록"},
+    {"n": 28, "title": "Google SRE 책 · Monitoring Distributed Systems", "url": "https://sre.google/sre-book/monitoring-distributed-systems/", "kind": "reference", "date": "2016", "note": "네 가지 신호 — 지연·트래픽·오류·포화"},
+    {"n": 29, "title": "OWASP Top 10", "url": "https://owasp.org/Top10/", "kind": "reference", "note": "깨진 접근 통제가 첫 항목"},
+    {"n": 30, "title": "PostgreSQL 문서 · Row Security Policies", "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html", "kind": "reference", "note": "표 안에서 사용자마다 볼 수 있는 행을 정하는 정책"}
+  ],
+  "caveat": "X 안전 팀의 발표·기술 글은 찾지 못했습니다. 회사 근거는 X 의 투명성 보고서·도움말·광고 블로그와 2023년에 공개된 트위터 추천 코드(visibilitylib·악용 탐지 모델)이고, 검토 대기열·조치 원장 같은 내부 도구의 모양은 TSPA 교육 과정·EU DSA·미국 법으로 '보통 이런 것'을 보였습니다. 투명성 보고서 수치는 PDF 를 직접 열지 못하고 보도·Statista 요약으로 대조했습니다. 코드 예시의 숫자는 모두 가상이고 직접 돌려 출력을 확인했습니다."
+}
