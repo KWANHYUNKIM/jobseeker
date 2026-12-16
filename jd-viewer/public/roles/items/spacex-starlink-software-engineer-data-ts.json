@@ -1,0 +1,1243 @@
+{
+ "id": "spacex-starlink-software-engineer-data-ts",
+ "company": "SpaceX",
+ "role": "데이터 소프트웨어 엔지니어 (최고 기밀 인가, 스타링크)",
+ "team": "스타링크 소프트웨어 — 데이터. 같은 업무 틀의 인가 없는 공고('Software Engineer, Data (Starlink)')가 같은 날 따로 올라와 있다",
+ "jobs": [
+  "ats-greenhouse:spacex:8640537002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타링크 위성·단말·지상망에서 쏟아지는 기록을 받아 모으고 다듬어 회사 엔지니어들이 쓰게 하는 **데이터 파이프라인**과, 그 위에서 일을 바꾸는 **사내 응용 프로그램**을 만듭니다[1]. 같은 틀의 인가 없는 공고는 이 일을 '페타바이트 규모로 받고·처리하고·저장하고·조회하는 사내 데이터 플랫폼'이라고 적었습니다[2].",
+  "env": "공고 우대 줄의 도구는 Kafka·Spark·Flink(흐르는 데이터 처리), HBase·Hive·Delta Lake·PostgreSQL·CockroachDB(저장), Grafana·Jupyter·Metabase·Power BI(살펴보기), Angular·React(화면)입니다[1]. 이 회사 소프트웨어 조직은 2021년에 스타링크 원격 측정 저장소를 .NET·Kafka·HBase·HDFS·쿠버네티스로 만들었다고 밝혔습니다[4].",
+  "oneline": "기술 문턱은 **경력 1년 + 학위(또는 경력 2년)**로 낮지만, **지금 유효한 최고 기밀(TS·TS/SCI) 인가**가 기본 자격이라 실제로는 인가를 가진 사람에게만 열린 문입니다[1]."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop highly reliable and scalable data pipelines to empower engineers across SpaceX",
+   "short": "위성·단말·지상망 기록을 빠짐없이 받아 다듬고, 다른 엔지니어가 바로 꺼내 쓰게 하는 길을 만든다.",
+   "why": "스타링크는 로켓 발사처럼 시작과 끝이 있는 데이터가 아니라 위성과 망이 **쉬지 않고 흘려보내는** 데이터를 만듭니다. 이 회사 소프트웨어 조직은 그래서 가로로 늘릴 수 있는(horizontally scalable, 서버를 더 붙여 용량을 키우는) 원격 측정 저장소를 따로 만들었다고 했습니다[4]. 같은 틀의 인가 없는 공고는 이 업무를 '페타바이트 규모로 받고·처리하고·저장하고·조회하는 플랫폼'으로 적었습니다[2]. 공고 소개 문단도 이 자리의 목표를 '이미 쏘아 올린 하드웨어를 끝까지 활용하는 것'이라고 합니다[1].",
+   "flows": [
+    {
+     "caption": "흐르는 데이터 파이프라인의 보통 모양 {추론}[4][15][17]",
+     "steps": [
+      "원천 · 위성·단말·지상국이 보내는 기록",
+      "받기 · Kafka 같은 메시지 큐에 주제(토픽)별로 쌓기",
+      "다듬기 · Spark·Flink 로 중복 제거·시간 창 집계·형식 맞추기",
+      "저장 · HBase(빠른 조회)·데이터 레이크(긴 보관·분석)",
+      "꺼내 쓰기 · Grafana·Jupyter·SQL·사내 화면"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "actually": {
+    "intro": "이 팀의 내부 구조는 공개되지 않았습니다. 아래는 회사가 2021년에 밝힌 것과, 같은 일을 하는 도구의 공식 문서로 본 '보통 이런 일'입니다.",
+    "items": [
+     "**원격 측정 받기** — 회사는 스타링크 원격 측정 저장소를 Kafka·HBase·HDFS 로 만들었다고 했습니다[4].",
+     "**다 모으지 않기** — 같은 글에서 필요한 최소한만 모으고, 분석하고, 다시 고친다고 했습니다. 아무거나 쌓아 두는 '데이터 늪'을 피하려는 것입니다[4].",
+     "**중복과 재전송** — 메시지 큐는 보통 '최소 한 번' 전달이라 같은 기록이 두 번 올 수 있습니다. 기록마다 고유 id 를 두고 이미 처리한 것은 건너뛰게(멱등, 여러 번 해도 결과가 같게) 만듭니다[15].",
+     "**늦게 오는 기록** — 위성 연결이 끊겼다 이어지면 기록이 늦게 도착합니다. 발생 시각(이벤트 시각)으로 묶고 '여기까지는 다 왔다'는 표시(워터마크)로 창을 닫습니다[16][17].",
+     "**규모 어림** — 공고가 적은 900만 명 넘는 사용자를 기준으로, 가정을 두고 하루 몇 TB 인지 먼저 계산해 봅니다(아래 예)[1]."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 기록이 두 번 오면 — id 로 거르기",
+     "body": "가상의 단말 기록 4건 중 1건이 재전송된 중복입니다. 그냥 세면 t1 이 3건, 기록 id 로 거르면 2건입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "events = [\n    {\"id\": \"t1-0001\", \"terminal\": \"t1\"},\n    {\"id\": \"t2-0001\", \"terminal\": \"t2\"},\n    {\"id\": \"t1-0001\", \"terminal\": \"t1\"},  # 재전송된 중복\n    {\"id\": \"t1-0002\", \"terminal\": \"t1\"},\n]\nnaive = {}\nfor e in events:\n    naive[e[\"terminal\"]] = naive.get(e[\"terminal\"], 0) + 1\nprint(\"그냥 센 것   :\", naive)\n\nseen, safe = set(), {}\nfor e in events:\n    if e[\"id\"] in seen:      # 이미 처리한 id 는 건너뛴다(멱등)\n        continue\n    seen.add(e[\"id\"])\n    safe[e[\"terminal\"]] = safe.get(e[\"terminal\"], 0) + 1\nprint(\"id 로 거른 것:\", safe)\n\n# 그냥 센 것   : {'t1': 3, 't2': 1}\n# id 로 거른 것: {'t1': 2, 't2': 1}"
+    }
+   ],
+   "how_far": "어떤 데이터를 모을지는 그 데이터를 쓰는 엔지니어 팀과 같이 정합니다 {추론}. 이 자리는 **잃지 않고, 두 번 세지 않고, 늦게 와도 맞게** 흐르게 하는 쪽을 맡습니다. 자격이 경력 1년이라 처음부터 플랫폼을 설계하기보다 파이프라인 하나를 끝까지 맡는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "so-blog",
+    "fode-ko",
+    "kafka-semantics",
+    "wiki-kafka"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create new applications that improve how the business at SpaceX operates",
+   "short": "데이터를 화면·자동화로 바꿔 회사의 일(생산·재고·운영)이 덜 손 가게 만드는 사내 앱을 만든다.",
+   "why": "이 회사 응용 소프트웨어 조직은 회사 전체가 쓰는 ERP(구매·생산·재고·재무를 한데 묶은 업무 시스템) 'Warp Drive'를 직접 만들었고, 스타링크 때문에 따로 생산 관리 시스템·위성 운영자용 시스템·고객 앱까지 만들었다고 했습니다[4]. 같은 틀의 인가 없는 공고도 이 줄을 '회사 운영을 낫게 하는 새 기능과 처음부터 끝까지의 파이프라인'으로 적었습니다[2].",
+   "actually": {
+    "items": [
+     "**부품 추적** — 공장에서 만든 부품이 지금 어디 있는지 보여 주는 부품 관리 앱 같은 것[4].",
+     "**변경·결함 추적** — 설계 변경이 기체 어디까지 퍼지는지 따라가는 앱[4].",
+     "**스타링크 운영** — 위성 운영자용 시스템, 고객용 앱[4].",
+     "**기술 묶음** — 2021년 글은 새 앱에 Angular, 백엔드에 C#·.NET, DB 는 SQL Server 에서 PostgreSQL 로 옮기는 중이라고 했습니다[4]. 공고 우대 줄의 언어·화면 도구와 겹칩니다[1]."
+    ]
+   },
+   "how_far": "공고 줄의 '새 앱'은 큰 제품이라기보다 데이터 위에 얹는 작은 도구가 많을 것입니다 {추론}. 화면 하나·API 하나·DB 표 몇 개로 된 작은 앱을 혼자 끝까지 만들어 본 경험이면 최소선을 넘습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4
+   ],
+   "study": [
+    "so-blog",
+    "angular-docs",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with peers on architecture, design, and code reviews",
+   "short": "설계를 글로 미리 맞추고, 동료 코드를 읽고 고쳐 주며 같이 만든다.",
+   "why": "이 회사는 한 덩어리(모놀리스) 시스템에서 따로 배포하는 서비스로 옮기면서 서비스끼리 API 로만 말하고 의존 규칙을 정했다고 했습니다[4]. 서비스가 갈라지면 경계를 같이 정해야 하므로 설계 검토가 필요해집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계 문서** — 배경·목표와 하지 않을 것·설계·검토한 다른 방법·보안과 관찰 같은 공통 관심사를 적어 미리 돌려 읽게 하는 방식이 널리 쓰입니다(구글 사례)[26].",
+     "**코드 리뷰 기준** — 완벽하지 않아도 전체 코드 상태를 분명히 낫게 하면 승인하고, 사소한 다듬기는 'Nit' 로 표시해 막지 않는다는 기준이 공개돼 있습니다(구글)[27].",
+     "**데이터 쪽 리뷰에서 보는 것** — 스키마를 바꾸면 이미 쌓인 데이터와 읽는 쪽이 깨지지 않나, 재처리해도 결과가 같나 {추론}."
+    ]
+   },
+   "how_far": "경력 1년 자리라 큰 설계를 이끌기보다 **내 설계를 한 장으로 쓰고, 리뷰를 받고 주는 습관**이면 됩니다 {추론}.",
+   "refs": [
+    4,
+    26,
+    27
+   ],
+   "study": [
+    "design-docs",
+    "eng-review"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build prototypes to prove out key design concepts and quantify technical constraints",
+   "short": "본격적으로 만들기 전에 작게 만들어 보고, '얼마나 많이·빨리'를 숫자로 재서 설계를 정한다.",
+   "why": "이 회사는 스타링크 데이터에 대해 필요한 것만 모으고 분석해 다시 고치는 반복을 원칙으로 들었습니다[4]. 데이터 시스템에서 기술 제약을 '수치로' 잰다는 것은 보통 초당 건수·하루 용량·조회 지연을 먼저 어림하고, 작은 시제품으로 실제 값을 재 보는 일입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**어림 계산** — 사용자 수 × 기록 빈도 × 기록 크기로 하루 용량과 초당 건수를 먼저 낸다(아래 예).",
+     "**작게 재 보기** — 같은 데이터를 두 저장소(예: 키로 바로 찾는 HBase 와 SQL 로 넓게 훑는 레이크)에 넣고 같은 질문의 응답 시간을 잰다[18][19] {추론}.",
+     "**한계 찾기** — 파티션 수·창 크기·늦게 오는 기록 허용 시간을 바꿔 가며 어디서 밀리는지 본다[16][17]."
+    ]
+   },
+   "examples": [
+    {
+     "title": "하루에 얼마나 쌓이나 — 어림 계산",
+     "body": "사용자 수는 공고 숫자(900만 명 넘게)[1]이고, 1분에 기록 1개·기록 200바이트는 **가정**입니다. 이 가정이면 하루 약 2.6TB, 1년 약 1PB 입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "users = 9_000_000           # 공고: 9M+ 사용자\nper_min = 1                 # 가정: 단말마다 1분에 기록 1개\nsize = 200                  # 가정: 기록 1개 200바이트\nday = users * per_min * 60 * 24 * size\nprint(f\"하루 {day/1e12:.2f} TB, 1년 {day*365/1e15:.2f} PB\")\nprint(f\"초당 평균 {users*per_min/60:,.0f} 건\")\n\n# 하루 2.59 TB, 1년 0.95 PB\n# 초당 평균 150,000 건"
+    }
+   ],
+   "how_far": "시제품은 버릴 각오로 작게 만들고, **숫자 한두 개로 '된다/안 된다'를 말할 수 있으면** 목적을 이룬 것입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    16,
+    17,
+    18,
+    19
+   ],
+   "study": [
+    "ddia-ko",
+    "fode-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own all aspects of software engineering and product development",
+   "short": "문제 찾기부터 설계·개발·배포·운영까지 내 것을 끝까지 책임진다.",
+   "why": "이 회사 소프트웨어 조직은 제품 결정과 엔지니어링 결정을 한 사람이나 한 팀 아래 두고, 엔지니어가 문제를 찾고 사업 영향을 설명하고 끝까지 해결책을 만든다고 했습니다. 스타일을 스타트업에 견줬습니다[4]. 공고 소개 문단도 '어려운 문제를 온전히 맡는다'고 적었습니다[1].",
+   "actually": {
+    "items": [
+     "**현장 가까이** — 2021년 글은 엔지니어 자리를 스타링크 조립 라인 옆으로 옮기고, 일부는 라인 작업을 직접 해 봤다고 했습니다[4].",
+     "**운영까지** — 내가 만든 파이프라인이 멈추면 내가 알아야 하므로 감시와 경보도 내 몫입니다[29] {추론}.",
+     "**쓰는 사람 붙잡기** — 다른 엔지니어가 그 데이터를 실제로 쓰는지 보고 고칩니다 {추론}."
+    ]
+   },
+   "how_far": "제품 관리자가 따로 일을 쪼개 주지 않는 환경을 뜻합니다 {추론}. 학교·개인 프로젝트라도 **누가 쓰게 하고, 고장 나면 고쳐 본** 경험을 이야기할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    29
+   ],
+   "study": [
+    "so-blog",
+    "sre-monitoring"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deep dive into business problems, find efficient solutions and apply first principles thinking",
+   "short": "'원래 이렇게 한다'가 아니라 문제의 바닥(무엇이 꼭 필요한가)부터 따져 가장 싼 해법을 찾는다.",
+   "why": "이 회사 글은 조직 크기를 늘리지 않고 효율로 늘어난 사업(팰컨·드래곤·스타링크·스타십)을 받쳤다고 했습니다[4]. 첫 원리(first principles, 관례 대신 바꿀 수 없는 사실에서 다시 생각하기)는 이 회사 공고에 자주 나오는 말입니다[1][2].",
+   "actually": {
+    "items": [
+     "**질문 바꾸기** — '데이터를 어떻게 다 모으나' 대신 '어떤 결정을 하려고 무엇이 꼭 필요한가'부터[4].",
+     "**싼 해법** — 새 시스템을 짓기 전에 기존 표에 칸 하나·주기 작업 하나로 끝나는지 먼저 본다 {추론}.",
+     "**숫자로 말하기** — 고친 뒤 무엇이 몇 % 줄었나를 잰다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '왜 그 방법이었나'를 물으면 **다른 방법과 비교한 숫자**로 답할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4
+   ],
+   "study": [
+    "so-blog"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, data science, engineering, math, physics, or scientific discipline; OR 2+ years of professional experience building software in lieu of a degree",
+   "short": "컴퓨터·데이터·공학·수학·물리 등 학사, 또는 학위 대신 소프트웨어 실무 2년.",
+   "why": "공고 원문의 기본 자격입니다[1]. 같은 틀의 인가 없는 공고와 같은 문장입니다[2].",
+   "how_far": "학위가 없어도 실무 2년으로 대신할 수 있다는 점이 이 회사 다른 데이터 공고보다 넓습니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in full stack development, software engineering, data engineering, or data science",
+   "short": "풀스택·소프트웨어·데이터 엔지니어링·데이터 과학 중 하나로 1년 넘게 일해 본 경험.",
+   "why": "업무가 파이프라인(데이터 엔지니어링)과 사내 앱(풀스택) 양쪽이라 네 갈래 중 어느 쪽 경력이든 받습니다[1].",
+   "how_far": "1년이면 신입에 가까운 자리입니다. 공고 급여도 Level 1·2 두 단계만 적었습니다[1]. 네 갈래 중 하나에 깊고, 나머지는 우대 줄 수준으로 맛본 정도면 됩니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "fode-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Active Top-Secret or Top-Secret SCI",
+   "short": "지금 유효한 미국 정부 최고 기밀(TS) 또는 TS/SCI 인가가 있어야 한다는 조건.",
+   "why": "이 자리는 인가를 '받을 수 있는 사람'이 아니라 **이미 가진 사람**을 기본 자격으로 둡니다[1]. 같은 업무 틀의 인가 없는 공고가 따로 있으므로[2], 이 자리는 기밀 사업에 닿는 데이터를 다룰 것으로 보입니다 {추론}. 스페이스X 는 스타링크 기술로 정부 고객의 지구 관측·통신·탑재체 호스팅을 돕는 국가 안보 사업 '스타실드'를 운영합니다[5][6]. 이 공고가 스타실드 일인지는 공고에 없습니다.",
+   "actually": {
+    "items": [
+     "**최고 기밀 조사** — 정부가 가장 높은 단계의 신원 조사(Tier 5)를 하고, 지원자는 SF-86 질문서를 씁니다[7].",
+     "**SCI** — 최고 기밀 위에 정해진 정보 구획에 들어갈 권한이 더해진 것입니다 {추론}.",
+     "**회사가 혼자 줄 수 없다** — 인가는 정부가 정부 일과 함께 내 주는 것이라 개인이 따로 따는 자격증이 아닙니다[7] {추론}."
+    ]
+   },
+   "how_far": "준비로 채울 수 없는 조건입니다 — 군·정보기관·방산 경력에서 따라옵니다 {추론}. 인가가 없다면 같은 일을 하는 인가 없는 공고(같은 호손 근무, 같은 급여 범위)를 보는 편이 맞습니다[2].",
+   "refs": [
+    1,
+    2,
+    5,
+    6,
+    7
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Active Top Secret or TS/SCI. Note that an active clearance may provide the opportunity for you to work on sensitive SpaceX missions. If so, you will be subject to pre-employment drug and random drug and alcohol testing",
+   "short": "인가를 다시 확인하는 줄 — 민감한 임무를 맡게 되면 입사 전·불시 약물·알코올 검사를 받는다.",
+   "why": "공고가 추가 요건 칸에 다시 적은 안내입니다[1]. 국방부와 계약하는 회사는 민감한 직위의 직원에게 약물 검사 프로그램을 둬야 합니다(DFARS 252.223-7004)[8].",
+   "actually": {
+    "items": [
+     "**'may'** — 인가가 있으면 민감한 임무를 맡을 기회가 '있을 수 있다'는 뜻이지 모두가 들어간다는 말이 아닙니다[1].",
+     "**검사** — 그 임무에 배정되면 입사 전 약물 검사와 불시 약물·알코올 검사를 받습니다[1]."
+    ]
+   },
+   "how_far": "공부할 것이 아니라 받아들일 근무 조건입니다.",
+   "refs": [
+    1,
+    8
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work extended hours and weekends when needed",
+   "short": "필요하면 연장·주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "공고 원문의 조건입니다[1]. 이 회사 공고 대부분에 같은 문장이 들어갑니다[2][3].",
+   "how_far": "능력 요건이 아니라 근무 조건입니다. 당직이 따로 적혀 있지는 않습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+   "why": "ITAR(국제 무기 거래 규정)은 방산 기술 자료를 다루는 규정이고, '미국인'의 정의가 따로 있습니다[9].",
+   "how_far": "위의 최고 기밀 인가 조건이 더 좁으므로 실제 문은 그쪽이 정합니다 {추론}.",
+   "refs": [
+    9
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+   "why": "미국 법이 금지하는 고용 차별 항목을 회사가 지킨다는 표준 문구입니다[10].",
+   "refs": [
+    10
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접에 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+   "why": "연방 정부와 계약한 회사는 장애인 차별 금지와 적극 고용 의무가 있습니다[11].",
+   "refs": [
+    11
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Programming experience in Python, C#, Java, Scala, Go or similar languages",
+   "short": "파이썬·C#·자바·스칼라·Go 중 하나 이상으로 실제 프로그램을 짜 본 경험.",
+   "why": "언어가 여럿인 이유는 도구마다 주 언어가 다르기 때문입니다 — 이 회사 사내 시스템은 C#·.NET 이 중심이었고[4], Spark·Flink·Kafka 는 자바 가상 머신 위에서 돌며 스칼라·자바·파이썬 API 를 줍니다[17] {추론}.",
+   "level": {
+    "basic": "한 언어로 파일·HTTP·DB 읽고 쓰기, 자료구조, 예외 처리",
+    "work": "파이썬으로 데이터 다듬기 + JVM 언어나 C# 중 하나로 서비스 하나",
+    "team": "C#·.NET 사내 서비스와 Spark/Kafka(JVM) 작업 양쪽을 읽고 고칠 수 있음 {추론}"
+   },
+   "how_far": "'or similar' 이므로 하나를 깊게 하고 나머지는 읽을 수 있으면 됩니다 {추론}.",
+   "refs": [
+    4,
+    17
+   ],
+   "study": [
+    "spark-guide"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with in-stream, big data processing and analytics using Apache Kafka, Spark, Flink, SQL or similar",
+   "short": "흘러 들어오는 데이터를 실시간으로 받고(Kafka) 묶어 계산하는(Spark·Flink·SQL) 경험.",
+   "why": "이 회사는 스타링크 원격 측정 저장소에 Kafka 를 썼다고 밝혔습니다[4]. 같은 틀의 공고는 이 줄을 '최적화' 경험으로 적었습니다[2].",
+   "actually": {
+    "items": [
+     "**Kafka** — 기록을 주제별로 쌓아 두고 여러 소비자가 각자 위치에서 읽게 합니다. 전달 보장은 최대 한 번·최소 한 번·정확히 한 번 세 가지가 있고, 멱등 생산자·트랜잭션으로 중복을 막습니다[15].",
+     "**이벤트 시각 vs 처리 시각** — 기록이 생긴 시각으로 묶어야 결과가 다시 돌려도 같습니다. 처리 시각은 빠르지만 결과가 흔들릴 수 있습니다[16].",
+     "**워터마크** — '이 시각 전 기록은 다 왔다'는 표시로 창을 닫고, 그 뒤에 온 기록은 버리거나 따로 처리합니다[16][17]."
+    ]
+   },
+   "examples": [
+    {
+     "title": "1분 창 + 30초 워터마크 — 늦게 온 기록은 어떻게 되나",
+     "body": "기록이 발생 순서와 다르게 도착합니다. 95초 기록이 오면 워터마크가 65초가 되어 0~59초 창이 3건으로 닫히고, 그 뒤에 도착한 40초 기록은 버려집니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "events = [(5, 1), (20, 1), (61, 1), (50, 1), (95, 1), (40, 1), (130, 1)]  # (발생 초, 값) 도착 순\nLATE = 30\nwindows, closed, max_seen, dropped = {}, set(), 0, []\nfor t, v in events:\n    max_seen = max(max_seen, t)\n    w = t // 60\n    if w in closed:\n        dropped.append(t)\n        continue\n    windows[w] = windows.get(w, 0) + v\n    wm = max_seen - LATE\n    for k in sorted(windows):\n        if (k + 1) * 60 <= wm and k not in closed:\n            closed.add(k)\n            print(f\"창 {k*60:>3}~{k*60+59:>3}초 닫힘 → {windows[k]}건 (워터마크 {wm}초)\")\nprint(\"너무 늦어 버린 기록:\", dropped)\n\n# 창   0~ 59초 닫힘 → 3건 (워터마크 65초)\n# 너무 늦어 버린 기록: [40]"
+    }
+   ],
+   "how_far": "Kafka 에 넣고 빼기, Spark 또는 Flink 로 시간 창 집계 하나를 만들고 **중복·늦은 기록을 어떻게 다뤘는지 설명**할 수 있으면 우대 줄을 채웁니다 {추론}.",
+   "refs": [
+    2,
+    4,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "wiki-kafka",
+    "kafka-guide-ko",
+    "kafka-semantics",
+    "spark-ss",
+    "flink-time"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with relational and non-relational databases, data lakes e.g. HBase, Hive, Delta Lake, PostgreSQL, CockroachDB or similar",
+   "short": "관계형 DB·NoSQL·데이터 레이크를 써 보고, 일에 맞는 저장소를 고를 줄 아는 것.",
+   "why": "이 회사는 스타링크 원격 측정을 HBase·HDFS 에 쌓았고, 사내 앱의 DB 를 SQL Server 에서 PostgreSQL 로 옮기는 중이라고 했습니다[4]. 공고에 적힌 다섯은 성격이 다 다릅니다[1].",
+   "actually": {
+    "items": [
+     "**HBase** — HDFS 위에서 큰 데이터를 키로 바로 읽고 쓰는 분산 저장소. '단말 X 의 최근 기록'처럼 키로 찾는 일에 맞습니다[18].",
+     "**Hive** — 분산 저장소의 페타바이트 데이터를 SQL 로 분석하는 데이터 웨어하우스[20].",
+     "**Delta Lake** — 데이터 레이크 파일 위에 트랜잭션(ACID)과 과거 판 조회(time travel)를 얹습니다. 잘못 넣은 데이터를 되돌리기 쉽습니다[19].",
+     "**PostgreSQL** — 사내 앱의 기본 관계형 DB. 윈도우 함수로 '단말마다 마지막 상태' 같은 질문을 한 번에 풉니다[34].",
+     "**CockroachDB** — PostgreSQL 과 비슷한 SQL 을 여러 서버에 나눠 쓰는 분산 DB[21]."
+    ]
+   },
+   "examples": [
+    {
+     "title": "단말마다 마지막 상태 — 윈도우 함수",
+     "body": "기록 표에서 단말마다 가장 최근 줄만 고릅니다. SQLite 로 직접 돌린 출력입니다(PostgreSQL 도 같은 문법).",
+     "lang": "sql",
+     "code": "CREATE TABLE status(terminal TEXT, ts TEXT, state TEXT);\nINSERT INTO status VALUES\n ('t1','2026-12-01 10:00','online'),\n ('t1','2026-12-01 10:05','offline'),\n ('t2','2026-12-01 09:58','online'),\n ('t2','2026-12-01 10:07','online'),\n ('t3','2026-12-01 10:01','offline');\n\nSELECT terminal, ts, state FROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY terminal ORDER BY ts DESC) AS rn\n  FROM status\n) WHERE rn = 1 ORDER BY terminal;\n\n-- ('t1', '2026-12-01 10:05', 'offline')\n-- ('t2', '2026-12-01 10:07', 'online')\n-- ('t3', '2026-12-01 10:01', 'offline')"
+    }
+   ],
+   "level": {
+    "basic": "JOIN · GROUP BY · 인덱스가 왜 빠른가",
+    "work": "윈도우 함수 · 키로 찾는 저장소와 SQL 로 훑는 저장소를 나눠 쓰기 · 파티션",
+    "team": "같은 데이터를 빠른 조회용(HBase 류)과 분석용(레이크)으로 나눠 두고 둘을 맞추기 {추론}"
+   },
+   "how_far": "다섯 가지를 다 쓸 필요는 없습니다. **관계형 하나 + 키-값/열 저장소나 레이크 하나**를 써 보고, 왜 둘을 나누는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    18,
+    19,
+    20,
+    21,
+    34
+   ],
+   "study": [
+    "ddia-ko",
+    "pg-window",
+    "sql-levelup",
+    "delta-docs",
+    "hbase-guide"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with data exploration tools like Grafana, Jupyter Notebooks, Metabase, PowerBI or similar",
+   "short": "쌓은 데이터를 대시보드·노트북으로 직접 열어 보고 남에게 보여 줄 줄 아는 것.",
+   "why": "업무 첫 줄이 '엔지니어들이 쓰게 하는' 파이프라인이라[1], 데이터를 만든 사람이 먼저 열어 보고 쓰는 사람에게 보여 줘야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Grafana** — 시간에 따른 지표를 대시보드로, 경보까지. 운영 감시에 주로 씁니다[22].",
+     "**Jupyter** — 코드·그래프·설명을 한 문서에 두고 탐색하는 노트북[24].",
+     "**Metabase** — SQL 을 모르는 사람도 질문을 만들어 보는 사내 BI 도구[23].",
+     "**Power BI** — 마이크로소프트의 보고서·대시보드 도구[25]."
+    ]
+   },
+   "how_far": "도구 이름보다 **같은 데이터를 '운영 지표 대시보드'와 '한 번 파 보는 노트북' 두 가지로 보여 줄 수 있으면** 됩니다 {추론}.",
+   "refs": [
+    1,
+    22,
+    23,
+    24,
+    25
+   ],
+   "study": [
+    "grafana-docs",
+    "metabase-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Good understanding of version control, testing, continuous integration, build, deployment and monitoring",
+   "short": "코드를 git 으로 관리하고, 테스트가 자동으로 돌고, 배포한 뒤 잘 도는지 지켜보는 흐름을 아는 것.",
+   "why": "이 회사는 모든 변경이 함께 나가야 했던 한 덩어리 시스템(주 1회 배포)에서 따로 배포하는 서비스로 옮겼다고 했습니다[4]. 따로 자주 나가려면 자동 테스트·지속적 통합이 받쳐야 합니다[28].",
+   "actually": {
+    "items": [
+     "**지속적 통합(CI)** — 모두가 자주 주 줄기에 합치고, 합칠 때마다 자동 빌드·테스트가 돈다[28].",
+     "**데이터 테스트** — 코드뿐 아니라 '이 칸은 비면 안 된다', '어제보다 건수가 절반 밑이면 멈춘다' 같은 데이터 검사도 테스트로 둔다 {추론}.",
+     "**감시** — 지연·처리량·오류·포화 네 가지 신호로 파이프라인을 본다[29]."
+    ]
+   },
+   "how_far": "직접 CI 를 설계할 필요는 없고, **내 저장소에 테스트와 자동 실행이 걸려 있고, 배포한 것의 지표를 볼 줄** 알면 됩니다 {추론}.",
+   "refs": [
+    4,
+    28,
+    29
+   ],
+   "study": [
+    "fowler-ci",
+    "wiki-docker",
+    "sre-monitoring"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Some front-end experience in Angular, React, or similar JavaScript framework",
+   "short": "데이터를 보여 주는 사내 화면을 Angular·React 로 조금 만들어 본 경험.",
+   "why": "이 회사 사내 앱은 AngularJS 로 시작해 새 앱은 Angular 로 만든다고 했습니다[4]. 업무 둘째 줄이 '새 사내 앱'입니다[1].",
+   "actually": {
+    "items": [
+     "**Angular** — 구글이 만든 웹 화면 프레임워크. 컴포넌트·라우팅·폼·HTTP 호출을 한 묶음으로 줍니다[32].",
+     "**React** — 화면을 컴포넌트로 쪼개 상태에 따라 다시 그리는 라이브러리. 나머지 도구는 골라 붙입니다[33]."
+    ]
+   },
+   "how_far": "'Some' 이라 화면 전문가일 필요는 없습니다. **표·필터·그래프가 있는 화면 하나**를 API 에 붙여 본 정도면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    32,
+    33
+   ],
+   "study": [
+    "angular-docs",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Good understanding of statistics, machine learning algorithms and frameworks",
+   "short": "평균·분산·이상치 같은 통계와 기본 머신러닝을 알아, 데이터에서 '이상한 것'을 가려낼 수 있는 것.",
+   "why": "위성·단말 원격 측정에서 고장 징후를 찾는 일은 결국 '평소와 다른 값'을 가려내는 일입니다 {추론}. 같은 회사 스타링크 데이터 공고도 분석·예측 모델 경험을 함께 적었습니다[2].",
+   "actually": {
+    "items": [
+     "**튀는 값이 평균을 끌고 간다** — 고장 값이 섞이면 평균·표준편차가 커져 z 점수로는 고장을 못 잡습니다(아래 예).",
+     "**중앙값·MAD** — 중앙값과 중앙 절대 편차로 만든 '수정 z 점수'가 3.5 를 넘으면 이상치로 보는 기준이 공개 통계 안내서에 있습니다[30].",
+     "**머신러닝** — 여러 지표를 한꺼번에 볼 때는 Isolation Forest 같은 이상치 탐지 모델을 씁니다[31]."
+    ]
+   },
+   "examples": [
+    {
+     "title": "z 점수는 놓치고 수정 z 점수는 잡는다",
+     "body": "가상 지연(ms) 10개 중 마지막 둘이 고장입니다. 평균·표준편차가 고장 값에 끌려가 z>3 은 하나도 못 잡고, 중앙값·MAD 기준은 둘 다 잡습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import statistics as st\nlat = [32, 35, 31, 34, 33, 36, 30, 34, 900, 950]\nmean, sd = st.mean(lat), st.pstdev(lat)\nz = [round((x - mean) / sd, 2) for x in lat]\nprint(\"평균·표준편차:\", round(mean, 1), round(sd, 1))\nprint(\"z>3 인 값   :\", [x for x, s in zip(lat, z) if abs(s) > 3])\nmed = st.median(lat)\nmad = st.median([abs(x - med) for x in lat])\nrobust = [round(0.6745 * (x - med) / mad, 1) for x in lat]\nprint(\"중앙값·MAD  :\", med, mad)\nprint(\"수정 z>3.5  :\", [x for x, s in zip(lat, robust) if abs(s) > 3.5])\n\n# 평균·표준편차: 211.5 356.9\n# z>3 인 값   : []\n# 중앙값·MAD  : 34.0 2.0\n# 수정 z>3.5  : [900, 950]"
+    }
+   ],
+   "how_far": "모델을 만드는 자리는 아닙니다 {추론}. **기초 통계로 이상치를 가려내고, scikit-learn 같은 도구로 기본 모델 하나를 돌려 본** 정도면 됩니다 {추론}.",
+   "refs": [
+    2,
+    30,
+    31
+   ],
+   "study": [
+    "think-stats",
+    "nist-outlier",
+    "handson-ml",
+    "sklearn-outlier"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "이미 TS·TS/SCI 인가가 있고, 기밀 일과 데이터 일을 같이 하고 싶은 사람[1]",
+   "파이프라인과 화면을 둘 다 만지는 풀스택형 데이터 개발자[1]",
+   "공장·운영 현장 사람 옆에서 문제를 찾는 걸 좋아하는 사람[4]",
+   "'얼마나 쌓이나'를 먼저 계산해 보는 사람 {추론}"
+  ],
+  "hard": [
+   "인가가 없으면 지원 자체가 안 된다 — 같은 일의 인가 없는 공고가 따로 있다[1][2]",
+   "필요하면 연장·주말 근무, 민감 임무 배정 시 불시 약물·알코올 검사[1]",
+   "제품 관리자가 일을 쪼개 주지 않는다 — 문제 찾기부터 내 몫[4]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "Kafka 에서 같은 기록이 두 번 오면 어떻게 두 번 세지 않게 하나요?",
+   "a": "최소 한 번 전달과 멱등 처리 — 업무 첫 줄의 기본[15]."
+  },
+  {
+   "q": "위성 연결이 끊겼다 이어져서 10분 늦게 온 기록은 어느 시간 창에 넣나요?",
+   "a": "이벤트 시각·워터마크·늦은 기록 처리[16][17]."
+  },
+  {
+   "q": "단말 900만 대가 1분마다 기록을 보내면 하루에 얼마나 쌓이나요? 어디에 두겠어요?",
+   "a": "어림 계산과 저장소 고르기 — 업무 '기술 제약을 수치로'[1][4]."
+  },
+  {
+   "q": "HBase 와 Hive(또는 Delta Lake)를 둘 다 두는 이유는?",
+   "a": "키로 바로 찾기와 넓게 훑는 분석의 차이[18][19][20]."
+  },
+  {
+   "q": "고장 값이 섞인 지표에서 평균·표준편차로 이상치를 찾으면 무엇이 문제인가요?",
+   "a": "이상치가 기준 자체를 끌어가는 문제와 MAD[30]."
+  },
+  {
+   "q": "데이터를 다 모으면 안 되나요?",
+   "a": "회사가 말한 '데이터 늪' 피하기[4]."
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Software Engineer, Data - Top Secret Clearance (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8640537002?gh_jid=8640537002",
+   "kind": "posting",
+   "date": "2026-07-30 게시",
+   "note": "그린하우스 공개 API 로 12-16 원문 확인(12-12 갱신) — 스타링크 소개(900만 명 넘는 사용자), 업무 6·자격 3·우대 7줄, 추가 요건(TS·TS/SCI, 약물 검사, 연장 근무), Level 1 $125k~160k · Level 2 $145k~195k, 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Software Engineer, Data (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8631217002?gh_jid=8631217002",
+   "kind": "posting",
+   "date": "2026-07-29 게시",
+   "note": "같은 틀의 인가 없는 공고 — 첫 업무가 '페타바이트 규모로 받고·처리하고·저장하고·조회하는 사내 데이터 플랫폼', 우대에 처리 프레임워크 '최적화'. 급여 범위 같음. 그린하우스 API 로 12-16 확인"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Full Stack Software Engineer, Data Platform (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8746439002?gh_jid=8746439002",
+   "kind": "posting",
+   "note": "같은 업무 틀의 레드먼드 공고 — Level I $125k~165k · Level II $145k~200k"
+  },
+  {
+   "n": 4,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "스페이스X 응용 소프트웨어 조직 인터뷰 — Warp Drive ERP, 스타링크 생산 관리·위성 운영자 시스템·원격 측정 저장소(.NET 5·Kafka·HBase·HDFS·Docker·쿠버네티스), '데이터 늪' 피하기, 제품·엔지니어링 결정 한 곳에, 조립 라인 옆 자리, 모놀리스(주 1회 배포) → 따로 배포하는 서비스, Angular·C#·SQL Server → PostgreSQL"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX · Starshield — Supporting National Security",
+   "url": "https://www.spacex.com/starshield",
+   "kind": "company",
+   "note": "스타링크 기술과 발사 능력으로 정부 고객의 지구 관측·통신·탑재체 호스팅(같은 회사 다른 풀이에서 쓴 출처 — 페이지는 스크립트로 그려져 본문을 직접 못 읽었다)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · New Graduate Engineer, Security Software - '26/'27 (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8802897002",
+   "kind": "posting",
+   "note": "공고 첫 문단의 스타실드 소개 — 스타링크 기술·발사 능력으로 국가 안보 지원, 정부용(같은 회사 다른 풀이에서 확인한 출처)"
+  },
+  {
+   "n": 7,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference",
+   "note": "Tier 5 조사(최고 기밀 등)에는 SF-86 질문서 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 8,
+   "title": "eCFR · DFARS 252.223-7004 Drug-Free Work Force",
+   "url": "https://www.ecfr.gov/current/title-48/chapter-2/subchapter-H/part-252/subpart-252.2/section-252.223-7004",
+   "kind": "reference",
+   "note": "국방부 계약 회사의 약물 없는 직장 프로그램"
+  },
+  {
+   "n": 9,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의"
+  },
+  {
+   "n": 10,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 차별 금지·적극 고용"
+  },
+  {
+   "n": 12,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함"
+  },
+  {
+   "n": 13,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250"
+  },
+  {
+   "n": 14,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "회사 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 15,
+   "title": "Apache Kafka 문서 · Message Delivery Semantics",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "kind": "reference",
+   "note": "최대 한 번·최소 한 번·정확히 한 번 · 멱등 생산자·트랜잭션"
+  },
+  {
+   "n": 16,
+   "title": "Apache Flink · Timely Stream Processing",
+   "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+   "kind": "reference",
+   "note": "이벤트 시각·처리 시각·워터마크"
+  },
+  {
+   "n": 17,
+   "title": "Apache Spark · Structured Streaming Programming Guide",
+   "url": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+   "kind": "reference",
+   "note": "시간 창 집계·워터마크·늦은 데이터"
+  },
+  {
+   "n": 18,
+   "title": "Apache HBase",
+   "url": "https://hbase.apache.org/",
+   "kind": "reference",
+   "note": "큰 데이터에 실시간 임의 읽기·쓰기가 필요할 때 쓰는 분산 저장소, HDFS 위에서 돈다"
+  },
+  {
+   "n": 19,
+   "title": "Delta Lake 문서",
+   "url": "https://docs.delta.io/latest/index.html",
+   "kind": "reference",
+   "note": "ACID 트랜잭션·time travel(판 되돌리기·감사 이력)"
+  },
+  {
+   "n": 20,
+   "title": "Apache Hive",
+   "url": "https://hive.apache.org/",
+   "kind": "reference",
+   "note": "분산 저장소의 페타바이트 데이터를 SQL 로 분석하는 분산 데이터 웨어하우스"
+  },
+  {
+   "n": 21,
+   "title": "CockroachDB Docs",
+   "url": "https://www.cockroachlabs.com/docs/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Grafana 문서",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Metabase 문서",
+   "url": "https://www.metabase.com/docs/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Project Jupyter 문서",
+   "url": "https://docs.jupyter.org/en/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Microsoft Learn · What is Power BI?",
+   "url": "https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "date": "2020-07",
+   "note": "배경·목표와 비목표·설계·검토한 대안·공통 관심사"
+  },
+  {
+   "n": 27,
+   "title": "Google Engineering Practices · The Standard of Code Review",
+   "url": "https://google.github.io/eng-practices/review/reviewer/standard.html",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "지연·트래픽·오류·포화 네 가지 신호"
+  },
+  {
+   "n": 30,
+   "title": "NIST/SEMATECH e-Handbook · 1.3.5.17 Detection of Outliers",
+   "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm",
+   "kind": "reference",
+   "note": "중앙값·MAD 로 만든 수정 z 점수, 3.5 넘으면 이상치 후보(Iglewicz·Hoaglin)"
+  },
+  {
+   "n": 31,
+   "title": "scikit-learn · Novelty and Outlier Detection",
+   "url": "https://scikit-learn.org/stable/modules/outlier_detection.html",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Angular 문서",
+   "url": "https://angular.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "React 문서",
+   "url": "https://react.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "PostgreSQL 문서 · Window Functions (tutorial)",
+   "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "SpaceX Careers · Site Reliability Engineer (Top Secret Clearance) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8601223002?gh_jid=8601223002",
+   "kind": "posting",
+   "note": "같은 회사 기밀 IT SRE — Level 3 $145k~195k, 인가 보유자가 기밀 사업에 정식 투입되면 기본급 10%(연 최대 $20,000) 수당(같은 회사 다른 풀이에서 확인한 출처)"
+  }
+ ],
+ "caveat": "스페이스X 는 이 데이터 팀의 구성·도구·다루는 기밀 데이터를 공개하지 않았고, 팀 발표 영상도 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고와 같은 틀의 인가 없는 공고·레드먼드 공고, 그리고 2021년 Stack Overflow 블로그의 스페이스X 응용 소프트웨어 조직 인터뷰입니다 — 5년 전 글이라 지금 기술 묶음은 달라졌을 수 있습니다. 흐르는 데이터 처리·저장소·통계의 구체적 방법은 Kafka·Flink·Spark·HBase·Delta Lake 공식 문서와 NIST 통계 안내서로 '보통 이런 것'을 보였습니다. 예제의 기록·숫자는 가상이고, 용량 어림의 기록 빈도·크기는 가정입니다.",
+ "resources": [
+  {
+   "id": "so-blog",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "이 회사 사내 소프트웨어 조직이 스타링크 원격 측정 저장소·생산 앱을 어떻게 만들고 어떻게 일하는지 직접 말한 글. 지원 전에 꼭 읽는다."
+  },
+  {
+   "id": "fode-ko",
+   "title": "견고한 데이터 엔지니어링",
+   "by": "조 라이스 · 맷 하우슬리 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/-/9791169211222/",
+   "why": "수집 → 저장 → 변환 → 제공으로 이어지는 데이터 엔지니어링 전체 지도. 업무 첫 줄 '파이프라인'의 뼈대를 잡는다."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "저장소 종류·복제·분할·스트림 처리 — 우대 'DB·데이터 레이크'와 업무 '기술 제약 재기'의 표준 교재."
+  },
+  {
+   "id": "wiki-kafka",
+   "title": "아파치 카프카 애플리케이션 프로그래밍",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kafka",
+   "why": "실제로 친 명령과 오간 레코드로 Kafka 를 익힌다 — '보냈다'와 '처리됐다' 사이가 우대 'in-stream' 줄의 핵심."
+  },
+  {
+   "id": "kafka-guide-ko",
+   "title": "카프카 핵심 가이드 (2판)",
+   "by": "그웬 샤피라 외 · 제이펍",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%B9%B4%ED%94%84%EC%B9%B4%20%ED%95%B5%EC%8B%AC%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "why": "생산자·소비자·복제·전달 보장·운영을 Kafka 만든 사람들이 쓴 책. 우대 'Kafka' 를 깊게."
+  },
+  {
+   "id": "kafka-semantics",
+   "title": "Apache Kafka 문서 · Message Delivery Semantics",
+   "by": "Apache Kafka",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "why": "최소 한 번·정확히 한 번 전달과 멱등 생산자의 정확한 정의 — 중복 없는 파이프라인의 기준."
+  },
+  {
+   "id": "spark-guide",
+   "title": "스파크 완벽 가이드",
+   "by": "빌 체임버스 · 마테이 자하리아 · 한빛미디어 · 2019",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%8C%8C%ED%81%AC%20%EC%99%84%EB%B2%BD%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "why": "DataFrame·Spark SQL·구조적 스트리밍을 스칼라·파이썬으로. 스파크 2 기준이라 최신 기능은 공식 문서로 보충."
+  },
+  {
+   "id": "spark-ss",
+   "title": "Structured Streaming Programming Guide",
+   "by": "Apache Spark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+   "why": "시간 창 집계·워터마크·늦은 데이터를 Spark 로 — 예제의 창 닫기를 실제 도구로 옮길 때."
+  },
+  {
+   "id": "flink-time",
+   "title": "Timely Stream Processing",
+   "by": "Apache Flink 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+   "why": "이벤트 시각과 처리 시각, 워터마크를 그림으로 — 늦게 오는 위성 기록을 다루는 개념의 원전."
+  },
+  {
+   "id": "hbase-guide",
+   "title": "Apache HBase Reference Guide",
+   "by": "Apache HBase",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://hbase.apache.org/book.html",
+   "why": "행 키 설계·리전·HDFS 와의 관계 — 이 회사가 원격 측정 저장소에 썼다고 밝힌 저장소."
+  },
+  {
+   "id": "delta-docs",
+   "title": "Delta Lake 문서",
+   "by": "Delta Lake",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.delta.io/latest/index.html",
+   "why": "레이크 위 트랜잭션·과거 판 조회 — 잘못 넣은 데이터를 되돌리는 법."
+  },
+  {
+   "id": "pg-window",
+   "title": "PostgreSQL 문서 · Window Functions",
+   "by": "PostgreSQL",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+   "why": "'단말마다 마지막 상태' 같은 질문을 한 번에 푸는 윈도우 함수의 공식 입문."
+  },
+  {
+   "id": "sql-levelup",
+   "title": "SQL 레벨업",
+   "by": "",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+   "why": "반복문 대신 집합으로 생각하기, CASE·윈도우 함수 — 우대 SQL 줄을 실무 수준으로."
+  },
+  {
+   "id": "grafana-docs",
+   "title": "Grafana 문서",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "why": "시간 지표 대시보드와 경보 — 우대 '데이터 탐색 도구'와 파이프라인 감시."
+  },
+  {
+   "id": "metabase-docs",
+   "title": "Metabase 문서",
+   "by": "Metabase",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.metabase.com/docs/latest/",
+   "why": "SQL 을 모르는 동료가 데이터를 직접 묻게 하는 사내 BI 도구 — 혼자 깔아 볼 수 있다."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "설계 문서에 무엇을 쓰나(목표·비목표·대안) — 업무 '설계 협업'의 틀."
+  },
+  {
+   "id": "eng-review",
+   "title": "Google Engineering Practices · Code Review",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/reviewer/standard.html",
+   "why": "리뷰에서 무엇을 보고 언제 승인하나 — 업무 '코드 리뷰'의 기준."
+  },
+  {
+   "id": "fowler-ci",
+   "title": "Continuous Integration",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "why": "자주 합치고 매번 자동 빌드·테스트 — 우대 'CI·빌드·배포' 줄의 원전."
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "이 회사 원격 측정 저장소가 컨테이너 위에서 돈다 — 빌드·배포 줄의 바닥."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "why": "지연·트래픽·오류·포화 — 내가 만든 파이프라인을 무엇으로 지켜보나."
+  },
+  {
+   "id": "angular-docs",
+   "title": "Angular 문서",
+   "by": "Google · Angular 팀",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://angular.dev/",
+   "why": "이 회사 사내 앱의 화면 프레임워크. 공식 튜토리얼로 표·폼 화면 하나."
+  },
+  {
+   "id": "react-docs",
+   "title": "React 문서",
+   "by": "Meta · React 팀",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://react.dev/",
+   "why": "우대 줄의 다른 선택지. 이미 React 를 안다면 이쪽으로 화면 하나."
+  },
+  {
+   "id": "think-stats",
+   "title": "Think Stats (2판)",
+   "by": "Allen B. Downey · Green Tea Press",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://greenteapress.com/wp/think-stats-2e/",
+   "why": "파이썬으로 하는 탐색적 통계 — 분포·요약 통계·이상치. 무료(3판도 있다)."
+  },
+  {
+   "id": "nist-outlier",
+   "title": "NIST/SEMATECH e-Handbook · Detection of Outliers",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm",
+   "why": "수정 z 점수(중앙값·MAD) 기준이 나온 공개 안내서 — 예제의 3.5 기준 출처."
+  },
+  {
+   "id": "handson-ml",
+   "title": "핸즈온 머신러닝 (3판)",
+   "by": "오렐리앙 제롱 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%95%B8%EC%A6%88%EC%98%A8%20%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D",
+   "why": "scikit-learn 으로 분류·회귀·군집·이상치 탐지까지 — 우대 '머신러닝 알고리즘과 프레임워크'의 표준 교재. 앞쪽 1부만 먼저."
+  },
+  {
+   "id": "sklearn-outlier",
+   "title": "scikit-learn · Novelty and Outlier Detection",
+   "by": "scikit-learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://scikit-learn.org/stable/modules/outlier_detection.html",
+   "why": "Isolation Forest 등 여러 지표를 한꺼번에 보는 이상치 탐지 — 원격 측정 고장 찾기에 바로 쓰는 것."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 데이터로 무엇을 하나 + 파이프라인 지도",
+   "time": "1주",
+   "goal": "수집 → 저장 → 변환 → 제공을 말로 설명하고, 이 회사가 스타링크 데이터를 어떻게 다룬다고 했는지 안다.",
+   "resources": [
+    "so-blog",
+    "fode-ko"
+   ],
+   "task": "위 풀이의 '하루에 얼마나 쌓이나' 어림을 내 가정(단말 수·주기·크기)으로 다시 계산하고, 그 양을 받을 파이프라인 그림 한 장을 그린다."
+  },
+  {
+   "title": "Kafka 로 받고, 두 번 세지 않기",
+   "time": "2~3주",
+   "goal": "Kafka 에 기록을 넣고 빼며, 재전송된 중복을 id 로 걸러 정확한 건수를 낸다.",
+   "resources": [
+    "wiki-kafka",
+    "kafka-guide-ko",
+    "kafka-semantics",
+    "wiki-docker"
+   ],
+   "task": "도커로 Kafka 를 띄우고, 가상 단말 1,000대가 1초마다 기록을 보내는 생산자를 만든다. 일부러 같은 기록을 5% 다시 보내고, 소비자가 id 로 걸러 단말별 건수를 정확히 내는지 확인한다."
+  },
+  {
+   "title": "시간 창과 늦은 기록",
+   "time": "2~3주",
+   "goal": "Spark 구조적 스트리밍(또는 Flink)으로 이벤트 시각 1분 창 집계를 만들고 워터마크로 늦은 기록을 다룬다.",
+   "resources": [
+    "spark-guide",
+    "spark-ss",
+    "flink-time"
+   ],
+   "task": "2단계 기록에 발생 시각을 넣고, 10% 를 0~5분 늦게 보낸다. 워터마크 30초·5분 두 설정으로 1분 창 평균을 내고 버려진 기록 수를 비교한다."
+  },
+  {
+   "title": "저장소 고르기와 대시보드",
+   "time": "2주",
+   "goal": "같은 데이터를 빠른 조회용 표와 분석용 레이크에 나눠 두고, 대시보드로 보여 준다.",
+   "resources": [
+    "ddia-ko",
+    "pg-window",
+    "sql-levelup",
+    "delta-docs",
+    "hbase-guide",
+    "grafana-docs",
+    "metabase-docs"
+   ],
+   "task": "3단계 결과를 PostgreSQL('단말마다 마지막 상태' 표)과 Parquet/Delta 파일(긴 보관)에 함께 쓴다. Grafana 로 분당 기록 수·지연 대시보드를, Metabase 로 '오늘 끊긴 단말 수' 질문을 만든다."
+  },
+  {
+   "title": "테스트·배포·이상치 (마무리)",
+   "time": "2주",
+   "goal": "파이프라인에 테스트와 CI 를 걸고, 기초 통계로 고장 단말을 가려내며, 작은 화면을 붙인다.",
+   "resources": [
+    "fowler-ci",
+    "sre-monitoring",
+    "design-docs",
+    "think-stats",
+    "nist-outlier",
+    "sklearn-outlier",
+    "handson-ml",
+    "angular-docs",
+    "react-docs"
+   ],
+   "task": "GitHub Actions 로 단위 테스트와 데이터 검사('건수가 어제의 절반 밑이면 실패')를 돌린다. 가상 지연 데이터에 고장 단말 1% 를 섞어 수정 z 점수와 Isolation Forest 로 찾아 비교하고, 결과를 Angular 나 React 표 화면 하나로 보여 준다. 전체를 설계 문서 한 장으로 정리한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **Level 1 기본급 $125,000~$160,000 · Level 2 $145,000~$195,000** — 인가 없는 같은 틀 공고와 범위가 똑같다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level 1(하한)",
+    "value": "$125,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "호손 근무. 실제 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level 1(상한)",
+    "value": "$160,000",
+    "amount": 22000,
+    "basis": "공고 · 2026년",
+    "note": "Level 1 범위 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level 2",
+    "value": "$145,000~$195,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [1]"
+   },
+   {
+    "label": "같은 틀 인가 없는 공고 (호손)",
+    "value": "L1 $125,000~$160,000 · L2 $145,000~$195,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Software Engineer, Data (Starlink). 막대는 L1 하한 [2]"
+  },
+   {
+    "label": "같은 틀 풀스택 데이터 플랫폼 공고 (레드먼드)",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "막대는 L1 하한 [3]"
+   },
+   {
+    "label": "기밀 IT SRE (TS, 호손)",
+    "value": "Level 3 $145,000~$195,000 + 인가 수당 10%(연 최대 $20,000)",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 회사 다른 인가 자리. 막대는 하한 [35]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 고용주에게 공고에 급여 범위를 적게 한다 [12]. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 '있다'고만 적혀 금액은 없다 [1]. 이 공고에는 다른 기밀 자리 공고에 있는 '인가 수당' 문구가 없어서 [1][35], 인가가 기본급 범위를 올려 주지는 않는다 — 수당이 따로 있는지는 처우 때 확인한다 {추론}. 스페이스X 전 직원 평균 급여 공시는 찾지 못했고, 한국 회사 연봉과는 기준이 달라 견주지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상일 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12-16 확인) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽, 로스앤젤레스 남서부 {추론}",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [13]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스로 적었다 [14]. 기밀 업무 자리가 이 단지 안에 있는지는 공개되지 않았다 {추론}."
+ }
+}
