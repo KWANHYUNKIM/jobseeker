@@ -1,0 +1,1526 @@
+{
+ "id": "spacex-falcon-propulsion-software",
+ "company": "SpaceX",
+ "role": "Propulsion Software Engineer",
+ "team": "Falcon Engineering",
+ "jobs": [
+  "ats-greenhouse:spacex:8927858002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "팰컨 로켓과 그 엔진(Merlin)을 맡은 하드웨어 엔지니어들이 손으로 되풀이하는 일 — 시험·비행 데이터 검토, 설정 확인, 이상 원인 찾기 — 을 **자동화·데이터 파이프라인·AI 에이전트·MCP 서버·대시보드**로 줄이는 자리입니다.[1] 공고는 문제를 엔지니어와 같이 정하고, 배포하고, **줄인 시간을 재고**, 기체가 바뀌어도 유지하는 것까지 이 자리 몫이라고 적었습니다.[1]",
+  "env": "호손(캘리포니아)의 Falcon Engineering 조직입니다.[1] 기술 목록은 Python·C/C++·PostgreSQL·벡터 DB·React/TypeScript·FastAPI/Flask·Docker·Kubernetes 이고,[1] 같은 회사 AI Data Engineering 팀이 거의 같은 일을 회사 전체를 상대로 합니다.[2] 팰컨 9 은 1단에 Merlin 9대, 2단에 진공용 Merlin 1대를 쓰고 2025년 한 해에만 165번 궤도 발사했습니다.[6][9]",
+  "oneline": "**코딩하는 추진 엔지니어**를 찾는 자리. 다른 AI 도구 개발 공고와 달리 엔진·유체·구조 하드웨어를 **1년 이상 직접 만져 본 경험**이 필수 요건이다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Partner with Falcon and Merlin hardware engineering teams to identify manual, repetitive, and error-prone work and scope tools to automate it",
+   "short": "팰컨·멀린 하드웨어 팀 옆에서 손이 많이 가고 실수하기 쉬운 반복 일을 찾아 자동화 범위를 정하는 일.",
+   "why": "공고 머리말이 이 자리의 목적을 '되풀이되고 시간이 드는 일을 엔지니어 손에서 덜어 어려운 공학에 집중하게 하는 것'으로 적었습니다.[1] 상대는 팰컨 기체(스테이지)와 Merlin 엔진을 설계·시험·운용하는 엔지니어들이고, 같은 회사의 추진 엔지니어 공고들을 보면 그들은 비행 운용 콘솔 지원·이상 조사·하드웨어 전 생애 관리까지 맡습니다.[4][5]",
+   "actually": {
+    "intro": "공고와 같은 회사 공고에 나온 일, 그리고 반복 작업을 고르는 보통의 기준입니다.",
+    "items": [
+     "**옆에서 보기** — 엔진 시험이 끝날 때마다 채널 그래프를 손으로 그려 지난 시험과 겹쳐 보는 일, 비행 전 설정값을 문서와 눈으로 맞춰 보는 일 같은 것을 찾는다. {추론}",
+     "**고르는 기준** — 구글 SRE 책은 손으로 하고·되풀이되고·자동화할 수 있고·오래 남는 가치가 없는 일을 '토일(toil)'로 부른다. 이런 일이 첫 후보다.[32]",
+     "**실수하기 쉬운 일 먼저** — 공고가 '오류가 나기 쉬운(error-prone)' 일을 따로 적었다. 비행 설정을 손으로 옮기다 틀리는 일은 시간보다 위험이 크다.[1]",
+     "**범위 정하기(scope)** — 처음부터 큰 플랫폼이 아니라 한 팀의 한 가지 일. 공고는 해결책을 '문제를 가진 엔지니어와 같이' 정한다고 적었다.[1]",
+     "**잰다** — 배포 뒤 줄인 시간을 재는 것까지 이 자리 몫이다.[1]"
+    ]
+   },
+   "how_far": "무엇이 '맞는 결과'인지는 하드웨어 엔지니어가 정합니다. 개발자는 일을 관찰해 **자동화할 범위와 첫 시제품**을 내놓습니다. 하드웨어 경험을 필수로 둔 것도 이 대화를 같은 말로 하라는 뜻으로 읽힙니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    32
+   ],
+   "study": [
+    "sre-toil",
+    "mom-test"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build automation and data pipelines that process large volumes of engineering data, including telemetry, hardware design databases, configuration files, and manufacturing and test records, to streamline data review, flag anomalies, and surface insights",
+   "short": "텔레메트리·설계 DB·설정 파일·제조·시험 기록을 모아 자동 검토하고, 이상한 곳에 깃발을 꽂는 파이프라인을 만든다.",
+   "why": "공고가 다룰 데이터를 네 갈래로 못박았습니다.[1] 머리말은 팰컨 발사 수백 번과 엔진 시험 수천 번을 언급했고,[1] 2025년 한 해 팰컨 9 발사만 165번이라[9] 사람이 매번 그래프를 다 볼 수 없습니다. 같은 회사 소프트웨어 조직은 예전부터 시험 텔레메트리를 받아 정해진 조건(단정문)으로 자동 검사하고 보고서를 내는 웹 서비스를 운영한다고 밝혔습니다.[10]",
+   "actually": {
+    "items": [
+     "**텔레메트리** — 센서가 시각마다 보내는 측정값. 채널 하나가 압력 하나·온도 하나다. 시험 한 번에 채널이 수백 개다. {추론}",
+     "**설계 DB·설정 파일** — 어느 센서가 어느 채널로 들어오는지, 밸브 순서·한계값 같은 정의. {추론}",
+     "**제조·시험 기록** — 이 엔진이 언제 어떤 부품으로 만들어졌고 어떤 시험을 통과했나. 같은 회사는 이런 기록을 사내 ERP 에 둔다.[11]",
+     "**자동 검토** — 정상 구간의 값을 과거 시험들의 범위와 비교해 '확인 필요'만 사람에게 넘긴다(아래 예).[20]",
+     "**인사이트** — 같은 부품을 쓴 엔진끼리, 같은 시험대끼리 묶어 서서히 변하는 경향을 찾는다. {추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "시험 한 번이 대시보드에 오르기까지 {추론}",
+     "steps": [
+      "수집 · 시험대·기체가 텔레메트리를 남긴다",
+      "정리 · 채널 정의(설계 DB)로 이름·단위를 붙이고 구간을 자른다",
+      "검사 · 한계값·과거 범위와 비교해 깃발",
+      "연결 · 제조·시험 기록과 같은 부품·엔진으로 잇는다",
+      "보고 · 대시보드와 검토 요청"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "과거 시험 범위로 새 시험 고르기",
+     "body": "과거 다섯 번의 정상 구간 연소실 압력(가상)으로 가운데 값과 퍼짐(MAD)을 구하고, 수정 z 점수 3.5 를 넘는 시험만 사람에게 넘깁니다.[20] 평균·표준편차 대신 가운데 값을 쓰는 이유는 과거에 섞인 이상값 하나가 기준을 끌고 가지 않게 하려는 것입니다.\n\n출력:\nT106 pc=1400.9 z=0.3 ok\nT107 pc=1386.0 z=-12.3 REVIEW",
+     "lang": "python",
+     "code": "import statistics as st\nhistory = {\"T101\": 1402.0, \"T102\": 1398.5, \"T103\": 1401.2,\n           \"T104\": 1399.8, \"T105\": 1400.6}   # 정상 구간 평균(psi, 가상)\nnew = {\"T106\": 1400.9, \"T107\": 1386.0}\nvals = list(history.values())\nmed = st.median(vals)\nmad = st.median([abs(v - med) for v in vals])\nfor run, v in new.items():\n    z = 0.6745 * (v - med) / mad\n    print(f\"{run} pc={v} z={z:.1f} {'REVIEW' if abs(z) > 3.5 else 'ok'}\")"
+    }
+   ],
+   "how_far": "데이터마다 주인 팀이 있습니다. 이 자리는 저장소를 새로 짓기보다 **있는 데이터를 읽어 잇고 검사를 붙이는** 쪽입니다. 깃발 기준(어디까지가 정상인가)은 하드웨어 엔지니어와 같이 정합니다. {추론}",
+   "refs": [
+    1,
+    9,
+    10,
+    11,
+    20
+   ],
+   "study": [
+    "fde",
+    "pandas-book",
+    "nist-outliers"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop agentic AI systems, multi-agent workflows, and MCP servers on top of that data so engineers can query, analyze, and act on it across multiple internal systems",
+   "short": "그 데이터 위에 AI 에이전트와 MCP 서버를 얹어, 엔지니어가 여러 사내 시스템을 말로 묻고 분석하게 하는 일.",
+   "why": "공고 머리말이 이 자리의 도구로 에이전트 AI·MCP 서버·**RAG 기반 검색**을 이름으로 꼽고, '맞는 답일 때는 전통적 자동화'를 쓴다고 적었습니다.[1] 같은 회사 AI Data Engineering 공고도 임무 준비·이상 조사를 돕는 에이전트와 MCP 서버를 같은 문장으로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**MCP 란** — 모델 앱에 도구·자료·프롬프트를 붙이는 공개 규격이다. 서버가 도구 목록(이름·설명·입력 JSON 스키마)을 내주고, 모델이 도구를 부르면 결과를 돌려준다.[13][14]",
+     "**도구 예** — '시험 번호와 채널로 측정값 구간 받기', '엔진 일련번호로 제조·시험 이력 받기', '부품 번호로 설계 값 찾기'처럼 사내 시스템 하나에 좁은 도구 여럿. {추론}",
+     "**RAG** — 지난 이상 보고서·절차서를 찾아 붙여서 근거와 함께 답하게 하는 방식.[19] '이 증상 전에 본 적 있나'를 묻는 데 쓴다. {추론}",
+     "**다중 에이전트** — 데이터 담당·문서 담당처럼 역할을 나눈다. 다만 공개 지침은 고정된 순서(workflow)로 충분하면 그것부터 쓰라고 권한다.[15]",
+     "**맥락 관리** — 시험 한 번의 데이터는 모델에 다 넣을 수 없다. 요약·구간만 넘기는 것이 기술이다.[16]",
+     "**'act' 까지** — 공고는 묻고 분석하는 것에 더해 '행동'을 적었다. 쓰기 권한이 있는 도구는 사람 확인을 거치게 하는 것이 보통이다. {추론}"
+    ]
+   },
+   "how_far": "모델을 학습시키는 자리가 아니라 **이미 있는 모델에 사내 데이터를 안전하게 잇는** 자리입니다. 도구를 좁고 분명하게 나누고, 권한과 실패 처리를 맡습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    13,
+    14,
+    15,
+    16,
+    19
+   ],
+   "study": [
+    "mcp",
+    "dlai-mcp",
+    "anth-agents",
+    "cs329z-tools"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build internal web dashboards that give engineers a clear view of mission status, open work, and data review results",
+   "short": "임무 상태·남은 일·데이터 검토 결과를 한눈에 보는 사내 웹 대시보드를 만드는 일.",
+   "why": "공고가 대시보드가 보여 줄 세 가지를 정했고, 우대 기술로 React/TypeScript 와 FastAPI·Flask 를 꼽았습니다.[1] 같은 회사 AI Data Engineering 공고의 대시보드 줄과 문장이 같습니다.[2]",
+   "actually": {
+    "items": [
+     "**임무 상태** — 다음 발사의 기체·엔진별로 비행 전 검토가 어디까지 됐나. {추론}",
+     "**열린 일** — 이상 조사·재작업이 누구에게 얼마나 남았나. {추론}",
+     "**검토 결과** — 시험별 자동 검토(통과·확인 필요·실패)와 그 근거 그래프로 바로 내려가기.[1]",
+     "**좋은 화면의 기준** — 사람이 손을 써야 할 것만 눈에 띄게. 모든 지표를 늘어놓으면 아무도 안 본다.[33]"
+    ]
+   },
+   "how_far": "디자이너 없이 개발자가 직접 만드는 사내 화면입니다. **빨리 열리고 근거로 바로 내려가는** 화면이면 됩니다. {추론}",
+   "refs": [
+    1,
+    2,
+    33
+   ],
+   "study": [
+    "react",
+    "fastapi"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Thoroughly test and validate all tools, including evaluating AI outputs against known-good results, so engineers can trust them in a flight-critical environment",
+   "short": "AI 답을 사람이 확정한 정답과 맞춰 보며 도구를 시험해, 비행이 걸린 곳에서도 믿고 쓰게 만드는 일.",
+   "why": "공고가 'AI 출력을 알려진 정답과 맞춰 평가'하라고 직접 적고 이유를 비행이 걸린 환경이라서라고 했습니다.[1] 작은 센서 하나가 임무를 바꿉니다 — 2024년 7월 팰컨 9 2단에서 압력 센서로 가는 가는 관(sense line)이 진동 피로로 금 가 액체산소가 샜고, 엔진이 지나치게 식어 위성을 잃었습니다.[7] 같은 해 석 달 사이 이상이 세 번 나 비행이 멈췄습니다.[8]",
+   "actually": {
+    "items": [
+     "**정답 모음** — 엔지니어가 이미 판정을 끝낸 과거 시험·이상 사례를 모아 도구에 다시 넣고 같은 답이 나오는지 본다.[17]",
+     "**틀린 종류를 나눈다** — '이상 없음'에 깃발을 꽂은 것(헛경보)과 다른 센서를 짚은 것(오답)은 대응이 다르다(아래 예). {추론}",
+     "**바꿀 때마다 다시** — 프롬프트·모델·코드를 바꾸면 같은 시험지를 다시 돌린다(회귀 평가).[17][18]",
+     "**AI 없는 부분** — 보통의 단위 테스트(pytest)로 묶는다.[29]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "에이전트가 짚은 센서를 정답과 대조",
+     "body": "과거 이상 4건(가상)에서 엔지니어가 확정한 원인 센서와 에이전트의 답을 비교합니다. 4건 중 2건만 맞았고, 이상 없는 시험에 깃발 하나(T204), 엉뚱한 센서 하나(T203)가 나왔습니다.\n\n출력:\nexact=2/4 false_alarm=['T204'] wrong_sensor=['T203']",
+     "lang": "python",
+     "code": "gold = [(\"T201\", \"LOX pump inlet pressure low\", \"PT-101\"),\n        (\"T202\", \"none\", None),\n        (\"T203\", \"GG temp high\", \"TT-201\"),\n        (\"T204\", \"none\", None)]               # 엔지니어가 확정한 답\nagent = {\"T201\": \"PT-101\", \"T202\": None, \"T203\": \"TT-202\", \"T204\": \"PT-101\"}\nhit = sum(agent[r] == c for r, _, c in gold)\nfp = [r for r, _, c in gold if c is None and agent[r] is not None]\nwrong = [r for r, _, c in gold if c is not None and agent[r] != c]\nprint(f\"exact={hit}/{len(gold)} false_alarm={fp} wrong_sensor={wrong}\")"
+    }
+   ],
+   "how_far": "평가 연구자가 아니라 **자기 도구에 시험지를 붙이는 개발자**입니다. 정답 수십 건으로 시작해 놓친 사례가 나올 때마다 더하는 것이 보통입니다.[17][18]",
+   "refs": [
+    1,
+    7,
+    8,
+    17,
+    18,
+    29
+   ],
+   "study": [
+    "anth-evals",
+    "hamel-evals",
+    "cs329z-tbench"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support anomaly resolution by working directly with engineers on every Falcon sub-component to improve time-to-insight",
+   "short": "이상이 나면 팰컨 모든 부분의 엔지니어 옆에서 데이터를 뽑아 '왜'에 빨리 닿게 돕는 일.",
+   "why": "머리말이 이 자리가 이상 원인 분석(root cause)을 돕고, 운영·하드웨어 팀의 결과가 큰 결정에 데이터와 모델로 근거를 댄다고 적었습니다.[1] 2024년 7월 2단 이상 때 회사는 원인(센서 관의 피로 균열과 느슨한 고정 클램프)을 찾고 그 관과 센서를 다음 2단들에서 빼는 대책을 냈고, 약 2주 만에 다시 발사했습니다.[7]",
+   "actually": {
+    "items": [
+     "**타임라인 만들기** — 이상 전후 수 초의 채널 수백 개를 한 화면에 정렬해 어느 값이 먼저 움직였나를 본다. {추론}",
+     "**비교군** — 같은 엔진·같은 부품 묶음의 과거 비행·시험과 겹쳐 '이번만 다른 것'을 찾는다. {추론}",
+     "**가설 검증** — '관이 샜다면 이 압력은 떨어지고 이 온도는 내려가야 한다'를 데이터로 확인한다. 공고 우대의 P&ID 읽기가 여기 쓰인다.[1]",
+     "**time-to-insight** — 데이터를 모으고 그리는 시간을 줄여 엔지니어가 판단에 쓰는 시간을 늘린다.[1]"
+    ]
+   },
+   "how_far": "원인을 결론 내리고 대책에 서명하는 것은 그 하드웨어의 책임 엔지니어입니다.[5] 이 자리는 **필요한 데이터를 빨리, 틀리지 않게** 내놓는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    7
+   ],
+   "study": [
+    "pandas-book",
+    "sutton-rpe"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in and lead architecture, design, and code reviews",
+   "short": "설계·코드 리뷰에 들어가고, 때로는 이끄는 일.",
+   "why": "같은 회사 소프트웨어 조직은 바꾼 사람이 문제 재현 → 수정 → 리뷰 → 병합 뒤 시험까지 책임지는 방식을 쓴다고 밝혔습니다.[10] 이 자리의 도구도 비행 결정에 쓰이므로 같은 기준을 받습니다. {추론}",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 어떤 데이터를 어디서 읽나, 실패하면 어떻게 알리나, 누가 쓰기 권한을 갖나를 글로 남기고 받는다. {추론}",
+     "**코드 리뷰** — 구글 공개 지침은 리뷰의 기준을 '코드 전체 건강을 조금이라도 낫게 하는가'로 둔다.[46]",
+     "**이끄는 쪽** — 리뷰 요청에 하루 안에 답하고, 고칠 것과 취향을 구분해 말한다.[46]"
+    ]
+   },
+   "how_far": "신입(L1)도 리뷰에 들어갑니다. '이끈다'는 자기 도구의 설계를 문서로 써서 리뷰를 여는 것부터입니다. {추론}",
+   "refs": [
+    10,
+    46
+   ],
+   "study": [
+    "google-review"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with engineers across the company to extend and improve interoperability among existing tools",
+   "short": "회사 안 다른 팀이 만든 도구들과 서로 이어 쓰이게 넓히는 일.",
+   "why": "같은 회사에는 회사 전체용 AI 도구를 만드는 AI Data Engineering 팀이 따로 있고,[2] 사내 ERP 같은 큰 시스템도 있습니다.[11] 같은 문장이 Raptor 조직의 추진 시뮬레이션 소프트웨어 공고에도 그대로 있습니다.[47] 엔지니어링 도구 공고에 같이 붙는 줄로 보입니다. {추론}",
+   "actually": {
+    "items": [
+     "다른 팀의 API·데이터 형식에 맞춰 연결부를 만든다(REST).[26]",
+     "같은 일을 하는 도구가 둘이면 하나로 모은다. {추론}",
+     "자기 MCP 도구를 다른 팀 에이전트도 쓰게 형식을 맞춘다.[13]"
+    ]
+   },
+   "refs": [
+    2,
+    11,
+    13,
+    26,
+    47
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, math, or physics; OR 4+ years of professional experience in hardware engineering or engineering automation in lieu of a degree",
+   "short": "컴퓨터·공학·수학·물리 학사, 또는 학위 대신 하드웨어 공학·공학 자동화 실무 4년 이상.",
+   "why": "같은 회사 AI 도구 공고들이 비슷한 전공 목록을 쓰는데,[2] 이 공고는 학위 대신 인정하는 경력을 '하드웨어 공학 또는 공학 자동화'로 바꿨습니다.[1] 하드웨어 쪽 사람이 소프트웨어로 넘어오는 길을 연 것입니다. {추론}",
+   "how_far": "전공보다 아래 두 줄 — **소프트웨어 1년 + 하드웨어 1년** — 이 진짜 거름망입니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of software development experience in Python, C/C++, or similar, with a focus on automation tools or AI integrations (professional and personal projects are applicable)",
+   "short": "Python·C/C++ 등으로 자동화 도구나 AI 연동을 1년 이상 만들어 본 경험(개인 프로젝트도 인정).",
+   "why": "업무가 데이터 파이프라인·에이전트·대시보드라 매일 코드를 씁니다.[1] 공고가 개인 프로젝트도 인정한다고 괄호로 밝혔습니다.[1]",
+   "level": {
+    "basic": "Python 으로 파일·CSV 를 읽어 정리하고 그래프를 그리는 스크립트",
+    "work": "테스트가 붙은 패키지, CLI·API 로 남이 쓰는 도구, LLM API 의 도구 호출",
+    "team": "엔지니어가 매일 쓰는 도구를 배포·유지하고 줄인 시간을 잰 경험"
+   },
+   "how_far": "'자동화 도구 또는 AI 연동'이 초점이니, 한 번 쓰고 버린 분석 노트북보다 **남이 계속 쓴 도구** 하나가 더 강합니다. C/C++ 은 '또는'이라 Python 하나로도 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "pandas-book",
+    "pytest"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of hands-on experience with engines, fluid systems, or structural hardware in design, test, or operations (professional, academic, and student team projects are applicable)",
+   "short": "엔진·유체 계통·구조물 하드웨어를 설계·시험·운용으로 1년 이상 직접 다뤄 본 경험(학생 팀도 인정).",
+   "why": "머리말이 이유를 직접 적었습니다 — 하드웨어가 실제로 어떻게 움직이고 고장 나는지 아는 사람이 만들어야 도구가 그것을 반영한다는 것입니다.[1] 같은 회사 AI Data Engineering 공고는 하드웨어 이해를 '우대'에 두었는데,[2] 이 공고는 '필수'로 올렸습니다.[1]",
+   "actually": {
+    "items": [
+     "**인정되는 예** — 학생 로켓·하이브리드 엔진 동아리의 정지 연소 시험, 학교 유체 실험실의 밸브·배관 시험대, 차량·기계의 구조 시험. 공고가 학생 팀 프로젝트도 인정한다고 적었다.[1]",
+     "**보는 것** — 시험을 직접 준비하고, 센서를 달고, 데이터를 보고, 실패 원인을 찾아 본 경험. {추론}"
+    ]
+   },
+   "how_far": "한국에서 준비한다면 대학 로켓·자작 자동차 동아리, 연구실 시험대 경험이 이 줄에 해당합니다. 시뮬레이션만 한 경험보다 **손으로 만진 하드웨어**를 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "kr-liquid-rocket",
+    "sutton-rpe"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓 기술을 다뤄 국무부 수출 규제(ITAR)를 받고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[39] 이 자리는 엔진 시험·비행 데이터를 직접 다룹니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    39
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[40]",
+   "refs": [
+    40
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[41]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    41
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building agentic AI systems and multi-agent workflows, including prompt and context engineering, tool calling, MCP servers, and evaluating LLM outputs",
+   "short": "에이전트·다중 에이전트를 프롬프트·맥락 설계·도구 호출·MCP·LLM 평가까지 만들어 본 경험.",
+   "why": "업무 ③⑤를 그대로 경험으로 옮긴 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "**프롬프트·맥락 설계** — 모델에게 줄 정보는 한정된 자원이라 필요한 것만 골라 넣는다.[16]",
+     "**도구 호출** — 도구 이름·설명·입력 스키마를 분명하게. 모델이 잘못 부르면 서버가 실행 전에 막는다.[14]",
+     "**MCP 서버** — 공식 규격의 도구 목록·호출 흐름대로 만든다.[13]",
+     "**평가** — 정답 모음·채점 방법·회귀 평가.[17][18]"
+    ]
+   },
+   "how_far": "공식 SDK 로 작은 MCP 서버 하나(가상 시험 데이터를 읽는 도구 2~3개)를 만들고, 정답 20건으로 평가해 본 정도면 이야기할 거리가 됩니다. {추론}",
+   "refs": [
+    1,
+    13,
+    14,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "dlai-mcp",
+    "mcp",
+    "anth-agents",
+    "anth-evals",
+    "ai-eng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Comfort analyzing large time-series telemetry and sensor datasets in Python using pandas, NumPy, and SciPy, with a working knowledge of numerical methods and signal processing",
+   "short": "큰 시계열 텔레메트리를 pandas·NumPy·SciPy 로 다루고, 수치 해석·신호 처리를 쓸 줄 아는 것.",
+   "why": "업무 ②⑥의 바탕입니다.[1] 엔진 데이터에는 평균만 봐서는 안 보이는 흔들림(연소 진동·펌프 회전에 따른 맥동)이 있어 주파수로 봐야 할 때가 많습니다. {추론}",
+   "actually": {
+    "items": [
+     "**시계열** — 시각으로 정렬, 주기가 다른 채널 맞추기(리샘플링), 구간 통계.[21]",
+     "**신호 처리** — 거르기(필터), 주파수 분석(FFT), 스펙트럼.[22][23]",
+     "**수치 해석** — 미분·적분을 숫자로(유량을 적분해 쓴 추진제 양), 보간, 방정식 풀이. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "DataFrame 읽기·거르기·묶기, NumPy 배열 계산",
+    "work": "시각 색인·리샘플링·rolling, scipy.signal 필터, FFT",
+    "team": "시험 한 번의 수백 채널·고속 표본을 정해진 시간 안에 자동 검토"
+   },
+   "examples": [
+    {
+     "title": "잡음 속 흔들림을 FFT 로 찾기",
+     "body": "1,400psi 에 180Hz·진폭 3psi 흔들림과 잡음(표준편차 2psi)을 섞은 가상 신호입니다. 원본의 표준편차(2.89)만 보면 잡음과 구분이 안 되지만, 주파수로 바꾸면 180Hz 에 진폭 약 3psi 가 뚜렷이 섭니다.[23]\n\n출력:\npeak 180.0 Hz amp 2.96 psi, std of raw 2.89",
+     "lang": "python",
+     "code": "import numpy as np\nfs = 2000                      # 초당 2,000 점\nt = np.arange(0, 2.0, 1 / fs)  # 2초\nrng = np.random.default_rng(0)\np = 1400 + 3.0 * np.sin(2 * np.pi * 180 * t) + rng.normal(0, 2.0, t.size)\nspec = np.abs(np.fft.rfft(p - p.mean())) / t.size * 2\nfreq = np.fft.rfftfreq(t.size, 1 / fs)\nk = spec.argmax()\nprint(f\"peak {freq[k]:.1f} Hz amp {spec[k]:.2f} psi, std of raw {p.std():.2f}\")"
+    }
+   ],
+   "how_far": "신호 처리 전공 수준은 아닙니다. **표본화 주파수·나이퀴스트·필터가 무엇을 지우나**를 알고, FFT 결과를 읽을 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "pandas-book",
+    "dspguide",
+    "scipy-signal"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong SQL skills and experience with relational (PostgreSQL), non-relational, and vector databases, as well as integrating systems through REST APIs",
+   "short": "SQL 을 잘 쓰고, PostgreSQL·NoSQL·벡터 DB 와 REST API 로 시스템을 이어 본 경험.",
+   "why": "검토 결과·작업 목록은 관계형 DB 에, RAG 검색용 문서 조각은 벡터 DB 에, 사내 시스템은 API 로 잇습니다.[1][19] 같은 회사 소프트웨어 조직은 PostgreSQL 을 쓴다고 밝혔습니다.[10][11]",
+   "actually": {
+    "items": [
+     "**SQL** — 조인·집계·창 함수로 '엔진별 최근 시험 5회의 확인 필요 건수' 같은 표.[25]",
+     "**벡터 DB** — 이상 보고서 조각을 벡터로 두고 비슷한 것을 찾는다. PostgreSQL 확장 pgvector 로도 된다.[24]",
+     "**REST** — 인증·페이지 나누기·재시도를 다루는 작은 클라이언트를 시스템마다. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "SELECT·JOIN·GROUP BY",
+    "work": "창 함수·색인·실행 계획 읽기",
+    "team": "시험 결과 표와 벡터 검색을 한 서비스에서 같이"
+   },
+   "refs": [
+    1,
+    10,
+    11,
+    19,
+    24,
+    25
+   ],
+   "study": [
+    "pgvector",
+    "fastapi"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency developing on Linux with Git, automated testing, and CI/CD",
+   "short": "Linux 에서 Git·자동 테스트·CI/CD 로 개발하는 것이 익숙한 것.",
+   "why": "같은 회사 소프트웨어 배포 조직은 한 달 약 100만 번 빌드를 돌리는 사내 CI 를 운영한다고 밝혔습니다.[10] 도구가 비행 결정에 쓰이므로 바꿀 때마다 자동 테스트가 돌아야 합니다.[1]",
+   "actually": {
+    "items": [
+     "셸·SSH·권한·프로세스 다루기. {추론}",
+     "Git 가지·리베이스·리뷰.[46]",
+     "푸시마다 테스트와 AI 평가 시험지를 CI 에서 자동으로.[28][29]"
+    ]
+   },
+   "how_far": "일상 개발을 Linux 셸에서 하고, 자기 도구에 테스트·CI 를 붙여 본 적이 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    10,
+    28,
+    29,
+    46
+   ],
+   "study": [
+    "missing-semester",
+    "pro-git",
+    "gh-actions"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity deploying containerized applications using Docker and Kubernetes",
+   "short": "Docker 로 묶은 앱을 Kubernetes 에 올려 본 경험.",
+   "why": "공고 기술 목록에 Docker·Kubernetes 가 있고,[1] 같은 회사 소프트웨어 조직은 컨테이너로 옮기는 중이라고 밝혔습니다.[11]",
+   "actually": {
+    "items": [
+     "도구마다 Dockerfile 을 두고 같은 이미지로 개발·운영.[30]",
+     "Kubernetes 에 Deployment·Service 로 올리고, 정기 검토는 CronJob 으로.[31]"
+    ]
+   },
+   "how_far": "'Familiarity' 수준입니다 — 클러스터 운영이 아니라 **자기 앱을 올리고 로그를 볼 줄** 알면 됩니다. {추론}",
+   "refs": [
+    1,
+    11,
+    30,
+    31
+   ],
+   "study": [
+    "book-docker",
+    "book-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building web dashboards, such as React/TypeScript frontends with FastAPI or Flask backends",
+   "short": "React/TypeScript 화면과 FastAPI·Flask 백엔드로 대시보드를 만들어 본 경험.",
+   "why": "업무 ④의 대시보드를 혼자 끝낼 수 있어야 해서입니다.[1]",
+   "actually": {
+    "items": [
+     "React 로 표·그래프·필터 화면, TypeScript 로 API 응답 형식 고정.[27]",
+     "FastAPI 로 검토 결과 API 를 내고 PostgreSQL 에서 읽는다.[26][25]"
+    ]
+   },
+   "how_far": "화면 하나 + API 하나 + DB 하나를 혼자 배포해 본 경험이면 됩니다. {추론}",
+   "refs": [
+    1,
+    25,
+    26,
+    27
+   ],
+   "study": [
+    "react",
+    "fastapi"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience testing liquid propellant rocket engines or working with pressurized fluid components such as valves, regulators, and pneumatic systems",
+   "short": "액체 로켓 엔진 시험이나 밸브·조절기·공압 계통 같은 고압 유체 부품을 직접 다뤄 본 경험.",
+   "why": "Merlin 은 액체산소와 정제 등유(RP-1)를 쓰는 액체 엔진이고,[12] 엔진 시험은 수천 번에 이릅니다.[1] 같은 회사 팰컨 비행 운용 추진 엔지니어는 추진제 공급·가압·공압 계통을 맡습니다.[4]",
+   "actually": {
+    "items": [
+     "**밸브** — 열고 닫는 순서와 시간이 시험 데이터에 그대로 찍힌다. 명령과 실제 위치 신호를 비교하는 것이 기본 검사다. {추론}",
+     "**조절기(regulator)** — 높은 탱크 압력을 일정한 낮은 압력으로 낮춘다. 출구 압력이 출렁이면 문제 후보. {추론}",
+     "**공압 계통** — 헬륨·질소 같은 가스로 밸브를 움직이거나 탱크를 가압한다.[38]",
+     "**가스가 구멍을 지나는 양** — 압력비가 충분히 크면 유량이 더 늘지 않는 '초킹'이 생긴다. 누설·오리피스 계산의 기본이다(아래 예).[36]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "1mm 구멍으로 새는 가스 양(초킹 유량)",
+     "body": "상류 2MPa·290K, 지름 1mm, 유량 계수 0.8 을 가정했습니다. 같은 구멍이어도 기체 종류에 따라 질량 유량이 다릅니다 — 숫자는 설명용 가정입니다.[36]\n\n출력:\nhelium: 1.17 g/s\nnitrogen: 2.93 g/s",
+     "lang": "python",
+     "code": "import numpy as np\ndef choked(p0_pa, T0, d_mm, g, R, cd=0.8):\n    A = np.pi * (d_mm / 1000) ** 2 / 4\n    return cd * A * p0_pa * np.sqrt(g / (R * T0)) * (2 / (g + 1)) ** ((g + 1) / (2 * (g - 1)))\nfor name, g, R in ((\"helium\", 1.66, 2077.0), (\"nitrogen\", 1.40, 296.8)):\n    print(f\"{name}: {choked(2.0e6, 290.0, 1.0, g, R)*1000:.2f} g/s\")"
+    }
+   ],
+   "refs": [
+    1,
+    4,
+    12,
+    36,
+    38
+   ],
+   "study": [
+    "sutton-rpe",
+    "kr-liquid-rocket"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with liquid propellant engine cycles, launch vehicle fluid systems, and launch vehicle structures",
+   "short": "액체 엔진 사이클·발사체 유체 계통·발사체 구조를 아는 것.",
+   "why": "도구가 다루는 데이터가 이 세 가지에서 나옵니다.[1] Merlin 은 추진제 일부를 따로 태워 터보펌프를 돌리고 그 가스를 버리는 **가스 발생기 사이클**이고,[12] 같은 회사 Raptor 는 다른 방식(전유량 다단 연소)입니다.[12][3]",
+   "actually": {
+    "items": [
+     "**엔진 사이클** — 가스 발생기·다단 연소·익스팬더 등. 사이클을 알아야 '터보펌프 속도가 떨어지면 연소실 압력도 떨어진다' 같은 연결을 데이터에서 읽는다.[37]",
+     "**유체 계통** — 탱크·공급관·가압·배기. 팰컨 9 은 1단에 Merlin 9대, 2단에 진공용 Merlin 1대.[6]",
+     "**구조** — 탱크 벽·이음부·관 고정. 2024년 2단 이상의 원인 중 하나도 관을 잡는 클램프가 느슨했던 것이었다.[7]"
+    ]
+   },
+   "how_far": "설계할 수준이 아니라 **데이터를 보고 계통 안에서 무슨 일이 일어났는지 설명할** 수준이면 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    6,
+    7,
+    12,
+    37
+   ],
+   "study": [
+    "sutton-rpe",
+    "kr-liquid-rocket",
+    "falcon-guide"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of compressible and incompressible flow, thermodynamics, thermochemistry, mechanics, and materials",
+   "short": "압축성·비압축성 유동, 열역학, 열화학, 역학, 재료의 기초를 아는 것.",
+   "why": "깃발 기준과 이상 설명이 물리에서 나옵니다. 머리말은 도구가 '하드웨어가 실제로 어떻게 움직이고 고장 나는지'를 반영해야 한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**비압축성 유동** — 액체 공급관의 압력 손실, 펌프 입구 압력. {추론}",
+     "**압축성 유동** — 가스 가압·배기·누설의 초킹(위 줄의 예).[36]",
+     "**열역학·열화학** — 연소 온도·연소 가스 성분, 극저온 추진제의 끓음.[37]",
+     "**역학·재료** — 진동 하중·피로. 2024년 2단 센서 관 균열이 진동 피로였다.[7]"
+    ]
+   },
+   "how_far": "공대 2~3학년 유체역학·열역학 수준으로 **데이터 속 숫자가 말이 되는지 가늠할** 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    7,
+    36,
+    37
+   ],
+   "study": [
+    "mitx-thermofluids",
+    "sutton-rpe"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to read P&IDs and instrumentation drawings and relate them to vehicle telemetry",
+   "short": "배관·계장도(P&ID)를 읽고 그 위의 센서를 기체 텔레메트리 채널과 맞출 수 있는 것.",
+   "why": "P&ID 는 배관·밸브·계측기의 연결을 기호와 태그로 그린 도면입니다. 기호와 태그 규칙은 ISA-5.1 표준이 정합니다.[34] 이상을 조사할 때 '이 압력 센서가 어느 밸브의 위·아래에 있나'를 알아야 데이터가 뜻을 가집니다. {추론}",
+   "actually": {
+    "items": [
+     "**태그 읽기** — 첫 글자가 재는 양, 다음 글자가 기능이다. PT 는 압력 전송기, TT 는 온도 전송기, 뒤 숫자는 루프 번호.[35]",
+     "**도면 ↔ 채널** — 도면의 PT-101 이 텔레메트리의 어느 채널인지 정의 표로 잇는다. 둘이 어긋나면 데이터를 잘못 읽는다(아래 예). {추론}",
+     "**흐름 따라가기** — 탱크 → 밸브 → 조절기 → 엔진 순서로 센서를 줄 세워, 이상이 어디서 시작해 어디로 퍼졌나를 본다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "도면 태그와 채널 정의 대조",
+     "body": "도면에는 있는데 채널이 없는 센서(PT-102, PT-305)와, 채널은 있는데 도면에 없는 태그(PT-306 — 오타일 수 있다)를 찾습니다. 가상 데이터입니다.\n\n출력:\non P&ID but no channel: ['PT-102', 'PT-305']\nchannel but not on P&ID: ['PT-306']",
+     "lang": "python",
+     "code": "pid_tags = [\"PT-101\", \"PT-102\", \"TT-201\", \"PT-305\"]          # 도면에 그려진 계측기\ntelemetry = {\"PT-101\": \"ch_0012\", \"TT-201\": \"ch_0040\", \"PT-306\": \"ch_0077\"}\nmissing = [t for t in pid_tags if t not in telemetry]\norphan = [t for t in telemetry if t not in pid_tags]\nprint(\"on P&ID but no channel:\", missing)\nprint(\"channel but not on P&ID:\", orphan)"
+    }
+   ],
+   "how_far": "도면을 그리는 자리가 아닙니다. **기호·태그를 읽고 데이터와 이을** 수 있으면 됩니다. 회사 도면 규칙은 ISA 와 다를 수 있습니다. {추론}",
+   "refs": [
+    34,
+    35
+   ],
+   "study": [
+    "lii-tags",
+    "isa51"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting integrated vehicle, pad, or launch operations",
+   "short": "기체 통합 시험·발사대·발사 운용을 지원해 본 경험.",
+   "why": "머리말이 이 자리의 일이 '모든 임무와 엔진 시험의 운용'에 닿는다고 적었습니다.[1] 같은 회사 팰컨 비행 운용 추진 엔지니어 공고는 발사 콘솔 지원과 이상 조사를 업무로 둡니다.[4]",
+   "actually": {
+    "items": [
+     "**발사 전** — 기체·엔진별 검토가 끝났나를 확인하는 화면과 자동 검사. {추론}",
+     "**발사 중** — 콘솔의 엔지니어가 보는 실시간 값. 이 자리의 도구가 그 뒤에서 검토 결과를 준다. {추론}",
+     "**발사 뒤** — 비행 데이터 자동 검토와 다음 발사로 넘기는 열린 일 목록.[1]",
+     "**속도** — 2025년 팰컨 9 165번, 이틀 남짓에 한 번 꼴이다.[9]"
+    ]
+   },
+   "how_far": "운용 현장의 압박(정해진 시각, 짧은 판단 시간)을 겪어 본 사람이 만든 도구가 운용에서 쓰입니다. 학생 로켓 발사 운용도 이야기할 거리가 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    9
+   ],
+   "study": [
+    "falcon-guide"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "학생 로켓·시험대에서 데이터를 손으로 정리하다 스크립트를 짜기 시작한 사람",
+   "엔진·유체 하드웨어와 소프트웨어 둘 다 놓기 싫은 사람[1]",
+   "도구를 만들고 '몇 시간 줄였나'로 평가받는 게 좋은 사람[1]",
+   "AI 를 쓰되 '여기는 규칙이 낫다'고 말할 수 있는 사람[1]"
+  ],
+  "hard": [
+   "하드웨어 경험 1년이 필수라 소프트웨어만 한 사람은 막힌다[1]",
+   "ITAR — 미국 시민·영주권자가 아니면 사실상 어렵다[39]",
+   "비행이 걸린 도구라 잘못된 답 하나의 무게가 크다[1][7]",
+   "같은 회사 다른 공고들은 연장 근무·주말 근무를 요건에 적는다[2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "엔진 시험 결과를 자동으로 '정상/확인 필요'로 나누는 기준을 어떻게 정하겠어요? 과거 데이터에 이상값이 섞여 있다면요?",
+   "a": "업무 ②의 자동 검토와 가운데 값 기준.[1][20]"
+  },
+  {
+   "q": "이 일에 AI 에이전트가 필요한가요, 규칙 스크립트면 되나요? 어떻게 판단했나요?",
+   "a": "머리말이 '맞는 답일 때는 전통적 자동화'라고 적었다.[1][15]"
+  },
+  {
+   "q": "에이전트가 이상 원인 센서를 잘못 짚었습니다. 어떻게 알아내고 어떻게 막겠어요?",
+   "a": "정답과 대조 평가, 비행이 걸린 환경.[1][17]"
+  },
+  {
+   "q": "2단 액체산소가 샜다면 어떤 센서 값이 어떻게 움직였을까요?",
+   "a": "P&ID 를 텔레메트리와 잇는 능력, 2024년 실제 사례.[1][7]"
+  },
+  {
+   "q": "직접 다룬 하드웨어가 고장 났던 경험과, 그때 데이터를 어떻게 봤는지 말해 주세요.",
+   "a": "하드웨어 경험이 필수인 이유를 머리말이 적었다.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Propulsion Software Engineer (Falcon Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8927858002?gh_jid=8927858002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "우리 수집본으로 읽음 — 팀 소개(에이전트·MCP·RAG·전통 자동화, 끝까지 맡기, 하드웨어 경험을 찾는 이유, 이상 원인 분석, 팰컨 발사 수백 번·엔진 시험 수천 번)·업무 8·자격 3·우대 11, 기본급 L1·L2, 복리후생 문단, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Software Engineer (AI Data Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8880868002",
+   "kind": "posting",
+   "note": "같은 회사 다른 팀 — 거의 같은 업무(반복 작업 찾기·텔레메트리 자동화·MCP·대시보드·정답 대조), 하드웨어 이해는 우대, 연장·주말 근무 요건. L1·L2 이 공고와 같은 금액(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Principal Propulsion Software Engineer (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8958739002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 이름의 스타십 쪽 선임 자리 — 열·유체·엔진·공급관 해석을 소프트웨어와 AI 로, 호손 또는 스타베이스"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Propulsion Engineer (Falcon Flight Operations)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8789900002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "호손 — 팰컨 스테이지 공급·가압·자세 제어·공압, 콘솔 지원, 이상 조사. 기본급 L1 $100k~130k·L2 $115k~160k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Propulsion Engineer (Merlin Hardware Development)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8632389002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "호손 — 책임 엔지니어(RE) = 하드웨어 전 생애의 첫 기술 창구. 기본급 L1 $100k~117.5k·L2 $115k~140k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX · Falcon User's Guide (2025-05)",
+   "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "회사가 낸 팰컨 설명서 — 기체 구성(1단 Merlin 9대·2단 진공용 Merlin 1대)·재사용 실적(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 7,
+   "title": "Space.com · SpaceX finds cause of Falcon 9 failure, eyes return to flight as soon as July 27",
+   "url": "https://www.space.com/spacex-finds-cause-falcon-9-rocket-failure",
+   "kind": "news",
+   "date": "2024-07",
+   "note": "SpaceX 발표를 옮긴 기사 — 2단 압력 센서 관(sense line)이 엔진 진동 하중과 느슨한 클램프로 피로 균열 → 액체산소 누설 → 엔진 부품 과냉. 대책: 다음 2단들에서 그 관과 센서 제거(비행 안전 계통이 쓰지 않는 센서). 검색 결과 요약으로 확인"
+  },
+  {
+   "n": 8,
+   "title": "TechCrunch · After delivering astronauts to ISS, SpaceX's Falcon 9 grounded after third anomaly in three months",
+   "url": "https://techcrunch.com/2024/09/30/after-delivering-astronauts-to-iss-spacexs-falcon-9-grounded-after-third-anomaly-in-three-months/",
+   "kind": "news",
+   "date": "2024-09-30",
+   "note": "2024년 석 달 사이 팰컨 9 이상 세 번과 비행 중단(검색 결과로 확인)"
+  },
+  {
+   "n": 9,
+   "title": "Space.com · SpaceX shatters its rocket launch record yet again — 165 orbital flights in 2025",
+   "url": "https://www.space.com/space-exploration/private-spaceflight/spacex-shatters-its-rocket-launch-record-yet-again-167-orbital-flights-in-2025",
+   "kind": "news",
+   "date": "2025-12",
+   "note": "2025년 팰컨 9 궤도 발사 165회(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 10,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "SpaceX Software Delivery Engineering 인터뷰 — 시험 텔레메트리 자동 검사·보고 서비스, 사내 CI 월 약 100만 빌드, 책임 엔지니어(재현→수정→리뷰→병합 뒤 시험), Python·PostgreSQL(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "Application Software 매니저 인터뷰 — 사내 ERP(제조·재고·품질 기록), PostgreSQL·컨테이너 전환(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 12,
+   "title": "Wikipedia · SpaceX Merlin",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Merlin",
+   "kind": "reference",
+   "note": "액체산소·RP-1, 가스 발생기(개방) 사이클, TEA-TEB 점화, 재생 냉각, 팰컨 9·헤비의 1·2단에 쓰임"
+  },
+  {
+   "n": 13,
+   "title": "Model Context Protocol · Specification",
+   "url": "https://modelcontextprotocol.io/specification",
+   "kind": "reference",
+   "note": "도구·자료·프롬프트를 모델 앱에 붙이는 공개 규격"
+  },
+  {
+   "n": 14,
+   "title": "Model Context Protocol · Server Features — Tools",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+   "kind": "reference",
+   "note": "tools/list·tools/call, name·description·inputSchema"
+  },
+  {
+   "n": 15,
+   "title": "Anthropic Engineering · Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "kind": "reference",
+   "note": "고정된 흐름(workflow)과 에이전트의 구분, 가장 단순한 방법부터"
+  },
+  {
+   "n": 16,
+   "title": "Anthropic Engineering · Effective context engineering for AI agents",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+   "kind": "reference",
+   "note": "맥락은 한정된 자원 — 필요한 것만"
+  },
+  {
+   "n": 17,
+   "title": "Anthropic Engineering · Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "kind": "reference",
+   "note": "채점기 종류, 능력·회귀 평가"
+  },
+  {
+   "n": 18,
+   "title": "Hamel Husain · Your AI Product Needs Evals",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "kind": "reference",
+   "note": "단위 평가·실행 기록 읽기·오류 분석"
+  },
+  {
+   "n": 19,
+   "title": "Lewis 외 · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (arXiv:2005.11401)",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "kind": "reference",
+   "note": "검색한 문서를 붙여 생성하는 RAG"
+  },
+  {
+   "n": 20,
+   "title": "NIST/SEMATECH e-Handbook · 1.3.5.17 Detection of Outliers",
+   "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm",
+   "kind": "reference",
+   "note": "수정 z 점수(중앙값·MAD), 3.5 기준"
+  },
+  {
+   "n": 21,
+   "title": "pandas · Time series / date functionality",
+   "url": "https://pandas.pydata.org/docs/user_guide/timeseries.html",
+   "kind": "reference",
+   "note": "시각 색인·리샘플링·rolling"
+  },
+  {
+   "n": 22,
+   "title": "SciPy · Signal processing (scipy.signal)",
+   "url": "https://docs.scipy.org/doc/scipy/reference/signal.html",
+   "kind": "reference",
+   "note": "필터 설계·적용, 스펙트럼 분석"
+  },
+  {
+   "n": 23,
+   "title": "NumPy · Discrete Fourier Transform (numpy.fft)",
+   "url": "https://numpy.org/doc/stable/reference/routines.fft.html",
+   "kind": "reference",
+   "note": "rfft·rfftfreq"
+  },
+  {
+   "n": 24,
+   "title": "pgvector · Open-source vector similarity search for Postgres",
+   "url": "https://github.com/pgvector/pgvector",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "PostgreSQL · Documentation",
+   "url": "https://www.postgresql.org/docs/current/",
+   "kind": "reference",
+   "note": "창 함수·색인·EXPLAIN"
+  },
+  {
+   "n": 26,
+   "title": "FastAPI",
+   "url": "https://fastapi.tiangolo.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "React · Learn",
+   "url": "https://react.dev/learn",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "GitHub Docs · GitHub Actions",
+   "url": "https://docs.github.com/en/actions",
+   "kind": "reference",
+   "note": "푸시마다 검사를 도는 CI"
+  },
+  {
+   "n": 29,
+   "title": "pytest documentation",
+   "url": "https://docs.pytest.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Docker Docs · Docker overview",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Kubernetes · Concepts",
+   "url": "https://kubernetes.io/docs/concepts/",
+   "kind": "reference",
+   "note": "Deployment·Service·CronJob"
+  },
+  {
+   "n": 32,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "손으로·되풀이·자동화 가능·오래 남는 가치 없음 = 토일"
+  },
+  {
+   "n": 33,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "사람이 행동해야 할 때만 알리기"
+  },
+  {
+   "n": 34,
+   "title": "ISA · ANSI/ISA-5.1 Instrumentation and Control — Symbols and Identification",
+   "url": "https://www.isa.org/standard/isa-5-1",
+   "kind": "reference",
+   "note": "P&ID 기호·태그 규칙 표준(현행 2024판, 안내 지침은 TR5.1.02·TR5.1.03 으로 분리)"
+  },
+  {
+   "n": 35,
+   "title": "Control.com · Lessons In Industrial Instrumentation — Instrument identification tags",
+   "url": "https://control.com/textbook/instrumentation-documents/instrument-identification-tags/",
+   "kind": "reference",
+   "note": "첫 글자 = 재는 양, 다음 글자 = 기능, 뒤 숫자 = 루프 번호. PT·TT·PDT"
+  },
+  {
+   "n": 36,
+   "title": "NASA Glenn · Mass Flow Choking",
+   "url": "https://www.grc.nasa.gov/www/k-12/airplane/mflchk.html",
+   "kind": "reference",
+   "note": "마하 1 에서 유량이 더 늘지 않는 초킹, 초킹 질량 유량식"
+  },
+  {
+   "n": 37,
+   "title": "Sutton · Biblarz · Rocket Propulsion Elements (9판, Wiley)",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/rocket-propulsion-elements-978-1-118-75365-1",
+   "kind": "reference",
+   "note": "엔진 사이클·터보펌프·연소·추진제 공급 계통"
+  },
+  {
+   "n": 38,
+   "title": "NASA SP-8112 · Pressurization Systems for Liquid Rockets",
+   "url": "https://ntrs.nasa.gov/citations/19760015212",
+   "kind": "reference",
+   "date": "1975",
+   "note": "탱크 가압 계통(저장 가스·자생 가압)의 설계 기준(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 39,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 40,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 42,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 43,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 44,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "note": "회사 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 45,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리 — 주 연구개발·생산 단지"
+  },
+  {
+   "n": 46,
+   "title": "Google Engineering Practices · Code Review Developer Guide",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "리뷰 기준(코드 전체 건강), 리뷰 속도, 의견 쓰는 법"
+  },
+  {
+   "n": 47,
+   "title": "SpaceX 채용 · Software Engineer, Propulsion Simulation & Data Analysis (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8581299002?gh_jid=8581299002",
+   "kind": "posting",
+   "note": "업무 마지막 줄 '회사 전체 엔지니어와 협업해 기존 도구 간 상호운용성 확장'이 이 공고와 같은 문장(같은 회사 다른 풀이에서 가져옴)"
+  }
+ ],
+ "caveat": "Falcon Engineering 팀이 직접 낸 글·발표는 찾지 못했습니다(받은 영상 없음). 회사 쪽 근거는 이 공고의 팀 소개, 같은 회사 AI Data Engineering·팰컨 추진·Merlin·스타십 추진 소프트웨어 공고, 팰컨 설명서, 2021년 소프트웨어 조직 인터뷰(지금과 다를 수 있음), 2024년 2단 이상에 대한 회사 발표를 옮긴 기사입니다. SpaceX 공식 갱신 페이지는 자바스크립트로만 그려져 직접 읽지 못했습니다. 에이전트·평가·이상 탐지·P&ID·초킹 유량의 '보통 이런 것'은 공식 규격·표준·공개 글로 보였고, 이 팀이 그대로 하는지는 공개되지 않았습니다. 예시 숫자는 모두 설명용 가정이고 코드는 직접 돌려 출력을 확인했습니다.",
+ "resources": [
+  {
+   "id": "falcon-guide",
+   "title": "Falcon User's Guide",
+   "by": "SpaceX · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+   "why": "회사가 직접 쓴 팰컨 설명서. 기체 구성·재사용·발사 운영 장을 읽으면 이 자리 도구의 사용자가 무엇을 다루는지 잡힌다."
+  },
+  {
+   "id": "sutton-rpe",
+   "title": "Rocket Propulsion Elements (9판)",
+   "by": "George P. Sutton · Oscar Biblarz · Wiley · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/rocket-propulsion-elements-978-1-118-75365-1",
+   "why": "액체 엔진 사이클·터보펌프·공급 계통의 교과서. 우대 '엔진 사이클·유체 계통'과 이상 조사 때 데이터를 물리로 읽는 바탕."
+  },
+  {
+   "id": "kr-liquid-rocket",
+   "title": "액체로켓엔진",
+   "by": "김철웅 · 경문사 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%95%A1%EC%B2%B4%EB%A1%9C%EC%BC%93%EC%97%94%EC%A7%84%20%EA%B9%80%EC%B2%A0%EC%9B%85",
+   "why": "한국어로 읽는 액체 로켓 엔진 책. 필수 요건 '엔진·유체 하드웨어'를 말로 설명할 수 있게 개념을 잡는다."
+  },
+  {
+   "id": "mitx-thermofluids",
+   "title": "Thermal-Fluids Engineering 1: Basics of Thermodynamics and Hydrostatics",
+   "by": "MITx",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openlearning.mit.edu/courses-programs/mitx-courses/thermal-fluids-engineering-1-basics-thermodynamics-and-hydrostatics",
+   "why": "우대 '열역학·유동' 기초. 데이터 속 압력·온도가 말이 되는지 가늠하는 눈을 기른다."
+  },
+  {
+   "id": "lii-tags",
+   "title": "Lessons In Industrial Instrumentation — Instrument identification tags",
+   "by": "Control.com",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://control.com/textbook/instrumentation-documents/instrument-identification-tags/",
+   "why": "P&ID 태그 읽는 법(PT·TT·PDT, 루프 번호)을 예와 함께. 우대 'P&ID 를 텔레메트리와 잇기'의 첫걸음."
+  },
+  {
+   "id": "isa51",
+   "title": "ANSI/ISA-5.1 Instrumentation and Control — Symbols and Identification",
+   "by": "ISA",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.isa.org/standard/isa-5-1",
+   "why": "P&ID 기호·태그의 원 표준. 유료라 필요한 때 참고만 한다."
+  },
+  {
+   "id": "pandas-book",
+   "title": "파이썬 라이브러리를 활용한 데이터 분석 (3판)",
+   "by": "웨스 맥키니 · 김영근 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%8C%8C%EC%9D%B4%EC%8D%AC%20%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC%EB%A5%BC%20%ED%99%9C%EC%9A%A9%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B6%84%EC%84%9D",
+   "why": "pandas 를 만든 사람이 쓴 책. 시계열 장이 우대 '텔레메트리를 pandas 로'와 업무 ② 파이프라인의 바탕."
+  },
+  {
+   "id": "dspguide",
+   "title": "The Scientist and Engineer's Guide to Digital Signal Processing",
+   "by": "Steven W. Smith",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.dspguide.com/",
+   "why": "무료 공개 책. 표본화·필터·FFT 를 수식보다 그림으로 — 우대 '신호 처리'의 출발점."
+  },
+  {
+   "id": "scipy-signal",
+   "title": "SciPy — Signal processing (scipy.signal)",
+   "by": "SciPy 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.scipy.org/doc/scipy/reference/signal.html",
+   "why": "필터 설계·스펙트럼 함수 목록. 책에서 배운 것을 코드로 옮길 때."
+  },
+  {
+   "id": "nist-outliers",
+   "title": "NIST/SEMATECH e-Handbook — Detection of Outliers",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm",
+   "why": "업무 ② '이상에 깃발 꽂기'의 가장 단순한 통계 기준(수정 z 점수)."
+  },
+  {
+   "id": "fde",
+   "title": "견고한 데이터 엔지니어링",
+   "by": "조 라이스 · 맷 하우슬리 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/-/9791169211222/",
+   "why": "수집 → 저장 → 변환 → 제공의 흐름과 고르는 기준. 업무 ② 파이프라인을 설계할 때의 큰 그림."
+  },
+  {
+   "id": "mcp",
+   "title": "Model Context Protocol Specification",
+   "by": "Model Context Protocol",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://modelcontextprotocol.io/specification",
+   "why": "업무 ③ 'MCP 서버'의 원 규격. 도구·자료·프롬프트의 형식."
+  },
+  {
+   "id": "dlai-mcp",
+   "title": "MCP: Build Rich-Context AI Apps with Anthropic",
+   "by": "DeepLearning.AI · Anthropic",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.deeplearning.ai/short-courses/mcp-build-rich-context-ai-apps-with-anthropic/",
+   "why": "MCP 서버·클라이언트를 직접 만들어 보는 짧은 강의. 우대 첫 줄의 'MCP 서버' 경험을 만드는 가장 빠른 길."
+  },
+  {
+   "id": "anth-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic Engineering · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "why": "고정된 흐름과 에이전트의 구분, 언제 단순한 쪽을 고르나 — 머리말의 '맞는 답일 때는 전통적 자동화'와 같은 생각."
+  },
+  {
+   "id": "cs329z-tools",
+   "title": "Stanford CS329Z Lecture 4: How AI Agents Use Tools — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/lectures/s0S38lz6O7M",
+   "why": "에이전트가 도구를 고르고 부르는 방식. 업무 ③ 도구 설계 전에 읽는다."
+  },
+  {
+   "id": "anth-evals",
+   "title": "Demystifying evals for AI agents",
+   "by": "Anthropic Engineering · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "why": "업무 ⑤ '정답과 대조 평가'의 방법 — 채점기 종류, 능력·회귀 평가."
+  },
+  {
+   "id": "hamel-evals",
+   "title": "Your AI Product Needs Evals",
+   "by": "Hamel Husain · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "why": "작은 평가부터 시작해 실행 기록을 읽고 오류를 분류하는 실무 순서."
+  },
+  {
+   "id": "cs329z-tbench",
+   "title": "Stanford CS329Z 초청 강의: Terminal-Bench 로 배우는 에이전트 평가 — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "심화",
+   "url": "/lectures/7GW-9ug2nvw",
+   "why": "과제·검증기·판 관리로 에이전트 평가를 설계하는 예. 업무 ⑤를 깊게."
+  },
+  {
+   "id": "ai-eng",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ridibooks.com/books/6071000005",
+   "why": "모델 위에 제품을 짓는 법 — 평가·프롬프트·RAG·에이전트를 한 권으로. 우대 첫 줄 전체."
+  },
+  {
+   "id": "pgvector",
+   "title": "pgvector",
+   "by": "GitHub · pgvector",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/pgvector/pgvector",
+   "why": "PostgreSQL 하나로 벡터 검색까지. 우대 '관계형·벡터 DB'를 한 곳에서 연습."
+  },
+  {
+   "id": "fastapi",
+   "title": "FastAPI 튜토리얼",
+   "by": "FastAPI",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://fastapi.tiangolo.com/ko/tutorial/",
+   "why": "우대 'FastAPI 백엔드'와 대시보드 API. 한국어 번역이 있다."
+  },
+  {
+   "id": "react",
+   "title": "React 공식 문서 — 학습하기",
+   "by": "React",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://ko.react.dev/learn",
+   "why": "업무 ④ 대시보드 화면. 공식 한국어 문서."
+  },
+  {
+   "id": "pytest",
+   "title": "pytest documentation",
+   "by": "pytest",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.pytest.org/",
+   "why": "업무 ⑤의 'AI 없는 부분' 테스트와 우대 '자동 테스트'."
+  },
+  {
+   "id": "gh-actions",
+   "title": "GitHub Actions 설명서",
+   "by": "GitHub Docs",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.github.com/ko/actions",
+   "why": "우대 'CI/CD' — 푸시마다 테스트·평가가 도는 흐름을 직접 붙여 본다."
+  },
+  {
+   "id": "missing-semester",
+   "title": "The Missing Semester of Your CS Education",
+   "by": "MIT",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://missing.csail.mit.edu/",
+   "why": "셸·Git·디버깅 같은 Linux 개발 기본기. 하드웨어 쪽에서 넘어오는 사람에게 특히."
+  },
+  {
+   "id": "pro-git",
+   "title": "Pro Git 2판 (한국어)",
+   "by": "Scott Chacon · Ben Straub",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://git-scm.com/book/ko/v2",
+   "why": "우대 'Git' — 무료 공개 한국어판."
+  },
+  {
+   "id": "book-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "우대 'Docker' — 실제로 친 명령과 출력으로 이미지·컨테이너를 익힌다."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "우대 'Kubernetes 배포' — 자기 앱을 올리고 Pending·CrashLoopBackOff 를 읽는 수준까지."
+  },
+  {
+   "id": "google-review",
+   "title": "Google Engineering Practices — Code Review Developer Guide",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "업무 ⑦ '코드 리뷰를 이끈다' — 무엇을 보고 어떻게 말하나."
+  },
+  {
+   "id": "sre-toil",
+   "title": "Site Reliability Engineering — Eliminating Toil",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "why": "업무 ① '자동화할 일 고르기'의 기준."
+  },
+  {
+   "id": "mom-test",
+   "title": "The Mom Test",
+   "by": "Rob Fitzpatrick · 2013",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.momtestbook.com/",
+   "why": "사용자에게 '무엇이 필요하세요' 대신 '지난번엔 어떻게 했어요'를 묻는 법. 업무 ①에서 엔지니어와 범위를 정할 때."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "로켓 엔진과 계통을 말로 설명하기",
+   "time": "2~3주",
+   "goal": "Merlin 같은 가스 발생기 엔진에서 탱크 → 펌프 → 연소실까지 무엇이 흐르고 어디에 센서가 있는지 설명할 수 있다.",
+   "resources": [
+    "falcon-guide",
+    "kr-liquid-rocket",
+    "sutton-rpe",
+    "mitx-thermofluids"
+   ],
+   "task": "가스 발생기 엔진 하나의 간단한 계통도(탱크 2개·밸브 4개·펌프·연소실)를 직접 그리고, 압력·온도 센서 8개를 ISA 식 태그(PT-101 …)로 붙인다."
+  },
+  {
+   "title": "P&ID 와 텔레메트리 잇기",
+   "time": "1주",
+   "goal": "도면 태그와 채널 정의 표를 대조하고, 빠진 것·남는 것을 자동으로 찾는다.",
+   "resources": [
+    "lii-tags",
+    "isa51"
+   ],
+   "task": "1단계 도면의 태그 목록과 가상 채널 정의 표(일부러 오타 2개)를 만들고, 둘을 대조해 어긋남을 출력하는 스크립트를 짠다."
+  },
+  {
+   "title": "시험 데이터 자동 검토",
+   "time": "3~4주",
+   "goal": "가상 정지 연소 시험 20회의 텔레메트리를 읽어 정상 구간을 자르고, 과거 범위·주파수 분석으로 '확인 필요'를 골라낸다.",
+   "resources": [
+    "pandas-book",
+    "nist-outliers",
+    "dspguide",
+    "scipy-signal",
+    "fde"
+   ],
+   "task": "채널 8개 × 시험 20회의 가상 데이터를 만들고(3회는 압력 저하·진동·밸브 지연을 심는다), pandas 파이프라인 + 가운데 값 기준 + FFT 로 그 3회를 찾는다. 결과를 PostgreSQL 표에 쌓는다."
+  },
+  {
+   "title": "MCP 서버와 평가",
+   "time": "3~4주",
+   "goal": "3단계 데이터를 읽는 MCP 도구를 만들고, 에이전트의 답을 정답 모음으로 채점한다.",
+   "resources": [
+    "dlai-mcp",
+    "mcp",
+    "anth-agents",
+    "cs329z-tools",
+    "anth-evals",
+    "hamel-evals",
+    "ai-eng"
+   ],
+   "task": "'시험 구간 받기'·'엔진 이력 받기'·'비슷한 과거 이상 찾기(pgvector)' 도구 3개짜리 MCP 서버를 만들고, 심어 둔 이상 3건 + 정상 5건으로 '원인 센서를 맞게 짚나'를 채점한다. 규칙 스크립트만으로 풀리는 문제는 어느 것인지도 적는다."
+  },
+  {
+   "title": "대시보드와 배포",
+   "time": "2~3주",
+   "goal": "검토 결과를 보여 주는 화면을 테스트·CI 와 함께 컨테이너로 배포한다.",
+   "resources": [
+    "fastapi",
+    "react",
+    "pytest",
+    "gh-actions",
+    "book-docker",
+    "book-k8s",
+    "google-review"
+   ],
+   "task": "FastAPI + React 로 '시험별 확인 필요 목록 → 근거 그래프' 화면을 만들고, pytest·평가 시험지를 GitHub Actions 에 붙인 뒤 Docker 이미지로 로컬 Kubernetes 에 올린다. 설계를 한 쪽 문서로 써서 리뷰를 받아 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **L1 $125,000~$160,000 · L2 $145,000~$195,000** — 같은 회사 추진 엔지니어 공고보다 하한이 $25,000 높고, AI Data Engineering 소프트웨어 공고와 같다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 L1(하한)",
+    "value": "$125,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "수준(level)과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L1(상한)",
+    "value": "$160,000",
+    "amount": 22000,
+    "basis": "공고 · 2026년",
+    "note": "L1 범위 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L2(하한)",
+    "value": "$145,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "L2 범위 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L2(상한)",
+    "value": "$195,000",
+    "amount": 26813,
+    "basis": "공고 · 2026년",
+    "note": "L2 범위 [1]"
+   },
+   {
+    "label": "같은 회사 Software Engineer (AI Data Engineering)",
+    "value": "L1 $125,000~$160,000 · L2 $145,000~$195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "거의 같은 업무의 호손 소프트웨어 자리, 범위가 이 공고와 같다. 막대는 L1 하한 [2]"
+   },
+   {
+    "label": "같은 회사 Propulsion Engineer (Falcon Flight Operations)",
+    "value": "L1 $100,000~$130,000 · L2 $115,000~$160,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "팰컨 추진 하드웨어·운용 엔지니어 자리. 막대는 L1 하한 [4]"
+   },
+   {
+    "label": "같은 회사 Propulsion Engineer (Merlin Hardware Development)",
+    "value": "L1 $100,000~$117,500 · L2 $115,000~$140,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "멀린 엔진 책임 엔지니어 자리. 막대는 L1 하한 [5]"
+   }
+  ],
+  "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 범위가 공개돼 있다 [42]. L1·L2 범위가 겹치므로 수준은 면접 결과로 정해진다 [1]. 같은 추진 분야라도 '엔지니어' 이름의 하드웨어 공고는 하한이 $25,000 낮아,[4][5] 소프트웨어 직군 급여표가 따로 있는 것으로 보인다 {추론}. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없고 [1], 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 더 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [45]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [43]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [44]."
+ }
+}
