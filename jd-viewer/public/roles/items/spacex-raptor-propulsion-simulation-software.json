@@ -1,0 +1,1260 @@
+{
+ "id": "spacex-raptor-propulsion-simulation-software",
+ "company": "SpaceX",
+ "role": "추진 시뮬레이션·데이터 분석 소프트웨어 엔지니어",
+ "team": "Raptor Systems Modeling and Control 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8581299002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Raptor 엔진을 **숫자로 흉내 내는 모델**(탱크·배관·펌프·연소실을 몇십 개 덩어리로 나눈 열·유체 망)을 시험 데이터에 맞춰 늘 정확하게 유지하고, 그 모델로 **추력 계획·고장 원인 찾기·비행 시뮬레이션 입력**을 만드는 자리입니다.[1] 팀 소개는 이 팀이 엔진의 힘 균형(power-balance)·최적 제어·보정을 맡고, 수백 대 엔진·수백 번 시험·모든 비행에 이 모델이 쓰인다고 적었습니다.[1]",
+  "env": "호손(캘리포니아)의 Raptor 조직입니다.[1] 같은 조직에는 CFD·열 해석가(STAR-CCM+·SINDA/FLUINT)와 HPC(고성능 계산) 서버를 맡는 SRE 가 따로 있어,[3][4] 이 자리는 그 사이에서 **빠르게 도는 시스템 모델과 그걸 쓰는 도구·포털**을 맡습니다 {추론}. 언어는 공고가 Python·C#/.NET·C++·Java, 화면은 Angular·React 를 꼽았습니다.[1]",
+  "oneline": "**물리를 아는 소프트웨어 엔지니어.** 같은 팀의 '추진 엔지니어' 공고와 업무 8줄이 똑같고,[2] 이 공고는 소프트웨어 경력 1년과 풀스택·백엔드 우대를 더 붙였습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Maintain and improve the accuracy of the lumped-parameter thermofluid physics model of the Raptor engine",
+   "short": "엔진을 수십 개 '덩어리(노드)'와 '연결(가지)'로 나눈 열·유체 모델이 시험과 맞도록 계속 고치는 일.",
+   "why": "엔진 안은 들여다볼 수 없습니다. 2015년 SpaceX 연구 책임자는 GTC 발표에서 \"엔진에는 MRI 가 없다, 바깥에 계측을 달고 성능을 볼 수 있을 뿐\"이라고 했습니다.[5] 그래서 안에서 무슨 일이 일어나는지는 모델로 추정합니다. 팀 소개는 이 모델로 힘 균형·제어·보정을 하고 비행 궤적의 안전을 매일 평가한다고 적었습니다.[1]",
+   "actually": {
+    "intro": "'집중 매개변수(lumped-parameter)' 모델은 공간을 잘게 나누는 CFD 와 달리, 탱크·배관·밸브·펌프·연소실을 하나씩의 덩어리로 봅니다. NASA 가 공개한 같은 종류의 프로그램(GFSSP)의 짜임입니다 — SpaceX 내부 코드가 이대로인지는 공개되지 않았습니다.[11]",
+    "items": [
+     "**노드** — 압력·온도·성분을 가진 덩어리(탱크, 매니폴드, 연소실). 질량·에너지 보존을 여기서 푼다.[11]",
+     "**가지** — 노드를 잇는 배관·밸브·오리피스·펌프·터빈. 운동량 식으로 유량을 푼다.[11]",
+     "**풀이** — 모든 노드·가지의 식을 함께 뉴턴-랩슨 같은 반복법으로 푼다. 실제 유체 물성(액체산소·메탄)과 상변화를 넣는다.[11]",
+     "**정확도 고치기** — 시험마다 모델 예측과 측정(압력·온도·유량·추력)의 차이를 보고, 저항 계수·효율 같은 모수를 다시 맞춘다 {추론}.",
+     "**규모** — 같은 조직 해석가 공고는 시동 → 정상 연소 → 정지까지, 비행의 모든 단계를 해석하고 시험·비행 데이터로 검증한다고 적었다.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가장 작은 집중 매개변수 모델 — 탱크·배관·연소실 (설명용 숫자)",
+     "body": "배관은 '압력 차 = k × 유량²', 연소실은 '압력 = 유량 × c* ÷ 목 면적'으로 놓고 두 식이 만나는 연소실 압력을 이분법으로 찾습니다. 실제 엔진 모델은 이런 식 수백 개를 한꺼번에 풉니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\n\ndef chamber(p_in, k, cstar=1800.0, At=0.01):\n    lo, hi = 0.0, p_in\n    for _ in range(100):  # 이분법\n        pc = (lo + hi) / 2\n        if math.sqrt((p_in - pc) / k) > pc * At / cstar:\n            lo = pc\n        else:\n            hi = pc\n    return pc, pc * At / cstar\n\npc, md = chamber(p_in=30e6, k=400.0)\nprint(f\"연소실 {pc/1e5:.1f} bar, 유량 {md:.1f} kg/s\")\n# 연소실 233.0 bar, 유량 129.4 kg/s"
+    }
+   ],
+   "how_far": "모델의 물리 가정(어떤 손실 식을 쓸지)은 추진 엔지니어와 함께 정하고, 이 자리는 **모델 코드가 빠르고 틀리지 않게, 시험이 나올 때마다 다시 맞출 수 있게** 유지하는 쪽이 중심입니다 {추론}. 최소선은 위 예처럼 노드·가지 망을 직접 짜서 풀고, 어느 모수가 결과를 가장 흔드는지 말할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5,
+    11
+   ],
+   "study": [
+    "gfssp",
+    "sutton-rpe",
+    "gtc2015"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conduce engine cycle analysis to steer future-state engine design and thrust upgrades",
+   "short": "펌프를 돌리는 힘과 쓰는 힘이 맞는지(사이클) 계산해, 다음 엔진·추력 올리기의 방향을 정하는 일.",
+   "why": "Raptor 는 산소와 메탄을 각각 따로 태운 가스로 두 터보펌프를 돌리는 '전유량 다단 연소(full-flow staged combustion)' 엔진입니다.[8] 추력은 Raptor 1 의 185톤에서 Raptor 2 의 230톤, Raptor 3 의 250톤 이상으로 올라왔습니다.[8] 추력을 올리면 펌프가 더 큰 힘을 내야 하고, 그 힘은 터빈에서 와야 합니다 — 팀 소개의 '힘 균형'이 이 계산입니다.[1]",
+   "actually": {
+    "intro": "엔진 사이클 해석의 교과서 순서입니다.[14]",
+    "items": [
+     "**혼합비·연소실 압력 정하기** — 산소 대 연료 비율과 연소실 압력에 따라 연소 온도·배기 속도가 바뀐다. 이 값은 NASA CEA 같은 화학 평형 계산으로 얻는다.[15]",
+     "**펌프 일 계산** — 추진제를 연소실보다 더 높은 압력으로 밀어 넣는 데 드는 동력(유량 × 압력 상승 ÷ 밀도 ÷ 효율).[14]",
+     "**터빈 일 계산** — 예연소기(preburner)에서 만든 가스가 터빈을 지나며 내놓는 동력. 펌프 일과 같아야 엔진이 돈다(힘 균형).[14]",
+     "**여유 보기** — 추력을 올렸을 때 예연소기 온도·펌프 회전수·압력이 한계 안에 드는가 {추론}.",
+     "**설계 반영** — 어떤 부품(펌프 효율, 배관 손실)을 고치면 추력이 가장 많이 오르나를 숫자로 줄 세운다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "힘 균형 손 계산 (설명용 숫자)",
+     "body": "액체산소 500kg/s 를 밀도 1,140kg/m³ 에서 압력 500bar 만큼 올리고 펌프 효율이 0.75 라면, 펌프 동력은 500 × 500×10⁵ ÷ 1,140 ÷ 0.75 ≈ **29MW** 입니다. 터빈이 같은 29MW 를 못 내면 그 추력은 안 나옵니다. 숫자는 가정이고 Raptor 의 값이 아닙니다."
+    }
+   ],
+   "how_far": "어떤 엔진을 만들지는 엔진 설계 책임자들이 정합니다. 이 자리는 그 결정을 위한 **'이렇게 바꾸면 이만큼'** 표를 빠르고 믿을 수 있게 내는 쪽입니다 {추론}. 최소선은 펌프 일 = 터빈 일 식을 손으로 세워 보는 것입니다.",
+   "refs": [
+    1,
+    8,
+    14,
+    15
+   ],
+   "study": [
+    "sutton-rpe",
+    "kr-liquid-rocket",
+    "nasa-cea"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct anomaly resolution utilizing the engine model and sparse instrumentation",
+   "short": "센서가 몇 개 없는 상태에서 모델을 써서 '무엇이 고장 났나'를 거꾸로 찾아내는 일.",
+   "why": "엔진 안쪽은 센서를 다 달 수 없습니다.[5] 실제 비행에서도 원인 찾기가 이 방식이었습니다. 2023년 11월 두 번째 스타십 비행의 부스터는 액체산소 필터 막힘으로 산화제 터보펌프 입구 압력이 떨어져 엔진이 고장 난 것이 가장 유력한 원인이었고, FAA 는 회사가 찾은 원인과 고칠 일 17가지를 받아들였습니다.[9] 2025년 3월 여덟 번째 비행은 상단 중앙 Raptor 한 대의 하드웨어 고장으로 추진제가 섞여 불붙은 것이 원인으로 꼽혔고, McGregor 시험장에서 100번 넘는 긴 연소 시험으로 현상을 재현했습니다.[10]",
+   "actually": {
+    "items": [
+     "**기록과 모델 맞대기** — 같은 입력을 모델에 넣고, 어느 센서 값부터 모델과 벌어지기 시작했는지 찾는다 {추론}.",
+     "**가설 하나씩 넣어 보기** — '이 필터가 막혔다면', '이 밸브가 덜 열렸다면'을 모델의 저항 계수로 바꿔 넣고, 측정된 압력 흐름을 가장 잘 따라가는 가설을 고른다 {추론}.",
+     "**보이지 않는 값 추정** — 측정된 몇 개 값으로 측정 안 된 값(펌프 입구 압력 등)을 추정한다. 칼만 필터 같은 상태 추정 방법이 보통 쓰인다.[19]",
+     "**재현 시험 설계** — 가장 그럴듯한 원인을 지상 시험으로 다시 일으켜 확인한다 — 8차 비행 조사에서 회사가 한 일이다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "센서 3점으로 숨은 저항 찾기 (설명용 숫자)",
+     "body": "위 탱크·배관·연소실 모델에서 입구 압력 세 가지와 연소실 압력(0.2% 잡음)만 보고 배관 저항 k 를 거꾸로 맞춥니다. 참값 400 에 대해 396 이 나왔습니다 — 센서가 드물수록 답에 오차 막대가 붙는다는 것까지 말하는 게 일입니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import random\n# chamber() 는 위 예시의 함수\nrandom.seed(1)\nobs = [(p, chamber(p, 400.0)[0] * (1 + random.gauss(0, 0.002)))\n       for p in (20e6, 25e6, 30e6)]\nerr, k_hat = min((sum((chamber(p, k)[0] - y) ** 2 for p, y in obs), k)\n                 for k in range(300, 501))\nprint(f\"맞춘 k = {k_hat} (참값 400)\")\n# 맞춘 k = 396 (참값 400)"
+    }
+   ],
+   "how_far": "최종 원인 판정은 여러 팀이 함께 합니다. 이 자리는 **모델로 가설을 빠르게 돌려 '데이터와 맞는 것/안 맞는 것'을 가르는 근거**를 냅니다 {추론}. 팀 소개가 '중대한 결정을 돕는 데이터·모델 근거'라고 적은 부분입니다.[1]",
+   "refs": [
+    1,
+    5,
+    9,
+    10,
+    19
+   ],
+   "study": [
+    "labbe-kalman",
+    "brunton-kutz"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop a detailed understanding of the physics underlying rocket engine performance, sources of performance variability, as well as related modeling and measurement techniques",
+   "short": "엔진 성능이 왜 그 값이 나오고 왜 엔진마다 다른지, 물리와 측정 방법까지 깊게 아는 사람이 되는 일.",
+   "why": "모델을 고치려면 모델이 무엇을 빼먹었는지 알아야 합니다. 2015년 SpaceX 발표는 연소 문제가 특히 어려운 이유로 반응 속도가 온도에 지수로 민감해 조금만 틀려도 답이 크게 어긋난다는 점, 메탄 연소에 반응 325개·중간 물질 53개를 다뤄야 한다는 점을 들었습니다.[5]",
+   "actually": {
+    "items": [
+     "**성능 지표** — 추력, 비추력(추진제 1kg 이 내는 힘의 시간, 초 단위), 특성 속도 c*(연소실이 얼마나 잘 태웠나).[14]",
+     "**엔진마다 다른 이유** — 부품 가공 공차, 분사기 구멍 크기, 펌프 효율, 추진제 온도·밀도 차이 {추론}.",
+     "**측정 기법** — 압력 변환기·온도 센서·유량계의 오차와 응답 속도, 추력대(thrust stand)의 보정 {추론}.",
+     "**모델링 기법** — 화학 평형 계산(CEA·Cantera), 집중 매개변수 망, 그리고 필요할 때만 CFD.[15][16][3]"
+    ]
+   },
+   "how_far": "물리학자가 될 필요는 없지만 **모델의 각 식이 어떤 물리에서 왔는지 설명**할 수 있어야 합니다 {추론}. 우대사항의 압축성 유동·열역학·열화학 줄이 이 업무의 기초입니다.[1]",
+   "refs": [
+    1,
+    3,
+    5,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "sutton-rpe",
+    "gtc2015",
+    "cantera"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain and improve the accuracy of the representation of the Raptor engine used in integrated vehicle simulations, control software validation and flight Monte Carlo analysis",
+   "short": "로켓 전체 시뮬레이션·제어 소프트웨어 검증·비행 몬테카를로에 들어가는 '엔진 부품 모델'을 맞게 유지하는 일.",
+   "why": "기체 전체 시뮬레이션은 엔진을 통째로 풀 수 없어서 빠른 엔진 대리 모델을 끼워 씁니다 {추론}. 팀 소개는 이 팀의 모델과 분석이 비행 궤적의 안전과 최적성을 매일 평가하는 데 쓰인다고 적었습니다.[1]",
+   "actually": {
+    "intro": "몬테카를로는 '엔진마다·비행마다 조금씩 다른 값'을 수천 번 무작위로 뽑아 결과의 퍼짐을 보는 방법입니다. NASA 발사체 설계 지침이 쓰는 방식입니다.[12]",
+    "items": [
+     "**엔진 표현** — 입력(밸브 명령·추진제 상태)에 대해 추력·비추력·유량을 빠르게 돌려주는 축약 모델이나 표 {추론}.",
+     "**흩어짐 넣기** — 엔진마다 다른 성능을 분포로 넣는다. 그 분포의 근거가 시험 데이터다 {추론}.",
+     "**몇 번 돌리나** — 요구사항을 확인하려면 몇 번 돌려야 하는지(순서 통계)를 NASA 지침이 다룬다.[12]",
+     "**제어 소프트웨어 검증** — 비행 소프트웨어가 엔진의 실제 반응과 비슷한 모델 앞에서 제대로 명령하는지 시험한다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "몬테카를로 2,000번 — 엔진 퍼짐이 추력에 주는 범위 (설명용 숫자)",
+     "body": "배관 저항(±3%)과 c*(±0.5%)를 정규분포로 뽑아 위 모델을 2,000번 돌렸습니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import numpy as np\n# chamber() 는 위 예시의 함수\nrng = np.random.default_rng(0)\nF = np.array([chamber(30e6, k, c)[1] * 3300.0\n              for k, c in zip(rng.normal(400, 12, 2000), rng.normal(1800, 9, 2000))]) / 9.80665 / 1000\nprint(f\"추력 평균 {F.mean():.1f} tf, 1%~99% {np.percentile(F,1):.1f}~{np.percentile(F,99):.1f} tf\")\n# 추력 평균 43.6 tf, 1%~99% 43.0~44.2 tf"
+    }
+   ],
+   "how_far": "몬테카를로를 돌리는 건 기체·GNC 쪽 일이고, 이 자리는 **거기 들어가는 엔진 모델과 퍼짐 값이 시험과 맞도록** 책임집니다 {추론}.",
+   "refs": [
+    1,
+    12
+   ],
+   "study": [
+    "hanson-mc",
+    "brunton-kutz"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop tools and portals to understand the sources of engine performance variability and enact improvements to manufacturing and engine hardware design",
+   "short": "엔진마다 성능이 다른 원인을 찾는 웹 도구·포털을 만들고, 그 결과로 제작·설계를 고치게 하는 일.",
+   "why": "엔진이 수백 대라 한 대씩 손으로 볼 수 없습니다.[1] 공장 쪽 데이터(어느 부품 묶음·어느 가공 기계)와 시험 성능을 엮어 봐야 원인이 보입니다 {추론}. SpaceX 는 사내 소프트웨어 개발자가 제조 현장 옆에서 공장 시스템을 직접 만든다고 2021년 인터뷰에서 말했습니다.[7]",
+   "actually": {
+    "items": [
+     "**엔진별 성적표** — 시험마다 모델과의 차이(잔차)를 엔진 번호별로 모아 보여 준다 {추론}.",
+     "**공장 데이터와 잇기** — 부품 일련번호·가공 이력과 성능 잔차를 이어 '이 묶음의 펌프가 효율이 낮다' 같은 패턴을 찾는다 {추론}.",
+     "**포털** — 엔지니어가 코드를 안 짜고도 엔진·시험을 골라 비교 그래프를 보는 웹 화면. 우대사항의 풀스택·Angular·React 줄이 이 일이다.[1]"
+    ]
+   },
+   "how_far": "제작을 어떻게 바꿀지는 제작·부품 팀이 정합니다. 이 자리는 **그 판단의 근거를 누구나 열어 볼 수 있게** 만드는 데까지입니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "react-ko",
+    "angular-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automate processes and software tools that are used to predict test performance and generate flight performance predictions for GNC (guidance, navigation, and control) and flight software",
+   "short": "시험 전에 성능을 예측하고, GNC·비행 소프트웨어가 쓸 엔진 성능 예측값을 사람 손 없이 뽑아 주는 일.",
+   "why": "팀 소개는 시험 데이터를 미래 성능 예측으로 '빠르고 매끄럽게' 바꾸는 과정을 만드는 것이 이 자리라고 적었습니다.[1] 시험이 수백 번이라 손으로 하면 비행 일정에 못 맞춥니다.[1]",
+   "actually": {
+    "flows": [],
+    "items": [
+     "**시험 전** — 시험 계획(밸브 명령 순서)을 모델에 넣어 예상 압력·온도·추력을 미리 낸다. 시험 중 실제 값과 비교해 이상을 일찍 본다 {추론}.",
+     "**시험 뒤** — 새 데이터로 모델 모수를 다시 맞추고, 엔진별 비행 예측표를 다시 만든다 {추론}.",
+     "**비행용 내보내기** — GNC(유도·항법·제어)와 비행 소프트웨어가 읽는 형식으로 엔진별 성능값을 낸다. 잘못된 값이 나가면 비행에 바로 영향이 가서 검증 단계가 필요하다 {추론}.",
+     "**자동화 도구** — SpaceX 는 자체 CI 에서 한 달 약 100만 번 빌드를 돌리고 파이썬으로 시험 실행을 관리한다고 2021년에 말했다 — 다른 팀 이야기다.[6]"
+    ]
+   },
+   "how_far": "예측값을 비행에 쓸지는 GNC·비행 소프트웨어 팀이 정합니다. 이 자리는 **같은 입력이면 같은 값이, 어떤 데이터·모델 판으로 만들었는지 추적되게** 하는 데까지 책임집니다 {추론}.",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "pytest-docs",
+    "git-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with engineers across the company to extend and improve interoperability among existing tools as well as to standardize hardware and software practices, tools, and methods",
+   "short": "회사 곳곳의 해석 도구들이 서로 데이터를 주고받게 하고, 일하는 방식·도구를 하나로 맞추는 일.",
+   "why": "같은 Raptor 조직만 봐도 CFD·열 해석 도구(STAR-CCM+·SINDA/FLUINT·자체 코드)[3], HPC 서버와 ANSYS 같은 해석 프로그램 배포[4]가 따로 돌아갑니다. 서로 형식이 다르면 같은 계산을 두 번 하거나 숫자가 어긋납니다 {추론}.",
+   "actually": {
+    "items": [
+     "**형식 맞추기** — 엔진 모델 입력·출력, 시험 데이터의 단위·이름을 공통으로 정한다 {추론}.",
+     "**라이브러리로 묶기** — 여러 팀이 복사해 쓰던 계산을 하나의 시험된 패키지로 만든다 {추론}.",
+     "**낡지 않게** — 공고가 '앞으로의 부담과 쓸모없어짐을 줄이며'라고 적은 부분이다. 의존성 관리·문서·CI 가 그 수단이다 {추론}."
+    ]
+   },
+   "how_far": "표준을 강요하기보다 **다른 팀이 쓰고 싶은 도구를 먼저 만드는 것**이 보통의 길입니다 {추론}.",
+   "refs": [
+    3,
+    4
+   ],
+   "study": [
+    "git-book-ko",
+    "pytest-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, or a STEM discipline",
+   "short": "컴퓨터공학·공학·이공계 학사면 된다 — 기계·항공이 아니어도 지원할 수 있다.",
+   "why": "같은 팀의 '추진 엔지니어' 공고도 같은 학력 조건입니다.[2] 이 자리는 소프트웨어 이력으로도 들어올 수 있게 컴퓨터공학을 맨 앞에 적었습니다.[1]",
+   "how_far": "컴퓨터공학 전공이라면 열역학·유체역학을 따로 공부한 흔적(수업·프로젝트)이 있으면 유리합니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "mitx-thermofluids"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ year experience writing computer software",
+   "short": "1년 이상 소프트웨어를 짠 경험 — 수업 과제보다 남이 쓰는 코드를 만든 경험을 본다.",
+   "why": "모델과 도구를 남이 매일 쓰기 때문입니다.[1] 같은 팀 '추진 엔지니어' 공고에서는 이 줄이 우대사항으로 내려가 있어,[2] 이 자리가 소프트웨어 쪽으로 기운 자리라는 차이가 여기서 보입니다.",
+   "how_far": "인턴·연구실·학생 로켓 팀에서 다른 사람이 쓰는 코드(시험·리뷰·버전 관리 포함)를 1년 넘게 유지해 봤으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "git-book-ko",
+    "pytest-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ year experience with physics-based simulations of real dynamic systems",
+   "short": "실제 움직이는 시스템(유체·기계·열)을 물리 식으로 시뮬레이션해 본 경험 1년 이상.",
+   "why": "업무 전부가 Raptor 의 물리 모델을 다루는 일입니다.[1] 같은 조직 해석가 공고도 예측을 시험·비행 데이터로 검증하는 것을 핵심으로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**미분방정식 풀기** — 시간에 따라 바뀌는 압력·온도를 수치 적분(오일러·룽게-쿠타)으로 푼 경험 {추론}.",
+     "**실제 데이터와 맞추기** — '진짜(real)' 시스템이라고 적은 것은 측정값과 비교해 본 경험을 보려는 것으로 보인다 {추론}."
+    ]
+   },
+   "how_far": "학생 로켓·드론·자동차 팀의 시뮬레이터, 연구실의 동역학 모델처럼 **실제 측정과 비교해 본** 시뮬레이션이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "brunton-kutz",
+    "astrom-murray"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national",
+   "short": "미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다 — 로켓 기술이 수출 통제 대상이라서.",
+   "why": "미국 무기 수출 규정(ITAR)은 통제 기술 자료를 미국 안에 있는 외국인에게 보여 주는 것도 수출로 봅니다.[21] 로켓 엔진 성능 모델은 그 대상이라 지원 자격을 막습니다 {추론}.",
+   "how_far": "한국 국적만 있다면 현실적으로 지원이 어렵습니다. 허가 신청 가능성은 공고가 열어 두었지만 회사가 신청할지는 공고에 없습니다.[1]",
+   "refs": [
+    1,
+    21
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지합니다.[22]",
+   "refs": [
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities",
+   "short": "참전 군인·장애인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 — 요건이 아니다.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[23]",
+   "how_far": "면접에 편의가 필요하면 공고에 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Dynamical systems modeling",
+   "short": "시간에 따라 바뀌는 시스템을 상태와 미분방정식으로 적는 능력 — 엔진 시동·정지가 그런 문제다.",
+   "why": "같은 조직 해석가 공고는 시동부터 정상 연소, 정지까지 모든 운전 상태를 해석한다고 적었습니다.[3] 정상 상태만 푸는 모델로는 시동·정지 때의 압력 출렁임을 못 봅니다 {추론}.",
+   "actually": {
+    "items": [
+     "**상태 정하기** — 각 노드의 압력·온도, 펌프 회전수처럼 '기억되는 값'을 고른다.",
+     "**식 세우기** — dx/dt = f(x, 입력). 질량·에너지·회전 운동량 보존에서 나온다.[11]",
+     "**안정성 보기** — 작은 흔들림이 커지는지 줄어드는지(고유값)를 본다.[18]"
+    ]
+   },
+   "how_far": "상태 공간 식을 세우고, 수치 적분으로 풀고, 선형화해 안정성을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    11,
+    18
+   ],
+   "study": [
+    "astrom-murray",
+    "brunton-kutz"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with lumped parameter modeling of physical systems",
+   "short": "물리 시스템을 몇 개의 덩어리와 연결로 줄여 모델링해 본 경험 — 업무 첫 줄 그 자체.",
+   "why": "업무 첫 줄이 Raptor 의 집중 매개변수 열·유체 모델입니다.[1]",
+   "actually": {
+    "items": [
+     "**유체 망** — NASA GFSSP 처럼 노드(압력)·가지(유량)로 배관 계통을 푼다.[11]",
+     "**열 망** — 같은 생각으로 열을 노드·전도체로 푼다. 해석가 공고의 SINDA/FLUINT 가 이 종류다.[3]",
+     "**전기 회로 비유** — 압력은 전압, 유량은 전류, 저항은 저항. 회로를 풀어 봤다면 같은 생각이다 {추론}."
+    ]
+   },
+   "how_far": "상용 도구 경험보다 **망을 직접 짜서 풀어 본 경험**이 소프트웨어 자리에 더 맞습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    11
+   ],
+   "study": [
+    "gfssp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing physics-informed neural networks to solve real-world engineering problems",
+   "short": "물리 법칙을 손실 함수에 넣은 신경망(PINN)을 실제 공학 문제에 써 본 경험.",
+   "why": "PINN 은 신경망이 데이터만이 아니라 미분방정식도 맞추도록 학습시키는 방법입니다.[13] 데이터가 적을 때(드문 계측) 물리로 빈칸을 메울 수 있어 이 팀의 문제와 맞닿아 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**손실 = 데이터 오차 + 식 오차** — 측정점에서는 측정값과, 그 밖의 점에서는 미분방정식 잔차가 0 이 되게 학습한다.[13]",
+     "**모수 찾기(역문제)** — 식 안의 모르는 계수를 같이 학습해 데이터에서 찾아낸다. 원 논문이 두 문제를 나눠 보였다.[13]",
+     "**한계** — 학습이 잘 안 되는 경우가 많아 고전 방법과 비교가 필요하다는 정리 논문이 있다.[28]"
+    ]
+   },
+   "how_far": "우대사항이라 없어도 됩니다. 있다면 **고전 방법(최소제곱 맞추기)보다 무엇이 나았는지**를 숫자로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    13,
+    28
+   ],
+   "study": [
+    "raissi-pinn",
+    "karniadakis-piml"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Data driven analysis of complex systems",
+   "short": "식으로 다 못 적는 복잡한 시스템을 데이터에서 패턴을 찾아 분석하는 능력.",
+   "why": "수백 대 엔진, 수백 번 시험의 데이터가 쌓입니다.[1] 모델이 설명 못 하는 차이를 데이터에서 찾아야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**차원 줄이기** — 센서 수백 개를 주성분(SVD)으로 몇 개의 큰 패턴으로 줄인다.[17]",
+     "**회귀** — 성능 잔차를 부품·제작 변수로 설명한다 {추론}.",
+     "**희소 회귀(SINDy)** — 데이터에서 미분방정식 항을 골라낸다 — 위 책의 대표 주제다.[17]"
+    ]
+   },
+   "how_far": "통계 모델을 돌리는 것보다 **결과를 물리로 설명할 수 있는가**가 이 팀에서 중요합니다 {추론}.",
+   "refs": [
+    1,
+    17
+   ],
+   "study": [
+    "brunton-kutz"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience inferring root cause from sparse measurements",
+   "short": "센서 몇 개만으로 고장 원인을 추정해 본 경험 — 업무 셋째 줄(고장 원인 찾기)의 그 능력.",
+   "why": "업무가 '엔진 모델과 드문 계측으로 이상을 해결'입니다.[1] 실제 비행 조사(필터 막힘, 추진제 섞임)도 그런 식으로 원인을 좁혔습니다.[9][10]",
+   "actually": {
+    "items": [
+     "**상태 추정** — 칼만 필터로 측정 안 된 값을 추정하고 불확실성을 같이 낸다.[19]",
+     "**가설 비교** — 원인 후보마다 모델을 돌려 데이터와 얼마나 맞는지 점수를 매긴다 {추론}.",
+     "**관측 가능성** — 이 센서들로 그 원인을 구별할 수 있는지부터 따진다. 구별 못 하면 센서를 더 달자고 제안한다 {추론}."
+    ]
+   },
+   "how_far": "고장 사례 하나를 '증상 → 가설 → 모델로 확인 → 결론'으로 설명할 수 있으면 면접에서 쓰기 좋습니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    10,
+    19
+   ],
+   "study": [
+    "labbe-kalman"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrable proficiency in the basic principles of compressible and incompressible flow, thermodynamics, thermochemistry, mechanics, and materials",
+   "short": "압축성·비압축성 유동, 열역학, 열화학, 역학, 재료의 기초를 실제로 쓸 줄 안다는 것을 보여 주기.",
+   "why": "같은 조직 해석가 공고도 압축성·비압축성 유체와 열역학의 기초를 같은 말로 요구합니다.[3] 모델의 식이 전부 여기서 나옵니다.",
+   "actually": {
+    "items": [
+     "**비압축성 유동** — 액체 추진제 배관의 압력 손실(베르누이, 마찰 계수).[14]",
+     "**압축성 유동** — 노즐 목에서 음속이 되는 흐름, 터빈 가스 {추론}.",
+     "**열화학** — 혼합비에 따른 연소 온도·성분. CEA·Cantera 로 계산한다.[15][16]",
+     "**역학·재료** — 펌프 회전체 하중, 온도에 따른 재료 강도 {추론}."
+    ]
+   },
+   "how_far": "'Demonstrable'(보여 줄 수 있는)이라고 적었습니다 — 수업 성적보다 **손 계산을 직접 해서 모델 결과를 검산한 예**를 들 수 있어야 합니다 {추론}.",
+   "refs": [
+    3,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "mitx-thermofluids",
+    "sutton-rpe",
+    "nasa-cea"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong written and verbal communication skills, ability to make presentations to team members, internal customers and management",
+   "short": "분석 결과를 팀·다른 부서·경영진 앞에서 짧고 분명하게 발표할 수 있는 능력.",
+   "why": "팀 소개는 운영·부품 팀의 '중대한 결정'을 돕는다고 적었습니다.[1] 결과가 결정으로 이어지려면 듣는 사람 수준에 맞춰 말해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**결론 먼저** — '이 엔진은 비행해도 된다/안 된다, 근거 세 가지'처럼 {추론}.",
+     "**불확실성 같이** — 숫자에 오차 범위를 붙여 말한다 {추론}."
+    ]
+   },
+   "how_far": "기술 발표 한 번을 10분 안에 결론·근거·남은 위험으로 정리해 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building data pipelines providing sanitization, curation, visualization, exploration to high dimensional datasets",
+   "short": "센서가 수백 개인 시험 데이터를 정리·검증·시각화해 탐색할 수 있게 만드는 파이프라인 경험.",
+   "why": "수백 번의 고온 연소 시험 데이터가 모델의 입력입니다.[1] SpaceX 는 텔레메트리(원격 측정) 저장소를 Kafka·HBase 등으로 직접 만든다고 2021년에 말했습니다 — 다른 팀 이야기입니다.[7]",
+   "actually": {
+    "items": [
+     "**정리(sanitization)** — 끊긴 센서, 튀는 값, 시간축 어긋남을 걸러 낸다 {추론}.",
+     "**정돈(curation)** — 시험 번호·엔진 번호·설정을 붙여 다시 찾을 수 있게 한다 {추론}.",
+     "**시각화·탐색** — 수백 개 채널을 한 화면에서 겹쳐 보고 확대한다 {추론}."
+    ]
+   },
+   "how_far": "가상 데이터로라도 '원본 → 정리 → 저장 → 그래프'를 자동으로 도는 작은 파이프라인을 만들어 보면 충분히 이야기할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "brunton-kutz",
+    "pytest-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with or simulating combustion engines or fluid systems",
+   "short": "연소 엔진이나 유체 계통을 다뤄 보거나 시뮬레이션해 본 경험 — 자동차 엔진·가스터빈도 된다.",
+   "why": "2015년 SpaceX 발표는 자동차 업계와 가스터빈 업계가 연소 시뮬레이션을 이미 쓰고 있다고 짚었고, 로켓 연소실은 추진제가 1초도 안 머물다 나가는 점이 다르다고 설명했습니다.[5]",
+   "how_far": "학생 로켓 엔진 시험, 자동차 엔진 모델, 유압·냉각 계통 시뮬레이션 모두 해당합니다 {추론}.",
+   "refs": [
+    5
+   ],
+   "study": [
+    "kr-liquid-rocket",
+    "gtc2015"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Full stack web development experience (database design, frontend)",
+   "short": "DB 설계부터 화면까지 웹 앱을 혼자 만들어 본 경험 — 업무의 '도구와 포털'을 위해서.",
+   "why": "업무에 엔진 성능 차이를 보는 도구·포털 개발이 있습니다.[1] SpaceX 사내 앱은 C#·.NET·Angular·PostgreSQL 위에서 만든다고 2021년 인터뷰가 말했습니다 — 다른 팀 이야기입니다.[7]",
+   "actually": {
+    "items": [
+     "**DB 설계** — 엔진·시험·채널·모델 판을 표로 나누고 잇는다 {추론}.",
+     "**화면** — 엔진·시험을 골라 비교 그래프를 그린다 {추론}."
+    ]
+   },
+   "how_far": "작은 포털 하나를 DB·API·화면까지 끝까지 만들어 배포해 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "react-ko",
+    "angular-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Frontend experience in Angular, React, or a similar JavaScript framework",
+   "short": "Angular·React 같은 프레임워크로 화면을 만든 경험 — 포털 화면용.",
+   "why": "SpaceX 사내 앱은 AngularJS 에서 Angular 로 옮겼다고 2021년 인터뷰가 말했습니다.[7] 공고는 React 도 같이 적었습니다.[1]",
+   "how_far": "둘 중 하나로 상태 관리·표·그래프가 있는 화면을 만들 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "react-ko",
+    "angular-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Backend Development: deliver well-tested, performant, and maintainable Python, C#/.NET, C++ or Java code",
+   "short": "시험이 붙고, 빠르고, 남이 고치기 쉬운 서버·계산 코드를 Python·C#·C++·Java 중 하나로 낸다.",
+   "why": "모델이 몬테카를로로 수천 번 돌고 비행 예측에 쓰여서 빠르고 틀리지 않아야 합니다.[1] SpaceX 의 2021년 인터뷰는 티켓마다 책임 엔지니어가 재현·수정·리뷰·병합 뒤 시험 확인까지 맡는다고 했습니다.[6]",
+   "level": {
+    "basic": "함수·클래스·단위 시험(pytest 등)·패키지 구조",
+    "work": "NumPy 벡터화·프로파일링·병렬 실행·API 서버",
+    "team": "수천 번 도는 모델의 성능, 같은 입력 같은 출력(재현성), 모델 판 관리 {추론}"
+   },
+   "how_far": "언어보다 **시험이 붙은 코드**를 보여 주는 게 중요합니다 {추론}.",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "pytest-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with version control, continuous integration, Unix-like operating systems",
+   "short": "Git·CI(자동 빌드·시험)·리눅스 환경에 익숙하다는 것.",
+   "why": "SpaceX 는 자체 CI 에서 한 달 약 100만 번 빌드를 돌린다고 2021년에 말했습니다.[6] 같은 Raptor 조직의 HPC 계산 서버도 리눅스입니다.[4]",
+   "how_far": "Git 브랜치·리뷰, 시험이 자동으로 도는 CI 설정, 리눅스 셸에서 계산 작업을 돌릴 줄 알면 됩니다 {추론}.",
+   "refs": [
+    4,
+    6
+   ],
+   "study": [
+    "git-book-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with control feedback loop design and implementation",
+   "short": "피드백 제어(측정 → 목표와 비교 → 조정)를 설계하고 코드로 구현해 본 경험.",
+   "why": "팀 소개에 엔진의 '최적 제어'가 있고,[1] 업무에 제어 소프트웨어 검증용 엔진 모델이 있습니다.[1] 엔진은 밸브를 움직여 추력·혼합비를 목표에 맞추는 제어 대상입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**PI·PID 제어** — 연소실 압력이 목표보다 낮으면 밸브를 더 연다 {추론}.",
+     "**안정성 여유** — 제어가 엔진 반응과 맞물려 출렁이지 않는지 본다.[18]"
+    ]
+   },
+   "how_far": "간단한 모델에 PI 제어를 붙여 계단 응답을 그리고 이득을 바꿨을 때의 차이를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "astrom-murray"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with numerical analysis techniques and signal processing in multiple domains",
+   "short": "수치해석(방정식 풀이·적분·최적화)과 신호 처리(필터·주파수 분석)를 여러 분야에서 써 본 경험.",
+   "why": "모델을 푸는 것 자체가 수치해석이고,[11] 시험 데이터는 잡음 섞인 신호입니다. 2015년 SpaceX 발표는 연소 불안정(압력파와 연소가 맞물려 엔진이 흔들리는 현상)을 엔진 개발을 여러 해 늦추는 문제로 꼽았습니다.[5]",
+   "actually": {
+    "items": [
+     "**수치해석** — 비선형 방정식(뉴턴법), 미분방정식 적분, 최소제곱 맞추기.[11]",
+     "**신호 처리** — 거르기(저역 통과), 주파수 분석(FFT)으로 진동 찾기.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "잡음 속 진동 찾기 — FFT (설명용 숫자)",
+     "body": "평균 250bar 에 진폭 0.8bar 짜리 1,730Hz 진동을 넣고 그보다 큰 잡음(표준편차 2bar)을 섞어도 주파수 분석으로 찾힙니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(0)\nfs = 20000\nt = np.arange(0, 0.5, 1 / fs)\nsig = 250 + 0.8 * np.sin(2 * np.pi * 1730 * t) + rng.normal(0, 2.0, t.size)\nspec = np.abs(np.fft.rfft(sig - sig.mean()))\nprint(f\"가장 센 진동 {np.fft.rfftfreq(t.size, 1/fs)[spec.argmax()]:.0f} Hz\")\n# 가장 센 진동 1730 Hz"
+    }
+   ],
+   "how_far": "표본화 주파수·앨리어싱·창 함수 같은 기본을 알고 실제 데이터에 써 본 적이 있으면 됩니다 {추론}.",
+   "refs": [
+    5,
+    11,
+    20
+   ],
+   "study": [
+    "dspguide",
+    "numpy-fft"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "기계·항공 공부를 하고 소프트웨어를 실무로 짜 본 사람, 또는 그 반대[1]",
+   "학생 로켓 팀에서 엔진 시험 데이터를 분석하고 모델과 맞춰 본 사람[1][5]",
+   "시뮬레이션 결과를 측정과 비교해 '왜 다른지'를 끝까지 파고드는 사람[1]",
+   "모델 코드부터 그걸 쓰는 웹 포털까지 혼자 끝까지 만드는 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][21]",
+   "호손 근무다 — 원격 근무 이야기는 공고에 없다[1]",
+   "물리 기초 없이 웹 개발만 해 온 사람에게는 업무 대부분이 낯설다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "탱크·배관·분사기·연소실로 된 간단한 망을 노드와 가지로 그리고, 어떤 식을 어디서 푸는지 설명해 보세요.",
+   "a": "업무 첫 줄의 집중 매개변수 모델.[1][11]"
+  },
+  {
+   "q": "시험에서 연소실 압력이 모델 예측보다 2% 낮게 나왔습니다. 센서는 몇 개뿐입니다. 어떤 순서로 원인을 좁히겠어요?",
+   "a": "드문 계측으로 이상 해결하기.[1][9][10]"
+  },
+  {
+   "q": "추력을 10% 올리려면 터보펌프 쪽에서 무엇이 바뀌어야 하나요?",
+   "a": "엔진 사이클 해석과 힘 균형.[1][14]"
+  },
+  {
+   "q": "엔진 모델을 비행 몬테카를로에 넣을 때 엔진마다 다른 성능을 어떤 분포로 넣고, 몇 번 돌려야 하나요?",
+   "a": "비행 몬테카를로 업무와 NASA 지침.[1][12]"
+  },
+  {
+   "q": "같은 시험 데이터로 두 사람이 다른 예측값을 냈습니다. 도구를 어떻게 만들어야 이런 일이 안 생기나요?",
+   "a": "자동화·재현성·도구 표준화 업무.[1][6]"
+  }
+ ],
+ "resources": [
+  {
+   "id": "gtc2015",
+   "title": "GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)",
+   "by": "SpaceX Adam Lichtl · Stephen Jones",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI",
+   "why": "회사 사람이 직접 말한 '왜 엔진을 시뮬레이션하나' — 엔진 안은 볼 수 없고, 연소는 온도에 지수로 민감하다. 업무 ①④의 배경."
+  },
+  {
+   "id": "sutton-rpe",
+   "title": "Rocket Propulsion Elements (9판)",
+   "by": "George P. Sutton · Oscar Biblarz · Wiley · 2017",
+   "kind": "book",
+   "lang": "en",
+   "level": "입문",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/rocket-propulsion-elements-978-1-118-75365-1",
+   "why": "추력·비추력·c*·엔진 사이클·터보펌프 힘 균형의 표준 교과서. 업무 ②④와 우대 '열역학·유동' 줄."
+  },
+  {
+   "id": "kr-liquid-rocket",
+   "title": "액체로켓엔진",
+   "by": "김철웅 · 경문사 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%95%A1%EC%B2%B4%EB%A1%9C%EC%BC%93%EC%97%94%EC%A7%84%20%EA%B9%80%EC%B2%A0%EC%9B%85",
+   "why": "액체 로켓 엔진 용어를 우리말로 먼저 잡는다. 존재는 출판사 정오표로 확인했고[29] 목차는 보지 못했다."
+  },
+  {
+   "id": "mitx-thermofluids",
+   "title": "Thermal-Fluids Engineering 1: Basics of Thermodynamics and Hydrostatics",
+   "by": "MITx",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openlearning.mit.edu/courses-programs/mitx-courses/thermal-fluids-engineering-1-basics-thermodynamics-and-hydrostatics",
+   "why": "컴퓨터공학 전공자가 열역학 기초를 무료로 채운다[30]. 자격 '공학·이공계 학사'와 우대 '열역학' 줄."
+  },
+  {
+   "id": "gfssp",
+   "title": "Generalized Fluid System Simulation Program (GFSSP) 문서",
+   "by": "NASA Marshall Space Flight Center",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/20150016531",
+   "why": "공개된 집중 매개변수 유체 망 프로그램의 짜임 — 노드에서 질량·에너지, 가지에서 운동량을 푼다. 업무 ①과 우대 '집중 매개변수' 줄의 본보기."
+  },
+  {
+   "id": "nasa-cea",
+   "title": "Chemical Equilibrium with Applications (CEA)",
+   "by": "NASA Glenn Research Center",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www1.grc.nasa.gov/research-and-engineering/ceaweb/",
+   "why": "혼합비·압력을 넣으면 연소 온도·c*·비추력이 나오는 NASA 계산 프로그램. 업무 ② 사이클 해석과 우대 '열화학' 줄."
+  },
+  {
+   "id": "cantera",
+   "title": "Cantera",
+   "by": "Cantera Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://cantera.org/",
+   "why": "파이썬에서 화학 평형·반응 속도를 계산하는 공개 라이브러리. 메탄 연소 반응 메커니즘을 직접 돌려 본다(업무 ④)."
+  },
+  {
+   "id": "hanson-mc",
+   "title": "Applying Monte Carlo Simulation to Launch Vehicle Design and Requirements Analysis (NASA/TP-2010-216447)",
+   "by": "John M. Hanson · Bernard B. Beard · NASA MSFC · 2010",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/20100038453",
+   "why": "발사체 몬테카를로를 몇 번 돌리고 어떻게 요구사항을 확인하는지. 업무 ⑤ '비행 몬테카를로'."
+  },
+  {
+   "id": "brunton-kutz",
+   "title": "Data-Driven Science and Engineering (2판)",
+   "by": "Steven L. Brunton · J. Nathan Kutz · Cambridge University Press · 2022",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://databookuw.com/",
+   "why": "SVD·희소 회귀(SINDy)·제어·물리 기반 기계학습을 한 권으로. 우대 '데이터 기반 분석'·'동역학 모델링' 줄."
+  },
+  {
+   "id": "raissi-pinn",
+   "title": "Physics-informed neural networks (Journal of Computational Physics 378)",
+   "by": "M. Raissi · P. Perdikaris · G.E. Karniadakis · 2019",
+   "kind": "doc",
+   "lang": "en",
+   "level": "심화",
+   "url": "https://doi.org/10.1016/j.jcp.2018.10.045",
+   "why": "PINN 원 논문 — 순문제와 역문제(모수 찾기). 우대 'PINN' 줄. 저자 공개 코드도 있다."
+  },
+  {
+   "id": "karniadakis-piml",
+   "title": "Physics-informed machine learning (Nature Reviews Physics 3)",
+   "by": "G.E. Karniadakis 외 · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "level": "심화",
+   "url": "https://doi.org/10.1038/s42254-021-00314-5",
+   "why": "PINN 이 잘 되는 곳과 안 되는 곳을 정리한 글. 우대 'PINN' 줄에서 한계까지 말하려면."
+  },
+  {
+   "id": "astrom-murray",
+   "title": "Feedback Systems: An Introduction for Scientists and Engineers (2판)",
+   "by": "Karl J. Åström · Richard M. Murray · Princeton University Press",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://fbswiki.org/",
+   "why": "상태 공간 모델·안정성·PID 를 무료로. 우대 '동역학 모델링'·'피드백 제어' 줄."
+  },
+  {
+   "id": "labbe-kalman",
+   "title": "Kalman and Bayesian Filters in Python",
+   "by": "Roger R. Labbe",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python",
+   "why": "몇 개 센서로 안 보이는 값을 추정하는 칼만 필터를 노트북으로 직접 돌리며 배운다. 업무 ③과 우대 '드문 측정으로 원인 찾기'."
+  },
+  {
+   "id": "dspguide",
+   "title": "The Scientist and Engineer's Guide to Digital Signal Processing",
+   "by": "Steven W. Smith",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.dspguide.com/",
+   "why": "표본화·필터·FFT 를 수식 적게 설명하는 무료 책. 우대 '신호 처리' 줄."
+  },
+  {
+   "id": "numpy-fft",
+   "title": "NumPy · Discrete Fourier Transform (numpy.fft)",
+   "by": "NumPy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://numpy.org/doc/stable/reference/routines.fft.html",
+   "why": "위 FFT 예시를 직접 돌리는 데 쓴 함수의 공식 문서."
+  },
+  {
+   "id": "pytest-docs",
+   "title": "pytest documentation",
+   "by": "pytest",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.pytest.org/",
+   "why": "모델 코드에 시험을 붙이는 기본 도구. 우대 '잘 시험된 백엔드 코드'와 업무 ⑦ 자동화."
+  },
+  {
+   "id": "git-book-ko",
+   "title": "Pro Git (한국어판)",
+   "by": "Scott Chacon · Ben Straub",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://git-scm.com/book/ko/v2",
+   "why": "버전 관리를 우리말로. 우대 '버전 관리·CI' 줄."
+  },
+  {
+   "id": "react-ko",
+   "title": "React 공식 문서(한국어)",
+   "by": "Meta",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://ko.react.dev/",
+   "why": "포털 화면을 만드는 데. 우대 '프론트엔드' 줄."
+  },
+  {
+   "id": "angular-docs",
+   "title": "Angular 공식 문서",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://angular.dev/",
+   "why": "SpaceX 사내 앱이 쓰는 프레임워크[7]. 우대 '프론트엔드' 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "1. 엔진이 어떻게 힘을 내나 — 열·유체 기초와 사이클",
+   "time": "3~4주",
+   "goal": "추력·비추력·c*·혼합비를 말로 설명하고, 펌프 일 = 터빈 일 식을 세울 수 있다.",
+   "task": "CEA(또는 Cantera)로 액체산소·메탄의 혼합비를 2.6~3.8 로 바꿔 가며 연소 온도·c* 표와 그래프를 만든다.",
+   "resources": [
+    "mitx-thermofluids",
+    "kr-liquid-rocket",
+    "sutton-rpe",
+    "nasa-cea",
+    "gtc2015"
+   ]
+  },
+  {
+   "title": "2. 집중 매개변수 망 모델을 직접 짜기",
+   "time": "3주",
+   "goal": "노드·가지 망을 식으로 세우고 뉴턴법으로 풀며, 시간에 따라 바뀌는 판도 적분할 수 있다.",
+   "task": "탱크 → 배관 → 분사기 → 연소실 → 목으로 된 가상 엔진 망을 파이썬으로 짜고, 입구 압력을 계단으로 바꿨을 때 연소실 압력이 따라가는 모습을 그린다.",
+   "resources": [
+    "gfssp",
+    "astrom-murray",
+    "cantera"
+   ]
+  },
+  {
+   "title": "3. 드문 센서로 모델 맞추고 원인 찾기",
+   "time": "3주",
+   "goal": "측정 몇 개로 모수를 맞추고, 칼만 필터로 안 보이는 값을 추정하며, FFT 로 진동을 찾는다.",
+   "task": "2단계 모델로 가상 시험 데이터를 만들고 잡음을 섞은 뒤 센서 3개만 남긴다. '필터가 30% 막혔다'를 몰래 넣고, 남은 센서로 그 막힘을 찾아내는 스크립트를 짠다.",
+   "resources": [
+    "labbe-kalman",
+    "brunton-kutz",
+    "dspguide",
+    "numpy-fft"
+   ]
+  },
+  {
+   "title": "4. 몬테카를로와 제어",
+   "time": "2주",
+   "goal": "엔진 퍼짐을 분포로 넣어 결과의 범위를 내고, PI 제어로 목표 압력을 맞출 수 있다.",
+   "task": "모수 3개를 분포로 뽑아 2,000번 돌린 추력 히스토그램과 1~99% 범위, PI 제어 이득을 바꾼 계단 응답 세 개를 한 보고서로 만든다.",
+   "resources": [
+    "hanson-mc",
+    "astrom-murray"
+   ]
+  },
+  {
+   "title": "5. 도구로 내기 — 시험·CI·포털",
+   "time": "2~3주",
+   "goal": "모델을 시험 붙은 패키지로 만들고, 다른 사람이 쓰는 웹 포털로 낸다.",
+   "task": "가상 시험 CSV 를 올리면 모델 예측과 겹쳐 그리고 엔진별 잔차 표를 보여 주는 작은 웹 앱(DB·API·React 또는 Angular)을 만들고, pytest 를 CI 에 건다. 여유가 있으면 3단계 문제를 PINN 으로도 풀어 비교한다.",
+   "resources": [
+    "pytest-docs",
+    "git-book-ko",
+    "react-ko",
+    "angular-docs",
+    "raissi-pinn"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **Level I $125,000~$150,000 · Level II $145,000~$175,000** — 같은 팀 '추진 엔지니어' 공고보다 하한이 $25,000 높다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level I(하한)",
+    "value": "$125,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "단계와 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level II(하한~상한)",
+    "value": "$145,000 ~ $175,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "다음 단계. 막대는 하한 [1]"
+   },
+   {
+    "label": "같은 팀 Propulsion Engineer, Propulsion Simulation & Data Analysis · L1",
+    "value": "L1 $100,000 ~ $130,000 · L2 $115,000 ~ $160,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "업무 8줄이 같은 추진 엔지니어 자리. 막대는 L1 하한 [2]"
+   },
+   {
+    "label": "Site Reliability Engineer (Raptor) · L1",
+    "value": "L1 $125,000 ~ $150,000 · L2 $145,000 ~ $175,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 Raptor 조직의 소프트웨어 자리 — 범위가 이 공고와 같다. 막대는 L1 하한 [4]"
+   },
+   {
+    "label": "Simulation Software Engineer (Vehicle Engineering) · L1",
+    "value": "L1 $125,000 ~ $160,000 · L2 $145,000 ~ $195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손의 기체 시뮬레이션 소프트웨어 자리. 막대는 L1 하한 [27]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식·스톡옵션·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"
+   }
+  ],
+  "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 범위가 공개돼 있습니다 [24]. 같은 팀 업무를 '추진 엔지니어' 이름으로 뽑는 공고는 하한이 $25,000 낮아,[2] 소프트웨어 직군 표가 따로 있는 것으로 보입니다 {추론}. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식·스톡옵션 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 회사 정책에 따른 유급 병가(법 기준 이상)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [26]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [25]. 공고 근무지는 'Hawthorne, CA'다 [1]."
+ },
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Propulsion Simulation & Data Analysis (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8581299002?gh_jid=8581299002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "우리 수집본으로 읽음 — 팀 소개(힘 균형·최적 제어·보정, 이상 원인 분석, 수백 대 엔진·시뮬레이션·시험)·업무 8·자격 3·우대 15, 기본급 Level I·II, 복리후생 문단, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Propulsion Engineer, Propulsion Simulation & Data Analysis (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8696839002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 팀·같은 업무 8줄의 추진 엔지니어 자리 — '소프트웨어 1년'이 우대로, 프론트엔드·백엔드 줄 없음. Level 1 $100k~130k, Level 2 $115k~160k"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Propulsion Fluids Analyst (Raptor Systems Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8605143002",
+   "kind": "posting",
+   "date": "2026-12-10 수집",
+   "note": "같은 Raptor 시스템 엔지니어링 — Sinda/Fluint·STAR-CCM+·자체 코드, 시동~정지·비행 모든 단계, 시험·비행 데이터로 검증, 통합 시스템 모델 정리, 전유량 다단 연소"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8633999002",
+   "kind": "posting",
+   "date": "2026-12-12 수집",
+   "note": "Raptor 조직의 HPC·저장소·Infiniband, ANSYS·StarCCM+ 배포, 리눅스·윈도우 서버. Level 1 $125k~150k, Level 2 $145k~175k"
+  },
+  {
+   "n": 5,
+   "title": "insideHPC · GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)",
+   "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI",
+   "kind": "company",
+   "date": "2015",
+   "note": "SpaceX 연구 책임자·시뮬레이션 그룹 리드의 발표, 자막 전부 읽음 — 엔진 안은 바깥 계측으로만 본다, 연소 불안정, 시간·길이 규모, 반응 속도의 온도 민감성, 메탄 반응 325개·물질 53개, 적응 격자·웨이블릿 압축. 11년 전 말이라 지금 방식과 다를 수 있다"
+  },
+  {
+   "n": 6,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "SpaceX Software Delivery Engineering 인터뷰 — 책임 엔지니어(재현→수정→리뷰→병합 뒤 시험), 자체 CI 월 약 100만 빌드, 파이썬(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 7,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "Application Software 매니저 인터뷰 — 사내 ERP, C#·.NET·Angular·PostgreSQL, 텔레메트리 저장소(Kafka·HBase), 조립 라인 옆 자리(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 8,
+   "title": "Wikipedia · SpaceX Raptor",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Raptor",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "전유량 다단 연소, 액체산소·메탄, 혼합비 3.6, 터보펌프 2개. 해수면 추력 Raptor 1 185tf · Raptor 2 230tf · Raptor 3 250tf(2026-05 첫 비행). 회사 발표 카드를 옮긴 기사들은 Raptor 3 를 280tf 로 적어 값이 갈린다"
+  },
+  {
+   "n": 9,
+   "title": "TechCrunch · FAA completes investigation into SpaceX's second fiery Starship test",
+   "url": "https://techcrunch.com/2024/02/26/faa-completes-investigation-into-spacexs-second-fiery-starship-test",
+   "kind": "news",
+   "date": "2024-02-26",
+   "note": "2차 비행 부스터 — 액체산소 필터 막힘으로 산화제 터보펌프 입구 압력 저하, 엔진 고장. FAA 가 원인과 고칠 일 17가지를 받아들임(검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 10,
+   "title": "Space.com · SpaceX reveals why its Starship Flight 8 Ship exploded, failure traced to 'flash' in rocket's engines",
+   "url": "https://www.space.com/space-exploration/private-spaceflight/spacex-knows-why-its-starship-flight-8-ship-exploded-traced-to-flash-in-rocket-engines",
+   "kind": "news",
+   "date": "2025-05",
+   "note": "상단 중앙 Raptor 한 대의 하드웨어 고장 → 추진제가 섞여 점화. McGregor 에서 100번 넘는 긴 연소 시험, 재현 확인, 단열 보강(SpaceX 발표를 옮긴 기사, 검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "NASA NTRS · Generalized Fluid System Simulation Program (GFSSP) Version 6",
+   "url": "https://ntrs.nasa.gov/citations/20150016531",
+   "kind": "reference",
+   "date": "2015",
+   "note": "NASA MSFC 의 유체 망 프로그램 — 노드(질량·에너지·성분 보존)와 가지(운동량), 뉴턴-랩슨과 연속 대입의 혼합 풀이, 실제 유체·상변화·펌프·터빈. 다른 기관의 공개 도구"
+  },
+  {
+   "n": 12,
+   "title": "NASA · Applying Monte Carlo Simulation to Launch Vehicle Design and Requirements Analysis (NASA/TP-2010-216447)",
+   "url": "https://ntrs.nasa.gov/citations/20100038453",
+   "kind": "reference",
+   "date": "2010-09",
+   "note": "Hanson·Beard, NASA MSFC — 발사체 설계·요구사항 확인에 몬테카를로 쓰는 법, 필요한 실행 횟수, 중요도 표집"
+  },
+  {
+   "n": 13,
+   "title": "Raissi · Perdikaris · Karniadakis · Physics-informed neural networks (Journal of Computational Physics 378, 686–707)",
+   "url": "https://doi.org/10.1016/j.jcp.2018.10.045",
+   "kind": "reference",
+   "date": "2019",
+   "note": "PINN 원 논문 — 데이터 기반 풀이(순문제)와 식 발견(역문제)"
+  },
+  {
+   "n": 14,
+   "title": "Sutton · Biblarz · Rocket Propulsion Elements (9판, Wiley)",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/rocket-propulsion-elements-978-1-118-75365-1",
+   "kind": "reference",
+   "date": "2017",
+   "note": "추력·비추력·특성 속도, 엔진 사이클, 터보펌프"
+  },
+  {
+   "n": 15,
+   "title": "NASA Glenn · Chemical Equilibrium with Applications (CEA)",
+   "url": "https://www1.grc.nasa.gov/research-and-engineering/ceaweb/",
+   "kind": "reference",
+   "note": "화학 평형 연소 계산 — 로켓 성능(온도·c*·비추력)"
+  },
+  {
+   "n": 16,
+   "title": "Cantera",
+   "url": "https://cantera.org/",
+   "kind": "reference",
+   "note": "화학 평형·반응 속도·열역학 공개 라이브러리"
+  },
+  {
+   "n": 17,
+   "title": "Brunton · Kutz · Data-Driven Science and Engineering (2판, Cambridge)",
+   "url": "https://databookuw.com/",
+   "kind": "reference",
+   "date": "2022",
+   "note": "SVD·희소 회귀(SINDy)·데이터 기반 제어"
+  },
+  {
+   "n": 18,
+   "title": "Åström · Murray · Feedback Systems (2판, Princeton)",
+   "url": "https://fbswiki.org/",
+   "kind": "reference",
+   "note": "상태 공간 모델, 안정성, PID"
+  },
+  {
+   "n": 19,
+   "title": "Roger Labbe · Kalman and Bayesian Filters in Python",
+   "url": "https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python",
+   "kind": "reference",
+   "note": "칼만 필터·상태 추정 무료 교재(주피터 노트북)"
+  },
+  {
+   "n": 20,
+   "title": "Steven W. Smith · The Scientist and Engineer's Guide to Digital Signal Processing",
+   "url": "https://www.dspguide.com/",
+   "kind": "reference",
+   "note": "표본화·필터·FFT"
+  },
+  {
+   "n": 21,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 22,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 24,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 25,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 26,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 27,
+   "title": "SpaceX 채용 · Simulation Software Engineer (Vehicle Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8829312002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "Level 1 $125k~160k, Level 2 $145k~195k"
+  },
+  {
+   "n": 28,
+   "title": "Karniadakis 외 · Physics-informed machine learning (Nature Reviews Physics 3, 422–440)",
+   "url": "https://doi.org/10.1038/s42254-021-00314-5",
+   "kind": "reference",
+   "date": "2021",
+   "note": "물리 기반 기계학습 정리 — 잘 되는 곳과 한계"
+  },
+  {
+   "n": 29,
+   "title": "경문사 · 『액체로켓엔진』 정오표 (김철웅, 2020-11-20 펴냄)",
+   "url": "https://www.kyungmoon.com/data/item/1652669751/file/982985700_n4EUQC0c_2aa2f5795805237acf21d03c3351cdb1824a527b.pdf",
+   "kind": "reference",
+   "note": "출판사가 올린 정오표로 책 이름·지은이·펴낸날을 확인(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 30,
+   "title": "MITx · Thermal-Fluids Engineering 1: Basics of Thermodynamics and Hydrostatics",
+   "url": "https://openlearning.mit.edu/courses-programs/mitx-courses/thermal-fluids-engineering-1-basics-thermodynamics-and-hydrostatics",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "Raptor 모델링 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고의 팀 소개, 같은 팀·같은 조직의 다른 공고 셋, 2015년 GTC 연소 시뮬레이션 발표(자막 전부 읽음, 11년 전이라 지금과 다를 수 있다), 2021년 Stack Overflow Blog 인터뷰(다른 팀)입니다. SpaceX 공식 갱신 페이지는 자바스크립트로만 그려져 읽지 못해, 비행 이상 원인은 회사 발표를 옮긴 기사로 실었습니다. 집중 매개변수 모델·몬테카를로·PINN 의 '보통 이런 것'은 NASA 공개 도구·지침과 논문으로 보였고, 이 팀이 그대로 하는지는 공개되지 않았습니다. 예시 숫자(압력·저항·c*·진동수)는 모두 설명용 가정이고 코드는 직접 돌렸습니다. Raptor 3 추력은 출처마다 250tf·280tf 로 갈립니다."
+}
