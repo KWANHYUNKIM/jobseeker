@@ -4,7 +4,8 @@
  "role": "Software Engineer - Simulation & Flight Systems",
  "team": "Special Programs — 모든 비행 시스템의 차세대 기술을 탐색·검증하는 시뮬레이션·비행 소프트웨어 팀",
  "jobs": [
-  "ats-greenhouse:spacex:8735368002"
+  "ats-greenhouse:spacex:8735368002",
+  "ats-greenhouse:spacex:8943827002"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -13,6 +14,32 @@
   "oneline": "항공우주 경험은 필요 없다고 공고가 직접 적은 **시스템 언어(C++·Rust·Go) + 실시간 스트리밍** 자리입니다.[1] 기술 문은 학위+1년 또는 실무 3년이지만, 실제 문턱은 ITAR 신분과 최고 기밀 인가 — 미국 시민이 아니면 사실상 지원이 어렵습니다 {추론}."
  },
  "lines": [
+  {
+   "section": "task",
+   "quote": "Contribute to all aspects of software engineering and product development producing highly reliable software across all areas of the application suite",
+   "short": "설계·구현·시험·배포까지 개발의 전 과정을 맡아, 여러 앱 묶음 전체를 믿을 만하게 만드는 일.",
+   "why": "공고는 이 자리가 비행 시스템을 분석·시뮬레이션·시제품하는 사내 도구를 설계·개발·시험하고, 새 기능을 **처음부터 끝까지 맡는다(full ownership)**고 적었습니다.[5] 그 도구는 비행 시스템을 제어하고 시험하는 데 쓰인다고 했습니다.[5] 시험 도구가 틀리면 비행 소프트웨어가 맞는지도 알 수 없으므로 '아주 믿을 만한' 이 앞에 붙습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**한 기능을 끝까지** — 요구를 듣고, 설계하고, C++ 로 짜고, 단위 시험을 붙이고, CI 에 올려 배포한다.[5][27] {추론}",
+     "**묶음 전체** — '애플리케이션 스위트'는 여러 프로그램이 한 묶음으로 도는 것 — 시뮬레이터·데이터 스트리밍·화면·저장이 한 체계로 이어진다 {추론}.",
+     "**시험 층** — 회사는 비행 코드를 단위 시험 → 컨테이너 안 시뮬레이션 → 실물 하드웨어(HITL) 순서로 시험한다고 했다.[4] 이 도구가 그 중간 층을 이룬다 {추론}.",
+     "**자동 시험** — 회사 CI 는 시뮬레이션·HITL 시험을 자동으로 돌리고 결과를 모은다고 했다.[2]"
+    ]
+   },
+   "study": [
+    "so-test",
+    "infoq-js",
+    "fowler-ci"
+   ],
+   "how_far": "혼자 다 하라는 뜻보다 '내 기능은 내가 끝까지 책임진다'는 뜻으로 읽힙니다 {추론}. 최소선은 자기가 만든 기능을 시험·배포·장애 대응까지 해 본 경험 한 건을 설명할 수 있는 것입니다 {추론}.",
+   "refs": [
+    2,
+    4,
+    5,
+    27
+   ]
+  },
   {
    "section": "task",
    "quote": "Rapidly develop prototypes that prove key design concepts and quantify technical constraints",
@@ -34,6 +61,29 @@
     3,
     5,
     8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop prototypes to prove out key design concepts and quantify technical constraints",
+   "short": "핵심 설계가 되는지 시제품으로 빨리 증명하고, 한계(속도·용량·지연)를 숫자로 재는 일.",
+   "why": "같은 팀 시뮬레이션·비행 시스템 공고의 첫 업무와 거의 같은 문장입니다.[1][5] 이 공고는 팀의 도구가 '시제품(prototyping)'을 돕는다고 적어,[5] 시제품이 이 자리의 일상 업무로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**개념 증명** — 새 통신 방식·자료 형식을 작게 붙여 돌아가는지 본다 {추론}.",
+     "**한계를 숫자로** — 비행 컴퓨터 제어 주기는 10Hz·50Hz, 텔레메트리는 20~100ms 간격이라고 했다.[3] 처리가 그 주기 안에 드는지 잰다 {추론}.",
+     "**병목 찾기** — 어느 함수가 시간을 쓰는지 플레임 그래프로 본다.[25]"
+    ]
+   },
+   "study": [
+    "flame-graphs"
+   ],
+   "how_far": "앞의 같은 뜻 줄과 같습니다 — 며칠~몇 주 안에 돌아가는 것을 내놓고 측정 결과를 표로 보이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5,
+    25
    ]
   },
   {
@@ -89,6 +139,39 @@
     1,
     3,
     4,
+    5,
+    14,
+    21,
+    41
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop modules for real-time data streaming of flight systems data",
+   "short": "비행 시스템 데이터를 실시간으로 받아 풀고 나누는 모듈을 만드는 일.",
+   "why": "공고는 이 팀의 도구가 비행 시스템을 '제어하고 시험하는' 고성능 앱이라고 적었습니다.[5] 드래곤 소프트웨어 리드는 텔레메트리가 20~100ms 마다 오는 키·값 흐름이라고 설명했습니다.[3]",
+   "actually": {
+    "intro": "같은 팀 다른 공고의 '고성능 모듈' 줄과 같은 일입니다 — 그 줄의 패킷 예제를 같이 봅니다.",
+    "items": [
+     "**받기·풀기** — 소켓으로 이진 자료를 받아 머리(발신처·순번·길이)를 푼다. 우주 업계 공통 표준(CCSDS)이 이런 꼴이다.[14] 스페이스X 가 이 꼴을 쓰는지는 공개되지 않았다 {추론}.",
+     "**잃음 찾기** — 순번이 건너뛰면 도중에 잃은 것이다.[14]",
+     "**나누기** — 같은 흐름을 화면·저장·자동 판정이 함께 읽는다.[41] {추론}",
+     "**C++ 로** — 이 공고는 최신 C++ 를 자격으로 두어,[5] 받는 스레드와 푸는 스레드를 C++ 표준 스레드·원자 연산으로 나누게 된다.[21] {추론}"
+    ]
+   },
+   "level": {
+    "basic": "소켓으로 바이트를 받아 비트 연산으로 머리 풀기",
+    "work": "생산자·소비자 스레드와 버퍼, 손실·순서 뒤바뀜 찾기, 처리량·지연 측정",
+    "team": "복사를 줄여 초당 수만 건을 풀고 여러 소비자에게 나누기 {추론}"
+   },
+   "study": [
+    "ccsds-spp",
+    "cpp-pro",
+    "ddia"
+   ],
+   "how_far": "최소선은 C++ 로 소켓에서 이진 자료를 읽어 풀고, 초당 몇 건을 몇 ms 지연으로 처리하는지 재 본 경험입니다 {추론}.",
+   "refs": [
+    3,
     5,
     14,
     21,
@@ -182,6 +265,32 @@
   },
   {
    "section": "task",
+   "quote": "Maintain highest standards of excellence, never settling for the status quo",
+   "short": "지금 돌아간다고 멈추지 않고, 품질 기준을 가장 높게 두고 계속 고쳐 나가라는 태도 요구.",
+   "why": "공고는 이 팀의 소프트웨어가 앞으로의 임무 성공에 결정적이고, '소프트웨어 모범 관행을 아끼는' 사람을 찾는다고 적었습니다.[5] 같은 팀 다른 공고의 '신뢰성·성능·확장성을 계속 높인다' 줄과 같은 방향입니다.[1]",
+   "actually": {
+    "items": [
+     "**측정 → 개선** — 느리거나 자주 실패하는 곳을 숫자로 찾고 고친다.[25][29]",
+     "**시험 붙이기** — 고칠 때마다 다시 깨지지 않게 시험을 더한다.[26] {추론}",
+     "**코드 검토** — 남의 코드·내 코드를 기준에 맞춰 다시 본다. 최신 C++ 규칙 모음이 그 기준 예다.[43] {추론}"
+    ]
+   },
+   "study": [
+    "cpp-core-guidelines",
+    "sre-slo"
+   ],
+   "how_far": "기술 요건이 아니라 태도입니다 {추론}. 면접에서 '돌아가던 것을 더 낫게 바꾼' 사례 하나를 전후 숫자로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    25,
+    26,
+    29,
+    43
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Partner closely with engineers and customers to design and deliver new features that dramatically improve system capabilities and performance",
    "short": "엔지니어·고객 곁에서 필요를 듣고, 시스템을 크게 낫게 하는 기능을 설계해 내놓는 일.",
    "why": "공고는 이 시스템을 '한계를 밀어붙이는 엔지니어들'이 쓴다고 적었습니다.[1] 회사 CI 조직도 사용자가 같은 건물의 엔지니어라 바로 피드백을 받는다고 했습니다.[2] '고객'이 누구인지는 공고에 없지만, Special Programs 가 기밀 사업을 하는 팀이라 정부 쪽 고객일 수 있습니다 {추론}.",
@@ -247,6 +356,51 @@
   },
   {
    "section": "qualification",
+   "quote": "Bachelor's degree in computer science, math, or engineering",
+   "short": "컴퓨터과학·수학·공학 학사 학위 — 이 공고는 학위 대신 경력으로 갈음하는 길이 없다.",
+   "why": "같은 팀 시뮬레이션 공고는 학위 없이 실무 3년도 받지만,[1] 이 C++ 인가 공고는 학위만 적었습니다.[5] 같은 팀 HITL 인가 공고도 학위만 적습니다.[7]",
+   "how_far": "자격 조건입니다. 학위가 없다면 '실무 3년' 길이 열린 같은 팀 다른 공고 쪽이 맞습니다.[1] {추론}",
+   "refs": [
+    1,
+    5,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in software development, programming in modern C++",
+   "short": "최신 C++(C++11 이후 문법·표준 라이브러리)로 실제 개발을 1년 이상 해 본 경험.",
+   "why": "스페이스X 비행 소프트웨어는 초창기부터 C++ 가 중심이라고 했습니다.[3] 다른 공고가 C++·Rust·Go 중 하나를 받는 것과 달리,[1] 이 공고는 제목부터 C++ 입니다.[5]",
+   "actually": {
+    "intro": "'modern C++'은 보통 C++11 이후의 쓰는 법을 말합니다 {추론}.",
+    "items": [
+     "**자원은 객체가 쥔다(RAII)** — 메모리·파일·락을 객체 수명에 묶어 빠짐없이 풀게 한다.[43]",
+     "**스마트 포인터** — `unique_ptr`·`shared_ptr` 로 누가 메모리를 가졌는지 드러낸다.[42][43]",
+     "**옮기기(move)** — 큰 버퍼를 복사하지 않고 넘긴다. 스트리밍에서 복사를 줄이는 기본 도구다.[42] {추론}",
+     "**표준 동시성** — `std::thread`·`mutex`·`atomic` 이 표준 라이브러리에 있다.[21]"
+    ]
+   },
+   "level": {
+    "basic": "클래스·참조·STL 컨테이너, CMake 빌드",
+    "work": "RAII·스마트 포인터·move, 스레드와 원자 연산, 단위 시험 붙이기",
+    "team": "비행 쪽 C++ 코드를 읽고 고치며 실시간 처리량 맞추기 {추론}"
+   },
+   "study": [
+    "cpp-pro",
+    "cpp-core-guidelines"
+   ],
+   "how_far": "'1년'은 학교 과제가 아니라 일로 C++ 를 쓴 기간으로 읽힙니다 {추론}. 최소선은 RAII·스마트 포인터·move 를 왜 쓰는지 설명하고, 스레드 둘이 자료를 주고받는 코드를 짤 수 있는 것입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5,
+    21,
+    42,
+    43
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
    "short": "입사 뒤 미국 최고 기밀(Top Secret) 인가를 받아 계속 유지하는 것이 고용 조건이라는 뜻.",
    "why": "인가는 개인이 따는 자격증이 아니라 고용주가 정부에 조사를 요청하는 것이고, 최고 기밀 조사(Tier 5)는 SF-86 질문서로 시작합니다.[31] 받은 뒤에도 최고 기밀·Q 보유자는 적어도 5년마다 재조사를 받습니다.[30]",
@@ -305,6 +459,19 @@
   },
   {
    "section": "qualification",
+   "quote": "Note that an active clearance may provide the opportunity for you to work on sensitive SpaceX missions. If so, you will be subject to pre-employment drug and random drug and alcohol testing",
+   "short": "인가가 있으면 민감한 임무에 들어갈 수 있고, 그때는 입사 전·불시 약물·알코올 검사를 받는다는 안내.",
+   "why": "같은 팀 다른 공고와 같은 안내 문장입니다(구두점만 다름).[1][5] 국방부 계약 회사는 민감한 직위 직원에게 약물 검사 프로그램을 두어야 하고,[34] 인가 판정 기준에도 약물 사용이 한 항목으로 들어 있습니다.[33] 공고는 인가 보유자가 기밀 사업에 정식 투입되면 기본급의 10%(연 최대 2만 달러)를 더 준다고 적었습니다.[5]",
+   "how_far": "능력 요건이 아니라 받아들일 근무 조건입니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    33,
+    34
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Able to work extended hours and weekends when necessary to support proposal or critical project timelines",
    "short": "제안서 마감이나 중요한 일정 앞에서는 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
    "why": "'제안서(proposal)'라는 말은 이 팀이 정부 사업 제안에도 관여한다는 뜻으로 읽힙니다 {추론}. 같은 팀 다른 공고에도 같은 줄이 있습니다.[1][7]",
@@ -312,6 +479,17 @@
    "refs": [
     1,
     7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work extended hours and weekends when needed",
+   "short": "필요할 때는 긴 시간·주말에도 일할 의향이 있어야 한다는 조건.",
+   "why": "같은 팀 다른 공고는 '제안서나 중요한 일정을 위해'라고 이유를 붙였고,[1] 이 공고는 이유 없이 '필요할 때'만 적었습니다.[5]",
+   "how_far": "늘 그렇다는 뜻이 아니라 '필요할 때'입니다.[5] 근무 방식에 대한 동의 조건입니다 {추론}.",
+   "refs": [
+    1,
+    5
    ]
   },
   {
@@ -417,6 +595,41 @@
   },
   {
    "section": "preference",
+   "quote": "Experience with data serialization formats such as JSON, YAML, XML and Protobuf",
+   "short": "값을 바이트로 바꿔 주고받는 형식(JSON·YAML·XML·Protobuf)을 상황에 맞게 골라 써 본 경험.",
+   "why": "실시간 비행 데이터 스트리밍이 업무에 있어,[5] 자료를 어떤 꼴로 실어 보낼지가 처리량을 좌우합니다 {추론}. JSON 은 글자 기반 교환 형식이고,[17] YAML 은 사람이 읽기 쉬운 형식이며,[18] XML 은 태그로 구조를 적는 형식입니다.[44] Protobuf 는 같은 일을 더 작고 빠르게 하는 이진 형식입니다.[15]",
+   "actually": {
+    "items": [
+     "**사람이 고치는 것** — 시나리오·설정은 YAML·JSON 이 흔하다 {추론}.",
+     "**빠르게 흐르는 것** — 이진 형식은 필드 이름을 싣지 않아 작다.[16]",
+     "**형(type)** — XML 은 값이 모두 글자라, 숫자인지 참·거짓인지는 읽는 쪽 약속(스키마)이 정한다.[44] {추론}",
+     "**앞뒤 호환** — Protobuf 는 새 필드를 더해도 옛 코드가 모르는 필드를 건너뛰고 읽는다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 텔레메트리 한 건을 네 형식으로 (값은 가상, 직접 돌린 출력)",
+     "body": "같은 다섯 값을 JSON·YAML·XML·고정 이진 꼴로 적어 크기를 봅니다. 이진 꼴은 머리에 필드 순서를 약속해 두어야 읽을 수 있습니다.",
+     "lang": "python",
+     "code": "import json, struct, yaml\nimport xml.etree.ElementTree as ET\n\n# 같은 텔레메트리 한 건을 네 가지로 적어 크기 비교 (값은 가상)\nrec = {\"apid\": 100, \"seq\": 42, \"t_ms\": 1734300000123, \"alt_m\": 1207.5, \"ok\": True}\nj = json.dumps(rec, separators=(\",\", \":\")).encode()\ny = yaml.safe_dump(rec, sort_keys=False).encode()\nx = ET.Element(\"tlm\")\nfor k, v in rec.items():\n    ET.SubElement(x, k).text = str(v)\nxb = ET.tostring(x)\nb = struct.pack(\">HIQf?\", rec[\"apid\"], rec[\"seq\"], rec[\"t_ms\"], rec[\"alt_m\"], rec[\"ok\"])\nfor name, data in ((\"JSON\", j), (\"YAML\", y), (\"XML\", xb), (\"binary\", b)):\n    print(f\"{name:6s} {len(data):3d} bytes\")\nprint(json.loads(j) == yaml.safe_load(y))   # 글자 형식끼리는 같은 값으로 돌아온다\nprint(x.find(\"ok\").text, type(x.find(\"ok\").text).__name__)  # XML 은 전부 글자 — 형은 읽는 쪽이 정한다\nprint(struct.unpack(\">HIQf?\", b))\n# JSON    67 bytes\n# YAML    61 bytes\n# XML    100 bytes\n# binary  19 bytes\n# True\n# True str\n# (100, 42, 1734300000123, 1207.5, True)"
+    }
+   ],
+   "study": [
+    "protobuf-docs",
+    "ddia"
+   ],
+   "how_far": "넷 모두 깊이 알 필요는 없습니다 {추론}. 최소선은 '설정엔 YAML, 고속 흐름엔 이진 형식'처럼 고른 이유를 크기·속도·호환으로 설명하고, Protobuf 메시지에 필드를 더해도 옛 코드가 깨지지 않는 이유를 말할 수 있는 것입니다.[15][16] {추론}",
+   "refs": [
+    5,
+    15,
+    16,
+    17,
+    18,
+    44
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Experience delivering robust and scalable software applications",
    "short": "죽지 않고, 사용량이 늘어도 버티는 소프트웨어를 실제로 내놓아 본 경험.",
    "why": "공고는 이 팀의 소프트웨어가 '임무에 결정적'이라고 적었습니다.[1] 회사 CI 는 일꾼 기계를 계속 다시 짓고 하드웨어를 더하며 규모를 키워 왔다고 했습니다.[2]",
@@ -432,6 +645,21 @@
   },
   {
    "section": "preference",
+   "quote": "Experience in software development delivering robust and scalable software applications",
+   "short": "죽지 않고, 사용량이 늘어도 버티는 소프트웨어를 실제로 내놓아 본 경험.",
+   "why": "공고는 이 팀이 확장 가능한 고성능 앱을 만들고, '높은 보증(high-assurance)' 체계를 짓는다고 적었습니다.[5] 같은 팀 다른 공고에도 거의 같은 우대 줄이 있습니다.[1]",
+   "study": [
+    "sre-slo"
+   ],
+   "how_far": "남이 매일 쓰는 소프트웨어를 배포하고, 장애를 겪고, 고친 경험이면 됩니다 {추론}. 가용성·지연 목표를 숫자로 두고 재 본 적이 있으면 더 좋습니다.[29] {추론}",
+   "refs": [
+    1,
+    5,
+    29
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Experience with Python, Java, or C#",
    "short": "시스템 언어 말고 도구·서버를 빨리 만드는 언어(파이썬·자바·C#) 하나를 써 본 경험.",
    "why": "회사 CI 조직은 시험 실행·빌드 조율·웹 서버를 파이썬으로 쓴다고 했습니다.[2] 고성능 모듈은 C++·Rust·Go, 둘레의 도구·분석은 이런 언어로 나뉘는 구성으로 보입니다 {추론}.",
@@ -442,6 +670,23 @@
    "how_far": "하나면 됩니다. 시험 쪽 주 언어가 파이썬이라 파이썬이 가장 무난합니다 {추론}.",
    "refs": [
     2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Python, Java or Go",
+   "short": "C++ 말고 도구·서버를 빨리 만드는 언어(파이썬·자바·Go) 하나를 써 본 경험.",
+   "why": "회사 CI 조직은 시험 실행·빌드 조율·웹 서버를 파이썬으로 쓴다고 했습니다.[2] 다른 공고는 이 칸에 C# 을 두었고,[1] 이 공고는 대신 Go 를 둡니다.[5] Go 는 고루틴·채널로 동시 처리를 쉽게 짜는 언어입니다.[20]",
+   "study": [
+    "jump2py",
+    "go-tour"
+   ],
+   "how_far": "하나면 됩니다. 시험 자동화와 이어지는 파이썬이 가장 무난하고, 스트리밍 둘레 서버를 짤 일이 있다면 Go 도 쓸모가 있습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    5,
+    20
    ]
   },
   {
@@ -486,6 +731,26 @@
     1,
     2,
     24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with database systems such as Postgres, MySql or Oracle.",
+   "short": "시험·실행 기록을 담는 관계형 DB(PostgreSQL·MySQL·Oracle)를 설계하고 SQL 로 다뤄 본 경험.",
+   "why": "회사 CI 플랫폼은 PostgreSQL 을 중심으로 빌드 정보·시험 결과를 둔다고 했습니다.[2] 셋 모두 SQL 로 다루는 관계형 DB 라, 하나를 익히면 나머지로 옮겨 가기 쉽습니다 {추론}.",
+   "level": {
+    "basic": "JOIN·GROUP BY·인덱스",
+    "work": "실행 기록 표 설계, 집계로 실패율·지연 분포 보기",
+    "team": "쌓이는 시계열 자료를 시간 범위로 나누고 느린 쿼리를 실행계획으로 고치기 {추론}"
+   },
+   "study": [
+    "pg-explain"
+   ],
+   "how_far": "실행·결과 표를 설계하고, 느린 쿼리를 실행계획(EXPLAIN — DB 가 쿼리를 어떤 순서로 돌릴지 보여 주는 것)으로 찾아 고칠 수 있으면 됩니다.[24][45] {추론}",
+   "refs": [
+    2,
+    24,
+    45
    ]
   },
   {
@@ -872,6 +1137,32 @@
    "url": "https://kafka.apache.org/intro",
    "kind": "reference",
    "note": "이벤트 스트리밍 — 기록을 주제(토픽)별로 쌓고 여러 소비자가 각자 위치에서 읽는다"
+  },
+  {
+   "title": "cppreference · C++ reference",
+   "url": "https://en.cppreference.com/w/cpp",
+   "kind": "reference",
+   "note": "C++11~C++26 표준 기능별 문서",
+   "n": 42
+  },
+  {
+   "title": "C++ Core Guidelines",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "kind": "reference",
+   "note": "Bjarne Stroustrup · Herb Sutter 편, 최신 C++ 를 쓰는 규칙 모음",
+   "n": 43
+  },
+  {
+   "title": "W3C · Extensible Markup Language (XML) 1.0",
+   "url": "https://www.w3.org/TR/xml/",
+   "kind": "reference",
+   "n": 44
+  },
+  {
+   "title": "MySQL 8.4 Reference Manual",
+   "url": "https://dev.mysql.com/doc/refman/8.4/en/",
+   "kind": "reference",
+   "n": 45
   }
  ],
  "caveat": "스페이스X 는 Special Programs 의 스트리밍 구조, 데이터 형식, 쓰는 도구를 공개하지 않았습니다. 회사 근거는 이 공고, 같은 팀 C++·HITL·풀스택 공고, 차량 시뮬레이션·CI 팀 공고, 2021년 Stack Overflow 블로그 인터뷰, 2020년 InfoQ 보도(회사 엔지니어 발언 인용)뿐이고 도구 구성은 그 시점 것입니다. 우주 패킷(CCSDS)·Protobuf·Kafka 는 우주 업계·공개 문서로 '보통 이런 것'을 보인 것이지 이 팀이 쓴다는 근거가 아닙니다. 800만 시간 숫자는 회사 원문이 아니라 보도 인용입니다. 예제의 숫자는 모두 가상이고 직접 돌린 출력입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다.",
@@ -1106,6 +1397,17 @@
    "level": "심화",
    "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B5%AC%EA%B8%80%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%8A%94%20%EC%9D%B4%EB%A0%87%EA%B2%8C%20%EC%9D%BC%ED%95%9C%EB%8B%A4",
    "why": "큰 조직의 설계·시험·CI 를 어떻게 굴리나. 우대 '설계·개발 기본기'."
+  },
+  {
+   "id": "cpp-core-guidelines",
+   "title": "C++ Core Guidelines",
+   "by": "Bjarne Stroustrup · Herb Sutter (편)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "why": "자격 '최신 C++ 1년'에서 '최신'이 무엇을 뜻하는지 — 스마트 포인터·RAII·소유권 규칙을 규칙 번호로 익힌다. 자원 관리(R)·동시성(CP) 장부터."
   }
  ],
  "study_path": [
@@ -1254,5 +1556,6 @@
   "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
   "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [40]",
   "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [38]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [39]. 드래곤 항전 시험대도 호손에 있다 [10]."
- }
+ },
+ "updated_at": "2026-12-16"
 }
