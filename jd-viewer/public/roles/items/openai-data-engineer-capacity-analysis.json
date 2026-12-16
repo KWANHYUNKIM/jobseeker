@@ -1,0 +1,947 @@
+{
+  "id": "openai-data-engineer-capacity-analysis",
+  "company": "OpenAI",
+  "role": "Data Engineer, Capacity Analysis & Tooling",
+  "team": "Analytics · 컴퓨트 용량 분석",
+  "jobs": [
+    "ats-ashby:OpenAI:e9551d67-d247-483f-8e5b-1d6002ce9f3a"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "OpenAI가 가진 GPU·CPU·저장장치·네트워크가 **얼마나 있고, 어떻게 쓰이고, 얼마가 드는지**를 한 줄로 잇는 파이프라인과 데이터 모델을 만듭니다. 예측보다 모자랄 때 '수요가 늘었나, 납품이 밀렸나, 장비가 고장 났나'를 숫자로 가를 수 있게 하는 자리입니다.[1]",
+    "env": "회사 컴퓨트는 2023년 약 0.2GW에서 2025년 약 1.9GW로 늘었고[4], 2026년 4월에 2029년 목표였던 10GW를 넘겼다고 밝혔습니다[3]. 사내 데이터 플랫폼은 600PB·7만 개 데이터셋 규모입니다.[9] 엔지니어링·연구·재무 팀이 이 데이터를 씁니다.[1]",
+    "oneline": "AI 회사의 '컴퓨트 가계부'를 만드는 데이터 엔지니어. 모델이 아니라 **조달·청구·장비·스케줄러 기록을 맞대보고 비용을 나누는 일**이 중심입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Build and operate pipelines that collect procurement records, cloud provider data, infrastructure inventory, and workload telemetry.",
+      "short": "구매 기록·클라우드 청구·장비 목록·작업 사용량을 매일 모아 오는 파이프라인을 만들고 돌린다.",
+      "why": "공고는 예측과 실제가 어긋날 때 계획 기록(구매·계약)과 인프라 원격 측정(telemetry, 장비가 스스로 보내는 사용량·상태 기록)을 이어야 원인을 설명할 수 있다고 적었습니다.[1] 이 네 원본은 서로 다른 팀·회사가 따로 관리하므로 한곳에 모으는 것이 첫 일입니다.{추론}",
+      "actually": {
+        "intro": "보통 이런 원본을 모읍니다. OpenAI 내부 원본 목록은 공개되지 않았습니다.{추론}",
+        "items": [
+          "**구매·계약 기록** — 어떤 GPU를 몇 장, 언제까지, 어느 부지·클라우드로 받기로 했나. 보통 재무·구매 시스템에서 하루 한 번 내보낸다.{추론}",
+          "**클라우드 청구 데이터** — 클라우드 회사가 주는 사용량·요금 파일. 업계는 여러 회사의 청구 파일을 같은 칸으로 맞추는 공개 규격(FOCUS)을 만들어 쓴다.[10]",
+          "**장비 목록(inventory)** — 랙·노드·GPU 일련번호와 위치. OpenAI는 2021년 글에서 7,500 노드 쿠버네티스 클러스터를 팀별로 나눠 썼다고 밝혔습니다.[5]",
+          "**작업 사용량** — 스케줄러가 어떤 작업에 어느 노드를 줬는지, GPU가 실제로 얼마나 바빴는지. GPU 상태·사용률은 NVIDIA DCGM 같은 도구가 모은다.[13]",
+          "**적재 주기와 재실행** — 원본마다 늦게 오거나 고쳐서 다시 오므로, 날짜 단위로 다시 돌려도 같은 결과가 나오게(멱등) 만든다. Airflow는 이 단위를 DAG·태스크로 적는다.[19]"
+        ]
+      },
+      "how_far": "어느 원본을 가져올지는 계획·재무 팀과 정합니다. 개발자는 **가져오는 코드, 실패 알림, 다시 돌리기**까지 맡고, 원본 시스템 자체를 고치지는 않습니다.{추론}",
+      "refs": [1, 5, 10, 13, 19],
+      "study": ["fde-ko", "airflow-docs", "focus-spec"]
+    },
+    {
+      "section": "task",
+      "quote": "Reconcile contracted, delivered, provisioned, allocated, and consumed capacity by resource, region, and provider.",
+      "short": "계약 → 납품 → 설치 → 배정 → 사용, 다섯 숫자를 자원·지역·공급사별로 맞대본다.",
+      "why": "공고는 부족분이 생기면 '납품이 밀렸나, 장비 일부가 못 쓰는 상태인가'를 가려야 한다고 적었습니다.[1] 같은 회사의 Capacity Systems 공고도 계약 → 도착 → 정상 → 배정 → 결과를 한 장부로 잇는 것을 일로 적었습니다.[8]",
+      "actually": {
+        "items": [
+          "**다섯 칸 정의** — contracted(계약)·delivered(납품)·provisioned(설치해 쓸 수 있게 켬)·allocated(팀에 배정)·consumed(실제 사용). 칸마다 원본이 다르다.{추론}",
+          "**같은 키로 잇기** — 자원 종류(H100·GB200 등)·지역·공급사(자체 데이터센터·클라우드 A·B)를 공통 키로 맞춘다. 원본마다 이름이 다르니 대응표를 둔다.{추론}",
+          "**칸 사이 차이 보기** — 계약−납품은 공급 지연, 납품−설치는 설치·고장, 배정−사용은 놀고 있는 자원이다.{추론}",
+          "**단위 맞추기** — 계약은 메가와트·랙, 운영은 노드·GPU 장 수로 적힌다. 환산 규칙을 표로 둔다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "어느 칸에서 새나 — 가상의 두 줄",
+          "body": "가상의 숫자입니다. H100 줄은 '배정 → 사용'에서 600장이 새고(놀고 있음), GB200 줄은 '계약 → 납품'에서 1,800장이 샙니다(납품 지연). 같은 '부족'이라도 원인이 다릅니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "stages = [\"contracted\", \"delivered\", \"provisioned\", \"allocated\", \"consumed\"]\nrows = {\n    (\"H100\", \"us-tx\", \"cloudA\"): [4000, 4000, 3900, 3700, 3100],\n    (\"GB200\", \"us-tx\", \"own\"):   [6000, 4200, 3800, 3500, 3300],\n}\nfor key, vals in rows.items():\n    print(key)\n    for i in range(1, len(stages)):\n        gap = vals[i - 1] - vals[i]\n        print(f\"  {stages[i-1]:>11} -> {stages[i]:<11} gap {gap:5d}\")\n# ('H100', 'us-tx', 'cloudA')\n#    contracted -> delivered   gap     0\n#     delivered -> provisioned gap   100\n#   provisioned -> allocated   gap   200\n#     allocated -> consumed    gap   600\n# ('GB200', 'us-tx', 'own')\n#    contracted -> delivered   gap  1800\n#     delivered -> provisioned gap   400\n#   provisioned -> allocated   gap   300\n#     allocated -> consumed    gap   200"
+        }
+      ],
+      "how_far": "무엇을 '설치됨'·'배정됨'으로 셀지는 계획·운영 팀이 정합니다. 개발자는 그 정의를 **조인 키와 검증 규칙으로 못 박아** 날마다 같은 기준으로 다섯 숫자가 나오게 합니다.{추론}",
+      "refs": [1, 8],
+      "study": ["sql-levelup", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Work with Engineering and Finance to define utilization metrics and build data models that attribute usage and cost to products, services, and workloads.",
+      "short": "'사용률'을 어떻게 셀지 정하고, 쓴 양과 돈을 제품·서비스·작업별로 나누는 모델을 만든다.",
+      "why": "공고는 엔지니어링·연구·재무가 사용량과 비용 변화를 회사 전체 합계에서 작업 하나까지 따라 내려가게 하는 것이 목표라고 적었습니다.[1] CFO 글은 컴퓨트 투입을 수요 신호에 맞춰 단계적으로 늘린다고 했습니다 — 어느 제품이 얼마를 쓰는지 알아야 가능한 판단입니다.[4]",
+      "actually": {
+        "items": [
+          "**사용률 정의** — 배정된 GPU 시간 대비 작업이 잡은 시간인지, GPU 연산 장치가 실제로 바빴던 비율인지. DCGM은 GPU 활동 지표를 여러 개 따로 준다.[13]",
+          "**비용 나누기(allocation)** — 공유 자원 비용을 쓴 양대로 나누는 규칙. FinOps 재단은 이 일을 '할당' 역량으로 정리하고 태그·계정·공유 비용 분배를 다룬다.[11]",
+          "**놀고 있는 몫** — 아무도 안 쓴 시간의 비용을 누구에게 붙일지(공통비로 둘지 배정받은 팀에 붙일지) 재무와 정한다.[11]",
+          "**모델 모양** — 사용량·비용을 사실(fact) 표로, 제품·팀·지역을 차원(dimension) 표로 두는 차원 모델링이 흔하다.[18]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "하루 GPU 시간과 비용을 제품별로 — 가상의 숫자",
+          "body": "하루 비용 300만 달러를 GPU 시간 비율로 나눈 가장 단순한 규칙입니다. 놀고 있던 7,000시간 몫 14만 달러를 누구에게 붙일지가 재무와 정할 부분입니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "gpu_hours = {\"chatgpt\": 52000, \"api\": 31000, \"research\": 60000, \"idle\": 7000}\ncost_total = 3_000_000\nused = sum(v for k, v in gpu_hours.items() if k != \"idle\")\nrate = cost_total / sum(gpu_hours.values())\nfor k, v in gpu_hours.items():\n    print(f\"{k:9s} {v:6d} h  ${v*rate:10,.0f}\")\nprint(f\"utilization {used/sum(gpu_hours.values()):.1%}  rate ${rate:.2f}/GPU-h\")\n# chatgpt    52000 h  $ 1,040,000\n# api        31000 h  $   620,000\n# research   60000 h  $ 1,200,000\n# idle        7000 h  $   140,000\n# utilization 95.3%  rate $20.00/GPU-h"
+        }
+      ],
+      "how_far": "지표의 뜻과 나누는 규칙은 재무·엔지니어링이 같이 정합니다. 개발자는 **정의를 문서와 SQL 한 벌로 고정**하고, 같은 숫자가 어디서 읽어도 같게 나오게 합니다.{추론}",
+      "refs": [1, 4, 11, 13, 18],
+      "study": ["finops-allocation", "kimball", "dcgm"]
+    },
+    {
+      "section": "task",
+      "quote": "Build historical datasets that let planners and data scientists compare supply and demand forecasts with actual deliveries and usage.",
+      "short": "그때 예측했던 값과 실제 값을 나란히 볼 수 있게, 예측을 덮어쓰지 않고 쌓아 둔다.",
+      "why": "예측이 얼마나 틀렸는지 재려면 '그 시점의 예측'이 남아 있어야 합니다. 예측 교재는 예측 오차를 따로 재서 방법을 고르라고 합니다.[21] 구글 SRE 책은 수요 예측과 용량 계획을 자연 증가와 큰 사건 수요로 나눠 봅니다.[20]",
+      "actually": {
+        "items": [
+          "**스냅숏 쌓기** — 예측 표에 '만든 날(snapshot)' 칸을 두고, 고친 예측도 새 줄로 쌓는다.{추론}",
+          "**시점 조회** — \"3개월 전에 본 11월 공급 예측\"과 \"11월 실제 납품\"을 같은 키로 붙인다.{추론}",
+          "**천천히 바뀌는 차원** — 부지 이름·팀 소속이 바뀌어도 과거 줄이 옛 값으로 남게 하는 기법(SCD)을 쓴다.[18]",
+          "**오차 지표** — 예측 시점별 오차율, 늘 한쪽으로 틀리는지(치우침).[21]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "예측한 달과 실제를 붙이는 SQL — 가상의 숫자",
+          "body": "10월 공급을 7월에는 9,000장, 9월에는 8,200장으로 봤고 실제는 7,900장이었습니다. 시점이 가까울수록 오차가 줄어드는지 보는 표입니다(sqlite 로 직접 돌린 출력).",
+          "lang": "sql",
+          "code": "select f.month, f.snapshot, f.gpus as planned, a.gpus as actual,\n       round(100.0*(a.gpus-f.gpus)/f.gpus,1) as err_pct\nfrom forecast f join actual a using(month)\norder by f.month, f.snapshot;\n-- ('2026-10', '2026-07', 9000, 7900, -12.2)\n-- ('2026-10', '2026-09', 8200, 7900, -3.7)\n-- ('2026-11', '2026-08', 10000, 9300, -7.0)\n-- ('2026-11', '2026-10', 9100, 9300, 2.2)"
+        }
+      ],
+      "how_far": "예측 모델은 계획 담당자·데이터 과학자가 만듭니다. 이 자리는 **예측과 실제를 같은 키·같은 시점 기준으로 붙인 표**를 만들어 주는 데까지입니다.[1]",
+      "refs": [1, 18, 20, 21],
+      "study": ["fpp3", "kimball", "sql-levelup"]
+    },
+    {
+      "section": "task",
+      "quote": "Combine scheduling and fleet health data to distinguish idle resources from unavailable ones and measure how much capacity teams reclaim or share.",
+      "short": "스케줄러 기록과 장비 상태를 합쳐 '놀고 있는 GPU'와 '고장·점검으로 못 쓰는 GPU'를 가른다.",
+      "why": "공고는 부족분의 원인 중 하나로 '장비 일부를 쓸 수 없는 상태'를 들었습니다.[1] 놀고 있는 자원은 다른 팀에 돌리면 되지만, 못 쓰는 자원은 고쳐야 해서 대응이 다릅니다.{추론}",
+      "actually": {
+        "items": [
+          "**스케줄러 상태** — Slurm은 노드를 IDLE(비어 있음)·ALLOCATED(작업 중)·DRAINED(관리자가 빼 둠)·DOWN(쓸 수 없음) 등으로 적는다.[12]",
+          "**쿠버네티스 쪽** — 고장 노드는 taint(오염 표시)를 달아 새 작업이 안 오게 한다.[14] OpenAI는 2021년 글에서 노드를 상시 점검해 문제가 있으면 빼낸다고 밝혔습니다.[5]",
+          "**장비 상태** — DCGM은 GPU 진단과 상태 점검(health check)을 준다.[13] 스케줄러에는 '비어 있음'인데 상태 점검이 실패한 노드는 '못 씀'으로 센다.{추론}",
+          "**되찾은·나눈 용량** — 한 팀이 놀리던 GPU를 다른 팀이 가져다 쓴 시간을 따로 세어 '공유로 아낀 양'을 보인다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 IDLE 이라도 — 가상의 노드 다섯 대",
+          "body": "n3은 스케줄러에는 IDLE 이지만 GPU 오류가 있어 '못 씀'으로 셉니다. 스케줄러만 보면 놀고 있는 GPU가 16장이지만, 상태를 합치면 쓸 수 있는 빈 GPU는 8장뿐입니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "nodes = [\n    (\"n1\", 8, \"ALLOCATED\", \"ok\"),\n    (\"n2\", 8, \"IDLE\", \"ok\"),\n    (\"n3\", 8, \"IDLE\", \"xid_error\"),\n    (\"n4\", 8, \"DRAINED\", \"ok\"),\n    (\"n5\", 8, \"DOWN\", \"no_heartbeat\"),\n]\nbuckets = {\"busy\": 0, \"idle (usable)\": 0, \"unavailable\": 0}\nfor name, gpus, state, health in nodes:\n    if state in (\"DOWN\", \"DRAINED\") or health != \"ok\":\n        buckets[\"unavailable\"] += gpus\n    elif state == \"IDLE\":\n        buckets[\"idle (usable)\"] += gpus\n    else:\n        buckets[\"busy\"] += gpus\nprint(buckets)\n# {'busy': 8, 'idle (usable)': 8, 'unavailable': 24}"
+        }
+      ],
+      "how_far": "고장을 고치는 것은 인프라 팀입니다. 이 자리는 **두 기록을 시간 단위로 겹쳐 상태를 가르는 규칙과 표**를 만들고, 규칙이 바뀌면 과거도 다시 계산할 수 있게 합니다.{추론}",
+      "refs": [1, 5, 12, 13, 14],
+      "study": ["slurm-sinfo", "dcgm", "k8s-7500"]
+    },
+    {
+      "section": "task",
+      "quote": "Automate checks for missing, stale, or conflicting records. Work with source owners to correct discrepancies and verify backfills.",
+      "short": "빠진 기록·오래된 기록·서로 다른 기록을 자동으로 잡고, 원본 담당과 고친 뒤 다시 채운 값을 확인한다.",
+      "why": "원본이 넷 이상이면 하나만 늦어도 합계가 틀립니다.{추론} dbt는 빈 값·중복·참조 끊김 검사(data tests)와 원본이 얼마나 오래됐는지 보는 신선도 검사(source freshness)를 기본으로 둡니다.[15][16]",
+      "actually": {
+        "items": [
+          "**빠짐(missing)** — 구매 기록에는 있는데 장비 목록에 없는 랙. 외부 조인으로 한쪽에만 있는 줄을 찾는다.{추론}",
+          "**오래됨(stale)** — 원본의 마지막 적재 시각이 기준보다 오래되면 경고. dbt source freshness가 이 검사를 한다.[16]",
+          "**충돌(conflicting)** — 같은 랙이 두 원본에서 다른 지역으로 적힘. 어느 쪽을 고칠지는 원본 담당과 정한다.{추론}",
+          "**다시 채우기(backfill) 확인** — 원본이 과거 기록을 고쳐 다시 보내면, 고치기 전·후 합계 차이를 보고 기대한 만큼만 바뀌었는지 본다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "세 가지 검사 — 가상의 원본",
+          "body": "클라우드 청구 파일이 7일째 안 왔고, rack-17은 두 원본의 지역이 다르고, rack-18은 장비 목록에 없습니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "from datetime import date\ntoday = date(2026, 12, 16)\nsources = {\"procurement\": date(2026, 12, 15), \"cloud_billing\": date(2026, 12, 9),\n           \"inventory\": date(2026, 12, 16)}\nfor name, last in sources.items():\n    lag = (today - last).days\n    print(f\"{name:14s} last={last} lag={lag}d\", \"STALE\" if lag > 2 else \"ok\")\ninv = {\"rack-17\": \"us-tx\"}\nproc = {\"rack-17\": \"us-oh\", \"rack-18\": \"us-tx\"}\nfor r in sorted(set(inv) | set(proc)):\n    a, b = inv.get(r), proc.get(r)\n    if a is None or b is None:\n        print(r, \"MISSING in\", \"inventory\" if a is None else \"procurement\")\n    elif a != b:\n        print(r, \"CONFLICT\", a, \"vs\", b)\n# procurement    last=2026-12-15 lag=1d ok\n# cloud_billing  last=2026-12-09 lag=7d STALE\n# inventory      last=2026-12-16 lag=0d ok\n# rack-17 CONFLICT us-tx vs us-oh\n# rack-18 MISSING in inventory"
+        }
+      ],
+      "how_far": "원본을 고치는 것은 원본 담당 팀입니다. 이 자리는 **검사를 파이프라인 안에 넣고, 어긋남을 담당자에게 알리고, 고친 뒤 다시 채운 값을 검증**하는 데까지입니다.[1]",
+      "refs": [1, 15, 16],
+      "study": ["dbt-tests", "fde-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Publish datasets that teams can query independently, with clear metric definitions, data lineage, and known gaps in coverage.",
+      "short": "다른 팀이 묻지 않고 바로 쓰게 데이터를 열되, 지표 뜻·어디서 왔는지·빠진 범위를 같이 적는다.",
+      "why": "OpenAI 사내 데이터 에이전트 글은 7만 개 데이터셋에서 비슷한 표를 가르기 어렵다는 점, 그래서 표의 계보(lineage, 위·아래 표 관계)와 사람이 쓴 표·열 설명, 핵심 지표의 공식 정의를 맥락으로 쓴다고 밝혔습니다.[9] 이 공고의 데이터도 같은 플랫폼에서 읽힐 것입니다.{추론}",
+      "actually": {
+        "items": [
+          "**지표 정의 문서** — '사용률'·'가용 GPU'의 분자·분모와 제외 조건을 한 곳에 적는다.{추론}",
+          "**계보(lineage)** — 이 표가 어느 원본·어느 작업에서 왔는지 기록한다. OpenLineage는 작업·데이터셋·실행 기록을 남기는 공개 규격이다.[17]",
+          "**알려진 빈틈** — \"클라우드 B는 11월부터만 있음\", \"자체 부지 X는 GPU 사용률 미수집\"처럼 덮지 못한 범위를 표 설명에 적는다.[1]",
+          "**사람이 읽는 설명** — 표·열 설명을 채워 두면 사람과 사내 에이전트 모두 맞는 표를 고른다.[9]"
+        ]
+      },
+      "how_far": "정의 자체는 지표를 쓰는 팀과 합의합니다. 개발자는 **표·설명·계보·빈틈을 같이 내보내는 것**을 완성으로 봅니다 — 숫자만 열면 끝이 아닙니다.[1]",
+      "refs": [1, 9, 17],
+      "study": ["openlineage", "data-agent-blog"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with software engineers and technical program managers to use the same validated data in planning tools, forecasts, and financial reports.",
+      "short": "계획 도구·예측·재무 보고가 모두 검증된 같은 데이터를 쓰게 개발자·TPM과 맞춘다.",
+      "why": "같은 회사의 Capacity Systems 공고는 계획 일을 시트에서 소프트웨어로 옮기는 '기록 시스템'을 만든다고 적었습니다 — 이 자리가 만든 데이터를 그 도구가 읽습니다.[8] 구글의 용량 계획 도구 Auxon 사례도 여러 팀이 같은 입력을 쓰게 하는 것이 핵심 과제였습니다.[26]",
+      "actually": {
+        "items": [
+          "**한 벌의 데이터** — 계획 도구용·재무 보고용 표를 따로 만들지 않고 같은 검증된 표에서 파생시킨다.{추론}",
+          "**계약처럼 다루기** — 칸 이름·단위·갱신 주기를 바꿀 때 쓰는 팀에 미리 알린다.{추론}",
+          "**TPM과 일정 맞추기** — TPM(기술 프로그램 매니저)이 분기 계획·재무 마감 일정에 맞춰 데이터가 언제 확정되는지 묻는다.{추론}"
+        ]
+      },
+      "refs": [8, 26],
+      "study": ["sre-auxon", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "BS, MS, or PhD in Computer Science, Data Engineering, Information Systems, or a related technical discipline, or equivalent industry experience.",
+      "short": "컴퓨터·데이터·정보시스템 쪽 학위, 또는 그만한 실무 경력이면 된다.",
+      "why": "공고는 학위와 '같은 수준의 업계 경력'을 같이 적어 학위를 필수로 두지 않았습니다.[1]",
+      "how_far": "학위가 없으면 아래 5년 경력 줄과 이력서의 데이터 플랫폼 결과물로 대신 보입니다.{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years of experience building production data platforms or large-scale data engineering systems.",
+      "short": "실제 서비스에 쓰인 데이터 플랫폼을 5년 넘게 만든 경력 — 신입 자리가 아니다.",
+      "why": "다른 팀이 매일 기대는 숫자를 혼자 책임지는 자리라, 늦은 원본·재처리·정의 변경을 겪어 본 경력을 요구합니다.{추론} 공고 급여 범위($266K~$385K)도 경력직 범위입니다.[1]",
+      "how_far": "'운영(production)'이 핵심 낱말입니다 — 분석용 일회성 스크립트가 아니라 **매일 돌고, 실패를 알리고, 다른 팀이 기대는** 파이프라인을 만든 경험을 이력서에 적습니다.{추론}",
+      "refs": [1],
+      "study": ["fde-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong proficiency in Python and SQL.",
+      "short": "파이썬으로 수집·검사 코드를, SQL로 맞대보기·집계 모델을 막힘없이 쓴다.",
+      "why": "공고의 기술 칸은 파이썬과 SQL 둘입니다.[1] OpenAI 사내 데이터 에이전트 글에서도 데이터 작업은 SQL과 파이썬·Spark로 이뤄집니다.[9]",
+      "level": {
+        "basic": "JOIN · GROUP BY · 외부 조인으로 한쪽에만 있는 줄 찾기 / 파이썬으로 API·파일 읽어 표로 만들기",
+        "work": "윈도우 함수로 상태 이력·시점 조회 · 증분 적재 · 테스트 있는 파이썬 패키지",
+        "team": "다섯 칸(계약~사용)을 여러 원본의 키로 맞대보는 쿼리와, 그 결과를 검사하는 코드"
+      },
+      "refs": [1, 9],
+      "study": ["sql-levelup", "fde-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience designing and building scalable ETL/ELT pipelines.",
+      "short": "원본에서 꺼내 변환해 싣는 파이프라인(ETL/ELT)을 규모가 커져도 버티게 설계해 본 경험.",
+      "why": "업무①의 네 원본을 날마다 싣는 일이 그대로 ETL/ELT입니다.[1] ETL은 변환 뒤 싣고, ELT는 먼저 창고에 싣고 그 안에서 SQL로 변환합니다.{추론}",
+      "actually": {
+        "items": [
+          "**증분 적재** — 매번 전부 다시 읽지 않고 바뀐 날짜·줄만 읽는다.{추론}",
+          "**재실행해도 같게** — 같은 날짜를 두 번 돌려도 줄이 두 배가 되지 않게(덮어쓰기·병합).[19]",
+          "**의존 순서** — 원본 적재 → 검사 → 맞대보기 → 공개 표 순서를 DAG로 적는다.[19]"
+        ]
+      },
+      "refs": [1, 19],
+      "study": ["airflow-docs", "fde-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience modeling structured and unstructured datasets for analytical or application use cases.",
+      "short": "표 데이터와 문서·로그 같은 비정형 데이터를 분석·서비스에 쓰기 좋게 모델링해 본 경험.",
+      "why": "구매 기록은 계약서·견적서 같은 문서로 오기도 합니다.{추론} 우대 사항에 문서 처리·RAG가 함께 적힌 것도 비정형 원본을 다룰 일이 있다는 신호입니다.[1]",
+      "actually": {
+        "items": [
+          "**정형** — 사용량·비용을 사실 표, 자원·팀·지역을 차원 표로 두는 차원 모델링.[18]",
+          "**비정형** — 계약 문서에서 수량·납기·지역을 뽑아 표의 칸으로 만든다(뽑은 값과 원문 위치를 같이 남긴다).{추론}",
+          "**용도에 맞추기** — 분석용은 넓고 이력이 남는 표, 계획 도구용은 지금 값 한 줄이 빨리 나오는 표.{추론}"
+        ]
+      },
+      "refs": [1, 18],
+      "study": ["kimball", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong understanding of data quality, governance, lineage, and metadata management.",
+      "short": "데이터 품질·관리 규칙·계보·메타데이터를 왜 하고 어떻게 하는지 안다.",
+      "why": "업무⑥(자동 검사)과 업무⑦(정의·계보·빈틈 공개)을 요건으로 다시 적은 줄입니다.[1] OpenAI 사내 데이터 에이전트도 메타데이터 서비스와 표 계보를 맥락으로 씁니다.[9]",
+      "actually": {
+        "items": [
+          "**품질** — 빈 값·중복·참조 끊김·신선도 검사.[15][16]",
+          "**관리 규칙(governance)** — 누가 이 표의 주인인지, 누가 읽을 수 있는지, 정의를 바꾸는 절차.{추론}",
+          "**계보** — 작업 실행마다 입력·출력 데이터셋을 기록한다.[17]",
+          "**메타데이터** — 표·열 설명, 갱신 주기, 담당자. 사람이 쓴 설명은 사내 에이전트의 맥락 층 중 하나입니다.[9]"
+        ]
+      },
+      "refs": [1, 9, 15, 16, 17],
+      "study": ["dbt-tests", "openlineage", "data-agent-blog"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience building reliable data platforms that support production applications.",
+      "short": "분석 보고서만이 아니라 실제 앱(계획 도구 등)이 기대는 데이터 플랫폼을 믿을 만하게 운영해 본 경험.",
+      "why": "이 데이터는 계획 도구·예측·재무 보고에 쓰인다고 공고가 적었습니다.[1] 앱이 읽으면 늦거나 틀린 데이터가 곧 장애입니다.{추론}",
+      "how_far": "최소선은 **실패 알림·재실행 절차·데이터가 언제 확정되는지 약속(SLA)**을 갖춘 파이프라인을 운영해 본 것입니다.{추론}",
+      "refs": [1],
+      "study": ["ddia-ko", "fde-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Excellent communication skills and experience collaborating across engineering and infrastructure organizations.",
+      "short": "엔지니어링·인프라·재무 사람들과 '이 숫자가 왜 다른가'를 말로 풀어 맞춰 가는 능력.",
+      "why": "공고 업무의 절반이 다른 팀과 같이 하는 일입니다 — 재무와 지표 정의, 원본 담당과 어긋남 고치기, 개발자·TPM과 같은 데이터 쓰기.[1]",
+      "how_far": "면접에서는 보통 '두 팀의 숫자가 달랐을 때 어떻게 정리했나'를 묻습니다 — 정의를 글로 남기고 합의한 경험을 준비합니다.{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with one or more of the following:",
+      "short": "아래 우대 항목은 '하나 이상'이면 된다 — 다 갖출 필요는 없다.",
+      "why": "공고가 우대 목록 앞에 '하나 이상'이라고 적었습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Modern data platforms such as Snowflake, BigQuery, or Databricks",
+      "short": "클라우드 데이터 창고(Snowflake·BigQuery·Databricks) 하나를 실제로 써 봤으면 좋다.",
+      "why": "ELT의 '싣고 나서 변환'은 이런 창고 안에서 SQL로 합니다.[1] OpenAI 사내 데이터 에이전트 글은 데이터 창고에 실시간 질의를 보내고 Spark를 쓴다고 밝혔습니다 — 어느 상품인지는 적지 않았습니다.[9]",
+      "actually": {
+        "items": [
+          "저장과 계산이 나뉘어 큰 조인을 돌릴 때만 계산 자원을 쓴다.{추론}",
+          "하나를 깊이 알면 나머지로 옮기기 쉽다 — 개념(분할·클러스터링·비용 모델)이 비슷하다.{추론}"
+        ]
+      },
+      "refs": [1, 9],
+      "study": ["fde-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "dbt, Airflow, or workflow orchestration platforms",
+      "short": "SQL 변환을 관리하는 dbt, 작업 순서를 돌리는 Airflow 같은 도구 경험.",
+      "why": "OpenAI 사내 데이터 에이전트는 Airflow에 접근해 작업을 살핀다고 밝혔습니다.[9] dbt는 변환 SQL에 검사를 붙이는 표준 도구입니다.[15]",
+      "actually": {
+        "items": [
+          "**Airflow** — 원본 적재 → 검사 → 맞대보기 → 공개 표를 DAG로 묶고, 실패한 날짜만 다시 돌린다.[19]",
+          "**dbt** — 모델(SQL 파일)마다 not_null·unique·relationships 검사를 붙이고, 원본 신선도를 본다.[15][16]"
+        ]
+      },
+      "refs": [9, 15, 16, 19],
+      "study": ["airflow-docs", "dbt-tests"]
+    },
+    {
+      "section": "preference",
+      "quote": "Document processing and content extraction pipelines",
+      "short": "계약서·견적서 같은 문서에서 수량·날짜를 뽑아 표로 만드는 파이프라인 경험.",
+      "why": "구매 기록이 늘 깔끔한 표로 오지는 않습니다 — 계약 조건은 문서에 있습니다.{추론} 공고가 정형·비정형 모델링을 요건으로 둔 것과 이어집니다.[1]",
+      "actually": {
+        "items": [
+          "PDF·문서를 글자로 바꾸고, 필요한 칸(수량·납기·부지)을 뽑고, 뽑은 값을 기존 구매 표와 맞대본다.{추론}",
+          "뽑은 값마다 원문 위치를 남겨 사람이 확인할 수 있게 한다.{추론}"
+        ]
+      },
+      "refs": [1],
+      "study": ["fde-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "Vector databases and embedding infrastructure",
+      "short": "글을 숫자 벡터로 바꿔 저장·검색하는 벡터 DB와 임베딩 인프라 경험.",
+      "why": "OpenAI 사내 데이터 에이전트는 표 사용 기록·사람이 쓴 설명·코드에서 뽑은 정의를 매일 한데 모아 임베딩으로 바꿔 저장한다고 밝혔습니다.[9] 이 자리가 공개하는 데이터셋 설명도 그렇게 검색됩니다.{추론}",
+      "actually": {
+        "items": [
+          "매일 도는 오프라인 파이프라인이 설명 글을 벡터로 바꿔 넣는다.[9]",
+          "벡터 DB는 가장 비슷한 벡터 몇 개를 빠르게 찾는다. pgvector는 PostgreSQL 안에서 이 일을 하는 확장이다.[23]"
+        ]
+      },
+      "refs": [9, 23],
+      "study": ["pgvector", "data-agent-blog"]
+    },
+    {
+      "section": "preference",
+      "quote": "Retrieval-Augmented Generation (RAG) architectures",
+      "short": "필요한 문서를 먼저 찾아 언어 모델에 붙여 주는 구조(RAG) 경험.",
+      "why": "RAG는 모델이 답하기 전에 관련 문서를 찾아 입력에 붙이는 방법입니다.[22] OpenAI 사내 데이터 에이전트는 질문을 받으면 원본을 다 훑지 않고 RAG로 가장 관련 있는 맥락만 가져온다고 밝혔습니다.[9]",
+      "actually": {
+        "items": [
+          "\"지난달 텍사스 부지 가용 GPU는?\" 같은 질문에 맞는 표·지표 정의를 먼저 찾아 붙인다.{추론}",
+          "찾아 붙이는 글의 품질은 결국 표 설명·지표 정의의 품질이다 — 업무⑦과 이어진다.[9]"
+        ]
+      },
+      "refs": [9, 22],
+      "study": ["rag-paper", "data-agent-blog"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge graphs and semantic data modeling",
+      "short": "'랙은 부지에 있고, 부지는 공급사와 계약했다' 같은 관계를 그래프로 표현해 본 경험.",
+      "why": "업무②처럼 자원·지역·공급사·계약을 잇는 일은 관계가 많아 그래프로 보면 쉬울 때가 있습니다.{추론} RDF는 '주어-술어-목적어' 세 칸으로 관계를 적는 W3C 표준입니다.[24]",
+      "actually": {
+        "items": [
+          "(rack-17) —[위치]→ (us-tx 부지) —[계약]→ (공급사 A) 처럼 적고, 원본마다 다른 이름을 같은 대상에 잇는다.[24]",
+          "'의미 모델(semantic model)'은 사용률 같은 지표를 정의 한 벌로 두고 여러 도구가 같은 정의를 읽게 하는 층이다.{추론}"
+        ]
+      },
+      "refs": [24],
+      "study": ["rdf-primer"]
+    },
+    {
+      "section": "preference",
+      "quote": "Search and information retrieval systems",
+      "short": "검색 엔진·정보 검색(키워드·순위 매기기) 시스템을 만들어 본 경험.",
+      "why": "7만 개 데이터셋에서 맞는 표를 찾는 것 자체가 검색 문제입니다.[9] 이 자리가 공개하는 데이터가 사내 검색에 잘 걸리려면 설명·이름을 검색 관점에서 다듬어야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "키워드 검색과 벡터 검색을 섞어 순위를 매긴다.{추론}",
+          "검색이 맞는 표를 찾았는지 평가 질문 묶음으로 잰다 — 데이터 에이전트 글도 평가(Evals)를 돌린다고 밝혔습니다.[9]"
+        ]
+      },
+      "refs": [9],
+      "study": ["data-agent-blog", "pgvector"]
+    },
+    {
+      "section": "preference",
+      "quote": "Metadata management and data catalog platforms",
+      "short": "표를 찾고 설명·주인·계보를 관리하는 데이터 카탈로그 도구 경험.",
+      "why": "OpenAI 사내 데이터 에이전트는 메타데이터 서비스에 질의하고, 사람이 쓴 표·열 설명을 맥락으로 씁니다.[9] 업무⑦의 '지표 정의·계보·빈틈'을 담는 자리가 카탈로그입니다.[1]",
+      "actually": {
+        "items": [
+          "표마다 주인·갱신 주기·설명·민감도를 적고, 계보 그래프를 붙인다.[17]",
+          "계보는 OpenLineage 같은 규격으로 작업 실행마다 자동으로 남긴다.[17]"
+        ]
+      },
+      "refs": [1, 9, 17],
+      "study": ["openlineage"]
+    },
+    {
+      "section": "preference",
+      "quote": "Distributed data processing frameworks such as Spark or Beam",
+      "short": "한 대로 안 되는 양을 여러 대로 나눠 처리하는 Spark·Beam 경험.",
+      "why": "GPU 수십만 장의 분 단위 사용량은 한 대 메모리에 안 들어갑니다.{추론} OpenAI 사내 데이터 에이전트 글은 Spark를 사내 데이터 시스템으로 언급했습니다.[9]",
+      "actually": {
+        "items": [
+          "원격 측정을 시간·노드로 나눠 병렬로 집계한 뒤 시간 단위로 줄인다.{추론}",
+          "Beam은 같은 코드로 일괄(batch)과 흐름(stream) 처리를 쓰게 하는 모델이다.[25]"
+        ]
+      },
+      "refs": [9, 25],
+      "study": ["beam-guide", "ddia-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "AI infrastructure or hyperscale compute environments",
+      "short": "GPU 클러스터·초대형 데이터센터를 알면 다섯 칸의 단위와 새는 곳을 바로 안다.",
+      "why": "OpenAI는 Abilene 부지의 GB200 시스템에서 모델을 학습했다고 밝혔고[3], 컴퓨트를 기가와트 단위로 늘리고 있습니다.[3][4] 메가와트·랙·노드·GPU 사이 환산을 아는 사람이 업무②를 빨리 합니다.{추론}",
+      "refs": [3, 4],
+      "study": ["openai-compute-blog", "k8s-7500"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "숫자가 왜 안 맞는지 끝까지 파는 사람",
+      "모델보다 '컴퓨트가 어디서 새나'가 궁금한 사람",
+      "재무·인프라 사람과 지표 정의를 맞추는 게 즐거운 사람[1]",
+      "데이터 품질 검사와 문서화를 귀찮아하지 않는 사람[1]"
+    ],
+    "hard": [
+      "5년 이상 경력 — 신입·주니어 자리가 아니다[1]",
+      "샌프란시스코 근무 — 우리 수집본에는 원격(Remote)으로 왔지만 회사 채용 페이지에는 원격 조건이 적혀 있지 않다[1][2]",
+      "화려한 모델 연구가 아니라 원본 맞대보기·검사·정의 문서가 일의 중심이다{추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "계약한 GPU와 실제 사용된 GPU 사이 차이를 다섯 단계로 나눠 보이는 데이터 모델을 설계해 보세요.",
+      "a": "업무② 그대로 — 계약·납품·설치·배정·사용.[1]"
+    },
+    {
+      "q": "스케줄러에는 비어 있는데 상태 점검이 실패한 노드는 어디에 세나요?",
+      "a": "업무⑤ '놀고 있음 vs 못 씀'.[1][12]"
+    },
+    {
+      "q": "클라우드 청구 파일이 일주일 늦게 오면 대시보드에 무엇을 보이겠어요?",
+      "a": "업무⑥ 신선도 검사와 업무⑦ '알려진 빈틈'.[1][16]"
+    },
+    {
+      "q": "아무도 안 쓴 GPU 비용은 누구에게 붙여야 할까요?",
+      "a": "업무③ 비용 할당 — 공유 비용 규칙.[1][11]"
+    },
+    {
+      "q": "3개월 전 예측과 실제를 비교하려면 무엇을 저장해야 하나요?",
+      "a": "업무④ 예측 스냅숏.[1][21]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "OpenAI 채용 · Data Engineer, Capacity Analysis & Tooling",
+      "url": "https://openai.com/careers/data-engineer-capacity-analysis-and-tooling-san-francisco/",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "Analytics · San Francisco — 역할 소개·업무·자격·우대·급여 범위 $266K~$385K + 주식·이주 지원"
+    },
+    {
+      "n": 2,
+      "title": "OpenAI 채용(Ashby) · Data Engineer, Capacity Analysis & Tooling",
+      "url": "https://jobs.ashbyhq.com/openai/e9551d67-d247-483f-8e5b-1d6002ce9f3a",
+      "kind": "posting",
+      "note": "같은 공고의 지원 페이지. 우리 수집본의 근무지는 'San Francisco (Remote)'"
+    },
+    {
+      "n": 3,
+      "title": "OpenAI · Building the compute infrastructure for the Intelligence Age",
+      "url": "https://openai.com/index/building-the-compute-infrastructure-for-the-intelligence-age/",
+      "kind": "company",
+      "date": "2026-04-29",
+      "note": "2029년 10GW 목표를 넘김, Abilene GB200"
+    },
+    {
+      "n": 4,
+      "title": "OpenAI · A business that scales with the value of intelligence (CFO Sarah Friar)",
+      "url": "https://openai.com/index/a-business-that-scales-with-the-value-of-intelligence/",
+      "kind": "company",
+      "date": "2026-01-18",
+      "note": "컴퓨트 2023 약 0.2GW → 2025 약 1.9GW, 수요 신호에 맞춘 단계적 투입"
+    },
+    {
+      "n": 5,
+      "title": "OpenAI · Scaling Kubernetes to 7,500 nodes",
+      "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/",
+      "kind": "company",
+      "date": "2021-01-25",
+      "note": "팀별 노드 배정, 노드 상시 점검"
+    },
+    {
+      "n": 6,
+      "title": "OpenAI Careers · Benefits",
+      "url": "https://openai.com/careers/",
+      "kind": "company",
+      "note": "공식 복지 목록"
+    },
+    {
+      "n": 7,
+      "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+      "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+      "kind": "news",
+      "date": "2023"
+    },
+    {
+      "n": 8,
+      "title": "OpenAI 채용 · Capacity Systems Software Engineer",
+      "url": "https://openai.com/careers/capacity-systems-software-engineer-san-francisco/",
+      "kind": "posting",
+      "note": "같은 회사 용량 계획 기록 시스템 공고 — 계약→도착→정상→배정→결과, 급여 범위 비교"
+    },
+    {
+      "n": 9,
+      "title": "OpenAI · Inside OpenAI's in-house data agent",
+      "url": "https://openai.com/index/inside-our-in-house-data-agent/",
+      "kind": "company",
+      "date": "2026-01-29",
+      "note": "사내 사용자 3,500명+, 600PB·7만 데이터셋, 맥락 층(표 사용·계보·사람 설명·코드 정의·사내 문서·기억·실시간 질의), 매일 임베딩 파이프라인, RAG, Airflow·Spark·메타데이터 서비스"
+    },
+    {
+      "n": 10,
+      "title": "FinOps Foundation · FOCUS (FinOps Open Cost & Usage Specification)",
+      "url": "https://focus.finops.org/",
+      "kind": "reference"
+    },
+    {
+      "n": 11,
+      "title": "FinOps Framework · Allocation capability",
+      "url": "https://www.finops.org/framework/capabilities/allocation/",
+      "kind": "reference"
+    },
+    {
+      "n": 12,
+      "title": "Slurm · sinfo (NODE STATE CODES)",
+      "url": "https://slurm.schedmd.com/sinfo.html",
+      "kind": "reference",
+      "note": "IDLE·ALLOCATED·MIXED·DRAINING·DRAINED·DOWN 등"
+    },
+    {
+      "n": 13,
+      "title": "NVIDIA DCGM · Feature Overview",
+      "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html",
+      "kind": "reference",
+      "note": "GPU 상태 점검·진단·사용률 지표"
+    },
+    {
+      "n": 14,
+      "title": "Kubernetes · Taints and Tolerations",
+      "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+      "kind": "reference"
+    },
+    {
+      "n": 15,
+      "title": "dbt 문서 · Data tests",
+      "url": "https://docs.getdbt.com/docs/build/data-tests",
+      "kind": "reference"
+    },
+    {
+      "n": 16,
+      "title": "dbt 문서 · Source freshness",
+      "url": "https://docs.getdbt.com/docs/deploy/source-freshness",
+      "kind": "reference"
+    },
+    {
+      "n": 17,
+      "title": "OpenLineage · About OpenLineage",
+      "url": "https://openlineage.io/docs/",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "Kimball Group · Dimensional Modeling Techniques",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "kind": "reference",
+      "note": "사실·차원 표, 천천히 바뀌는 차원(SCD)"
+    },
+    {
+      "n": 19,
+      "title": "Apache Airflow 문서 · Core Concepts",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/index.html",
+      "kind": "reference"
+    },
+    {
+      "n": 20,
+      "title": "Google SRE Book · Introduction (Demand Forecasting and Capacity Planning)",
+      "url": "https://sre.google/sre-book/introduction/",
+      "kind": "reference"
+    },
+    {
+      "n": 21,
+      "title": "Forecasting: Principles and Practice (3판)",
+      "url": "https://otexts.com/fpp3/",
+      "kind": "reference",
+      "note": "Hyndman · Athanasopoulos, 무료 온라인 교재 — 예측 오차 재기"
+    },
+    {
+      "n": 22,
+      "title": "Lewis et al. · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "kind": "reference",
+      "date": "2020"
+    },
+    {
+      "n": 23,
+      "title": "pgvector · Open-source vector similarity search for Postgres",
+      "url": "https://github.com/pgvector/pgvector",
+      "kind": "reference"
+    },
+    {
+      "n": 24,
+      "title": "W3C · RDF 1.1 Primer",
+      "url": "https://www.w3.org/TR/rdf11-primer/",
+      "kind": "reference"
+    },
+    {
+      "n": 25,
+      "title": "Apache Beam · Programming Guide",
+      "url": "https://beam.apache.org/documentation/programming-guide/",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "Google SRE Book · 18. Software Engineering in SRE (Auxon 사례)",
+      "url": "https://sre.google/sre-book/software-engineering-in-sre/",
+      "kind": "reference",
+      "note": "시트 기반 용량 계획을 소프트웨어로 바꾼 사례"
+    }
+  ],
+  "caveat": "이 팀의 실제 원본 목록·지표 정의·비용 할당 규칙은 공개되지 않았습니다. 회사 근거는 이 공고, 같은 회사의 Capacity Systems 공고, OpenAI의 컴퓨트 글(2026-01·2026-04), 사내 데이터 에이전트 글(2026-01), 2021년 쿠버네티스 글이고, 나머지는 FinOps·Slurm·DCGM·dbt·OpenLineage·Kimball 공식 문서로 '보통 이런 일'을 보였습니다. 예시의 숫자는 모두 가상입니다. 근무 형태(원격·출근)는 채용 페이지에 적혀 있지 않습니다.",
+  "resources": [
+    {
+      "id": "openai-compute-blog",
+      "title": "Building the compute infrastructure for the Intelligence Age",
+      "by": "OpenAI · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://openai.com/index/building-the-compute-infrastructure-for-the-intelligence-age/",
+      "why": "이 자리가 세는 대상 — 부지·전력·파트너·규모 — 을 회사가 직접 설명한 글. 지원 전에 먼저 읽는다."
+    },
+    {
+      "id": "data-agent-blog",
+      "title": "Inside OpenAI's in-house data agent",
+      "by": "OpenAI · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://openai.com/index/inside-our-in-house-data-agent/",
+      "why": "OpenAI 데이터 플랫폼의 규모와, 메타데이터·계보·표 설명·RAG가 왜 중요한지를 회사가 직접 쓴 글. 업무⑦과 우대 RAG·벡터·카탈로그 줄의 배경."
+    },
+    {
+      "id": "fde-ko",
+      "title": "견고한 데이터 엔지니어링",
+      "by": "조 라이스 · 맷 하우슬리 · 한빛미디어 · 2023",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%AC%EA%B3%A0%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+      "why": "수집·저장·변환·제공으로 이어지는 데이터 엔지니어링 수명 주기 전체. 업무①과 '운영 데이터 플랫폼 5년' 요건의 지도."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "심화",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+      "why": "기록 시스템과 파생 데이터, 일괄·흐름 처리, 일관성 — 여러 팀이 같은 검증된 데이터를 쓰게 하는 업무⑧의 바탕."
+    },
+    {
+      "id": "sql-levelup",
+      "title": "SQL 레벨업",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+      "why": "외부 조인·CASE·윈도우 함수로 맞대보기와 시점 조회를 한 번에 — 업무②④와 SQL 요건."
+    },
+    {
+      "id": "kimball",
+      "title": "Dimensional Modeling Techniques",
+      "by": "Kimball Group",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "why": "사실·차원 표와 천천히 바뀌는 차원 — 사용량·비용을 제품·팀별로 나누는 업무③④의 모델 모양."
+    },
+    {
+      "id": "airflow-docs",
+      "title": "Airflow Core Concepts",
+      "by": "Apache Airflow 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/index.html",
+      "why": "DAG·태스크·재실행 — 매일 원본을 싣고 검사하는 업무①⑥."
+    },
+    {
+      "id": "dbt-tests",
+      "title": "dbt · Data tests / Source freshness",
+      "by": "dbt Labs 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.getdbt.com/docs/build/data-tests",
+      "why": "빈 값·중복·참조 끊김·늦은 원본을 파이프라인 안에서 잡는 법 — 업무⑥(신선도는 같은 문서의 Source freshness 쪽)."
+    },
+    {
+      "id": "openlineage",
+      "title": "OpenLineage",
+      "by": "LF AI & Data 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://openlineage.io/docs/",
+      "why": "작업·데이터셋·실행 단위로 계보를 남기는 공개 규격 — 업무⑦의 '데이터 계보'와 카탈로그 우대."
+    },
+    {
+      "id": "focus-spec",
+      "title": "FOCUS — FinOps Open Cost & Usage Specification",
+      "by": "FinOps Foundation",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://focus.finops.org/",
+      "why": "여러 클라우드의 청구 파일을 같은 칸으로 맞추는 규격 — 업무①의 클라우드 데이터 수집."
+    },
+    {
+      "id": "finops-allocation",
+      "title": "FinOps Framework · Allocation",
+      "by": "FinOps Foundation",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.finops.org/framework/capabilities/allocation/",
+      "why": "공유 자원 비용을 팀·제품에 나누는 방법 — 업무③."
+    },
+    {
+      "id": "slurm-sinfo",
+      "title": "Slurm · sinfo",
+      "by": "SchedMD 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://slurm.schedmd.com/sinfo.html",
+      "why": "GPU 클러스터 스케줄러가 노드 상태를 어떻게 적는지 — 업무⑤의 '놀고 있음 vs 못 씀'."
+    },
+    {
+      "id": "dcgm",
+      "title": "NVIDIA DCGM · Feature Overview",
+      "by": "NVIDIA 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html",
+      "why": "GPU 상태 점검과 사용률 지표의 원본 — 업무③⑤에서 '사용률'을 정의할 때."
+    },
+    {
+      "id": "k8s-7500",
+      "title": "Scaling Kubernetes to 7,500 nodes",
+      "by": "OpenAI · 2021",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/",
+      "why": "OpenAI가 팀별로 노드를 나누고 고장 노드를 빼던 방식 — 스케줄링·장비 상태 데이터가 어디서 나오는지."
+    },
+    {
+      "id": "fpp3",
+      "title": "Forecasting: Principles and Practice (3판)",
+      "by": "Rob J Hyndman · George Athanasopoulos",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://otexts.com/fpp3/",
+      "why": "예측 오차를 어떻게 재나 — 업무④의 예측 대 실제 표를 쓸 사람이 무엇을 보고 싶어 하는지."
+    },
+    {
+      "id": "sre-auxon",
+      "title": "Site Reliability Engineering · 18장 Software Engineering in SRE",
+      "by": "Google · O'Reilly · 2016 (온라인 무료)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/sre-book/software-engineering-in-sre/",
+      "why": "시트 기반 용량 계획을 소프트웨어로 바꾼 사례 — 계획 도구가 같은 데이터를 쓰게 하는 업무⑧."
+    },
+    {
+      "id": "rag-paper",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "by": "Lewis et al. · 2020",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "why": "RAG라는 이름이 나온 논문 — 우대 RAG 줄의 출발점."
+    },
+    {
+      "id": "pgvector",
+      "title": "pgvector",
+      "by": "GitHub · 오픈소스",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/pgvector/pgvector",
+      "why": "익숙한 PostgreSQL 안에서 벡터 검색을 해 보는 가장 가벼운 길 — 우대 벡터 DB·검색 줄."
+    },
+    {
+      "id": "rdf-primer",
+      "title": "RDF 1.1 Primer",
+      "by": "W3C",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.w3.org/TR/rdf11-primer/",
+      "why": "관계를 세 칸으로 적는 표준 — 우대 지식 그래프 줄."
+    },
+    {
+      "id": "beam-guide",
+      "title": "Beam Programming Guide",
+      "by": "Apache Beam 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://beam.apache.org/documentation/programming-guide/",
+      "why": "일괄·흐름 처리를 한 모델로 — 우대 분산 처리 줄과 대량 원격 측정 집계."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "이 자리가 세는 세계 읽기",
+      "time": "1주",
+      "goal": "컴퓨트가 계약에서 사용까지 어떤 단계를 거치고, 각 단계 숫자가 어디서 오는지 설명할 수 있다.",
+      "resources": ["openai-compute-blog", "data-agent-blog", "k8s-7500", "slurm-sinfo"],
+      "task": "업무②의 다섯 칸을 가상의 숫자로 채우고, 칸마다 '원본은 어디인가'와 '새는 이유' 두 가지를 적는다."
+    },
+    {
+      "title": "수집 파이프라인과 품질 검사",
+      "time": "2~3주",
+      "goal": "원본 셋을 매일 싣고, 빠짐·오래됨·충돌을 자동으로 잡는다.",
+      "resources": ["fde-ko", "airflow-docs", "dbt-tests", "focus-spec"],
+      "task": "가상 구매 표·청구 파일(FOCUS 칸 몇 개)·장비 목록을 만들어 Airflow DAG로 하루 한 번 싣고, dbt 검사와 신선도 검사를 붙여 일부러 어긋난 줄을 잡아낸다."
+    },
+    {
+      "title": "맞대보기와 비용 나누기 모델",
+      "time": "2~3주",
+      "goal": "다섯 칸 맞대보기 표와 제품별 비용 표를 차원 모델로 만든다.",
+      "resources": ["kimball", "sql-levelup", "finops-allocation", "dcgm"],
+      "task": "가상 노드 100대의 시간별 상태(스케줄러+상태 점검)로 '놀고 있음·못 씀·사용'을 가르고, 하루 비용을 제품 셋에 나누는 SQL 모델을 쓴다. 놀고 있는 몫의 처리 규칙 두 가지를 비교한다."
+    },
+    {
+      "title": "예측 대 실제 이력",
+      "time": "1~2주",
+      "goal": "예측을 덮어쓰지 않고 쌓아, 시점별 예측 오차를 보인다.",
+      "resources": ["fpp3", "sql-levelup"],
+      "task": "가상 월별 공급 예측을 스냅숏 칸과 함께 6번 쌓고, 실제 납품과 붙여 '몇 달 전 예측일수록 얼마나 틀렸나' 표를 만든다."
+    },
+    {
+      "title": "공개·계보·검색",
+      "time": "1~2주",
+      "goal": "만든 표를 정의·계보·빈틈과 함께 공개하고, 질문으로 맞는 표를 찾게 한다.",
+      "resources": ["openlineage", "pgvector", "rag-paper"],
+      "task": "앞 단계 표마다 설명·지표 정의·빈틈을 적고 OpenLineage 이벤트로 계보를 남긴 뒤, 설명을 pgvector에 넣어 \"지난달 놀고 있던 GPU\" 같은 질문으로 맞는 표가 나오는지 확인한다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 $266K ~ $385K + 주식**이 적혀 있다 — 경력직 범위다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $266,000",
+        "amount": 38836,
+        "basis": "공고 · 2026년",
+        "note": "OpenAI 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $385,000",
+        "amount": 56210,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 범위 상한. 주식(equity)은 금액 없이 따로 적었다 [1]"
+      },
+      {
+        "label": "같은 회사 Capacity Systems Software Engineer 공고",
+        "value": "연 $347,000 ~ $445,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 컴퓨트 장부를 만드는 소프트웨어 엔지니어 공고의 범위 [8]"
+      }
+    ],
+    "how": "공고의 급여 범위는 기본급이고 주식은 따로다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "근무 지역에 맞춘 건강·웰빙 보험, 정신 건강 지원"},
+      {"name": "출산·육아 휴가", "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 휴가 뒤 최대 4주 재택"},
+      {"name": "가족", "detail": "생명·상해 보험, 난임 치료·가족계획 지원"},
+      {"name": "휴가", "detail": "넉넉한 유급 휴가(일수는 적혀 있지 않음)"},
+      {"name": "퇴직", "detail": "회사 후원 퇴직연금"},
+      {"name": "성장", "detail": "연간 학습·성장 지원금"},
+      {"name": "식사", "detail": "매일 아침·점심·저녁"},
+      {"name": "이주", "detail": "대상 직원에게 이주 지원"}
+    ],
+    "note": "OpenAI 채용 페이지의 회사 전체 복지 목록이다 [6]. 이주 지원은 이 공고 페이지에도 적혀 있다 [1]. 금액이 적힌 항목은 없다."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+    "note": "공고 근무지는 샌프란시스코다 [1]. 우리 수집본에는 'San Francisco (Remote)'로 왔지만 채용 페이지에는 원격·출근 조건이 적혀 있지 않다 [1][2]. 주소는 OpenAI 가 우버의 미션베이 사옥을 빌렸다는 보도의 주소이고 [7], 이 자리가 이 건물인지는 공고에 없다 {추론}."
+  }
+}
