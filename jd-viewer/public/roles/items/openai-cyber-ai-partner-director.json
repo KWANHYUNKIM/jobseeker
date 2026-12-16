@@ -1,0 +1,573 @@
+{
+  "id": "openai-cyber-ai-partner-director",
+  "company": "OpenAI",
+  "role": "Cyber AI Partner Director",
+  "team": "Partnerships · 사이버(Daybreak) 파트너 영업 · 미주",
+  "jobs": ["ats-ashby:OpenAI:b6736e0a-db0b-428f-ad14-448353a92243"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "OpenAI 의 사이버 보안 제품군 **Daybreak** 를 미주의 파트너(글로벌 SI·관리형 보안 서비스 회사·클라우드·보안 소프트웨어 회사·재판매사)가 팔고, 그 위에 자기 서비스를 세우게 해서 **매출을 키우는 파트너 영업 책임자** 자리입니다.[1][2]",
+    "env": "Daybreak 는 모델·Codex 보안 플러그인·접근 등급(Blue·Red)·파트너망을 묶은 것이고[6][9], 2026-09 기준 파트너망에 35개 넘는 제품·파트너 운영 서비스가 붙었습니다.[7] 파트너는 '제품에 기능 넣기'와 '관리형 서비스로 대신 해 주기' 두 길로 들어옵니다.[8]",
+    "oneline": "코딩이 주업은 아니지만 **보안 실무 경력 + 모델·하네스·플러그인·권한을 남에게 가르칠 수 있는 기술 이해**가 조건인 영업직 — 개발자 출신 보안 엔지니어·세일즈 엔지니어가 넘어갈 수 있는 자리입니다. {추론}"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Own commercial results. Grow revenue through partner relationships.",
+      "short": "성과는 매출로 잰다 — 내가 직접 팔기보다 파트너를 통해 Daybreak 매출을 키우는 일.",
+      "why": "공고는 이 자리를 미주 전역에서 **파트너를 통해 Daybreak 매출을 키우는** 손수 뛰는 파트너 영업직이라고 적었습니다.[1] 상대는 글로벌 SI(GSI, 대형 시스템 통합 회사)·MSSP(관리형 보안 서비스 회사)·하이퍼스케일러(대형 클라우드)·보안 ISV(보안 소프트웨어 회사)·VAR(부가가치 재판매사)입니다.[1]",
+      "actually": {
+        "items": [
+          "파트너가 판 Daybreak 사용량·계약이 내 실적으로 잡힌다 — 공고의 성공 기준 첫 줄도 '매출 성장'이다.[1]",
+          "같은 제목의 다른 판(미주·원격) 공고는 고객이 패치 검증·후속 훈련으로 Daybreak 유료 사용을 만든다고 적었다 — 매출이 한 번 계약이 아니라 **사용량**으로 쌓인다는 뜻이다.[3]",
+          "OpenAI 는 2026-09 부터 필수 서비스 운영자·지방 정부·지역 은행 등에 10억 달러어치 보조 접근을 6개월에 걸쳐 쓰겠다고 했다 — 무료·보조 사용과 유료 매출을 구분해서 봐야 한다.[7] {추론}"
+        ]
+      },
+      "how_far": "분기 매출 목표를 받고 그 숫자에 책임지는 수준입니다. 기술은 팀(Partner Engineering)이 검증해 주지만 숫자는 이 자리가 집니다.[1]",
+      "refs": [1, 3, 7],
+      "study": ["daybreak-cyber", "challenger-sale"]
+    },
+    {
+      "section": "task",
+      "quote": "Build qualified pipeline, progress opportunities, and support sustained customer use and expansion. Maintain accurate opportunity records and a disciplined forecast.",
+      "short": "가능성 있는 거래 목록을 채우고, 단계별로 기록해 '이번 분기 얼마'를 맞히는 일.",
+      "why": "공고는 '검증된 파이프라인(거래 후보 목록)·건강한 전환율·정확한 예측'을 성공 기준으로 따로 적었습니다.[1] 파트너를 거치는 거래는 내 손 밖에서 움직여서, 기록이 없으면 회사가 다음 분기를 계획할 수 없습니다. {추론}",
+      "actually": {
+        "items": [
+          "거래마다 단계(발굴 → 사업 사례 → 평가 → 구매 절차 → 계약)를 영업 관리 시스템(CRM)에 적는다. 단계 이름은 공고가 적은 흐름을 따른다.[1]",
+          "단계마다 닫힐 확률을 곱한 **가중 예측**을 낸다 — 단순 합계보다 훨씬 작다(아래 예시).{추론}",
+          "계약 뒤에도 '계속 쓰는가·넓어지는가'를 본다 — 공고는 고객이 꾸준히 쓰고 넓히는 것까지를 이 줄에 넣었다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "가중 파이프라인 예측 (직접 돌린 출력)",
+          "body": "거래 네 건, 단계별 확률은 가정값입니다. 단순 합계 220만 달러가 가중하면 73만 달러가 됩니다 — 예측에 내는 숫자는 뒤쪽입니다. {추론}",
+          "lang": "python",
+          "code": "STAGE_P = {\"발굴\": 0.10, \"사업 사례\": 0.25, \"평가(PoC)\": 0.50, \"구매 절차\": 0.80}\ndeals = [\n    (\"지역은행 A · 코드 점검 서비스\", \"평가(PoC)\", 600),\n    (\"제조사 B · 레드팀 진단\", \"구매 절차\", 300),\n    (\"보험사 C · 취약점 재검증\", \"발굴\", 900),\n    (\"유통사 D · 보안 코드 리뷰\", \"사업 사례\", 400),\n]\ntotal = 0\nfor name, stage, amt in deals:\n    w = amt * STAGE_P[stage]\n    total += w\n    print(f\"{name} | {stage} | {amt}천 달러 x {STAGE_P[stage]:.2f} = {w:.1f}\")\nprint(f\"가중 예측 합계 = {total:.1f}천 달러 (단순 합계 {sum(d[2] for d in deals)})\")",
+          "output": "지역은행 A · 코드 점검 서비스 | 평가(PoC) | 600천 달러 x 0.50 = 300.0\n제조사 B · 레드팀 진단 | 구매 절차 | 300천 달러 x 0.80 = 240.0\n보험사 C · 취약점 재검증 | 발굴 | 900천 달러 x 0.10 = 90.0\n유통사 D · 보안 코드 리뷰 | 사업 사례 | 400천 달러 x 0.25 = 100.0\n가중 예측 합계 = 730.0천 달러 (단순 합계 2200)"
+        }
+      ],
+      "how_far": "매주 기록을 갱신하고, 분기 말 예측이 실제와 크게 어긋나지 않게 하는 것이 최소선입니다. 확률표는 회사 영업 조직이 정하고 이 자리는 거래마다 단계를 정직하게 매깁니다. {추론}",
+      "refs": [1],
+      "study": ["meddicc", "challenger-sale"]
+    },
+    {
+      "section": "task",
+      "quote": "Build cyber practices with partners. Work with partner executives and technical teams to turn customer demand into commercially viable cybersecurity offerings.",
+      "short": "파트너 회사 안에 'AI 보안 사업부'를 같이 세우고, 팔 수 있는 상품으로 만드는 일.",
+      "why": "OpenAI 는 파트너가 들어오는 길을 둘로 나눴습니다 — 자기 보안 제품에 승인된 기능을 넣는 **제품 연동**, 자기 실무자가 모델을 써서 고객 일을 대신 해 주는 **관리형 서비스**.[8] 어느 길이든 파트너 안에 그 일을 맡을 조직(practice, 컨설팅 회사 안의 분야 조직)이 있어야 굴러갑니다. {추론}",
+      "actually": {
+        "items": [
+          "보안 회사 예: Sophos 는 관리형 위험 서비스에서 공격 경로를 검증하고, Palo Alto Networks 는 Unit 42 노출 분석에 Daybreak 를 넣었다.[8]",
+          "Tenable 은 고객이 에이전트·스킬·MCP 서버를 배포하기 전에 검사하는 쪽으로 붙었다 — 'AI 를 쓰는 보안'뿐 아니라 'AI 를 지키는 보안'도 상품이 된다.[8] 그 점검 항목(프롬프트 인젝션·과도한 권한 등)은 OWASP 목록이 공통 기준이다.[21]",
+          "다른 판 공고는 고정 범위 레드팀 진단, 정기 퍼플팀 훈련(공격·방어 팀이 같이 하는 연습)을 상품으로 묶는다고 적었다.[3]"
+        ]
+      },
+      "how_far": "파트너 임원과 '무엇을 팔지'를, 기술 팀과 '어떻게 납품할지'를 같은 사람이 이어서 맞추는 수준입니다. 상품 설계 자체는 파트너가 하고 이 자리는 방향과 검증 연결을 맡습니다.[1] {추론}",
+      "refs": [1, 3, 8],
+      "study": ["daybreak-partners", "daybreak-trusted"]
+    },
+    {
+      "section": "task",
+      "quote": "Help partners establish the service economics, practitioner capacity, and delivery quality needed to build a repeatable business.",
+      "short": "파트너가 그 서비스를 팔아서 남는지·사람이 충분한지·품질이 되는지 같이 맞추는 일.",
+      "why": "성공 기준에 '파트너 실무자가 OpenAI 도움을 덜 받으면서 **이익이 나게** 납품한다'가 있습니다.[1] 첫 건은 우리 엔지니어가 붙어 손해를 보더라도, 반복될수록 남아야 파트너가 계속 팝니다. {추론}",
+      "actually": {
+        "items": [
+          "서비스 손익 = 고객 금액 − (실무자 투입 일수 × 하루 원가 + 모델 사용료). 투입 일수가 줄어야 남는다(아래 예시). {추론}",
+          "실무자 수(capacity): 인증받은 사람이 몇 명인지 — OpenAI 파트너 네트워크는 Codex·사이버보안·에이전트 전문 인증을 두었다.[17]",
+          "품질: 재현 확인과 수정 재검증을 넣어야 '찾았다'가 '고쳐졌다'가 된다 — OpenAI 자체 시범에서 실행 재현 뒤 오탐률은 0.81% 였다.[5]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "레드팀 진단 한 건의 손익 (직접 돌린 출력)",
+          "body": "금액·원가는 가정값입니다. 같은 상품도 투입 일수가 25일 → 9일로 줄면 남는 비율이 28% → 71% 로 바뀝니다 — '반복 가능한 사업'이 숫자로 무슨 뜻인지 보여 줍니다. {추론}",
+          "lang": "python",
+          "code": "price = 60000      # 고객에게 받는 고정 금액(달러)\nday_cost = 1600    # 실무자 하루 원가\nmodel_cost = 3000  # 모델 사용료(재검증 포함)\n\ndef margin(days):\n    cost = days * day_cost + model_cost\n    return price - cost, (price - cost) / price\n\nfor label, d in [(\"첫 건(OpenAI 도움 많이)\", 25), (\"세 번째 건\", 15), (\"반복 가능해진 뒤\", 9)]:\n    m, r = margin(d)\n    print(f\"{label}: 투입 {d}일 -> 남는 돈 {m} 달러 ({r:.0%})\")",
+          "output": "첫 건(OpenAI 도움 많이): 투입 25일 -> 남는 돈 17000 달러 (28%)\n세 번째 건: 투입 15일 -> 남는 돈 33000 달러 (55%)\n반복 가능해진 뒤: 투입 9일 -> 남는 돈 42600 달러 (71%)"
+        }
+      ],
+      "how_far": "파트너 재무 담당과 이 계산을 같이 할 수 있으면 됩니다. 단가·마진은 파트너가 정하고, 이 자리는 'AI 로 몇 일이 줄어드나'의 근거를 댑니다. {추론}",
+      "refs": [1, 5, 17],
+      "study": ["defense-factory", "oai-partner-network"]
+    },
+    {
+      "section": "task",
+      "quote": "Lead the partner side of customer deals. Help partner sellers scope what they’ll sell and deliver. Work with OpenAI account teams from discovery and customer business cases through evaluation, procurement, and close.",
+      "short": "고객 거래 하나에서 파트너 쪽을 지휘 — 무엇을 팔고 납품할지 범위를 같이 정하는 일.",
+      "why": "공고는 OpenAI 고객 담당(account team)과 함께 발굴 → 사업 사례 → 평가 → 구매 → 계약까지 간다고 적었습니다.[1] 보안 일은 '어디까지 건드려도 되나'가 계약 범위로 정해져서, 범위를 잘못 잡으면 납품 자체가 불가능합니다. {추론}",
+      "actually": {
+        "items": [
+          "범위 잡기: 어느 저장소·어느 시스템을 볼지, 공격 시험까지 할지 코드 점검만 할지 — Daybreak Red(전문 사이버 모델)는 승인받은 조직의 허가된 시험에만 쓴다.[6][10]",
+          "사업 사례: 고객 숫자로 말한다 — OpenAI 페이지는 Intuit(AI 발견의 87% 확인·수정), Sophos(위협 조사 시간 96% 단축) 같은 사례를 든다.[4]",
+          "평가 단계: 고객 코드 일부로 시범 점검을 돌려 오탐·중복을 보여 준다 — OpenAI 자체 시범에서 발견의 37% 가 중복이었다.[5]"
+        ]
+      },
+      "how_far": "고객 앞 회의에서 파트너 영업이 막히면 대신 답해 주는 수준입니다. 계약서·가격은 OpenAI 고객 담당이 맡습니다.[1] {추론}",
+      "refs": [1, 4, 5, 6, 10],
+      "study": ["daybreak-cyber", "meddicc"]
+    },
+    {
+      "section": "task",
+      "quote": "Coordinate co-sell, marketplace, and channel activity, address buying and delivery barriers, and help customers move into deployment.",
+      "short": "함께 팔기·클라우드 장터·재판매 경로를 맞추고, 구매·납품이 막힌 곳을 뚫는 일.",
+      "why": "고객은 이미 클라우드 약정이나 기존 보안 업체 계약으로 돈을 쓰고 있어서, 어느 경로로 사느냐가 구매 속도를 바꿉니다. {추론} OpenAI 는 AWS 에서 Daybreak 크레딧 프로그램을 따로 밀었습니다.[24]",
+      "actually": {
+        "items": [
+          "co-sell(함께 팔기): 파트너 영업과 OpenAI 고객 담당이 같은 고객을 두고 역할을 나눈다.[1]",
+          "marketplace(클라우드 장터): 고객이 클라우드 약정 돈으로 사게 한다 — 같은 회사의 AWS 파트너 페이지가 그 예다.[24]",
+          "구매 장벽 예: 데이터 보관 — Daybreak 는 기본으로 데이터 무보관(ZDR)을 주지 않아 고객 법무가 묻는다.[10]",
+          "납품 장벽 예: 모델 접근은 파트너에 머물고 고객에게 넘기지 못한다 — 고객이 직접 쓰려면 따로 승인이 필요하다.[8][9]"
+        ]
+      },
+      "how_far": "경로마다 누가 돈을 받고 누가 실적을 잡는지 설명할 수 있으면 됩니다. 장터 등록·계약 조건은 제휴·법무 팀이 맡습니다. {추론}",
+      "refs": [1, 8, 9, 10, 24],
+      "study": ["daybreak-overview", "daybreak-partners"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop partner champions. Build trusted relationships with executive sponsors, security practice leaders, technical champions, and field sellers.",
+      "short": "파트너 안에 'OpenAI 편'을 만들 사람들 — 임원·보안 사업부장·기술 리더·현장 영업과 신뢰를 쌓는 일.",
+      "why": "파트너 회사는 여러 AI 회사와 동시에 일하므로, 안에서 우리 쪽을 밀어 줄 사람(champion)이 없으면 우선순위에서 밀립니다. {추론} 공고는 네 층(임원 후원자·보안 사업부장·기술 챔피언·현장 영업)을 모두 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "임원: 이 사업에 사람·돈을 넣을지 정한다 — 손익과 시장 크기로 이야기한다.{추론}",
+          "보안 사업부장·기술 리더: 우리 모델로 납품이 되는지 본다 — 시범 결과와 안전 장치로 이야기한다.[5][9]",
+          "현장 영업: 고객 앞에서 쓸 한 쪽짜리 설명과 고객 사례가 필요하다.[4] {추론}"
+        ]
+      },
+      "how_far": "네 층 각각에 이름을 댈 수 있는 사람이 한 명 이상 있는 상태가 최소선입니다. {추론}",
+      "refs": [1, 4, 5, 9],
+      "study": ["trusted-advisor"]
+    },
+    {
+      "section": "task",
+      "quote": "Equip them to explain the customer value, identify opportunities, and sell and deliver supported AI-enabled security solutions.",
+      "short": "그 사람들이 혼자 설명하고·기회를 찾고·팔고·납품할 수 있게 자료와 교육을 주는 일.",
+      "why": "성공 기준이 '파트너 영업이 다음 거래를 스스로 범위 잡고 따낸다'입니다.[1] 내가 모든 회의에 들어가면 매출이 내 시간에 묶입니다. {추론}",
+      "actually": {
+        "items": [
+          "고객 가치 설명: Defense Factory 의 다섯 단계(자산 목록 → 발견 → 실행 재현 → 담당자 배정 → 검증된 수정)를 고객 말로 바꿔 준다.[5]",
+          "기회 찾기: 어떤 고객이 맞나 — 저장소가 많고 취약점이 쌓인 곳, 담당자 배정이 안 되는 곳.[5] {추론}",
+          "'supported' 의 뜻: OpenAI 가 승인한 기능·서비스만 판다 — 모델 접근만으로는 고객 대상 사용이 허가되지 않는다.[8]"
+        ]
+      },
+      "how_far": "자료와 교육 과정을 한 번 만들어 여러 파트너에 돌리는 수준입니다. 교육 내용의 기술 검증은 Partner Engineering 과 같이 합니다.[1] {추론}",
+      "refs": [1, 5, 8],
+      "study": ["defense-factory", "daybreak-partners"]
+    },
+    {
+      "section": "task",
+      "quote": "Turn cyber and AI use cases into credible offers. Explore how AI can support customer needs in areas such as vulnerability assessment, application security, and remediation.",
+      "short": "취약점 진단·애플리케이션 보안·수정 같은 쓰임새를 '믿을 만한 상품'으로 바꾸는 일.",
+      "why": "OpenAI 가 Daybreak 의 쓰임새로 꼽은 것이 취약점 발견·검증, 보안 코드 리뷰, 악성코드 분석, 탐지 엔지니어링, 사고 대응, 패치 검증입니다.[11] 공고가 예로 든 세 영역이 그 앞부분과 겹칩니다.[1]",
+      "actually": {
+        "items": [
+          "취약점 진단: Codex 보안 플러그인으로 저장소를 훑고 영향 순으로 줄 세운다.[6]",
+          "애플리케이션 보안: 코드 변경마다 CI(자동 빌드·검사)에서 점검한다 — GitHub Actions 연동이 있다.[6]",
+          "수정(remediation): 찾은 결함을 격리된 환경에서 재현하고 패치안을 내면 사람이 검토한다(예전 이름 Aardvark, 지금 Codex Security).[12]",
+          "공통 말: 공격 기법은 MITRE ATT&CK, 보안 역량은 NIST CSF 의 여섯 기능으로 칸을 맞추면 고객과 같은 말을 쓴다.[19][20] {추론}"
+        ]
+      },
+      "how_far": "각 쓰임새에 대해 '무엇을 넣으면 무엇이 나오고, 사람은 어디서 확인하나'를 한 장으로 그릴 수 있으면 됩니다. {추론}",
+      "refs": [1, 6, 11, 12, 19, 20],
+      "study": ["codex-security", "owasp-top10", "mitre-attack"]
+    },
+    {
+      "section": "task",
+      "quote": "Work with specialists to validate capabilities, security outcomes, and delivery readiness before making commitments.",
+      "short": "약속하기 전에 전문가와 '정말 되나·효과가 나오나·납품 준비가 됐나'를 확인하는 일.",
+      "why": "보안 상품에서 과장은 곧 사고입니다. OpenAI 도 자체 시범 숫자를 내면서 '완료로 기록된 것'이 '독립적으로 검증된 배포 수정'은 아니라고 따로 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "역량 검증: Partner Engineering 이 파트너가 약속하려는 기능을 먼저 돌려 본다.[1]",
+          "효과 검증: 재현율·오탐률·되돌린 수정 비율 같은 숫자로 본다 — OpenAI 시범은 실행 재현 19.5%, 재현 뒤 오탐 0.81%, 되돌린 수정 0.53% 였다.[5]",
+          "납품 준비: 파트너 프로그램 요건(본인 확인·시험 범위 지정·기록·감시·사람 감독)을 갖췄나.[9]"
+        ]
+      },
+      "how_far": "검증은 전문가가 하고, 이 자리는 **검증 전에 약속하지 않는 규율**을 지킵니다.[1] {추론}",
+      "refs": [1, 5, 9],
+      "study": ["defense-factory", "daybreak-trusted"]
+    },
+    {
+      "section": "task",
+      "quote": "Improve execution with evidence. Use what you learn from customer evaluations and deployments to improve offerings. Bring recurring needs and practical lessons to OpenAI’s product, technical, and go-to-market teams.",
+      "short": "평가·배포에서 배운 것으로 상품을 고치고, 자주 나오는 요구를 OpenAI 제품 팀에 올리는 일.",
+      "why": "Daybreak 는 2026-06 에 묶여 나온 지 반년 된 제품군이라 빠르게 바뀝니다.[23] 현장에서 반복되는 요구가 제품 팀에 닿는 통로가 파트너 담당입니다. {추론}",
+      "actually": {
+        "items": [
+          "예: '우리 기존 도구 결과를 가져오고 싶다' — Daybreak 는 기존 도구 결과 가져오기·SARIF(정적 분석 결과 공통 형식) 내보내기를 지원한다.[6][23]",
+          "예: '중복이 너무 많다' — Defense Factory 는 중복 제거와 오탐 거르기를 단계로 넣었다.[5][6]",
+          "배운 것을 저장소의 AGENTS.md·SECURITY.md 에 남겨 다음 점검이 읽게 하는 방식도 있다.[5][6]"
+        ]
+      },
+      "how_far": "같은 요구가 세 파트너에서 나오면 근거(고객·건수·영향)를 붙여 한 장으로 올리는 수준입니다. 우선순위는 제품 팀이 정합니다. {추론}",
+      "refs": [5, 6, 23],
+      "study": ["defense-factory"]
+    },
+    {
+      "section": "task",
+      "quote": "HOW YOU’LL WORK",
+      "short": "아래 한 단락이 일하는 방식 — 누구와 어떻게 나눠 일하나.",
+      "why": "이 공고는 업무 목록 뒤에 일하는 방식을 따로 적었습니다.[1] 파트너 일은 여러 팀이 겹치므로 경계를 먼저 밝힌 것입니다. {추론}",
+      "how_far": "바로 아래 줄을 읽으면 됩니다.",
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "You’ll own the cyber business in your territory or portfolio. Where an alliance lead owns the broader partner plan, you’ll lead the cyber part of it. You’ll work with OpenAI account teams on deals and bring in Partner Engineering to validate what we can deliver before the partner commits.",
+      "short": "맡은 지역·파트너 묶음의 사이버 사업은 내 것 — 전체 제휴 계획 안의 사이버 칸을 맡는다.",
+      "why": "같은 파트너(예: 대형 SI)는 일반 OpenAI 파트너이기도 해서, 전체 관계는 제휴 담당(alliance lead)이 갖고 사이버만 이 자리가 맡습니다.[1] 기술 쪽 짝은 같은 사이버 파트너십 팀의 Applied AI Architect 공고에 나옵니다.[18]",
+      "actually": {
+        "items": [
+          "제휴 담당: 파트너와의 전체 계획(등급·인증·공동 마케팅) — OpenAI 파트너 네트워크는 Select·Advanced·Elite 등급을 둔다.[17]",
+          "이 자리: 그 계획 안의 사이버 칸 — 사이버 매출·사이버 상품·사이버 인력.[1]",
+          "OpenAI 고객 담당: 고객 계약.[1]",
+          "Partner Engineering(파트너 기술 담당): 약속 전에 '되는지' 검증 — 사이버 쪽 기술 짝은 Daybreak 접근 프로그램과 전문 제품을 다룬다고 적은 공고가 따로 있다.[18]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "거래 하나에서 나눠 맡는 순서",
+          "steps": ["파트너 영업이 기회 발견", "이 자리가 범위·상품 결정", "Partner Engineering 검증", "OpenAI 고객 담당과 계약", "파트너가 납품", "결과를 상품에 되먹임"]
+        }
+      ],
+      "mine_from": "이 자리가 범위·상품 결정",
+      "how_far": "누가 무엇을 정하는지 헷갈리지 않게 회의마다 역할을 밝히는 것이 최소선입니다. {추론}",
+      "refs": [1, 17, 18],
+      "study": ["oai-partner-network"]
+    },
+    {
+      "section": "qualification",
+      "quote": "A record of delivering revenue through enterprise partner sales, alliances, or business development in cybersecurity, cloud, or AI, including personally progressing complex customer opportunities.",
+      "short": "보안·클라우드·AI 분야에서 파트너 영업·제휴·사업 개발로 매출을 낸 실적, 직접 큰 거래를 밀어 본 경험.",
+      "why": "이 자리의 첫 성공 기준이 매출이므로[1], 이력서에서 가장 먼저 보는 것도 '파트너를 통해 낸 숫자'입니다. {추론}",
+      "actually": {
+        "items": [
+          "이력서에 '파트너 경유 매출 얼마·몇 건·거래 크기'를 숫자로 적는다.{추론}",
+          "'personally progressing' — 파트너에 맡기기만 한 게 아니라 복잡한 거래를 직접 앞으로 민 경험을 따로 본다.[1]",
+          "개발자 출신이라면 클라우드 회사의 파트너 솔루션 아키텍트·세일즈 엔지니어로 거래에 들어간 경험이 가장 가까운 다리다.{추론}"
+        ]
+      },
+      "how_far": "경력 연수는 적혀 있지 않습니다.[1] 다만 '디렉터' 직함과 기본급 범위로 보아 여러 해의 엔터프라이즈 영업 경력을 전제한 것으로 읽힙니다. {추론}",
+      "refs": [1],
+      "study": ["meddicc"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong partner business acumen and experience building repeatable offerings.",
+      "short": "파트너 회사가 어떻게 돈을 버는지 알고, 반복해서 팔 수 있는 상품을 만들어 본 경험.",
+      "why": "파트너가 이 사업에 사람·돈을 넣으려면 그쪽 셈이 맞아야 합니다 — 공고 업무에 '서비스 손익'이 따로 있습니다.[1]",
+      "actually": {
+        "items": [
+          "반복 가능한 상품 = 범위·가격·투입 인력·산출물이 정해진 묶음. 다른 판 공고는 '고정 범위 레드팀 진단'을 예로 들었다.[3]",
+          "위 손익 예시처럼 투입 일수가 줄수록 남는 구조를 설계한다. {추론}"
+        ]
+      },
+      "how_far": "자기가 만든 상품 하나를 '몇 번 팔렸고 마진이 어떻게 변했나'로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 3],
+      "study": ["challenger-sale"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You understand how services firms, managed security providers, cloud providers, security software companies, and resellers invest, make money, and mobilize their sellers and practitioners.",
+      "short": "SI·MSSP·클라우드·보안 SW·재판매사가 각각 어디에 투자하고 무엇으로 버는지 아는 것.",
+      "why": "다섯 종류가 돈 버는 방식이 다르고, 그래서 Daybreak 를 쓰는 길(제품 연동 / 관리형 서비스)도 다릅니다.[8] 공고가 상대를 이 다섯으로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "SI·컨설팅: 사람 시간을 판다 — AI 로 일수가 줄면 같은 값에 더 남거나, 값을 내려 더 판다. {추론}",
+          "MSSP(관리형 보안): 월 구독 — 분석가 한 명이 더 많은 고객을 맡게 되는 것이 이익. Daybreak 관리형 서비스 예는 분석가가 고객 경보를 조사해 대응을 권하는 것이다.[8]",
+          "보안 소프트웨어 회사: 제품 기능으로 판다 — 예: 경보를 설명하고 다음 조치를 권하는 기능.[8]",
+          "클라우드: 장터·약정 소비. 재판매사: 판매 수수료·부가 서비스. {추론}"
+        ]
+      },
+      "how_far": "면접에서 다섯 종류 각각에 대해 '이 회사가 Daybreak 로 얻는 것'을 한 문장씩 말할 수 있으면 됩니다. {추론}",
+      "refs": [1, 8],
+      "study": ["daybreak-partners"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep experience in at least one area of security, such as application security, red teaming, or security operations. You’ve used AI in that work and can explain to a CISO why it matters. You can teach a practitioner how the model, harness, and plugin work together and what data and permissions the tools need.",
+      "short": "앱 보안·레드팀·보안 관제 중 하나의 깊은 실무 + AI 를 써 본 경험 + 모델·하네스·플러그인·권한을 가르칠 수 있어야.",
+      "why": "고객 쪽 결정권자가 CISO(최고 정보보호 책임자)이고, 납품하는 사람은 보안 실무자입니다. 둘 다 앞에서 말이 통해야 하므로 영업직인데도 보안 실무를 요구합니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "**모델**: 다음에 할 말이나 도구 호출을 고른다. **하네스**(harness, 모델을 둘러싼 실행 프로그램): 지시문·권한 안내·저장소 규칙 파일(AGENTS.md)을 모아 프롬프트를 짓고, 모델이 부른 도구를 대신 실행해 결과를 돌려준다.[13]",
+          "**플러그인**: 스킬·MCP 서버(외부 도구를 붙이는 표준 연결)·훅을 한 묶음으로 깐 것이다.[15] Daybreak 도 Codex 안의 플러그인으로 들어온다.[6]",
+          "**권한**: Codex 샌드박스는 읽기 전용 / 작업 폴더만 쓰기 / 전체 허용 세 단계이고, 작업 폴더 모드에서 네트워크는 기본으로 꺼져 있다.[14]",
+          "주의: 샌드박스는 Codex 자신의 셸 도구에만 걸린다 — MCP 도구는 그 서버의 권한과 승인 설정으로 따로 막아야 한다.[13][16]",
+          "데이터: Defense Factory 는 소스 저장소·자산 기록·담당자 정보·기존 스캐너 결과를 읽고, 이슈 추적기 쓰기는 승인을 거친다.[5]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "도구 권한 표 — 범위·네트워크·사람 승인 (직접 돌린 출력)",
+          "body": "실무자에게 '이 도구는 무엇을 읽고 무엇을 쓰나'를 설명할 때 쓰는 작은 모형입니다. 도구 이름과 범위는 가정값이고, 세 겹(허가 범위 → 네트워크 → 사람 승인)은 위 문서들의 구조를 옮긴 것입니다.[5][14]",
+          "lang": "python",
+          "code": "TOOLS = {\n    \"repo_read\":      {\"approval\": False},\n    \"run_in_sandbox\": {\"approval\": False},\n    \"open_ticket\":    {\"approval\": True},\n    \"deploy_patch\":   {\"approval\": True},\n}\nSCOPE = {\"repos\": {\"payments-api\"}, \"network\": False}\n\ndef request(tool, repo, approved=False, needs_net=False):\n    if repo not in SCOPE[\"repos\"]:\n        return f\"{tool}({repo}): 막음 - 허가 범위 밖 저장소\"\n    if needs_net and not SCOPE[\"network\"]:\n        return f\"{tool}({repo}): 막음 - 네트워크 꺼짐\"\n    if TOOLS[tool][\"approval\"] and not approved:\n        return f\"{tool}({repo}): 사람 승인 대기\"\n    return f\"{tool}({repo}): 실행\"\n\nprint(request(\"repo_read\", \"payments-api\"))\nprint(request(\"repo_read\", \"hr-portal\"))\nprint(request(\"run_in_sandbox\", \"payments-api\", needs_net=True))\nprint(request(\"open_ticket\", \"payments-api\"))\nprint(request(\"deploy_patch\", \"payments-api\", approved=True))",
+          "output": "repo_read(payments-api): 실행\nrepo_read(hr-portal): 막음 - 허가 범위 밖 저장소\nrun_in_sandbox(payments-api): 막음 - 네트워크 꺼짐\nopen_ticket(payments-api): 사람 승인 대기\ndeploy_patch(payments-api): 실행"
+        }
+      ],
+      "level": {
+        "basic": "세 영역 중 하나(예: 앱 보안)의 용어와 흔한 취약점을 설명한다.",
+        "work": "그 영역에서 AI 도구를 실제로 써 봤고, 하네스가 프롬프트를 짓고 도구를 부르는 흐름과 샌드박스·승인 설정을 남에게 설명한다.",
+        "team": "CISO 앞에서 '이 도구가 우리 저장소에서 무엇을 읽고 무엇을 바꾸나'를 범위·기록·사람 승인까지 답한다."
+      },
+      "how_far": "직접 보안 도구를 만들 필요는 없지만, 실무자 앞에서 Codex 의 설정 파일 한 장을 펴 놓고 권한을 설명할 수 있어야 합니다.[14] {추론}",
+      "refs": [1, 5, 6, 13, 14, 15, 16],
+      "study": ["codex-agent-loop", "codex-sandbox", "codex-plugins", "portswigger-academy"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience helping enterprise customers adopt a new product while its market was still forming.",
+      "short": "시장이 아직 안 굳은 새 제품을 기업 고객이 받아들이게 도운 경험.",
+      "why": "AI 보안 시장은 이제 막 생기는 중입니다 — Daybreak 는 2026-06 에 묶여 나왔고, 접근 등급(Blue·Red)은 2026-08 에 더해졌습니다.[9][11][23]",
+      "actually": {
+        "items": [
+          "비교 대상이 없어 고객이 '얼마가 적정한가'를 모른다 — 시범 결과 숫자로 기준을 만들어 준다.[4][5] {추론}",
+          "규칙이 자주 바뀐다 — 접근 요건·제품 이름이 몇 달 사이에 바뀌었다(Aardvark → Codex Security).[12]"
+        ]
+      },
+      "how_far": "'처음 도입한 고객 몇 곳을 운영까지 데려갔다'를 사례로 말할 수 있으면 됩니다. {추론}",
+      "refs": [4, 5, 9, 11, 12, 23],
+      "study": ["crossing-the-chasm"]
+    },
+    {
+      "section": "qualification",
+      "quote": "The ability to earn trust with partner executives and champions while working effectively with account teams, alliance leaders, technical teams, Product, and Marketing.",
+      "short": "파트너 임원·챔피언의 신뢰를 얻으면서, 사내 고객 담당·제휴·기술·제품·마케팅과도 잘 일하는 능력.",
+      "why": "업무 줄에서 본 것처럼 거래 하나에 사내 팀 다섯이 겹칩니다.[1] 바깥 신뢰와 안쪽 협업이 둘 다 있어야 일이 굴러갑니다. {추론}",
+      "actually": {
+        "items": [
+          "바깥: 파트너에게 약속한 것을 지킨다 — 그래서 검증 전에 약속하지 않는다.[1]",
+          "안쪽: 파트너가 원하는 것을 제품·마케팅이 알아듣는 말로 바꿔 전한다. {추론}"
+        ]
+      },
+      "how_far": "면접에서 '두 쪽 요구가 부딪혔을 때 어떻게 했나' 사례 하나를 준비하면 됩니다. {추론}",
+      "refs": [1],
+      "study": ["trusted-advisor"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong account planning, opportunity management, and forecasting skills, with the judgment and persistence to build a business in a developing market.",
+      "short": "파트너별 계획·거래 관리·매출 예측을 잘하고, 막 생기는 시장에서 끈기 있게 사업을 세우는 능력.",
+      "why": "업무 첫 줄의 '정확한 기록과 규율 있는 예측'을 해낼 기본기입니다.[1]",
+      "actually": {
+        "items": [
+          "account plan(파트너별 계획): 목표 매출·주력 상품·챔피언·다음 분기 할 일을 한 장에.{추론}",
+          "거래 관리: 거래마다 결정권자·고객 고통·결정 기준·절차를 확인한다 — MEDDICC 같은 점검표가 널리 쓰인다.{추론}",
+          "예측: 위 가중 파이프라인 예시처럼 단계 확률로 낸다. {추론}"
+        ]
+      },
+      "how_far": "과거 분기 예측과 실제의 차이를 숫자로 말할 수 있으면 됩니다. {추론}",
+      "refs": [1],
+      "study": ["meddicc"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deeper familiarity with how a model and its harness work together, including how the surrounding software supplies tools and context and enforces permissions.",
+      "short": "모델과 하네스가 어떻게 같이 도는지 — 둘레 소프트웨어가 도구·맥락을 주고 권한을 거는 방식을 깊이 아는 것.",
+      "why": "보안 고객이 가장 먼저 묻는 것이 'AI 가 무엇을 보고 무엇을 할 수 있나'입니다. 답은 모델이 아니라 하네스에 있습니다.[13] {추론}",
+      "actually": {
+        "items": [
+          "맥락 공급: 하네스는 시스템 지시 → 권한 안내 → 저장소 규칙 파일(AGENTS.md) → 환경 정보 → 사용자 요청 순서로 프롬프트를 짓는다.[13]",
+          "도구 공급: 도구 목록에 셸·계획 갱신·웹 검색·MCP 도구가 들어가고, 모델은 그중 하나를 부를 뿐 실행은 하네스가 한다.[13]",
+          "권한 강제: 샌드박스(읽기 전용·작업 폴더 쓰기·전체)와 승인 정책(요청 때만 묻기·묻지 않기)의 조합으로 건다.[14]",
+          "MCP 서버는 도구마다 허용·차단 목록과 승인 방식을 따로 둔다.[16]",
+          "긴 작업에서는 대화를 압축(compaction)해 맥락 창을 넘지 않게 한다.[13]"
+        ]
+      },
+      "level": {
+        "basic": "모델·하네스·도구의 역할 차이를 그림 한 장으로 설명한다.",
+        "work": "Codex 설정에서 샌드박스·승인·MCP 도구 허용 목록을 직접 바꿔 보고 차이를 보여 준다.",
+        "team": "고객 보안 팀에 '셸은 샌드박스가 막지만 MCP 도구는 서버 쪽 통제가 필요하다'를 근거와 함께 설명한다."
+      },
+      "how_far": "자격요건 목록 끝에 붙은 '더 깊이 알면 좋은 것'입니다. Codex CLI 를 직접 깔아 설정을 바꿔 본 정도면 면접에서 말할 거리가 생깁니다. {추론}",
+      "refs": [13, 14, 16],
+      "study": ["codex-agent-loop", "codex-sandbox", "codex-mcp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working as a security practitioner or sales engineer, or selling AI or developer tools to technical buyers.",
+      "short": "보안 실무자·세일즈 엔지니어였거나, 개발자 대상 AI·개발 도구를 팔아 본 경험이면 더 좋다.",
+      "why": "Daybreak 의 첫 입구가 개발 도구(Codex)의 플러그인이라[4][6], 사는 사람이 개발·보안 엔지니어입니다. 그들 말로 파는 경험이 바로 쓰입니다. {추론}",
+      "actually": {
+        "items": [
+          "보안 실무자 출신: 레드팀·앱 보안 진단 결과를 직접 써 본 사람. {추론}",
+          "세일즈 엔지니어: 시범(PoC)을 돌리고 기술 질문을 받아 온 사람. {추론}",
+          "개발 도구 영업: 저장소·CI 에 붙는 도구를 개발 조직에 판 경험 — Daybreak 도 CI 점검을 제공한다.[6]"
+        ]
+      },
+      "how_far": "우대사항입니다. 개발자라면 사내 보안 도구 도입을 맡아 본 경험도 이 줄에 가깝게 쓸 수 있습니다. {추론}",
+      "refs": [4, 6],
+      "study": ["portswigger-academy", "codex-security"]
+    },
+    {
+      "section": "preference",
+      "quote": "What success looks like:",
+      "short": "아래 세 줄이 이 자리의 성공 기준 — 매출, 파트너 자립, 고객의 계속 사용.",
+      "why": "공고가 우대사항 뒤에 성공 기준을 따로 적었습니다.[1] 입사 뒤 평가 항목으로 읽으면 됩니다. {추론}",
+      "how_far": "지원서에 이 세 기준에 맞춘 과거 성과를 하나씩 대응시키면 좋습니다. {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Revenue growth supported by qualified pipeline, healthy conversion, and accurate forecasting.",
+      "short": "성공 ① 매출 성장 — 좋은 거래 후보, 높은 전환율, 맞는 예측이 받쳐 줄 것.",
+      "why": "업무 첫 줄(매출·파이프라인·예측)을 평가 기준으로 다시 쓴 것입니다.[1]",
+      "actually": {
+        "items": [
+          "전환율 = 다음 단계로 넘어간 거래 ÷ 그 단계에 있던 거래. {추론}",
+          "예측 정확도 = 분기 초 예측 대비 실제 계약. {추론}"
+        ]
+      },
+      "how_far": "세 숫자를 분기마다 스스로 보고할 수 있으면 됩니다. {추론}",
+      "refs": [1],
+      "study": ["meddicc"]
+    },
+    {
+      "section": "preference",
+      "quote": "Partner sellers can scope and win the next deal, and their practitioners can deliver the service profitably with less help from OpenAI.",
+      "short": "성공 ② 파트너 영업이 혼자 다음 거래를 따고, 실무자가 OpenAI 도움 없이 이익 내며 납품.",
+      "why": "파트너 영업의 목표는 내가 없어도 굴러가는 판입니다. 손익 예시에서 투입 일수가 줄어드는 것이 이 기준의 숫자 모양입니다. {추론}",
+      "actually": {
+        "items": [
+          "측정 예: 파트너가 OpenAI 기술 인력 없이 닫은 거래 수, 건당 OpenAI 지원 시간. {추론}",
+          "파트너 네트워크의 인증 실무자 수도 같은 방향의 지표다.[17] {추론}"
+        ]
+      },
+      "how_far": "맡은 파트너 각각이 '혼자 하는 단계'에 얼마나 왔는지 말할 수 있으면 됩니다. {추론}",
+      "refs": [17],
+      "study": ["oai-partner-network"]
+    },
+    {
+      "section": "preference",
+      "quote": "Customer deployments that progress to sustained use, expansion, and demonstrable security outcomes.",
+      "short": "성공 ③ 고객 배포가 계속 쓰이고, 넓어지고, 보안 효과를 숫자로 보여 줄 것.",
+      "why": "Daybreak 매출은 사용량으로 쌓이므로 계속 쓰여야 하고[3], 보안 효과를 보여야 넓어집니다. OpenAI 도 고객 사례를 숫자로 낸다(Block 은 취약점 제출부터 패치안까지 18분, Sophos 는 평균 대응 38분 → 89초).[6]",
+      "actually": {
+        "items": [
+          "보안 효과 지표 예: 고친 고위험 취약점 수, 수정까지 걸린 시간, 재검증으로 확인된 수정 비율.[5] {추론}",
+          "넓어짐: 저장소 몇 개 → 사업부 전체, 코드 점검 → 레드팀 진단.[3][6] {추론}"
+        ]
+      },
+      "how_far": "고객마다 '계약 전 기준선'을 재 두어야 효과를 보일 수 있습니다. 그 측정 설계는 파트너 실무자와 같이 합니다. {추론}",
+      "refs": [3, 5, 6],
+      "study": ["defense-factory", "nist-csf"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "앱 보안·레드팀·보안 관제 중 하나를 실무로 해 봤고 지금은 사업·영업 쪽으로 옮기고 싶은 사람[1]",
+      "클라우드·보안 회사의 파트너 솔루션 아키텍트·세일즈 엔지니어로 SI·MSSP 와 일해 본 사람[1]",
+      "Codex 같은 코딩 에이전트를 직접 써 보고 권한·샌드박스를 설명할 수 있는 사람[1][14]",
+      "아직 정해진 판이 없는 시장에서 숫자 목표를 지는 것이 편한 사람[1]"
+    ],
+    "hard": [
+      "매출 목표를 지는 영업직이다 — 코딩 비중은 거의 없다[1] {추론}",
+      "디렉터 직함 — 엔터프라이즈 파트너 영업 실적을 숫자로 요구한다[1]",
+      "근무지가 뉴욕·샌프란시스코(원격 표기)로 미국 근무다[1][2]",
+      "제품·규칙이 몇 달 단위로 바뀐다(접근 등급·제품 이름)[9][12] {추론}"
+    ]
+  },
+  "interview": [
+    {"q": "CISO 가 '이 AI 가 우리 저장소에서 무엇을 읽고 무엇을 바꿀 수 있나요?'라고 물으면?", "a": "하네스가 주는 도구·샌드박스 단계·승인 정책, MCP 도구는 서버 쪽 통제, 쓰기는 사람 승인.[13][14][16]"},
+    {"q": "MSSP 가 'Daybreak 로 무슨 서비스를 만들어 팔 수 있나요?'라고 하면?", "a": "관리형 서비스 경로 — 분석가가 모델로 고객 경보를 조사·대응 권고, 모델 접근은 파트너에 머문다.[8][9]"},
+    {"q": "파트너가 레드팀 상품을 첫 건부터 이익 내며 팔 수 있나요?", "a": "첫 건은 지원이 많이 들고, 투입 일수를 줄이는 재사용 자산으로 손익을 맞춘다. {추론}"},
+    {"q": "고객이 'AI 가 찾은 취약점은 오탐이 많지 않나요?'라고 하면?", "a": "실행 재현·중복 제거·수정 재검증 단계와 그 숫자, 단 자체 시범 숫자라는 한계까지.[5]"},
+    {"q": "파이프라인 220만 달러인데 이번 분기 예측은 얼마로 내나요?", "a": "단계 확률로 가중한 값, 단계 판단 근거.{추론}"}
+  ],
+  "sources": [
+    {"n": 1, "title": "OpenAI 채용(Ashby) · Cyber AI Partner Director", "url": "https://jobs.ashbyhq.com/openai/b6736e0a-db0b-428f-ad14-448353a92243", "kind": "posting", "note": "역할·업무·일하는 방식·이런 사람·성공 기준. 2026-12 수집"},
+    {"n": 2, "title": "OpenAI 채용 사이트 · 같은 공고(급여·복지 칸 포함)", "url": "https://openai.com/careers/cyber-ai-partner-director-new-york-city/", "kind": "posting", "note": "부서 Partnerships, 뉴욕·샌프란시스코, 기본급 범위·주식·복지 목록. 2026-12-16 확인"},
+    {"n": 3, "title": "Thrive Capital 채용 게시판 · Cyber AI Partner Director, Americas (OpenAI 공고 사본)", "url": "https://jobs.thrivecap.com/companies/openai-3-3b1ed8d5-5b3a-45b4-af49-e30a27910b3b/jobs/100108608-cyber-ai-partner-director-americas", "kind": "posting", "date": "2026-11-18", "note": "같은 제목 다른 판(미국 원격) — 레드팀·퍼플팀 서비스, 파트너 서비스 수수료, 유료 사용. 지금은 지원 마감"},
+    {"n": 4, "title": "OpenAI · Frontier AI for Cybersecurity Teams", "url": "https://openai.com/business/solutions/cybersecurity/", "kind": "company", "note": "세 입구(Codex 플러그인·CI 점검·API), 고객 사례(Intuit·Sophos 등). 날짜 표기 없음"},
+    {"n": 5, "title": "OpenAI · The defender's window is closing (Defense Factory)", "url": "https://openai.com/the-defense-factory", "kind": "company", "date": "2026-09", "note": "다섯 단계 루프, 구조(제어면·격리 컨테이너), 읽는 데이터·승인, 자체 시범 숫자와 그 한계"},
+    {"n": 6, "title": "OpenAI · Daybreak: Frontier Intelligence for Cyber Defense", "url": "https://openai.com/cyber", "kind": "company", "note": "Codex 플러그인·레드팀·CI·SDK, Blue·Red 등급, 고객 결과(Block·Sophos). 날짜 표기 없음"},
+    {"n": 7, "title": "OpenAI · Daybreak for frontline defenders", "url": "https://openai.com/index/daybreak-for-frontline-defenders/", "kind": "company", "date": "2026-09-03", "note": "10억 달러 보조 접근(6개월), 우선 대상, MS-ISAC 시범, 파트너망 35개 넘는 제품·서비스, 승인 조직 2,000곳+"},
+    {"n": 8, "title": "OpenAI · Become a Daybreak partner", "url": "https://openai.com/daybreak/partners/", "kind": "company", "note": "제품 연동·관리형 서비스 두 길, 네 단계, 파트너 20곳과 배포 예, 모델 접근만으로 고객 대상 사용 불가. 날짜 표기 없음"},
+    {"n": 9, "title": "OpenAI · Putting frontier cyber models in more trusted hands", "url": "https://openai.com/index/putting-frontier-cyber-models-in-more-trusted-hands/", "kind": "company", "date": "2026-08-10", "note": "같은 회사 앞선 풀이(openai-applied-ai-architect-partner-tokyo)에서 읽은 것 — 파트너 요건(본인 확인·범위·기록·감시·사람 감독), 모델 접근은 파트너에 머묾"},
+    {"n": 10, "title": "OpenAI 도움말 · OpenAI Daybreak for Cyber overview", "url": "https://help.openai.com/en/articles/20001258-openai-daybreak-for-cyber-overview", "kind": "company", "note": "앞선 풀이에서 읽음 — 신청 절차, Red 초대제, 허가된 내부 작업만, 기본 ZDR 없음"},
+    {"n": 11, "title": "OpenAI · Expanding Daybreak as the cyber defense window narrows", "url": "https://openai.com/index/expanding-daybreak-as-the-cyber-defense-window-narrows/", "kind": "company", "date": "2026-08-10", "note": "앞선 풀이에서 읽음 — Red 단계 전문 모델, 쓰임새 여섯 가지"},
+    {"n": 12, "title": "OpenAI · Introducing Aardvark (현 Codex Security)", "url": "https://openai.com/index/introducing-aardvark/", "kind": "company", "date": "2025-10-30", "note": "위협 모델 → 커밋 점검 → 샌드박스 재현 → 패치 사람 검토. 2026-03 이름 바뀜"},
+    {"n": 13, "title": "OpenAI · Unrolling the Codex agent loop", "url": "https://openai.com/index/unrolling-the-codex-agent-loop/", "kind": "company", "date": "2026-01-23", "note": "하네스의 프롬프트 조립 순서, 도구 목록, 샌드박스는 셸에만, 압축"},
+    {"n": 14, "title": "Codex 문서 · Sandboxing / Agent approvals & security", "url": "https://learn.chatgpt.com/codex/sandboxing", "kind": "company", "note": "샌드박스 세 단계, 승인 정책, 네트워크 기본 꺼짐, 보호 경로"},
+    {"n": 15, "title": "Codex 문서 · Plugins", "url": "https://learn.chatgpt.com/docs/plugins", "kind": "company", "note": "플러그인 = 스킬·MCP 서버·브라우저 확장·훅 묶음, 설치, 권한"},
+    {"n": 16, "title": "Codex 문서 · MCP", "url": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli", "kind": "company", "note": "MCP 서버 설정, 도구 허용·차단 목록, 승인 방식"},
+    {"n": 17, "title": "OpenAI · Introducing the OpenAI Partner Network", "url": "https://openai.com/index/introducing-openai-partner-network/", "kind": "company", "date": "2026-06-14", "note": "앞선 풀이에서 읽음 — 등급·전문 인증(Codex·사이버보안·에이전트)"},
+    {"n": 18, "title": "OpenAI 채용(Ashby) · Cyber Partner Applied AI Architect", "url": "https://jobs.ashbyhq.com/openai/aa22d0b6-38e9-4853-aff6-bc891ccc9747", "kind": "posting", "note": "같은 사이버 파트너십 쪽 기술 자리 — 앞선 풀이에서 읽음"},
+    {"n": 19, "title": "NIST · Cybersecurity Framework 2.0", "url": "https://www.nist.gov/cyberframework", "kind": "reference", "date": "2024-02-26", "note": "여섯 기능 — 일반론"},
+    {"n": 20, "title": "MITRE ATT&CK", "url": "https://attack.mitre.org/", "kind": "reference", "note": "공격 전술·기법 목록 — 일반론"},
+    {"n": 21, "title": "OWASP · Top 10 for LLM Applications", "url": "https://genai.owasp.org/llm-top-10/", "kind": "reference", "note": "LLM 앱 위험 점검표 — 일반론"},
+    {"n": 22, "title": "Commercial Observer · OpenAI, 퍽 빌딩(295 Lafayette St) 임차", "url": "https://commercialobserver.com/2024/10/openai-lease-kushner-puck-building/", "kind": "news", "date": "2024-10"},
+    {"n": 23, "title": "OpenAI · Daybreak: securing the world", "url": "https://openai.com/index/daybreak-securing-the-world", "kind": "company", "date": "2026-06-22", "note": "Daybreak 발표 — 모델·신뢰 접근·Codex Security·파트너 묶음, SARIF 내보내기. 검색 결과 요약으로 확인"},
+    {"n": 24, "title": "OpenAI · AWS 파트너 페이지", "url": "https://openai.com/business/partners/aws/", "kind": "company", "note": "앞선 풀이(openai-partner-applied-ai-engineer-aws)에서 읽음 — Daybreak 크레딧 프로그램"}
+  ],
+  "caveat": "이 자리나 Daybreak 파트너 영업을 직접 설명한 발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 공고 두 판·Daybreak 제품·파트너 페이지·Defense Factory 글·Codex 공식 문서이고, Daybreak 접근 규칙 일부는 같은 회사의 앞선 풀이에서 읽은 내용을 다시 썼습니다. 미주·원격 판 공고(레드팀·퍼플팀·서비스 수수료)는 OpenAI 사이트가 아니라 투자사 채용 게시판의 사본으로만 읽었습니다. 파트너 수수료·마진·영업 단계 확률은 회사가 공개하지 않아 예시 숫자는 모두 가정값입니다. Defense Factory 숫자는 OpenAI 자체 환경 시범이며 회사도 독립 검증이 아니라고 밝혔습니다.",
+  "resources": [
+    {"id": "daybreak-cyber", "title": "Daybreak: Frontier Intelligence for Cyber Defense", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/cyber", "why": "이 자리가 파는 제품 그 자체 — 플러그인·레드팀·CI·접근 등급·고객 결과. 지원 전에 먼저 읽는다."},
+    {"id": "daybreak-partners", "title": "Become a Daybreak partner", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/daybreak/partners/", "why": "파트너가 들어오는 두 길과 실제 파트너 배포 예 — 파트너 사업 이해 요건에."},
+    {"id": "daybreak-trusted", "title": "Putting frontier cyber models in more trusted hands", "by": "OpenAI · 2026-08", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/putting-frontier-cyber-models-in-more-trusted-hands/", "why": "파트너 납품 준비도를 재는 요건(범위·기록·감시·사람 감독) — '약속 전 검증' 줄에."},
+    {"id": "daybreak-overview", "title": "OpenAI Daybreak for Cyber overview (도움말)", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://help.openai.com/en/articles/20001258-openai-daybreak-for-cyber-overview", "why": "신청 절차와 쓸 수 없는 범위 — 고객 구매 장벽(데이터 보관·접근)에 답하기 위해."},
+    {"id": "defense-factory", "title": "The defender's window is closing (Defense Factory)", "by": "OpenAI · 2026-09", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://openai.com/the-defense-factory", "why": "발견에서 검증된 수정까지 다섯 단계와 숫자 — 고객 가치 설명·보안 효과 측정 줄에."},
+    {"id": "codex-security", "title": "Introducing Aardvark (Codex Security)", "by": "OpenAI · 2025-10", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://openai.com/index/introducing-aardvark/", "why": "AI 가 취약점을 찾고 재현하고 패치안을 내는 흐름 — 쓰임새를 상품으로 바꾸는 줄의 실제 모양."},
+    {"id": "codex-agent-loop", "title": "Unrolling the Codex agent loop", "by": "OpenAI · 2026-01", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://openai.com/index/unrolling-the-codex-agent-loop/", "why": "'모델과 하네스가 어떻게 같이 도나' 요건의 정답지 — 프롬프트 조립·도구·압축."},
+    {"id": "codex-sandbox", "title": "Codex 문서 · Sandboxing", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://learn.chatgpt.com/codex/sandboxing", "why": "'도구에 어떤 권한이 필요한가'를 실무자에게 가르치기 위해 — 샌드박스·승인·네트워크."},
+    {"id": "codex-plugins", "title": "Codex 문서 · Plugins", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://learn.chatgpt.com/docs/plugins", "why": "공고가 말하는 '플러그인'이 무엇으로 이뤄졌나 — Daybreak 도 플러그인으로 들어온다."},
+    {"id": "codex-mcp", "title": "Codex 문서 · MCP", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli", "why": "샌드박스 밖 도구의 권한을 어떻게 거나 — 보안 고객의 날카로운 질문에 답하기 위해."},
+    {"id": "oai-partner-network", "title": "Introducing the OpenAI Partner Network", "by": "OpenAI · 2026-06", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/introducing-openai-partner-network/", "why": "제휴 담당이 굴리는 큰 판(등급·인증)과 이 자리의 사이버 칸이 어떻게 맞물리나."},
+    {"id": "portswigger-academy", "title": "Web Security Academy", "by": "PortSwigger", "kind": "course", "lang": "en", "free": true, "level": "입문", "url": "https://portswigger.net/web-security", "why": "'보안 한 영역의 깊은 경험' 요건 중 앱 보안을 무료 실습으로 채우는 길."},
+    {"id": "owasp-top10", "title": "OWASP Top 10 for LLM Applications", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://genai.owasp.org/llm-top-10/", "why": "AI 를 쓰는 보안 상품을 팔 때 CISO 가 물을 위험 점검표."},
+    {"id": "mitre-attack", "title": "MITRE ATT&CK", "by": "MITRE", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://attack.mitre.org/", "why": "쓰임새를 고객과 같은 말로 분류하는 공격 기법 목록."},
+    {"id": "nist-csf", "title": "NIST Cybersecurity Framework 2.0", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.nist.gov/cyberframework", "why": "보안 효과를 어느 기능(식별·보호·탐지·대응·복구)에서 냈는지 칸을 맞추기 위해."},
+    {"id": "meddicc", "title": "MEDDICC: The ultimate guide to staying one step ahead in the complex sale", "by": "Andy Whyte", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.amazon.com/s?k=MEDDICC+Andy+Whyte", "why": "거래 관리·예측 요건을 위해 — 거래마다 확인할 항목을 점검표로."},
+    {"id": "challenger-sale", "title": "The Challenger Sale", "by": "Matthew Dixon · Brent Adamson · Portfolio", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.penguinrandomhouse.com/search/site?q=the%20challenger%20sale", "why": "고객에게 새 관점을 가르치며 파는 법 — 시장이 막 생기는 제품을 파는 줄에."},
+    {"id": "crossing-the-chasm", "title": "Crossing the Chasm", "by": "Geoffrey A. Moore · Harper Business", "kind": "book", "lang": "en", "free": false, "level": "입문", "url": "https://www.harpercollins.com/search?q=crossing%20the%20chasm", "why": "시장이 형성 중인 제품을 첫 고객에서 주류로 넘기는 법 — '새 제품 도입' 요건에."},
+    {"id": "trusted-advisor", "title": "The Trusted Advisor", "by": "David Maister · Charles Green · Robert Galford", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.simonandschuster.com/search/books/_/N-/Ntt-the%20trusted%20advisor", "why": "파트너 임원·챔피언의 신뢰를 얻는 요건을 위해 — 자문가 신뢰의 요소."}
+  ],
+  "study_path": [
+    {"title": "제품 읽기", "time": "1주", "goal": "Daybreak 의 입구 셋·접근 등급 둘·파트너 길 둘을 남에게 5분 안에 설명한다.", "resources": ["daybreak-cyber", "daybreak-partners", "daybreak-overview"], "task": "가상의 지역 은행 한 곳을 정해 '어느 입구로 들어가고 어떤 파트너가 납품하나'를 한 쪽 제안서로 쓴다."},
+    {"title": "하네스·권한 손으로 보기", "time": "1~2주", "goal": "모델·하네스·플러그인·권한을 그림 한 장과 설정 파일로 가르칠 수 있다.", "resources": ["codex-agent-loop", "codex-sandbox", "codex-plugins", "codex-mcp"], "task": "Codex CLI 를 깔아 가상 저장소에서 샌드박스 세 단계를 바꿔 보고, 위 권한 표 예시를 내 저장소 이름으로 다시 만든다."},
+    {"title": "보안 한 영역 깊게", "time": "4~8주", "goal": "앱 보안 흔한 취약점을 직접 찾고 고치며, AI 가 어디를 돕는지 말한다.", "resources": ["portswigger-academy", "codex-security", "owasp-top10", "mitre-attack"], "task": "실습 랩 10개를 풀고, 같은 취약 코드를 AI 점검에 넣어 찾은 것·놓친 것·오탐을 표로 비교한다."},
+    {"title": "상품과 숫자", "time": "2주", "goal": "파트너 상품 하나의 손익과 분기 예측을 숫자로 낸다.", "resources": ["defense-factory", "meddicc", "challenger-sale"], "task": "가상 MSSP 의 '고정 범위 코드 점검' 상품을 설계해 위 손익 예시로 건수별 마진을 내고, 거래 다섯 건으로 가중 예측표를 만든다."},
+    {"title": "파트너 자립 설계", "time": "계속", "goal": "파트너가 혼자 팔고 납품하게 만드는 교육·자료 묶음을 만든다.", "resources": ["daybreak-trusted", "oai-partner-network", "trusted-advisor", "nist-csf"], "task": "4단계 상품을 파트너 영업용 한 장·실무자용 점검표(범위·기록·사람 승인)로 바꾸고, 동료에게 혼자 설명해 보게 한 뒤 막힌 곳을 고친다."}
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 29만 7천 ~ 42만 달러 + 주식**이 적혀 있다 — 성과 보너스는 있다고만 했고 금액은 없다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $297,000", "amount": 43000, "basis": "공고 · 2026년", "note": "OpenAI 채용 사이트의 같은 공고(뉴욕·샌프란시스코) [2]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $420,000", "amount": 60800, "basis": "공고 · 2026년", "note": "지역·경험에 따라 달라진다고 적었다 [2]"},
+      {"label": "주식(지분)·보너스", "value": "제공 (금액 표기 없음)", "basis": "공고 · 2026년", "note": "'넉넉한 지분'과 자격자 성과 보너스 언급만 있다 [2]"},
+      {"label": "같은 제목 미주·원격 판", "value": "연 $300,000 ~ $340,000", "basis": "공고 사본 · 2026-11", "peer": true, "note": "투자사 채용 게시판의 OpenAI 공고 사본, 지금은 마감 [3]"}
+    ],
+    "how": "미국 공고는 기본급 범위를 적는 곳이 많고 이 공고도 기본급만 적었다 [2]. 막대 길이는 2026-12 환율 약 1,450원으로 어림한 만원 값이다 {추론}. 영업직은 보통 성과 보상 비중이 크지만 이 공고는 커미션을 따로 적지 않았다 [2] {추론}. 한국 회사 평균 급여와는 나라·기준이 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강 보험", "detail": "본인·가족 의료·치과·안과, 회사가 HSA(건강 저축 계좌)에 적립"},
+      {"name": "세전 계좌", "detail": "의료 FSA·부양가족 돌봄 FSA·통근(주차·대중교통) 계좌"},
+      {"name": "퇴직연금", "detail": "401(k), 회사 매칭(비율 표기 없음)"},
+      {"name": "출산·육아 휴가", "detail": "출산 부모 최대 24주, 비출산 부모 20주"},
+      {"name": "의료·간병 휴가", "detail": "최대 8주 유급"},
+      {"name": "휴가", "detail": "면제직 자율 PTO, 비면제직 연 최대 15일"},
+      {"name": "공휴일", "detail": "유급 공휴일 13일 이상 + 사무실 휴무일 여러 날"},
+      {"name": "병가", "detail": "30시간 근무당 1시간(법이 더 많이 정하면 그에 따름)"},
+      {"name": "보험", "detail": "기본 생명·장애 보험 회사 부담"},
+      {"name": "마음 건강", "detail": "정신 건강·웰니스 지원"},
+      {"name": "학습", "detail": "연간 교육·성장 지원금(금액 표기 없음)"},
+      {"name": "식사", "detail": "사무실 매일 식사 + 배달 식사 크레딧(해당자)"},
+      {"name": "이사", "detail": "해당 입사자 이주 지원"}
+    ],
+    "note": "이 공고의 OpenAI 채용 사이트 복지 칸이다(2026년, 미국 근무자 기준) [2]. 기부 매칭·웰니스 지원금 같은 과세 항목도 있을 수 있다고 적었다 [2]."
+  },
+  "location": {
+    "name": "OpenAI 뉴욕 사무실(퍽 빌딩)",
+    "address": "295 Lafayette St, New York, NY 10012, USA",
+    "postal": "10012",
+    "map_url": "https://map.naver.com/p/search/295%20Lafayette%20St%20New%20York",
+    "near": "맨해튼 소호(SoHo) {추론}",
+    "note": "공고 근무지는 뉴욕·샌프란시스코이고 수집본은 'New York City (Remote)'로 적혔다 [1][2]. 주소는 OpenAI 의 뉴욕 사무실 임차 보도다 [22] — 이 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+  }
+}
