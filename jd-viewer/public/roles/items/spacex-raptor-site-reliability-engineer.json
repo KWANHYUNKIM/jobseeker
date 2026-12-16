@@ -1,0 +1,1171 @@
+{
+ "id": "spacex-raptor-site-reliability-engineer",
+ "company": "SpaceX",
+ "role": "사이트 신뢰성 엔지니어(SRE) · 랩터 엔진 조직",
+ "team": "Raptor 엔진 조직 · 호손(엔진 설계·해석·생산 팀이 쓰는 계산 바닥)",
+ "jobs": [
+  "ats-greenhouse:spacex:8633999002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십 엔진 **랩터(Raptor)**를 설계하는 엔지니어들이 유체·열·구조 해석을 돌리는 **계산 바닥(HPC 서버·저장소·InfiniBand 고속망)**을 관리하고, 장비를 골라 사고 붙이고, 해석 프로그램(ANSYS·STAR-CCM+)과 제조 소프트웨어가 실제 장비에서 제 속도를 내게 만드는 자리입니다.[1]",
+  "env": "리눅스·윈도우 서버, 해석 클러스터와 고속 저장소, InfiniBand, 가상화·보안 — 회사 공용 HPC 팀·IT 팀과 함께 일합니다.[1][2] 사용자는 CFD(유체 해석)·FEA(구조 해석)를 돌리는 추진 엔지니어입니다.[6][7]",
+  "oneline": "목표는 하나 — **엔진 개발 속도를 늦추는 계산 병목을 없애는 것**. 웹 서비스 SRE 가 아니라 '해석 공장'의 SRE 입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Manage server infrastructure, HPC systems, storage systems, networks, and high-speed interconnect (Infiniband).",
+   "short": "엔진 해석을 돌리는 서버·HPC 클러스터·저장소·네트워크·InfiniBand 고속망을 살아 있게 관리하는 일.",
+   "why": "랩터 해석 엔지니어는 STAR-CCM+ 와 자체 코드로 모델을 만들고 격자를 짜 풀며, 시동부터 정지까지 모든 운전 구간을 해석합니다.[6] 구조 해석 팀도 FEA 로 정적·열·동적·피로 해석을 돌립니다.[7] 이런 해석은 한 컴퓨터로 끝나지 않아 여러 서버(노드)를 고속망으로 묶은 HPC 에서 돕니다. SpaceX 는 2015년 발표에서 엔진 안은 계측으로 들여다볼 수 없어서 시뮬레이션으로 섞임을 보고, 많은 분사기 설계 중 몇 개만 시험하려 한다고 설명했습니다.[10]",
+   "actually": {
+    "intro": "HPC 를 이루는 다섯 겹입니다. 회사의 실제 구성은 공개되지 않아 같은 회사 HPC 공고와 공개 문서로 '보통 이런 것'을 보입니다.",
+    "items": [
+     "**서버(계산 노드)** — 노드가 죽거나 느려지면 작업 큐에서 빼고 고친 뒤 돌려놓는다. 같은 호손의 HPC 팀은 수만 CPU 규모 클러스터를 운영한다.[5]",
+     "**작업 스케줄러** — 사용자는 노드에 직접 들어가지 않고 '코어 몇 개, 몇 시간'을 큐에 낸다(Slurm 같은 도구, 대기열·공정 배분).[21]",
+     "**저장소** — 해석 결과는 한 건에 수십 GB 가 쉽게 넘는다. 회사는 시뮬레이션·텔레메트리용 엑사바이트급 파일시스템을 두고 고성능·용량·보관 층을 나눈다.[4]",
+     "**InfiniBand(서버끼리 잇는 아주 빠르고 지연이 짧은 전용망)** — 한 해석을 여러 노드가 나눠 풀 때 매 계산 걸음마다 경계값을 주고받는다. `ibstat` 으로 포트 상태·링크 폭·관리자(서브넷 매니저) 위치를 본다.[17]",
+     "**사내망** — 사무실 PC·라이선스 서버·저장소·클러스터 사이의 일반 이더넷 망. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "왜 InfiniBand 인가 — 지연이 작은 메시지를 지배한다",
+     "body": "보내는 시간 ≈ 지연 + 크기 ÷ 대역폭. 숫자는 가상(망 두 종류)이고 직접 돌린 출력입니다. 큰 덩어리는 대역폭이, **작은 메시지를 자주** 주고받는 해석은 지연이 시간을 정합니다 — B망에서는 한 걸음에 작은 것 50번이 1ms 를 먹습니다.",
+     "lang": "python",
+     "code": "def t_us(size_bytes, lat_us, gbps):\n    return lat_us + size_bytes * 8 / (gbps * 1e3)\nfor name, lat, bw in ((\"A망 지연 1us·200Gb/s\", 1.0, 200), (\"B망 지연 20us·25Gb/s\", 20.0, 25)):\n    small = t_us(8, lat, bw); big = t_us(4_000_000, lat, bw)\n    print(f\"{name}: 8바이트 {small:6.2f}us · 4MB {big:7.1f}us · 작은 것 50번 {50*small:6.1f}us\")\n# A망 지연 1us·200Gb/s: 8바이트   1.00us · 4MB   161.0us · 작은 것 50번   50.0us\n# B망 지연 20us·25Gb/s: 8바이트  20.00us · 4MB  1300.0us · 작은 것 50번 1000.1us"
+    }
+   ],
+   "how_far": "회사 공용 HPC 팀과 IT 팀이 따로 있습니다.[2][3] 이 자리는 **랩터 조직이 쓰는 몫**을 맡아 노드·저장소·망 상태를 읽고, 문제가 생기면 어느 겹인지 가르는 수준이 출발점입니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    10,
+    17,
+    21
+   ],
+   "study": [
+    "hpc-sterling",
+    "slurm-docs",
+    "nvidia-ib-docs",
+    "openhpc-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, procure, and integrate infrastructure systems.",
+   "short": "필요한 계산·저장 장비를 설계하고, 골라 사고(구매), 기존 시스템에 붙여 쓸 수 있게 만드는 일.",
+   "why": "같은 호손의 GNC SRE 공고도 '앞으로 살 하드웨어를 데이터로 권고'하는 일을 적었습니다.[5] 해석 수요가 늘면 노드를 더 살지, 저장소를 키울지, 망을 바꿀지를 정해야 하고, 잘못 사면 돈과 몇 달이 날아갑니다. {추론}",
+   "actually": {
+    "items": [
+     "**수요 세기** — 지난 몇 달의 작업 기록(누가 코어 몇 개를 몇 시간 기다렸나)으로 무엇이 모자란지 본다. 스케줄러가 작업 기록(sacct)을 남긴다.[21]",
+     "**무엇을 살지** — 해석 프로그램이 코어 수만큼 라이선스를 받는 경우가 많아(Ansys HPC 라이선스) '코어를 늘리면 라이선스도 늘어야' 한다.[15] 그래서 코어가 많은 장비보다 코어당 빠른 장비가 나을 때가 있다. {추론}",
+     "**붙이기(통합)** — 새 노드에 같은 OS 이미지·드라이버·InfiniBand 설정을 깔고, 시험 작업을 돌려 기존 노드와 같은 결과·속도인지 확인한 뒤 큐에 넣는다.[17][18]",
+     "**성능 시험** — 망은 OSU 마이크로벤치마크(osu_latency·osu_bw)처럼 두 노드 사이 지연·대역폭을 재는 도구로 확인한다.[18]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "장비 하나가 들어오기까지 {추론}",
+     "steps": [
+      "수요 · 작업 기록으로 무엇이 모자란지",
+      "설계 · 노드·저장소·망 구성안",
+      "구매 · 견적 비교, 라이선스 비용 포함",
+      "설치 · 이미지·드라이버·IB 설정",
+      "검증 · 벤치마크·시험 해석",
+      "투입 · 큐에 넣고 감시"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "돈을 쓰는 결정은 위에서 하지만 **숫자로 된 근거(대기 시간·사용률·예상 단축 시간)를 만드는 건 이 자리**입니다.[5] 신입은 벤치마크를 돌리고 결과를 표로 비교하는 데서 시작합니다. {추론}",
+   "refs": [
+    5,
+    15,
+    17,
+    18,
+    21
+   ],
+   "study": [
+    "osu-bench",
+    "slurm-docs",
+    "sys-perf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with propulsion engineering staff to solve critical bottlenecks.",
+   "short": "추진 엔지니어들의 일이 막히는 지점(계산이 느림·큐 대기·저장소 꽉 참)을 찾아 같이 푸는 일.",
+   "why": "공고는 이 자리의 단 하나 목표를 '로켓 엔진 개발 속도를 높이는 것'으로 적었고, 엔지니어링·해석·IT·시설 팀과 함께 부서의 엔지니어링 산출량을 늘리는 근본 문제를 푼다고 했습니다.[1] 랩터 해석 팀 공고도 '통합 시스템 모델과 해석 흐름을 정리해 산출량과 효율을 높이는' 일을 적었습니다.[6]",
+   "actually": {
+    "intro": "'병목'이 실제로 어디서 나오는지의 예입니다. 회사의 실제 사례는 공개되지 않았습니다.",
+    "items": [
+     "**코어를 늘려도 안 빨라짐** — 해석의 나눌 수 없는 부분(파일 읽기·격자 나누기·결과 쓰기)이 상한을 정한다(암달의 법칙).[19]",
+     "**큐에서 오래 기다림** — 노드는 놀고 있는데 라이선스가 모자라 작업이 못 들어간다. 스케줄러는 라이선스도 자원으로 셀 수 있다.[21]",
+     "**결과 쓰기가 막힘** — 여러 설계안을 한꺼번에 돌리면 저장소 쓰기 속도가 한계가 된다.[4]",
+     "**망 문제** — 프로그램에 딸린 통신 라이브러리가 새 InfiniBand 를 몰라 작업이 실패하거나 느린 이더넷으로 떨어진다(다른 기관의 실제 사례).[13]",
+     "**어디가 막혔는지부터** — 자원마다 사용률·포화·오류를 차례로 보는 USE 방법.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "코어를 늘리면 얼마나 빨라지나 (암달의 법칙)",
+     "body": "가상 해석: 한 코어로 100시간, 그중 2%는 나눌 수 없는 일.[19] 직접 돌린 출력입니다. 512코어부터는 코어를 4배 늘려도 시간이 거의 안 줄고 코어당 효율이 한 자리가 됩니다 — 이때는 **코어를 사는 대신 나눌 수 없는 2%를 줄이는 것**이 병목 해결입니다.",
+     "lang": "python",
+     "code": "T1, serial = 100.0, 0.02\nfor n in (1, 32, 128, 512, 2048):\n    t = T1 * serial + T1 * (1 - serial) / n\n    print(f\"{n:5d}코어  {t:6.2f}시간  {T1/t:5.1f}배  코어당 효율 {T1/t/n:6.1%}\")\n#     1코어  100.00시간    1.0배  코어당 효율 100.0%\n#    32코어    5.06시간   19.8배  코어당 효율  61.7%\n#   128코어    2.77시간   36.2배  코어당 효율  28.2%\n#   512코어    2.19시간   45.6배  코어당 효율   8.9%\n#  2048코어    2.05시간   48.8배  코어당 효율   2.4%"
+    }
+   ],
+   "how_far": "해석 모델의 물리는 추진 엔지니어가 압니다. 이 자리는 **'왜 느린가'를 숫자로 보여 주고 계산 쪽 원인을 없애는** 사람입니다 — 엔지니어에게 \"코어를 더 달라\" 대신 \"이 작업은 256코어가 최적\"이라고 말할 수 있는 수준. {추론}",
+   "refs": [
+    1,
+    4,
+    6,
+    13,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "use-method",
+    "sys-perf",
+    "hager-hpc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate and communicate with company -wide infrastructure and IT teams.",
+   "short": "회사 전체 HPC·인프라·IT 팀과 일정·장비·규칙을 맞추는 일 — 랩터 쪽 창구 역할.",
+   "why": "SpaceX 에는 회사 공용 계산 플랫폼을 운영하는 HPC 팀,[2][3] 저장소·가상화를 맡는 IT 인프라 팀[4]이 따로 있습니다. 랩터 조직 SRE 는 그 위에서 엔진 조직의 필요를 대변합니다. 공고는 '엔지니어링·해석·IT·시설 팀과 함께' 일한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "공용 클러스터의 운영체제·드라이버 판 올리기 일정에 랩터 해석 프로그램이 맞는지 미리 시험한다. {추론}",
+     "랩터 몫 장비를 사면 전력·냉각·자리를 시설 팀과, 망·보안 규칙을 IT 팀과 정한다.[1] {추론}",
+     "같은 회사 HPC 공고는 사용자·동료·업체와 장애·설계 상황에서 분명히 소통하는 능력을 우대로 적었다.[2]"
+    ]
+   },
+   "how_far": "결정 권한보다 **정보를 빠짐없이 나르는 것**이 핵심입니다 — 바뀌는 것이 언제, 누구에게, 어떤 영향인지를 글로 남기는 정도. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support application deployment (ANSYS, StarCCM+, manufacturing software) for best performance of software on real-world systems.",
+   "short": "해석 프로그램(ANSYS·STAR-CCM+)과 제조 소프트웨어를 깔고, 실제 장비에서 제 속도가 나게 맞추는 일.",
+   "why": "랩터 유체 해석 공고는 STAR-CCM+·ANSYS CFX 로 정상·비정상 CFD 를 준비·실행·디버깅하는 경험을 우대로 적었습니다.[6] 랩터 C++ 공고는 랩터 엔진 부품을 찍는 **금속 3D 프린터(적층 제조)**의 실시간 제어·데이터 수집·현장 감시 소프트웨어를 만든다고 적었습니다 — '제조 소프트웨어'가 도는 바닥입니다.[8]",
+   "actually": {
+    "items": [
+     "**설치·판 관리** — 같은 프로그램의 여러 판을 나란히 두고 사용자가 골라 쓰게 한다(module 같은 방식). {추론}",
+     "**라이선스** — Ansys 는 FlexNet 라이선스 서버를 쓰고, 병렬 계산용 HPC 라이선스 종류는 한 해석 안에서 섞어 쓸 수 없다.[15][16] 라이선스 서버가 멈추면 모든 해석이 멈춘다. {추론}",
+     "**MPI(여러 노드가 하나의 계산을 나눠 하게 하는 통신 규약) 맞추기** — STAR-CCM+ 는 Intel MPI 를 함께 싣고 와서 그걸로 InfiniBand 를 쓴다.[14] 한 대학 센터에서는 딸려 온 통신 라이브러리가 새 InfiniBand 세대를 몰라 작업이 실패했고, 환경 변수로 우회했다.[13]",
+     "**성능 확인** — 같은 시험 해석을 노드 수를 바꿔 돌려 몇 노드에서 효율이 꺾이는지 표로 남기고 사용자에게 권장 크기를 알려 준다.[19] {추론}",
+     "**제조 쪽** — 공장 장비 옆 PC·서버에서 데이터 수집 프로그램이 멈추지 않게, 쌓인 데이터가 저장소로 잘 옮겨지게 한다.[8] {추론}"
+    ]
+   },
+   "how_far": "해석 프로그램의 '물리 설정'은 엔지니어 몫이고, 이 자리는 **설치·라이선스·MPI·노드 수**처럼 프로그램 밖의 조건을 맞춥니다. CFD 를 직접 돌려 본 적 없어도 되지만, 작업 스크립트를 읽고 '어느 MPI 로, 몇 코어로, 어느 망으로' 도는지는 알아야 합니다.[14] {추론}",
+   "refs": [
+    6,
+    8,
+    13,
+    14,
+    15,
+    16,
+    19
+   ],
+   "study": [
+    "ansys-lic",
+    "openmpi-docs",
+    "lmod-docs",
+    "spack-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of hands-on experience with client and server hardware/software, management tools, enterprise networking, virtualization, and security technologies.",
+   "short": "PC·서버 장비와 소프트웨어, 관리 도구, 사내망, 가상화, 보안을 직접 만져 본 경력 1년 이상.",
+   "why": "이 자리는 클러스터만 보는 게 아니라 엔지니어 PC(클라이언트)부터 서버·사내망·가상 서버까지 엔진 조직의 계산 바닥 전체를 다룹니다.[1] 해석 자료는 수출 통제 대상인 로켓 기술이라 보안도 같이 따라옵니다.[32] {추론}",
+   "actually": {
+    "items": [
+     "**클라이언트·서버** — 장비를 조립·교체하고, OS 를 깔고, 드라이버를 맞춘다. {추론}",
+     "**가상화** — 한 서버 위에 여러 가상 서버(VM)를 올려 라이선스 서버·웹 도구 같은 작은 서비스를 돌린다(KVM·libvirt 같은 하이퍼바이저).[28]",
+     "**사내망** — VLAN·라우팅·방화벽처럼 장비 사이 길을 나누고 막는 일. {추론}",
+     "**보안** — NIST 의 HPC 보안 지침은 HPC 를 접속·관리·계산·저장 영역으로 나눠 영역마다 지킬 것을 정리했다.[27]"
+    ]
+   },
+   "how_far": "'1년'이라 넓게 얕게도 됩니다. 집이나 학교에서 서버를 세우고 VM·망·방화벽을 직접 꾸려 본 경험을 구체적으로 말할 수 있으면 출발선입니다. {추론}",
+   "refs": [
+    1,
+    27,
+    28,
+    32
+   ],
+   "study": [
+    "net-intro",
+    "rhel-virt",
+    "nist-800-223"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, math, or scientific discipline; OR 2+ years of professional experience building software in lieu of a degree.",
+   "short": "컴퓨터·공학·수학·과학 학사, 또는 학위 대신 소프트웨어를 만든 경력 2년 이상.",
+   "why": "SpaceX 호손 엔지니어 공고에 흔한 학력 조건이고, 같은 회사 HPC 시스템 엔지니어 공고도 '소프트웨어를 만든 경력'으로 학위를 대신하게 했습니다.[1][3]",
+   "how_far": "같은 회사 HPC SRE 공고는 학위 대신 '운영 인프라' 경력 2년을 적었는데,[2] 이 공고는 '소프트웨어를 만든' 경력입니다.[1] 운영 경력만 있다면 자동화 스크립트·도구를 만든 일을 앞에 내세우는 편이 맞습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Linux and Windows server software.",
+   "short": "리눅스 서버와 윈도우 서버를 둘 다 다뤄 본 경험 — 계산은 리눅스, 엔지니어 PC·일부 도구는 윈도우라서.",
+   "why": "HPC 계산 노드는 보통 리눅스입니다.[3] 반면 해석 프로그램은 엔지니어의 윈도우 PC 에서 모델을 만들고, 윈도우 HPC Pack 머리 노드에서 리눅스 계산 노드로 STAR-CCM+ 를 보내는 구성도 공식 안내가 있습니다.[14] 랩터 유체 해석 공고에는 지멘스 NX(CAD)로 형상을 만드는 일도 있어 엔지니어 데스크톱 환경이 섞입니다.[6]",
+   "level": {
+    "basic": "리눅스: 셸·권한·서비스(systemd)·패키지·로그 / 윈도우: 서비스·이벤트 로그·원격 데스크톱",
+    "work": "리눅스: 디스크·파일시스템·NFS·커널 모듈·성능 도구 / 윈도우: 액티브 디렉터리 가입·그룹 정책·공유 폴더 권한",
+    "team": "두 OS 사이 파일 공유·인증을 맞추고, 해석 프로그램이 양쪽에서 같은 라이선스·같은 판으로 돌게 하기 {추론}"
+   },
+   "refs": [
+    3,
+    6,
+    14
+   ],
+   "study": [
+    "linux-cmdline-ko",
+    "linux-kernel-story"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "로켓 엔진 설계 자료는 미국 국무부 수출 규제(ITAR)를 받고, 미국 안의 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[32] 이 자리가 지키는 서버에는 랩터 엔진 해석 자료가 쌓입니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 필요해 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    32
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[33]",
+   "refs": [
+    33
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[34]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    34
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "1+ year of systems engineering experience",
+   "short": "여러 장비·소프트웨어를 하나로 엮어 돌아가게 만드는 '시스템' 일을 1년 이상 해 본 경험.",
+   "why": "공고는 이 자리가 HPC·시스템 성능·네트워크·제조 인프라까지 넓은 '시스템 엔지니어링 문제'를 푼다고 적었습니다.[1] 같은 회사 HPC 시스템 엔지니어 자리가 클러스터를 설계·설치하는 일을 합니다.[3]",
+   "how_far": "여기서 '시스템 엔지니어링'은 리눅스 서버·저장소·망을 설계하고 붙이는 IT 쪽 뜻으로 읽힙니다(우주 공학의 시스템 공학과 다름). {추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "hpc-sterling",
+    "openhpc-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with scripting languages (Bash, Python), automation (Puppet, Ansible), and other common sysadmin tools.",
+   "short": "Bash·Python 으로 반복 일을 스크립트로 만들고, Puppet·Ansible 로 서버 수백 대 설정을 코드로 맞춰 본 경험.",
+   "why": "노드 수가 많으면 손으로 하나씩 고칠 수 없습니다. 구글 SRE 책은 손으로 반복하는 일(수고, toil)을 SRE 시간의 절반 아래로 묶고 나머지로 그 일을 없애는 도구를 만들라고 합니다.[29] 같은 회사 HPC 공고들도 Puppet·Ansible 을 적었습니다.[2][3]",
+   "actually": {
+    "items": [
+     "**Puppet** — 서버가 있어야 할 상태(패키지·설정 파일·서비스)를 선언해 두면 서버가 주기적으로 그 상태로 맞춘다.[22]",
+     "**Ansible** — 관리 PC 에서 SSH 로 여러 서버에 같은 작업(플레이북)을 돌린다. 같은 걸 두 번 돌려도 결과가 같게(멱등) 쓰고, `--check` 로 미리 본다.[23]",
+     "**Bash·Python** — 노드 상태 점검, 스케줄러 기록에서 큐 대기 시간 뽑기, 벤치마크 결과 정리 같은 작은 도구. {추론}"
+    ]
+   },
+   "how_far": "둘 중 하나를 깊게(역할·변수·템플릿까지) 쓰면 다른 하나는 금방 따라옵니다. Python 은 표를 읽고 숫자를 뽑아 그래프로 보여 주는 수준이면 충분합니다. {추론}",
+   "refs": [
+    2,
+    3,
+    22,
+    23,
+    29
+   ],
+   "study": [
+    "puppet-docs",
+    "ansible-docs",
+    "jump2py",
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building, deploying, and troubleshooting large-scale compute systems.",
+   "short": "많은 서버로 된 계산 시스템을 짓고, 배치하고, 고장 나면 원인을 찾아 고쳐 본 경험.",
+   "why": "랩터 조직은 엔진 해석 수요가 크고, 같은 호손의 공용 클러스터는 수만 CPU 규모입니다.[5] SpaceX 발표자는 엔진 연소 해석에서 길이 규모가 백만 배 차이 나 균일한 격자로는 저장이 불가능할 만큼 데이터가 커진다고 설명했습니다.[10]",
+   "actually": {
+    "items": [
+     "**짓기** — 노드를 같은 이미지로 부팅시키고(프로비저닝), 스케줄러·MPI·저장소를 붙인다. OpenHPC 같은 공개 절차가 있다. {추론}",
+     "**고장 찾기** — 한 노드만 느려도 여러 노드에 걸친 해석 전체가 그 노드를 기다린다. 노드별 벤치마크로 느린 노드를 골라낸다.[18] {추론}",
+     "**고장 줄이기** — 같은 고장이 되풀이되면 점검을 자동화해 고장 난 노드를 큐에서 먼저 뺀다.[29] {추론}"
+    ]
+   },
+   "how_far": "수천 대를 직접 지어 본 경험은 드뭅니다. 작은 클러스터(가상 머신 몇 대)라도 직접 세우고, 일부러 망가뜨려 고친 기록이 있으면 말할 거리가 됩니다. {추론}",
+   "refs": [
+    5,
+    10,
+    18,
+    29
+   ],
+   "study": [
+    "openhpc-docs",
+    "hpc-sterling",
+    "osu-bench"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with resource development and management (Kubernetes, Docker).",
+   "short": "Docker(컨테이너)와 Kubernetes(컨테이너 여러 개를 서버에 배치·관리)에 익숙하면 좋다는 뜻.",
+   "why": "해석 클러스터 바깥의 작은 서비스 — 사내 웹 도구, 데이터 수집, 결과 대시보드 — 는 컨테이너로 돌리는 경우가 많습니다. 같은 회사 IT 인프라 공고도 쿠버네티스를 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**Docker** — 프로그램과 그 실행 환경을 이미지 하나로 묶어 어느 서버에서나 같게 돈다.[24]",
+     "**Kubernetes** — 컨테이너를 여러 서버에 배치하고, 죽으면 다시 띄우고, 개수를 늘리고 줄인다.[25]",
+     "**HPC 쪽 컨테이너** — 공유 클러스터에서는 일반 사용자 권한으로 도는 Apptainer 를 많이 쓴다(Docker 이미지를 바꿔 쓸 수 있다).[26]"
+    ]
+   },
+   "how_far": "'익숙함(Familiarity)' 수준입니다 — 이미지를 만들고 쿠버네티스에 올려 상태를 읽을 줄 알면 됩니다. {추론}",
+   "refs": [
+    4,
+    24,
+    25,
+    26
+   ],
+   "study": [
+    "wiki-docker",
+    "wiki-kubernetes",
+    "apptainer-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with engineering and analysis applications, such as CFD and FEA.",
+   "short": "CFD(유체 흐름 계산)·FEA(구조물 힘·열 계산) 프로그램이 무엇을 하고 어떻게 도는지 알면 좋다는 뜻.",
+   "why": "이 자리의 사용자가 바로 CFD·FEA 를 돌리는 사람들입니다 — 랩터 유체 해석 공고는 STAR-CCM+·ANSYS CFX 로 CFD 를,[6] 구조 해석 공고는 FEA 로 정적·열·동적·피로 해석을 적었습니다.[7]",
+   "actually": {
+    "items": [
+     "**CFD** — 공간을 작은 칸(격자)으로 나누고 칸마다 유체의 흐름 방정식을 풀어 압력·속도·온도를 계산한다.[30] 칸 수가 계산량을 정하고, 칸들을 여러 노드에 나눠 풀며 경계값을 주고받는다.",
+     "**FEA** — 구조물을 작은 요소로 나눠 힘·열을 받았을 때 변형과 응력을 계산한다.[31]",
+     "**SpaceX 의 예** — 2015년 발표에서 SpaceX 는 엔진 연소 CFD 를 GPU 로 돌리는 자체 코드를 소개했다. 필요한 곳만 격자를 잘게 해서, 촘촘하게 하면 3억 칸짜리 계산을 GPU 한 장에서 돌렸고 노즐 해석을 주말 동안 GPU 한 장으로 돌렸다.[10][11]",
+     "**해석만이 아니다** — 랩터 시스템 모델 팀은 엔진 모델로 시험 성능을 예측하고 비행 성능을 만들어 내는 과정과 도구를 자동화한다 — 이 계산도 같은 바닥에서 돈다.[9] {추론}",
+     "**왜 무거운가** — 같은 발표는 메탄 연소에 반응 325개·중간 물질 53종이 있고, 온도를 조금만 틀려도 반응 속도가 지수적으로 바뀌어 어긋남이 커진다고 했다.[10]"
+    ]
+   },
+   "how_far": "해석을 직접 설정할 필요는 없습니다. **격자 수·노드 수·결과 크기·라이선스 수**가 무엇과 관련되는지 알아 엔지니어와 같은 말을 쓰는 정도면 됩니다. {추론}",
+   "refs": [
+    6,
+    7,
+    9,
+    10,
+    11,
+    30,
+    31
+   ],
+   "study": [
+    "gtc-2015",
+    "hager-hpc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with diagnosing bottlenecks and designing systems for performance.",
+   "short": "느린 곳을 찾아내는 방법과, 처음부터 빠르게 돌도록 시스템을 설계하는 감각이 있으면 좋다는 뜻.",
+   "why": "공고 첫 문단이 '시스템 성능'을 이 자리가 푸는 문제로 꼽았습니다.[1] 업무 셋째 줄의 '병목'과 같은 이야기입니다.",
+   "actually": {
+    "items": [
+     "**찾기** — CPU·메모리·디스크·망 같은 자원마다 사용률·포화·오류를 본다(USE).[20]",
+     "**설계** — 해석 결과 쓰기가 몰리는 시간대를 계산해 저장소 쓰기 속도를 정한다. 아래 예처럼 같은 일이 40분과 4분으로 갈린다.",
+     "**상한 알기** — 나눌 수 없는 부분이 있으면 코어를 늘려도 한계가 있다(암달).[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "결과 쓰기가 저장소를 막는가 (가상 숫자)",
+     "body": "설계안 200건을 동시에 돌리고 한 건에 결과 60GB 를 쓴다면 합계 12TB. 직접 돌린 출력입니다 — 쓰기 5GB/s 면 **40분**, 50GB/s 면 **4분** 동안 해석 노드가 쓰기를 기다립니다.",
+     "lang": "python",
+     "code": "cases, gb = 200, 60\nprint(f\"합계 {cases*gb/1000:.0f}TB\")\nfor bw in (5, 50):\n    print(f\"  쓰기 {bw}GB/s → {cases*gb/bw/60:.0f}분\")\n# 합계 12TB\n#   쓰기 5GB/s → 40분\n#   쓰기 50GB/s → 4분"
+    }
+   ],
+   "refs": [
+    1,
+    19,
+    20
+   ],
+   "study": [
+    "use-method",
+    "sysperf",
+    "hager-hpc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to work effectively in a dynamic environment while assuming high levels of responsibility and demonstrating accountability for rocket engine-level outcomes.",
+   "short": "자주 바뀌는 환경에서 큰 책임을 지고, 결과가 로켓 엔진 수준(엔진 개발 일정)에 닿는다는 걸 아는 사람.",
+   "why": "랩터는 '역사상 가장 큰 발사체'를 미는 전유량 다단 연소 엔진이고,[6] 해석 결과가 엔진 설계 결정과 비행 신뢰성 검증으로 쓰입니다.[6][7] 계산 바닥이 멈추면 그 결정이 늦어집니다. {추론}",
+   "how_far": "SpaceX 엔지니어 인터뷰는 문제를 맡은 사람이 재현·수정·검토·병합까지 책임지는 방식을 설명했습니다.[12] 장애가 나면 원인을 찾고, 다시 안 나게 고치고, 그 과정을 글로 남기는 데까지가 이 자리의 몫으로 읽힙니다. {추론}",
+   "refs": [
+    6,
+    7,
+    12
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "하드웨어를 직접 만지고 고치는 게 즐거운 사람 — 장비 설계·구매·설치까지 맡는다[1]",
+   "'왜 느린가'를 숫자로 따져 보는 사람",
+   "로켓 엔진 해석이 어떻게 도는지 궁금한 사람[10]",
+   "웹 서비스보다 연구·공학 사용자를 돕는 일이 맞는 사람"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등만 지원할 수 있다[1]",
+   "클라이언트 PC 부터 InfiniBand 까지 범위가 넓어 한 가지만 깊게 하고 싶은 사람에게는 산만할 수 있다[1]",
+   "결과가 엔진 개발 일정에 바로 닿아 책임이 무겁다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "STAR-CCM+ 작업을 64노드로 돌렸는데 32노드보다 느립니다. 어디부터 보겠어요?",
+   "a": "통신 비용·나눌 수 없는 부분·MPI 가 InfiniBand 를 실제로 쓰는지 — 다른 기관에서 실제로 난 사례.[13][14][19]"
+  },
+  {
+   "q": "엔지니어들이 '큐가 너무 길다'고 합니다. 노드를 더 사자고 하기 전에 무엇을 확인하나요?",
+   "a": "작업 기록·라이선스 수·노드 사용률 — 업무 '설계·구매'의 근거 만들기.[15][21]"
+  },
+  {
+   "q": "새로 산 노드 40대를 큐에 넣기 전에 무엇을 시험하겠어요?",
+   "a": "이미지·드라이버 같음, IB 링크 상태, 벤치마크, 시험 해석.[17][18]"
+  },
+  {
+   "q": "Ansible 플레이북을 두 번 돌려도 안전하게 쓰려면?",
+   "a": "멱등성과 --check.[23]"
+  },
+  {
+   "q": "CFD 해석에서 노드 사이 망 지연이 왜 중요한가요?",
+   "a": "격자를 나눠 풀면 매 걸음 경계값을 주고받는다.[17][30]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8633999002?gh_jid=8633999002",
+   "kind": "posting",
+   "date": "2026-12-12 처음 수집",
+   "note": "우리 수집본으로 읽음 — 소개(HPC·시스템 성능·네트워크·제조 인프라, 엔진 개발 속도), 업무 5·자격 3·우대 7, Level 1 $125,000~$150,000 · Level 2 $145,000~$175,000, 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Site Reliability Engineer (High Performance Computing) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8831632002",
+   "kind": "posting",
+   "date": "2026-12-12 처음 수집",
+   "note": "회사 공용 HPC 플랫폼 SRE — Puppet·Ansible, 소통 능력 우대, 학위 대신 운영 인프라 경력 2년, L1 $125,000~$160,000 · L2 $145,000~$195,000(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · High Performance Computing Systems Engineer (HPC) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8942392002",
+   "kind": "posting",
+   "date": "2026-12-06 처음 수집",
+   "note": "같은 회사 HPC 팀 — 리눅스 클러스터 설치·저장소·고속망, Puppet·Ansible, 학위 대신 소프트웨어 경력(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · IT Infrastructure Engineer, Virtualization & Storage (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8875925002",
+   "kind": "posting",
+   "date": "2026-12-07 처음 수집",
+   "note": "시뮬레이션·텔레메트리용 엑사바이트급 파일시스템, 고성능·용량·보관 층, RDMA·InfiniBand, 쿠버네티스(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Site Reliability Engineer, GNC (Falcon) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8944232002",
+   "kind": "posting",
+   "date": "2026-12-12 처음 수집",
+   "note": "HPC 팀과 수만 CPU 클러스터 감시, 앞으로 살 하드웨어를 데이터로 권고"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Propulsion Fluids Analyst (Raptor Systems Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8605143002",
+   "kind": "posting",
+   "date": "2026-12 수집본",
+   "note": "Sinda/Fluint·STAR-CCM+·자체 코드로 모델을 만들고 격자를 짜 풂, 시동~정지 모든 구간, STAR-CCM+·ANSYS CFX 우대, Siemens NX, 해석 흐름 효율화, 전유량 다단 연소 엔진"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Propulsion Analyst, Structures (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8961622002",
+   "kind": "posting",
+   "date": "2026-12 수집본",
+   "note": "FEA 로 정적·열·동적·피로 해석, Level 1 $100,000~$130,000 · Level 2 $115,000~$160,000"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Software Engineer, C++ (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8598038002",
+   "kind": "posting",
+   "date": "2026-12 수집본",
+   "note": "랩터 엔진용 금속 적층 제조 장비의 실시간 제어·데이터 수집·현장 감시 소프트웨어, Level I $120,000~$145,000 · Level II $140,000~$170,000"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX 채용 · Software Engineer, Propulsion Simulation & Data Analysis (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8581299002",
+   "kind": "posting",
+   "note": "랩터 엔진 시스템 모델 팀(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 10,
+   "title": "insideHPC · GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)",
+   "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI",
+   "kind": "company",
+   "date": "2015-03",
+   "note": "SpaceX 연구 책임자·시뮬레이션 그룹 리드의 발표, 자막 전부 읽음 — 엔진 안은 계측으로 못 봄, 분사기 설계를 시뮬레이션으로 좁힘, 길이 규모 백만 배, 적응 격자, 3억 칸 규모를 GPU 한 장, 노즐을 주말 동안 GPU 한 장, 메탄 반응 325개·53종"
+  },
+  {
+   "n": 11,
+   "title": "The Next Platform · Rockets Shake And Rattle, So SpaceX Rolls Homegrown CFD",
+   "url": "https://www.nextplatform.com/code/2015/03/27/rockets-shake-and-rattle-so-spacex-rolls-homegrown-cfd/",
+   "kind": "news",
+   "date": "2015-03-27",
+   "note": "같은 GTC 2015 발표 기사(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 12,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "SpaceX 엔지니어 인터뷰 — 맡은 사람이 재현·수정·검토·병합까지(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 13,
+   "title": "Ohio Supercomputer Center · STAR-CCM+ MPI job failure",
+   "url": "https://www.osc.edu/resources/technical_support/known_issues/star_ccm_mpi_job_failure",
+   "kind": "reference",
+   "note": "다른 기관 — 딸려 온 UCX 1.8 이 EDR 만 알아 NDR InfiniBand 에서 실패, Intel MPI 환경 변수로 우회"
+  },
+  {
+   "n": 14,
+   "title": "Microsoft Learn · Run STAR-CCM+ with Microsoft HPC Pack on a Linux RDMA cluster in Azure",
+   "url": "https://learn.microsoft.com/en-us/previous-versions/azure/virtual-machines/linux/classic/hpcpack-cluster-starccm",
+   "kind": "reference",
+   "note": "STAR-CCM+ 11.x 이후 Intel MPI 를 함께 싣고 옴, 윈도우 HPC Pack 머리 노드 + 리눅스 RDMA 노드. 옛 판 안내(지금은 은퇴한 구성)"
+  },
+  {
+   "n": 15,
+   "title": "Ansys Help · Chapter 3: HPC Licensing",
+   "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/licensing/license_hpc.html",
+   "kind": "reference",
+   "note": "HPC 라이선스 종류는 한 해석 안에서 섞어 쓸 수 없다(Elastic 과는 섞을 수 있음)"
+  },
+  {
+   "n": 16,
+   "title": "Ansys License Management Guide (2026 R1)",
+   "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/pdf/Ansys_License_Management_Guide.pdf",
+   "kind": "reference",
+   "note": "FlexNet 라이선스 관리자(lmgrd)·라이선스 서버 설치"
+  },
+  {
+   "n": 17,
+   "title": "NVIDIA MLNX_OFED Documentation · InfiniBand Fabric Utilities",
+   "url": "https://docs.nvidia.com/networking/display/mlnxofedv561033/infiniband+fabric+utilities",
+   "kind": "reference",
+   "note": "ibstat — LID·SM LID·포트 상태·링크 폭, ibnetdiscover 로 망 지도"
+  },
+  {
+   "n": 18,
+   "title": "OSU Micro-Benchmarks (MVAPICH)",
+   "url": "https://mvapich.cse.ohio-state.edu/benchmarks/",
+   "kind": "reference",
+   "note": "osu_latency(핑퐁 지연)·osu_bw(대역폭), BSD 라이선스"
+  },
+  {
+   "n": 19,
+   "title": "Wikipedia · Amdahl's law",
+   "url": "https://en.wikipedia.org/wiki/Amdahl%27s_law",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference",
+   "note": "자원마다 사용률·포화·오류"
+  },
+  {
+   "n": 21,
+   "title": "Slurm Workload Manager · Overview",
+   "url": "https://slurm.schedmd.com/overview.html",
+   "kind": "reference",
+   "note": "자원 할당·대기열·공정 배분·작업 기록(sacct)·라이선스 자원"
+  },
+  {
+   "n": 22,
+   "title": "Puppet documentation",
+   "url": "https://www.puppet.com/docs/puppet/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Ansible Documentation",
+   "url": "https://docs.ansible.com/",
+   "kind": "reference",
+   "note": "플레이북·멱등성·--check"
+  },
+  {
+   "n": 24,
+   "title": "Docker · What is Docker?",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Kubernetes · Overview",
+   "url": "https://kubernetes.io/docs/concepts/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Apptainer User Guide",
+   "url": "https://apptainer.org/docs/user/latest/",
+   "kind": "reference",
+   "note": "공유 시스템에서 일반 사용자 실행, Docker 이미지 변환"
+  },
+  {
+   "n": 27,
+   "title": "NIST SP 800-223 · High-Performance Computing Security",
+   "url": "https://csrc.nist.gov/pubs/sp/800/223/final",
+   "kind": "reference",
+   "date": "2024"
+  },
+  {
+   "n": 28,
+   "title": "Red Hat · Configuring and managing virtualization (RHEL 9)",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_virtualization/index",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "수고의 정의, SRE 시간의 50% 아래"
+  },
+  {
+   "n": 30,
+   "title": "Wikipedia · Computational fluid dynamics",
+   "url": "https://en.wikipedia.org/wiki/Computational_fluid_dynamics",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Wikipedia · Finite element method",
+   "url": "https://en.wikipedia.org/wiki/Finite_element_method",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 33,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 35,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  }
+ ],
+ "caveat": "랩터 조직의 계산 장비 규모·구성·도구는 공개되지 않았습니다. 회사 근거는 이 공고와 같은 호손 공고 7건(HPC·IT·GNC SRE·랩터 유체·구조·C++·시뮬레이션), 2015년 GPU 학회 발표(자막 전부 읽음)와 그 기사, 2021년 회사 엔지니어 인터뷰뿐이고, 설치·라이선스·MPI·벤치마크는 다른 기관 문서와 제조사 문서로 '보통 이런 것'을 보였습니다. 2015년 발표는 팰컨 9 시절 것이라 지금 랩터 해석 방식과 다를 수 있습니다. 코드 예의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "gtc-2015",
+   "title": "GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)",
+   "by": "SpaceX 연구 책임자·시뮬레이션 그룹 리드 · 약 47분",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI",
+   "why": "회사 사람이 엔진 연소 해석이 왜 그렇게 무거운지 직접 설명한다 — 우대 CFD 줄과 업무 첫 줄(무엇을 위해 HPC 를 지키나)의 배경."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "수고 줄이기·사후 분석·책임 — 우대 자동화 줄과 마지막 '엔진 수준 책임' 줄의 바탕. 구글 SRE 책의 한국어판."
+  },
+  {
+   "id": "hpc-sterling",
+   "title": "High Performance Computing: Modern Systems and Practices",
+   "by": "Thomas Sterling · Matthew Anderson · Maciej Brodowicz · Morgan Kaufmann · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://shop.elsevier.com/books/high-performance-computing/sterling/978-0-12-420158-3",
+   "why": "클러스터 구조·스케줄러·MPI·고속망을 한 권으로 — 업무 첫 줄과 우대 '시스템 엔지니어링' 줄의 바탕."
+  },
+  {
+   "id": "hager-hpc",
+   "title": "Introduction to High Performance Computing for Scientists and Engineers",
+   "by": "Georg Hager · Gerhard Wellein · CRC Press · 2010",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.routledge.com/Introduction-to-High-Performance-Computing-for-Scientists-and-Engineers/Hager-Wellein/p/book/9781439811924",
+   "why": "과학·공학 계산이 왜 느린지(캐시·메모리·MPI 통신)를 성능 한계로 설명한다 — 업무 '병목' 줄과 우대 CFD·성능 줄."
+  },
+  {
+   "id": "slurm-docs",
+   "title": "Slurm Workload Manager 문서",
+   "by": "SchedMD",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://slurm.schedmd.com/overview.html",
+   "why": "큐·공정 배분·작업 기록·라이선스 자원 — 업무 '설계·구매'의 수요 숫자를 뽑는 재료."
+  },
+  {
+   "id": "openhpc-docs",
+   "title": "OpenHPC 설치 안내서",
+   "by": "OpenHPC 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openhpc.community/",
+   "why": "프로비저닝부터 스케줄러·MPI 까지 클러스터를 처음부터 세우는 절차 — 우대 '대규모 계산 시스템 짓기' 줄."
+  },
+  {
+   "id": "nvidia-ib-docs",
+   "title": "NVIDIA Networking 문서 (InfiniBand)",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://docs.nvidia.com/networking/index.html",
+   "why": "업무 첫 줄 InfiniBand — 드라이버(OFED)·ibstat·망 진단 도구."
+  },
+  {
+   "id": "osu-bench",
+   "title": "OSU Micro-Benchmarks",
+   "by": "Ohio State University MVAPICH 팀",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://mvapich.cse.ohio-state.edu/benchmarks/",
+   "why": "두 노드 사이 지연·대역폭을 재는 표준 도구 — 새 장비를 들일 때(설계·구매·통합) 숫자로 확인."
+  },
+  {
+   "id": "openmpi-docs",
+   "title": "Open MPI documentation",
+   "by": "Open MPI 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.open-mpi.org/en/main/",
+   "why": "해석이 여러 노드에서 어떻게 함께 도는지 — 업무 '응용 배포' 줄에서 작업 스크립트를 읽을 때."
+  },
+  {
+   "id": "ansys-lic",
+   "title": "Ansys Licensing Guide · HPC Licensing",
+   "by": "Ansys 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/licensing/license_hpc.html",
+   "why": "병렬 해석 라이선스가 어떻게 세어지나 — 업무 '응용 배포'와 '구매' 결정에 라이선스 비용이 들어가는 이유."
+  },
+  {
+   "id": "lmod-docs",
+   "title": "Lmod documentation",
+   "by": "TACC Lmod 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://lmod.readthedocs.io/en/latest/",
+   "why": "같은 프로그램의 여러 판을 module 로 나란히 제공 — 업무 '응용 배포' 줄."
+  },
+  {
+   "id": "spack-docs",
+   "title": "Spack documentation",
+   "by": "Spack 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://spack.readthedocs.io/en/latest/",
+   "why": "라이브러리를 컴파일러·MPI 조합별로 빌드 — 자체 코드 해석 프로그램을 지원할 때."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "why": "자원마다 사용률·포화·오류를 차례로 — 업무 '병목' 줄과 우대 '병목 진단' 줄의 첫 도구."
+  },
+  {
+   "id": "sys-perf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "why": "리눅스 성능 도구와 방법론의 최신판 — 장비 구매 근거를 숫자로 만들 때."
+  },
+  {
+   "id": "sysperf",
+   "title": "시스템 성능 분석과 최적화",
+   "by": "브렌던 그레그 · 오현석·서형국 옮김 · 위키북스 · 2015",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=71353228",
+   "why": "위 책 1판의 한국어판 — CPU·메모리·디스크·네트워크 병목을 한국어로."
+  },
+  {
+   "id": "net-intro",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 · 이상훈 · 길벗 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "VLAN·라우팅·방화벽 — 자격요건 '사내망' 경력의 바탕."
+  },
+  {
+   "id": "rhel-virt",
+   "title": "Configuring and managing virtualization (RHEL 9)",
+   "by": "Red Hat 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_virtualization/index",
+   "why": "자격요건 '가상화' — KVM·libvirt 로 VM 을 만들고 자원을 나누는 법."
+  },
+  {
+   "id": "nist-800-223",
+   "title": "NIST SP 800-223 · High-Performance Computing Security",
+   "by": "NIST · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/sp/800/223/final",
+   "why": "자격요건 '보안 기술' — HPC 를 영역별로 나눠 무엇을 지키나."
+  },
+  {
+   "id": "linux-cmdline-ko",
+   "title": "리눅스 커맨드라인 완벽 입문서",
+   "by": "윌리엄 E. 샤츠 주니어 · 비제이퍼블릭 · 2013",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A6%AC%EB%88%85%EC%8A%A4%20%EC%BB%A4%EB%A7%A8%EB%93%9C%EB%9D%BC%EC%9D%B8%20%EC%99%84%EB%B2%BD%20%EC%9E%85%EB%AC%B8%EC%84%9C",
+   "why": "자격요건 '리눅스 서버' — 셸·권한·프로세스·스크립트의 바탕."
+  },
+  {
+   "id": "linux-kernel-story",
+   "title": "DevOps와 SE를 위한 리눅스 커널 이야기",
+   "by": "강진우 · 인사이트 · 2017",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=115452679",
+   "why": "운영자가 보는 커널 — 메모리·디스크 I/O·네트워크 문제를 서버에서 읽는 법."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "우대 스크립트 줄 — 작업 기록을 읽고 숫자를 뽑는 파이썬 기초."
+  },
+  {
+   "id": "puppet-docs",
+   "title": "Puppet documentation",
+   "by": "Puppet",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.puppet.com/docs/puppet/",
+   "why": "우대 자동화 줄의 Puppet — 서버가 원하는 상태를 주기적으로 맞추는 방식."
+  },
+  {
+   "id": "ansible-docs",
+   "title": "Ansible Documentation",
+   "by": "Red Hat · Ansible 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.ansible.com/",
+   "why": "우대 자동화 줄의 Ansible — 플레이북·역할·--check."
+  },
+  {
+   "id": "apptainer-docs",
+   "title": "Apptainer User Guide",
+   "by": "Apptainer 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://apptainer.org/docs/user/latest/",
+   "why": "우대 컨테이너 줄 — HPC 에서 일반 사용자가 컨테이너를 돌리는 방식."
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "직접 친 명령과 출력으로 컨테이너를 익힌다 — 우대 Docker 줄의 출발점."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "Pending·CrashLoopBackOff 읽기부터 — 우대 Kubernetes 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스·윈도우 서버와 망 기본",
+   "time": "3~4주",
+   "goal": "서버를 세우고, VM 을 나누고, VLAN·방화벽으로 길을 나눌 수 있다.",
+   "resources": [
+    "linux-cmdline-ko",
+    "net-intro",
+    "rhel-virt"
+   ],
+   "task": "남는 PC 한 대에 KVM 을 깔고 VM 셋(리눅스 둘·윈도우 서버 평가판 하나)을 만들어 공유 폴더 하나를 양쪽에서 같은 권한으로 쓰게 한다."
+  },
+  {
+   "title": "작은 클러스터 세우기",
+   "time": "2~4주",
+   "goal": "스케줄러와 MPI 가 붙은 작은 클러스터를 처음부터 세우고 작업을 돌린다.",
+   "resources": [
+    "openhpc-docs",
+    "slurm-docs",
+    "openmpi-docs",
+    "hpc-sterling"
+   ],
+   "task": "VM 3대로 Slurm 클러스터를 만들고 MPI 예제를 1·2·3노드로 돌려 걸린 시간을 표로 남긴다."
+  },
+  {
+   "title": "코드로 맞추기",
+   "time": "2주",
+   "goal": "노드 설정을 손 대신 Ansible·Puppet 으로 맞추고, 같은 것을 두 번 돌려도 안전하게 쓴다.",
+   "resources": [
+    "ansible-docs",
+    "puppet-docs",
+    "jump2py"
+   ],
+   "task": "2단계 클러스터에 노드 하나를 더 붙이는 과정을 플레이북 하나로 만들고, --check 로 먼저 보고 두 번 돌려 바뀐 것이 없음을 확인한다."
+  },
+  {
+   "title": "병목을 숫자로",
+   "time": "2~3주",
+   "goal": "느린 작업의 원인을 CPU·메모리·디스크·망 중 어디인지 숫자로 가른다.",
+   "resources": [
+    "use-method",
+    "sysperf",
+    "osu-bench",
+    "hager-hpc"
+   ],
+   "task": "OSU 벤치마크로 노드 사이 지연·대역폭을 재고, 일부러 한 VM 의 망을 tc 로 느리게 만든 뒤 MPI 예제가 얼마나 느려지는지와 USE 점검표로 원인을 찾는 과정을 한 쪽짜리 보고서로 쓴다."
+  },
+  {
+   "title": "해석 사용자의 말 배우기 (선택)",
+   "time": "계속",
+   "goal": "CFD·FEA 가 무엇을 계산하고 격자 수·노드 수·라이선스가 무슨 관계인지 엔지니어와 같은 말로 이야기한다.",
+   "resources": [
+    "gtc-2015",
+    "ansys-lic",
+    "lmod-docs"
+   ],
+   "task": "GTC 2015 발표를 보고 '해석이 무거운 이유 세 가지'를 정리한 뒤, 공개 CFD 예제(예: OpenFOAM 튜토리얼)를 module 로 깔아 1·2·4 코어로 돌려 암달 그래프를 그려 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 Level 1 연 $125,000~$150,000 · Level 2 연 $145,000~$175,000**(호손) — 같은 회사 HPC SRE 보다 상단이 낮고, 랩터 해석 엔지니어보다 하단이 높다",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "연 $125,000 ~ $150,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 수준과 금액은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "연 $145,000 ~ $175,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [1]"
+   },
+   {
+    "label": "같은 회사 HPC SRE",
+    "value": "L1 $125,000~$160,000 · L2 $145,000~$195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손 회사 공용 HPC 플랫폼 SRE. 막대는 Level 1 하한 [2]"
+   },
+   {
+    "label": "같은 조직 Software Engineer, C++ (Raptor)",
+    "value": "L1 $120,000~$145,000 · L2 $140,000~$170,000",
+    "amount": 16500,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "랩터 적층 제조 장비 소프트웨어. 막대는 Level 1 하한 [8]"
+   },
+   {
+    "label": "같은 조직 Propulsion Analyst, Structures (Raptor)",
+    "value": "L1 $100,000~$130,000 · L2 $115,000~$160,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "이 자리의 사용자인 FEA 해석 엔지니어. 막대는 Level 1 하한 [7]"
+   }
+  ],
+  "how": "SpaceX 공고는 실제 직급과 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적습니다 [1]. 기본급 밖에 회사 주식·스톡옵션·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 원화 막대는 1달러 1,375원 가정이고, 미국 세금·캘리포니아 생활비를 빼지 않은 값입니다 {추론}. 회사 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식·스톡옵션 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단(2026-12 수집)을 옮겼다 [1]. 같은 회사 HPC SRE 공고도 같은 항목을 적었다 [2]."
+ },
+ "location": {
+  "name": "SpaceX 호손 본사 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "note": "공고 근무지는 'Hawthorne, CA' 다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [35]. 랩터 조직의 계산 장비가 실제로 어느 건물에 있는지는 공개되지 않았다."
+ }
+}
