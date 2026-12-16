@@ -1,0 +1,1123 @@
+{
+ "id": "spacex-x-ads-product-software-engineer",
+ "company": "SpaceX",
+ "role": "Software Engineer, Ads Product",
+ "team": "SpaceXSI · X Ads",
+ "jobs": [
+  "ats-greenhouse:spacex:8946067002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "X 매출의 대부분을 내는 **광고 플랫폼(X Ads)** 을 AI 중심으로 다시 짓는 팀에서 — 광고주 화면부터 광고를 고르고·값 매기고·효과를 재는 서버까지 — 기능을 만들어 내보냅니다.[1]",
+  "env": "X 는 2026년 4월부터 새 Ads Manager 와 검색·순위 시스템을 단계적으로 내놓고 있고[5][7], 회사는 SpaceX 가 xAI(Grok·X)를 인수해 생긴 SpaceXSI 입니다.[4] 기술 목록은 React·Go·Python·Rust·gRPC·Java·Scala 입니다.[1]",
+  "oneline": "**광고 경험이 없어도 되는 신입~주니어 광고 엔지니어** 자리. 기본기·배우는 속도·내보내는 힘을 봅니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and ship product features across the X Ads Platform",
+   "short": "광고주가 쓰는 화면부터 광고를 내보내는 서버까지, X 광고 제품의 기능을 만들어 실제로 내보내는 일.",
+   "why": "공고는 X 광고를 X 에서 가장 영향이 큰 제품 영역으로, 지금 새 인프라와 AI 를 가운데 두고 **다시 짓는 중**이라고 적었습니다.[1] 2026년 4월 X 는 광고 관리 도구(Ads Manager)와 광고를 고르는 검색·순위 시스템을 새로 지어 단계적으로 내놓기 시작했고, 전체 플랫폼은 그해 안에 마칠 계획이라고 했습니다.[5][7] 광고 책임자는 새 구조를 '새 기능을 정기적으로 내놓도록' 설계했다고 말했습니다.[5]",
+   "actually": {
+    "intro": "광고 제품의 '기능'이 걸리는 곳입니다.",
+    "items": [
+     "**광고주 화면** — 캠페인 만들기·예산·입찰·타기팅을 고르는 Ads Manager(ads.x.com). 새 디자인이 먼저 나오고 깊은 기능은 몇 달에 걸쳐 붙는다고 했다.[6]",
+     "**광고의 다섯 층** — 광고 계정 → 결제 수단 → 캠페인(일정·예산) → 라인 아이템(입찰·타기팅) → 광고로 쓰는 게시물. 공개 Ads API 가 이 구조를 그대로 쓴다.[10]",
+     "**목표(objective)** — 웹사이트 클릭·앱 설치·영상 조회·팔로워·참여·도달 등. 목표가 다른 라인 아이템은 한 캠페인에 섞을 수 없다.[10]",
+     "**돈 단위** — 예산·입찰가는 '현지 통화 마이크로'라는 정수로 오간다(5.50달러 = 5,500,000). 소수점 오차를 없애는 방식이다.[10]"
+    ]
+   },
+   "how_far": "무엇을 만들지는 제품 리드가 정하고, 이 자리는 그 기능을 화면·API·서버에 걸쳐 끝까지 만들어 내보냅니다. 공고가 초기 경력 엔지니어도 실제 주인 역할을 맡는 작은 팀이라고 적었으니[1], 기능 하나를 처음부터 배포까지 끌고 가는 일이 많을 것입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    7,
+    10
+   ],
+   "study": [
+    "x-ads-api",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work on systems related to ad delivery, targeting, optimization, measurement, and advertiser experience",
+   "short": "광고를 누구에게(타기팅) 어떤 순서로 보이고(전달·최적화) 효과를 어떻게 재나(측정)를 맡는 시스템들.",
+   "why": "공고가 적은 다섯 영역은 광고 시스템을 이루는 기본 칸입니다.[1] X 는 새 플랫폼의 세 기둥을 단순함 · 세밀한 통제(타기팅·캠페인 설정) · AI 로 높인 성과(입찰 최적화·정밀 타기팅)로 소개했습니다.[6]",
+   "flows": [
+    {
+     "caption": "광고 한 칸이 채워지기까지 — 공개 자료로 본 보통의 흐름[9][12][14][17]",
+     "steps": [
+      "요청 · 사용자가 타임라인을 연다",
+      "후보 고르기 · 타기팅 조건에 맞는 광고를 추린다",
+      "가벼운 순위 · 계산이 싼 모델로 크게 거른다",
+      "무거운 순위 · 클릭·전환 확률을 정밀하게 예측",
+      "경매 · 입찰가 × 예측 확률로 줄 세우고 값을 매긴다",
+      "끼워 넣기 · 일반 게시물 사이에 광고를 놓는다",
+      "측정 · 노출·클릭·전환을 모아 보고서와 다음 학습에"
+     ]
+    }
+   ],
+   "actually": {
+    "items": [
+     "**전달(delivery)** — 광고 한 칸을 채우는 광고 서버. 트위터 엔지니어링 블로그는 이 서버를 회사의 '매출 엔진'이라 불렀다(2020).[13]",
+     "**후보 고르기** — 트위터 광고 팀의 2023년 논문(TwERC)은 이 첫 단계를 머신러닝 중심으로 다시 지었다. 상호작용 그래프의 유사도로 후보를 더하자 매출이 **4.08%**, 순위 단계 점수를 캐시해 다시 쓰자 **1.38%** 올랐다.[14]",
+     "**타기팅** — 라인 아이템마다 지역(최대 2,000곳)·키워드(최대 1,000개)·관심사(최대 100개)·팔로워·맞춤 오디언스를 건다. 같은 종류끼리는 OR, 다른 종류끼리는 AND, 아무것도 없으면 전 세계 전체.[10]",
+     "**최적화** — 예산을 하루에 고르게 쓸지(기본값) 빨리 쓸지, 목표 단가(TARGET)를 평균 20% 안에서 지킬지.[10]",
+     "**측정** — 광고주 사이트의 구매·가입을 Conversion API 로 받는다. 클릭 ID(twclid)·해시한 이메일로 사람을 맞추고, 픽셀과 API 가 같은 일을 두 번 보내면 conversion_id 로 하나로 합친다.[11]"
+    ]
+   },
+   "how_far": "다섯 영역을 다 깊이 알 필요는 없습니다. 공고는 광고 경험이 깊지 않아도 된다고 했습니다.[1] 처음엔 한 칸(예: 측정 보고서·타기팅 옵션)을 맡아 앞뒤 칸과 어떻게 이어지는지 아는 수준이면 됩니다. {추론}",
+   "refs": [
+    1,
+    6,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    17
+   ],
+   "study": [
+    "sdi2",
+    "twerc",
+    "x-ads-api"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Use SpaceXSI's infrastructure and AI capabilities to improve the performance and quality of advertising products",
+   "short": "Grok 을 만든 회사의 모델·서버를 광고에 끌어와, 더 맞는 광고를 더 잘 고르게 만드는 일.",
+   "why": "SpaceXSI 는 2026년 2월 SpaceX 가 Grok 과 X 를 가진 xAI 를 인수해 생긴 조직입니다.[4] 공고는 '연산이 더 좋은 모델을, 모델이 더 쓸모 있는 제품을' 만드는 순환을 회사 방향으로 적었고[1], X 는 새 광고 플랫폼이 최신 xAI 모델로 타기팅과 성과를 높이고 **문맥·의미 기반 광고**로 옮겨 간다고 밝혔습니다.[7][8]",
+   "actually": {
+    "items": [
+     "**피드의 선례** — X 가 공개한 추천 코드(x-algorithm)는 Grok-1 의 트랜스포머를 옮겨 온 Phoenix 모델로 게시물마다 좋아요·답글·재게시·클릭·머문 시간·차단·신고 같은 행동 확률을 하나씩 예측하고, 가중합으로 점수를 낸다.[9][27]",
+     "**광고는 같은 판에 끼어든다** — 같은 코드의 마지막 '섞기' 단계가 순위 매긴 게시물 사이에 광고를 끼워 넣는다. 광고 경매·점수 공식은 공개 코드에 없다.[9]",
+     "**문맥·의미 매칭** — 관심사 태그가 아니라 게시물 내용의 뜻으로 광고를 맞추겠다는 방향이다.[7][8] 보통은 광고와 게시물을 같은 벡터 공간에 넣고 가까운 것을 찾는다. {추론}",
+     "**광고 만들기 자동화** — 머스크는 2025년 8월 '광고를 올리기만 하면 나머지는 Grok 이' 하는 완전 자동화를 말했지만, 2026년 4월 시점엔 아직 아니라고 보도됐다.[8]"
+    ]
+   },
+   "how_far": "모델을 처음부터 학습시키는 건 AI 연구 조직 몫이고, 이 자리는 **이미 있는 모델을 광고 제품에 붙이고 효과를 재는** 쪽입니다. {추론} 머신러닝·LLM 경험은 우대사항에 따로 있으니 필수가 아닙니다.[1]",
+   "refs": [
+    1,
+    4,
+    7,
+    8,
+    9,
+    27
+   ],
+   "study": [
+    "x-algorithm",
+    "ml-sys"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to distributed systems that need to be reliable, fast, and scalable",
+   "short": "피드가 열릴 때마다 짧은 시간 안에 광고를 골라야 해서, 빠르고 안 죽고 커지는 서버가 필요하다.",
+   "why": "광고는 사용자가 피드를 여는 그 응답 안에 들어가야 합니다. X 의 공개 추천 코드는 후보 원천 여러 곳을 **동시에** 부르고 결과를 섞어 한 응답으로 돌려줍니다.[9] 광고 서버가 늦거나 죽으면 그 칸이 비고, 그만큼이 매출에서 바로 빠집니다. {추론}",
+   "actually": {
+    "items": [
+     "**기한(deadline)** — gRPC 는 호출마다 '언제까지 답이 없으면 포기'를 걸 수 있고, 그 기한이 아래 서비스로 이어진다. 기한이 없으면 느린 서버 하나가 전체를 붙잡는다.[20]",
+     "**과부하 다루기** — 넘치는 요청 일부를 일부러 버리고(load shedding), 재시도가 폭주하지 않게 막는다. 구글 SRE 책이 정리한 기본기다.[21]",
+     "**물러서기** — 무거운 순위 모델이 시간 안에 못 오면 가벼운 점수로라도 칸을 채우는 대체 경로. {추론}",
+     "**비싼 계산 다시 안 하기** — TwERC 는 순위 단계의 점수를 캐시해 후보 고르기에 다시 썼다.[14]"
+    ]
+   },
+   "how_far": "분산 시스템을 처음부터 설계하라는 게 아니라 'Contribute' — 이미 있는 시스템에 기능을 넣으면서 기한·재시도·캐시를 망가뜨리지 않는 수준입니다.[1] 면접에서는 '이 호출이 느려지면 무슨 일이 생기나'를 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    9,
+    14,
+    20,
+    21
+   ],
+   "study": [
+    "ddia",
+    "sre-book",
+    "grpc-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with engineers, product leads, and cross-functional partners to turn ideas into working products",
+   "short": "제품 리드·광고 영업·정책 쪽과 말을 맞춰, 아이디어를 실제로 돌아가는 기능으로 바꾸는 일.",
+   "why": "광고 기능 하나에 광고주(영업·지원), 정책(브랜드 안전·개인정보), 데이터(측정) 쪽 요구가 같이 걸립니다. {추론} 새 플랫폼도 광고 조직 책임자(xAI 글로벌 광고 총괄)가 발표하며 엔지니어링 팀을 함께 내세웠습니다.[5][6]",
+   "actually": {
+    "items": [
+     "광고주의 질문(예: '전환 API 는 언제 되나', '리드 수집 양식은?')이 발표 직후 공개 댓글로 들어왔다 — 이런 요청을 우선순위로 바꾸는 대화다.[6]",
+     "브랜드 안전 — 2026년 초 Grok 이미지 논란으로 영국·유럽에서 규제 조사가 있었다는 보도가 있다.[7] 광고 옆에 어떤 게시물이 오는지는 정책 쪽과 같이 정하는 문제다. {추론}",
+     "측정 숫자(클릭·전환)를 세는 법을 바꾸면 광고주 보고서와 청구액이 바뀌므로 데이터·재무 쪽 확인이 필요하다. {추론}"
+    ]
+   },
+   "how_far": "기획서를 쓰는 자리는 아닙니다. 엔지니어로서 '이건 일주일, 이건 석 달'을 말하고 더 작은 첫판을 제안할 수 있으면 됩니다. {추론}",
+   "refs": [
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Learn quickly, take ownership, and operate in a fast-moving environment where high-quality execution matters",
+   "short": "빨리 배우고, 맡은 기능을 끝까지 책임지고, 빠르게 바뀌는 판에서도 품질을 지키라는 뜻.",
+   "why": "공고는 '기울기가 높은(high-slope)' 사람, 즉 지금 실력보다 **배우는 속도**가 빠른 사람을 찾는다고 적었습니다.[1] X 는 새 광고 스택을 '대담하고 빠르게' 짓는다고 말했습니다.[5]",
+   "actually": {
+    "items": [
+     "**빠름** — 검색·순위 업데이트가 '계속 굴러가며' 배포된다는 보도.[7]",
+     "**품질** — 광고는 돈이 오가는 제품이라 버그가 곧 잘못된 청구다. 그래서 새 기능을 일부에게만 켜고 숫자를 확인한 뒤 넓힌다(온라인 실험).[19]",
+     "**책임** — 내가 낸 기능의 지표·알림을 직접 보고, 숫자가 이상하면 먼저 움직이는 것. {추론}"
+    ]
+   },
+   "how_far": "첫 몇 달 안에 낯선 코드베이스에서 작은 기능을 혼자 배포까지 해내는 것이 기준선일 것입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    7,
+    19
+   ],
+   "study": [
+    "kohavi"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Debug, maintain, and improve production systems that serve real users and drive significant business impact",
+   "short": "실제 사용자와 매출이 걸린 운영 서버를 고치고 지키는 일 — 새로 만드는 것만큼 중요하다.",
+   "why": "이 팀의 시스템은 X 매출의 대부분에 직접 닿습니다.[1] 2026년 X 광고 매출 추정은 약 24억 6천만 달러(eMarketer)이고[5], 노출 1,000회당 평균 단가는 2025년 약 1.05달러에서 2026년 약 0.64달러로 떨어졌다는 집계가 있습니다.[7] 작은 오류도 큰 돈이 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "**늦게 오는 숫자** — 광고를 본 며칠 뒤에 구매가 일어나기도 한다. '오늘 전환이 줄었다'가 진짜 하락인지 아직 덜 들어온 것인지 가려야 한다. 트위터 엔지니어링 블로그도 이 '지연된 피드백' 문제를 다뤘다(2019).[28]",
+     "**중복과 누락** — 같은 전환이 픽셀과 API 로 두 번 오면 하나로 합쳐야 하고[11], 클릭 로그가 빠지거나 두 번 세면 광고주 보고서가 틀린다.[29]",
+     "**받는 양의 한도** — 전환 API 는 광고 계정당 15분에 60,000건까지 받는다. 한도를 넘는 광고주 요청을 어떻게 다룰지도 운영 문제다.[11]"
+    ]
+   },
+   "how_far": "장애 당번(온콜)을 서고, 로그·지표를 읽어 원인을 좁히는 능력이 요구될 것입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    7,
+    11,
+    28,
+    29
+   ],
+   "study": [
+    "sre-book",
+    "sdi2"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience building software through internships, projects, research, open-source work, startups, or full-time roles",
+   "short": "소프트웨어를 만들어 본 경험 1년 — 인턴·개인 프로젝트·연구·오픈소스도 쳐 준다. 사실상 신입 자리.",
+   "why": "공고는 이 자리가 경력 초기 엔지니어에게 맞는다고 본문에서 두 번 적었습니다.[1] 같은 X 의 Data Visualization Engineer 공고도 1년(인턴 포함)부터 받습니다.[2]",
+   "how_far": "회사 경력이 없어도 됩니다. 남이 쓴 결과물(배포한 앱·머지된 오픈소스 PR·연구 코드)을 1년어치 보여 줄 수 있으면 됩니다. 실제 비교는 우대사항 14줄에서 갈릴 가능성이 큽니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[22] 그래서 X 광고처럼 로켓과 무관한 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[23]",
+   "how_far": "지원 자격이 아니라 회사의 약속입니다.[1]",
+   "refs": [
+    1,
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[24]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong software engineering fundamentals",
+   "short": "자료구조·알고리즘·네트워크·DB 같은 기본기. 광고 지식보다 이걸 먼저 본다.",
+   "why": "공고는 광고 경험이 깊지 않아도 된다고 하면서, 우대사항 마지막 줄에 '기본기·배우는 속도·내보내는 힘'을 다시 적었습니다.[1]",
+   "actually": {
+    "intro": "광고 서버에서 기본기가 쓰이는 자리입니다. {추론}",
+    "items": [
+     "**상위 K개 고르기** — 수천 개 후보 중 점수 높은 몇 개만 남기기(힙·정렬). X 피드 코드에도 점수순으로 K개만 남기는 단계가 있다.[9]",
+     "**동시성** — 후보 원천 여러 곳을 한꺼번에 부르고 기다리기.[9]",
+     "**네트워크** — 기한·재시도·타임아웃.[20]",
+     "**저장** — 인덱스·캐시·복제가 왜 빠르고 언제 틀리는지.[30]"
+    ]
+   },
+   "how_far": "코딩 면접 수준의 자료구조·알고리즘과, 내 코드가 왜 빠르거나 느린지 설명하는 정도입니다. {추론}",
+   "refs": [
+    1,
+    9,
+    20,
+    30
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to write clean, maintainable code and learn new codebases quickly",
+   "short": "남이 읽기 쉬운 코드를 쓰고, 처음 보는 큰 코드베이스에 빨리 적응하는 능력.",
+   "why": "X 는 이번 광고 개편을 오래된 광고 시스템을 처음부터 다시 짓는 일로 소개했고[6], 공고도 플랫폼을 '다시 짓고 바꾸는' 중이라고 적었습니다.[1] 옛 코드와 새 코드를 같이 읽어야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "공개된 X 추천 코드만 봐도 Rust 서빙·JAX 학습 코드·후보 원천·필터·섞기가 여러 폴더로 나뉘어 있다.[9]",
+     "연습: 그 저장소를 받아 '광고가 피드 어디에 끼워지나'를 섞기 단계(home-mixer)까지 따라가 본다.[9]"
+    ]
+   },
+   "how_far": "낯선 저장소에서 하루 이틀 안에 '요청이 들어와서 응답이 나가기까지'를 그림으로 그릴 수 있으면 충분합니다. {추론}",
+   "refs": [
+    1,
+    6,
+    9
+   ],
+   "study": [
+    "x-algorithm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong problem-solving skills and comfort working through ambiguity",
+   "short": "정답이 정해지지 않은 문제를 스스로 쪼개고 정의해 풀어 가는 힘.",
+   "why": "X 는 새 플랫폼의 전체 범위를 아직 자세히 밝히지 않았고, 기능이 순차적으로 바뀐다는 보도가 있습니다.[7] 명세보다 '광고 관련성을 높여라' 같은 목표가 먼저 올 가능성이 큽니다. {추론}",
+   "actually": {
+    "items": [
+     "예: '어제 광고 클릭률이 떨어졌다' → 측정이 늦게 들어온 것인가[28], 특정 지면·기기만인가, 모델 배포 탓인가로 쪼갠다. {추론}"
+    ]
+   },
+   "refs": [
+    7,
+    28
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Interest in backend systems, distributed systems, data pipelines, product engineering, or AI applications",
+   "short": "다섯 중 하나라도 진지한 관심이 있으면 된다는 줄 — 'or' 이다.",
+   "why": "공고는 이 자리를 제품·백엔드·인프라·AI 기능을 가로지르는 일로 소개했습니다.[1]",
+   "actually": {
+    "intro": "관심사마다 광고에서 닿는 곳입니다.",
+    "items": [
+     "**백엔드** — 광고 한 칸을 채우는 광고 서버.[13]",
+     "**분산 시스템** — 후보 원천을 동시에 부르고 섞는 구조.[9]",
+     "**데이터 파이프라인** — 클릭·전환 집계와 광고주 보고서.[29]",
+     "**제품 엔지니어링** — Ads Manager 같은 광고주 화면.[6]",
+     "**AI** — 행동 확률을 예측하는 순위 모델.[9]"
+    ]
+   },
+   "how_far": "관심을 보여 줄 증거(작은 프로젝트·글) 하나면 충분합니다. {추론}",
+   "refs": [
+    1,
+    6,
+    9,
+    13,
+    29
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A bias toward action: you like shipping, learning from real users, and improving quickly",
+   "short": "오래 다듬기보다 먼저 내보내고, 실제 사용 결과를 보고 빨리 고치는 성향.",
+   "why": "새 광고 스택은 새 기능을 정기적으로 내놓도록 설계됐고[5], 광고주 의견이 발표 직후부터 공개적으로 들어왔습니다.[6]",
+   "actually": {
+    "items": [
+     "작게 만들기 → 일부 광고주에게만 켜기 → 숫자 보기 → 넓히기. 온라인 실험 책이 권하는 순서다.[19]"
+    ]
+   },
+   "refs": [
+    5,
+    6,
+    19
+   ],
+   "study": [
+    "kohavi"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong ownership mindset and willingness to take responsibility for meaningful parts of the product",
+   "short": "제품의 한 덩어리를 '내 것'으로 맡아 결과까지 책임지려는 태도.",
+   "why": "공고는 작고 빠른 팀에서 초기 경력자도 실제 주인 역할을 한다고 적었습니다.[1]",
+   "how_far": "기능 하나의 설계·배포·지표·장애 대응까지를 혼자 맡는 정도입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excitement about building high-quality product experiences for advertisers and users",
+   "short": "광고주(돈 내는 쪽)와 사용자(광고를 보는 쪽) 둘 다 만족시키는 제품을 만들고 싶은 마음.",
+   "why": "공고는 AI 로 광고를 '더 관련 있고 쓸모 있고 효과 있게' 만드는 것을 목표로 적었습니다.[1] X 의 피드 순위는 '관심 없음·차단·신고' 같은 행동에 음수 가중치를 줘 사용자가 싫어하는 것을 밀어냅니다.[9]",
+   "actually": {
+    "items": [
+     "광고주 쪽 — 캠페인 만들기를 단순하게(새 플랫폼의 첫 기둥).[6]",
+     "사용자 쪽 — 같은 광고 반복·관련 없는 광고 줄이기. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    6,
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with ads, recommendations, search, ranking, marketplaces, payments, analytics, or growth systems",
+   "short": "광고와 뼈대가 같은 시스템(추천·검색·순위·장터·결제·분석·성장) 중 하나를 해 봤으면 좋다.",
+   "why": "모두 '많은 후보 중 무엇을 먼저 보이나' 아니면 '돈·숫자를 정확히 세나'의 문제라 광고로 바로 옮겨 쓸 수 있습니다. {추론} X 의 피드 추천과 광고 후보 고르기는 같은 '후보 → 가벼운 순위 → 무거운 순위' 구조입니다.[9][12][14]",
+   "examples": [
+    {
+     "title": "광고 경매 — 입찰가만 높다고 이기지 않는다",
+     "body": "입찰가가 가장 높은 C 가 아니라 '입찰가 × 예측 클릭률'(노출 1,000회당 기대 수익)이 가장 큰 B 가 이깁니다. 이긴 쪽은 자기 입찰가가 아니라 2등을 간신히 이기는 값만 냅니다(일반화 2등 가격 경매).[17] 숫자는 가상이고 X 의 실제 공식은 공개되지 않았습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "# 광고 경매: 입찰가 x 예측 클릭률로 줄 세우고, 이긴 광고는 '바로 아래 광고를 이길 만큼'만 낸다(2등 가격)\nads = [  # (광고, 클릭당 입찰가 $, 예측 클릭률)\n    (\"A\", 2.00, 0.010),\n    (\"B\", 1.00, 0.030),\n    (\"C\", 3.00, 0.005),\n]\nranked = sorted(ads, key=lambda a: a[1] * a[2], reverse=True)\nfor name, bid, ctr in ranked:\n    print(f\"{name}: 기대값 ${bid*ctr*1000:.0f} / 노출 1000회\")\nw, r = ranked[0], ranked[1]\npay = r[1] * r[2] / w[2] + 0.01\nprint(f\"승자 {w[0]} 클릭당 지불 ${pay:.2f} (입찰가 ${w[1]:.2f})\")\n# 출력:\n# B: 기대값 $30 / 노출 1000회\n# A: 기대값 $20 / 노출 1000회\n# C: 기대값 $15 / 노출 1000회\n# 승자 B 클릭당 지불 $0.68 (입찰가 $1.00)"
+    }
+   ],
+   "refs": [
+    9,
+    12,
+    14,
+    17
+   ],
+   "study": [
+    "gsp",
+    "twerc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with large-scale backend systems or data processing pipelines",
+   "short": "큰 트래픽 서버나 대량 데이터를 매일 처리하는 파이프라인을 다뤄 본 경험.",
+   "why": "광고는 노출·클릭·전환 이벤트가 쏟아지고, 그것을 분 단위로 모아 광고주 보고서·청구·다음 모델 학습에 씁니다.[29][16]",
+   "flows": [
+    {
+     "caption": "클릭이 숫자가 되기까지 — 보통의 구조[29][30]",
+     "steps": [
+      "수집 · 클릭·노출 로그를 메시지 큐에 쌓는다",
+      "중복 제거 · 같은 클릭이 두 번 오면 하나로",
+      "집계 · 광고별·분별로 센다(스트림 처리)",
+      "저장 · 집계 표를 조회용 DB 에",
+      "대조 · 하루 단위 일괄 재계산과 맞춰 본다"
+     ]
+    }
+   ],
+   "actually": {
+    "items": [
+     "**정확히 한 번 세기** — 메시지가 다시 전달돼도 두 번 세지 않게 만드는 것이 스트림 처리의 핵심 난제다.[30]",
+     "**학습 데이터로** — 페이스북 광고 논문은 과거 사용자·광고 특징이 예측력에 가장 크고, 데이터 신선도 같은 요소는 그보다 작게 도왔다고 보고했다.[16]"
+    ]
+   },
+   "refs": [
+    16,
+    29,
+    30
+   ],
+   "study": [
+    "sdi2",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with React, Golang, Python, Rust, gRPC, Java, or Scala",
+   "short": "광고 스택에 쓰이는 언어·도구 목록 — 다 알 필요 없고 하나를 깊게.",
+   "why": "공고가 기술로 이 일곱을 적었습니다.[1] X 가 공개한 추천 코드는 서빙이 Rust, 학습이 JAX(Python)입니다.[9] 옛 트위터 서버가 JVM(Scala·Java) 중심이었던 흔적이 목록에 남은 것으로 보입니다. {추론}",
+   "level": {
+    "basic": "목록 중 한 언어로 HTTP·gRPC 서버를 만들고 테스트를 쓴다",
+    "work": "Go·Rust 로 여러 서비스를 동시에 부르고 기한(deadline)·오류를 다룬다 · React 로 입력 칸이 많은 관리 화면을 만든다",
+    "team": "Rust 서빙 코드(공개된 x-algorithm 같은)를 읽고 고친다 · 서비스 사이 계약을 .proto 로 정하고 바꾼다"
+   },
+   "actually": {
+    "items": [
+     "**React** — Ads Manager 같은 광고주 화면. {추론}",
+     "**gRPC** — 서비스 사이 호출. 호출마다 기한을 걸고 아래로 전파한다.[20]",
+     "**Rust·Python** — 공개된 피드 순위 코드의 서빙·학습 언어.[9]"
+    ]
+   },
+   "refs": [
+    1,
+    9,
+    20
+   ],
+   "study": [
+    "go-tour",
+    "rust-book",
+    "grpc-docs",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with machine learning, LLMs, experimentation, ranking, or optimization systems",
+   "short": "클릭 확률 예측(ML)·LLM·A/B 실험·순위·입찰 최적화 중 하나라도 해 봤으면 좋다.",
+   "why": "광고 순위는 '이 사람이 이 광고를 누를 확률' 예측 위에 서 있습니다. 구글[15]·페이스북[16]이 공개한 논문이 이 예측의 고전이고, X 는 이 부분을 최신 xAI 모델로 바꾸는 중이라고 했습니다.[8]",
+   "actually": {
+    "items": [
+     "**클릭률 예측** — 구글은 매우 많은 희소 특징을 다루는 온라인 학습(FTRL-Proximal)과 예측 확률 보정을 공개했다.[15] 페이스북은 결정 트리와 로지스틱 회귀를 합쳐 하나만 쓸 때보다 3% 넘게 좋아졌다고 했다.[16]",
+     "**예산 고르게 쓰기(pacing)** — 하루 예산을 아침에 다 쓰지 않도록 경매 참가를 조절한다.[18] X Ads API 에도 고르게 쓰기(기본)와 빨리 쓰기 선택이 있다.[10]",
+     "**실험** — 새 순위 모델을 일부 트래픽에만 켜고 비교한다.[19]",
+     "**LLM** — 광고 문구 자동 작성·광고 옆 게시물의 브랜드 안전 판단 같은 곳. 머스크가 말한 방향이고 2026년 4월 기준 아직 출시 전이었다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "예산 고르게 쓰기 — 계획보다 빠르면 경매에 덜 들어간다",
+     "body": "하루 예산 240달러를 시간에 맞춰 쓰고 있나 보고 경매 참가 확률을 올리고 내립니다. 실제 시스템은 이보다 정교하지만(학습으로 속도를 맞춘다[18]) 생각의 뼈대는 같습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "# 예산 고르게 쓰기(pacing): 지금까지 계획만큼 썼나 보고 경매 참가 확률을 조절\ndef pace(budget, spent, hour, p):\n    plan = budget * hour / 24            # 지금까지 썼어야 할 돈\n    if spent > plan * 1.1:               # 너무 빨리 씀 -> 덜 참가\n        p = max(0.05, p * 0.8)\n    elif spent < plan * 0.9:             # 너무 늦음 -> 더 참가\n        p = min(1.0, p * 1.25)\n    return round(p, 3)\n\np = 1.0\nfor hour, spent in [(2, 30), (4, 45), (8, 60), (12, 110)]:\n    p = pace(240, spent, hour, p)\n    print(f\"{hour:>2}시 계획 ${240*hour/24:>3.0f} 사용 ${spent:>3} -> 참가 확률 {p}\")\n# 출력:\n#  2시 계획 $ 20 사용 $ 30 -> 참가 확률 0.8\n#  4시 계획 $ 40 사용 $ 45 -> 참가 확률 0.64\n#  8시 계획 $ 80 사용 $ 60 -> 참가 확률 0.8\n# 12시 계획 $120 사용 $110 -> 참가 확률 0.8"
+    },
+    {
+     "title": "A/B 실험 — 클릭률 +5% 는 노출이 충분해야 믿는다",
+     "body": "같은 +5% 차이도 노출 1만 회씩이면 우연과 구분되지 않고(p≈0.73), 100만 회씩이면 구분됩니다(p≈0.0004). 광고 실험이 큰 트래픽에서 도는 이유입니다(직접 돌린 출력).[19]",
+     "lang": "python",
+     "code": "# A/B 실험: 새 순위 모델(B)이 클릭률을 정말 올렸나 — 두 비율 z 검정\nfrom math import sqrt, erf\n\ndef ztest(c1, n1, c2, n2):\n    p1, p2 = c1 / n1, c2 / n2\n    p = (c1 + c2) / (n1 + n2)\n    z = (p2 - p1) / sqrt(p * (1 - p) * (1 / n1 + 1 / n2))\n    pval = 2 * (1 - 0.5 * (1 + erf(abs(z) / sqrt(2))))\n    return p1, p2, z, pval\n\nfor n in (10_000, 1_000_000):\n    p1, p2, z, pv = ztest(int(n * 0.0100), n, int(n * 0.0105), n)\n    print(f\"노출 {n:>9,}씩: A {p1:.4f} B {p2:.4f} 차이 {100*(p2/p1-1):+.1f}% z={z:.2f} p={pv:.4f}\")\n# 출력:\n# 노출    10,000씩: A 0.0100 B 0.0105 차이 +5.0% z=0.35 p=0.7256\n# 노출 1,000,000씩: A 0.0100 B 0.0105 차이 +5.0% z=3.51 p=0.0004"
+    }
+   ],
+   "refs": [
+    8,
+    10,
+    15,
+    16,
+    18,
+    19
+   ],
+   "study": [
+    "google-ctr",
+    "fb-ctr",
+    "kohavi",
+    "ml-sys"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior startup, research, internship, or high-impact project experience",
+   "short": "작은 팀에서 큰 몫을 해 본 경험 — 스타트업·연구·인턴·임팩트 있는 프로젝트 중 하나.",
+   "why": "공고는 작고 빠른 팀이라고 적었습니다.[1] 무엇을 했는지보다 '내가 만든 것이 누구의 어떤 숫자를 바꿨나'를 말할 수 있는 경험을 찾는 줄로 읽힙니다. {추론}",
+   "how_far": "이력서 줄마다 결과 숫자(사용자 수·속도·매출)를 하나씩 붙입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with React, Golang, Python. Rust, gRPC, and/or Java/Scala",
+   "short": "바로 위 기술 목록 줄이 공고에 한 번 더 적힌 것 — 뜻은 같다.",
+   "why": "같은 일곱 기술을 다시 적은 줄입니다(쉼표 하나가 마침표로 바뀐 것만 다르다).[1] 그만큼 이 언어들 중 하나로 실제 코드를 내 본 경험을 본다는 신호로 읽을 수 있습니다. {추론}",
+   "level": {
+    "basic": "목록 중 한 언어로 HTTP·gRPC 서버를 만들고 테스트를 쓴다",
+    "work": "Go·Rust 로 여러 서비스를 동시에 부르고 기한(deadline)·오류를 다룬다 · React 로 입력 칸이 많은 관리 화면을 만든다",
+    "team": "Rust 서빙 코드(공개된 x-algorithm 같은)를 읽고 고친다 · 서비스 사이 계약을 .proto 로 정하고 바꾼다"
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "go-tour",
+    "rust-book",
+    "grpc-docs",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong fundamentals, learning speed, and ability to ship",
+   "short": "공고 전체의 요약 — 기본기, 배우는 속도, 실제로 내보내는 능력 세 가지.",
+   "why": "필수 요건(경력 1년)을 낮게 잡은 대신, 이 세 가지를 중심으로 본다는 것을 공고 끝에 다시 적었습니다.[1]",
+   "how_far": "면접에서 셋 각각의 증거를 하나씩 — 기본기는 코딩 문제, 배우는 속도는 '처음 보는 기술을 몇 주 만에 써서 낸 것', 내보내기는 '사람들이 실제로 쓴 결과물'. {추론}",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "큰 트래픽에서 내가 고친 한 줄이 숫자를 바꾸는 걸 보고 싶은 사람[1]",
+   "경력은 짧아도 혼자 기능 하나를 끝까지 내 본 사람[1]",
+   "경매·추천·실험처럼 '숫자로 판정 나는' 문제를 좋아하는 사람",
+   "Grok 같은 모델을 실제 제품 매출에 붙여 보고 싶은 사람[1][8]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][22]",
+   "플랫폼을 다시 짓는 중이라 범위와 우선순위가 자주 바뀔 수 있다[7] {추론}",
+   "X 광고 단가가 떨어지는 흐름이라 성과 압박이 클 수 있다[7] {추론}",
+   "옛 트위터 시스템과 새 시스템을 같이 다뤄야 할 수 있다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "입찰가 $3·예측 클릭률 0.5% 광고와 $1·3% 광고 중 누가 이기고, 이긴 쪽은 얼마를 내나요?",
+   "a": "입찰가 × 예측 확률 순위와 2등 가격 — 우대 '광고·추천' 줄의 예시.[17]"
+  },
+  {
+   "q": "광고 서버가 후보 원천 셋을 동시에 부르는데 하나가 느려지면 어떻게 하나요?",
+   "a": "기한·물러서기·과부하 다루기 — 업무④.[20][21]"
+  },
+  {
+   "q": "어제 광고 전환이 20% 줄었습니다. 무엇부터 보나요?",
+   "a": "늦게 오는 전환인지, 중복 제거·수집 문제인지 쪼개기 — 업무⑦.[11][28]"
+  },
+  {
+   "q": "하루 예산을 아침에 다 써 버리는 캠페인을 어떻게 막나요?",
+   "a": "고르게 쓰기(pacing) — 우대 ML 줄의 예시.[10][18]"
+  },
+  {
+   "q": "새 순위 모델이 클릭률을 5% 올렸다는 실험 결과, 믿어도 되나요?",
+   "a": "표본 크기·유의성·지표 선택.[19]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Ads Product (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946067002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "SpaceXSI · X Ads · 경력 1년(인턴 포함) · 기본급 $140,000~$225,000 · 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Data Visualization Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946222002",
+   "kind": "posting",
+   "note": "같은 X 의 경력 1년 자리 · 기본급 $100,000~$198,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. Software Engineer, X Money",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957074002",
+   "kind": "posting",
+   "note": "같은 X 의 선임 백엔드 · 경력 5년 · $180,000~$330,000"
+  },
+  {
+   "n": 4,
+   "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+   "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"
+  },
+  {
+   "n": 5,
+   "title": "TechCrunch · X announces a rebuilt ad platform powered by AI",
+   "url": "https://techcrunch.com/2026/04/30/x-announces-a-rebuilt-ad-platform-powered-by-ai",
+   "kind": "news",
+   "date": "2026-04-30",
+   "note": "단계적 출시 · AI 검색·순위 시스템 · 광고 총괄 Monique Pintarelli 발언 · eMarketer 광고 매출 추정 2025 $22.6억·2026 $24.6억"
+  },
+  {
+   "n": 6,
+   "title": "PPC Land · X rebuilds its entire ad platform from scratch",
+   "url": "https://ppc.land/x-rebuilds-its-entire-ad-platform-from-scratch-in-a-20-year-first/",
+   "kind": "news",
+   "date": "2026-05-01",
+   "note": "새 Ads Manager · 세 기둥(단순함·통제·AI 성과) · 문맥·의미 광고 · 공개 댓글의 광고주 질문"
+  },
+  {
+   "n": 7,
+   "title": "Digiday · X upgrades its ad platform in long overdue overhaul",
+   "url": "https://digiday.com/marketing/x-upgrades-its-ad-platform-in-long-overdue-overhaul/",
+   "kind": "news",
+   "date": "2026-04-30",
+   "note": "검색·순위 순차 업데이트 · 전체는 연내 · Gupta Media CPM 2025 약 $1.05 → 2026 약 $0.64 · Grok 이미지 논란 규제 조사"
+  },
+  {
+   "n": 8,
+   "title": "Social Media Today · X introduces rebuilt AI-powered ad platform",
+   "url": "https://www.socialmediatoday.com/news/x-introduces-rebuilt-ai-powered-ad-platform/819029/",
+   "kind": "news",
+   "date": "2026-04-30",
+   "note": "최신 xAI 모델로 타기팅·성과 · 2025-08 머스크의 광고 완전 자동화 발언, 아직 아님"
+  },
+  {
+   "n": 9,
+   "title": "xai-org/x-algorithm — X For You 피드 추천 코드",
+   "url": "https://github.com/xai-org/x-algorithm",
+   "kind": "company",
+   "date": "2026",
+   "note": "Apache-2.0 · 후보 원천 병렬 · Phoenix(Grok-1 트랜스포머) 행동 확률 예측 · 가중합 점수 · 섞기 단계에서 광고 끼워 넣기 · 광고 경매는 없음"
+  },
+  {
+   "n": 10,
+   "title": "X Developer Platform · X Ads API — Campaign management",
+   "url": "https://docs.x.com/x-ads-api/campaign-management",
+   "kind": "company",
+   "note": "계정 → 결제 수단 → 캠페인 → 라인 아이템 → 광고 · 목표 · 마이크로 단위 금액 · 고르게/빨리 쓰기 · 라인 아이템 타기팅 한도"
+  },
+  {
+   "n": 11,
+   "title": "X Developer Platform · X Ads API — Conversion API for Web",
+   "url": "https://docs.x.com/x-ads-api/measurement/web-conversions",
+   "kind": "company",
+   "note": "twclid·해시 이메일·전화 · conversion_id 로 픽셀과 중복 제거 · 계정당 15분 60,000건"
+  },
+  {
+   "n": 12,
+   "title": "X Engineering · SplitNet architecture for ad candidate ranking",
+   "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2019/splitnet-architecture-for-ad-candidate-ranking",
+   "kind": "company",
+   "date": "2019",
+   "note": "광고 후보 순위의 가벼운 순위 → 무거운 순위 단계 — 본문이 403 으로 막혀 검색 요약으로만 확인"
+  },
+  {
+   "n": 13,
+   "title": "X Engineering · Using machine learning to predict the value of ad requests",
+   "url": "https://blog.x.com/engineering/en_us/topics/insights/2020/using-machine-learning-to-predict-the-value-of-ad-requests",
+   "kind": "company",
+   "date": "2020",
+   "note": "광고 서버를 '매출 엔진'이라 부름 — 본문 403, 검색 요약으로만 확인"
+  },
+  {
+   "n": 14,
+   "title": "Cai 외 · TwERC: High Performance Ensembled Candidate Generation for Ads Recommendation at Twitter (arXiv)",
+   "url": "https://arxiv.org/abs/2302.13915",
+   "kind": "company",
+   "date": "2023-02",
+   "note": "트위터 광고 팀 · 후보 생성 재설계 · 그래프 유사도 매출 +4.08% · 순위 점수 캐시 재사용 +1.38%"
+  },
+  {
+   "n": 15,
+   "title": "McMahan 외 · Ad Click Prediction: a View from the Trenches (KDD 2013)",
+   "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/",
+   "kind": "reference",
+   "date": "2013",
+   "note": "구글 검색 광고 · FTRL-Proximal · 좌표별 학습률 · 메모리 절약 · 보정"
+  },
+  {
+   "n": 16,
+   "title": "He 외 · Practical Lessons from Predicting Clicks on Ads at Facebook (ADKDD 2014)",
+   "url": "https://research.facebook.com/publications/practical-lessons-from-predicting-clicks-on-ads-at-facebook/",
+   "kind": "reference",
+   "date": "2014",
+   "note": "결정 트리 + 로지스틱 회귀 3% 넘게 개선 · 과거 특징이 가장 중요"
+  },
+  {
+   "n": 17,
+   "title": "Edelman · Ostrovsky · Schwarz · Internet Advertising and the Generalized Second-Price Auction (AER 2007)",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "kind": "reference",
+   "date": "2007"
+  },
+  {
+   "n": 18,
+   "title": "Xu 외 · Smart Pacing for Effective Online Ad Campaign Optimization (KDD 2015, arXiv)",
+   "url": "https://arxiv.org/abs/1506.05851",
+   "kind": "reference",
+   "date": "2015",
+   "note": "예산을 시간에 맞춰 고르게 쓰는 문제"
+  },
+  {
+   "n": 19,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://www.cambridge.org/9781108724265",
+   "kind": "reference",
+   "date": "2020"
+  },
+  {
+   "n": 20,
+   "title": "gRPC 문서 · Deadlines",
+   "url": "https://grpc.io/docs/guides/deadlines/",
+   "kind": "reference",
+   "note": "호출마다 기한 · 아래 서비스로 전파"
+  },
+  {
+   "n": 21,
+   "title": "Google SRE 책 · Handling Overload",
+   "url": "https://sre.google/sre-book/handling-overload/",
+   "kind": "reference",
+   "date": "2016"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 23,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 25,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차"
+  },
+  {
+   "n": 26,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값"
+  },
+  {
+   "n": 27,
+   "title": "xai-org/grok-1 — Grok-1 공개 가중치·코드",
+   "url": "https://github.com/xai-org/grok-1",
+   "kind": "company",
+   "date": "2024-03"
+  },
+  {
+   "n": 28,
+   "title": "X Engineering · Improving engagement on digital ads with delayed feedback",
+   "url": "https://blog.x.com/engineering/en_us/topics/insights/2019/improving-engagement-on-digital-ads-with-delayed-feedback",
+   "kind": "company",
+   "date": "2019",
+   "note": "늦게 도착하는 광고 반응 문제 — 본문 403, 검색 요약으로만 확인"
+  },
+  {
+   "n": 29,
+   "title": "ByteByteGo · Ad Click Event Aggregation (System Design Interview Vol. 2 의 장)",
+   "url": "https://bytebytego.com/courses/system-design-interview/ad-click-event-aggregation",
+   "kind": "reference",
+   "date": "2022",
+   "note": "클릭 수집 → 큐 → 중복 제거·집계 → 조회 DB · 일괄 재계산 대조"
+  },
+  {
+   "n": 30,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly, 2017)",
+   "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
+   "kind": "reference",
+   "date": "2017"
+  }
+ ],
+ "caveat": "X 광고 팀의 발표·최근 기술 글은 찾지 못했고, 트위터 엔지니어링 블로그의 광고 글(2019~2020)은 본문이 막혀(403) 검색 요약으로만 확인했습니다. 광고 경매·순위 공식은 공개되지 않아, X 가 공개한 피드 추천 코드·Ads API 문서·다른 회사 논문으로 '보통 이런 구조'를 보였습니다. 코드 예시의 숫자는 모두 가상입니다. SpaceX 투자설명서는 이 회차에 내려받지 못해 X 광고 매출은 공고 문장과 보도의 추정치로만 적었습니다.",
+ "resources": [
+  {
+   "id": "x-algorithm",
+   "title": "xai-org/x-algorithm (README 와 코드)",
+   "by": "X · Apache-2.0",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://github.com/xai-org/x-algorithm",
+   "why": "X 가 스스로 공개한 피드 순위 코드. 후보 → 순위 → 섞기에서 광고가 끼는 자리와 Rust 서빙 구조를 회사 코드로 본다(업무③·우대 낯선 코드베이스)."
+  },
+  {
+   "id": "x-ads-api",
+   "title": "X Ads API 문서 — Campaign management · Measurement",
+   "by": "X Developer Platform",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.x.com/x-ads-api/campaign-management",
+   "why": "광고 계정·캠페인·라인 아이템·타기팅·전환 측정이 X 에서 실제로 어떤 모양인지. 업무①② 의 바탕 그림."
+  },
+  {
+   "id": "twerc",
+   "title": "TwERC: High Performance Ensembled Candidate Generation for Ads Recommendation at Twitter",
+   "by": "Cai 외 · arXiv · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/2302.13915",
+   "why": "트위터 광고 팀이 후보 고르기 단계를 어떻게 다시 지었고 무엇으로 매출을 쟀는지. 광고 순위 단계 구조를 회사 사람 글로 읽는다."
+  },
+  {
+   "id": "sdi2",
+   "title": "System Design Interview – An Insider's Guide, Volume 2 · Ad Click Event Aggregation 장",
+   "by": "Alex Xu · Sahn Lam · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://bytebytego.com/courses/system-design-interview/ad-click-event-aggregation",
+   "why": "광고 클릭을 정확히 세는 파이프라인(큐·중복 제거·분 단위 집계·재계산 대조)을 면접 꼴로 정리. 업무⑦·우대 데이터 파이프라인용."
+  },
+  {
+   "id": "ddia",
+   "title": "Designing Data-Intensive Applications",
+   "by": "Martin Kleppmann · O'Reilly · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
+   "why": "복제·파티션·스트림 처리·정확히 한 번 처리 — '빠르고 안 죽고 커지는' 분산 시스템(업무④)의 원리를 한 권으로."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (온라인 무료판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "과부하 다루기·연쇄 장애·온콜. 매출이 걸린 운영 서버를 지키는 업무⑦의 기본기. 'Handling Overload'·'Addressing Cascading Failures' 장부터."
+  },
+  {
+   "id": "grpc-docs",
+   "title": "gRPC 문서 — Introduction · Deadlines",
+   "by": "gRPC 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grpc.io/docs/guides/deadlines/",
+   "why": "서비스 사이 호출과 기한 전파. 공고 기술 목록의 gRPC 를 실제로 쓰는 법."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "공고 언어 중 백엔드 서버에 가장 빨리 손에 붙는 것. 고루틴·채널로 여러 서비스를 동시에 부르는 연습까지."
+  },
+  {
+   "id": "rust-book",
+   "title": "The Rust Programming Language",
+   "by": "Steve Klabnik · Carol Nichols · Rust 공식",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://doc.rust-lang.org/book/",
+   "why": "X 가 공개한 순위 서빙 코드가 Rust 다. 소유권·비동기까지 읽으면 그 코드를 따라갈 수 있다."
+  },
+  {
+   "id": "react-docs",
+   "title": "React 공식 문서 — 학습하기",
+   "by": "React",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://ko.react.dev/learn",
+   "why": "광고주 화면(Ads Manager 같은 입력 칸 많은 관리 화면)을 만들 때. 상태 관리·폼부터."
+  },
+  {
+   "id": "google-ctr",
+   "title": "Ad Click Prediction: a View from the Trenches",
+   "by": "McMahan 외 · KDD 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/",
+   "why": "광고 클릭률 예측을 실제 서비스 규모로 돌릴 때의 학습·메모리·보정 문제. 우대 ML·순위 줄의 고전."
+  },
+  {
+   "id": "fb-ctr",
+   "title": "Practical Lessons from Predicting Clicks on Ads at Facebook",
+   "by": "He 외 · ADKDD 2014",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://research.facebook.com/publications/practical-lessons-from-predicting-clicks-on-ads-at-facebook/",
+   "why": "어떤 특징과 모델이 클릭 예측에 효과가 컸는지 실험 결과로. 짧고 읽기 쉽다."
+  },
+  {
+   "id": "gsp",
+   "title": "Internet Advertising and the Generalized Second-Price Auction",
+   "by": "Edelman · Ostrovsky · Schwarz · AER 2007",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "why": "광고 경매에서 '2등 가격'이 왜 쓰이고 입찰자가 어떻게 움직이는지. 경매 예시의 이론 배경."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cambridge.org/9781108724265",
+   "why": "A/B 실험을 믿을 수 있게 설계·해석하는 법. 우대 experimentation 줄과 '작게 내보내고 재기'의 교과서."
+  },
+  {
+   "id": "ml-sys",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "why": "모델을 제품에 붙이고 배포·감시·재학습하는 과정. 업무③(AI 를 광고에 붙이기)을 모델 연구자가 아닌 엔지니어 눈으로."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "광고 시스템 지도 그리기",
+   "time": "1~2주",
+   "goal": "광고 한 칸이 채워지는 7단계와 광고 계정의 다섯 층을 말로 설명할 수 있다.",
+   "resources": [
+    "x-ads-api",
+    "twerc",
+    "x-algorithm"
+   ],
+   "task": "가상 광고주 3곳·캠페인 5개·라인 아이템 10개를 Ads API 의 다섯 층 구조로 JSON 으로 만들고, 업무② 의 7단계 그림에 단계마다 입력·출력을 적는다."
+  },
+  {
+   "title": "경매와 순위를 손으로",
+   "time": "1~2주",
+   "goal": "입찰가 × 예측 확률로 줄 세우고 2등 가격으로 값을 매기는 코드를 짜고 이유를 설명한다.",
+   "resources": [
+    "fb-ctr",
+    "google-ctr",
+    "gsp"
+   ],
+   "task": "가상 노출 10만 건(특징 5개·클릭 여부)으로 로지스틱 회귀 클릭률 모델을 학습하고, 광고 50개를 우대 '광고·추천' 줄의 경매 코드로 줄 세운다. 예측 클릭률 평균이 실제 클릭률과 맞는지(보정)도 확인한다."
+  },
+  {
+   "title": "빠르고 안 죽는 광고 서버",
+   "time": "2~4주",
+   "goal": "여러 서비스를 동시에 부르고 기한 안에 답하며, 느린 곳이 있으면 물러서는 서버를 만든다.",
+   "resources": [
+    "go-tour",
+    "grpc-docs",
+    "sre-book",
+    "rust-book"
+   ],
+   "task": "Go 로 gRPC 광고 서버를 만든다 — 후보 원천 3개를 동시에 부르고 50ms 기한을 걸고, 하나가 늦으면 가벼운 점수로 칸을 채운다. 부하 도구로 p99 지연을 재고 원천 하나를 일부러 느리게 해 본다."
+  },
+  {
+   "title": "측정 파이프라인",
+   "time": "2주",
+   "goal": "클릭·전환을 중복 없이 분 단위로 세고, 늦게 오는 전환을 다룰 수 있다.",
+   "resources": [
+    "sdi2",
+    "ddia"
+   ],
+   "task": "가상 클릭·전환 로그 100만 건(중복 1%, 사흘 늦게 오는 전환 포함)을 분 단위로 집계하고 중복을 없앤 뒤, 하루치 일괄 재계산 결과와 같은지 대조하는 검사를 붙인다."
+  },
+  {
+   "title": "실험과 AI 붙이기",
+   "time": "계속",
+   "goal": "새 순위 모델을 A/B 로 비교해 믿을지 말지 판단하고, 모델을 제품에 붙이는 과정을 설명한다.",
+   "resources": [
+    "kohavi",
+    "ml-sys",
+    "x-algorithm"
+   ],
+   "task": "2단계의 두 모델을 가상 트래픽에 반씩 나눠 클릭률을 비교하고 우대 ML 줄의 검정 코드로 판단한다. x-algorithm 의 섞기 단계(광고 끼워 넣기)를 읽고 한 쪽짜리 정리를 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **기본급 $140,000~$225,000** — 경력 1년부터 받는 자리, 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$140,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$225,000",
+    "amount": 30938,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 X 의 Data Visualization Engineer",
+    "value": "$100,000~$198,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 경력 1년 자리, 팰로앨토. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 X 의 Sr. Software Engineer, X Money",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 5년 이상 선임 백엔드. 막대는 하한 [3]"
+   }
+  ],
+  "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 같은 경력 1년 자리인 BI 엔지니어보다 하한이 4만 달러 높다 [2]. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [26], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [25]. X 광고 팀이 어느 건물인지는 확인되지 않았다 {추론}."
+ }
+}
