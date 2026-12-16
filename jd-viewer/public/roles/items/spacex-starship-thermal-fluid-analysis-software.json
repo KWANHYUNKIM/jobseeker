@@ -1,0 +1,782 @@
+{
+ "id": "spacex-starship-thermal-fluid-analysis-software",
+ "company": "SpaceX",
+ "role": "열·유체 해석 소프트웨어 엔지니어",
+ "team": "Starship Thermal & Fluid Analysis",
+ "jobs": [
+  "ats-greenhouse:spacex:8976476002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십의 열·유체 계통(능동·수동 열 제어, 추진제 공급, 가스 계통, 열 보호, 우주에서의 추진제 관리)을 해석하는 팀 옆에서, 해석가들이 설계 중·비행 전에 돌리는 계산을 **더 많이, 더 빨리, 사람 손 덜 들게** 돌리는 소프트웨어와 작업 흐름을 만들어 그 팀과 엔지니어들에게 배포하는 자리입니다.[1]",
+  "env": "근무지는 스타베이스(텍사스)입니다.[1] 같은 팀 엔지니어들은 비행마다 자세 제어·추진제 상태·탱크 가압을 미리 해석하고, 그 해석을 자동화하는 것을 업무로 받았습니다.[2][3] 해석 도구는 공고가 꼽은 Thermal Desktop·ANSYS Workbench·STAR-CCM+·MATLAB 이고,[1] 큰 계산은 회사 공용 HPC(고성능 계산 서버)에서 돕니다.[8]",
+  "oneline": "**해석 엔지니어가 아니라 '해석 엔지니어를 위한 소프트웨어 개발자' 자리입니다.** 기본 요건은 학사 + Python·JavaScript·Rust 1년(인턴·학교 포함)이라 문이 넓고, 열·유체 지식은 우대사항입니다.[1] 텍사스 공고라 급여 범위는 적혀 있지 않습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design software and workflows that improve mission critical analysis throughput",
+   "short": "비행 전에 꼭 끝나야 하는 해석을 같은 시간에 더 많이 돌리게 하는 프로그램과 작업 흐름을 설계하는 일.",
+   "why": "같은 팀 추진 엔지니어 공고는 비행마다 자세 제어 계통·추진제 상태·탱크 가압 계통을 **비행 전에 해석**하고, 그 흐름을 자동화해 임무당 드는 엔지니어 시간을 줄이라고 적었습니다.[2] 같은 팀 열 엔지니어 공고도 같은 자동화 줄을 넣었습니다.[3] 비행이 잦아질수록 해석 건수가 늘어서, 처리량(throughput — 같은 시간에 끝내는 해석 수)이 비행 일정을 정하는 병목이 되기 쉽습니다 {추론}.",
+   "actually": {
+    "intro": "이 팀이 공개한 도구는 없어서, 같은 팀 공고가 적은 일을 소프트웨어 쪽에서 보면 이런 모습입니다 {추론}.",
+    "items": [
+     "**비행별 입력 받기** — 궤적·발사 시각·추진제 양처럼 비행마다 바뀌는 값을 받아, 정해진 해석 묶음을 한 번에 실행한다.[2]",
+     "**판정값 뽑기** — 결과에서 '최저 탱크 압력', '부품 최고 온도', '여유(margin)' 같은 숫자만 뽑아 한 표로 낸다 {추론}.",
+     "**병렬로 돌리기** — 조건 수십 개를 동시에 돌린다(파이썬 표준 라이브러리만으로도 된다[31]). 큰 것은 회사 공용 HPC 로 보낸다.[8]",
+     "**다시 만들 수 있게** — 어떤 입력·어떤 버전의 모델로 그 숫자가 나왔는지 기록해, 나중에 같은 결과를 다시 낸다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "조건 훑기를 병렬로 — 탱크 크기별 배출 시간 (설명용 숫자)",
+     "body": "질소 탱크(30MPa)가 지름 2mm 구멍으로 1MPa 까지 빠지는 시간을 탱크 부피 네 가지로 동시에 돌렸습니다. 모델은 온도를 일정하게 둔 가장 작은 0차원 모델이고, 부피에 정비례하는 결과가 나와 계산이 맞는지 바로 확인됩니다. 실제 해석에서는 이 자리에 Thermal Desktop·Ansys 같은 해석기 실행이 들어갑니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\nfrom concurrent.futures import ProcessPoolExecutor\n\ndef tank_blowdown(V_L):\n    V, T, Rg, g = V_L / 1000, 300.0, 296.8, 1.4\n    P, dt, t = 30e6, 0.01, 0.0\n    CdA = 0.8 * math.pi * (2e-3) ** 2 / 4\n    k = math.sqrt(g / (Rg * T)) * (2 / (g + 1)) ** ((g + 1) / (2 * (g - 1)))\n    while P > 1e6:\n        P -= CdA * P * k * dt * Rg * T / V\n        t += dt\n    return V_L, round(t, 1)\n\nif __name__ == \"__main__\":\n    with ProcessPoolExecutor(max_workers=4) as pool:\n        rows = list(pool.map(tank_blowdown, [10, 25, 50, 100]))\n    print(\"volume_L  time_to_1MPa_s\")\n    for v, t in rows:\n        print(f\"{v:8d}  {t:14.1f}\")\n# volume_L  time_to_1MPa_s\n#       10            66.2\n#       25           165.6\n#       50           331.2\n#      100           662.3"
+    }
+   ],
+   "how_far": "무엇을 해석하고 어떤 값이면 통과인지는 해석 엔지니어가 정합니다.[2] 개발자는 **그 해석이 빠르고, 틀림없이, 같은 입력에 같은 결과로 반복되게** 만드는 쪽입니다 {추론}. 최소선은 해석 스크립트 하나를 받아 조건 목록으로 자동 실행하고 결과를 한 표로 모으는 것입니다 {추론}.",
+   "refs": [2, 3, 8, 31],
+   "study": ["py-concurrent", "pandas-book", "pyansys"]
+  },
+  {
+   "section": "task",
+   "quote": "Build infrastructure to support thermal and fluid systems analysis",
+   "short": "해석 프로그램이 돌 바탕 — 작업 제출, 공용 입력·물성 저장, 데이터 형식 — 을 깔아 해석가가 계산에만 집중하게 하는 일.",
+   "why": "공고가 꼽은 도구(Thermal Desktop·ANSYS Workbench·STAR-CCM+)는 모두 상용 해석기라 계산 자원·입력 파일·결과 저장이 따로 필요합니다.[1] 같은 회사 Raptor 조직에는 ANSYS·STAR-CCM+ 를 HPC 에 배포하는 SRE 가 따로 있고,[9] 회사 공용 HPC 는 기체·구조 시뮬레이션과 머신러닝에 쓰입니다.[8] 그래서 이 자리의 '인프라'는 서버 자체보다 **그 위에서 해석가가 같이 쓰는 코드·데이터 층**으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**작업 제출 래퍼** — 해석 작업을 HPC 작업 관리자(Slurm 같은 것)에 내고, 상태를 보고, 끝나면 결과를 가져오는 공용 코드.[26] 이 팀이 어떤 관리자를 쓰는지는 공개되지 않았다 {추론}.",
+     "**해석기와 잇기** — Workbench 는 여러 Ansys 해석을 한 흐름으로 엮고 매개변수 관리·원격 작업 제출·외부 프로그램용 API 를 둔다.[19] PyAnsys 는 Ansys 도구를 파이썬에서 부르게 하는 공식 라이브러리다.[20]",
+     "**Thermal Desktop 입력** — AutoCAD 위에서 도는 CAD 기반 열해석 도구이고 풀이는 SINDA/FLUINT 가 한다.[16] 형상·물성·경계 조건을 코드로 관리하면 같은 모델을 비행마다 다시 쓸 수 있다 {추론}.",
+     "**공용 물성·데이터 형식** — 물성표·시험 데이터를 한곳에 두고 버전을 매겨, 해석가마다 다른 값을 쓰지 않게 한다 {추론}."
+    ]
+   },
+   "how_far": "서버·네트워크·라이선스 서버 운영은 IT·SRE 몫으로 따로 뽑습니다.[8][9] 이 자리는 그 위에서 **해석가가 매일 부르는 소프트웨어 층**을 맡는다고 보면 됩니다 {추론}.",
+   "refs": [1, 8, 9, 16, 19, 20, 26],
+   "study": ["slurm", "pyansys", "ansys-workbench", "thermal-desktop"]
+  },
+  {
+   "section": "task",
+   "quote": "Automate analysis workflows to speed up mission and design iteration",
+   "short": "조건 바꾸기 → 해석 → 결과 정리를 사람 손 없이 이어, 설계 수정과 비행 준비를 빨리 여러 번 돌게 하는 일.",
+   "why": "같은 팀 엔지니어 공고 둘이 모두 '위 해석 흐름을 자동화해 임무당 엔지니어 투입을 줄인다'를 업무 둘째 줄로 적었습니다.[2][3] 설계는 실제로 자주 바뀝니다 — 9차 비행 보고서에서 회사는 우주선 연료 탱크 가압 디퓨저 고장을 비행 전 해석이 예측하지 못했다고 밝혔고, 맥그리거에서 재현한 뒤 다시 설계했습니다.[11]",
+   "flows": [
+    {
+     "caption": "자동화한 해석 한 바퀴 {추론}",
+     "steps": [
+      "입력 바꾸기 · 궤적·형상·물성",
+      "해석 입력 파일 만들기",
+      "해석기 실행 · HPC",
+      "결과에서 판정값 뽑기",
+      "그래프·보고서",
+      "설계·비행 결정"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "actually": {
+    "items": [
+     "**입력 틀 만들기** — 치수·물성·운전 조건을 변수로 뺀 입력 틀에서 해석 파일을 찍어 낸다 {추론}.",
+     "**해석기 몰기** — PyAnsys 처럼 해석기를 코드로 부르는 길을 쓴다.[20] Workbench 는 매개변수 관리를 자체로 갖고 있다.[19]",
+     "**후처리 자동화** — 매번 같은 그래프·표를 사람이 다시 그리지 않게 한다 {추론}.",
+     "**바뀐 것만 다시** — 입력이 안 바뀐 해석은 이전 결과를 다시 쓴다 {추론}."
+    ]
+   },
+   "how_far": "해석 모델 자체를 만드는 것은 엔지니어이고, 개발자는 **단계와 단계 사이를 잇는 코드**를 맡습니다 {추론}. 위 흐름 그림의 둘째 칸부터가 이 자리 몫입니다 {추론}.",
+   "refs": [2, 3, 11, 19, 20],
+   "study": ["pyansys", "ansys-workbench", "py-concurrent"]
+  },
+  {
+   "section": "task",
+   "quote": "Support simulation and validation with test and flight data",
+   "short": "시험·비행에서 잰 데이터를 해석 결과와 겹쳐 모델이 현실과 맞는지 확인하는 일을 소프트웨어로 돕는다.",
+   "why": "같은 팀 열 엔지니어 공고는 첫 해석부터 **지상 시험·비행·궤도 데이터로 성능을 검증**하는 데까지 맡는다고 적었습니다.[3] 3차 비행에서는 헤더 탱크에서 메인 탱크로 액체산소를 옮기는 시연을 했고,[12] NASA 와 SpaceX 가 함께 쓴 논문은 스타십에서 한 극저온 이송 시험의 2상 흐름(액체와 기체가 섞인 흐름)을 모델로 재현했습니다.[15]",
+   "actually": {
+    "items": [
+     "**시간축 맞추기** — 센서마다 다른 간격으로 찍힌 값을 해석 결과의 시간에 맞춘다(보간) {추론}.",
+     "**겹쳐 그리기·오차 재기** — 센서 위치의 계산값과 측정값의 차이를 숫자 하나(RMSE 등)와 가장 큰 차이 구간으로 낸다 {추론}.",
+     "**모델 불확실성 알기** — 격자만 바꿔도 답이 움직이는 정도를 재는 법은 NASA NPARC 지침이 다룬다.[25]",
+     "**매 시험마다 자동으로** — 새 시험·비행 데이터가 들어오면 비교 보고서가 저절로 나오게 한다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "모델 vs 시험 — 시간축이 다를 때 (설명용 숫자)",
+     "body": "모델은 10초 간격, 시험은 5초부터 10초 간격으로 찍혀 있어 모델을 시험 시각에 맞춰 보간한 뒤 차이를 쟀습니다. 앞쪽은 모델이 압력을 높게, 뒤쪽은 낮게 봐서 '감압 속도를 너무 빠르게 잡았다'는 단서가 됩니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\nmodel_t, model_p = [0, 10, 20, 30, 40], [30.0, 22.1, 16.3, 12.0, 8.9]\ntest_t,  test_p  = [0, 5, 15, 25, 35],  [30.0, 25.4, 18.6, 14.5, 10.9]\n\ndef interp(x):\n    for i in range(len(model_t) - 1):\n        if model_t[i] <= x <= model_t[i + 1]:\n            f = (x - model_t[i]) / (model_t[i + 1] - model_t[i])\n            return model_p[i] + f * (model_p[i + 1] - model_p[i])\n\nerr = [interp(t) - p for t, p in zip(test_t, test_p)]\nrmse = math.sqrt(sum(e * e for e in err) / len(err))\nworst = max(range(len(err)), key=lambda i: abs(err[i]))\nprint(\"errors MPa:\", [round(e, 2) for e in err])\nprint(f\"RMSE {rmse:.2f} MPa, worst at t={test_t[worst]} s ({err[worst]:+.2f} MPa)\")\n# errors MPa: [0.0, 0.65, 0.6, -0.35, -0.45]\n# RMSE 0.47 MPa, worst at t=5 s (+0.65 MPa)"
+    }
+   ],
+   "how_far": "모델을 어떻게 고칠지는 엔지니어가 판단합니다.[3] 개발자는 **비교가 매번 자동으로, 같은 방식으로 나오게** 하는 것까지입니다 {추론}.",
+   "refs": [3, 12, 15, 25],
+   "study": ["pandas-book", "numpy-basics", "nparc-gci"]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with engineers to improve reliability and performance of spacecraft systems",
+   "short": "열·유체 엔지니어 곁에서 그들이 시간을 잃는 곳을 찾아 도구로 줄여, 우주선 계통의 신뢰성·성능을 끌어올리는 일.",
+   "why": "같은 회사 부품 소프트웨어 도구 팀 공고는 시험 엔지니어·기술자와 **직접 앉아** 문제를 파고들어 주기를 줄이는 도구로 바꾸라고 적었습니다.[5] 회사 소프트웨어 관리자 인터뷰도 엔지니어가 문제 정의부터 끝까지 맡는다고 했습니다.[33] 같은 팀 엔지니어 공고는 성능·견고성 개선과 '다른 그룹의 부담 줄이기', 동료 작업 검토를 업무로 적었습니다.[2][3]",
+   "actually": {
+    "items": [
+     "**하루 따라가 보기** — 해석가 한 명이 비행 전 해석에 쓰는 시간 중 반복되는 부분을 찾는다 {추론}.",
+     "**말 익히기** — 여유(margin)·경계 조건·열전도도(conductance) 같은 해석가의 말을 알아들어야 요구를 코드로 옮긴다 {추론}.",
+     "**검토에 같이 서기** — 엔지니어 공고의 '동료 작업 검토'에 도구 쪽 사람으로 참여한다 {추론}.[2]"
+    ]
+   },
+   "how_far": "계통 설계 결정은 엔지니어 몫입니다 {추론}. 이 자리는 **결정을 더 빨리, 더 많은 근거로 하게 돕는** 쪽입니다 {추론}.",
+   "refs": [2, 3, 5, 33],
+   "study": ["nasa-ptceg", "incropera"]
+  },
+  {
+   "section": "task",
+   "quote": "Write clean, scalable code and maintain strong documentation",
+   "short": "다른 해석가·개발자가 이어 쓰고 늘릴 수 있는 코드를 쓰고, 쓰는 법·가정·한계를 문서로 남기는 일.",
+   "why": "같은 팀 엔지니어 공고 둘 다 '실수율을 줄이고 효율을 높이는 좋은 문서'를 업무로 적었습니다.[2][3] 해석 도구의 결과는 비행 판단에 쓰이므로, 도구에 숨은 가정을 모르면 맞는 숫자를 틀리게 쓸 수 있습니다 {추론}. 회사 시험 인터뷰는 자체 CI(코드가 바뀔 때마다 자동 빌드·시험)를 대규모로 돌린다고 소개했습니다.[34]",
+   "actually": {
+    "items": [
+     "**단위를 코드에** — K·°C, Pa·psi 를 섞지 않게 변수 이름이나 타입으로 드러낸다 {추론}.",
+     "**손 계산 답이 있는 시험** — 답을 아는 작은 경우(예: 직렬 열저항)를 자동 시험으로 걸어, 고친 뒤에도 같은 답이 나오는지 본다 {추론}.",
+     "**Git 으로 버전·리뷰** — 바뀐 내용과 이유를 남긴다.[29]",
+     "**문서 나누기** — 처음 쓰는 사람용 따라 하기, 할 일별 사용법, 함수 참조, 왜 그렇게 계산하나 설명을 나눠 쓰면 찾기 쉽다.[43]"
+    ]
+   },
+   "how_far": "'scalable' 은 사용자·조건 수가 늘어도 버틴다는 뜻으로 읽힙니다 {추론}. 최소선은 테스트가 붙은 작은 파이썬 패키지와 README 하나를 다른 사람이 설명 없이 쓸 수 있게 만드는 것입니다 {추론}.",
+   "refs": [2, 3, 29, 34, 43],
+   "study": ["pro-git", "writethedocs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, physics, mathematics, or a related field",
+   "short": "컴퓨터·공학·물리·수학 계열 학사 — 같은 팀 해석 엔지니어 자리(공학만)보다 넓게 열어 두었다.",
+   "why": "같은 팀 추진·열 엔지니어 공고는 '공학 학사'만 받습니다.[2][3] 이 자리는 컴퓨터과학·물리·수학까지 넣었습니다.[1] 일의 중심이 소프트웨어이고 열·유체는 우대사항이라서로 보입니다 {추론}.",
+   "how_far": "열역학·열전달 수업을 안 들었어도 지원은 됩니다.[1] 다만 해석가와 말이 통하려면 열전달 교재 앞부분(전도·대류·복사, 열저항)은 따로 읽어 두는 편이 좋습니다 {추론}.",
+   "refs": [1, 2, 3],
+   "study": ["incropera"]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience coding in Python, JavaScript, and/or Rust (including internship or academic experience)",
+   "short": "Python·JavaScript·Rust 중 하나 이상으로 1년 넘게 코딩 — 인턴·학교 경험도 센다.",
+   "why": "Python 은 해석 자동화와 데이터 처리의 중심입니다 — 우대사항이 '파이썬과 데이터 처리'를 따로 적었고,[1] Ansys 도구도 파이썬으로 부를 수 있습니다.[20] JavaScript 는 해석가가 브라우저로 쓰는 도구 화면 쪽으로 보입니다 {추론} — 같은 회사 도구 팀은 브라우저에서 시험 데이터를 시각화하는 화면을 만듭니다.[5][32] Rust 는 느린 계산 핵심을 빠르고 메모리 안전하게 짜서[28] 파이썬에서 부르는 길이 있습니다(PyO3).[27]",
+   "level": {
+    "basic": "파이썬으로 CSV·시험 데이터 읽기, 함수·클래스, 그래프 그리기",
+    "work": "병렬 실행·자동 시험·패키지 만들기, 그리고 웹 화면(JavaScript) 하나 또는 Rust 모듈 하나",
+    "team": "해석기 API 를 몰고 HPC 작업을 내며, 느린 계산 핵심을 Rust 로 옮겨 파이썬에 붙이는 수준 {추론}"
+   },
+   "how_far": "'인턴·학교 경험 포함'이라 신입도 되는 자리입니다.[1] 세 언어를 다 할 필요는 없고('and/or'), 파이썬 하나를 깊게 + 나머지 하나를 맛본 정도면 이야기가 됩니다 {추론}.",
+   "refs": [1, 5, 20, 27, 28, 32],
+   "study": ["pandas-book", "rust-book-ko", "pyo3", "mdn-js"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and/or weekends as needed",
+   "short": "필요하면 야근·주말 근무를 할 수 있어야 한다 — 시험·비행 일정에 해석이 묶여 있어서.",
+   "why": "공고는 이 줄을 '추가 요건'으로 따로 적었고,[1] 같은 팀 엔지니어 공고에도 같은 줄이 있습니다.[2][3] 비행 전 해석이 끝나야 비행할 수 있는 구조라 일정이 몰리는 때가 있다고 보입니다 {추론}.",
+   "how_far": "시간·수당 기준은 공고에 없습니다.[1] 면접에서 물어볼 수 있는 줄입니다 {추론}.",
+   "refs": [1, 2, 3]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national",
+   "short": "미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다 — 로켓 기술이 수출 통제 대상이라서.",
+   "why": "미국 무기 수출 규정(ITAR)은 통제 기술 자료를 미국 안에 있는 외국인에게 보여 주는 것도 수출로 봅니다.[36] 스타십 열·유체 해석 자료가 그 대상이라 지원 자격을 막습니다 {추론}.",
+   "how_far": "한국 국적만 있다면 현실적으로 지원이 어렵습니다. 허가 가능성은 공고가 열어 두었지만 회사가 신청할지는 적혀 있지 않습니다.[1]",
+   "refs": [1, 36]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지합니다.[37]",
+   "refs": [37]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities",
+   "short": "참전 군인·장애인 고용 계획 열람과 면접 편의 요청 창구 안내 — 요건이 아니다.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[38]",
+   "how_far": "면접에 편의가 필요하면 공고에 적힌 주소로 요청합니다.[1]",
+   "refs": [1, 38]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with thermal or fluid systems in spacecraft or aerospace applications",
+   "short": "우주선의 열·유체 계통(열 제어, 추진제 공급, 가압 가스, 열 보호)이 무엇을 지키려 하는지 아는 것.",
+   "why": "팀이 해석하는 계통 목록이 공고 소개에 있습니다 — 능동·수동 열 제어, 추진제 공급, 가스 계통, 열 보호, 우주에서의 추진제 관리.[1] 회사가 밝힌 스타십 V3 재설계에도 헤더 공급관 진공 단열, 고압가스 격리 밸브, 극저온 재순환 같은 열·유체 항목이 많습니다.[13]",
+   "actually": {
+    "items": [
+     "**수동 열 제어** — 단열재·표면 처리·라디에이터로 열이 들고 나는 양을 정한다.[22][23]",
+     "**능동 열 제어** — 히터·유체 순환으로 온도를 맞춘다.[23]",
+     "**추진제 공급·가압** — 탱크 압력을 유지해 엔진 입구에 필요한 압력의 액체를 보낸다. 같은 팀 공고의 '탱크 가압 계통 해석'.[2]",
+     "**우주에서의 추진제 관리** — 무중력에서 액체가 어디 있는지, 얼마나 끓는지, 옮겨 실을 수 있는지. NASA 의 극저온 이송 지침이 정리했다.[14]"
+    ]
+   },
+   "how_far": "개발자가 계통을 설계할 필요는 없습니다 {추론}. 해석가가 말하는 판정값(최고 온도, 최저 압력, 끓어 없어지는 양)이 **왜 중요한지 알아듣는 수준**이면 됩니다 {추론}.",
+   "refs": [1, 2, 13, 14, 22, 23],
+   "study": ["nasa-ptceg", "gilmore-thermal", "iscpt"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong background in Python and data processing",
+   "short": "시험·비행·해석에서 쏟아지는 시계열 데이터를 파이썬으로 빠르게 읽고, 맞추고, 줄이는 힘.",
+   "why": "업무 넷째 줄이 시험·비행 데이터로 해석을 검증하는 일입니다.[1] 같은 팀 엔지니어 공고도 스크립트 언어로 파이썬을 콕 집었습니다.[2][3]",
+   "level": {
+    "basic": "pandas 로 CSV 읽기·열 고르기·그룹 집계, matplotlib 그래프",
+    "work": "샘플링 간격이 다른 센서 맞추기(리샘플·보간), 결측·튀는 값 처리, 큰 파일을 열 단위 형식으로 다루기",
+    "team": "시험 한 번에 수백 채널을 자동으로 읽어 해석 결과와 비교 보고서까지 내는 파이프라인 {추론}"
+   },
+   "how_far": "통계 모델링보다 **정확하게, 빠르게, 반복 가능하게** 데이터를 다루는 쪽입니다 {추론}. 업무 넷째 줄 예시 정도를 pandas 로 수백 채널에 돌릴 수 있으면 충분합니다 {추론}. 시계열 리샘플·그룹 집계는 pandas 저자의 책이 다룹니다.[30]",
+   "refs": [1, 2, 3, 30],
+   "study": ["pandas-book", "numpy-basics"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience automating engineering workflows or simulations",
+   "short": "해석 프로그램을 스크립트로 몰아 조건을 바꿔 가며 자동으로 돌리고 결과를 모아 본 경험.",
+   "why": "같은 팀 엔지니어 공고 둘이 '임무당 해석 자동화'를 업무로 적었고,[2][3] Raptor 유체 해석가 공고도 해석 흐름의 효율을 업무로 적었습니다.[7] 이 자리는 그 자동화를 전담하는 소프트웨어 자리입니다.[1]",
+   "actually": {
+    "items": [
+     "**해석기 스크립팅** — PyAnsys 같은 공식 파이썬 라이브러리, Workbench 의 매개변수 관리.[19][20]",
+     "**미분방정식 직접 적분** — 작은 모델은 SciPy 로 바로 푼다.[44]",
+     "**결과 모으기** — 조건마다 나온 파일을 한 표·한 그래프로 {추론}."
+    ]
+   },
+   "how_far": "학교 과제에서 MATLAB·파이썬으로 시뮬레이션을 수십 번 돌려 정리해 본 경험도 이야기 거리가 됩니다 {추론}.",
+   "refs": [1, 2, 3, 7, 19, 20, 44],
+   "study": ["pyansys", "scipy-ivp", "matlab-onramp"]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of and/or experience in MATLAB, C/C++, Git, Thermal Desktop, ANSYS Workbench, Siemens STAR-CCM+",
+   "short": "해석가들이 실제로 쓰는 도구들 — 하나라도 다뤄 봤으면 그들의 입력·출력을 바로 알아본다.",
+   "why": "같은 팀 열 엔지니어 공고도 Thermal Desktop·ANSYS Workbench 를 우대로 적었고,[3] 추진 엔지니어 공고는 MATLAB 을 기본 요건의 예로 들었습니다.[2] 같은 회사 Raptor 유체 해석가 공고는 STAR-CCM+ 를 씁니다.[7]",
+   "actually": {
+    "items": [
+     "**MATLAB** — 엔지니어들이 해석·후처리에 쓰는 언어. 그들이 만든 스크립트를 읽고 옮길 일이 생긴다 {추론}.[2]",
+     "**C/C++** — 빠른 계산 코드와 오래된 해석 코드 {추론}.",
+     "**Git** — 해석 스크립트·도구의 버전 관리.[29]",
+     "**Thermal Desktop** — CAD 기반 열해석, 풀이기는 SINDA/FLUINT.[16][17]",
+     "**ANSYS Workbench** — 여러 Ansys 해석을 엮는 바탕.[19]",
+     "**STAR-CCM+** — Siemens 의 CFD(전산유체역학) 프로그램.[21]"
+    ]
+   },
+   "how_far": "'and/or' 라서 다 알 필요는 없습니다.[1] 상용 해석기는 개인이 구하기 어려우니, 공개 문서(GFSSP·SINDA/FLUINT 소개)로 무엇을 푸는지 알고 MATLAB·Git 을 다뤄 보는 것부터 시작할 수 있습니다 {추론}. NASA 의 열·유체 해석 워크숍(TFAWS)은 이런 해석 도구의 실습 강좌를 매년 엽니다.[35]",
+   "refs": [1, 2, 3, 7, 16, 17, 19, 21, 29, 35],
+   "study": ["matlab-onramp", "pro-git", "thermal-desktop", "tfaws", "gfssp"]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of thermal/fluid networks (0-D or 1-D modeling)",
+   "short": "계통을 덩어리(노드)와 연결로 나눠 온도·압력·유량을 푸는 망 모델 — 0차원·1차원 — 을 이해하는 것.",
+   "why": "같은 팀 엔지니어 공고 둘 다 '0·1차원 열·유체 망 경험'을 우대로 적었습니다.[2][3] 공고가 꼽은 Thermal Desktop 의 풀이기 SINDA/FLUINT 가 바로 이런 망 해석기이고,[16][17] NASA 마셜의 GFSSP 도 같은 짜임(노드·가지)을 공개 문서로 보입니다.[18]",
+   "actually": {
+    "items": [
+     "**0차원** — 덩어리 하나에 온도·압력이 하나다(안에서 분포를 안 본다). 탱크 하나, 전자 상자 하나가 노드 하나 {추론}.",
+     "**1차원** — 배관을 길이 방향으로만 잘라 구간마다 압력·온도를 둔다 {추론}.",
+     "**연결** — 열은 열전도도(W/K), 흐름은 마찰·밸브 저항으로 잇는다.[18][24]",
+     "**풀기** — 정상 상태는 연립 방정식, 시간 변화는 작은 시간 간격으로 적분 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "0차원 열 망 — 햇빛 받는 외판 + 볼트로 붙은 전자 상자 (설명용 숫자)",
+     "body": "외판은 햇빛을 흡수하고 우주로 복사하며, 50W 를 내는 전자 상자가 열전도도 2W/K 로 붙어 있다고 놓았습니다. 6시간 뒤 상자는 외판보다 약 25도 높게 자리 잡습니다(50W ÷ 2W/K). 상자 허용 온도가 60°C 라면 '연결을 더 두껍게'라는 결론이 나옵니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "SIGMA = 5.670e-8\nC_pan, C_box = 20e3, 5e3          # J/K\nT_pan, T_box = 293.0, 293.0       # K\nG = 2.0                           # W/K bolted joint\nalpha, eps, A, S = 0.3, 0.8, 1.0, 1361.0\nQ_box, dt = 50.0, 1.0\nfor h in range(1, 7):\n    for _ in range(3600):\n        q_pb = G * (T_box - T_pan)\n        T_pan += (alpha * S * A - eps * SIGMA * A * T_pan**4 + q_pb) / C_pan * dt\n        T_box += (Q_box - q_pb) / C_box * dt\n    if h in (1, 3, 6):\n        print(f\"{h} h: panel {T_pan - 273.15:6.1f} C, box {T_box - 273.15:6.1f} C\")\n# 1 h: panel   30.9 C, box   44.4 C\n# 3 h: panel   40.6 C, box   62.6 C\n# 6 h: panel   43.5 C, box   68.1 C"
+    },
+    {
+     "title": "1차원 유체 망 — 배관 세 구간의 압력 손실 (설명용 숫자)",
+     "body": "액체산소 비슷한 유체 50kg/s 가 지름 10cm·8cm·10cm 배관을 지날 때 구간마다 압력 손실을 Darcy–Weisbach 식과 Haaland 마찰계수 근사로 계산했습니다.[44] 가는 구간은 짧아도 손실이 가장 큽니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\nrho, mu, mdot = 1140.0, 1.9e-4, 50.0\nsegs = [(0.10, 3.0), (0.08, 2.0), (0.10, 4.0)]   # (diameter m, length m)\neps_r, P = 1.5e-6, 600e3\nfor i, (D, L) in enumerate(segs, 1):\n    A = math.pi * D * D / 4\n    v = mdot / (rho * A)\n    Re = rho * v * D / mu\n    f = (-1.8 * math.log10((eps_r / D / 3.7) ** 1.11 + 6.9 / Re)) ** -2\n    dP = f * L / D * rho * v * v / 2\n    P -= dP\n    print(f\"seg{i}: v {v:.2f} m/s, Re {Re:.2e}, dP {dP/1e3:.1f} kPa, P_out {P/1e3:.1f} kPa\")\n# seg1: v 5.58 m/s, Re 3.35e+06, dP 5.4 kPa, P_out 594.6 kPa\n# seg2: v 8.73 m/s, Re 4.19e+06, dP 11.0 kPa, P_out 583.6 kPa\n# seg3: v 5.58 m/s, Re 3.35e+06, dP 7.2 kPa, P_out 576.4 kPa"
+    }
+   ],
+   "how_far": "개발자에게 필요한 것은 해석기를 대신 만드는 게 아니라 **해석기가 무엇을 풀고 입력·출력이 어떤 모양인지 아는 것**입니다 {추론}. 위 같은 작은 망을 직접 짜 보면 해석가의 모델 파일이 덜 낯섭니다 {추론}.",
+   "refs": [2, 3, 16, 17, 18, 24, 44],
+   "study": ["gfssp", "sinda-fluint", "incropera", "scipy-ivp"]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication and documentation skills",
+   "short": "해석가가 원하는 것을 정확히 알아듣고, 도구가 무엇을 가정하는지 글로 분명히 남기는 능력.",
+   "why": "공고 소개는 만든 소프트웨어·흐름을 **해석·엔지니어링 커뮤니티에 배포**하는 것까지 이 자리 일로 적었습니다.[1] 같은 팀 엔지니어 공고는 실수율을 줄이는 문서를 업무로 적었습니다.[2][3]",
+   "how_far": "새 도구 하나를 만들고 '무엇을 하나, 어떻게 쓰나, 무엇을 가정하나, 언제 틀리나'를 한 쪽으로 정리해 본 경험이면 됩니다 {추론}.",
+   "refs": [1, 2, 3],
+   "study": ["writethedocs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Interest in making engineering tools easier to use and more scalable",
+   "short": "해석가가 설명 없이도 쓰고, 쓰는 사람과 조건이 늘어도 버티는 도구를 만드는 데 흥미가 있는 것.",
+   "why": "공고 소개가 '새 소프트웨어·흐름을 해석·엔지니어링 커뮤니티에 배포'라고 적었고,[1] 같은 회사 도구 팀은 하드웨어 경험보다 '로켓 만드는 속도를 높이는 좋은 소프트웨어를 만들고 싶은 마음'을 본다고 밝혔습니다.[5]",
+   "actually": {
+    "items": [
+     "**쓰기 쉽게** — 명령줄 옵션을 줄이고, 잘못된 입력은 실행 전에 막고, 오류 메시지에 고칠 방법을 적는다 {추론}.",
+     "**늘어나게** — 조건 10개가 1,000개가 돼도 같은 코드로 돌게 병렬·HPC 로 넘긴다 {추론}.[8]"
+    ]
+   },
+   "how_far": "내가 만든 도구를 남이 써 보게 하고 불편을 고쳐 본 경험이 있으면 좋습니다 {추론}.",
+   "refs": [1, 5, 8]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with high performance computing",
+   "short": "큰 해석을 여러 서버에 나눠 돌리는 HPC — 작업 제출·대기열·병렬 실행을 아는 것.",
+   "why": "회사 공용 HPC 는 기체·구조 시뮬레이션과 머신러닝에 쓰이고,[8] Raptor 조직은 ANSYS·STAR-CCM+ 를 HPC 에 배포합니다.[9] 같은 스타십 조직 수석 공고도 고성능 계산으로 새 해석 방법을 만든다고 적었고,[4] 회사는 2015년 발표에서 GPU 로 엔진 연소를 계산하는 이유를 직접 설명했습니다.[10]",
+   "actually": {
+    "items": [
+     "**작업 제출** — 작업 관리자에 '몇 개 코어, 몇 시간'을 적어 내고 대기열에서 차례를 기다린다. Slurm 의 sbatch·squeue 같은 명령.[26]",
+     "**두 가지 병렬** — 해석 여러 건을 동시에(도구 쪽에서 쉽게 할 수 있다)와 해석 하나를 여러 노드에 나누기(해석기 몫) {추론}.",
+     "**라이선스도 자원** — 상용 해석기는 동시에 돌릴 수 있는 수가 라이선스로 정해져 있어 그것도 줄 세워야 한다 {추론}."
+    ]
+   },
+   "how_far": "HPC 를 운영할 필요는 없습니다(SRE 몫).[8] 학교 클러스터에 작업을 내 본 경험이나 Slurm 기초를 알면 충분합니다 {추론}.",
+   "refs": [4, 8, 9, 10, 26],
+   "study": ["slurm", "gtc2015"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "물리·공학을 공부했고 시뮬레이션 숙제를 파이썬으로 자동화하는 게 재미있었던 사람[1]",
+   "남이 쓰는 도구를 만들어 쓰는 사람의 시간을 줄이는 데서 보람을 느끼는 사람[1][5]",
+   "숫자가 '그럴듯한지' 손 계산으로 확인하는 습관이 있는 개발자[3]",
+   "인턴·학교 경험만 있는 신입 — 기본 요건이 1년이고 인턴·학교를 센다[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][36]",
+   "텍사스 스타베이스 근무, 야근·주말 근무를 요건으로 적었다[1]",
+   "열·유체 말을 배울 생각이 없다면 해석가와 같은 말을 쓰기 어렵다 — 우대사항 절반이 열·유체·해석 도구다[1] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "해석가가 같은 해석을 조건 200개로 돌려야 하는데 하나에 20분 걸립니다. 어떻게 하겠어요?",
+   "a": "병렬·HPC·바뀐 것만 다시 돌리기 — 업무 첫째·셋째 줄과 HPC 우대 줄.[2][8][26]"
+  },
+  {
+   "q": "센서는 0.01초 간격, 모델은 1초 간격입니다. 둘을 어떻게 비교하나요?",
+   "a": "시간축 맞추기와 오차 지표 — 업무 넷째 줄.[3]"
+  },
+  {
+   "q": "0차원 열 망에서 노드 하나와 연결 하나는 각각 무엇을 뜻하나요?",
+   "a": "망 모델 우대 줄과 SINDA/FLUINT·GFSSP.[17][18]"
+  },
+  {
+   "q": "당신이 만든 도구가 틀린 숫자를 냈는데 아무도 몰랐다면, 앞으로 어떻게 막겠어요?",
+   "a": "손 계산 답이 있는 자동 시험·문서 — 업무 여섯째 줄.[34][43]"
+  },
+  {
+   "q": "파이썬 계산이 너무 느립니다. 어디부터 보고, 언제 Rust 로 옮기겠어요?",
+   "a": "자격 둘째 줄의 Rust·PyO3.[27]"
+  }
+ ],
+ "resources": [
+  {
+   "id": "gtc2015",
+   "title": "GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)",
+   "by": "SpaceX Adam Lichtl · Stephen Jones",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI",
+   "why": "회사 사람이 직접 말한 '왜 HPC·GPU 로 물리를 계산하나'. 우대 'HPC' 줄의 배경."
+  },
+  {
+   "id": "thermal-desktop",
+   "title": "Thermal Desktop · Getting started",
+   "by": "C&R Technologies",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.crtech.com/getting-started",
+   "why": "공고가 이름을 댄 열해석 도구가 CAD 위에서 어떻게 모델을 만들고 SINDA/FLUINT 로 푸는지. 우대 '도구' 줄과 업무 둘째 줄."
+  },
+  {
+   "id": "sinda-fluint",
+   "title": "NASA Spinoff · SINDA/FLUINT",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://spinoff.nasa.gov/node/10264",
+   "why": "항공우주 표준 열·유체 망 해석기가 어디서 왔고 무엇을 푸는지. 우대 '0·1차원 망' 줄."
+  },
+  {
+   "id": "gfssp",
+   "title": "Generalized Fluid System Simulation Program (GFSSP) 문서",
+   "by": "NASA Marshall Space Flight Center",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/20150016531",
+   "why": "공개된 유체 망 해석기의 짜임 — 노드·가지, 정상·비정상 풀이. 상용 도구 없이 망 모델의 입력·출력 모양을 익힌다."
+  },
+  {
+   "id": "ansys-workbench",
+   "title": "Ansys Workbench",
+   "by": "Ansys",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ansys.com/products/ansys-workbench",
+   "why": "여러 해석을 엮는 바탕 — 매개변수 관리·원격 작업 제출·외부 API. 업무 둘째·셋째 줄에서 무엇과 잇게 되는지."
+  },
+  {
+   "id": "pyansys",
+   "title": "PyAnsys",
+   "by": "Ansys",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.pyansys.com/",
+   "why": "Ansys 해석 도구를 파이썬에서 부르는 공식 라이브러리. 업무 '해석 흐름 자동화'를 실제로 어떻게 하는지."
+  },
+  {
+   "id": "nasa-ptceg",
+   "title": "NASA Passive Thermal Control Engineering Guidebook (Rev 5.1)",
+   "by": "NASA NESC",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/api/citations/20220006584/downloads/NASAPassiveThermalGuidebookv5%201Public.pdf",
+   "why": "열 해석가가 쓰는 말(여유·열 모델·시험)을 공개 문서로 익힌다. 업무 다섯째 줄 '엔지니어와 협업'과 우대 '열 계통' 줄."
+  },
+  {
+   "id": "gilmore-thermal",
+   "title": "Spacecraft Thermal Control Handbook, Volume I: Fundamental Technologies (2판)",
+   "by": "David G. Gilmore 편 · The Aerospace Press · AIAA · 2002",
+   "kind": "book",
+   "lang": "en",
+   "level": "심화",
+   "url": "https://www.pen-and-sword.co.uk/Spacecraft-Thermal-Control-Handbook-Volume-I-Hardback/p/54828",
+   "why": "궤도 열 환경·단열·라디에이터·히터·열 설계 해석. 우대 '우주선 열 계통' 줄을 깊게 볼 때."
+  },
+  {
+   "id": "incropera",
+   "title": "Fundamentals of Heat and Mass Transfer (8판)",
+   "by": "Bergman · Lavine · Incropera · DeWitt · Wiley · 2018",
+   "kind": "book",
+   "lang": "en",
+   "level": "입문",
+   "url": "https://www.wileyplus.com/incropera-fundamentals-heat-mass-transfer-8e/",
+   "why": "전도·대류·복사·열저항 회로의 표준 교재. 컴퓨터·수학 전공자가 열 망 모델의 바탕을 채우는 책."
+  },
+  {
+   "id": "iscpt",
+   "title": "In-Space Cryogenic Propellant Transfer (ISCPT) Guidelines",
+   "by": "NASA Marshall · Kenny 외 · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://ntrs.nasa.gov/citations/20250004625",
+   "why": "우주에서 극저온 추진제를 옮기고 관리하는 일의 지도. 팀 소개의 '우주 추진제 관리'가 무엇인지."
+  },
+  {
+   "id": "nparc-gci",
+   "title": "Examining Spatial (Grid) Convergence",
+   "by": "NASA Glenn · NPARC Alliance CFD V&V",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html",
+   "why": "해석 결과에 오차 범위를 붙이는 법. 업무 넷째 줄 '시험·비행 데이터로 검증'에서 모델 쪽 불확실성."
+  },
+  {
+   "id": "tfaws",
+   "title": "Thermal & Fluids Analysis Workshop (TFAWS)",
+   "by": "NASA",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://tfaws.nasa.gov/",
+   "why": "NASA 열·유체 해석가들의 연례 워크숍 — 해석 도구 실습·단기 강좌·논문집. 이 팀이 쓰는 말과 도구를 한곳에서 본다."
+  },
+  {
+   "id": "pandas-book",
+   "title": "Python for Data Analysis (3판, 온라인 공개판)",
+   "by": "Wes McKinney · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://wesmckinney.com/book/",
+   "why": "pandas 를 만든 사람이 쓴 데이터 처리 책 — 시계열·리샘플·그룹 집계. 우대 '파이썬과 데이터 처리'와 업무 넷째 줄."
+  },
+  {
+   "id": "numpy-basics",
+   "title": "NumPy: the absolute basics for beginners",
+   "by": "NumPy 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+   "why": "배열 계산의 기초. 시험 데이터·해석 결과를 반복문 없이 다루는 바탕."
+  },
+  {
+   "id": "py-concurrent",
+   "title": "concurrent.futures — 병렬 작업 실행하기",
+   "by": "Python 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.python.org/ko/3/library/concurrent.futures.html",
+   "why": "조건 여러 개를 동시에 돌리는 가장 간단한 길. 업무 첫째 줄의 예시 코드가 이것을 쓴다."
+  },
+  {
+   "id": "scipy-ivp",
+   "title": "SciPy · scipy.integrate.solve_ivp",
+   "by": "SciPy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html",
+   "why": "열 망·탱크 배출 같은 작은 모델을 파이썬으로 적분한다. 우대 '0·1차원 망'·'시뮬레이션 자동화' 줄."
+  },
+  {
+   "id": "matlab-onramp",
+   "title": "MATLAB Onramp",
+   "by": "MathWorks",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mathworks.com/learn/tutorials/matlab-onramp.html",
+   "why": "약 2시간짜리 무료 입문(MathWorks 계정 필요). 엔지니어들이 쓰는 MATLAB 스크립트를 읽고 옮기기 위해."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "러스트 프로그래밍 언어 (The Rust Programming Language 한국어판)",
+   "by": "Steve Klabnik · Carol Nichols · 한국 Rust 사용자 그룹 번역",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://doc.rust-kr.org/",
+   "why": "자격 둘째 줄의 Rust 를 무료로, 우리말로. 소유권·오류 처리까지 읽으면 계산 핵심을 옮길 수 있다."
+  },
+  {
+   "id": "pyo3",
+   "title": "PyO3 user guide",
+   "by": "PyO3",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://pyo3.rs/",
+   "why": "Rust 로 짠 함수를 파이썬 모듈로 만드는 법. 파이썬 해석 도구의 느린 부분만 Rust 로 바꿀 때."
+  },
+  {
+   "id": "mdn-js",
+   "title": "JavaScript 안내서",
+   "by": "MDN Web Docs(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.mozilla.org/ko/docs/Web/JavaScript/Guide",
+   "why": "자격 둘째 줄의 JavaScript — 해석가가 브라우저로 쓰는 결과 화면을 만들 때의 기초."
+  },
+  {
+   "id": "pro-git",
+   "title": "Pro Git (2판, 한국어)",
+   "by": "Scott Chacon · Ben Straub",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://git-scm.com/book/ko/v2",
+   "why": "우대 '도구' 줄의 Git. 브랜치·리뷰·되돌리기까지 — 해석 스크립트를 여러 사람이 같이 고칠 때."
+  },
+  {
+   "id": "slurm",
+   "title": "Slurm Quick Start User Guide",
+   "by": "SchedMD",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://slurm.schedmd.com/quickstart.html",
+   "why": "널리 쓰이는 HPC 작업 관리자의 기본 명령(sbatch·squeue·srun). 우대 'HPC' 줄. 이 팀이 Slurm 을 쓰는지는 공개되지 않았다."
+  },
+  {
+   "id": "writethedocs",
+   "title": "Software documentation guide",
+   "by": "Write the Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.writethedocs.org/guide/",
+   "why": "도구 문서를 누가 무엇을 찾으러 오는지에 맞춰 나눠 쓰는 법. 업무 여섯째 줄과 우대 '문서' 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "1. 파이썬으로 데이터 다루기",
+   "time": "3~4주",
+   "goal": "시계열 데이터를 읽고, 간격을 맞추고, 두 데이터의 차이를 숫자와 그래프로 낼 수 있다.",
+   "task": "가상의 '시험 데이터'(센서 20개, 0.01초 간격)와 '모델 결과'(1초 간격)를 직접 만들어, 시간축을 맞추고 센서별 RMSE 표와 겹친 그래프를 내는 스크립트를 쓴다.",
+   "resources": ["pandas-book", "numpy-basics"]
+  },
+  {
+   "title": "2. 열·유체 망 모델 맛보기",
+   "time": "2~3주",
+   "goal": "0차원 열 망과 1차원 배관 망을 직접 짜고, 노드·연결·시간 적분이 무엇인지 설명할 수 있다.",
+   "task": "위 풀이의 외판-전자 상자 모델을 노드 5개(외판·상자·배터리·브래킷·우주)로 늘려 solve_ivp 로 풀고, 열전도도를 바꿔 상자 온도가 어떻게 변하는지 그린다.",
+   "resources": ["incropera", "scipy-ivp", "gfssp", "sinda-fluint", "nasa-ptceg"]
+  },
+  {
+   "title": "3. 해석 흐름 자동화",
+   "time": "2~3주",
+   "goal": "조건 목록을 받아 해석을 병렬로 돌리고, 결과를 한 표·한 보고서로 모으는 도구를 만든다.",
+   "task": "2단계 모델을 조건 100개(열전도도·전력·흡수율)로 병렬 실행하는 명령줄 도구를 만들고, 입력과 코드 버전을 결과 옆에 기록한다. 손 계산 답이 있는 경우 세 개를 자동 시험으로 붙인다.",
+   "resources": ["py-concurrent", "pyansys", "ansys-workbench", "pro-git"]
+  },
+  {
+   "title": "4. HPC 와 빠른 계산",
+   "time": "2주",
+   "goal": "작업을 HPC 작업 관리자에 내는 법을 알고, 느린 계산 핵심을 Rust 로 옮겨 파이썬에서 부를 수 있다.",
+   "task": "3단계 도구에 'Slurm 작업 파일로 내기' 옵션을 붙이고(로컬에서는 파일 생성까지만), 노드 수를 1,000개로 늘린 망 계산의 한 단계를 Rust + PyO3 로 옮겨 속도를 비교한다.",
+   "resources": ["slurm", "rust-book-ko", "pyo3", "gtc2015"]
+  },
+  {
+   "title": "5. 쓰기 쉬운 도구와 문서",
+   "time": "1~2주",
+   "goal": "다른 사람이 설명 없이 쓰는 도구와 문서를 낼 수 있다.",
+   "task": "3·4단계 도구에 따라 하기·사용법·참조·가정과 한계 문서를 쓰고, 1단계 비교 결과를 브라우저에서 보는 간단한 화면(JavaScript)을 붙여 친구에게 써 보게 한 뒤 불편 세 가지를 고친다.",
+   "resources": ["writethedocs", "mdn-js", "tfaws", "thermal-desktop"]
+  }
+ ],
+ "pay": {
+  "summary": "이 텍사스 공고에는 금액이 없다 — 같은 회사 캘리포니아 해석 소프트웨어·도구 소프트웨어 공고는 기본급 **Level 1 하한이 $125,000** 이다",
+  "rows": [
+   {
+    "label": "이 공고 (Starbase, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문과 Greenhouse 공개 API 에 급여·복리후생 문단이 없다 [1]"
+   },
+   {
+    "label": "같은 회사 Software Engineer, Propulsion Simulation & Data Analysis (Raptor) · L1",
+    "value": "연 $125,000 ~ $150,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손. 엔진 시스템 모델·데이터 분석 소프트웨어 자리. L2 는 $145,000~$175,000. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [6]"
+   },
+   {
+    "label": "같은 회사 Full Stack Software Engineer (Components – Software Tools) · L1",
+    "value": "연 $125,000 ~ $160,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손. 엔지니어용 도구를 만드는 소프트웨어 자리. L2 는 $145,000~$195,000. 막대는 L1 하한 [5]"
+   },
+   {
+    "label": "같은 회사 Propulsion Fluids Analyst (Raptor) · L1",
+    "value": "연 $100,000 ~ $117,500",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손. 이 자리가 돕는 쪽인 열·유체 해석 엔지니어 자리. 막대는 하한 [7]"
+   },
+   {
+    "label": "미국 소프트웨어 개발자 중앙값",
+    "value": "연 $133,080",
+    "amount": 18298,
+    "peer": true,
+    "basis": "미국 노동통계국(BLS) · 2024년 5월",
+    "note": "회사·지역·경력이 섞인 전국 값이라 신입 초봉이 아니다. 막대는 1달러 1,375원 가정 [42]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "같은 회사 호손 공고는 회사 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [5]"
+   }
+  ],
+  "how": "캘리포니아 법은 직원 15명 이상 회사가 공고에 급여 범위를 적게 하지만 [39], 텍사스 공고인 이 자리에는 범위가 없다 [1]. 그래서 같은 회사 호손의 소프트웨어 공고 둘을 견줬다 — 둘 다 단계와 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [5][6]. 같은 회사 안에서도 해석 엔지니어 자리는 하한이 $25,000 낮다 [7]. 텍사스의 실제 범위가 같은지는 모르고, 물가·세금이 달라 다를 수 있다 {추론}. 비상장 기간이 길어 회사 평균 급여 공시는 찾지 못했다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+   {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+   {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+   {"name": "퇴직연금", "detail": "401(k) 제도"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+   {"name": "병가", "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"},
+   {"name": "그 밖", "detail": "여러 할인과 혜택"}
+  ],
+  "note": "이 스타베이스 공고에는 복리후생 문단이 없어 [1], 같은 회사 Full Stack Software Engineer (Components – Software Tools, 호손) 공고의 '보상과 복리후생' 문단(2026-12-16 확인)을 옮겼다 [5]. 텍사스 근무자에게 같은 조건인지는 공고에 없다. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 스타베이스 (Starbase, 텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "near": "브라운즈빌 동쪽 멕시코만 해안 — 2025년 주민 투표로 시가 된 회사 도시 [41]",
+  "note": "공고 근무지는 'Starbase, TX' 다 [1]. 주소는 회사가 2026년 SEC 에 낸 증권 신고서의 회사 주소다 [40]. 이 팀이 단지 안 어느 건물인지는 확인하지 않았다 {추론}."
+ },
+ "sources": [
+  {"n": 1, "title": "SpaceX 채용 · Software Engineer (Thermal & Fluid Analysis) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8976476002?gh_jid=8976476002", "kind": "posting", "date": "2026-12-08 게시 · 12-16 Greenhouse 공개 API 로 원문 확인", "note": "팀 소개(능동·수동 열 제어, 추진제 공급, 가스 계통, 열 보호, 우주 추진제 관리 — 해석 도구 개발·흐름 자동화·해석·엔지니어링 커뮤니티에 배포)·업무 6·자격 2·우대 8·추가 요건·ITAR. 급여·복리후생 문단 없음"},
+  {"n": 2, "title": "SpaceX 채용 · Propulsion Engineer, Thermal & Fluid Analysis (Starship) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8947790002", "kind": "posting", "date": "2026-11-25 게시 · 12-16 확인", "note": "같은 팀 — 비행 전 자세 제어·추진제 상태·탱크 가압 해석, 그 흐름 자동화로 임무당 투입 줄이기, 다른 그룹 부담 줄이기, 실수율 줄이는 문서, 동료 검토. 기본: 공학 학사 + MATLAB 같은 해석 소프트웨어 1년(학생 팀·인턴 인정). 우대: 0·1차원 망, Python"},
+  {"n": 3, "title": "SpaceX 채용 · Thermal Engineer, Thermal & Fluid Analysis (Starship) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8950033002", "kind": "posting", "date": "2026-12-16 확인", "note": "같은 팀 — 열 설계를 첫 해석부터 지상 시험·비행·궤도 데이터 검증까지, 자동화, 문서, 동료 검토. 우대: 0·1차원 망, Thermal Desktop·ANSYS Workbench, Python"},
+  {"n": 4, "title": "SpaceX 채용 · Principal Propulsion Software Engineer (Starship) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8958739002?gh_jid=8958739002", "kind": "posting", "date": "2026-12 수집", "note": "같은 스타십 조직 — 장기 임무 물리 예측 소프트웨어·AI 도구, 열·유체 해석가 곁에서, HPC(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 5, "title": "SpaceX 채용 · Full Stack Software Engineer (Components – Software Tools) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8974631002", "kind": "posting", "date": "2026-12-16 확인", "note": "부품 엔지니어용 도구 — 브라우저 시험 데이터 시각화, 엔지니어·기술자와 직접 앉아 문제 파악, 하드웨어 경험 불필요. Level 1 $125k~160k, Level 2 $145k~195k, 보상·복리후생 문단"},
+  {"n": 6, "title": "SpaceX 채용 · Software Engineer, Propulsion Simulation & Data Analysis (Raptor) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8581299002?gh_jid=8581299002", "kind": "posting", "date": "2026-12 수집", "note": "Raptor 엔진 시스템 모델·데이터 분석 소프트웨어. Level I $125k~150k, Level II $145k~175k(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 7, "title": "SpaceX 채용 · Propulsion Fluids Analyst (Raptor Systems Engineering) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8605143002?gh_jid=8605143002", "kind": "posting", "date": "2026-12 수집", "note": "Sinda/Fluint·STAR-CCM+·자체 코드, 해석 흐름 효율. Level I $100k~117.5k, Level II $115k~140k(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 8, "title": "SpaceX 채용 · Site Reliability Engineer (High Performance Computing) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8831632002", "kind": "posting", "date": "2026-12 수집", "note": "회사 공용 HPC — 기체·구조 시뮬레이션, 머신러닝, AI 추론(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 9, "title": "SpaceX 채용 · Site Reliability Engineer (Raptor) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8633999002", "kind": "posting", "date": "2026-12-12 수집", "note": "Raptor 조직의 HPC·저장소, ANSYS·StarCCM+ 배포(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 10, "title": "insideHPC · GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)", "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI", "kind": "company", "date": "2015", "note": "SpaceX 연구 책임자·시뮬레이션 그룹 리드의 발표. 자막은 같은 회사 다른 풀이(spacex-raptor-propulsion-simulation-software)에서 전부 읽은 것을 가져옴. 11년 전 말이라 지금 방식과 다를 수 있다"},
+  {"n": 11, "title": "SpaceX · Flight 9 and Ship 36 Report", "url": "https://www.spacex.com/updates#flight-9-report", "kind": "company", "date": "2025", "note": "우주선 메인 연료 탱크 가압 디퓨저 고장을 비행 전 해석이 예측 못함, 맥그리거에서 재현, 재설계(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 12, "title": "SpaceX · On the Path to Rapid Reusability (3번째 비행 보고서)", "url": "https://www.spacex.com/updates#flight-3-report", "kind": "company", "date": "2024", "note": "헤더 탱크 → 메인 탱크 액체산소 이송 시연(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 13, "title": "SpaceX · Introducing Starship V3", "url": "https://www.spacex.com/updates#starship-v3", "kind": "company", "note": "우주선 추진 계통 재설계 — 헤더 공급관 진공 단열, 고압가스 격리 밸브, 극저온 재순환, 이송관 재설계(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 14, "title": "NASA NTRS · In-Space Cryogenic Propellant Transfer (ISCPT) Guidelines (Kenny 외)", "url": "https://ntrs.nasa.gov/citations/20250004625", "kind": "reference", "date": "2025", "note": "침전·비침전 이송, 질량 측정, 2024-03 스타십 탱크 간 액체산소 이송(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 15, "title": "NASA NTRS · In-Space Cryogenic Propellant Transfer: Modeling and Validation of Two-Phase Flow Dynamics in Low-Gravity (Hauser 외, SpaceX 공저)", "url": "https://ntrs.nasa.gov/citations/20250001056", "kind": "reference", "date": "2025", "note": "스타십 극저온 이송 시험의 2상 흐름을 도구가 재현(검색 결과 요약으로 확인, 같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 16, "title": "C&R Technologies · Getting started (Thermal Desktop)", "url": "https://www.crtech.com/getting-started", "kind": "reference", "note": "AutoCAD 위에서 도는 CAD 기반 열해석 도구, 풀이기는 SINDA/FLUINT, 복사는 RadCAD(다른 풀이 hyundai-lunar-rover-thermal-control 에서 가져옴 — 이번 회차에는 사이트 응답이 없어 다시 열지 못함)"},
+  {"n": 17, "title": "NASA Spinoff · SINDA/FLUINT", "url": "https://spinoff.nasa.gov/node/10264", "kind": "reference", "date": "2002", "note": "NASA 존슨우주센터용으로 만들어져 C&R 이 상용화한 열·유체 망 해석기(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 18, "title": "NASA NTRS · Generalized Fluid System Simulation Program (GFSSP) Version 6", "url": "https://ntrs.nasa.gov/citations/20150016531", "kind": "reference", "date": "2015", "note": "NASA MSFC 유체 망 프로그램 — 노드·가지, 정상·비정상 풀이(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 19, "title": "Ansys · Ansys Workbench", "url": "https://www.ansys.com/products/ansys-workbench", "kind": "reference", "note": "여러 Ansys 제품을 잇는 흐름 바탕 — 프로젝트 도식, 매개변수 관리, 로컬·원격 작업 제출, 외부 소프트웨어용 API(제품 페이지, 12-16 확인)"},
+  {"n": 20, "title": "PyAnsys", "url": "https://docs.pyansys.com/", "kind": "reference", "note": "Ansys 해석 도구를 파이썬에서 다루게 하는 공식 라이브러리 묶음 — 자동화·스크립팅·통합(12-16 확인)"},
+  {"n": 21, "title": "Siemens 지원 · Simcenter STAR-CCM+ Convective heat transfer", "url": "https://support.sw.siemens.com/en-US/okba/KB000032017_EN_US/Convective-heat-transfer/index.html", "kind": "reference", "note": "Siemens 의 CFD 프로그램 STAR-CCM+ 문서(같은 회사 다른 풀이에서 가져옴, 검색 결과로 존재 확인)"},
+  {"n": 22, "title": "NASA · Passive Thermal Control Engineering Guidebook (Rev 5.1)", "url": "https://ntrs.nasa.gov/api/citations/20220006584/downloads/NASAPassiveThermalGuidebookv5%201Public.pdf", "kind": "reference", "date": "2022", "note": "NESC 수동 열제어 팀 — 여유·단열·히터·열진공 시험(다른 풀이에서 가져옴)"},
+  {"n": 23, "title": "Gilmore 편 · Spacecraft Thermal Control Handbook, Volume I (2판, Aerospace Press·AIAA)", "url": "https://www.pen-and-sword.co.uk/Spacecraft-Thermal-Control-Handbook-Volume-I-Hardback/p/54828", "kind": "reference", "date": "2002", "note": "궤도 열 환경·표면 처리·단열·라디에이터·히터·열 설계 해석"},
+  {"n": 24, "title": "Bergman · Lavine · Incropera · DeWitt · Fundamentals of Heat and Mass Transfer (8판, Wiley)", "url": "https://www.wileyplus.com/incropera-fundamentals-heat-mass-transfer-8e/", "kind": "reference", "date": "2018", "note": "전도·대류·복사·열저항"},
+  {"n": 25, "title": "NASA Glenn · NPARC Alliance CFD V&V · Examining Spatial (Grid) Convergence", "url": "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html", "kind": "reference", "note": "격자 여러 벌·리처드슨 외삽·GCI"},
+  {"n": 26, "title": "SchedMD · Slurm Quick Start User Guide", "url": "https://slurm.schedmd.com/quickstart.html", "kind": "reference", "note": "HPC 작업 관리자 — sbatch·squeue·srun(12-16 확인). SpaceX 가 쓰는지는 확인하지 않았다"},
+  {"n": 27, "title": "PyO3 user guide", "url": "https://pyo3.rs/", "kind": "reference", "note": "Rust 로 파이썬 확장 모듈을 만드는 라이브러리(12-16 확인)"},
+  {"n": 28, "title": "러스트 프로그래밍 언어 (한국어판)", "url": "https://doc.rust-kr.org/", "kind": "reference", "note": "The Rust Programming Language 의 한국어 번역(12-16 확인)"},
+  {"n": 29, "title": "Pro Git (2판, 한국어)", "url": "https://git-scm.com/book/ko/v2", "kind": "reference", "note": "git-scm.com 공개판(12-16 확인)"},
+  {"n": 30, "title": "Wes McKinney · Python for Data Analysis, 3E (온라인 공개판)", "url": "https://wesmckinney.com/book/", "kind": "reference", "note": "pandas 저자의 책, 웹에서 무료로 읽을 수 있다(12-16 확인)"},
+  {"n": 31, "title": "Python 문서 · concurrent.futures — 병렬 작업 실행하기", "url": "https://docs.python.org/ko/3/library/concurrent.futures.html", "kind": "reference"},
+  {"n": 32, "title": "MDN · JavaScript 안내서", "url": "https://developer.mozilla.org/ko/docs/Web/JavaScript/Guide", "kind": "reference"},
+  {"n": 33, "title": "Stack Overflow Blog · Building the software that helps build SpaceX", "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/", "kind": "company", "date": "2021-05-13", "note": "SpaceX 소프트웨어 관리자 인터뷰 — 엔지니어가 문제 정의부터 끝까지 맡음(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 34, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05-11", "note": "SpaceX Software Delivery Engineering 인터뷰 — 사내 CI·시험 자동화(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 35, "title": "NASA · Thermal & Fluids Analysis Workshop (TFAWS)", "url": "https://tfaws.nasa.gov/", "kind": "reference", "note": "열·유체 해석가 연례 워크숍 — 해석 도구 실습, 단기 강좌, 논문집(12-16 확인)"},
+  {"n": 36, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"},
+  {"n": 37, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+  {"n": 38, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치"},
+  {"n": 39, "title": "California Labor Code § 432.3", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 40, "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A", "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm", "kind": "company", "date": "2026", "note": "회사 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 41, "title": "Texas Tribune · SpaceX Starbase city vote", "url": "https://www.texastribune.org/2025/05/03/spacex-starbase-texas-vote-elon-musk", "kind": "news", "date": "2025-05-03", "note": "주민 투표로 시 설립(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 42, "title": "미국 노동통계국 · Occupational Outlook Handbook — Software Developers", "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm", "kind": "reference", "note": "소프트웨어 개발자 연봉 중앙값 $133,080(2024년 5월) — 같은 회사 다른 풀이에서 가져옴"},
+  {"n": 43, "title": "Write the Docs · Software documentation guide", "url": "https://www.writethedocs.org/guide/", "kind": "reference", "note": "소프트웨어 문서 쓰기 안내(12-16 확인)"},
+  {"n": 44, "title": "Wikipedia · Darcy friction factor formulae", "url": "https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae", "kind": "reference", "note": "Colebrook 식과 Haaland 근사 등(12-16 확인)"}
+ ],
+ "caveat": "스타십 열·유체 해석 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고, 같은 팀 추진·열 엔지니어 공고 2건(12-16 원문 확인), 같은 조직 수석 소프트웨어 공고, 호손의 도구 소프트웨어·HPC·Raptor 공고, 회사 비행 보고서, 2015년 GTC 발표(다른 풀이에서 자막을 전부 읽은 것을 가져옴)입니다. 이번 회차에 받은 영상은 없습니다. 이 팀이 어떤 작업 관리자·저장소·코드 구조를 쓰는지는 공개되지 않아, 자동화·인프라·HPC 의 '보통 이런 것'은 공개 문서(Ansys·PyAnsys·Slurm·NASA GFSSP·SINDA/FLUINT)로 보였습니다. 예시 숫자(탱크 배출·모델 대 시험·열 망·배관 손실)는 모두 설명용 가정이고 코드는 직접 돌렸습니다."
+}
