@@ -1,0 +1,1201 @@
+{
+ "id": "spacex-starlink-cdn-software-engineer",
+ "company": "SpaceX",
+ "role": "Software Engineer, CDN",
+ "team": "Starlink Network Engineering · 호손(CA)",
+ "jobs": [
+  "ats-greenhouse:spacex:8756159002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "**CDN**(Content Delivery Network — 동영상·웹 파일의 사본을 사용자 가까운 서버에 두고 거기서 내주는 망)을 Starlink용으로 **새로** 만드는 자리입니다.[1] 사본을 둘 서버, 요청을 어느 서버·어느 CDN으로 보낼지 정하는 장치, 그것을 지켜보는 도구까지 맡습니다.[1]",
+  "env": "Starlink 트래픽은 위성을 지나 지상의 **PoP**(우리 망이 바깥 인터넷과 만나는 접속 거점)에서 인터넷으로 나갑니다.[3] 바깥 CDN은 사용자 대신 PoP 근처 서버를 골라 줘서, PoP가 멀면 느려집니다.[5] 언어는 C·C++·Rust이고[1], ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+  "oneline": "분산 시스템·네트워크를 아는 **C++/Rust 서버 개발자** 자리. 기본 자격은 낮지만, 우대사항이 DNS·캐시·부하 분산·최적화까지 넓습니다.{추론}"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and scale a new Content Delivery Network (CDN) for Starlink",
+   "short": "Starlink 사용자 가까이에 파일 사본을 두고 내주는 CDN을 처음부터 설계·구축·확장하는 일.",
+   "why": "공고는 Starlink 사용자가 1,000만 명이 넘었고, CDN 팀이 앞으로 Starlink가 내놓을 서비스의 바탕이 될 분산 시스템을 만든다고 적었습니다.[1] 바깥에서 잰 연구는 Starlink 사용자가 먼 PoP로 나가면 바깥 CDN이 그 PoP 근처 캐시를 골라 주고, 그 캐시에 현지 콘텐츠가 없어 원본까지 다녀오느라 지연이 커진다고 보고했습니다.[5] 같은 연구진은 CDN을 위성망 안에 들이면 지연이 절반 넘게 준다는 모의 결과도 냈습니다.[6] SpaceX가 왜 자체 CDN을 만드는지는 공개되지 않았습니다.{추론}",
+   "actually": {
+    "intro": "CDN이 보통 갖추는 부분입니다. Starlink CDN의 구조는 공개되지 않았습니다.[13][14]",
+    "items": [
+     "**캐시 서버** — 동영상 조각·이미지 같은 파일 사본을 디스크·메모리에 두고 HTTP로 내준다.[13]",
+     "**채우기(fill)** — 사본을 언제 받아 둘지. Netflix는 무엇을 볼지 예측해 한가한 시간에 미리 채운다고 밝혔다.[13]",
+     "**요청 보내기(steering)** — 사용자 요청을 어느 캐시로 보낼지 고르는 서비스.[13]",
+     "**원본 앞 프록시** — 캐시에 없으면 원본에서 받아 오고, 연결을 재사용해 비용을 줄인다.[14]",
+     "**위치** — Starlink가 공개한 PoP 목록에는 PoP 이름 68개(시험용 하나 포함)와 주소 블록 4,403개가 있다(2026-12-16 내려받아 셈).[7]"
+    ]
+   },
+   "how_far": "'새' CDN이라 설계 문서부터 함께 쓰게 될 것입니다.{추론} 기본 자격이 경력 2년(학위 대신)인 자리라[1], 전체 설계보다는 **한 부분(캐시 서버·요청 보내기·지표)을 맡아 끝까지 만드는 것**이 출발선입니다.{추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    7,
+    13,
+    14
+   ],
+   "study": [
+    "starlink-cdn-www26",
+    "netflix-oc",
+    "sysdesign-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build robust, responsive, and scalable distributed systems.",
+   "short": "서버 한 대가 죽어도 버티고, 빨리 답하고, 서버를 늘리면 그만큼 커지는 분산 시스템을 만든다.",
+   "why": "CDN은 여러 지역에 흩어진 서버 묶음이라 처음부터 분산 시스템입니다.[13] 2025년 7월 Starlink는 핵심망을 운영하는 내부 소프트웨어 서비스 하나가 실패해 전 세계에서 약 2.5시간 멈췄습니다.[9]",
+   "actually": {
+    "items": [
+     "**고르게 나누기** — 파일을 서버들에 나눠 둘 때 서버 하나가 빠져도 나머지 파일 위치는 그대로 두는 해싱(일관 해싱).[16]",
+     "**연결 추적** — Google Maglev는 일관 해싱과 연결 추적으로 서버 고장이 이미 맺은 연결을 끊는 일을 줄인다고 밝혔다.[16]",
+     "**빨리 답하기** — 캐시에 없을 때 원본으로 가는 길이 지연의 대부분이다.[5]",
+     "**연쇄 장애 막기** — 재시도 간격을 늘리고 과부하 때 일부를 거절한다.[24]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "서버 하나가 빠지면 파일 몇 %가 자리를 옮기나",
+     "body": "가상 파일 1만 개를 캐시 4대에 나누다가 c3이 빠졌을 때(직접 돌린 출력). '해시 % 서버 수'는 거의 다 옮기고, 랑데부 해싱(일관 해싱의 한 방식)은 빠진 서버 몫(약 1/4)만 옮깁니다. 옮긴 파일은 새 서버에서 캐시 미스가 납니다.",
+     "lang": "python",
+     "code": "import hashlib\ndef h(s):\n    return int(hashlib.md5(s.encode()).hexdigest()[:8], 16)\ndef pick(url, servers):\n    return max(servers, key=lambda s: h(s + url))\nurls = [f\"/video/{i}.ts\" for i in range(10000)]\ns4, s3 = [\"c1\", \"c2\", \"c3\", \"c4\"], [\"c1\", \"c2\", \"c4\"]\nmoved = sum(pick(u, s4) != pick(u, s3) for u in urls)\nmoved_mod = sum(s4[h(u) % 4] != s3[h(u) % 3] for u in urls)\nprint(f\"rendezvous: {moved / len(urls):.1%} moved, mod-N: {moved_mod / len(urls):.1%} moved\")\n# rendezvous: 24.4% moved, mod-N: 74.6% moved"
+    }
+   ],
+   "how_far": "분산 합의 알고리즘을 새로 만드는 일은 아닐 것입니다.{추론} **서버가 늘고 줄 때 무엇이 움직이고, 한 대가 죽으면 누가 대신하는지 설명하고 시험할 수 있는** 수준이면 됩니다.{추론}",
+   "refs": [
+    5,
+    9,
+    13,
+    16,
+    24
+   ],
+   "study": [
+    "ddia-ko",
+    "maglev",
+    "sysdesign-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build the necessary tools, visibility, and alerting mechanisms to effectively diagnose, operate, and maintain complex, business-critical systems in real-time.",
+   "short": "CDN이 지금 잘 도는지 보이게 하는 지표·경보·진단 도구를 직접 만든다.",
+   "why": "Starlink는 수백만 대의 라우터에서 15초마다 지연을 재서 중앙값과 p99(가장 느린 1%의 경계)를 본다고 밝혔습니다.[3] 같은 호손의 관측 팀 공고는 위성·단말·게이트웨이·지상 인프라의 원격 측정을 실시간으로 모아 경보와 품질 지표를 만든다고 적었습니다.[10]",
+   "actually": {
+    "intro": "CDN에서 흔히 보는 지표입니다. 이 팀이 무엇을 재는지는 공개되지 않았습니다.[23]",
+    "items": [
+     "**캐시 적중률** — 요청 중 캐시에서 바로 내준 비율. 떨어지면 원본 트래픽이 늘어난다.",
+     "**첫 바이트까지 시간(TTFB)** — Cloudflare는 프록시를 바꾼 뒤 중앙값 5ms, 95번째 백분위 80ms가 줄었다고 밝혔다.[14]",
+     "**네 가지 황금 신호** — 지연·트래픽·오류·포화.[23]",
+     "**PoP·지역별로 쪼개 보기** — 지역마다 성능이 크게 달라서다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "적중률 몇 %p가 원본 트래픽을 반으로 줄인다",
+     "body": "가상의 최대 400Gbps 요청에서 캐시가 못 내준 몫만 원본으로 갑니다(직접 돌린 출력). 적중률을 지표로 보는 이유입니다.",
+     "lang": "python",
+     "code": "peak_gbps = 400\nfor hit in (0.80, 0.90, 0.95, 0.98):\n    print(f\"hit {hit:.0%} -> origin {peak_gbps * (1 - hit):.0f} Gbps\")\n# hit 80% -> origin 80 Gbps\n# hit 90% -> origin 40 Gbps\n# hit 95% -> origin 20 Gbps\n# hit 98% -> origin 8 Gbps"
+    }
+   ],
+   "how_far": "대시보드를 그리는 데서 끝나지 않고 **경보가 울리면 어느 PoP·어느 서버·어느 층이 문제인지 바로 좁혀 주는 도구**까지가 목표입니다.[23]{추론}",
+   "refs": [
+    3,
+    5,
+    10,
+    14,
+    23
+   ],
+   "study": [
+    "sre-book",
+    "prom-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design algorithms to understand and optimize hardware utilization and cost efficiency, evaluated against intuitive and business-critical performance metrics.",
+   "short": "서버·디스크·회선을 얼마나 쓰는지 재고, 같은 성능을 더 적은 장비·돈으로 내는 계산법을 만든다.",
+   "why": "CDN 비용의 큰 몫은 캐시 서버와, 캐시에 없을 때 원본에서 받아 오는 회선입니다.{추론} Netflix는 미리 채우는 캐시 방식이 그때그때 받는 방식보다 상위 망 수요를 크게 줄였다고 밝혔습니다.[13] Cloudflare는 Rust로 프록시를 다시 만들어 같은 트래픽에 CPU를 약 70%, 메모리를 약 67% 덜 쓴다고 밝혔습니다.[14]",
+   "actually": {
+    "items": [
+     "**무엇을 둘까** — 디스크는 한정돼 있으니 인기 순·지역별 수요로 남길 파일을 고른다.[13]",
+     "**언제 채울까** — 한가한 시간대 대역폭으로 미리 받아 둔다.[13]",
+     "**연결 재사용** — 새 연결을 덜 맺으면 CPU와 대기 시간이 준다. Cloudflare는 한 고객의 재사용률을 87.1%에서 99.92%로 올렸다고 밝혔다.[14]",
+     "**지표로 평가** — 적중률·원본 트래픽·서버당 처리량·p99 지연을 함께 본다.{추론}"
+    ]
+   },
+   "how_far": "어떤 지표를 사업 목표로 삼을지는 팀이 정합니다.{추론} 개발자는 **알고리즘을 바꾸기 전후를 같은 지표로 재서 '서버 몇 대·회선 몇 Gbps를 아꼈다'로 보여 줄 수 있어야** 합니다.{추론}",
+   "refs": [
+    13,
+    14
+   ],
+   "study": [
+    "netflix-oc",
+    "pingora-blog",
+    "gregg-sysperf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Implement the systems which shape traffic across multiple CDNs.",
+   "short": "자체 CDN과 바깥 CDN 여러 곳 사이에 트래픽을 얼마씩 나눠 보낼지 정하고 실제로 나누는 시스템을 만든다.",
+   "why": "공고가 '여러 CDN'이라고 적어, 자체 CDN 하나만이 아니라 여러 CDN에 트래픽을 나눈다는 뜻입니다.[1] 바깥 CDN은 고르는 방식이 달라 성능 차이가 납니다 — Starlink에서 잰 연구는 애니캐스트 방식 CDN이 DNS로 고르는 CDN보다 평균 약 18ms 빨랐고, DNS 서버 위치가 틀리면 차이가 100ms를 넘었다고 보고했습니다.[5]",
+   "actually": {
+    "intro": "트래픽을 나누는 보통의 수단입니다. Starlink가 무엇을 쓰는지는 공개되지 않았습니다.",
+    "items": [
+     "**DNS로 나누기** — 같은 이름에 대해 사용자 위치에 따라 다른 주소를 답한다. DNS 서버가 사용자 주소 일부를 넘겨받는 확장(ECS)이 정확도를 높인다.[18][21]",
+     "**애니캐스트** — 여러 곳에서 같은 IP를 알려 라우팅이 가까운 곳으로 보내게 한다.[19]",
+     "**요청 보내기 서비스** — 앱이 받을 주소를 서버가 골라 준다(Netflix 방식).[13]",
+     "**비율 조정** — 용량·비용·실측 지연을 보고 CDN별 몫을 바꾼다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "싼 곳부터 용량만큼 채우기",
+     "body": "가상의 수요 300Gbps를 자체 캐시(용량 180, 비용 0)·CDN A(100, Gbps당 2)·CDN B(200, 3.5)에 나눕니다(직접 돌린 출력). 비용이 선형이고 제약이 용량뿐이면 이 욕심 규칙이 최소 비용입니다. 지연·지역 제약이 붙으면 최적화 문제로 풉니다.[22]",
+     "lang": "python",
+     "code": "demand = 300\ncdns = [(\"own-cache\", 0.0, 180), (\"cdn-A\", 2.0, 100), (\"cdn-B\", 3.5, 200)]\nleft, plan = demand, []\nfor name, cost, cap in sorted(cdns, key=lambda c: c[1]):\n    take = min(left, cap)\n    plan.append((name, take, take * cost))\n    left -= take\nfor name, g, c in plan:\n    print(f\"{name}: {g} Gbps, cost {c:.0f}\")\nprint(\"total cost\", sum(c for _, _, c in plan))\n# own-cache: 180 Gbps, cost 0\n# cdn-A: 100 Gbps, cost 200\n# cdn-B: 20 Gbps, cost 70\n# total cost 270.0"
+    }
+   ],
+   "how_far": "CDN 업체와의 계약·단가는 다른 팀 몫입니다.{추론} 이 자리는 **정해진 비율을 안전하게 반영하고, 한 CDN이 느려지면 자동으로 덜어 내는 장치**를 만드는 데까지입니다.{추론}",
+   "refs": [
+    1,
+    5,
+    13,
+    18,
+    19,
+    21,
+    22
+   ],
+   "study": [
+    "starlink-cdn-www26",
+    "rfc7871",
+    "cvx-boyd"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in and lead architecture, design, and code reviews.",
+   "short": "구조·설계·코드 리뷰에 참여하고, 내가 맡은 부분은 리뷰를 이끈다.",
+   "why": "같은 부서의 다른 소프트웨어 공고에도 똑같은 줄이 있어 Starlink Network Engineering의 공통 일입니다.[11] 같은 이름의 선임(Principal) 공고도 이 줄이 같습니다.[2]",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 새 부분을 만들기 전에 문서로 대안·비용·실패 시나리오를 견준다.{추론}",
+     "**코드 리뷰** — Google 가이드는 '코드 건강을 조금이라도 낫게 하면 통과'를 기준으로 든다.[25]",
+     "**새 CDN이라** — 구조를 처음 정하는 리뷰가 많을 것이다.[1]{추론}"
+    ]
+   },
+   "how_far": "1~2등급 자리라 큰 구조는 선임이 이끌 것입니다.[2]{추론} **내 부분의 설계 문서를 쓰고, 남의 코드를 근거를 대며 리뷰하는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    11,
+    25
+   ],
+   "study": [
+    "eng-practices",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop prototypes and manage experiments to prove out future design concepts and future use cases for Starlink.",
+   "short": "새 설계·새 서비스 아이디어를 작은 시제품과 실험으로 먼저 확인한다.",
+   "why": "Starlink 소프트웨어 리드들은 알고리즘을 Python 시제품으로 먼저 시험하고, 일부에만 먼저 깔아 본 뒤 넓힌다고 소개했습니다.[4] 위성 안에 캐시를 두자는 연구 제안처럼, 위성망의 CDN은 아직 정답이 없는 분야입니다.[6]",
+   "actually": {
+    "items": [
+     "**작게 먼저** — PoP 한 곳·일부 사용자에만 켜고 지표를 비교한다.[4]",
+     "**자연 실험** — 연구진은 2025년 초 Starlink가 아프리카에 PoP를 새로 열자 페이지 받는 시간 중앙값이 60% 줄었다고 쟀다.[5]",
+     "**되돌릴 수 있게** — 실험은 끄는 스위치와 같이 만든다.[4]{추론}"
+    ]
+   },
+   "how_far": "실험 설계(무엇을 비교하나·얼마나 오래·무엇이면 성공인가)를 **스스로 적고 결과를 숫자로 보고하는** 데까지입니다.{추론}",
+   "refs": [
+    4,
+    5,
+    6
+   ],
+   "study": [
+    "starlink-cdn-www26",
+    "leo-cdn-hotnets"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering or other STEM discipline OR 2+ years of professional experience in software development in lieu of a degree.",
+   "short": "컴퓨터·공학 등 이공계 학사, 또는 학위 대신 소프트웨어 개발 경력 2년 이상.",
+   "why": "SpaceX 소프트웨어 공고들의 공통 문장입니다.[11] 같은 팀 선임 공고는 학사에 더해 경력 10년 이상, 분산 시스템 5년, 네트워크 7년을 요구해 등급마다 문턱이 아주 다릅니다.[2]",
+   "how_far": "이 공고는 1~2등급 연봉만 적었습니다.[1] 신입·주니어도 지원할 수 있는 문턱이지만, 우대사항을 얼마나 채웠는지가 등급을 가를 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    11
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Software development experience in C, C++, or Rust.",
+   "short": "C·C++·Rust 중 하나로 개발해 본 경험 — 메모리를 직접 다루는 시스템 언어.",
+   "why": "Starlink 소프트웨어는 위성과 지상 모두 거의 C++로 쓴다고 소개됐습니다.[4] 이 공고는 Rust도 함께 적었습니다.[1] CDN 프록시는 요청이 아주 많아 언어 효율이 비용이 됩니다 — Cloudflare는 C·Lua 프록시를 Rust로 다시 만들며 메모리 안전성과 효율을 이유로 들었습니다.[14]",
+   "level": {
+    "basic": "포인터·참조·소유권(Rust)·스마트 포인터(C++) · 표준 컨테이너",
+    "work": "비동기 I/O(epoll·Tokio) · 스레드와 잠금 · 소켓 서버",
+    "team": "할당·복사 없는 요청 경로 · 연결 풀 공유 · 프로파일로 확인"
+   },
+   "actually": {
+    "items": [
+     "Cloudflare는 Rust 프록시가 수백조 건 요청을 처리하는 동안 서비스 코드 때문에 죽은 적이 없다고 밝혔다.[14]",
+     "Cloudflare는 이 Rust 프레임워크(Pingora)를 오픈소스로 공개했다 — CDN 프록시가 어떻게 생겼는지 코드로 볼 수 있다.[15]"
+    ]
+   },
+   "how_far": "세 언어 중 **하나로 소켓 서버를 짜고 메모리·동시성 버그를 디버깅해 봤으면** 지원선입니다.{추론} 들어가서 어느 언어를 주로 쓰는지는 공개되지 않았습니다.[1]",
+   "refs": [
+    1,
+    4,
+    14,
+    15
+   ],
+   "study": [
+    "rust-book-ko",
+    "tokio-tutorial",
+    "effective-modern-cpp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "필요하면 야근·주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "SpaceX 공고 대부분에 붙는 '추가 요건' 문장입니다.[2][11] 운영 중인 서비스의 장애는 시간을 가리지 않습니다.[9]{추론}",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.[1] 면접에서 당직 주기와 출시 전 일정을 묻습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    9,
+    11
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다(또는 국무부 허가).",
+   "why": "SpaceX 투자설명서는 사업이 미국 수출 통제법(ITAR·EAR)을 받는다고 밝힙니다.[31] ITAR에서는 미국 **안에서라도** 외국인에게 통제 기술 자료를 보여 주는 것을 '수출'로 봅니다(간주 수출).[26]",
+   "actually": {
+    "items": [
+     "ITAR의 '미국인(U.S. person)'은 영주권자와 법이 정한 보호 대상자를 포함한다 — 시민권만이 아니다.[26]",
+     "한국 국적으로 미국 취업 비자만 있으면 보통 이 공고에는 지원할 수 없다.{추론}"
+    ]
+   },
+   "how_far": "한국에서 보는 개발자에게는 **이 줄이 가장 큰 관문**입니다.{추론} 국무부 허가 길이 적혀 있지만 회사가 그 허가를 받아 줄지는 공개되지 않았습니다.[1]",
+   "refs": [
+    1,
+    26,
+    31
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+   "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지하고, 미국 회사 공고 끝에 이 문장이 붙는 것이 보통입니다.[27]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1] 바로 위 ITAR 줄의 국적 조건은 차별이 아니라 수출 법규에서 온 것입니다.[26]{추론}",
+   "refs": [
+    1,
+    26,
+    27
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애가 있어 면접 등에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+   "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획을 두게 돼 있습니다.[28] SpaceX는 미국 정부와 큰 계약을 맺고 있습니다.[31]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1]",
+   "refs": [
+    1,
+    28,
+    31
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced degree in computer science or engineering.",
+   "short": "컴퓨터·공학 석사 이상이면 좋다 — 최적화·그래프 같은 이론 우대 줄과 이어진다.",
+   "why": "같은 팀 선임 공고도 같은 줄을 우대로 적었습니다.[2] 아래 우대 줄의 수치 최적화·그래프 이론·볼록 최적화는 보통 대학원에서 깊게 배우는 과목입니다.[22]{추론}",
+   "how_far": "필수는 아닙니다.[1] 학위가 없으면 최적화·네트워크 측정을 다룬 프로젝트로 대신 보여 줍니다.{추론}",
+   "refs": [
+    1,
+    2,
+    22
+   ],
+   "study": [
+    "cvx-boyd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Networking experience.",
+   "short": "네트워크를 다뤄 본 경험 — 패킷이 사용자에서 캐시까지 가는 길을 아는 것.",
+   "why": "CDN은 망 위에서 거리를 줄이는 장치라 망을 모르면 어디가 느린지 볼 수 없습니다.{추론} Starlink에서는 위성 구간이 25~30ms를 더할 뿐인데, PoP·DNS·CDN이 어긋나면 지연이 최대 10배까지 불어난다고 측정됐습니다.[5]",
+   "actually": {
+    "items": [
+     "사용자 → 위성 → 게이트웨이 → PoP → (바깥 망) → 캐시 → (없으면) 원본.[3][5]",
+     "Starlink 망(AS14593)은 공개 기록상 피어링 정책이 열려 있고, 여러 인터넷 교환 지점·데이터센터에 연결돼 있다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "PoP가 멀면 빛의 속도부터 진다",
+     "body": "빛은 광섬유에서 1ms에 약 200km 갑니다(진공의 약 2/3).{추론} 연구가 든 짐바브웨 사용자 예 — 프랑크푸르트 PoP(약 7,000km) → 나이로비 PoP(약 1,000km)[5] — 의 최소 왕복 시간(직접 돌린 출력):",
+     "lang": "python",
+     "code": "for name, km in [(\"ZW->Frankfurt\", 7000), (\"ZW->Nairobi\", 1000), (\"local\", 100)]:\n    print(f\"{name}: {km} km -> min RTT {2 * km / 200:.0f} ms\")\n# ZW->Frankfurt: 7000 km -> min RTT 70 ms\n# ZW->Nairobi: 1000 km -> min RTT 10 ms\n# local: 100 km -> min RTT 1 ms"
+    }
+   ],
+   "how_far": "망 장비 설정보다 **패킷이 어느 구간에서 시간을 쓰는지 traceroute·측정으로 나눠 설명할 수 있는** 수준이면 됩니다.[5]{추론}",
+   "refs": [
+    3,
+    5,
+    8
+   ],
+   "study": [
+    "net-ko",
+    "hpbn"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Professional distributed systems experience (internship experience is applicable).",
+   "short": "실무에서 분산 시스템을 다뤄 봤으면 좋다 — 인턴 경험도 인정.",
+   "why": "업무 둘째 줄이 분산 시스템 구축입니다.[1] 같은 팀 선임 공고는 분산 시스템 또는 CDN 경력 5년을 기본 자격으로 요구합니다.[2]",
+   "how_far": "인턴 경험도 셉니다.[1] 여러 서버에 상태를 나눠 두고, 한 대가 죽었을 때 어떻게 되는지 겪어 본 이야기 하나면 됩니다.{추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "ddia-ko",
+    "sysdesign-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Professional experience designing, building, and/ scaling a CDN system.",
+   "short": "CDN을 설계·구축·확장해 본 실무 경험이 있으면 좋다.",
+   "why": "이 팀은 CDN을 새로 만듭니다.[1] 선임 공고에서는 이 경험이 '분산 시스템 경험'과 함께 기본 자격의 한 갈래입니다.[2]",
+   "actually": {
+    "items": [
+     "CDN 회사·대형 스트리밍·클라우드의 엣지 팀 경험이 가장 가깝다.{추론}",
+     "경험이 없으면 오픈소스 프록시(Pingora 등)로 작은 캐시 프록시를 만들어 본 것으로 이야기할 수 있다.[15]{추론}"
+    ]
+   },
+   "how_far": "우대입니다.[1] 없어도 **캐시 적중·미스·원본 가져오기·만료(TTL)의 흐름을 설명할 수 있어야** 대화가 됩니다.[17]{추론}",
+   "refs": [
+    1,
+    2,
+    15,
+    17
+   ],
+   "study": [
+    "netflix-oc",
+    "pingora-blog",
+    "rfc9111"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Professional experience working on complex networking systems (layers 0-7).",
+   "short": "물리 회선(0층)부터 앱 프로토콜(7층)까지 여러 층에 걸친 복잡한 망 시스템을 다뤄 본 경험.",
+   "why": "Starlink는 위성·지상국·PoP·데이터센터를 모두 직접 만들고 운영합니다.[1] CDN 문제는 한 층에서 끝나지 않습니다 — 연구는 PoP 배정(망)이 DNS 서버 선택을 바꾸고, 그것이 CDN 캐시 선택(앱)을 바꾸는 연쇄를 보고했습니다.[5]",
+   "actually": {
+    "intro": "OSI 7층을 흔히 이렇게 나눕니다. '0층'은 광섬유·안테나 같은 물리 매체를 따로 부르는 관례입니다.{추론}",
+    "items": [
+     "**1~2층** — 링크·이더넷.",
+     "**3층** — IP 라우팅, BGP.",
+     "**4층** — TCP·UDP.",
+     "**7층** — HTTP·DNS·TLS.[17][20][21]"
+    ]
+   },
+   "how_far": "모든 층의 전문가가 아니라 **문제가 어느 층에서 시작됐는지 증거로 좁힐 수 있는** 수준이면 됩니다.{추론}",
+   "refs": [
+    1,
+    5,
+    17,
+    20,
+    21
+   ],
+   "study": [
+    "net-ko",
+    "hpbn"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Edge Networking, DNS, Traffic Management, Caching, Load Balancing, SSL/TLS, DDoS protection, and/or monitoring.",
+   "short": "엣지 망·DNS·트래픽 관리·캐싱·부하 분산·TLS·DDoS 방어·감시 중 무엇이든 해 봤으면 좋다.",
+   "why": "모두 CDN을 이루는 부품입니다.[13][14] 이 공고는 'and/or'라 하나만 깊어도 됩니다.[1]",
+   "actually": {
+    "items": [
+     "**DNS** — 이름을 주소로 바꾸는 체계. CDN이 사용자 위치를 짐작하는 첫 단서다.[21][18]",
+     "**캐싱** — HTTP 응답을 언제까지 다시 써도 되는지는 Cache-Control 머리글이 정한다.[17]",
+     "**부하 분산** — Google Maglev는 리눅스 서버 한 대가 작은 패킷으로 10Gbps 회선을 채운다고 밝혔다.[16]",
+     "**TLS** — 암호화 연결. 맺을 때마다 왕복이 들어서 연결 재사용이 중요하다.[20][14]",
+     "**DDoS 방어** — 대량 요청으로 서비스를 마비시키는 공격을 엣지에서 걸러 낸다.[32]",
+     "**감시** — 지연·트래픽·오류·포화.[23]"
+    ]
+   },
+   "how_far": "하나를 **직접 운영하며 숫자로 개선해 본** 이야기가 여러 개를 얕게 아는 것보다 낫습니다.{추론}",
+   "refs": [
+    1,
+    13,
+    14,
+    16,
+    17,
+    18,
+    20,
+    21,
+    23,
+    32
+   ],
+   "study": [
+    "hpbn",
+    "rfc9111",
+    "rfc7871",
+    "maglev"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledgeable in network topology, numerical optimization techniques, graph theory approaches, or convex optimization.",
+   "short": "망 구조·수치 최적화·그래프 이론·볼록 최적화 중 하나를 알면 좋다 — 어디에 얼마나 보낼지 계산하는 수학.",
+   "why": "업무 줄의 '하드웨어 사용과 비용을 최적화하는 알고리즘'과 '여러 CDN에 트래픽 나누기'가 이 수학으로 풀립니다.[1]{추론} Starlink 사용자는 위성 사이 레이저 링크를 타고 먼 PoP로 가기도 해서, 망을 점(PoP·캐시)과 선(링크)으로 보고 경로·용량을 계산해야 합니다.[5]{추론}",
+   "actually": {
+    "items": [
+     "**그래프** — PoP·캐시·원본을 점, 링크를 선(지연·용량)으로 두고 최단 경로·최소 비용 흐름을 구한다.{추론}",
+     "**볼록 최적화** — 비용 함수가 볼록하면 지역 최적이 전체 최적이라 큰 문제도 안정적으로 푼다.[22]",
+     "**수치 최적화** — 용량·지연 제약 아래 CDN별 비율을 정하는 선형 계획이 그 예다.[22]{추론}"
+    ]
+   },
+   "how_far": "증명보다 **문제를 '변수·목적·제약'으로 적고 라이브러리로 풀어 결과를 검증할 수 있는** 수준이 실무 출발선입니다.{추론}",
+   "refs": [
+    1,
+    5,
+    22
+   ],
+   "study": [
+    "cvx-boyd",
+    "cvxpy"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Developed, debugged, and deployed scalable software that has been used in real world applications/projects.",
+   "short": "실제 사용자가 쓴 확장 가능한 소프트웨어를 만들고 디버깅하고 배포해 본 경험.",
+   "why": "SpaceX 소프트웨어 엔지니어는 만든 소프트웨어의 개발·시험·지원까지 전체 수명을 맡고, 설계와 실제 성능 사이의 고리를 닫으라고 요구받습니다.[11]",
+   "how_far": "규모보다 **실사용에서 터진 문제를 찾아 고친 이야기**가 중요합니다.{추론}",
+   "refs": [
+    11
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Creative approach to problem solving, exceptional analytical skills, and engineering fundamentals.",
+   "short": "정답이 없는 문제를 새로 풀고, 숫자로 분석하며, 기본기가 탄탄한 사람.",
+   "why": "SpaceX 소프트웨어 공고 대부분에 같은 줄이 있습니다.[11] 위성망 CDN은 아직 정해진 설계가 없는 분야입니다.[6]",
+   "how_far": "면접에서 측정 → 가설 → 실험 → 결과 순서로 문제를 푼 사례를 준비합니다.{추론}",
+   "refs": [
+    6,
+    11
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills both written and verbal.",
+   "short": "글과 말로 설계·결과를 분명히 전하는 능력.",
+   "why": "업무 줄에 설계·코드 리뷰를 이끄는 일이 있습니다.[1] 리뷰는 글로 하는 대화입니다.[25]",
+   "how_far": "설계 문서와 실험 보고를 **읽는 사람이 다음에 할 일을 알 수 있게** 쓰는 것이 기본입니다.{추론}",
+   "refs": [
+    1,
+    25
+   ],
+   "study": [
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements.",
+   "short": "요구가 자주 바뀌는 환경에서도 흔들리지 않고 일하는 능력.",
+   "why": "공고는 Starlink가 앞으로 내놓을 서비스의 바탕을 만든다고 적었고[1], 그 서비스가 무엇일지는 공개되지 않았습니다.{추론} Starlink 팀은 매주 배포한다고 소개했습니다.[4]",
+   "how_far": "바뀐 요구를 받았을 때 무엇을 버리고 무엇을 지킬지 설명한 사례 하나면 됩니다.{추론}",
+   "refs": [
+    1,
+    4
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "C++·Rust로 빠른 프록시·캐시 서버를 만드는 데 재미를 느끼는 사람[1][14]",
+   "지연을 구간별로 재서 '어디가 느린지' 숫자로 찾는 사람[3][5]",
+   "트래픽 배분을 최적화 문제로 푸는 수학을 좋아하는 사람[1][22]"
+  ],
+  "hard": [
+   "ITAR — 미국 시민·영주권자 등이 아니면 사실상 지원이 막힌다[1][26]",
+   "필요하면 야근·주말 근무[1]",
+   "새로 만드는 시스템이라 정해진 길이 없다[1][6]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "캐시 서버 한 대가 빠졌을 때 다른 서버들의 캐시가 다 쓸모없어지지 않게 하려면?",
+   "a": "분산 시스템 줄 — 일관 해싱.[16]"
+  },
+  {
+   "q": "Starlink 사용자가 먼 PoP로 나가면 바깥 CDN이 왜 엉뚱한 캐시를 고르나요? 어떻게 고치겠어요?",
+   "a": "여러 CDN 줄 — DNS 서버 위치·ECS·PoP 위치 공개.[5][7][18]"
+  },
+  {
+   "q": "캐시 적중률이 95%에서 90%로 떨어졌어요. 무엇이 늘어나고, 어디부터 보겠어요?",
+   "a": "관측·비용 줄 — 원본 트래픽이 두 배.[13][23]"
+  },
+  {
+   "q": "CDN 세 곳에 용량·비용·지연이 다를 때 트래픽을 어떻게 나누겠어요? 한 곳이 느려지면?",
+   "a": "트래픽 나누기·최적화 줄.[1][22]"
+  },
+  {
+   "q": "프록시가 원본과 맺는 연결 수를 줄이면 무엇이 좋아지나요?",
+   "a": "비용 최적화·TLS 줄 — 연결 재사용.[14][20]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Software Engineer, CDN (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8756159002",
+   "kind": "posting",
+   "date": "2026-08-27 게시 · 2026-12-12 갱신 · 2026-12-16 확인",
+   "note": "그린하우스 공개 API 로 원문 확인 — 부서 Starlink Network Engineering, 호손. 사용자 1,000만+, CDN 팀 소개, 업무 7줄·기본 자격·우대 11줄, Level 1 $135,000~$160,000 · Level 2 $155,000~$195,000, 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Principal Software Engineer, CDN (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8940266002",
+   "kind": "posting",
+   "date": "2026-11-12 게시 · 2026-12-16 확인",
+   "note": "같은 팀 선임 — 업무 7줄이 같다. 학사 + 경력 10년(학위 없으면 12년), 분산 시스템 또는 CDN 5년, 네트워크 7년. 팰로앨토, Level 5 $270,000~$355,000"
+  },
+  {
+   "n": 3,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "라우터 15초 측정·p50/p99, 게이트웨이 → PoP 지상 구간, PoP 추가 — 같은 회사 다른 풀이에서 전부 읽은 출처"
+  },
+  {
+   "n": 4,
+   "title": "Stack Overflow Blog · Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Starlink 소프트웨어 리드 인터뷰 — 위성·지상 모두 거의 C++·Python 은 시제품, 매주 배포·일부 먼저·되돌리기"
+  },
+  {
+   "n": 5,
+   "title": "Bose 외 · Investigating Web Content Delivery Performance over Starlink (WWW '26)",
+   "url": "https://www.nitindermohan.com/documents/2026/pubs/starlink_cdn_meas_WWW_2026.pdf",
+   "kind": "reference",
+   "date": "2026-04",
+   "note": "PDF 읽음(저자 공개본, CC BY 4.0) — 2023-11~2025-09 145개국 측정. 위성 구간 25~30ms, 어긋나면 최대 10배, 애니캐스트 CDN이 DNS 방식보다 평균 ~18ms 빠름·DNS 위치 틀리면 100ms+, 짐바브웨→프랑크푸르트(~7,000km)→나이로비(~1,000km), 아프리카 새 PoP 뒤 페이지 시간 중앙값 60% 감소"
+  },
+  {
+   "n": 6,
+   "title": "Bose 외 · It's a bird? It's a plane? It's CDN! (HotNets '24)",
+   "url": "https://www.nitindermohan.com/documents/2024/pubs/leoCDN-Hotnets24.pdf",
+   "kind": "reference",
+   "date": "2024-11",
+   "note": "Starlink 와 지상망 웹 측정, 위성망 안에 CDN 을 두는 SpaceCDN 모의 — 지연 50% 넘게 감소"
+  },
+  {
+   "n": 7,
+   "title": "Starlink · IP to PoP Location Mapping (pops.csv)",
+   "url": "https://geoip.starlinkisp.net/pops.csv",
+   "kind": "company",
+   "date": "2026-12-16 내려받음",
+   "note": "Starlink 가 공개한 주소 블록 → PoP 표. 4,403줄, PoP 이름 68개(staging2 포함)"
+  },
+  {
+   "n": 8,
+   "title": "PeeringDB · SpaceX Starlink (AS14593)",
+   "url": "https://www.peeringdb.com/net/18747",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "Starlink 가 직접 올린 망 기록 — 피어링 정책 Open"
+  },
+  {
+   "n": 9,
+   "title": "Engadget · Starlink outage: Service returns after over two hours down",
+   "url": "https://www.engadget.com/science/space/starlink-is-experiencing-a-network-outage-204002103.html",
+   "kind": "news",
+   "date": "2025-07-24",
+   "note": "엔지니어링 부사장 설명 인용 — 약 2.5시간, 핵심망을 운영하는 내부 소프트웨어 서비스 실패"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX Careers · Software Engineer, Network Observability (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8577262002",
+   "kind": "posting",
+   "date": "2026-06-08 게시",
+   "note": "호손 — 위성·단말·게이트웨이·지상 인프라 원격 측정을 실시간으로 모아 경보·품질 지표"
+  },
+  {
+   "n": 11,
+   "title": "SpaceX Careers · Software Engineer, Starlink Network",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8938556002",
+   "kind": "posting",
+   "date": "2026-11-25 게시 · 2026-12-16 확인",
+   "note": "같은 부서(Starlink Network Engineering) — 전체 수명 책임, 설계·코드 리뷰, 시제품·실험. 팰로앨토, Level 1 $135,000~$175,000 · Level 2 $155,000~$210,000"
+  },
+  {
+   "n": 12,
+   "title": "SpaceX Careers · Software Engineer, Ground Network Systems (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8985662002",
+   "kind": "posting",
+   "date": "2026-12-15 게시",
+   "note": "레드먼드 지상망 C++ — Level 1 $140,000~$165,000 · Level 2 $160,000~$200,000(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 13,
+   "title": "Netflix · Open Connect Overview",
+   "url": "https://openconnect.netflix.com/Open-Connect-Overview.pdf",
+   "kind": "reference",
+   "note": "PDF 읽음 — 자체 CDN 을 만든 이유, 캐시 장비(OCA), 한가한 시간 미리 채우기, 인기 알고리즘, 요청 보내기(steering) 서비스"
+  },
+  {
+   "n": 14,
+   "title": "Cloudflare Blog · How we built Pingora, the proxy that connects Cloudflare to the Internet",
+   "url": "https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/",
+   "kind": "reference",
+   "date": "2022-09",
+   "note": "Rust 프록시 — 하루 1조 건+, CPU ~70%·메모리 ~67% 절감, TTFB 중앙값 5ms·p95 80ms 감소, 연결 재사용률 87.1%→99.92%, C·Lua 의 메모리 안전성 문제"
+  },
+  {
+   "n": 15,
+   "title": "Cloudflare Blog · Open sourcing Pingora",
+   "url": "https://blog.cloudflare.com/pingora-open-source/",
+   "kind": "reference",
+   "date": "2024-02",
+   "note": "Rust 네트워크 서비스 프레임워크 공개(github.com/cloudflare/pingora)"
+  },
+  {
+   "n": 16,
+   "title": "USENIX NSDI '16 · Maglev: A Fast and Reliable Software Network Load Balancer",
+   "url": "https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud",
+   "kind": "reference",
+   "date": "2016",
+   "note": "Google 부하 분산기 — 리눅스 서버, ECMP, 한 대가 작은 패킷으로 10Gbps, 일관 해싱·연결 추적"
+  },
+  {
+   "n": 17,
+   "title": "RFC 9111 · HTTP Caching",
+   "url": "https://www.rfc-editor.org/rfc/rfc9111",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "RFC 7871 · Client Subnet in DNS Queries",
+   "url": "https://www.rfc-editor.org/rfc/rfc7871",
+   "kind": "reference",
+   "note": "DNS 서버가 사용자 주소 일부를 넘겨받는 확장(ECS)"
+  },
+  {
+   "n": 19,
+   "title": "RFC 4786 · Operation of Anycast Services",
+   "url": "https://www.rfc-editor.org/rfc/rfc4786",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "RFC 8446 · The Transport Layer Security (TLS) Protocol Version 1.3",
+   "url": "https://www.rfc-editor.org/rfc/rfc8446",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "RFC 1034 · Domain Names — Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Boyd · Vandenberghe · Convex Optimization",
+   "url": "https://web.stanford.edu/~boyd/cvxbook/",
+   "kind": "reference",
+   "note": "Cambridge University Press 2004, 저자 사이트에서 무료 PDF"
+  },
+  {
+   "n": 23,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호·증상 경보"
+  },
+  {
+   "n": 24,
+   "title": "Google SRE Book · Addressing Cascading Failures",
+   "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인·외국인 정의, 간주 수출"
+  },
+  {
+   "n": 27,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 30,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250 — 같은 회사 다른 풀이의 출처"
+  },
+  {
+   "n": 31,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "ITAR/EAR · 정부 계약 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 32,
+   "title": "RFC 4732 · Internet Denial-of-Service Considerations",
+   "url": "https://www.rfc-editor.org/rfc/rfc4732",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "SpaceX 는 Starlink CDN 의 구조(캐시를 어디에 두는지, 무엇을 캐시하는지, 어느 바깥 CDN 과 트래픽을 나누는지, 언어 비중)를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 팀 선임 공고·같은 부서 공고, Starlink 지연 문서(2024)·PoP 위치 표·PeeringDB 기록, 2021년 소프트웨어 리드 인터뷰, 2025년 장애 설명(보도 인용)뿐이고 CDN 팀 발표 영상은 찾지 못했습니다. Starlink 위에서 CDN 이 어떻게 동작하는지는 대학 연구진의 바깥 측정(WWW '26·HotNets '24)으로, CDN 의 보통 구조는 Netflix·Cloudflare·Google 의 공개 문서와 IETF RFC 로 보였습니다. 예제 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "starlink-cdn-www26",
+   "title": "Investigating Web Content Delivery Performance over Starlink",
+   "by": "Rohan Bose 외 · WWW '26 · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.nitindermohan.com/documents/2026/pubs/starlink_cdn_meas_WWW_2026.pdf",
+   "why": "Starlink 에서 바깥 CDN 이 왜 느려지는지(PoP·DNS·CDN 연쇄)를 측정으로 보여 준다. 이 팀이 풀 문제를 가장 가까이에서 본 글 — 지원 전에 먼저 읽는다."
+  },
+  {
+   "id": "leo-cdn-hotnets",
+   "title": "It's a bird? It's a plane? It's CDN!",
+   "by": "Rohan Bose 외 · HotNets '24 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.nitindermohan.com/documents/2024/pubs/leoCDN-Hotnets24.pdf",
+   "why": "위성망 안에 캐시를 두는 구상과 그 모의 결과. '시제품·실험' 업무 줄에서 나올 법한 아이디어의 예."
+  },
+  {
+   "id": "netflix-oc",
+   "title": "Open Connect Overview",
+   "by": "Netflix",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openconnect.netflix.com/Open-Connect-Overview.pdf",
+   "why": "6쪽. 회사가 자체 CDN 을 만든 이유, 캐시 장비·미리 채우기·요청 보내기 구조 — '새 CDN 설계' 줄의 그림을 잡는다."
+  },
+  {
+   "id": "pingora-blog",
+   "title": "How we built Pingora, the proxy that connects Cloudflare to the Internet",
+   "by": "Cloudflare Blog · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/",
+   "why": "CDN 프록시를 Rust 로 다시 만든 이유와 효과(CPU·메모리·연결 재사용). 언어 요건과 비용 최적화 줄을 함께 채운다."
+  },
+  {
+   "id": "maglev",
+   "title": "Maglev: A Fast and Reliable Software Network Load Balancer",
+   "by": "Eisenbud 외 · USENIX NSDI · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/eisenbud",
+   "why": "리눅스 서버로 만든 부하 분산기와 일관 해싱. '부하 분산'·'분산 시스템' 줄의 대표 논문."
+  },
+  {
+   "id": "sysdesign-ko",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 이병준 옮김 · 인사이트 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84",
+   "why": "CDN·일관 해싱·캐시를 면접 눈높이로 묶은 한국어 책. 분산 시스템 줄의 첫 책."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·분할·장애·일관성 — '튼튼하고 확장되는 분산 시스템' 줄의 기본 개념."
+  },
+  {
+   "id": "hpbn",
+   "title": "High Performance Browser Networking",
+   "by": "Ilya Grigorik · O'Reilly · 2013 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://hpbn.co/",
+   "why": "지연·TCP·TLS·HTTP 가 웹 성능에 주는 영향을 숫자로 설명한다. 네트워크·TLS 우대 줄을 개발자 눈으로 채운다."
+  },
+  {
+   "id": "net-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "스위치·라우터·로드밸런서·DNS 를 개발자 눈높이로. 망 층을 나눠 보는 첫 책."
+  },
+  {
+   "id": "rfc9111",
+   "title": "RFC 9111 · HTTP Caching",
+   "by": "IETF · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.rfc-editor.org/rfc/rfc9111",
+   "why": "캐시가 응답을 언제까지 다시 써도 되는지(신선도·재검증) 정한 표준. 캐싱 우대 줄의 원문."
+  },
+  {
+   "id": "rfc7871",
+   "title": "RFC 7871 · Client Subnet in DNS Queries",
+   "by": "IETF · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc7871",
+   "why": "DNS 로 CDN 을 고를 때 사용자 위치를 넘기는 방법. '여러 CDN 에 트래픽 나누기' 줄과 DNS 우대 줄."
+  },
+  {
+   "id": "cvx-boyd",
+   "title": "Convex Optimization",
+   "by": "Stephen Boyd · Lieven Vandenberghe · Cambridge University Press · 2004",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://web.stanford.edu/~boyd/cvxbook/",
+   "why": "볼록 최적화 교과서(저자 사이트 무료 PDF). '수치·볼록 최적화' 우대 줄을 위해 1~5장만 먼저."
+  },
+  {
+   "id": "cvxpy",
+   "title": "CVXPY 공식 문서",
+   "by": "CVXPY 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cvxpy.org/",
+   "why": "최적화 문제를 Python 으로 적고 푸는 라이브러리. CDN 별 트래픽 비율 같은 문제를 직접 풀어 본다."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language (한국어 번역)",
+   "by": "Rust 공식 책 · 한국어 번역 공개본",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://doc.rust-kr.org/",
+   "why": "소유권·빌림·오류 처리·스레드 — 'C·C++·Rust' 요건 중 Rust 를 처음 잡는 공식 책."
+  },
+  {
+   "id": "tokio-tutorial",
+   "title": "Tokio Tutorial",
+   "by": "Tokio 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://tokio.rs/tokio/tutorial",
+   "why": "Rust 비동기 네트워크 서버를 직접 짜 보는 공식 튜토리얼. Pingora 도 이 위에서 돈다."
+  },
+  {
+   "id": "effective-modern-cpp",
+   "title": "이펙티브 모던 C++",
+   "by": "스콧 마이어스 · 류광 옮김 · 인사이트 · 2015",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+   "why": "스마트 포인터·이동 의미론·동시성 API — C++ 쪽으로 요건을 채울 때의 기본기."
+  },
+  {
+   "id": "gregg-sysperf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.informit.com/store/systems-performance-9780136820154",
+   "why": "CPU·메모리·디스크·네트워크 사용률을 재는 방법. '하드웨어 사용률 최적화' 업무 줄의 바탕."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (구글 SRE 책)",
+   "by": "Google · O'Reilly · 2016 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "감시·경보·연쇄 장애 장 — '진단·감시·경보 도구' 업무 줄의 바탕."
+  },
+  {
+   "id": "prom-docs",
+   "title": "Prometheus 공식 문서",
+   "by": "Prometheus 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "why": "지표 모으기·경보 규칙을 직접 만들어 보는 대표 오픈소스. 이 팀의 도구는 공개되지 않았다."
+  },
+  {
+   "id": "eng-practices",
+   "title": "Google Engineering Practices · Code Review",
+   "by": "Google · GitHub 공개",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "리뷰하는 법과 리뷰받는 법을 짧게. 리뷰 업무 줄을 위한 한 시간짜리 글."
+  },
+  {
+   "id": "swe-google-ko",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스 외 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B5%AC%EA%B8%80%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%8A%94%20%EC%9D%B4%EB%A0%87%EA%B2%8C%20%EC%9D%BC%ED%95%9C%EB%8B%A4",
+   "why": "코드 리뷰·설계 문서·소통 장 — 리뷰·소통 줄을 채운다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "문제부터 읽기",
+   "time": "2~3일",
+   "goal": "Starlink 사용자가 바깥 CDN 에서 왜 느린지, 자체 CDN 이 무엇을 갖추는지 그림으로 설명할 수 있다.",
+   "resources": [
+    "starlink-cdn-www26",
+    "netflix-oc",
+    "leo-cdn-hotnets"
+   ],
+   "task": "'사용자 → 위성 → PoP → DNS → 캐시 → 원본' 그림을 그리고, 논문의 짐바브웨 예에서 지연이 생긴 자리 세 곳과 Netflix 구조의 부품(캐시·채우기·요청 보내기)을 적어 넣는다."
+  },
+  {
+   "title": "Rust(또는 C++)로 소켓 서버",
+   "time": "3~5주",
+   "goal": "비동기 I/O 로 연결 수천 개를 받는 HTTP 서버를 짤 수 있다.",
+   "resources": [
+    "rust-book-ko",
+    "tokio-tutorial",
+    "effective-modern-cpp"
+   ],
+   "task": "Tokio 로 파일을 내주는 작은 HTTP 서버를 만들고 부하 도구로 동시 연결 1,000개를 걸어 p50·p99 지연을 표로 남긴다."
+  },
+  {
+   "title": "캐시 프록시 만들기",
+   "time": "3~4주",
+   "goal": "캐시 적중·미스·만료·원본 연결 재사용을 코드로 구현하고 숫자로 보일 수 있다.",
+   "resources": [
+    "rfc9111",
+    "pingora-blog",
+    "hpbn"
+   ],
+   "task": "2단계 서버 앞에 LRU 캐시 프록시를 붙이고, 가상 요청 로그(인기 파일이 몰리는 분포)로 디스크 크기별 적중률과 원본 트래픽을 잰다. 원본 연결 풀 유무로 TTFB 를 비교한다."
+  },
+  {
+   "title": "여러 대로 나누고 지켜보기",
+   "time": "2~3주",
+   "goal": "캐시 여러 대에 일관 해싱으로 나누고, 한 대가 죽어도 버티며 지표·경보로 보이게 할 수 있다.",
+   "resources": [
+    "sysdesign-ko",
+    "maglev",
+    "ddia-ko",
+    "prom-docs",
+    "sre-book"
+   ],
+   "task": "컨테이너 4개에 3단계 프록시를 띄우고 랑데부 해싱으로 요청을 나눈다. 한 대를 끄고 옮겨 간 파일 비율·적중률 하락을 기록하고, 적중률·p99 경보 규칙을 하나 쓴다."
+  },
+  {
+   "title": "트래픽 배분을 최적화로 풀기",
+   "time": "2~3주",
+   "goal": "용량·비용·지연 제약 아래 CDN 별 몫을 최적화 문제로 적고 풀 수 있다.",
+   "resources": [
+    "cvx-boyd",
+    "cvxpy",
+    "rfc7871"
+   ],
+   "task": "가상 지역 5곳 × CDN 3곳의 수요·용량·단가·지연 표를 만들고, CVXPY 로 '지연 상한 안에서 비용 최소' 배분을 구한다. 한 CDN 용량을 절반으로 줄였을 때 답이 어떻게 바뀌는지 비교한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급 **Level 1 연 $135,000~$160,000**, **Level 2 연 $155,000~$195,000** 이 적혀 있다 — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level 1",
+    "value": "연 $135,000 ~ $160,000",
+    "amount": 18563,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한을 원화(1달러 1,375원 가정)로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level 2",
+    "value": "연 $155,000 ~ $195,000",
+    "amount": 21313,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 등급 [1]"
+   },
+   {
+    "label": "같은 팀 Principal Software Engineer, CDN · 팰로앨토",
+    "value": "Level 5 $270,000 ~ $355,000",
+    "amount": 37125,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 10년+ 선임. 업무 줄이 같다. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 부서 Software Engineer, Starlink Network · 팰로앨토",
+    "value": "Level 1 $135,000~$175,000 · Level 2 $155,000~$210,000",
+    "amount": 18563,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "게이트웨이·위성·단말의 실시간 C++. 막대는 Level 1 하한 [11]"
+   },
+   {
+    "label": "같은 회사 Software Engineer, Ground Network Systems · 레드먼드",
+    "value": "Level 1 $140,000~$165,000 · Level 2 $160,000~$200,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "지상망 C++·리눅스. 막대는 Level 1 하한 [12]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "주식 또는 장기 현금 보상 · 재량 보너스 · 직원 주식 할인 구매",
+    "basis": "공고 · 2026년",
+    "note": "받을 수 '있다'고 적었다 [1]"
+   }
+  ],
+  "how": "SpaceX 공고는 등급(Level)마다 범위를 적고, 실제 등급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 금액이 나와 있습니다.[29] Level 1·2 범위가 겹치므로 등급은 면접 결과로 정해집니다.[1] 같은 팀 선임(Level 5) 하한은 이 공고 Level 1 하한의 두 배입니다.[1][2] 회사 전체 평균 급여는 투자설명서에 없어 싣지 않았습니다.[31]"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴가"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "그 밖",
+    "detail": "각종 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 보상·복리후생 문단을 옮겼다(2026-12-12 갱신본, 2026-12-16 확인) [1]. 같은 문단 끝의 워싱턴주 병가·레드먼드 셔틀 문장은 근무지가 호손인 이 자리에는 해당하지 않아 뺐다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "note": "공고 근무지는 'Hawthorne, CA'다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [30]. 호손 안에서 이 팀 자리가 어느 건물인지는 확인하지 않았다 {추론}."
+ }
+}
