@@ -1,0 +1,1212 @@
+{
+ "id": "spacex-starlink-network-software-integration",
+ "company": "SpaceX",
+ "role": "Network Software Integration Engineer (Starlink)",
+ "team": "Starlink 망 소프트웨어 통합 시험 — 새 망 기능이 데이터센터·위성·지상국·단말에 나가기 전에 끝에서 끝까지 붙여 보는 자리(워싱턴주 레드먼드)",
+ "jobs": [
+  "ats-greenhouse:spacex:8962680002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starlink 의 **망 소프트웨어 기능**(경로 바꾸기·장애 넘기기 같은 것)이 전 세계 데이터센터와 위성·레이저 단말·지상국·사용자 안테나에 배포되기 전에, **여러 팀의 코드를 한데 붙여 끝에서 끝까지 시험하는 판**을 짓는 자리입니다.[1] 공고는 이 일을 '전통적인 CI/CD 파이프라인을 다시 생각하는' 통합 시험 기반이라고 불렀습니다.[1]",
+  "env": "시험은 가상 하드웨어 → 실제 장비를 엮은 시험대(HITL) → 궤도 위 위성까지 이어집니다.[1] Starlink 는 2024년 초 몇 달 동안 위성 소프트웨어 빌드 193개, 게이트웨이 75개, 단말 222개를 배포·시험했고[4], 고객은 800만 명이 넘습니다.[37] 레드먼드 기본급은 Level 1 연 $125,000~150,000, Level 2 $145,000~175,000 입니다.[1]",
+  "oneline": "**망을 아는 시험 자동화 개발자** 자리입니다. Python·C++ 에 더해 리눅스·컨테이너·2·3계층 망을 손으로 다뤄 본 사람을 찾습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop fast and reliable integrated test systems architecture for the Starlink network.",
+   "short": "Starlink 망 전체를 한데 붙여 시험하는 시스템의 뼈대를 빠르고 믿을 만하게 설계하는 일.",
+   "why": "Starlink 소프트웨어는 매주 위성 함대에 배포됩니다 — 몇 기에 먼저 올려 보고 넓히며, 문제가 나면 되돌립니다.[2] 이렇게 자주 내보내려면 '붙여 보니 깨졌다'를 배포 전에 빨리 알아야 합니다 {추론}. Starlink 리드들은 망 전체를 흉내 내는 시뮬레이션을 CI(코드를 합칠 때마다 자동으로 빌드·시험하는 체계) 안에서 고성능 계산 클러스터로 돌린다고 밝혔습니다.[2][22]",
+   "actually": {
+    "intro": "통합 시험 시스템은 보통 네 겹으로 나뉩니다. Starlink 의 실제 구조는 공개되지 않았습니다 {추론}.",
+    "items": [
+     "**환경 겹** — 가상 망(컨테이너·가상 머신)·HITL 시험대·궤도 위 위성 중 어디서 돌지 고르고 준비한다.[1][20]",
+     "**배포 겹** — 시험할 빌드를 위성 흉내·게이트웨이 흉내·단말 흉내에 같은 판으로 올린다 {추론}.",
+     "**시나리오 겹** — '레이저 링크 하나가 끊기면 트래픽이 다른 길로 도나' 같은 끝에서 끝까지 이야기를 코드로 적는다 {추론}.",
+     "**판정 겹** — 패킷 손실·지연·경로를 재서 통과·실패를 정하고 기록을 남긴다. SpaceX 의 다른 시험 팀은 텔레메트리(장비가 보내는 측정값)로 그래프와 자동 판정 보고서를 만든다.[3]",
+     "**빠르게·믿을 만하게** — 귀한 HITL 시험대는 줄 세워 나눠 쓴다. SpaceX CI 는 이 때문에 작업 대기열 도구 HTCondor 를 쓴다고 했다.[3][34]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "망 기능 하나가 함대에 닿기까지 — 공고와 회사 인터뷰를 한 줄로 이은 것[1][2]",
+     "steps": [
+      "기능 팀의 코드 변경·리뷰",
+      "단위 시험·빌드",
+      "가상 망에서 끝에서 끝까지 통합 시험",
+      "HITL 시험대(실제 위성·단말 하드웨어)",
+      "위성 몇 기에 먼저 배포(궤도 시험)",
+      "함대 전체로 넓히기·되돌리기"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "시험할 기능은 각 망 소프트웨어 팀이 만들고, 이 자리는 **그 기능들을 한데 붙여 돌릴 판과 판정 규칙**을 맡습니다.[1] 최소선은 '컨테이너 여러 개로 작은 망을 띄우고, 시나리오를 돌리고, 결과를 자동 판정하는' 시험 틀을 혼자 짜 본 경험입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    20,
+    22,
+    34
+   ],
+   "study": [
+    "so-isp",
+    "so-testing",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work across teams to deliver dynamic and capable end-to-end testing solutions.",
+   "short": "위성·지상국·단말·데이터센터 팀과 함께 끝에서 끝까지 이어지는 시험을 만들어 내는 일.",
+   "why": "망 기능은 한 팀 것이 아닙니다 — 같은 조직의 C++ 공고만 봐도 게이트웨이·위성·단말·스위치 소프트웨어를 각기 다른 사람들이 만듭니다.[8] 공고는 이 자리가 여러 개발자와 가까이 일하며 새 망 기능을 검증·배포한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**요구 받기** — 기능 팀에게 '이 기능이 맞게 돈다는 것을 무엇으로 아나'를 묻고 판정 기준으로 바꾼다 {추론}.",
+     "**공용 부품 만들기** — 위성 흉내·단말 흉내·트래픽 발생기처럼 여러 팀 시험이 같이 쓰는 조각을 만든다 {추론}.",
+     "**'dynamic'** — 위성 세대·망 구성이 계속 바뀌어 시험도 설정만 바꿔 다시 쓸 수 있어야 한다. 위성은 발사마다 바뀐다고 Starlink 리드들이 말했다.[2]",
+     "**결과 돌려주기** — 실패하면 어느 팀 코드 탓인지 증거와 함께 넘긴다 {추론}."
+    ]
+   },
+   "how_far": "시험 내용 전부를 혼자 정하지 않습니다. **여러 팀의 요구를 한 시험 틀에 담고, 실패를 맞는 팀에 넘기는** 일이 핵심입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    8
+   ],
+   "study": [
+    "so-isp",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Debug software and network failures in hardware-in-the-loop test environments.",
+   "short": "실제 장비를 엮은 시험대(HITL)에서 떨어진 시험이 소프트웨어 탓인지 망 탓인지 찾아내는 일.",
+   "why": "HITL(hardware-in-the-loop)은 실제 하드웨어에 소프트웨어를 올리고 나머지 세계는 시뮬레이터로 흉내 내는 시험입니다.[20] SpaceX 시험 조직은 문제를 맡은 엔지니어가 먼저 재현한다고 밝혔습니다.[3] 같은 Starlink 시험 계열 공고는 떨어진 HITL 시험이 시험대 고장인지 진짜 버그인지 가리는 일을 따로 적었습니다.[11]",
+   "actually": {
+    "intro": "층을 아래에서 위로 하나씩 지웁니다.[13]",
+    "items": [
+     "**1층(물리)** — 선·광 모듈·전원이 살아 있나. 링크 불이 꺼져 있으면 소프트웨어를 볼 필요가 없다 {추론}.",
+     "**2층(데이터 링크)** — 같은 망 안에서 MAC 주소를 찾았나(ARP), VLAN 태그가 맞나.[14][15]",
+     "**3층(네트워크)** — IP 주소·마스크·경로표가 맞나, 패킷이 어느 홉에서 사라지나 {추론}.",
+     "**소프트웨어** — 프로세스가 떠 있나, 로그에 무엇이 찍혔나, 새 빌드에서만 나나 {추론}.",
+     "**증거 남기기** — 패킷 캡처(tcpdump·Wireshark)와 로그를 시험 기록에 붙인다. 같은 조직 리눅스 커널 공고도 이 도구들을 적었다.[10][38]"
+    ]
+   },
+   "how_far": "모든 장비를 깊이 알 필요는 없습니다. **어느 층에서 막혔는지 증거로 좁히고, 재현 방법을 남겨 담당 팀에 넘기는** 데까지가 기본입니다 {추론}.",
+   "refs": [
+    3,
+    10,
+    11,
+    13,
+    14,
+    15,
+    20,
+    38
+   ],
+   "study": [
+    "net-ko",
+    "wireshark-guide",
+    "kurose"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify and resolve testing coverage gaps across the network.",
+   "short": "망 기능 중 어디가 어느 환경에서 한 번도 시험되지 않았는지 찾아 채우는 일.",
+   "why": "공고는 이 자리의 목표를 Starlink 망을 '회귀 방지'하는 것, 곧 고친 것이 다른 데를 깨뜨리지 않게 하는 것으로 적었습니다.[1] 2025년 7월 약 2시간 반 동안 Starlink 가 세계적으로 끊긴 일은 핵심망을 운영하는 내부 소프트웨어 서비스 고장이었다고 회사가 밝혔습니다.[6]",
+   "actually": {
+    "items": [
+     "**기능 × 환경 표** — 기능마다 가상·HITL·궤도 중 어디서 돌았는지 표로 그리고 빈 칸을 찾는다(아래 예시) {추론}.",
+     "**장애에서 거꾸로** — 실제 장애·버그가 났는데 미리 못 잡았다면, 그 상황을 새 시험으로 만든다. 사람을 탓하지 않는 사후 보고서가 그 출발점이다.[35]",
+     "**드문 상황 넣기** — 링크 끊김·지연·패킷 손실을 일부러 넣어 본다. 리눅스는 tc netem 으로 지연·손실을 흉내 낸다.[39]",
+     "**흔들리는 시험 가르기** — 같은 코드에서 붙었다 떨어졌다 하는 시험은 빈 칸만큼 위험하다. 구글은 시험의 약 16% 가 어느 정도 흔들린다고 밝혔다.[21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "기능 × 시험 환경 표에서 빈 칸 찾기(직접 돌린 출력, 가상 기록)",
+     "body": "지난 한 달 실제로 돈 시험 기록을 표로 펼치면 어느 기능이 어디서 한 번도 안 돌았는지 바로 보입니다.",
+     "lang": "python",
+     "code": "from itertools import product\n\nfeatures = [\"laser-reroute\", \"gw-failover\", \"ipv6-dhcp\", \"qos-voice\"]\nenvs = [\"virtual\", \"hitl\", \"on-orbit\"]\nran = {\n    (\"laser-reroute\", \"virtual\"), (\"laser-reroute\", \"hitl\"), (\"laser-reroute\", \"on-orbit\"),\n    (\"gw-failover\", \"virtual\"), (\"gw-failover\", \"hitl\"),\n    (\"ipv6-dhcp\", \"virtual\"),\n    (\"qos-voice\", \"virtual\"), (\"qos-voice\", \"on-orbit\"),\n}\nprint(\"기능            \" + \"  \".join(f\"{e:>8}\" for e in envs))\nfor f in features:\n    row = [\"O\" if (f, e) in ran else \".\" for e in envs]\n    print(f\"{f:<15} \" + \"  \".join(f\"{c:>8}\" for c in row))\ngaps = [(f, e) for f, e in product(features, envs) if (f, e) not in ran]\nprint(\"빈 칸\", len(gaps), \"개:\", \", \".join(f\"{f}@{e}\" for f, e in gaps))\n\n# 기능             virtual      hitl  on-orbit\n# laser-reroute          O         O         O\n# gw-failover            O         O         .\n# ipv6-dhcp              O         .         .\n# qos-voice              O         .         O\n# 빈 칸 4 개: gw-failover@on-orbit, ipv6-dhcp@hitl, ipv6-dhcp@on-orbit, qos-voice@hitl"
+    }
+   ],
+   "how_far": "빈 칸을 전부 채우는 것이 아니라 **위험이 큰 칸부터 고르고 그 이유를 설명할 수 있는** 수준입니다 {추론}. 위성 위 시험은 비싸서 모든 기능을 궤도에서 돌리지는 않습니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    21,
+    35,
+    39
+   ],
+   "study": [
+    "flaky-google",
+    "sre-book",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in architecture, design, and code reviews.",
+   "short": "망 소프트웨어의 구조·설계·코드 리뷰에 들어가 '이건 어떻게 시험하나'를 처음부터 묻는 일.",
+   "why": "공고는 이 자리가 여러 개발자와 함께 새 망 기능을 검증한다고 적었습니다.[1] 시험하기 어려운 설계는 나중에 시험을 붙이기 더 어려우므로, 설계 단계에서 시험 방법을 묻는 것이 싸게 먹힙니다 {추론}. 같은 조직의 C++ 공고도 설계·코드 리뷰를 업무로 적었습니다.[8]",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 새 기능이 상태를 어떻게 드러내는지, 가짜로 바꿔 끼울 수 있는 경계가 있는지 묻는다 {추론}.",
+     "**코드 리뷰** — 리뷰의 기준은 '완벽'이 아니라 코드 전체 건강을 낫게 하느냐다.[24]",
+     "**내 코드도 리뷰받는다** — 시험 틀 자체가 여러 팀이 기대는 코드라 리뷰를 받는다 {추론}."
+    ]
+   },
+   "how_far": "C++ 망 코드를 직접 고치기보다 **읽고 시험 관점의 질문을 할 수 있는** 수준이 출발점입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    24
+   ],
+   "study": [
+    "google-review"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop tools for software development and deployment, data analysis and visualization, and test execution across multiple environments,\nincluding virtualized hardware environments, real hardware-in-the-loop simulations, and on-orbit testing.",
+   "short": "가상 하드웨어·실제 HITL·궤도 위 시험을 오가며 배포·시험 실행·결과 분석·시각화 도구를 만드는 일.",
+   "why": "Starlink 소프트웨어는 위성·게이트웨이·단말·와이파이까지 따로 빌드되어 배포·시험됩니다.[4] 같은 레드먼드 조직의 DevOps 공고도 가상·HITL·궤도 위 시험 플랫폼을 같은 세 단계로 적었습니다.[7] Starlink 리드들은 생산 라인을 나와 궤도로 가는 위성에서도 시험한다고 했습니다.[2]",
+   "actually": {
+    "intro": "세 환경은 위로 갈수록 실제에 가깝고, 느리고, 비쌉니다 {추론}.",
+    "items": [
+     "**가상 하드웨어** — 컨테이너·가상 머신 위에 위성·지상국 소프트웨어를 띄운다. 리눅스 이름공간은 한 기계 안에서 프로세스마다 따로 된 망을 준다.[18] containerlab 같은 공개 도구는 컨테이너로 장비 여러 대짜리 망을 띄운다.[19]",
+     "**HITL** — 실제 위성·단말 하드웨어를 시험대에 두고 빌드를 올린다. SpaceX 의 시험대는 비행 컴퓨터·센서를 탁자 위에 펼친 맞춤 제작물이다.[3]",
+     "**궤도 위** — 새 버전을 위성 몇 기에 먼저 올려 보고 넓힌다.[2]",
+     "**분석·시각화** — 빌드별 지연·손실·실패율을 그래프로 그려 어느 빌드부터 나빠졌는지 보인다 {추론}.",
+     "**배포 도구** — 세 환경에 같은 빌드를 같은 방법으로 올리게 한다 {추론}."
+    ]
+   },
+   "how_far": "세 환경을 모두 처음부터 짓는 게 아니라 **같은 시험이 세 환경에서 설정만 바꿔 돌게 하는 도구**가 이 자리의 몫입니다 {추론}. 집에서는 컨테이너 망까지 연습할 수 있고, HITL 은 라즈베리파이 같은 작은 보드로 '올리기 → 돌리기 → 결과 받기' 흐름만 흉내 내도 이야기할 거리가 됩니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    4,
+    7,
+    18,
+    19
+   ],
+   "study": [
+    "containerlab",
+    "so-testing",
+    "wiki-docker"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in electrical and computer engineering, computer science, physics, or science discipline; OR 2+ years of professional experience in software development in lieu of a degree (internship experience is applicable).",
+   "short": "전기·컴퓨터공학·컴퓨터과학·물리 등 이공계 학사, 또는 학위 대신 개발 경력 2년(인턴 포함).",
+   "why": "망 소프트웨어와 위성 하드웨어를 같이 다루는 자리라 전기·물리 전공도 받습니다 {추론}. 학위가 없어도 개발 경력 2년이면 되고 인턴 경험도 셉니다.[1]",
+   "actually": {
+    "items": [
+     "**학위 길** — 전기·컴퓨터공학, 컴퓨터과학, 물리, 이공계.[1]",
+     "**경력 길** — 학위 대신 소프트웨어 개발 경력 2년 이상, 인턴 기간 포함.[1]",
+     "같은 레드먼드 DevOps 공고는 학위 + 경력 1년, 또는 학위 없이 3년을 적어 이 공고보다 조금 높다.[7]"
+    ]
+   },
+   "how_far": "신입도 지원할 수 있는 문입니다.[1] 대신 우대 줄(실제로 쓰인 소프트웨어·리눅스·망)로 경험을 보여 줘야 합니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Development experience in Python and/or C++.",
+   "short": "Python 이나 C++ 로 개발해 본 경험 — 시험 도구는 Python, 시험 대상 망 코드는 C++ 이라서.",
+   "why": "Starlink 의 위성·지상 소프트웨어는 거의 다 C++ 이고, Python 은 시제품에 쓴다고 리드들이 밝혔습니다.[2] SpaceX 시험 조직은 시험 실행·빌드 조율을 Python 으로 짠다고 했습니다.[3]",
+   "level": {
+    "basic": "함수·클래스·예외 · 파일·JSON · subprocess 로 명령 실행",
+    "work": "pytest 로 시험 틀 짜기 · 소켓·ipaddress 로 망 다루기 · C++ 빌드 오류와 로그 읽기",
+    "team": "여러 팀이 기대는 시험 라이브러리 — 설정만 바꿔 세 환경에서 돌고, 실패 원인을 스스로 남긴다"
+   },
+   "actually": {
+    "items": [
+     "**Python** — 시험 시나리오·환경 준비·결과 분석·그래프.[3]",
+     "**C++** — 시험 대상인 망 코드. 실패를 따라 들어가 읽고, 필요하면 시험용 훅을 단다.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 망이면 2계층으로, 아니면 게이트웨이로 — 마스크 하나 틀리면 생기는 일(직접 돌린 출력, 가상 주소)",
+     "body": "pop-test 의 마스크를 /25 로 잘못 넣었습니다. ut-sim 은 pop-test 를 같은 망으로 보는데, pop-test 는 ut-sim 을 다른 망으로 보고 게이트웨이로 보냅니다. 한쪽 방향만 되는 시험 실패의 흔한 원인입니다 {추론}.",
+     "lang": "python",
+     "code": "import ipaddress as ip\n\nhosts = {\n    \"gw-sim\": (\"10.20.1.10\", 24, \"10.20.1.1\"),\n    \"ut-sim\": (\"10.20.1.77\", 24, \"10.20.1.1\"),\n    \"sat-sim\": (\"10.20.2.5\", 24, \"10.20.2.1\"),\n    \"pop-test\": (\"10.20.1.200\", 25, \"10.20.1.129\"),  # 마스크를 /25 로 잘못 넣었다\n}\n\ndef path(src, dst):\n    s_ip, s_len, s_gw = hosts[src]\n    d_ip = hosts[dst][0]\n    net = ip.ip_interface(f\"{s_ip}/{s_len}\").network\n    if ip.ip_address(d_ip) in net:\n        return f\"{src} -> {dst}: 같은 망 {net} → ARP 로 상대 MAC 을 찾아 바로(2계층)\"\n    return f\"{src} -> {dst}: 다른 망 → 게이트웨이 {s_gw} 로 넘긴다(3계층)\"\n\nfor a, b in [(\"gw-sim\", \"ut-sim\"), (\"gw-sim\", \"sat-sim\"),\n             (\"ut-sim\", \"pop-test\"), (\"pop-test\", \"ut-sim\")]:\n    print(path(a, b))\n\n# gw-sim -> ut-sim: 같은 망 10.20.1.0/24 → ARP 로 상대 MAC 을 찾아 바로(2계층)\n# gw-sim -> sat-sim: 다른 망 → 게이트웨이 10.20.1.1 로 넘긴다(3계층)\n# ut-sim -> pop-test: 같은 망 10.20.1.0/24 → ARP 로 상대 MAC 을 찾아 바로(2계층)\n# pop-test -> ut-sim: 다른 망 → 게이트웨이 10.20.1.129 로 넘긴다(3계층)"
+    }
+   ],
+   "how_far": "둘 다 깊이 알 필요는 없고 'and/or' 입니다.[1] Python 으로 시험 틀을 짜고, C++ 은 **읽고 따라갈 수 있는** 수준이면 출발선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "pytest-docs",
+    "tcp-socket-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "필요하면 늦게까지, 주말에도 일할 의향 — 배포 일정과 시험대 상태에 맞춰야 해서.",
+   "why": "Starlink 는 매주 배포합니다.[2] 배포 직전 통합 시험이 막히면 그 주 배포가 밀리므로 일정이 몰릴 수 있습니다 {추론}. 같은 조직 DevOps 공고에도 같은 줄이 있습니다.[7]",
+   "actually": {
+    "items": [
+     "배포 전날 통합 시험이 깨지면 원인을 찾을 때까지 이어질 수 있다 {추론}.",
+     "궤도 시험은 위성이 지나가는 시간에 맞춰야 할 수 있다 {추론}."
+    ]
+   },
+   "how_far": "조건 줄입니다. 실제로 얼마나 자주인지는 면접에서 물어보는 편이 좋습니다 {추론}.",
+   "refs": [
+    2,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+   "why": "우주 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제되고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[29] 회사 투자설명서도 ITAR·EAR 통제를 사업 위험으로 적었습니다.[36]",
+   "actually": {
+    "items": [
+     "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자.[1]",
+     "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없다 {추론}."
+    ]
+   },
+   "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 준비로 채울 수 있는 줄이 아닙니다.",
+   "refs": [
+    1,
+    29,
+    36
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 문장.",
+   "why": "미국 고용법은 인종·성별·나이·장애 등을 이유로 한 채용 차별을 금지합니다.[30]",
+   "actually": {
+    "items": [
+     "지원 자격이 아니라 회사의 약속입니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    30
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애인·참전 군인 적극 고용 계획을 보거나 면접 편의 조정이 필요하면 회사에 요청한다.",
+   "why": "미국 연방 정부와 계약하는 회사는 장애인 고용 적극 조치 계획을 두어야 합니다.[31]",
+   "actually": {
+    "items": [
+     "면접 장소·방식에 조정이 필요하면 공고의 안내 주소로 요청합니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    31
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Developed, debugged, and deployed software that has been used in real world applications/project.",
+   "short": "직접 만들고 고치고 배포해서 실제로 남이 쓴 소프트웨어가 있으면 좋다 — 과제용이 아니라.",
+   "why": "이 자리가 만드는 시험 틀은 여러 망 팀이 매일 기대는 도구입니다.[1] 남이 쓰기 시작해야 보이는 문제(호환·요청·장애)를 겪어 봤는지 보는 줄로 읽힙니다 {추론}. 같은 문장이 같은 조직 DevOps 공고에도 있습니다.[7]",
+   "actually": {
+    "items": [
+     "회사·인턴에서 배포해 사용자가 있었던 서비스나 도구 {추론}.",
+     "다른 사람이 쓰는 오픈소스 — 이슈·PR 을 받아 본 기록이 남는다 {추론}.",
+     "'debugged' — 배포 뒤 들어온 버그를 재현하고 고친 이야기 하나 {추론}."
+    ]
+   },
+   "how_far": "규모는 크지 않아도 됩니다. **배포한 뒤 고장을 받아 고쳐 본 경험**을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledgeable in containerization frameworks (Docker, K8s) and associated tooling.",
+   "short": "도커(프로그램 상자)·쿠버네티스(상자를 여러 서버에 배치)와 그 둘레 도구를 알면 좋다.",
+   "why": "가상 하드웨어 시험 환경을 띄우는 가장 흔한 바닥이 컨테이너입니다 {추론}. SpaceX CI 는 빌드마다 깨끗한 환경을 주려고 일회용 도커 컨테이너를 많이 쓰고, 쿠버네티스도 조금 쓴다고 했습니다(2021년).[3]",
+   "actually": {
+    "items": [
+     "**도커** — 위성 흉내·지상국 흉내 소프트웨어를 이미지로 묶어 어느 기계에서든 같은 판을 띄운다.[16]",
+     "**쿠버네티스** — 시험 환경 여러 벌을 여러 서버에 동시에 띄우고, 끝나면 치운다.[17]",
+     "**둘레 도구** — 컨테이너끼리 가상 망을 잇는 도구(containerlab 등), 이미지 저장소, 로그 모으기.[19]",
+     "**이름공간** — 컨테이너의 망 격리는 리눅스 네트워크 이름공간 위에서 돈다. 이걸 알면 '컨테이너 안에서만 안 되는' 문제를 푼다.[18]"
+    ]
+   },
+   "how_far": "운영 클러스터를 짓는 것은 플랫폼 팀 몫입니다 {추론}. **시험 환경을 컨테이너로 띄우고, 컨테이너끼리 망을 이어 패킷을 보내 본** 경험이면 이 줄을 말할 수 있습니다 {추론}.",
+   "refs": [
+    3,
+    16,
+    17,
+    18,
+    19
+   ],
+   "study": [
+    "wiki-docker",
+    "wiki-kubernetes",
+    "docker-docs",
+    "k8s-ko",
+    "containerlab"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements.",
+   "short": "요구가 자주 바뀌는 환경에서도 일을 잘 해낼 수 있으면 좋다 — 위성과 망 기능이 계속 바뀌어서.",
+   "why": "Starlink 는 매주 배포하고, 위성은 발사마다 바뀐다고 리드들이 말했습니다.[2] 시험 대상이 바뀌면 시험 틀도 따라 바뀌어야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "새 위성 세대·새 망 기능이 나오면 시험 환경과 시나리오를 늘린다 {추론}.",
+     "우선순위가 바뀌어도 하던 일을 작게 나눠 두어 멈췄다 다시 잡기 쉽게 한다 {추론}."
+    ]
+   },
+   "how_far": "면접 질문으로 확인되는 줄입니다 {추론}. 계획이 바뀐 상황에서 무엇을 먼저 하고 무엇을 미뤘는지 사례 하나를 준비하면 됩니다 {추론}.",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills both written and verbal.",
+   "short": "글과 말 모두로 소통을 잘하면 좋다 — 실패를 여러 팀에 정확히 넘겨야 해서.",
+   "why": "공고는 이 자리가 여러 개발자와 가까이 일한다고 적었습니다.[1] 통합 시험이 떨어지면 '누구 코드가, 어떤 조건에서, 무엇을 깨뜨렸나'를 글로 정확히 남겨야 다른 팀이 움직입니다 {추론}.",
+   "actually": {
+    "items": [
+     "실패 보고 — 재현 방법·빌드 번호·패킷 캡처·로그를 한 번에 {추론}.",
+     "장애 뒤 사람을 탓하지 않는 사후 보고서.[35]",
+     "시험 틀 사용 안내 — 다른 팀이 혼자 시험을 붙일 수 있게 {추론}."
+    ]
+   },
+   "how_far": "영어로 일하는 자리입니다 {추론}. 짧고 사실대로 쓰는 버그 보고서·사후 보고서 연습이 가장 실용적입니다.[35]",
+   "refs": [
+    1,
+    35
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of Linux Operating Systems and bash scripting.",
+   "short": "리눅스를 잘 알고 bash 스크립트를 쓸 줄 알면 좋다 — 시험 서버도 위성 컴퓨터도 리눅스라서.",
+   "why": "Starlink 소프트웨어는 마이크로컨트롤러부터 임베디드 리눅스 컴퓨터까지에서 돕니다.[2] 같은 조직 망 운영 공고는 Python·SQL·bash 를 요구하고[9], 리눅스 커널 공고는 커널 네트워크 스택을 다룹니다.[10]",
+   "actually": {
+    "items": [
+     "**망 설정 보기** — 인터페이스·주소·경로표(ip 명령), 이름공간 안팎 오가기.[18]",
+     "**장애 흉내** — tc netem 으로 지연·손실을 넣어 드문 상황을 만든다.[39]",
+     "**bash** — 환경 준비·대기·정리를 묶는 짧은 스크립트. 실패하면 바로 멈추게(set -e) 쓰는 습관.[25]",
+     "**로그·프로세스** — 서비스가 떠 있나, 어디서 죽었나 {추론}."
+    ]
+   },
+   "how_far": "리눅스 서버에서 망 설정을 직접 바꾸고, 시험 환경을 띄우고 치우는 스크립트를 써 본 수준이면 됩니다 {추론}.",
+   "refs": [
+    2,
+    9,
+    10,
+    18,
+    25,
+    39
+   ],
+   "study": [
+    "tlcl",
+    "bash-manual"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands on experience with working with OSI-model layer 2 and 3.",
+   "short": "OSI 2계층(이더넷·MAC·VLAN)과 3계층(IP·라우팅)을 손으로 다뤄 본 경험 — 망 기능이 그 층에서 돌아서.",
+   "why": "이 자리가 시험하는 것이 '망 소프트웨어 기능'입니다.[1] OSI 모델은 통신을 일곱 층으로 나눈 틀이고, 2층은 같은 망 안에서 옆 장비로, 3층은 망과 망 사이로 패킷을 옮깁니다.[13] Starlink 는 위성 사이를 레이저로 잇고[5], 그 위로 패킷이 경로를 따라 갑니다 {추론}.",
+   "actually": {
+    "items": [
+     "**2계층** — MAC 주소, 스위치가 어느 포트로 보낼지 배우기, ARP(IP 주소 → MAC 주소 찾기).[14]",
+     "**VLAN** — 스위치 하나를 태그로 여러 논리 망으로 나누기(802.1Q).[15]",
+     "**3계층** — IP 주소·마스크, 경로표에서 가장 구체적인 경로 고르기 {추론}.",
+     "**캡처로 확인** — 2층 프레임과 3층 패킷을 Wireshark 로 직접 열어 본다.[38]",
+     "**어긋남 찾기** — 마스크 하나가 틀리면 한쪽 방향만 통한다(위 자격요건 예시) {추론}."
+    ]
+   },
+   "how_far": "망 장비 설정 전문가가 될 필요는 없습니다(그건 망 엔지니어 몫).[9] **패킷 캡처를 열어 2층·3층 머리말을 읽고, 왜 안 가는지 말할 수 있는** 수준이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    9,
+    13,
+    14,
+    15,
+    38
+   ],
+   "study": [
+    "net-ko",
+    "kurose",
+    "wireshark-guide",
+    "tcpip-illustrated"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on lab experience with familiarity of spectrum analyzers, oscilloscopes, electrical power equipment and PCBAs.",
+   "short": "스펙트럼 분석기·오실로스코프·전원 장비·조립 기판(PCBA)을 실험실에서 만져 본 경험.",
+   "why": "HITL 시험대는 실제 위성·단말 하드웨어라, 소프트웨어 문제처럼 보이는 실패가 전원·기판·무선 신호 탓일 때가 있습니다 {추론}. 같은 레드먼드 Starlink 하드웨어 시험 공고는 기판(PCBA)과 계측기를 다루는 일을 적었습니다.[12]",
+   "actually": {
+    "items": [
+     "**스펙트럼 분석기** — 주파수별 신호 세기를 본다. 무선 링크가 약한지, 잡음이 있는지.[26]",
+     "**오실로스코프** — 시간에 따른 전압 모양을 본다. 전원이 출렁이거나 신호가 일그러졌는지.[27]",
+     "**전원 장비** — 시험대 하드웨어에 전원을 넣고 전류를 잰다. 고출력 전기를 다룰 때는 작업장 전기 안전 기준을 따른다.[28]",
+     "**PCBA** — 부품을 얹어 조립한 회로 기판. 시험대의 위성·단말 컴퓨터가 이것이다 {추론}."
+    ]
+   },
+   "how_far": "측정 전문가가 아니어도 됩니다. **'소프트웨어 탓이 아니다'를 계측기로 확인할 줄 아는** 정도면 이 줄을 말할 수 있습니다 {추론}.",
+   "refs": [
+    12,
+    26,
+    27,
+    28
+   ],
+   "study": [
+    "tek-xyz",
+    "keysight-sa",
+    "nfpa70e"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "기능 하나보다 **여러 팀 코드가 한데 붙었을 때 깨지는 곳**을 찾는 일이 재미있는 사람[1]",
+   "Python 으로 시험 틀을 짜고, 망·리눅스를 손으로 만져 본 개발자[1]",
+   "가상 망부터 실제 장비, 궤도 위 위성까지 이어진 시험을 다뤄 보고 싶은 사람[1][2]",
+   "학사 + 인턴 경험으로 들어갈 수 있는 SpaceX 소프트웨어 자리를 찾는 사람[1]"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][29]",
+   "연장·주말 근무가 조건이다[1]",
+   "레드먼드(시애틀 근교) 상주다[1]",
+   "망·소프트웨어·하드웨어 세 쪽에 걸친 실패를 매일 가려야 해서, 한 분야만 깊게 파고 싶은 사람에게는 산만할 수 있다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "가상 망에서는 통과하는데 HITL 시험대에서만 떨어지는 시험이 있어요. 무엇부터 보겠어요?",
+   "a": "업무 셋째 줄 — 1층부터 차례로 지우고 증거를 남기기.[13][20]"
+  },
+  {
+   "q": "한쪽에서는 ping 이 가는데 반대쪽에서는 안 갑니다. 어떤 설정을 의심하겠어요?",
+   "a": "우대 '2·3계층' — 마스크·게이트웨이·ARP.[14]"
+  },
+  {
+   "q": "기능 열 개, 환경 세 개인데 시험 시간은 절반만 있어요. 무엇을 먼저 채우겠어요?",
+   "a": "업무 넷째 줄 '시험 빈 칸' — 위험과 비용으로 고르기."
+  },
+  {
+   "q": "같은 시험을 세 환경(가상·HITL·궤도)에서 설정만 바꿔 돌리려면 시험 코드를 어떻게 나누겠어요?",
+   "a": "업무 첫째·여섯째 줄 — 환경·배포·시나리오·판정 겹 나누기.[1][7]"
+  },
+  {
+   "q": "어제 통과한 통합 시험이 오늘 같은 코드에서 떨어졌어요. 버그인가요?",
+   "a": "흔들리는 시험 가르기.[21]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Network Software Integration Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962680002?gh_jid=8962680002",
+   "kind": "posting",
+   "note": "우리 수집본(2026-12-16)으로 원문 읽음 — 팀 소개(망 소프트웨어 기능을 Starlink 데이터센터와 위성·레이저 단말·지상국·사용자 안테나로 전 세계 배포, 전통 CI/CD 를 다시 생각하는 통합 시험 기반, 끝에서 끝까지 통합 환경으로 회귀 방지), 업무 6·기본 자격 2·우대 7·추가 조건·ITAR, L1 $125,000~150,000 · L2 $145,000~175,000, 보상·복지·레드먼드 셔틀"
+  },
+  {
+   "n": 2,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "Starlink 소프트웨어 리드 인터뷰 — 위성·지상 거의 전부 C++·Python 시제품, 마이크로컨트롤러·임베디드 리눅스, 매주 함대 배포(몇 기 먼저 → 넓힘, 되돌리기), CI 안의 HPC 전체 망 시뮬레이션, 생산 라인 위성 시험, 위성이 발사마다 바뀜(같은 회사 다른 풀이에서 읽은 내용)"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "SpaceX 소프트웨어 전달 팀 인터뷰 — 자체 CI·HTCondor 로 HITL 시험대 줄 세우기, Python 시험 실행, 일회용 도커 컨테이너·쿠버네티스 일부, 텔레메트리 자동 판정 보고서, 맡은 엔지니어가 먼저 재현(같은 회사 다른 풀이에서 읽은 내용)"
+  },
+  {
+   "n": 4,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "그해 초부터 위성 193·게이트웨이 75·단말 222·와이파이 57개 소프트웨어 빌드 배포·시험(같은 회사 다른 풀이에서 읽은 내용)"
+  },
+  {
+   "n": 5,
+   "title": "Starlink · 2024 Progress Report",
+   "url": "https://www.starlink.com/public-files/starlinkProgressReport_2024.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "레이저 위성 간 링크, 위상 배열 안테나"
+  },
+  {
+   "n": 6,
+   "title": "ISPreview · Starlink says global broadband outage caused by internal software failure",
+   "url": "https://www.ispreview.co.uk/index.php/2025/07/starlink-says-global-broadband-outage-caused-by-internal-software-failure.html",
+   "kind": "news",
+   "date": "2025-07",
+   "note": "Starlink 엔지니어링 부사장 설명 — 핵심망을 운영하는 내부 소프트웨어 서비스 장애, 약 2.5시간"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Software Engineer, DevOps (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8573204002?gh_jid=8573204002",
+   "kind": "posting",
+   "note": "같은 레드먼드 Starlink 소프트웨어 조직 — 가상·HITL·궤도 위 시험 플랫폼, 학위+경력 1년 또는 3년, 같은 우대 문장(실제로 쓰인 소프트웨어·소통·변화), L1 $125,000~150,000 · L2 $145,000~175,000(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX Careers · Software Engineer, C++ (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8938572002",
+   "kind": "posting",
+   "note": "Starlink Network Engineering — 게이트웨이·위성·단말·스위치의 실시간 소프트웨어, 설계·코드 리뷰, CI·HITL. L1 $125,000~165,000 · L2 $145,000~200,000(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX Careers · Network Operations Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8571363002",
+   "kind": "posting",
+   "note": "망 운영 — 자동화, Python·SQL·bash, 통신사 망(이더넷·MPLS·BGP 등)(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX Careers · Software Engineer, Linux Kernel (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8852114002",
+   "kind": "posting",
+   "note": "리눅스 기반 OS·드라이버·커널 네트워크 스택, Wireshark/tcpdump·perf·eBPF·gdb(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 11,
+   "title": "SpaceX 채용 · Software Development Test Engineer (Starlink) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8675233002?gh_jid=8675233002",
+   "kind": "posting",
+   "note": "Starlink 소프트웨어 CI 용 HITL 시험대 — 떨어진 시험이 시험대 탓인지 버그인지 가르기, OSI 2~4층(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 12,
+   "title": "SpaceX Careers · Hardware Test Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8565090002?gh_jid=8565090002",
+   "kind": "posting",
+   "note": "레드먼드 — 시험 랙·지그·배선·기판(COTS/PCBA), 파이썬, 계측기 목록. L1 $105,000~120,000 · L2 $115,000~145,000(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 13,
+   "title": "Wikipedia · OSI model",
+   "url": "https://en.wikipedia.org/wiki/OSI_model",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "RFC 826 · An Ethernet Address Resolution Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc826",
+   "kind": "reference",
+   "note": "ARP — IP 주소로 같은 망 안 장비의 MAC 주소를 찾는 규약"
+  },
+  {
+   "n": 15,
+   "title": "Wikipedia · IEEE 802.1Q",
+   "url": "https://en.wikipedia.org/wiki/IEEE_802.1Q",
+   "kind": "reference",
+   "note": "VLAN 태그"
+  },
+  {
+   "n": 16,
+   "title": "Docker 문서 · Docker overview",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Kubernetes 문서 · 개념(한국어)",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Linux man-pages · namespaces(7)",
+   "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+   "kind": "reference",
+   "note": "전역 자원(망 포함)을 감싸 안의 프로세스에 자기만의 사본처럼 보이게 한다"
+  },
+  {
+   "n": 19,
+   "title": "containerlab",
+   "url": "https://containerlab.dev/",
+   "kind": "reference",
+   "note": "컨테이너로 망 장비 여러 대짜리 실험 망을 띄우는 공개 도구"
+  },
+  {
+   "n": 20,
+   "title": "NI · What Is Hardware-in-the-Loop (HIL)?",
+   "url": "https://www.ni.com/en/solutions/transportation/hardware-in-the-loop/what-is-hardware-in-the-loop-.html",
+   "kind": "reference",
+   "note": "실제 제어기에 소프트웨어를 올리고 나머지를 시뮬레이터로 흉내 내는 시험"
+  },
+  {
+   "n": 21,
+   "title": "Google Testing Blog · Flaky Tests at Google and How We Mitigate Them",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "kind": "reference",
+   "note": "시험의 약 16% 가 어느 정도 흔들림"
+  },
+  {
+   "n": 22,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "리뷰 기준은 완벽이 아니라 코드 건강을 낫게 하느냐"
+  },
+  {
+   "n": 25,
+   "title": "GNU Bash Reference Manual",
+   "url": "https://www.gnu.org/software/bash/manual/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Keysight · Spectrum Analysis Basics (Application Note 150)",
+   "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Tektronix · XYZs of Oscilloscopes Primer",
+   "url": "https://www.tek.com/en/documents/primer/xyzs-oscilloscopes-primer",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "NFPA 70E · Standard for Electrical Safety in the Workplace",
+   "url": "https://www.nfpa.org/codes-and-standards/nfpa-70e-standard-development/70e",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)"
+  },
+  {
+   "n": 30,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"
+  },
+  {
+   "n": 32,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  },
+  {
+   "n": 33,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 34,
+   "title": "HTCondor Manual",
+   "url": "https://htcondor.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "작업 대기열·우선순위·자원 맞추기"
+  },
+  {
+   "n": 35,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "note": "ITAR/EAR 통제·정부 계약, 직원 평균 급여 공시 없음(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 37,
+   "title": "SpaceX · Starlink Performance & Reliability (ITU 워크숍 발표)",
+   "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20251204/Documents/David%20Goldman.pdf",
+   "kind": "company",
+   "date": "2025-12",
+   "note": "고객 800만 이상·위성 9,000기 이상(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 38,
+   "title": "Wireshark User's Guide",
+   "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+   "kind": "reference"
+  },
+  {
+   "n": 39,
+   "title": "Linux man-pages · tc-netem(8)",
+   "url": "https://man7.org/linux/man-pages/man8/tc-netem.8.html",
+   "kind": "reference",
+   "note": "나가는 패킷에 지연·손실·중복·순서 바뀜을 넣는 리눅스 망 흉내 기능"
+  },
+  {
+   "n": 40,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Observability (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959037002?gh_jid=8959037002",
+   "kind": "posting",
+   "note": "같은 레드먼드 Starlink 인프라 조직 — L1 $140,000~165,000 · L2 $160,000~200,000(같은 회사 다른 풀이에서 쓴 출처)"
+  }
+ ],
+ "caveat": "이 팀의 시험 구조·도구 이름은 공개된 자료가 없습니다. 회사 엔지니어 인터뷰 두 편(Starlink 소프트웨어 리드, SpaceX 소프트웨어 전달 팀 — 모두 2021년 5월)과 Starlink 공개 문서, 같은 조직의 다른 공고로 팀이 다루는 일을 보였고, 지금 구조와 다를 수 있습니다. 2021년 인터뷰의 시험 팀이 이 통합 시험 팀과 같은 팀이라는 근거는 없습니다. 망·컨테이너·계측 설명은 각 표준·공식 문서로 '보통 이런 것'을 보였습니다. 회사 발표 영상은 찾지 못했습니다. 예제의 주소·기록은 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "so-isp",
+   "title": "Network protocols in orbit: Building a space-based ISP",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "why": "시험 대상인 Starlink 망 소프트웨어가 무엇이고 어떻게 매주 배포되는지 — 업무 첫째·둘째 줄의 바탕. 지원 전에 꼭 읽는다."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "SpaceX 가 HITL 시험대를 CI 에 묶어 쓰는 방식 — 업무 첫째·여섯째 줄의 회사 쪽 설명."
+  },
+  {
+   "id": "swe-google-ko",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스·톰 맨쉬렉·하이럼 라이트 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.hanbit.co.kr/store/books/look.php?p_code=B1207366943",
+   "why": "큰 테스트(통합·끝에서 끝까지)·CI 장 — 통합 시험 틀을 어떻게 나누고 빠르게 하나. 업무 첫째·넷째 줄."
+  },
+  {
+   "id": "flaky-google",
+   "title": "Flaky Tests at Google and How We Mitigate Them",
+   "by": "John Micco · Google Testing Blog · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "why": "업무 넷째 줄 '시험 빈 칸' — 흔들리는 시험을 가르고 다루는 법."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (구글 SRE 책)",
+   "by": "Google · O'Reilly · 2016 (웹 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "사후 보고서 장 — 장애에서 거꾸로 시험을 만드는 법과 '소통' 우대 줄."
+  },
+  {
+   "id": "google-review",
+   "title": "Google Engineering Practices — Code Review Developer Guide",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "업무 다섯째 줄 '설계·코드 리뷰' — 무엇을 보고 어떻게 말하나."
+  },
+  {
+   "id": "net-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 외",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "우대 '2·3계층' — 스위치·VLAN·ARP·라우팅을 개발자 눈높이로 한국어로 처음부터."
+  },
+  {
+   "id": "kurose",
+   "title": "컴퓨터 네트워킹: 하향식 접근",
+   "by": "제임스 쿠로즈·키스 로스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BB%B4%ED%93%A8%ED%84%B0%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9%20%ED%95%98%ED%96%A5%EC%8B%9D%20%EC%A0%91%EA%B7%BC",
+   "why": "업무 셋째 줄 'HITL 망 실패 찾기' — 층을 나눠 원인을 좁히는 바탕."
+  },
+  {
+   "id": "tcpip-illustrated",
+   "title": "TCP/IP Illustrated, Volume 1 (2nd ed.)",
+   "by": "Kevin R. Fall · W. Richard Stevens · Addison-Wesley · 2011",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.informit.com/store/tcp-ip-illustrated-volume-1-the-protocols-9780321336316",
+   "why": "패킷 캡처로 ARP·IP·라우팅을 읽는 법 — 우대 '2·3계층'을 깊게."
+  },
+  {
+   "id": "wireshark-guide",
+   "title": "Wireshark User's Guide",
+   "by": "Wireshark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+   "why": "업무 셋째 줄 — 실패한 시험의 패킷을 캡처해 열어 보고 거르는 법."
+  },
+  {
+   "id": "tcp-socket-ko",
+   "title": "윤성우의 열혈 TCP/IP 소켓 프로그래밍",
+   "by": "윤성우 · 오렌지미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%97%B4%ED%98%88%20TCP%2FIP%20%EC%86%8C%EC%BC%93%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D",
+   "why": "자격 'C++' — 리눅스에서 C 로 TCP·UDP 를 짜며 망 코드를 읽는 눈을 기른다."
+  },
+  {
+   "id": "pytest-docs",
+   "title": "pytest 문서",
+   "by": "pytest",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.pytest.org/",
+   "why": "자격 'Python' — 픽스처로 시험 환경을 갈아 끼우고 매개변수로 시나리오를 늘린다."
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "우대 'Docker' — 실제로 친 명령과 출력을 따라 치며 이미지·컨테이너·망을 익힌다."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "우대 'K8s' — 시험 환경 여러 벌을 띄우고 Pending·CrashLoopBackOff 를 읽는 법."
+  },
+  {
+   "id": "docker-docs",
+   "title": "Docker overview",
+   "by": "Docker 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "why": "우대 'Docker' — 이미지·컨테이너·망의 정확한 정의."
+  },
+  {
+   "id": "k8s-ko",
+   "title": "쿠버네티스 개념",
+   "by": "Kubernetes 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "why": "우대 'K8s' — 파드·잡·서비스로 시험 환경을 띄우고 치우는 법."
+  },
+  {
+   "id": "containerlab",
+   "title": "containerlab",
+   "by": "containerlab 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://containerlab.dev/",
+   "why": "업무 여섯째 줄 '가상 하드웨어 환경' — 노트북에서 장비 여러 대짜리 망을 띄워 통합 시험을 연습한다."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts · linuxcommand.org (무료 PDF)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.linuxcommand.org/tlcl.php",
+   "why": "우대 '리눅스·bash' — 셸·권한·프로세스·스크립트를 처음부터 차례로."
+  },
+  {
+   "id": "bash-manual",
+   "title": "GNU Bash Reference Manual",
+   "by": "GNU",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.gnu.org/software/bash/manual/",
+   "why": "우대 'bash' — 파이프·종료 코드·set -e·조건문의 정확한 정의."
+  },
+  {
+   "id": "tek-xyz",
+   "title": "XYZs of Oscilloscopes (Primer)",
+   "by": "Tektronix",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.tek.com/en/documents/primer/xyzs-oscilloscopes-primer",
+   "why": "우대 '오실로스코프' — 동작과 읽는 법을 고급 수학 없이."
+  },
+  {
+   "id": "keysight-sa",
+   "title": "Spectrum Analysis Basics (Application Note 150)",
+   "by": "Keysight",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf",
+   "why": "우대 '스펙트럼 분석기' — 무엇을 어떻게 재는지."
+  },
+  {
+   "id": "nfpa70e",
+   "title": "NFPA 70E — Standard for Electrical Safety in the Workplace",
+   "by": "미국 방화협회(NFPA)",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.nfpa.org/codes-and-standards/nfpa-70e-standard-development/70e",
+   "why": "우대 '전원 장비' — 미국 작업장 전기 안전 기준(본문 유료, 무료 열람 계정 있음)."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "바닥 이해",
+   "time": "1주",
+   "goal": "Starlink 망 소프트웨어가 무엇이고, 가상·HITL·궤도 시험이 각각 무엇을 잡는지 설명할 수 있다.",
+   "resources": [
+    "so-isp",
+    "so-testing",
+    "swe-google-ko"
+   ],
+   "task": "두 인터뷰를 읽고 '코드 변경 → 함대 배포' 단계마다 무엇을 시험하고 무엇이 비싼지 한 장 표로 정리한다."
+  },
+  {
+   "title": "2·3계층 손으로",
+   "time": "2~3주",
+   "goal": "ARP·VLAN·IP·경로표를 패킷 캡처로 확인하고, 마스크·게이트웨이 오류를 증거로 찾는다.",
+   "resources": [
+    "net-ko",
+    "kurose",
+    "wireshark-guide",
+    "tlcl"
+   ],
+   "task": "리눅스 VM 한 대에서 네트워크 이름공간 세 개를 만들어 두 망으로 잇고 하나를 라우터로 쓴다. 마스크를 일부러 틀려 한쪽만 통하는 상황을 만들고, 캡처로 원인을 보이는 짧은 보고서를 쓴다."
+  },
+  {
+   "title": "컨테이너 망과 시험 틀",
+   "time": "2~3주",
+   "goal": "컨테이너로 작은 망을 띄우고, pytest 시나리오로 끝에서 끝까지 통과·실패를 자동 판정한다.",
+   "resources": [
+    "wiki-docker",
+    "docker-docs",
+    "containerlab",
+    "pytest-docs"
+   ],
+   "task": "containerlab 으로 '단말 흉내 – 위성 흉내 둘 – 지상국 흉내' 망을 띄우고, 위성 하나를 끊었을 때 다른 길로 도는지 확인하는 시험을 쓴다. tc netem 으로 지연·손실을 넣은 판도 같은 시험으로 돌린다."
+  },
+  {
+   "title": "CI 에 묶고 빈 칸 찾기",
+   "time": "2주",
+   "goal": "커밋마다 통합 시험이 돌고, 결과로 시험 빈 칸과 흔들리는 시험을 표로 뽑는다.",
+   "resources": [
+    "wiki-kubernetes",
+    "k8s-ko",
+    "flaky-google",
+    "sre-book",
+    "bash-manual"
+   ],
+   "task": "3단계 시험을 GitHub Actions 에 걸고, 같은 시험을 20번 돌려 흔들리는 것을 가린다. 기능 × 환경 표를 자동으로 그리는 스크립트를 붙이고, 가짜 장애 하나에 대한 사후 보고서를 쓴다."
+  },
+  {
+   "title": "넓히기 (선택)",
+   "time": "계속",
+   "goal": "C++ 망 코드를 읽고, 계측기로 '소프트웨어 탓이 아니다'를 확인할 수 있다.",
+   "resources": [
+    "tcp-socket-ko",
+    "tcpip-illustrated",
+    "google-review",
+    "tek-xyz",
+    "keysight-sa",
+    "nfpa70e"
+   ],
+   "task": "작은 C UDP 서버·클라이언트를 짜서 3단계 망에 올리고, 다른 사람 코드에 '이건 어떻게 시험하나' 리뷰 댓글 세 개를 남겨 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급 **Level 1 연 $125,000~$150,000, Level 2 연 $145,000~$175,000**(레드먼드).",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "연 $125,000 ~ $150,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "공고 원문의 기본급 범위. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "연 $145,000 ~ $175,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 두 번째 등급. 막대는 하한 [1]"
+   },
+   {
+    "label": "Software Engineer, DevOps (Starlink) · 레드먼드",
+    "value": "L1 $125,000~$150,000 · L2 $145,000~$175,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 조직의 가상·HITL·궤도 시험 플랫폼 자리. 이 공고와 범위가 같다. 막대는 하한 [7]"
+   },
+   {
+    "label": "Software Engineer, C++ (Starlink)",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "시험 대상인 망 실시간 소프트웨어를 만드는 자리. 막대는 하한 [8]"
+   },
+   {
+    "label": "Site Reliability Engineer, Observability (Starlink) · 레드먼드",
+    "value": "L1 $140,000~$165,000 · L2 $160,000~$200,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 레드먼드 Starlink 인프라 조직. 막대는 하한 [40]"
+   },
+   {
+    "label": "Hardware Test Engineer (Starlink) · 레드먼드",
+    "value": "L1 $105,000~$120,000 · L2 $115,000~$145,000",
+    "amount": 14438,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 레드먼드 하드웨어 시험 자리. 막대는 하한 [12]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 이 공고에도 숫자가 있습니다 [32]. 실제 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 공고가 적었습니다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 회사 평균 급여 공시는 투자설명서에 없어 싣지 않았고 [36], 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았습니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "장기 인센티브",
+    "detail": "회사 주식 또는 장기 현금 보상 대상일 수 있음"
+   },
+   {
+    "name": "보너스",
+    "detail": "재량 보너스 가능"
+   },
+   {
+    "name": "직원 주식 구매",
+    "detail": "Employee Stock Purchase Plan — 할인가로 추가 구매"
+   },
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 근무자는 주·연방법에 따라 유급 병가 적립"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳 ↔ 레드먼드 사무소, 월~금 왕복"
+   }
+  ],
+  "note": "이 공고의 '보상과 복지' 문단을 우리 말로 옮겼다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [33]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+ }
+}
