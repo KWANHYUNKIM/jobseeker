@@ -1,0 +1,940 @@
+{
+ "id": "spacex-starlink-ground-network-capacity-software",
+ "company": "SpaceX",
+ "role": "Software Engineer, Ground Network",
+ "team": "Starlink Ground Network Engineering · 지상망 용량 계획 — 레드먼드(WA)",
+ "jobs": [
+  "ats-greenhouse:spacex:8958880002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starlink 의 땅 위 설비 — 지상국(게이트웨이) 수천 곳, 인터넷에 붙는 거점(PoP), 데이터센터, 광 회선 — 을 **언제·어디에·얼마나 더 지어야 하나** 계산하는 소프트웨어를 만듭니다. 수요 예측, 병목 찾기, 증설 위치 추천, 비용 계산이 한 묶음입니다.[1][2]",
+  "env": "원격 측정·재고·비용·사용량 데이터를 받아 모델을 돌리는 **데이터 파이프라인 + 백엔드 + 최적화·모의 실험** 자리입니다. 언어는 C++·Python·Go·Java·C# 중 하나면 되고, Kafka·Spark·Flink·Kubernetes·Grafana 는 우대입니다.[1] 레드먼드 근무이고 ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+  "oneline": "**네트워크를 아는 데이터·최적화 백엔드 개발자**. 경력 1년부터 받는 자리라 시니어 공고(같은 팀)가 맡는 '설계 방향'보다는 모델·파이프라인을 직접 짓고 돌리는 쪽입니다.[1][2]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and maintain highly reliable software for capacity planning, forecasting, and optimization of the Starlink Ground Network.",
+   "short": "지상망을 언제·어디에 얼마나 늘릴지 정하는 소프트웨어(예측·최적화)를 짓고 고장 없이 돌린다.",
+   "why": "공고는 이 팀이 지상국 수천 곳·PoP·데이터센터·광 회선의 **다음 세대 용량 계획**을 맡고, 수천만 사용자를 비용 효율적으로 받도록 망을 키운다고 적었습니다.[1] 회사 자료로 보면 미국에만 게이트웨이 부지 100곳 넘게·안테나 1,500대 넘게가 있고, 2025년 한 해에 위성 용량을 270Tbps 넘게 더했으며 가입자는 900만 명을 넘었습니다.[4] 위성 쪽 용량이 빨리 늘수록 땅 위 설비가 따라가야 합니다. Starlink 는 지연(응답 시간)을 줄이려고 **게이트웨이 위치와 계획 알고리즘을 최적화**하고 PoP 를 더 짓는다고 직접 밝혔습니다.[3]",
+   "actually": {
+    "intro": "회사는 계획 도구의 내부를 공개하지 않았습니다. 같은 팀 시니어 공고[2]와 다른 대형 망 회사가 공개한 용량 계획 방식[8][9]으로 보면 보통 이런 일입니다.",
+    "items": [
+     "**수요 예측** — 지역·시간대별 트래픽이 몇 달 뒤 얼마가 될지. Starlink 는 저녁 6~9시 혼잡 시간을 따로 본다.[3]",
+     "**공급 계산** — 지금 깔린 안테나·회선·장비가 감당하는 양과, 새 설비가 들어오기까지 걸리는 시간(리드 타임). 광 회선은 몇 달에서 몇 년이 걸린다.[9]",
+     "**제약 넣기** — 전력·광 회선·주파수·부지·지연·비용을 소프트웨어 요건으로 옮긴다(시니어 공고의 업무 문장).[2]",
+     "**최적화** — 제약을 지키면서 비용이 가장 적은 증설안을 컴퓨터가 고른다. 구글 Auxon·메타 백본 계획은 정수·선형 계획법으로 푼다.[8][9]",
+     "**'고장 없이'** — 계획 도구가 틀리면 몇 달 뒤 혼잡으로 돌아온다. 2025-07 Starlink 전체 장애는 핵심망을 돌리는 내부 소프트웨어 서비스가 원인이었다.[14]"
+    ]
+   },
+   "how_far": "어디에 무엇을 지을지 최종 결정은 망 엔지니어링·운영·경영이 합니다.[2]{추론} 이 자리는 그 결정을 **숫자로 받쳐 주는 도구를 짓고, 같은 입력에 같은 답이 나오게 운영**하는 것까지입니다. 아키텍처 방향은 같은 팀 시니어 자리의 몫입니다.[2]",
+   "refs": [1, 2, 3, 4, 8, 9, 14],
+   "study": ["starlink-latency", "sre-auxon", "meta-hose"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop scalable data pipelines, and backend services that ingest telemetry, inventory, cost, and usage data to produce actionable capacity models and KPIs.",
+   "short": "장비 측정값·재고·비용·사용량을 받아 모아 '용량 모델'과 핵심 지표(KPI)를 만드는 파이프라인과 서비스.",
+   "why": "용량 계획은 입력 데이터가 틀리면 답도 틀립니다. 구글 Auxon 도 서비스별 수요 예측·성능 데이터(수요 한 단위에 자원이 얼마나 드나)·공급(앞으로 쓸 수 있는 장비)·가격(장소마다 다른 전기·공간 값)을 따로 받아 묶었습니다.[8] 시니어 공고도 같은 문장을 업무로 둡니다.[2]",
+   "actually": {
+    "items": [
+     "**원격 측정(telemetry)** — 게이트웨이·PoP 장비가 보내는 트래픽·사용률. Starlink 는 수백만 라우터에서 15초마다 지연을 재고 p50·p99 로 본다.[3] 같은 회사 Network Observability 팀이 위성·단말·게이트웨이·지상 인프라의 원격 측정을 실시간으로 모은다.[12]",
+     "**재고** — 어느 부지에 안테나·광 장비가 몇 대, 예비품이 몇 개. 같은 부서 데이터 엔지니어 공고가 게이트웨이 장비·예비품 흐름을 맡는다.[13]",
+     "**비용** — 부지 임대·전력·회선·장비 값. SpaceX 는 게이트웨이 부지를 임대해 쓴다고 투자설명서에 적었다.[7]",
+     "**KPI 예** — 회선 사용률(평균이 아니라 95백분위), 증설까지 남은 달, Gbps 당 월 비용, 혼잡 시간 지연.[3][11]",
+     "**용량 모델** — '이 지역 수요가 X 면 게이트웨이 Y 대·회선 Z Gbps 가 필요하다'는 환산표. Auxon 은 이걸 성능 데이터라 불렀다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "회선 사용률은 평균보다 95백분위로 본다",
+     "body": "가상의 하루 5분 표본 288개(저녁 6~10시에 몰림). 평균만 보면 여유가 많아 보이지만 95백분위는 최대에 가깝습니다. 통신 회선 요금·용량을 5분 표본의 95번째 백분위로 재는 관행이 있습니다.[11] (직접 돌린 출력)",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\ns = [300 + 250 * (18 <= (i * 5 // 60) < 22) + random.gauss(0, 30) for i in range(288)]\ns.sort()\np95 = s[int(0.95 * len(s)) - 1]\nprint(f\"평균 {sum(s)/len(s):.0f}  95백분위 {p95:.0f}  최대 {s[-1]:.0f}\")\n# 평균 342  95백분위 575  최대 604"
+    }
+   ],
+   "how_far": "데이터를 처음 만드는 쪽(장비·재고 시스템)은 다른 팀입니다.[12][13] 이 자리는 **여러 원천을 같은 기준(부지·시간·단위)으로 맞춰 믿을 수 있는 표로 만들고**, 그 위에 지표를 정의하는 것까지입니다. 지표 정의(무엇을 혼잡으로 볼지)는 망 엔지니어와 같이 정합니다.{추론}",
+   "refs": [2, 3, 7, 8, 11, 12, 13],
+   "study": ["fde-ko", "ddia-ko", "kafka-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Create simulation, optimization, and forecasting engines that predict future ground-network needs, identify bottlenecks, and recommend deployment strategies.",
+   "short": "앞으로 필요한 지상망을 예측하고, 병목을 찾고, '여기에 이만큼 지어라'를 추천하는 계산 엔진을 만든다.",
+   "why": "회사는 사용자를 가장 좋은 인터넷 접속 거점에 배정하고 트래픽이 목적지 가까이 내리도록 게이트웨이 위치·계획 알고리즘을 다듬는다고 했습니다.[3] 외부 측정에서는 필리핀 지상국 트래픽이 현지 PoP 가 생기기 전 일본 PoP 로 나가 지연이 컸던 사례가 보고됐습니다.[33] 어디에 PoP·회선을 둘지가 사용자 체감에 바로 이어집니다.",
+   "actually": {
+    "intro": "세 엔진이 하는 일입니다(계산 방식은 공개된 일반 방법).",
+    "items": [
+     "**예측** — 지역별 피크 트래픽의 추세·계절성을 시계열로 늘려 본다. 새 서비스·새 시장처럼 과거가 없는 수요는 더 어렵다 — 메타는 6개월 넘는 예측이 어렵다고 적었다.[9][15]",
+     "**병목 찾기** — 망을 그래프(노드 = 게이트웨이·PoP, 간선 = 회선)로 놓고 최대 흐름·최소 절단을 구하면 '이 회선이 먼저 찬다'가 나온다. 메타는 지도 위 직선 절단으로 기준 수요를 골랐다.[9][16]",
+     "**장애 모의** — 광 회선 하나·해저 케이블 둘이 끊겨도 버티는지 정책으로 정하고 그 모든 경우에 계획을 맞춘다.[9]",
+     "**배치 추천** — 수요를 PoP 에 나누는 비용 최소 문제(선형 계획법). 지연 한도를 넘는 조합은 아예 뺀다.[8][17]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "언제 증설을 주문해야 하나 — 리드 타임과 비교",
+     "body": "가상의 PoP 한 곳 저녁 피크(Gbps) 12개월. 최근 6개월 증가율로 늘리면 4개월 뒤 80% 선에 닿는데, 장비가 들어오는 데 6개월이 걸리면 **이미 늦은 것**입니다. 메타가 '여유 있게 크게 짓는' 이유와 같습니다.[9] (직접 돌린 출력)",
+     "lang": "python",
+     "code": "peak = [410, 432, 455, 470, 498, 520, 549, 571, 600, 628, 655, 690]\ncap, lead = 1000, 6\nlimit = 0.8 * cap\ng = (peak[-1] / peak[-7]) ** (1 / 6)\nm, x = 0, peak[-1]\nwhile x < limit:\n    m += 1\n    x *= g\nprint(f\"월 증가율 {g-1:.1%}, {m}개월 뒤 {limit:.0f}Gbps 도달\")\nprint(\"지금 주문해야 하나?\", m <= lead)\n# 월 증가율 4.8%, 4개월 뒤 800Gbps 도달\n# 지금 주문해야 하나? True"
+    },
+    {
+     "title": "회선 하나가 끊기면 — 최대 흐름",
+     "body": "게이트웨이 둘 → PoP 둘 → 인터넷. 평소 1,000Gbps 를 내보내는 망이 GW1–P1 회선 하나 끊기면 600Gbps 로 줄어듭니다. 이 차이가 '장애 대비 증설'의 크기입니다.[9][18] (NetworkX 로 직접 돌린 출력)",
+     "lang": "python",
+     "code": "import networkx as nx\nG = nx.DiGraph()\nfor u, v, c in [(\"GW1\",\"P1\",400), (\"GW1\",\"P2\",200), (\"GW2\",\"P1\",100),\n                (\"GW2\",\"P2\",300), (\"P1\",\"NET\",500), (\"P2\",\"NET\",500)]:\n    G.add_edge(u, v, capacity=c)\nG.add_edge(\"SAT\",\"GW1\",capacity=10**6); G.add_edge(\"SAT\",\"GW2\",capacity=10**6)\nprint(\"평소\", nx.maximum_flow_value(G, \"SAT\", \"NET\"))\nG.remove_edge(\"GW1\",\"P1\")\nprint(\"GW1-P1 끊김\", nx.maximum_flow_value(G, \"SAT\", \"NET\"))\n# 평소 1000\n# GW1-P1 끊김 600"
+    }
+   ],
+   "how_far": "새 알고리즘을 발명하는 자리가 아닙니다. 예측·최대 흐름·선형 계획법 같은 **이미 있는 방법을 이 망의 데이터에 맞게 엮고, 결과가 왜 그렇게 나왔는지 설명**할 수 있으면 됩니다.{추론} 모델을 얼마나 정밀하게 할지와 운영 편의·결정 속도 사이의 균형은 시니어 공고가 명시한 판단입니다.[2]",
+   "refs": [2, 3, 8, 9, 15, 16, 17, 18, 33],
+   "study": ["fpp3", "meta-hose", "ortools", "networkx-flow"]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with network engineers, operators, software teams, and external partners to close the loop between planning models and real-world performance.",
+   "short": "계획 모델이 예상한 것과 실제 망 성능을 견줘 모델을 고친다 — 망 엔지니어·운영·외부 협력사와 같이.",
+   "why": "계획은 한 번 세우고 끝나지 않습니다. 구글은 가정이 바뀌고 설치가 밀리고 예산이 깎이면서 계획을 계속 고쳐야 한다고 적었고[8], 메타도 서비스마다 받은 대역폭을 SLO 목표에 맞춰 승인·조정하는 체계를 따로 만들었습니다.[10] '고리를 닫는다'는 예측 → 설치 → 실측 → 예측 수정을 돌린다는 뜻입니다.",
+   "actually": {
+    "items": [
+     "**실측과 비교** — 계획에서 '80% 안 넘음'이라던 회선이 실제로 몇 %까지 찼나. Starlink 가 재는 혼잡 시간 p50·p99 지연이 결과 지표가 된다.[3]",
+     "**망 엔지니어** — 장비 한 대·회선 한 줄이 실제로 얼마를 받는지(모델의 환산표)를 알려 준다.{추론}",
+     "**외부 협력사** — 부지 주인·회선 사업자·IX. Starlink 는 IX 약 81곳·데이터센터 약 65곳에 붙어 있다고 PeeringDB 에 올렸다.[34] 회선 납기·단가가 이들에게서 온다.{추론}",
+     "**설치 지연 반영** — 들어오기로 한 설비가 밀리면 그 뒤 계획 전체가 바뀐다. 구글이 꼽은 '깨지기 쉬운 계획'의 첫 원인이다.[8]"
+    ]
+   },
+   "how_far": "협상·계약은 다른 사람 몫입니다.{추론} 개발자는 **다른 팀이 준 숫자를 모델에 빨리 넣고, 모델이 틀린 자리를 찾아 보여 줄 수** 있으면 됩니다.",
+   "refs": [3, 8, 10, 34],
+   "study": ["sre-auxon", "meta-hose"]
+  },
+  {
+   "section": "task",
+   "quote": "Own the full software lifecycle: architecture, implementation, testing, deployment, monitoring, and rapid iteration in a fast-changing environment.",
+   "short": "설계·구현·시험·배포·감시·빠른 고침까지 한 사람이 끝까지 맡는다.",
+   "why": "SpaceX 소프트웨어 팀은 엔지니어가 문제 정의부터 해결까지 맡는 구조라고 관리자들이 말했습니다.[6] Starlink 소프트웨어 리드들은 전체 망 모의 실험을 CI 에서 돌리고, 매주 배포하며 일부에 먼저 내보내고 되돌릴 수 있게 한다고 했습니다.[5] 2024년 한 해 초반에만 게이트웨이 소프트웨어 75개 빌드를 배포·시험했습니다.[3]",
+   "actually": {
+    "items": [
+     "**설계** — 입력(예측·공급·가격)과 해 찾기(solver)와 결과(배치안)를 나눠 둔다. 구글 Auxon 이 그렇게 나눴다.[8]",
+     "**시험** — 모델은 '답이 맞나'를 시험하기 어렵다. 작은 망에 손으로 푼 답을 넣어 두고 매번 대조한다.{추론}",
+     "**배포** — 컨테이너로 묶어 Kubernetes 에 띄운다(우대 줄).[1][24]",
+     "**감시** — 파이프라인이 멈추거나 데이터가 늦으면 계획이 낡은 숫자로 돈다. 지연·오류·처리량 같은 신호에 경보를 건다.[26]",
+     "**빠른 고침** — 새 시장·새 위성 세대가 나오면 가정이 바뀐다. 3세대 위성은 한 대에 1Tbps 넘는 하향 용량을 목표로 한다.[4]"
+    ]
+   },
+   "how_far": "운영 당직이 이 공고에는 적혀 있지 않습니다.[1] 다만 시니어 공고에는 연장·주말 근무가 조건으로 붙어 있어[2] 같은 팀에서도 바쁜 시기가 있다고 보는 편이 맞습니다.{추론}",
+   "refs": [1, 2, 3, 4, 5, 6, 8, 24, 26],
+   "study": ["so-starlink-isp", "so-spacex", "sre-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Apply first-principles thinking to deep-dive into capacity, cost, and scaling problems; prototype solutions and quantify technical constraints.",
+   "short": "'원래 그렇게 해 왔다' 대신 물리량·비용부터 다시 계산해 보고, 빠르게 시제품을 만들어 숫자로 보인다.",
+   "why": "SpaceX 공고에 자주 나오는 말이고, 이 팀에서는 **용량·비용·확장 문제를 숫자로 쪼개라**는 뜻입니다.[1] 시니어 공고는 한 걸음 더 나가 '시제품을 만들고 수치로 재고 맞바꿈을 드러내라'고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**단위로 쪼개기** — 'PoP 하나 더'를 Gbps 당 월 비용, 사용자 한 명당 피크 대역폭, 지연 몇 ms 감소로 바꿔 본다.{추론}",
+     "**지연의 물리 하한** — 사용자 → 위성 → 지상은 한 구간 1.8~3.6ms 라서 그 밑으로는 못 줄이고, 나머지는 지상 구간·스케줄링·버퍼 문제다.[3]",
+     "**시제품** — Starlink 소프트웨어 팀은 Python 으로 시제품을 만들고 실제 서비스는 거의 C++ 로 짓는다고 했다.[5]",
+     "**제약 수치화** — '부지에 전기가 모자란다'를 '안테나 몇 대분 전력'으로 바꿔 모델에 넣는다.[2]{추론}"
+    ]
+   },
+   "how_far": "면접에서 어림셈(페르미 추정)과 근거 있는 가정을 말로 펼칠 수 있으면 최소선은 넘습니다.{추론}",
+   "refs": [1, 2, 3, 5],
+   "study": ["starlink-latency", "so-starlink-isp"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, math, physics, or a STEM discipline; OR 3+ years of professional software development experience in lieu of a degree (internship experience is applicable).",
+   "short": "컴퓨터·공학·수학·물리 등 이공계 학사. 학위가 없으면 개발 경력 3년 이상(인턴 포함)으로 대신한다.",
+   "why": "모델·최적화를 다루는 자리라 수학·물리 학위도 같이 받습니다.[1] 같은 팀 시니어 공고는 학위 대신 6년을 요구합니다.[2]",
+   "how_far": "학위가 있으면 이 줄은 끝입니다. 학위 없이 지원한다면 인턴 경력까지 합쳐 3년이 되는지 세어 봅니다.[1]",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional experience in software engineering, data engineering, or related fields.",
+   "short": "소프트웨어·데이터 엔지니어링 실무 1년 이상 — 신입보다 한 걸음 위.",
+   "why": "같은 팀에 경력 4년 이상·운영 시스템을 끝까지 맡아 본 시니어 자리가 따로 있어[2], 이 공고는 그 아래 단계(Level 1~2)입니다.[1]",
+   "how_far": "데이터 엔지니어링 경력도 인정됩니다 — 파이프라인·배치를 1년 운영해 봤다면 조건은 맞습니다.[1]",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "Development experience in an object-oriented or systems programming language (C++, Python, Go, Java, C#, or similar).",
+   "short": "C++·Python·Go·Java·C# 중 하나로 실제 개발해 본 경험. 언어보다 '제대로 짠 경험'을 본다.",
+   "why": "Starlink 의 위성·지상 소프트웨어는 거의 C++ 이고 Python 은 시제품에 쓴다고 했습니다.[5] SpaceX 사내 업무 시스템은 C#·Angular 쪽 역사가 길고[6], 계획·데이터 도구는 Python 생태계(예측·최적화 라이브러리)가 편합니다.{추론}",
+   "level": {
+    "basic": "자료구조·클래스·예외 처리·파일/네트워크 입출력",
+    "work": "API 서버 하나를 만들고 시험 코드·로깅을 붙여 배포",
+    "team": "Python 으로 모델 시제품 → 빠르게 돌아야 하는 부분만 C++/Go 로 옮기기, 대용량 데이터 처리 성능 감각"
+   },
+   "examples": [
+    {
+     "title": "수요를 PoP 에 나누기 — 선형 계획법",
+     "body": "세 지역(A 300·B 500·C 200Gbps)을 PoP 둘(각 600Gbps 여유)에 비용 최소로 나눕니다. C→P1 은 지연 한도를 넘어 뺐습니다. 구글 Auxon 이 같은 꼴(정수·선형 계획법)로 푼다고 적었습니다.[8] (SciPy 로 직접 돌린 출력)",
+     "lang": "python",
+     "code": "from scipy.optimize import linprog\nregions = {\"A\": 300, \"B\": 500, \"C\": 200}\npops = {\"P1\": 600, \"P2\": 600}\ncost = {(\"A\",\"P1\"):1, (\"A\",\"P2\"):3, (\"B\",\"P1\"):2, (\"B\",\"P2\"):2, (\"C\",\"P1\"):4, (\"C\",\"P2\"):1}\nkeys = sorted(k for k in cost if k != (\"C\",\"P1\"))\nc = [cost[k] for k in keys]\nA_eq = [[1 if k[0]==r else 0 for k in keys] for r in regions]\nA_ub = [[1 if k[1]==p else 0 for k in keys] for p in pops]\nr = linprog(c, A_ub=A_ub, b_ub=list(pops.values()),\n            A_eq=A_eq, b_eq=list(regions.values()), bounds=(0, None))\nfor k, v in zip(keys, r.x):\n    if v > 1e-6: print(k, round(v))\nprint(\"총비용\", round(r.fun))\n# ('A', 'P1') 300\n# ('B', 'P1') 300\n# ('B', 'P2') 200\n# ('C', 'P2') 200\n# 총비용 1500"
+    }
+   ],
+   "how_far": "언어 하나를 '실무 수준'으로. 지원 전 위 예처럼 작은 계획 문제를 그 언어로 풀어 보면 면접 이야깃거리가 됩니다.{추론}",
+   "refs": [5, 6, 8],
+   "study": ["ortools", "so-starlink-isp"]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다(또는 국무부 허가).",
+   "why": "ITAR 은 미국 밖 사람뿐 아니라 **미국 안의 외국인에게 기술 자료를 보여 주는 것**도 수출로 봅니다(간주 수출).[27] SpaceX 는 투자설명서에서 ITAR·EAR 규제와 정부 계약을 사업 위험으로 적었습니다.[7]",
+   "how_far": "한국 국적이고 영주권이 없으면 사실상 지원이 막힙니다. 국무부 허가 길이 열려 있지만 회사가 받아 줄지는 따로입니다.{추론}",
+   "refs": [7, 27]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+   "why": "미국 고용 차별 금지법이 정한 보호 항목을 공고에 밝힌 것입니다.[28]",
+   "how_far": "지원자가 할 일은 없습니다.",
+   "refs": [28]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애가 있어 면접 등에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+   "why": "연방 정부와 계약한 회사는 장애인·참전 군인 고용에 대한 적극 조치 계획을 두어야 합니다.[29]",
+   "how_far": "필요할 때 공고에 적힌 주소로 요청하면 됩니다.[1]",
+   "refs": [1, 29]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building capacity-planning, forecasting, or optimization systems (inventory, logistics, supply-chain, or network infrastructure).",
+   "short": "용량 계획·수요 예측·최적화 시스템을 만들어 본 경험 — 재고·물류·공급망이어도 인정한다.",
+   "why": "공고가 일부러 분야를 넓혔습니다 — **물류의 '창고에 몇 개 둘까'와 망의 '회선을 몇 Gbps 깔까'는 같은 꼴의 문제**라서입니다.[1] 수요 예측 → 리드 타임 → 여유분 → 비용 최소화라는 뼈대가 같습니다.{추론} 구글 Auxon 은 원래 스프레드시트로 하던 계획을 자동화한 도구였습니다.[8]",
+   "actually": {
+    "items": [
+     "**재고·물류** — 수요 예측, 발주 시점, 안전 재고. 같은 부서 데이터 엔지니어 공고가 게이트웨이 예비품을 이렇게 다룬다.[13]",
+     "**망** — 회선 사용률 예측, 증설 시점, 장애 대비 여유.[9]",
+     "**공통** — 입력이 바뀌면 계획을 자동으로 다시 만드는 것. '사람이 손으로 상자 채우기(bin packing)'를 컴퓨터에 넘기는 것이 Auxon 의 요점이었다.[8]"
+    ]
+   },
+   "how_far": "꼭 망 분야가 아니어도 됩니다. 예측 → 최적화 → 실제 결정으로 이어진 시스템 하나를 숫자(정확도·절감액)로 설명할 수 있으면 됩니다.{추론}",
+   "refs": [1, 8, 9, 13],
+   "study": ["sre-auxon", "fpp3", "ortools"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong backend experience with APIs, data pipelines, and in-stream processing of structured/semi-structured data (Kafka, Spark, Flink, or similar).",
+   "short": "API·파이프라인과, 흘러오는 데이터를 바로 처리하는 스트림 처리(Kafka·Spark·Flink) 경험.",
+   "why": "장비 원격 측정은 끊임없이 흘러옵니다.[12] SpaceX 소프트웨어 팀은 텔레메트리 저장소를 Kafka·HBase·Kubernetes 위에 지었다고 말했습니다.[6]",
+   "actually": {
+    "items": [
+     "**Kafka** — 측정값을 주제(topic)별로 받아 여러 소비자가 나눠 읽는 기록 장치.[19]",
+     "**Spark·Flink** — 흘러오는 데이터를 5분 창으로 묶어 부지별 사용률을 계산하는 식의 스트림 계산.[20][21]",
+     "**반정형 데이터** — 장비마다 필드가 조금씩 다른 JSON. 받는 쪽에서 형식을 맞추고 빠진 값을 표시한다.{추론}",
+     "**API** — 계획 결과를 다른 팀 도구(현황판·배치 시스템)가 가져가게 내준다.{추론}"
+    ]
+   },
+   "how_far": "용량 계획은 실시간 판단보다 일·주 단위 결정이 많아, 스트림은 **모으고 요약하는 데까지**가 핵심입니다.{추론}",
+   "refs": [6, 12, 19, 20, 21],
+   "study": ["wiki-kafka", "kafka-docs", "flink-docs", "ddia-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with relational and non-relational databases, data lakes, and ETL/ELT pipelines.",
+   "short": "관계형·비관계형 DB, 데이터 레이크, 데이터를 옮기고 바꾸는 ETL/ELT 파이프라인 경험.",
+   "why": "재고·비용은 표(관계형)로, 원격 측정은 시계열·대용량으로 들어옵니다. SpaceX 는 사내 시스템을 PostgreSQL 쪽으로, 텔레메트리는 HBase 같은 저장소로 나눴다고 했습니다.[6]",
+   "actually": {
+    "items": [
+     "**관계형** — 부지·장비·회선의 기준 정보, 비용 표. 조인으로 '부지별 Gbps 당 비용'을 만든다.{추론}",
+     "**데이터 레이크** — 몇 년치 원격 측정을 싸게 쌓아 두고 예측 모델이 읽는다.{추론}",
+     "**ETL/ELT** — 원천에서 꺼내 → 바꾸고 → 싣기. 바꾸기를 싣고 나서 하면 ELT.{추론}"
+    ]
+   },
+   "how_far": "SQL 로 집계·조인을 자유롭게 하고, 어떤 데이터를 어디에 둘지 이유를 댈 수 있으면 됩니다.{추론}",
+   "refs": [6],
+   "study": ["fde-ko", "ddia-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with Kubernetes, Docker, and production deployment/monitoring practices.",
+   "short": "Docker 로 묶고 Kubernetes 에 띄우고, 운영 중인 서비스를 감시해 본 경험.",
+   "why": "SpaceX 소프트웨어 팀은 컨테이너·Kubernetes 로 옮겨 갔다고 말했습니다.[6] 이 자리는 만든 계획 서비스를 직접 배포·감시까지 맡습니다(업무 줄).[1]",
+   "how_far": "'익숙함' 수준 — 클러스터를 짓는 게 아니라 이미 있는 클러스터에 서비스를 올리고 로그·지표를 볼 줄 알면 됩니다.[24][26]{추론}",
+   "refs": [1, 6, 24, 26],
+   "study": ["wiki-docker", "wiki-kubernetes", "k8s-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with data visualization and dashboarding tools (Grafana, Metabase, PowerBI, or similar).",
+   "short": "Grafana·Metabase·PowerBI 같은 도구로 '보면 바로 판단되는' 현황판을 만들어 본 경험.",
+   "why": "계획 모델의 결과는 결국 사람이 보고 결정합니다. 업무 줄의 '실행할 수 있는(actionable) 지표'가 현황판으로 나갑니다.[1]",
+   "actually": {
+    "items": [
+     "**Grafana** — 시계열(사용률·지연)을 실시간으로, 경보까지.[23]",
+     "**Metabase** — SQL 로 만든 표를 비개발자가 골라 보게.[22]",
+     "**보여 줄 것 예** — 지역별 '80% 선까지 남은 달' 순위, 계획 대비 실측 차이, Gbps 당 비용 추이.{추론}"
+    ]
+   },
+   "refs": [1, 22, 23],
+   "study": ["grafana-docs", "metabase-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of networking principles, OSI model, or large-scale infrastructure.",
+   "short": "네트워크 기본(OSI 7계층 등)이나 대형 인프라를 아는 것 — 망 엔지니어와 같은 말을 쓰려고.",
+   "why": "모델 안의 숫자가 회선(물리 계층)·라우팅(망 계층)·서비스 트래픽(응용 계층) 어디서 온 것인지 알아야 환산이 맞습니다.[25]{추론} Starlink 지연 문서도 지연을 전파 구간·지상 구간·스케줄링·버퍼로 나눠 설명합니다.[3]",
+   "actually": {
+    "items": [
+     "**사용자 → 위성 → 게이트웨이 → PoP → 인터넷** 흐름을 그릴 수 있다.[3]",
+     "**PoP·IX·피어링** — 트래픽이 어디서 다른 망으로 넘어가나. Starlink 는 피어링 정책을 Open 으로 올려 두었다.[34]",
+     "**대역폭 vs 지연** — 회선을 늘리면 대역폭이 늘지만 지연은 거리·경로가 정한다. 10Mbps 넘으면 대역폭보다 지연이 웹 체감을 정한다고 회사가 적었다.[3]"
+    ]
+   },
+   "how_far": "망 장비를 설정할 줄 몰라도 됩니다. 망 엔지니어의 설명을 알아듣고 모델로 옮길 정도면 됩니다.{추론}",
+   "refs": [3, 25, 34],
+   "study": ["net-ko", "starlink-latency"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with numerical optimization, graph algorithms, simulation, or predictive modeling.",
+   "short": "수치 최적화·그래프 알고리즘·모의 실험·예측 모델 중 하나라도 실제로 써 본 경험.",
+   "why": "업무의 '모의 실험·최적화·예측 엔진'을 짓는 도구들입니다.[1] 시니어 공고는 이것을 '실제 망·물류 문제에' 써 본 경험으로 좁혀 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**수치 최적화** — 선형·정수 계획법. 구글 Auxon 이 계획을 거대한 정수·선형 계획 문제로 푼다.[8][17]",
+     "**그래프 알고리즘** — 최대 흐름·최소 절단·최단 경로. 메타는 망을 절단해 기준 수요를 골랐다.[9][16]",
+     "**모의 실험** — 회선이 끊기는 경우, 수요가 급증하는 경우를 돌려 본다.[9]",
+     "**예측 모델** — 시계열 추세·계절성, 예측 구간(얼마나 틀릴 수 있나).[15]"
+    ]
+   },
+   "how_far": "넷 중 하나를 '라이브러리로 풀어 결과를 해석'할 수 있으면 충분합니다. 업무 줄의 예제(리드 타임·최대 흐름·선형 계획법)를 스스로 고쳐 돌려 볼 수 있으면 됩니다.{추론}",
+   "refs": [1, 2, 8, 9, 15, 16, 17],
+   "study": ["ortools", "networkx-flow", "fpp3", "cvx-boyd"]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to take initiative, work in ambiguous/dynamic environments, and deliver end-to-end solutions.",
+   "short": "누가 정해 주지 않아도 문제를 스스로 정의하고, 끝까지 만들어 내는 힘.",
+   "why": "SpaceX 소프트웨어 팀은 엔지니어가 문제를 정의하고 끝까지 책임진다고 했습니다.[6] 용량 계획은 위성 세대·시장·규제가 바뀔 때마다 가정이 흔들리는 일입니다.[4][8]",
+   "how_far": "'요건이 바뀌어 다시 설계했다'는 경험 하나를 처음부터 끝까지 말할 수 있으면 됩니다.{추론}",
+   "refs": [4, 6, 8]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication and cross-functional collaboration skills.",
+   "short": "망 엔지니어·운영·외부 협력사와 숫자를 놓고 말이 통하는 소통 능력.",
+   "why": "업무 넷째 줄 — 계획 모델과 실제 성능 사이 고리를 여러 팀과 닫는 일 — 이 바로 이것입니다.[1] 구글 Auxon 팀도 계획을 쓰는 사람과 함께 일하며 도구의 신뢰를 얻었다고 적었습니다.[8]",
+   "how_far": "모델의 가정과 한계를 비개발자에게 한 장으로 설명할 수 있으면 됩니다.{추론}",
+   "refs": [1, 8]
+  }
+ ],
+ "fit": {
+  "good": [
+   "망·물류 같은 '물건이 움직이는' 문제를 숫자로 푸는 걸 좋아하는 사람",
+   "예측·최적화를 논문이 아니라 실제 결정에 쓰고 싶은 사람[1]",
+   "데이터 파이프라인부터 현황판까지 혼자 끝내는 걸 즐기는 사람[1][6]"
+  ],
+  "hard": [
+   "ITAR — 미국 시민·영주권자 등이 아니면 사실상 지원이 막힌다[1][27]",
+   "계획 도구의 내부가 전혀 공개되지 않아 입사 전 준비는 일반 방법으로만 할 수 있다{추론}",
+   "같은 팀 시니어 공고에 연장·주말 근무가 붙어 있다[2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "어느 PoP 의 피크 사용률이 매달 5%씩 늘고 장비 리드 타임이 6개월이면, 언제 증설을 주문하겠어요?",
+   "a": "업무 셋째 줄의 리드 타임 계산.[9]"
+  },
+  {
+   "q": "회선 사용률을 평균으로 보면 왜 안 되나요?",
+   "a": "95백분위·혼잡 시간 관행.[3][11]"
+  },
+  {
+   "q": "광 회선 하나가 끊겨도 서비스가 유지되려면 얼마나 더 지어야 하는지 어떻게 계산하겠어요?",
+   "a": "최대 흐름과 장애 정책.[9]"
+  },
+  {
+   "q": "지역 수요를 PoP 들에 나누는 문제를 선형 계획법으로 적어 보세요. 지연 한도는 어떻게 넣나요?",
+   "a": "Auxon 의 의도 기반 계획.[8]"
+  },
+  {
+   "q": "계획 모델이 실제와 30% 어긋났어요. 무엇부터 보겠어요?",
+   "a": "고리 닫기 줄 — 입력 데이터·환산표·설치 지연.[8]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Software Engineer, Ground Network (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8958880002",
+   "kind": "posting",
+   "date": "2026-11-23 게시 · 2026-12-12 갱신 · 2026-12-16 확인",
+   "note": "그린하우스 공개 API 로 원문 확인 — 부서 Starlink Ground Network Engineering, 레드먼드. 팀 소개(지상국 수천 곳·PoP·데이터센터·광 회선의 용량 계획)·업무 6줄·기본 자격 3줄·우대 9줄·Level 1~2 연봉·복리후생·레드먼드 셔틀"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Sr. Software Engineer (Starlink Ground Network)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8961082002",
+   "kind": "posting",
+   "date": "2026-11-24 게시 · 2026-12-16 확인",
+   "note": "같은 부서 선임 — 광대역·모바일 지상망 용량 계획 아키텍처, 전력·광 회선·주파수·부지·지연·비용 제약을 요건으로, 모델 정밀도 vs 운영성 vs 결정 속도의 맞바꿈, 경력 4년+(학위 없으면 6년), 연장·주말 근무, Level 3 $165,000~$270,000"
+  },
+  {
+   "n": 3,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "3쪽 전부 읽음 — 수백만 라우터 15초 측정·p50/p99·혼잡 시간 6~9시, 전파 한 구간 1.8~3.6ms, 게이트웨이→PoP 지상 구간, 2024년 미국 PoP 6곳 추가·게이트웨이 위치와 계획 알고리즘 최적화, 10Mbps 넘으면 지연이 체감을 정함, 게이트웨이 SW 75빌드"
+  },
+  {
+   "n": 4,
+   "title": "Starlink Progress Report 2025",
+   "url": "https://starlink.com/public-files/starlinkProgressReport_2025.pdf",
+   "kind": "company",
+   "date": "2025",
+   "note": "미국 게이트웨이 부지 100곳+·안테나 1,500대+(레드먼드 공장 생산), 2025년 위성 용량 270Tbps+ 추가, 가입자 900만+(2025년 신규 460만+), 3세대 위성 한 대 하향 1Tbps+·스타십 한 번에 60Tbps"
+  },
+  {
+   "n": 5,
+   "title": "Stack Overflow Blog · Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Starlink 소프트웨어 리드 인터뷰 — 위성·지상 모두 거의 C++·Python 은 시제품, 전체 망 모의 실험을 CI 에서, 매주 배포·일부 먼저·되돌리기(같은 회사 다른 풀이에서 읽은 출처)"
+  },
+  {
+   "n": 6,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX 소프트웨어 팀 관리자 인터뷰 — 엔지니어가 문제 정의부터 해결까지, C#·MS SQL → Angular·컨테이너·PostgreSQL, 텔레메트리 저장소는 Kafka·HBase·Kubernetes(같은 회사 다른 풀이에서 읽은 출처)"
+  },
+  {
+   "n": 7,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "게이트웨이 부지 임대 · 지상국 중단 위험 · ITAR/EAR · 정부 계약 · 직원 평균 급여 없음(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 8,
+   "title": "Google SRE Book · Chapter 18 Software Engineering in SRE (Auxon)",
+   "url": "https://sre.google/sre-book/software-engineering-in-sre/",
+   "kind": "reference",
+   "note": "다른 회사 — 전통 용량 계획 주기(예측→계획→승인→배치)·깨지기 쉬운 계획, 의도 기반 계획(N+2·지연 한도), 성능 데이터·수요 예측·공급·가격·해 찾기(정수·선형 계획법)·배치안"
+  },
+  {
+   "n": 9,
+   "title": "Engineering at Meta · Network hose: Managing uncertain network demand with model simplicity",
+   "url": "https://engineering.fb.com/2021/06/15/data-infrastructure/network-hose/",
+   "kind": "reference",
+   "date": "2021-06-15",
+   "note": "다른 회사 — 장애 정책(광 회선 하나·해저 둘), 정수 선형 계획법 비용 최소화, 리드 타임 몇 달~몇 년, 6개월 넘는 예측의 어려움, P95 로 크게 짓기, 쌍 대신 데이터센터별 들고 나는 양(O(N²)→O(N)), 직선 절단으로 기준 수요 고르기"
+  },
+  {
+   "n": 10,
+   "title": "Engineering at Meta · Network entitlement",
+   "url": "https://engineering.fb.com/2022/09/07/developer-tools/network-entitlement/",
+   "kind": "reference",
+   "date": "2022-09-07",
+   "note": "다른 회사 — 서비스별 대역폭을 SLO 목표에 맞춰 승인하는 체계"
+  },
+  {
+   "n": 11,
+   "title": "Wikipedia · Burstable billing (95th percentile)",
+   "url": "https://en.wikipedia.org/wiki/Burstable_billing",
+   "kind": "reference",
+   "note": "5분 표본의 95번째 백분위로 회선 사용량을 재는 관행"
+  },
+  {
+   "n": 12,
+   "title": "SpaceX Careers · Software Engineer, Network Observability (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8577262002",
+   "kind": "posting",
+   "date": "2026-06-08 게시",
+   "note": "위성·단말·게이트웨이·지상 인프라 원격 측정을 실시간으로 모아 경보·품질 지표(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 13,
+   "title": "SpaceX Careers · Data Engineer, Ground Network Engineering (Gateway)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8784022002",
+   "kind": "posting",
+   "note": "같은 부서 — 게이트웨이 장비·예비품 수요 예측·재고·물류(같은 회사 다른 풀이의 출처)"
+  },
+  {
+   "n": 14,
+   "title": "Engadget · Starlink outage: Service returns after over two hours down",
+   "url": "https://www.engadget.com/science/space/starlink-is-experiencing-a-network-outage-204002103.html",
+   "kind": "news",
+   "date": "2025-07-24",
+   "note": "엔지니어링 부사장 설명 인용 — 약 2.5시간, 핵심망을 운영하는 내부 소프트웨어 서비스 실패"
+  },
+  {
+   "n": 15,
+   "title": "Forecasting: Principles and Practice (3판)",
+   "url": "https://otexts.com/fpp3/",
+   "kind": "reference",
+   "note": "Hyndman · Athanasopoulos, 무료 온라인 — 시계열 예측·예측 구간·정확도 평가"
+  },
+  {
+   "n": 16,
+   "title": "Google OR-Tools · Maximum Flows",
+   "url": "https://developers.google.com/optimization/flow/maxflow",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Google OR-Tools · Linear optimization example",
+   "url": "https://developers.google.com/optimization/lp/lp_example",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "NetworkX · Flows",
+   "url": "https://networkx.org/documentation/stable/reference/algorithms/flow.html",
+   "kind": "reference",
+   "note": "maximum_flow_value·minimum_cut"
+  },
+  {
+   "n": 19,
+   "title": "Apache Kafka Documentation",
+   "url": "https://kafka.apache.org/documentation/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Apache Flink Documentation",
+   "url": "https://nightlies.apache.org/flink/flink-docs-stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Spark Structured Streaming Programming Guide",
+   "url": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Metabase 문서",
+   "url": "https://www.metabase.com/docs/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Grafana 공식 문서",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Kubernetes 문서 · Concepts",
+   "url": "https://kubernetes.io/docs/concepts/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Wikipedia · OSI model",
+   "url": "https://en.wikipedia.org/wiki/OSI_model",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호(지연·트래픽·오류·포화)"
+  },
+  {
+   "n": 27,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인·외국인 정의, 간주 수출"
+  },
+  {
+   "n": 28,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"
+  },
+  {
+   "n": 30,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  },
+  {
+   "n": 31,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053 — 같은 회사 다른 풀이의 출처"
+  },
+  {
+   "n": 32,
+   "title": "SpaceX Careers · Network Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8784089002",
+   "kind": "posting",
+   "date": "2026-09-10 게시",
+   "note": "레드먼드 — Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 33,
+   "title": "IETF 123 IRTF Open · A Multifaceted Look at Starlink Performance (slides)",
+   "url": "https://datatracker.ietf.org/meeting/123/materials/slides-123-irtfopen-a-multifaceted-look-at-starlink-performance-00",
+   "kind": "reference",
+   "note": "외부 연구자의 측정 — 지상국·PoP 위치에 따른 지역별 지연, 필리핀 지상국이 현지 PoP 생기기 전 일본 PoP 사용. SpaceX 자료 아님(같은 회사 다른 풀이의 출처)"
+  },
+  {
+   "n": 34,
+   "title": "PeeringDB · SpaceX Starlink (AS14593)",
+   "url": "https://www.peeringdb.com/net/18747",
+   "kind": "company",
+   "date": "2026-12-16 확인(같은 회사 다른 풀이)",
+   "note": "Starlink 가 직접 올린 망 기록 — 피어링 정책 Open, IX 약 81곳·데이터센터 약 65곳"
+  }
+ ],
+ "caveat": "SpaceX 는 지상망 용량 계획 도구의 내부(예측 모델·최적화 방식·쓰는 데이터 저장소)를 공개하지 않았습니다. 회사 근거는 이 공고·같은 팀 시니어 공고·Starlink 지연 문서·2025 진행 보고서·2021년 소프트웨어 팀 인터뷰뿐이고, 계산 방식은 구글(Auxon)·메타(백본 계획)가 공개한 방법으로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 회사 발표 영상은 찾지 못했습니다.",
+ "resources": [
+  {
+   "id": "starlink-latency",
+   "title": "Improving Starlink's Latency",
+   "by": "Starlink · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "why": "3쪽. 지연이 어디서 생기고(지상 구간·PoP 위치) 회사가 무엇을 재는지(15초·p50·p99·혼잡 시간) — 용량 계획의 결과 지표가 무엇인지 회사 말로 본다."
+  },
+  {
+   "id": "so-starlink-isp",
+   "title": "Building a space-based ISP",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "why": "Starlink 소프트웨어 팀이 C++·Python 을 어떻게 나눠 쓰고 어떻게 시험·배포하는지 직접 말한 글. 언어 요건과 '전체 수명 책임' 업무 줄의 바탕."
+  },
+  {
+   "id": "so-spacex",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "SpaceX 소프트웨어 엔지니어가 문제를 어떻게 맡는지, 텔레메트리를 무엇 위에 쌓는지(Kafka·Kubernetes) 회사 사람 말로 본다."
+  },
+  {
+   "id": "sre-auxon",
+   "title": "Software Engineering in SRE (18장 · Auxon 사례)",
+   "by": "Google · Site Reliability Engineering · 2016 (온라인 무료)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/software-engineering-in-sre/",
+   "why": "용량 계획을 소프트웨어로 자동화한 가장 잘 알려진 공개 사례. 입력(예측·성능·공급·가격) → 해 찾기 → 배치안 구조가 업무 1~3번 줄과 같은 꼴이다."
+  },
+  {
+   "id": "meta-hose",
+   "title": "Network hose: Managing uncertain network demand with model simplicity",
+   "by": "Engineering at Meta · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://engineering.fb.com/2021/06/15/data-infrastructure/network-hose/",
+   "why": "망 용량 계획의 실제 고민 — 긴 리드 타임, 불확실한 예측, 장애 정책, 절단으로 병목 찾기 — 을 한 글에. 예측·최적화 엔진 줄을 위해."
+  },
+  {
+   "id": "fpp3",
+   "title": "Forecasting: Principles and Practice (3판)",
+   "by": "Rob J Hyndman · George Athanasopoulos",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://otexts.com/fpp3/",
+   "why": "무료 온라인 예측 교과서. 추세·계절성·예측 구간·정확도 평가 — 수요 예측 엔진과 '예측 모델' 우대 줄을 위해."
+  },
+  {
+   "id": "ortools",
+   "title": "Google OR-Tools 가이드 (선형 최적화·최대 흐름)",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.google.com/optimization/lp/lp_example",
+   "why": "선형 계획법·흐름 문제를 Python 으로 적고 푸는 공식 예제. 배치 추천·수치 최적화 줄을 손으로 해 보는 데."
+  },
+  {
+   "id": "networkx-flow",
+   "title": "NetworkX · Flows",
+   "by": "NetworkX 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://networkx.org/documentation/stable/reference/algorithms/flow.html",
+   "why": "최대 흐름·최소 절단을 몇 줄로. 병목 찾기·장애 모의 예제를 그대로 돌려 본다."
+  },
+  {
+   "id": "cvx-boyd",
+   "title": "Convex Optimization",
+   "by": "Stephen Boyd · Lieven Vandenberghe · Cambridge University Press · 2004",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://web.stanford.edu/~boyd/cvxbook/",
+   "why": "최적화 교과서(저자 사이트 무료 PDF). '수치 최적화' 우대 줄을 깊게 하려면 1~5장."
+  },
+  {
+   "id": "fde-ko",
+   "title": "견고한 데이터 엔지니어링",
+   "by": "조 라이스 · 맷 하우슬리 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%AC%EA%B3%A0%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "수집·저장·변환·전달 전체 흐름과 레이크·ETL/ELT 용어. 원격 측정·재고·비용을 모으는 파이프라인 줄을 위해."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "관계형·비관계형 저장소, 일괄·스트림 처리의 원리. DB·스트림 우대 줄의 기본 개념."
+  },
+  {
+   "id": "wiki-kafka",
+   "title": "아파치 카프카 애플리케이션 프로그래밍",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kafka",
+   "why": "주제·파티션·소비자 그룹을 실제 명령과 오간 레코드로. Kafka 우대 줄의 첫걸음."
+  },
+  {
+   "id": "kafka-docs",
+   "title": "Apache Kafka Documentation",
+   "by": "Apache Kafka 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kafka.apache.org/documentation/",
+   "why": "원격 측정을 받아 여러 소비자가 나눠 읽는 구조의 정확한 정의와 설정."
+  },
+  {
+   "id": "flink-docs",
+   "title": "Apache Flink Documentation",
+   "by": "Apache Flink 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nightlies.apache.org/flink/flink-docs-stable/",
+   "why": "흘러오는 데이터를 시간 창으로 묶어 계산하는 스트림 처리 — 부지별 5분 사용률 같은 계산."
+  },
+  {
+   "id": "grafana-docs",
+   "title": "Grafana 공식 문서",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "why": "시계열 현황판과 경보. 사용률·계획 대비 실측 현황판 줄."
+  },
+  {
+   "id": "metabase-docs",
+   "title": "Metabase 문서",
+   "by": "Metabase",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.metabase.com/docs/latest/",
+   "why": "SQL 결과를 비개발자가 골라 보는 현황판 — 비용·증설 순위표 같은 것."
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "서비스를 컨테이너로 묶어 띄우는 명령을 실제 출력과 함께."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "kubectl 출력을 읽으며 파드·디플로이먼트·서비스를 띄워 본다 — '익숙함' 수준에 맞다."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "Kubernetes 문서 · Concepts",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/docs/concepts/",
+   "why": "파드·디플로이먼트·서비스의 정확한 정의."
+  },
+  {
+   "id": "net-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "계층·스위치·라우터·회선을 개발자 눈높이로. 망 엔지니어와 같은 말을 쓰기 위한 첫 책."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (구글 SRE 책)",
+   "by": "Google · O'Reilly · 2016 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "감시·배포·운영 장 — '전체 수명 책임' 업무 줄의 바탕. 18장이 위 Auxon 사례."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 직접 말한 것 읽기",
+   "time": "1~2일",
+   "goal": "Starlink 지상망이 무엇으로 이뤄지고 지연·용량이 어디서 막히는지 설명할 수 있다.",
+   "resources": ["starlink-latency", "so-starlink-isp", "so-spacex"],
+   "task": "'사용자 → 위성 → 게이트웨이 → PoP → 인터넷' 그림을 그리고, 칸마다 '여기 용량이 모자라면 무엇이 나빠지나'를 한 줄씩 적는다."
+  },
+  {
+   "title": "용량 계획이 무엇인지",
+   "time": "1주",
+   "goal": "예측 → 공급 → 제약 → 최적화 → 배치안의 흐름과, 리드 타임·장애 정책이 왜 중요한지 말할 수 있다.",
+   "resources": ["sre-auxon", "meta-hose"],
+   "task": "가상 PoP 5곳의 12개월 피크 트래픽 표를 만들고, 80% 선과 리드 타임 6개월로 '지금 주문할 곳'을 골라내는 스크립트를 짠다."
+  },
+  {
+   "title": "예측과 최적화를 손으로",
+   "time": "2~4주",
+   "goal": "시계열 예측과 예측 구간을 내고, 그 결과로 선형 계획법·최대 흐름 문제를 풀 수 있다.",
+   "resources": ["fpp3", "ortools", "networkx-flow", "cvx-boyd"],
+   "task": "2단계 데이터를 시계열 모델로 6개월 예측하고(구간 포함), 그 수요를 지연 한도 안에서 PoP 에 나누는 선형 계획을 푼다. 회선 하나를 끊었을 때 최대 흐름이 얼마나 줄어드는지도 잰다."
+  },
+  {
+   "title": "파이프라인과 현황판",
+   "time": "2~3주",
+   "goal": "흘러오는 측정값을 모아 지표로 만들고 현황판에 띄울 수 있다.",
+   "resources": ["wiki-kafka", "kafka-docs", "flink-docs", "fde-ko", "ddia-ko", "grafana-docs", "metabase-docs"],
+   "task": "가상 장비가 5초마다 트래픽을 보내는 생산자를 만들어 Kafka 에 넣고, 5분 창 사용률·95백분위를 계산해 DB 에 쌓은 뒤 Grafana 에 '80%까지 남은 달' 판을 만든다."
+  },
+  {
+   "title": "배포하고 지켜보기",
+   "time": "1~2주",
+   "goal": "만든 서비스를 컨테이너로 묶어 Kubernetes 에 올리고 멈추면 알 수 있다.",
+   "resources": ["wiki-docker", "wiki-kubernetes", "k8s-docs", "sre-book", "net-ko"],
+   "task": "3~4단계를 Docker 이미지로 묶어 로컬 Kubernetes 에 띄우고, 파이프라인이 10분 넘게 새 데이터를 못 받으면 경보가 뜨게 한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급 **Level 1 연 $125,000~$165,000**, **Level 2 연 $145,000~$200,000** 이 적혀 있다 — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level 1",
+    "value": "연 $125,000 ~ $165,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한을 원화(1달러 1,375원 가정)로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level 2",
+    "value": "연 $145,000 ~ $200,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 등급 [1]"
+   },
+   {
+    "label": "같은 팀 Sr. Software Engineer (Starlink Ground Network) · 레드먼드",
+    "value": "연 $165,000 ~ $270,000 (Level 3)",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 부서 선임 자리 — 경력 4년 이상 [2]"
+   },
+   {
+    "label": "같은 회사 Network Engineer (Starlink) · 레드먼드",
+    "value": "연 $125,000 ~ $200,000 (Level 1~2)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 지역 망 엔지니어 공고, 등급별 범위가 같다 [32]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "주식 또는 장기 현금 보상 · 재량 보너스 · 직원 주식 할인 구매",
+    "basis": "공고 · 2026년",
+    "note": "받을 수 '있다'고 적었다 [1]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 금액이 나와 있습니다.[30] 회사 전체 평균 급여는 투자설명서에 없어 싣지 않았습니다.[7]"
+ },
+ "benefits": {
+  "items": [
+   {"name": "건강 보험", "detail": "의료·안과·치과"},
+   {"name": "퇴직 연금", "detail": "401(k)"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "육아", "detail": "유급 육아 휴가"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 워싱턴주 법에 따른 유급 병가"},
+   {"name": "주식", "detail": "장기 보상(회사 주식 또는 장기 현금), 직원 주식 할인 구매(ESPP)"},
+   {"name": "통근 셔틀", "detail": "시애틀 일부 지점 ↔ 레드먼드 사무실 왕복, 월~금"},
+   {"name": "그 밖", "detail": "재량 보너스, 각종 할인·혜택"}
+  ],
+  "note": "이 공고의 보상·복리후생 문단을 옮겼다(2026-12 확인) [1]. 받을 수 '있다'로 적힌 항목은 직급·조건에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "near": "시애틀에서 회사 셔틀로 오간다 [1]",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [31]. 레드먼드에는 SpaceX 건물이 여러 곳이고 게이트웨이 안테나 공장도 레드먼드에 있어[4] 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+ }
+}
