@@ -1,0 +1,1140 @@
+{
+ "id": "openai-ad-formats-swe",
+ "company": "OpenAI",
+ "role": "Software Engineer, Ad Formats",
+ "team": "Monetization 팀 — 광고 소재를 ChatGPT 화면에 그려 내는 렌더링·표현 층(채용 게시판 부서: Applied AI Engineering)",
+ "jobs": [
+  "ats-ashby:OpenAI:0b212a4a-6709-4da8-b59d-283a9bbf812e"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "ChatGPT 에 뜨는 광고가 **어떤 모양(형식)으로 정의되고, 어떻게 검사받고, 그려지고, 기기까지 배달되는지**를 만드는 자리입니다.[1] 지금 공개된 형식은 제목·본문·이미지·링크로 된 대화 카드(`chat_card` — 이미지 1장 또는 4~6장)와 상품 광고 틀이고[7][11], 이미지 생성 중 뜨는 시각 광고와 광고주의 상담 에이전트(Sponsored Agents) 같은 새 형식이 시험 중입니다.[5][6]",
+  "env": "광고는 늘 **'스폰서' 표시를 달고 답변과 눈에 띄게 떨어져** 있어야 하고, 답변 내용에 영향을 주면 안 됩니다.[4] 같은 광고가 iOS·안드로이드 앱, 모바일 웹, 데스크톱 웹에 뜹니다.[12] 기본급은 연 $347K~$445K(샌프란시스코, 주식 별도)입니다.[2]",
+  "oneline": "**광고 소재를 받아 여러 화면에 빠르고 안전하게 그려 주는 '렌더링 플랫폼' 개발자**. 광고주가 쓰는 관리 화면(Ads Manager)이나 어떤 광고를 띄울지 고르는 쪽이 아니라, 고른 광고가 사용자 눈에 어떻게 보이나를 맡습니다.[1][13][20] {추론}"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and scale the creative rendering and presentation systems that power OpenAI’s ads experiences.",
+   "short": "광고 소재(문구·이미지)를 받아 ChatGPT 화면의 광고 카드로 그려 내는 시스템을 짓고 키운다.",
+   "why": "공고는 이 자리를 광고 생태계의 **소재 렌더링·표현 층**을 만드는 기초 역할이라고 적었습니다.[1] 광고주는 제목·본문·이미지·링크만 보내고, 그것을 카드로 그리는 것은 OpenAI 쪽입니다 — 광고 미리보기도 OpenAI 가 iframe(페이지 안의 작은 창) HTML 로 만들어 돌려줍니다.[7][9]",
+   "actually": {
+    "intro": "공개 개발 문서에 드러난 '소재 → 화면' 사이의 칸들입니다.",
+    "items": [
+     "**소재 받기** — 이미지는 먼저 올려 `file_id` 를 받는다. 이미지 주소(URL)로 올려도, 파일로 올려도 된다.[8]",
+     "**모양 맞추기** — 이미지는 JPEG·PNG·WebP, 640×640 픽셀 이상.[7] 카드에는 정사각형 자르기(`image_crop`)를 0~1 사이 비율로 줄 수 있고, 기준은 사진의 회전 정보(EXIF)를 반영한 원본이다.[11]",
+     "**여러 장 카드** — 서로 다른 정사각형 4~6장을 보일 순서대로 넣고, 제목·본문·링크 하나를 같이 쓴다.[7]",
+     "**미리보기** — `POST /ads/{id}/preview` 가 24시간 뒤 사라지는 iframe HTML 을 준다. 같은 요청은 저장된 스냅숏을 다시 쓴다.[9]",
+     "**표시** — 광고에는 늘 '스폰서' 표시를 달고 답변과 시각적으로 떼어 놓는다.[4]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "소재 하나가 사용자 화면에 뜨기까지 — 이 자리가 맡는 칸은 {추론}[4][7][8][9]",
+     "steps": [
+      "이미지 올리기 · file_id",
+      "광고 만들기 · 형식 규칙 검사",
+      "검토 · 정책·랜딩 페이지",
+      "고르기 · 대화 주제와 맞추기",
+      "그리기 · 카드·스폰서 표시",
+      "노출·클릭 기록"
+     ],
+     "mine_from": 4
+    }
+   ],
+   "how_far": "어떤 형식을 만들지는 제품·디자인이 정합니다 — 같은 조직에 Chat 광고 형식 로드맵을 맡는 PM 공고가 따로 있습니다.[13] 개발자는 **형식 하나를 데이터 구조 → 검사 → 그리기 → 측정까지 끝까지** 맡습니다.[1] {추론}",
+   "refs": [
+    1,
+    4,
+    7,
+    8,
+    9,
+    11,
+    13
+   ],
+   "study": [
+    "oa-creative-docs",
+    "apps-sdk-ui",
+    "react-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop infrastructure and tooling for ad formats across text, image, video, native, conversational, and interactive surfaces.",
+   "short": "글·이미지·영상·네이티브·대화형·상호작용 광고를 다 담을 수 있는 공통 바탕과 도구를 만든다.",
+   "why": "형식이 빠르게 늘고 있습니다 — 2026-02 답변 아래 카드 광고로 시작해[4], 2026-09 광고를 누르면 그 회사의 상담 에이전트와 대화하는 Sponsored Agents[5], 2026-10 이미지 생성 중 뜨는 시각 광고[6]를 시험했습니다. 같은 조직의 PM 공고는 카드·캐러셀(옆으로 넘겨 보는 여러 장)에서 생성형 UI(모델이 만들어 주는 화면)로 만든 상호작용 경험까지를 범위로 적었습니다.[13]",
+   "actually": {
+    "intro": "여섯 낱말이 가리키는 것입니다. OpenAI 것은 공개된 것만, 나머지는 업계 표준으로 보였습니다.",
+    "items": [
+     "**글·이미지** — 지금의 `chat_card`: 제목·본문·이미지 1장 또는 4~6장.[7]",
+     "**네이티브** — 주변 화면과 같은 모양으로 그리는 광고. 업계 표준(OpenRTB Native)은 광고를 제목·이미지·데이터 같은 **조각**으로 보내고 그리는 쪽이 자기 모양으로 조립하게 한다.[15]",
+     "**영상** — 업계는 VAST(영상 광고를 플레이어에 건네는 XML 규격)를 쓴다.[16] OpenAI 영상 광고는 공개된 것이 없다.",
+     "**대화형** — Sponsored Agents: '스폰서' 표시가 붙은 별도 대화이고, 원래 대화·ChatGPT 답변과 떨어져 있다.[5]",
+     "**상호작용** — ChatGPT 안의 앱 화면은 iframe 안에서 돌고 postMessage(창끼리 메시지 주고받기)로만 대화 화면과 통한다.[14] 영상 업계의 SIMID 도 광고 코드를 상자에 가둬 플레이어를 못 건드리게 한다.[17]"
+    ]
+   },
+   "how_far": "'도구'는 새 형식을 넣을 때마다 처음부터 만들지 않게 하는 것 — 형식 정의(스키마)·검사기·미리보기·시험 화면을 공통으로 두는 데까지입니다. {추론}",
+   "refs": [
+    4,
+    5,
+    6,
+    7,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "iab-native",
+    "iab-vast",
+    "apps-sdk-ui"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define how ads are structured, rendered, validated, and delivered across ChatGPT and other OpenAI product experiences.",
+   "short": "광고 한 건의 데이터 모양·그리는 법·검사 규칙·배달 경로를 정하는 일.",
+   "why": "광고 API 의 소재 칸이 곧 이 '구조'입니다 — `creative.type` 은 지금 `chat_card`·`product_ad_template` 둘이고, 제목 3~50자·본문 100자·링크 2,048자 같은 규칙이 붙어 있습니다.[11] 외부에 연 칸은 쉽게 못 바꿔서 처음 정할 때의 무게가 큽니다. {추론}",
+   "actually": {
+    "items": [
+     "**구조** — 한 장(`file_id`)과 여러 장(`file_ids`)은 같이 못 보낸다. 여러 장에는 자르기·가격·에이전트 연결을 못 붙인다.[7][11]",
+     "**검사** — 링크는 http/https 이고 OpenAI 광고 크롤러가 열 수 있어야 한다.[7] 크롤러가 남긴 증거(robots 허용 여부·최종 주소·실패 코드·스크린샷)를 API 로 볼 수 있다.[10]",
+     "**버전** — 소재를 고치면 새 '제출 버전'이 생기고 검토가 다시 돈다.[7]",
+     "**배달 범위** — 앱(iOS·안드로이드)·모바일 웹·데스크톱 웹을 따로 고를 수 있다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "OpenAI 문서의 chat_card 규칙을 검사기로 옮기면",
+     "body": "문서에 적힌 규칙(제목 3~50자·본문 100자·http/https·한 장/여러 장 배타·여러 장은 서로 다른 4~6장·여러 장엔 자르기 불가)만 옮겼습니다.[7][11] 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "from urllib.parse import urlparse\n\ndef validate_chat_card(c):\n    errs = []\n    t = c.get(\"title\", \"\")\n    if not (3 <= len(t) <= 50) or not t.strip():\n        errs.append(f\"title 길이 {len(t)} (3~50)\")\n    if len(c.get(\"body\", \"\")) > 100:\n        errs.append(f\"body 길이 {len(c['body'])} (100 이하)\")\n    u = c.get(\"target_url\", \"\")\n    if urlparse(u).scheme not in (\"http\", \"https\") or len(u) > 2048:\n        errs.append(\"target_url 은 http/https, 2,048자 이하\")\n    one, many = c.get(\"file_id\"), c.get(\"file_ids\")\n    if one and many:\n        errs.append(\"file_id 와 file_ids 를 같이 보낼 수 없음\")\n    if many is not None:\n        if not (4 <= len(many) <= 6) or len(set(many)) != len(many):\n            errs.append(f\"file_ids 는 서로 다른 4~6장 (지금 {len(many)}장)\")\n        for k in (\"image_crop\", \"price\"):\n            if k in c:\n                errs.append(f\"여러 장 광고에는 {k} 불가\")\n    return errs or [\"통과\"]\n\ncards = {\n    \"단일 이미지\": {\"title\": \"Find your next trail shoe\", \"body\": \"Explore shoes made for your next outdoor run.\",\n                \"target_url\": \"https://example.com/trail\", \"file_id\": \"file_1\"},\n    \"제목 짧음\": {\"title\": \"Go\", \"body\": \"x\", \"target_url\": \"https://example.com\", \"file_id\": \"file_1\"},\n    \"여러 장+자르기\": {\"title\": \"Trail picks\", \"body\": \"Four looks\", \"target_url\": \"ftp://example.com\",\n                 \"file_ids\": [\"f1\", \"f2\", \"f2\"], \"image_crop\": {\"x\": 0, \"y\": 0, \"width\": 1, \"height\": 1}},\n}\nfor name, c in cards.items():\n    print(name, \"->\", validate_chat_card(c))",
+     "output": "단일 이미지 -> ['통과']\n제목 짧음 -> ['title 길이 2 (3~50)']\n여러 장+자르기 -> ['target_url 은 http/https, 2,048자 이하', 'file_ids 는 서로 다른 4~6장 (지금 3장)', '여러 장 광고에는 image_crop 불가']"
+    }
+   ],
+   "how_far": "규칙의 값(글자 수·이미지 크기)은 제품·디자인·정책이 정합니다. {추론} 개발자는 **같은 규칙이 API·Ads Manager 화면·렌더러에서 똑같이 적용되게** 한 곳에 두는 데까지입니다. {추론}",
+   "refs": [
+    7,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "oa-creative-docs",
+    "google-api-design"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build systems that ensure ads render reliably, perform efficiently, and meet high quality standards across platforms.",
+   "short": "광고가 어느 기기에서든 깨지지 않고, 느리지 않고, 답변 글을 밀어내지 않게 그려지도록 한다.",
+   "why": "같은 광고가 iOS 앱·안드로이드 앱·모바일 브라우저·데스크톱 브라우저에 뜹니다.[12] 웹 성능 지표 CLS(화면이 갑자기 밀리는 정도)는 크기를 모르는 이미지와 **스스로 크기를 바꾸는 서드파티 광고**를 대표 원인으로 꼽습니다.[18]",
+   "actually": {
+    "items": [
+     "**자리 미리 잡기** — 카드·이미지 크기를 먼저 정해 두면 늦게 와도 글이 안 밀린다. 좋은 CLS 는 0.1 이하, 0.25 를 넘으면 나쁨.[18]",
+     "**이미지 크기** — 원본이 640×640 이상이라[7] 기기 화면에 맞게 줄인 사본을 만들어 보내야 빠르다. {추론}",
+     "**안 보이면 늦게** — 화면 밖 이미지는 늦게 불러온다(lazy loading).[29]",
+     "**깨짐 대비** — 이미지가 안 오면 글만으로라도 카드를 그리는 대체 모양. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "광고 카드가 자리 없이 끼어들면 (CLS 계산)",
+     "body": "web.dev 의 식(밀림 점수 = 영향 비율 × 거리 비율)으로[18] 390×800 휴대폰 화면에서 답변 글 위에 카드가 늦게 끼어드는 경우를 계산했습니다. 화면 크기·글 위치는 가상이고, 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "VW, VH = 390, 800            # 휴대폰 화면(세로)\ntext_top, text_h = 300, 400  # 화면에 보이는 답변 글 덩어리\n\ndef shift_score(ad_h):\n    # 광고 카드가 자리 없이 글 위에 끼어들면 글이 ad_h 만큼 밀린다\n    before = (text_top, min(text_top + text_h, VH))\n    after = (text_top + ad_h, min(text_top + ad_h + text_h, VH))\n    union = max(before[1], after[1]) - min(before[0], after[0])\n    impact = union * VW / (VW * VH)\n    distance = ad_h / max(VW, VH)\n    return impact, distance, impact * distance\n\nfor ad_h in (80, 160):\n    i, d, s = shift_score(ad_h)\n    verdict = \"좋음\" if s <= 0.1 else (\"개선 필요\" if s <= 0.25 else \"나쁨\")\n    print(f\"카드 높이 {ad_h:3d}px: 영향 {i:.3f} x 거리 {d:.3f} = {s:.3f} ({verdict})\")\nprint(\"자리를 먼저 잡아 두면(min-height) 글이 안 밀린다 -> 0.000\")",
+     "output": "카드 높이  80px: 영향 0.600 x 거리 0.100 = 0.060 (좋음)\n카드 높이 160px: 영향 0.625 x 거리 0.200 = 0.125 (개선 필요)\n자리를 먼저 잡아 두면(min-height) 글이 안 밀린다 -> 0.000"
+    }
+   ],
+   "how_far": "품질 기준(카드 크기·로딩 시간 목표)은 디자인·제품과 정하고, 개발자는 **기기별로 재고 기준을 넘으면 알림이 가게** 만드는 데까지입니다. {추론}",
+   "refs": [
+    7,
+    12,
+    18,
+    29
+   ],
+   "study": [
+    "webdev-cls",
+    "fe-perf-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with Product, Design, and Research to prototype and ship ad experiences that feel native to the core ChatGPT experience.",
+   "short": "제품·디자인·연구와 붙어, ChatGPT 안에서 어색하지 않은 광고 경험을 빨리 만들어 내놓는다.",
+   "why": "OpenAI 는 대화형 화면에서 광고가 더 관련 있고 쓸모 있을 수 있다고 하면서도, 광고와 답변의 분리를 늘 지킨다고 했습니다.[4] PM 공고는 '익숙한 광고 단위를 챗봇에 옮겨 심는 것이 아니다'라는 취지로 적었습니다.[13]",
+   "actually": {
+    "items": [
+     "**디자인** — ChatGPT 와 같은 모양의 카드·버튼. OpenAI 는 ChatGPT 화면에 맞춘 부품 묶음(`@openai/apps-sdk-ui`)을 공개했다.[14]",
+     "**연구** — 광고주가 켜면 광고 문구를 대화 맥락에 맞게 고치고 사용자의 언어로 번역하는 기능.[5]",
+     "**연구** — 광고주 랜딩 페이지와 목표로 문구·이미지 초안을 제안한다. 광고주가 검토한 뒤에만 쓴다.[5]",
+     "**제품** — '이 대화에 어떤 형식·소재·상호작용이 맞나'를 ML·개발과 같이 정한다고 PM 공고에 적혀 있다.[13]"
+    ]
+   },
+   "how_far": "'native'는 광고가 아닌 척하는 것이 아니라 **화면 모양은 맞추되 스폰서 표시는 분명한 것**입니다.[4][6] 개발자는 시제품을 며칠 단위로 만들어 디자인과 같이 보는 속도를 냅니다. {추론}",
+   "refs": [
+    4,
+    5,
+    6,
+    13,
+    14
+   ],
+   "study": [
+    "apps-sdk-ui",
+    "atomic-design"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Architect distributed systems and services with strong reliability, usability, privacy, and performance guarantees.",
+   "short": "소재를 저장·검사·배달하는 서비스를 안 멈추고, 쓰기 쉽고, 개인정보가 새지 않게 설계한다.",
+   "why": "ChatGPT 는 매주 12억 명이 씁니다.[6] 광고주는 대화·기록·기억·개인 정보를 볼 수 없고 노출·클릭 같은 집계만 받습니다.[4]",
+   "actually": {
+    "items": [
+     "**소재 저장·배달** — 올린 이미지는 계정에 묶인 `file_id` 로 남고, 응답의 이미지 주소는 비어 있을 수 있어 나중에 조회로 얻는다.[7] 배달은 보통 CDN(사용자 가까운 곳의 사본 서버)을 쓴다. {추론}",
+     "**미리보기 캐시** — 같은 미리보기 요청은 저장된 스냅숏을 다시 쓰고, 24시간 뒤 사라진다.[9]",
+     "**개인정보** — 어떤 광고를 띄울지는 대화 주제·지난 대화·광고 반응으로 고르지만, 광고주에게 가는 것은 집계뿐이다.[4]",
+     "**안정성** — 광고가 실패해도 답변은 떠야 한다. 광고는 답변과 떨어진 칸이라 서로 묶이지 않게 설계할 수 있다. {추론}"
+    ]
+   },
+   "how_far": "서비스 경계(소재 저장·검사·그리기·배달·기록)를 나누고, 각자의 실패가 답변 화면으로 번지지 않게 하는 설계를 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    4,
+    6,
+    7,
+    9
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive 0→1 product development through rapid prototyping, experimentation, and iterative deployment.",
+   "short": "없던 광고 형식을 시제품 → 일부 시험 → 넓히기 순서로 빨리 만들어 낸다.",
+   "why": "형식마다 시험부터 했습니다 — 시각 광고는 미국에서 일부 광고주와 Free·Go 사용자의 이미지 생성 중에만[6], Sponsored Agents 는 미국의 일부 광고주와[5], 여러 장 카드는 기능이 켜진 계정만 씁니다.[7]",
+   "actually": {
+    "intro": "공개 문서에 남은 '조금씩 열기'의 흔적입니다.",
+    "items": [
+     "**계정 단위로 켜기** — 여러 장 이미지는 계정이 켜져 있어야 쓸 수 있다.[7]",
+     "**조건 걸기** — 여러 장은 표준 Reach·Clicks·Conversions 캠페인에서만, 자동 입찰과 같이 쓰려면 따로 켜진 계정만.[7]",
+     "**시범 미리보기** — 호텔 카드 미리보기는 승인된 시범 계정에만.[9]",
+     "**나라 순서** — 미국 → 캐나다·호주·뉴질랜드 → 영국·멕시코·브라질·일본·한국.[4]"
+    ]
+   },
+   "how_far": "기능 플래그로 일부에만 켜고, 지표를 보고, 넓히거나 되돌리는 흐름을 혼자 돌릴 수 있으면 됩니다. {추론}",
+   "refs": [
+    4,
+    5,
+    6,
+    7,
+    9
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to technical strategy, propose new directions, and help shape the roadmap for OpenAI’s ads formats platform.",
+   "short": "광고 형식 플랫폼이 다음에 무엇을 받아들이고 어떤 구조로 갈지를 같이 정한다.",
+   "why": "같은 조직에 Chat 광고 형식 로드맵을 맡는 PM 이 따로 있고, 생성형 UI 로 만든 상호작용 형식까지 범위로 잡았습니다.[13] 개발자는 그 로드맵이 기술적으로 되는지, 무엇을 먼저 깔아야 하는지를 냅니다. {추론}",
+   "actually": {
+    "intro": "로드맵에 오를 만한 거리입니다. {추론}",
+    "items": [
+     "**생성형 소재** — 모델이 문구를 대화에 맞게 바꾸면 '광고주가 낸 것'과 '화면에 뜬 것'이 달라진다. 무엇을 기록하고 검토하나.[5]",
+     "**영상·상호작용** — 업계 규격(VAST·SIMID)을 따를지 새로 정할지.[16][17]",
+     "**다른 OpenAI 화면** — 공고가 'ChatGPT 와 다른 OpenAI 제품 경험'을 같이 적었다.[1]",
+     "**업종별 카드** — 상품 광고 틀·호텔 카드처럼 업종 데이터로 채우는 형식.[9][11]"
+    ]
+   },
+   "how_far": "7년 이상 경력 자리라 설계 문서를 쓰고 다른 팀(광고 고르기·무결성·Ads Manager)과 합의하는 것까지 기대합니다.[1] {추론}",
+   "refs": [
+    1,
+    5,
+    9,
+    11,
+    13,
+    16,
+    17
+   ],
+   "study": [
+    "google-api-design",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain high engineering rigor through strong testing, documentation, observability, and operational best practices.",
+   "short": "테스트·문서·관측·운영 습관으로, 광고가 수많은 기기에서 똑같이 그려지는지 지킨다.",
+   "why": "렌더링 문제는 개발 때 안 보이고 실제 사용자에게서 드러납니다 — web.dev 는 개인화·서드파티 콘텐츠가 개발과 운영에서 다르게 동작하고, 테스트 이미지는 이미 캐시에 있어 지연을 숨긴다고 설명합니다.[18]",
+   "actually": {
+    "items": [
+     "**화면 테스트** — 형식 × 기기 × 글 길이(제목 3자·50자) × 이미지 1장/6장 조합을 그려 스크린샷을 비교한다. {추론}",
+     "**현장 측정** — 실제 사용자에게서 CLS 를 재고, 모바일·데스크톱을 나눠 75번째 백분위로 본다.[18]",
+     "**관측** — 플랫폼별 노출·클릭은 보고서가 쪼개 준다.[27] 그리기 실패율·이미지 로드 시간은 내부 지표로 둔다. {추론}",
+     "**운영** — 당직·장애 대응·사후 검토.[23]"
+    ]
+   },
+   "how_far": "새 형식마다 테스트·문서·대시보드·알림을 같이 내는 것을 기본으로 여기는 정도입니다. {추론}",
+   "refs": [
+    18,
+    23,
+    27
+   ],
+   "study": [
+    "sre-book",
+    "webdev-cls"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Uphold the highest levels of safety, privacy, fairness, and policy compliance across all ad rendering and delivery systems.",
+   "short": "그리고 배달하는 모든 단계에서 스폰서 표시·민감 주제 제외·개인정보·광고 정책을 지키게 한다.",
+   "why": "OpenAI 광고 원칙은 답변이 광고에 영향받지 않고, 광고는 늘 '스폰서'로 표시되고 답변과 시각적으로 떨어져 있으며, 18세 미만과 건강·정신 건강·정치 같은 주제 근처엔 뜨지 않는다는 것입니다.[4] 시각 광고도 만들고 있는 이미지와 떨어져 표시됩니다.[6]",
+   "actually": {
+    "items": [
+     "**표시를 못 빼게** — 스폰서 표시와 구분선을 형식 정의의 필수 칸으로 두어 어떤 형식도 빼고 그릴 수 없게 한다. {추론}",
+     "**자리 판단** — 대화가 광고에 맞는지 보는 가드레일이 감정적으로 취약하거나 민감한 대화에서 광고를 뺀다.[6]",
+     "**브랜드 쪽** — 자격 있는 광고주는 피하고 싶은 문구(Negative Phrases)를 정한다.[6]",
+     "**정책 검토** — 광고주·소재·노출 자리 세 겹으로 본다.[19] 소재를 고치면 다시 검토한다.[7]",
+     "**사용자 통제** — 광고 닫기·이유 보기·광고 데이터 지우기·개인화 끄기.[4]"
+    ]
+   },
+   "how_far": "정책 판정은 Ads Integrity 팀이 만듭니다.[21] 이 자리는 **렌더러와 배달 경로가 그 판정을 건너뛸 길을 만들지 않게** 하는 데까지입니다. {추론}",
+   "refs": [
+    4,
+    6,
+    7,
+    19,
+    21
+   ],
+   "study": [
+    "oa-ad-policies",
+    "oa-testing-ads"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have 7+ years of experience building high-scale consumer product experiences, creative systems, ads systems, or platform infrastructure.",
+   "short": "큰 소비자 서비스·소재 시스템·광고 시스템·플랫폼 인프라를 만든 경력 7년 이상.",
+   "why": "공고가 7년 이상과 네 갈래를 적었습니다.[1] 기본급 범위도 같은 광고 조직의 Ads Manager·Shop/Feed Ads 개발자와 같습니다.[2]",
+   "actually": {
+    "intro": "한국에서 비슷한 경력입니다. {추론}",
+    "items": [
+     "**광고 렌더링** — 포털·메신저의 검색·피드 광고 카드.",
+     "**커머스 카드** — 상품 카드·배너·기획전 화면을 데이터로 찍어 내는 시스템.",
+     "**서버 주도 UI** — 서버가 화면 모양을 데이터로 내려 주고 앱이 그리는 구조.",
+     "**미디어 파이프라인** — 이미지·영상 리사이즈·변환·배달."
+    ]
+   },
+   "how_far": "연차보다 **사용자가 많은 화면을 여러 기기에 내 본 경험**이 핵심입니다. 규모(하루 노출·기기 종류)와 장애 경험을 숫자로 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "ddia-ko",
+    "fe-perf-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a track record of architecting and delivering complex systems that power user-facing experiences across multiple surfaces.",
+   "short": "여러 화면(앱·웹·여러 제품)에 같은 경험을 내는 복잡한 시스템을 설계·출시한 실적.",
+   "why": "같은 광고가 플랫폼 값 다섯 개(android_app·android_web·desktop_web·ios_app·ios_web)로 갈립니다.[12] 공고는 'ChatGPT 와 다른 OpenAI 제품'까지 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**한 정의, 여러 렌더러** — 형식을 데이터로 정의하고 플랫폼마다 그리는 코드가 그것을 읽는다. 업계 네이티브 규격도 같은 생각이다.[15]",
+     "**옛 버전** — 앱은 사용자가 업데이트를 안 하면 옛 렌더러가 남는다. 새 형식을 옛 앱에 보내지 않거나 대체 모양으로 그린다. {추론}",
+     "**상자 안에서 그리기** — ChatGPT 의 앱 화면은 iframe 과 postMessage 다리로만 대화와 통한다.[14]"
+    ]
+   },
+   "how_far": "직접 만든 시스템 하나를 '어떤 화면들 → 공통 정의 → 플랫폼별 차이 → 옛 버전 처리' 순으로 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    12,
+    14,
+    15
+   ],
+   "study": [
+    "iab-native",
+    "apps-sdk-ui"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Care deeply about product quality, performance, reliability, and the details of how experiences render for users.",
+   "short": "품질·속도·안정성과, 사용자 눈에 실제로 어떻게 보이나의 작은 차이까지 신경 쓰는 사람.",
+   "why": "이 자리의 결과물은 사용자가 보는 카드 그 자체입니다.[1] OpenAI 는 시험 초기에 '소비자 신뢰 지표에 영향 없음·낮은 광고 닫기 비율'을 다음 단계로 가는 근거로 들었습니다.[4]",
+   "actually": {
+    "intro": "'그려지는 모양의 작은 차이'의 예입니다.",
+    "items": [
+     "제목이 50자일 때 몇 줄로 넘치나, 말줄임은 어디서 하나. {추론}",
+     "가로 사진을 정사각형으로 자를 때 상품이 잘리지 않나 — 자르기는 원본에 대한 비율로 준다.[11]",
+     "다크 모드·글자 크기 확대에서도 스폰서 표시가 보이나. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가로·세로 사진을 가운데 정사각형으로 자르는 비율 (image_crop 형식)",
+     "body": "OpenAI API 는 자르기를 픽셀이 아니라 원본에 대한 0~1 비율(x·y·width·height)로 받습니다.[11] 가운데를 자르는 값을 계산했습니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "def center_square_crop(w, h):\n    s = min(w, h)\n    return {\"x\": round((w - s) / 2 / w, 4), \"y\": round((h - s) / 2 / h, 4),\n            \"width\": round(s / w, 4), \"height\": round(s / h, 4)}\n\nfor w, h in [(1600, 900), (800, 1200), (640, 640)]:\n    print(f\"{w}x{h} ->\", center_square_crop(w, h))",
+     "output": "1600x900 -> {'x': 0.2188, 'y': 0.0, 'width': 0.5625, 'height': 1.0}\n800x1200 -> {'x': 0.0, 'y': 0.1667, 'width': 1.0, 'height': 0.6667}\n640x640 -> {'x': 0.0, 'y': 0.0, 'width': 1.0, 'height': 1.0}"
+    }
+   ],
+   "how_far": "판단 기준은 없습니다. 지난 일에서 '보이는 품질' 문제를 재서 고친 예(전후 숫자)를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    11
+   ],
+   "study": [
+    "webdev-cls",
+    "fe-perf-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable working at the intersection of frontend systems, backend infrastructure, design, and product strategy.",
+   "short": "프론트엔드·백엔드 인프라·디자인·제품 전략이 만나는 자리에서 일하는 게 편한 사람.",
+   "why": "소재 검사·저장(백엔드)과 카드 그리기(프론트엔드)가 한 형식 안에 같이 있습니다.[7][9] 공고 본문도 '전체 기술 스택에 걸쳐' 일한다고 적었습니다.[1]",
+   "level": {
+    "basic": "React 컴포넌트·CSS 레이아웃(비율 고정 상자) / API 입력 검증 / 이미지 포맷(JPEG·PNG·WebP)",
+    "work": "서버가 형식 데이터를 내려 주고 화면이 그리는 구조 / 이미지 리사이즈·CDN / 화면 밀림(CLS) 재고 고치기",
+    "team": "여러 플랫폼 렌더러 / iframe 격리 / 생성형 소재의 기록·검토"
+   },
+   "actually": {
+    "items": [
+     "**기술 이름** — 이 공고는 언어를 적지 않았다.[1] 같은 조직 Ads Manager 공고는 Python·FastAPI 와 TypeScript·React 를 적었다.[20]",
+     "**디자인과 만나는 곳** — 카드 부품을 디자인 시스템으로 두면 새 형식이 같은 모양을 물려받는다.[28] {추론}",
+     "**제품과 만나는 곳** — 형식 하나를 열지 말지가 광고주 성과와 사용자 신뢰 둘 다에 걸린다.[13]"
+    ]
+   },
+   "how_far": "넷 다 전문가일 필요는 없고, 한쪽 결정이 다른 쪽에 주는 비용(예: 이미지 크기 규칙 → 저장 비용·로딩 속도·디자인)을 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    7,
+    9,
+    13,
+    20,
+    28
+   ],
+   "study": [
+    "react-ko",
+    "effective-ts",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring strong product intuition and enjoy collaborating deeply with Product, Design, and Research.",
+   "short": "사용자와 광고주가 무엇을 원하는지 알아채고, 제품·디자인·연구와 깊이 같이 일하는 게 즐거운 사람.",
+   "why": "형식 하나가 사용자(답변을 방해받지 않기)·광고주(성과)·회사(신뢰)를 다 만족해야 합니다.[3][4][13]",
+   "actually": {
+    "items": [
+     "PM 공고는 짧은 반응 상승과 사용자·광고주 가치의 오래가는 개선을 구분하라고 적었다.[13]",
+     "연구가 만든 기능(대화 맞춤 문구·번역)을 어떻게 보이게 할지 — 광고주가 켜야 쓰인다.[5]",
+     "측정 파트너의 숫자가 형식 결정의 재료가 된다 — 한 광고주의 CPA 가 검색 광고 기준보다 15.3% 낮았다는 발표.[6]"
+    ]
+   },
+   "how_far": "'이 형식이 왜 필요한가'를 누가·언제·무엇을 재면 성공인지로 말하는 습관이면 됩니다. {추론}",
+   "refs": [
+    3,
+    4,
+    5,
+    6,
+    13
+   ],
+   "study": [
+    "oa-testing-ads"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Thrive in 0→1 environments where systems, architecture, and user experiences must be defined from scratch.",
+   "short": "시스템·구조·사용 경험을 백지에서 정해야 하는 새 제품 환경을 즐기는 사람.",
+   "why": "팀 소개가 새로 꾸린 조직이고 처음부터 짓는 환경(greenfield)이라고 적었습니다.[1] ChatGPT 광고 자체가 2026-02 에 시작했습니다.[4]",
+   "actually": {
+    "intro": "새 영역의 좋은 점과 힘든 점입니다.",
+    "items": [
+     "**좋은 점** — 형식 정의를 처음부터 고른다. {추론}",
+     "**힘든 점** — 몇 달마다 새 형식이 붙는다(2026-09 대화형, 2026-10 시각 광고).[5][6]",
+     "**힘든 점** — 외부에 연 값은 못 지운다. 플랫폼을 잘게 나눌 때도 옛 `web` 값을 남겨 기존 캠페인을 그대로 두었다.[12]"
+    ]
+   },
+   "how_far": "지원 동기에서 '왜 성숙한 광고 시스템이 아니라 새 영역인가'를 자기 경험으로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    12
+   ],
+   "study": [
+    "google-api-design"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Communicate clearly, think holistically, and make decisions rooted in both user needs and long-term sustainability.",
+   "short": "분명하게 말하고 전체를 보며, 당장의 요구와 오래 버틸 구조를 같이 따져 결정한다.",
+   "why": "광고 원칙의 하나가 사용 시간을 늘리려고 최적화하지 않는 '장기 가치'입니다.[3] 형식은 눈에 띌수록 클릭이 늘 수 있지만 답변과의 분리·신뢰와 부딪칩니다. {추론}",
+   "actually": {
+    "intro": "이 자리에서 생기는 저울질입니다.",
+    "items": [
+     "**더 큰 카드 vs 답변 덜 가리기** {추론}",
+     "**대화 맞춤 문구 vs 광고주가 낸 문구 그대로** — OpenAI 는 광고주가 고르는 선택형으로 냈다.[5]",
+     "**새 값 vs 옛 값 유지** — `web` 을 남겨 기존 캠페인을 안 깨뜨렸다.[12]"
+    ]
+   },
+   "how_far": "기술 결정을 비개발자에게 숫자와 예로 설명해 본 경험이면 됩니다. {추론}",
+   "refs": [
+    3,
+    5,
+    12
+   ],
+   "study": [
+    "oa-testing-ads"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are motivated by building privacy-preserving, safe, and user-first monetization systems.",
+   "short": "개인정보를 지키고 사용자를 먼저 두는 방식으로 돈을 버는 시스템을 만들고 싶은 사람.",
+   "why": "팀의 사명이 사용자 우선·개인정보 보호형 수익화 제품이라고 적혀 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**집계만** — 광고주는 노출·클릭 같은 집계만 받는다.[4]",
+     "**사용자 통제** — 닫기·이유 보기·광고 데이터 지우기·개인화 끄기. 카드에 그 버튼이 붙어야 한다.[4] {추론}",
+     "**대화 안 보고 검증** — DV·IAS 는 실제 대화에 접근하지 않고 통제된 시험 환경에서 브랜드 안전 장치를 평가한다.[6]",
+     "**광고 없는 선택** — Plus·Pro 같은 유료 요금제엔 광고가 없고, Free 에서는 하루 무료 메시지를 덜 받는 대신 광고를 끌 수 있다.[4]"
+    ]
+   },
+   "how_far": "'이 형식이 사용자 약속을 어기지 않나'를 설계 단계에서 스스로 묻는 습관을 보여 주면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    6
+   ],
+   "study": [
+    "oa-testing-ads",
+    "oa-ad-policies"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Bonus: Have experience with ads formats, creative rendering systems, content delivery, design systems, media platforms, or interactive product experiences.",
+   "short": "광고 형식·소재 렌더링·콘텐츠 배달·디자인 시스템·미디어·상호작용 제품 경험은 덤.",
+   "why": "공고가 덤(Bonus)으로 적었습니다.[1] 업계에 같은 이름의 규격과 방법이 있어서 경험을 그대로 옮겨 쓸 수 있습니다. {추론}",
+   "actually": {
+    "intro": "낱말마다 업계에서 쓰는 것입니다.",
+    "items": [
+     "**광고 형식** — IAB 네이티브 규격은 광고 단위와 배치를 정의하고, 1.2 판에서 동적 소재 최적화(DCO)·개인정보 표시·이벤트 추적을 더했다.[15]",
+     "**영상·상호작용** — VAST 4.2 가 SIMID 와 이어져 영상 광고의 상호작용을 지원한다.[16][17]",
+     "**디자인 시스템** — 작은 부품에서 화면까지 쌓아 만드는 방식(아토믹 디자인).[28] ChatGPT 화면용 공식 부품 묶음도 있다.[14]",
+     "**콘텐츠 배달** — 화면 밖 이미지 늦게 불러오기[29], 기기에 맞춘 크기의 사본. {추론}"
+    ]
+   },
+   "how_far": "광고 경험이 없으면 OpenAI 광고 문서의 소재 칸을 읽고 작은 카드 렌더러(한 장/여러 장, 스폰서 표시, 자리 미리 잡기)를 만들어 보면 이 줄의 낱말을 말할 수 있게 됩니다. {추론}",
+   "refs": [
+    1,
+    14,
+    15,
+    16,
+    17,
+    28,
+    29
+   ],
+   "study": [
+    "iab-native",
+    "iab-vast",
+    "atomic-design"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "커머스 상품 카드·피드 광고처럼 '데이터를 받아 많은 기기에 같은 모양으로 그리는' 시스템을 만들어 본 사람[1]",
+   "화면이 밀리거나 이미지가 깨지는 것을 숫자로 재고 고치는 게 즐거운 사람[18]",
+   "프론트엔드와 백엔드를 한 기능 안에서 같이 맡는 게 편한 사람[1]",
+   "몇 달마다 새 형식이 붙는 새 영역을 즐기는 사람[5][6]"
+  ],
+  "hard": [
+   "경력 7년 이상 요건이 공고에 명시돼 있다[1]",
+   "공고 본문은 '샌프란시스코 본사에서만 일한다'고 적었다 — 수집된 근무지 표기의 '(Remote)'와 다르니 지원 때 확인한다[1][2]",
+   "어떤 광고를 누구에게 띄울지 고르는 랭킹·ML 을 하고 싶은 사람에게는 맞지 않는다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "광고 카드 이미지가 늦게 와서 답변 글이 밀립니다. 어떻게 막나요?",
+   "a": "업무 '어느 기기서나 안정적으로' 줄 — 자리 미리 잡기와 CLS.[18]"
+  },
+  {
+   "q": "새 '여러 장 카드' 형식을 업데이트 안 한 옛 앱 사용자에게도 보내야 하나요?",
+   "a": "자격 '여러 화면' 줄 — 형식 지원 여부 확인과 대체 모양. {추론}"
+  },
+  {
+   "q": "광고주가 올린 가로 사진을 정사각형 카드에 넣어야 합니다. 무엇을 저장하나요?",
+   "a": "원본과 비율 자르기 값 — OpenAI API 는 EXIF 회전을 반영한 원본에 대한 비율을 받는다.[11]"
+  },
+  {
+   "q": "모델이 광고 문구를 대화에 맞게 바꾼다면 무엇을 기록하고 누가 검토하나요?",
+   "a": "업무 '로드맵' 줄 — 광고주가 낸 문구와 화면에 뜬 문구의 차이, 다시 검토.[5][7]"
+  },
+  {
+   "q": "상호작용 광고의 코드가 ChatGPT 화면이나 대화 내용을 건드리지 못하게 하려면?",
+   "a": "iframe + postMessage 다리, 영상 업계의 SIMID 상자.[14][17]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Software Engineer, Ad Formats",
+   "url": "https://jobs.ashbyhq.com/openai/0b212a4a-6709-4da8-b59d-283a9bbf812e",
+   "kind": "posting",
+   "date": "2026-12-06 수집",
+   "note": "이 공고 — 팀 소개(Monetization)·역할(소재 렌더링·표현 층)·업무 10줄·이런 사람 8줄·덤 1줄·샌프란시스코 본사 근무·이주 지원"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "Ad Formats $347K~$445K·주식 제공·Hybrid·부서 Applied AI Engineering·게시 2026-05-26 / Ads Manager $347K~$445K(시애틀) / Ads Integrity $293K~$385K / PM, Ads Format $401K~$510K"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI · Our approach to advertising and expanding access to ChatGPT",
+   "url": "https://openai.com/index/our-approach-to-advertising-and-expanding-access/",
+   "kind": "company",
+   "date": "2026-01-16",
+   "note": "광고 원칙 — 답변 독립·대화 비공개·선택권·장기 가치"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI · Testing ads in ChatGPT",
+   "url": "https://openai.com/index/testing-ads-in-chatgpt/",
+   "kind": "company",
+   "date": "2026-02-09 (03-26·05-07·08-11 갱신)",
+   "note": "스폰서 표시·답변과 시각적 분리, 대화 주제로 고름, 광고주는 집계만, 18세 미만·민감 주제 제외, 사용자 통제, 나라 확대, 신뢰 지표"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI · Reimagining advertising with AI",
+   "url": "https://openai.com/index/reimagining-advertising-with-ai/",
+   "kind": "company",
+   "date": "2026-09-16",
+   "note": "Sponsored Agents(별도 대화), AI 문구·이미지 초안, 대화 맞춤 문구·자동 번역(선택형)"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI · Building advertising for the way people use AI (새 시각 광고 형식)",
+   "url": "https://openai.com/index/new-chatgpt-ads-format-and-measurement/",
+   "kind": "company",
+   "date": "2026-10-05",
+   "note": "이미지 생성 중 시각 광고(표시·분리), 주 12억 명, 자리 가드레일, Negative Phrases, DV·IAS 평가, 측정 파트너 숫자"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI Ads 개발 문서 · Campaign management (Ads & Creative·Ad Previews)",
+   "url": "https://developers.openai.com/ads/campaign-management",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "chat_card, 이미지 JPEG·PNG·WebP 640×640 이상, 제목 3~50자·본문 100자·링크 2,048자·크롤러 접근, 여러 장 4~6장 조건, 소재 수정 = 새 제출 버전·재검토, 미리보기"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI Ads 개발 문서 · Creative assets",
+   "url": "https://developers.openai.com/ads/creative-assets",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "이미지 URL·파일 올리기 → file_id, 여러 장은 각각 올리기"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI Ads API 참조 · Create Ad Preview",
+   "url": "https://developers.openai.com/ads/reference/resources/ads/methods/create_ad_preview",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "iframe HTML, 24시간 만료, 같은 요청은 저장된 스냅숏 재사용, 호텔 카드는 승인된 시범 계정"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI Ads API 참조 · Get Landing Page Crawler Evidence",
+   "url": "https://developers.openai.com/ads/reference/resources/ads/methods/get_landing_page_crawler_evidence",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "robots 허용 여부·최종 주소·실패 코드·스크린샷(24시간)"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI Ads API · OpenAPI 명세 (2.3.0)",
+   "url": "https://developers.openai.com/ads/openapi.json",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "AdCreativeTypeParam(chat_card·product_ad_template), CreateAdCreativeParams 길이 제한, AdImageCropParams(EXIF 기준 0~1 비율)"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI Ads 개발 문서 · Platform targeting",
+   "url": "https://developers.openai.com/ads/platform-targeting",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "android_app·android_web·desktop_web·ios_app·ios_web·web(옛 값 유지)"
+  },
+  {
+   "n": 13,
+   "title": "OpenAI 채용 · Product Manager, Ads Format",
+   "url": "https://jobs.ashbyhq.com/openai/00fdad34-20a7-4e8c-9471-afba29ebcbc4",
+   "kind": "posting",
+   "date": "2026-12-02",
+   "note": "같은 조직 — Chat 광고 형식 로드맵, 카드·캐러셀·생성형 UI, 스폰서 표시·답변과 분리, 형식과 맥락 연결"
+  },
+  {
+   "n": 14,
+   "title": "OpenAI Apps SDK · ChatGPT UI",
+   "url": "https://developers.openai.com/apps-sdk/build/chatgpt-ui",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "다른 제품(앱) 문서 — iframe 안 컴포넌트, postMessage 다리, @openai/apps-sdk-ui 부품"
+  },
+  {
+   "n": 15,
+   "title": "IAB Tech Lab · OpenRTB Dynamic Native Ads",
+   "url": "https://iabtechlab.com/standards/openrtb-native/",
+   "kind": "reference",
+   "note": "업계 표준 — 네이티브 광고 단위·배치, 1.2 판의 DCO·개인정보 표시·이벤트 추적"
+  },
+  {
+   "n": 16,
+   "title": "IAB Tech Lab · VAST",
+   "url": "https://iabtechlab.com/standards/vast/",
+   "kind": "reference",
+   "note": "업계 표준 — 영상 광고를 플레이어에 건네는 XML, 4.2 의 SIMID 연결"
+  },
+  {
+   "n": 17,
+   "title": "IAB Tech Lab · SIMID",
+   "url": "https://iabtechlab.com/standards/simid/",
+   "kind": "reference",
+   "note": "업계 표준 — 광고 소재를 안전한 상자에 가둬 플레이어에 접근 못 하게"
+  },
+  {
+   "n": 18,
+   "title": "web.dev · Cumulative Layout Shift (CLS)",
+   "url": "https://web.dev/articles/cls",
+   "kind": "reference",
+   "note": "밀림 점수 = 영향 비율 × 거리 비율, 0.1 이하 좋음·0.25 초과 나쁨, 75번째 백분위, 서드파티 광고가 원인"
+  },
+  {
+   "n": 19,
+   "title": "OpenAI · Ad Policies",
+   "url": "https://openai.com/policies/ad-policies/",
+   "kind": "company",
+   "date": "2026-12 (v1.8)",
+   "note": "광고주·소재·노출 자리 세 겹 검토 — 같은 회사 다른 풀이(Ads Integrity)에서 읽은 것"
+  },
+  {
+   "n": 20,
+   "title": "OpenAI 채용 · Software Engineer, Ads Manager",
+   "url": "https://jobs.ashbyhq.com/openai/5a4eed17-29d5-41cb-856e-09bfdaffe017",
+   "kind": "posting",
+   "date": "2026-05",
+   "note": "같은 조직 — 광고주 화면·API, Python/FastAPI·TypeScript/React"
+  },
+  {
+   "n": 21,
+   "title": "OpenAI 채용 · Software Engineer, Ads Integrity",
+   "url": "https://jobs.ashbyhq.com/openai/596e543a-0ab9-471e-a1ff-40fd55c74fce",
+   "kind": "posting",
+   "date": "2026-09",
+   "note": "같은 조직의 무결성 자리 — 광고 플랫폼의 보호 장치"
+  },
+  {
+   "n": 22,
+   "title": "OpenAI 채용 · Software Engineer, Shop/Feed Ads",
+   "url": "https://jobs.ashbyhq.com/openai/4d7145cf-ef4e-4a39-b1ef-b58e4e5c06d2",
+   "kind": "posting",
+   "date": "2026-10",
+   "note": "같은 조직의 개발 공고 — 급여 비교"
+  },
+  {
+   "n": 23,
+   "title": "Google · Site Reliability Engineering (무료 공개판)",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "다른 곳의 공개 문서 — 모니터링·당직·사고 대응·사후 검토"
+  },
+  {
+   "n": 24,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "캘리포니아 급여 범위 공개 의무"
+  },
+  {
+   "n": 25,
+   "title": "OpenAI · Careers (복리후생)",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 26,
+   "title": "OpenAI · Terms of Use (회사 주소)",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "date": "2026-01-01"
+  },
+  {
+   "n": 27,
+   "title": "OpenAI Ads 개발 문서 · Reporting",
+   "url": "https://developers.openai.com/ads/reporting",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "insights 지표를 나라·기기·플랫폼별로 쪼개기 — 같은 회사 다른 풀이(Ads Manager)에서 읽은 것"
+  },
+  {
+   "n": 28,
+   "title": "Brad Frost · Atomic Design (무료 온라인판)",
+   "url": "https://atomicdesign.bradfrost.com/table-of-contents/",
+   "kind": "reference",
+   "note": "디자인 시스템을 작은 부품부터 쌓는 방법"
+  },
+  {
+   "n": 29,
+   "title": "web.dev · Browser-level image lazy loading",
+   "url": "https://web.dev/articles/lazy-loading-images",
+   "kind": "reference",
+   "note": "화면 밖 이미지 늦게 불러오기"
+  }
+ ],
+ "caveat": "Ad Formats 팀의 내부 구조(렌더러 구현·저장소·배달 방식)는 공개되지 않았습니다. 회사 근거는 이 공고와 같은 조직의 PM·개발 공고, OpenAI 광고 글 네 편, 그리고 **공개 개발 문서의 소재 칸(형식 종류·글자 수·이미지 조건·자르기·미리보기·크롤러 증거·플랫폼 값)**입니다 — 이 팀이 그리는 것의 겉모습이라 '실제로는' 칸의 주된 근거로 썼습니다. 영상·네이티브·상호작용 형식의 '보통 이런 것'은 IAB 표준과 web.dev 로 보였고 문장마다 밝혔습니다. 이 팀의 발표 영상은 찾지 못했습니다. 코드 예시의 숫자는 가상이고 직접 돌려 출력을 확인했습니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "oa-creative-docs",
+   "title": "OpenAI Ads 문서 · Campaign management (Ads & Creative·Ad Previews)",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.openai.com/ads/campaign-management",
+   "why": "이 자리가 그리는 소재의 규칙 그 자체 — chat_card 의 글자 수·이미지 조건·여러 장·미리보기·재검토를 지원 전에 끝까지 읽는다."
+  },
+  {
+   "id": "oa-ads-api",
+   "title": "OpenAI Ads API 명세 (OpenAPI)",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/ads/openapi.json",
+   "why": "업무 '구조·검사' 줄 — 소재 형식 칸이 기계가 읽는 스키마로 어떻게 적혔는지(필수 칸·길이·배타 조건) 본다."
+  },
+  {
+   "id": "apps-sdk-ui",
+   "title": "OpenAI Apps SDK · ChatGPT UI",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/apps-sdk/build/chatgpt-ui",
+   "why": "업무 '상호작용 형식'·'ChatGPT 다운 경험' 줄 — ChatGPT 안에 남의 화면을 안전하게 띄우는 방식(iframe·메시지 다리)과 공식 부품."
+  },
+  {
+   "id": "iab-native",
+   "title": "OpenRTB Dynamic Native Ads",
+   "by": "IAB Tech Lab",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://iabtechlab.com/standards/openrtb-native/",
+   "why": "업무 '네이티브'와 덤 '광고 형식' 줄 — 광고를 조각으로 보내고 받는 쪽이 조립하는 업계 표준."
+  },
+  {
+   "id": "iab-vast",
+   "title": "VAST · SIMID",
+   "by": "IAB Tech Lab",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://iabtechlab.com/standards/vast/",
+   "why": "업무 '영상·상호작용' 줄 — 영상 광고를 플레이어에 건네는 규격과 상호작용 광고를 상자에 가두는 규격."
+  },
+  {
+   "id": "webdev-cls",
+   "title": "Cumulative Layout Shift (CLS) · Optimize CLS",
+   "by": "web.dev (Google)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://web.dev/articles/cls",
+   "why": "업무 '안정적으로 그리기' 줄 — 광고가 화면을 밀어내는 정도를 재는 식과 기준, 고치는 법."
+  },
+  {
+   "id": "fe-perf-ko",
+   "title": "프론트엔드 성능 최적화 가이드",
+   "by": "유동균 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%94%84%EB%A1%A0%ED%8A%B8%EC%97%94%EB%93%9C%20%EC%84%B1%EB%8A%A5%20%EC%B5%9C%EC%A0%81%ED%99%94%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "why": "업무 '빠르게 그리기' 줄 — 이미지 최적화·지연 로딩·레이아웃 밀림을 실제 화면으로 재고 고치는 연습."
+  },
+  {
+   "id": "react-ko",
+   "title": "React 공식 문서 (한국어)",
+   "by": "React",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://ko.react.dev/learn",
+   "why": "자격 '프론트엔드 시스템' 줄 — 형식 데이터를 받아 카드를 그리는 컴포넌트의 기본."
+  },
+  {
+   "id": "effective-ts",
+   "title": "이펙티브 타입스크립트",
+   "by": "댄 밴더캄 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%ED%83%80%EC%9E%85%EC%8A%A4%ED%81%AC%EB%A6%BD%ED%8A%B8",
+   "why": "자격 '프론트·백엔드 사이' 줄 — 형식마다 다른 칸(한 장/여러 장)을 타입으로 안전하게 나누는 습관."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "업무 '분산 시스템' 줄 — 저장·복제·캐시·버전 관리를 말로 설명하게 해 준다."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (무료 공개판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "업무 '테스트·관측·운영'·'0→1' 줄 — 모니터링·당직·사후 검토·단계 배포."
+  },
+  {
+   "id": "atomic-design",
+   "title": "Atomic Design",
+   "by": "Brad Frost",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://atomicdesign.bradfrost.com/table-of-contents/",
+   "why": "덤 '디자인 시스템' 줄 — 버튼·표시 같은 작은 부품에서 카드·화면까지 쌓아 형식이 같은 모양을 물려받게 하는 법."
+  },
+  {
+   "id": "google-api-design",
+   "title": "API Design Guide",
+   "by": "Google Cloud",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://cloud.google.com/apis/design",
+   "why": "업무 '구조 정하기'·'로드맵' 줄 — 외부에 여는 칸의 이름·버전·호환성 규칙."
+  },
+  {
+   "id": "oa-ad-policies",
+   "title": "OpenAI Ad Policies",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/policies/ad-policies/",
+   "why": "업무 '안전·정책' 줄 — 소재가 지켜야 할 금지·제한과 검토 단계."
+  },
+  {
+   "id": "oa-testing-ads",
+   "title": "Testing ads in ChatGPT",
+   "by": "OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/testing-ads-in-chatgpt/",
+   "why": "자격 '사용자 우선' 줄 — 스폰서 표시·답변과 분리·광고주가 못 보는 것·사용자 통제의 약속."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "제품 읽기",
+   "time": "1주",
+   "goal": "ChatGPT 광고가 어떻게 보이고, 무엇을 지켜야 하고, 소재가 어떤 칸으로 오는지 설명할 수 있다.",
+   "resources": [
+    "oa-testing-ads",
+    "oa-creative-docs",
+    "oa-ad-policies"
+   ],
+   "task": "chat_card 한 장/여러 장의 칸·글자 수·이미지 조건과 스폰서 표시·분리 원칙을 표 하나로 정리하고, 위 검사기 예시를 문서의 다른 규칙(이미지 640×640·포맷)까지 넓혀 본다."
+  },
+  {
+   "title": "카드 렌더러 만들기",
+   "time": "2~3주",
+   "goal": "형식 정의(JSON) 하나로 여러 모양의 광고 카드를 그리는 컴포넌트를 만든다.",
+   "resources": [
+    "react-ko",
+    "effective-ts",
+    "atomic-design",
+    "apps-sdk-ui"
+   ],
+   "task": "가상 소재 데이터로 한 장 카드와 4~6장 넘겨 보기 카드를 그리는 React 컴포넌트를 만든다. 스폰서 표시는 빼고 그릴 수 없게 하고, 제목 3자·50자·이미지 없음일 때의 대체 모양을 스크린샷으로 비교한다."
+  },
+  {
+   "title": "밀림·속도 재기",
+   "time": "2주",
+   "goal": "광고가 늦게 와도 답변 글이 밀리지 않고 빨리 뜨게 만든다.",
+   "resources": [
+    "webdev-cls",
+    "fe-perf-ko"
+   ],
+   "task": "가상 답변 화면에 카드를 1초 늦게 끼워 넣고 PerformanceObserver 로 layout-shift 점수를 잰 뒤, 자리 미리 잡기로 0 에 가깝게 만든다. 원본 이미지와 줄인 WebP 사본의 로딩 시간도 비교한다."
+  },
+  {
+   "title": "검사·미리보기 서비스",
+   "time": "2~3주",
+   "goal": "소재를 받아 검사하고 미리보기 HTML 을 내주는 작은 서비스를 만든다.",
+   "resources": [
+    "oa-ads-api",
+    "google-api-design",
+    "ddia-ko"
+   ],
+   "task": "이미지 올리기 → file_id, 소재 검사기, 24시간 뒤 사라지는 미리보기 HTML(같은 요청은 저장본 재사용)을 만든다. 소재를 고치면 새 버전이 생기고 검토 상태가 처음으로 돌아가게 한다."
+  },
+  {
+   "title": "다른 형식 (선택)",
+   "time": "계속",
+   "goal": "네이티브·영상·상호작용 형식이 업계에서 어떻게 정의되는지 안다.",
+   "resources": [
+    "iab-native",
+    "iab-vast",
+    "sre-book"
+   ],
+   "task": "네이티브 조각(제목·이미지·데이터)을 받아 2단계 카드로 조립하고, 공개 VAST 샘플 XML 을 읽어 영상 카드의 재생·클릭 주소를 뽑아 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $347K ~ $445K** 와 **주식 제공**이 적혀 있다 — 같은 광고 조직의 Ads Manager·Shop/Feed Ads 개발자와 같고 무결성 개발자($293K~$385K)보다 높다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $347,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판의 급여 칸, 미국 달러·연봉, 근무지 샌프란시스코 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $445,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식은 '제공'으로만 적고 금액은 없다 [2]"
+   },
+   {
+    "label": "Software Engineer, Ads Manager",
+    "value": "연 $347,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직의 개발 공고(시애틀) [2][20]"
+   },
+   {
+    "label": "Software Engineer, Shop/Feed Ads",
+    "value": "연 $347,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직의 개발 공고(샌프란시스코) [2][22]"
+   },
+   {
+    "label": "Software Engineer, Ads Integrity",
+    "value": "연 $293,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직의 무결성 개발 공고(샌프란시스코) [2][21]"
+   },
+   {
+    "label": "Product Manager, Ads Format",
+    "value": "연 $401,000 ~ $510,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 형식 영역의 PM 공고 — 직군이 달라 참고용 [2][13]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [24]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 값은 2026-12-16 에 채용 게시판에서 읽은 것이다. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "출산 휴가",
+    "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "육아 휴가",
+    "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "난임·가족 계획",
+    "detail": "난임 치료·가족 계획 보장"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원, 본인·가족 코칭 6회"
+   },
+   {
+    "name": "배움",
+    "detail": "연간 학습·성장 지원금, 국내 학회 예산"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "회사 후원 퇴직 연금"
+   },
+   {
+    "name": "식사",
+    "detail": "아침·점심·저녁 매일 제공"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수 표기 없음)"
+   },
+   {
+    "name": "이주 지원",
+    "detail": "새 직원에게 샌프란시스코 이주 지원(이 공고에 표기)"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 다른 풀이와 같은 출처) [25]. 이주 지원은 이 공고 본문에 적혀 있다 [1]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 본문은 '샌프란시스코 본사에서만 근무'라고 적었고 [1], 채용 게시판의 근무 형태 칸은 'Hybrid' 다 [2]. 수집된 근무지 표기는 'San Francisco (Remote)' 였다. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [26]."
+ }
+}
