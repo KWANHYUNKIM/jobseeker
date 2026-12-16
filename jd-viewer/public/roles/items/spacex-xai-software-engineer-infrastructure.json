@@ -1,0 +1,1073 @@
+{
+ "id": "spacex-xai-software-engineer-infrastructure",
+ "company": "SpaceX",
+ "role": "Software Engineer, Infrastructure",
+ "team": "SpaceXSI(옛 xAI) · Infrastructure 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8966709002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Grok 을 만드는 회사 안의 개발자들이 쓰는 **공용 바닥(플랫폼)** — 쿠버네티스 위 계산 자원, Envoy 로 나누는 트래픽, 로그·지표·추적, 큰 저장소 — 를 키우고 다듬는 자리입니다.[1] 쓰는 사람은 회사 안의 다른 개발 팀입니다.[1]",
+  "env": "멤피스의 슈퍼컴퓨터 Colossus 는 첫 단계가 GPU 20만 장이고, 회사는 그것이 '시작일 뿐'이라고 적었습니다.[1][5] 같은 회사 관측(Observability) 팀 공고는 시계열 수십억 개·로그 페타바이트를 다룬다고 했고, 이 공고는 데이터 처리를 엑사바이트(페타의 1,000배) 단위로 적었습니다.[1][3]",
+  "oneline": "쿠버네티스·Envoy·관측·저장소를 **'쓰는' 사람이 아니라 그 안을 코드로 고치는** 인프라 개발자를 찾는 공고. 경력 2년부터 열려 있고 Go·Rust·Python 중 하나면 됩니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Scale compute infrastructure on Kubernetes by building controllers, admission plugins, and supporting systems that empower teams to leverage Kubernetes effectively",
+   "short": "쿠버네티스에 우리 회사용 규칙을 더하는 컨트롤러·입장 검사기를 직접 짜서, 팀들이 계산 자원을 쉽게 쓰게 하는 일.",
+   "why": "공고는 쿠버네티스를 '쓰는' 것이 아니라 그 위에 **컨트롤러와 admission plugin(입장 검사기)을 만드는** 일을 첫 줄에 적었습니다.[1] 같은 회사 플랫폼 인프라 공고도 클러스터 구조·파드 생애주기·네트워크(CNI)·저장소(CSI)·Operator 를 요구해, 이 회사가 쿠버네티스를 깊이 손대어 쓴다는 것을 보여 줍니다.[2] 쿠버네티스 보안 공고는 이 플랫폼이 X 와 SpaceXSI 를 함께 떠받친다고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**컨트롤러(controller)** — '원하는 상태'(예: 학습 작업 4개)와 '지금 상태'(3개)를 계속 비교해 차이를 메우는 프로그램. 쿠버네티스의 거의 모든 기능이 이 고리로 돈다.[6]",
+     "**사용자 정의 자원(CRD)** — `TrainingJob` 같은 회사만의 자원 종류를 만들고, 그것을 맡는 컨트롤러를 붙인다. Kubebuilder 같은 도구가 뼈대를 만든다.[6][28]",
+     "**입장 검사(admission webhook)** — 자원이 저장되기 직전에 API 서버가 우리 서버에 묻는다. 고치는 쪽(mutating)은 기본값을 채우고, 막는 쪽(validating)은 규칙을 어긴 요청을 거절한다.[7]",
+     "**예**: GPU 를 쓰는 파드에 팀 라벨·메모리 한도가 없으면 거절, 노드 선택 조건을 자동으로 붙이기.[7] {추론}",
+     "**supporting systems** — 팀이 YAML 을 덜 쓰게 하는 템플릿·CLI·대시보드 같은 주변 도구 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "컨트롤러의 고리 — 원하는 상태로 맞추기",
+     "body": "같은 입력으로 두 번 돌려도 두 번째는 할 일이 없어야(멱등) 안전합니다. 실제 컨트롤러는 이 비교를 이벤트가 올 때마다 다시 돕니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "desired = {\"train-a\": 4, \"train-b\": 2}\nactual = {\"train-a\": 3, \"train-c\": 1}\ndef reconcile(desired, actual):\n    acts = []\n    for name, n in desired.items():\n        have = actual.get(name, 0)\n        if have != n:\n            acts.append(f\"{name}: {have} -> {n}\")\n            actual[name] = n\n    for name in list(actual):\n        if name not in desired:\n            acts.append(f\"{name}: 삭제\")\n            del actual[name]\n    return acts\nprint(\"1회:\", reconcile(desired, actual))\nprint(\"2회:\", reconcile(desired, actual) or \"할 일 없음\")\n# 1회: ['train-a: 3 -> 4', 'train-b: 0 -> 2', 'train-c: 삭제']\n# 2회: 할 일 없음"
+    },
+    {
+     "title": "입장 검사기가 GPU 파드를 거르는 규칙",
+     "body": "validating webhook 이 받는 것은 파드 명세 JSON 이고, 돌려주는 것은 허용/거절과 이유입니다. 규칙 자체는 가정입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "def admit(pod):\n    errs = []\n    for c in pod[\"containers\"]:\n        lim = c.get(\"limits\", {})\n        req = c.get(\"requests\", {})\n        if \"nvidia.com/gpu\" in req and lim.get(\"nvidia.com/gpu\") != req[\"nvidia.com/gpu\"]:\n            errs.append(f\"{c['name']}: GPU 는 requests 와 limits 가 같아야 함\")\n        if \"memory\" not in lim:\n            errs.append(f\"{c['name']}: memory limit 없음\")\n    if \"team\" not in pod.get(\"labels\", {}):\n        errs.append(\"labels.team 없음\")\n    return (\"허용\", []) if not errs else (\"거절\", errs)\nok = {\"labels\": {\"team\": \"infra\"}, \"containers\": [{\"name\": \"trainer\", \"requests\": {\"nvidia.com/gpu\": 8}, \"limits\": {\"nvidia.com/gpu\": 8, \"memory\": \"1Ti\"}}]}\nbad = {\"labels\": {}, \"containers\": [{\"name\": \"trainer\", \"requests\": {\"nvidia.com/gpu\": 8}, \"limits\": {}}]}\nprint(admit(ok))\nprint(admit(bad))\n# ('허용', [])\n# ('거절', ['trainer: GPU 는 requests 와 limits 가 같아야 함', 'trainer: memory limit 없음', 'labels.team 없음'])"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "kubectl apply 한 줄이 실제 파드가 되기까지",
+     "steps": [
+      "요청 · 개발자가 YAML 을 API 서버에 보낸다",
+      "인증·권한 · 누구인지, 이 일을 해도 되는지(RBAC)",
+      "고치는 입장 검사 · 기본값·라벨을 채운다",
+      "막는 입장 검사 · 규칙을 어기면 거절한다",
+      "저장 · etcd 에 '원하는 상태'로 적힌다",
+      "컨트롤러 · 차이를 보고 파드를 만들고 노드에 배치한다"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "어떤 규칙을 둘지는 플랫폼 팀이 쓰는 팀들과 같이 정합니다 {추론}. 개발자는 **수천 노드에서도 느려지지 않고, 죽었다 살아나도 같은 결과를 내는** 컨트롤러·웹훅을 짜고 운영합니다 {추론}. 웹훅이 죽으면 클러스터 전체의 생성 요청이 막힐 수 있어 실패 정책(failurePolicy)·시간 제한을 고르는 것까지가 일입니다.[7] 최소선은 Kubebuilder 로 CRD 하나와 컨트롤러를 만들고, validating webhook 을 kind 클러스터에 붙여 본 경험.",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    7,
+    28
+   ],
+   "study": [
+    "k8s-in-action-ko",
+    "kubebuilder",
+    "programming-k8s",
+    "wiki-k8s"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and maintain one of the largest traffic shaping and load balancing deployments using Envoy, while building service meshes and service discovery systems to handle massive scale",
+   "short": "Envoy 프록시로 서비스 사이·바깥 요청을 나누고 조절하며, 서비스끼리 서로를 찾는 장치(메시·디스커버리)를 만드는 일.",
+   "why": "Grok 앱·API 로 들어오는 요청과 회사 안 서비스끼리의 호출이 모두 이 길을 지납니다 {추론}. 공고는 이 배포를 '가장 큰 것 중 하나'라고 적었습니다.[1] Envoy 를 만든 Lyft 의 Matt Klein 은 서비스 호출이 실패·지연할까 두려워하던 문제를 풀려고, 그리고 관측을 얻으려고 Envoy 를 만들었다고 발표했습니다.[11]",
+   "actually": {
+    "items": [
+     "**Envoy** — 서비스 옆이나 경계에 서는 프록시. 요청을 받아 재시도·시간 제한·회로 차단기(실패가 이어지면 잠시 끊기)를 걸고 넘긴다.[8]",
+     "**부하 분산 방식** — 라운드로빈·가중치·'둘 중 덜 바쁜 쪽'(least request, P2C)·해시. 요청 무게가 다르면 방식에 따라 밀리는 정도가 크게 달라진다(아래 예).[10]",
+     "**traffic shaping** — 새 버전에 1% 만 보내기, 초당 요청 수 제한, 우선순위 나누기 {추론}.",
+     "**서비스 디스커버리** — 서비스 주소 목록이 바뀔 때 Envoy 수천 개에 새 목록을 밀어 주는 제어면(control plane). Envoy 는 이 통신을 xDS 라는 API 로 받는다.[9]",
+     "**서비스 메시** — 모든 서비스 옆에 Envoy 를 붙여 암호화(mTLS)·재시도·지표를 코드 수정 없이 얻는 구조.[8][11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "요청 무게가 다를 때 분산 방식 비교",
+     "body": "서버 10대에 요청 10만 건, 4건 중 1건은 8배 무겁다고 가정했습니다. 라운드로빈은 무거운 요청이 한 서버에 몰리는 것을 모르고, '무작위로 둘 고른 뒤 덜 바쁜 쪽'은 그것만으로 밀림이 크게 줄어듭니다(마지막 순간 가장 밀린 서버의 대기량, 직접 돌린 출력).",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\nN_HOSTS, N_REQ = 10, 100_000\ncost = [random.choice([1, 1, 1, 8]) for _ in range(N_REQ)]\ndef run(pick):\n    load = [0] * N_HOSTS\n    for i, c in enumerate(cost):\n        h = pick(i, load)\n        load[h] += c\n        for k in range(N_HOSTS):\n            load[k] = max(0, load[k] - 0.3)\n    return max(load)\nrr = run(lambda i, load: i % N_HOSTS)\nrnd = run(lambda i, load: random.randrange(N_HOSTS))\ndef p2c(i, load):\n    a, b = random.sample(range(N_HOSTS), 2)\n    return a if load[a] <= load[b] else b\ntwo = run(p2c)\nprint(f\"라운드로빈 최대 대기 {rr:6.1f}\")\nprint(f\"무작위     최대 대기 {rnd:6.1f}\")\nprint(f\"둘 중 덜 바쁜 쪽(P2C) 최대 대기 {two:6.1f}\")\n# 라운드로빈 최대 대기   58.0\n# 무작위     최대 대기   90.6\n# 둘 중 덜 바쁜 쪽(P2C) 최대 대기   14.8"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "사용자 요청 하나가 서비스에 닿기까지",
+     "steps": [
+      "경계 · 바깥 요청이 경계 Envoy 에 닿는다",
+      "규칙 · 경로·버전 비율·속도 제한을 적용한다",
+      "목록 · 제어면이 xDS 로 준 서버 목록에서 고른다",
+      "분산 · 덜 바쁜 서버로 보내고, 실패하면 정해진 만큼 재시도한다",
+      "서비스 옆 Envoy · 암호화를 풀고 지표·추적을 남긴다"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "Envoy 자체(C++)를 고치기보다 **설정·제어면·디스커버리 시스템을 만드는** 쪽이 주 일일 가능성이 큽니다 {추론} — 공고가 요구 언어로 Go·Rust·Python 을 적었고, Envoy 의 Go 제어면 라이브러리가 공개돼 있습니다.[1][9] 재시도는 잘못 걸면 장애를 키운다는 점(재시도 폭주)을 설계에서 막는 것까지가 이 자리의 몫입니다.[11] 최소선은 Envoy 두 개 앞에 서버 세 대를 두고, 서버를 죽였다 살렸을 때 목록이 바뀌는 것을 직접 본 경험.",
+   "refs": [
+    1,
+    8,
+    9,
+    10,
+    11
+   ],
+   "study": [
+    "envoy-docs",
+    "envoy-xds",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Scale data platforms and observability systems (logging, tracing, metrics) to support exabyte-scale data processing and provide deep insights into system performance",
+   "short": "엑사바이트 단위 데이터를 다루는 데이터 플랫폼과 로그·추적·지표 시스템이 커져도 버티게 만드는 일.",
+   "why": "같은 회사 관측 팀 공고는 시계열 수십억 개·로그 페타바이트를 엄격한 성능·가용성 요건으로 다룬다고 적었습니다.[3] 학습 데이터와 학습 중 기록이 커질수록 데이터 플랫폼도 함께 커져야 합니다 {추론}. 이 공고는 그 규모를 엑사바이트로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**세 가지 신호** — 지표(숫자의 시계열)·로그(사건 기록)·추적(요청 하나가 거친 서비스들의 경로).[13]",
+     "**무엇을 볼지** — 지연·트래픽·오류·포화 네 가지가 기본이다.[12]",
+     "**카디널리티(라벨 조합 수)** — 라벨 값의 조합마다 새 시계열이 생긴다. 파드 id 같은 라벨 하나가 시계열을 수십 배로 늘린다(아래 예).[14]",
+     "**추적의 표본 추출** — 요청 전부를 기록하지 않고 일부만 남겨도 문제를 찾을 수 있게 한다(구글 Dapper).[15]",
+     "**수집 길** — 수집기 → 큐(Kafka 같은 것) → 저장(시계열 DB·ClickHouse 같은 것). 같은 회사 관측 공고가 이 도구들을 적었다.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "라벨 하나가 시계열 수를 몇 배로 만드나",
+     "body": "클러스터 4개 × 클러스터당 노드 25,000대 × GPU 8장 × 지표 30종이라고 가정했습니다(실제 구성은 공개되지 않음). 노드당 50개인 pod_uid 라벨을 붙이는 순간 50배가 됩니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "labels = {\"cluster\": 4, \"node\": 25_000, \"gpu\": 8, \"metric\": 30}\nseries = 1\nfor k, v in labels.items():\n    series *= v\nprint(f\"시계열 수 = {' × '.join(f'{v:,}' for v in labels.values())} = {series:,}\")\nper_sec = series / 10\nbytes_day = per_sec * 86400 * 1.5\nprint(f\"10초 간격이면 초당 {per_sec:,.0f} 점, 점당 1.5바이트로 압축해도 하루 {bytes_day/1e12:.2f} TB\")\nlabels2 = dict(labels, pod_uid=50)\ns2 = 1\nfor v in labels2.values():\n    s2 *= v\nprint(f\"pod_uid 라벨 하나(노드당 50개) 더하면 {s2:,} 개 — {s2//series}배\")\n# 시계열 수 = 4 × 25,000 × 8 × 30 = 24,000,000\n# 10초 간격이면 초당 2,400,000 점, 점당 1.5바이트로 압축해도 하루 0.31 TB\n# pod_uid 라벨 하나(노드당 50개) 더하면 1,200,000,000 개 — 50배"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "서비스의 숫자 하나가 대시보드에 뜨기까지",
+     "steps": [
+      "계측 · 코드가 지표·로그·추적을 남긴다(OpenTelemetry 같은 표준)",
+      "수집 · 노드마다 수집기가 모은다",
+      "완충 · 큐에 넣어 몰릴 때 버틴다",
+      "저장 · 시계열 DB·로그 저장소에 압축해 넣는다",
+      "질의 · 대시보드·경보가 묻는다"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "어떤 지표를 남길지는 각 팀이 정하고, 이 자리는 **모이는 길·저장·질의가 몇 배로 커져도 버티게** 하는 쪽입니다 {추론}. 비용을 터뜨리는 라벨을 막는 규칙(위 입장 검사기와 같은 방식)을 두는 것도 일입니다 {추론}. 최소선은 Prometheus·OpenTelemetry Collector 로 서비스 몇 개의 지표·추적을 모으고, 카디널리티가 커질 때 무엇이 느려지는지 재 본 경험.",
+   "refs": [
+    1,
+    3,
+    12,
+    13,
+    14,
+    15
+   ],
+   "study": [
+    "otel-docs",
+    "learning-otel",
+    "sre-book",
+    "dapper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive reliability, standardization, and performance by building and refining systems with a pedantic focus on quality and scalability",
+   "short": "팀마다 제각각인 방식을 하나로 맞추고, 사소한 품질까지 따져 신뢰성·성능을 끌어올리는 일.",
+   "why": "공용 바닥은 한 군데 실수가 회사 모든 팀에 번집니다 {추론}. 같은 회사 관측 공고도 계측·경보의 모범 사례를 회사 전체에 정하고 지키게 하는 일을 적었습니다.[3] 'pedantic(꼼꼼하다 못해 까다로운)'이라는 낱말을 공고가 일부러 골랐습니다.[1]",
+   "actually": {
+    "items": [
+     "**표준화** — 서비스마다 같은 배포 틀·같은 지표 이름·같은 상태 확인 주소를 쓰게 한다 {추론}.",
+     "**신뢰성 목표** — '성공 응답 99.9%' 같은 SLO 를 두고, 남은 실패 허용량(error budget)으로 새 기능과 안정화의 순서를 정한다.[21]",
+     "**성능** — 평균이 아니라 느린 꼬리(p99)를 본다. 요청 하나가 여러 서버를 거치면 한 서버의 느림이 전체를 느리게 한다 {추론}.",
+     "**품질** — 설정 변경도 코드처럼 리뷰·시험·단계 배포를 거친다 {추론}."
+    ]
+   },
+   "how_far": "규칙을 문서로 쓰는 데서 끝나지 않고 **어기기 어렵게 도구로 만드는 것**(템플릿·검사기·기본값)까지입니다 {추론}. 면접에서는 '무엇을 표준으로 정했고 몇 팀이 따라왔으며 장애가 얼마나 줄었나'를 숫자로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    21
+   ],
+   "study": [
+    "sre-book",
+    "sre-workbook-slo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage and optimize large-scale storage systems, including key-value stores, relational databases, and network file systems or object stores (open-source, cloud-managed, and in-house solutions)",
+   "short": "키-값 저장소·관계형 DB·네트워크 파일 시스템·객체 저장소를 크게 운영하고 빠르고 싸게 다듬는 일.",
+   "why": "AI 회사의 저장소는 학습 데이터·체크포인트(학습 중간 저장본)·서비스 데이터가 함께 얹힙니다 {추론}. 같은 회사 플랫폼 인프라 공고는 파일 시스템까지 내려가 성능을 분석하는 일을 적었고, 쿠버네티스 저장소 연결(CSI)을 요구했습니다.[2] 공고는 오픈소스·클라우드 관리형·사내 제작을 모두 적어 한 가지 제품에 묶이지 않음을 밝혔습니다.[1]",
+   "actually": {
+    "items": [
+     "**키-값 저장소** — 키로 빠르게 읽고 쓰는 저장소. 노드를 늘릴 때 키를 어떻게 다시 나누나가 핵심이다(아래 예).[17]",
+     "**관계형 DB** — 복제·백업·스키마 변경·느린 질의 찾기 {추론}.",
+     "**네트워크 파일 시스템·객체 저장소** — 여러 서버가 같은 파일을 보거나, 큰 파일을 HTTP 로 넣고 꺼내는 저장소. 처리량·일관성·비용이 서로 맞바뀐다.[16]",
+     "**복제와 장애** — 같은 데이터를 여러 곳에 두고, 일부가 죽어도 읽고 쓸 수 있게 한다.[16][17]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "노드를 하나 늘릴 때 옮겨야 하는 키",
+     "body": "키 10만 개를 4대에서 5대로 늘립니다. 나머지(mod) 방식은 거의 전부가 자리를 옮기고, 일관 해싱은 새 노드 몫인 약 1/5 만 옮깁니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import hashlib, bisect, collections\ndef h(s):\n    return int(hashlib.md5(s.encode()).hexdigest(), 16)\ndef ring(nodes, vnodes=100):\n    r = sorted((h(f\"{n}#{v}\"), n) for n in nodes for v in range(vnodes))\n    return [k for k, _ in r], [n for _, n in r]\ndef owner(rk, key):\n    ks, ns = rk\n    i = bisect.bisect(ks, h(key)) % len(ks)\n    return ns[i]\nkeys = [f\"ckpt/{i}\" for i in range(100_000)]\nr4 = ring([\"s1\", \"s2\", \"s3\", \"s4\"])\nr5 = ring([\"s1\", \"s2\", \"s3\", \"s4\", \"s5\"])\nmoved = sum(owner(r4, k) != owner(r5, k) for k in keys)\nmod_moved = sum(h(k) % 4 != h(k) % 5 for k in keys)\nprint(f\"노드 4→5대: 일관 해싱 이동 {moved/len(keys):.1%}, 나머지(mod) 방식 이동 {mod_moved/len(keys):.1%}\")\nprint(\"노드별 키 수:\", dict(sorted(collections.Counter(owner(r5, k) for k in keys).items())))\n# 노드 4→5대: 일관 해싱 이동 16.9%, 나머지(mod) 방식 이동 79.9%\n# 노드별 키 수: {'s1': 20715, 's2': 18988, 's3': 22243, 's4': 21122, 's5': 16932}"
+    }
+   ],
+   "how_far": "모든 저장소를 처음부터 만들 일은 드물고, **고르고·운영하고·병목을 찾아 고치는** 쪽이 많습니다 {추론}. 다만 사내 제작(in-house)이 적혀 있어 필요하면 직접 만드는 쪽도 열려 있습니다.[1] 최소선은 복제·분할·일관성 모델을 설명하고, 한 저장소(예: PostgreSQL·Redis·MinIO)를 여러 대로 띄워 노드 하나를 죽였을 때 무슨 일이 나는지 직접 본 경험.",
+   "refs": [
+    1,
+    2,
+    16,
+    17
+   ],
+   "study": [
+    "ddia-ko",
+    "dynamo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to miscellaneous quality-of-life improvements that empower developers and streamline workflows",
+   "short": "빌드·배포·디버깅처럼 개발자가 매일 겪는 작은 불편을 줄이는 잡다한 개선을 맡는 일.",
+   "why": "공고의 우대 줄이 Bazel(빌드)·Buildkite(CI)·Argo(배포·작업 흐름)를 적어, 이 팀이 개발 도구 길도 함께 맡는다는 것을 보여 줍니다.[1] 같은 회사 플랫폼 인프라 공고도 '팀 생산성 도구'를 업무로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**빌드 속도** — Bazel 은 바뀐 부분만 다시 빌드하고 결과를 캐시·원격 실행으로 나눈다.[18]",
+     "**CI** — Buildkite 는 회사 서버에서 도는 에이전트가 파이프라인 단계를 받아 실행한다.[19]",
+     "**배포** — Argo CD 는 git 에 적힌 상태로 클러스터를 맞춘다(GitOps). 위 컨트롤러 고리와 같은 생각이다.[20]",
+     "**작은 개선 예** — 로컬에서 클러스터 로그 한 번에 보기, 실패한 CI 단계만 다시 돌리기 {추론}."
+    ]
+   },
+   "how_far": "무엇이 가장 불편한지는 **쓰는 개발자에게 묻고 재서** 고릅니다 {추론}. 최소선은 자기 팀 CI 시간을 재서 어디가 느린지 찾아 줄여 본 경험 하나.",
+   "refs": [
+    1,
+    2,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "bazel-docs",
+    "argo-cd"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of industry experience working with large-scale, high-throughput distributed systems, compute platforms, or data infrastructure",
+   "short": "많은 요청·데이터를 처리하는 분산 시스템·계산 플랫폼·데이터 인프라 실무 2년 이상.",
+   "why": "업무 여섯 줄이 모두 '커져도 버티게'를 말해서, 규모가 큰 시스템을 직접 다뤄 본 경력을 기본으로 둡니다.[1] 같은 회사 시니어 플랫폼 인프라 공고는 5년을 요구해, 이 자리는 그보다 낮은 단계로 열린 것으로 보입니다.[2] {추론}",
+   "actually": {
+    "items": [
+     "**분산 시스템** — 여러 서버가 나눠 일하고 일부가 죽어도 버티는 서비스.[16]",
+     "**계산 플랫폼** — 쿠버네티스·배치 작업 스케줄러처럼 남의 일을 돌려 주는 시스템 {추론}.",
+     "**데이터 인프라** — 수집·큐·저장·질의 파이프라인 {추론}."
+    ]
+   },
+   "how_far": "셋 중 하나를 실무로 깊게 했으면 맞습니다 {추론}. 경력 기간보다 **'초당 몇 건·몇 TB 를 다뤘고 어디서 막혀 무엇을 고쳤나'**를 숫자로 말할 수 있는지가 거름망입니다 {추론}.",
+   "level": {
+    "basic": "API 서버나 배치 작업을 만들고 지표로 상태를 볼 수 있다",
+    "work": "여러 대로 나뉜 서비스를 운영하며 장애·병목을 직접 찾아 고쳐 봤다",
+    "team": "초당 수만 건 이상이나 수백 TB 이상을 다루는 플랫폼을 설계·운영해 봤다"
+   },
+   "refs": [
+    1,
+    2,
+    16
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Golang, Rust, or Python.",
+   "short": "Go·Rust·Python 중 하나를 실무에서 써 본 경험.",
+   "why": "쿠버네티스·컨트롤러 도구 대부분이 Go 로 쓰여 있고, 같은 회사 관측 공고는 Go·Rust·Scala, 플랫폼 공고는 C·C++·Rust 를 요구합니다.[2][3][28] Python 은 자동화·도구 쪽에서 흔히 씁니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Go** — 컨트롤러·웹훅·제어면. Kubebuilder·client-go 가 Go 다.[28]",
+     "**Rust** — 성능이 중요한 수집기·프록시 쪽 {추론}.",
+     "**Python** — 운영 자동화·CLI·데이터 처리 {추론}."
+    ]
+   },
+   "how_far": "'or' 라서 하나면 됩니다.[1] 다만 쿠버네티스 확장을 하려면 Go 를 읽을 줄은 알아야 편합니다 {추론}.",
+   "level": {
+    "basic": "한 언어로 HTTP 서버·CLI 를 만들고 테스트를 짠다",
+    "work": "동시성(고루틴·async)·프로파일링으로 느린 곳을 찾아 고친다",
+    "team": "Go 로 컨트롤러·gRPC 서비스를, 또는 Rust 로 고성능 수집기를 운영 수준으로 만든다"
+   },
+   "refs": [
+    1,
+    2,
+    3,
+    28
+   ],
+   "study": [
+    "tucker-go",
+    "rust-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[22] 그래서 AI 인프라 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다 {추론}.",
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[23]",
+   "refs": [
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[24]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with modern developer tools (Bazel, Buildkite, Argo, Kubernetes), service meshes (Envoy), or observability frameworks",
+   "short": "Bazel·Buildkite·Argo·쿠버네티스, Envoy 메시, 관측 도구 중 무엇이든 익숙하면 좋다는 뜻.",
+   "why": "이 팀이 실제로 손대는 도구 목록으로 읽힙니다 — 업무의 쿠버네티스·Envoy·관측 줄과 그대로 겹칩니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**Bazel** — 큰 저장소(모노레포)를 빠르게 빌드하는 도구.[18]",
+     "**Buildkite** — 회사 서버에서 도는 CI.[19]",
+     "**Argo** — 쿠버네티스 위 배포(Argo CD)·작업 흐름(Argo Workflows).[20]",
+     "**Envoy·관측** — 업무 둘째·셋째 줄 참고.[8][13]"
+    ]
+   },
+   "how_far": "'familiarity' 라서 다 깊게 알 필요는 없고, **각 도구가 무슨 문제를 푸는지 말할 수 있고 하나 이상은 써 본** 정도면 됩니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    13,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "bazel-docs",
+    "argo-cd",
+    "envoy-docs",
+    "otel-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with large-scale storage systems (KV stores, RDBMS, object stores) or Kubernetes ecosystem development (controllers, plugins)",
+   "short": "큰 저장소 운영 경험이나, 쿠버네티스 컨트롤러·플러그인을 직접 만든 경험.",
+   "why": "업무 첫째 줄(컨트롤러·입장 검사기)과 다섯째 줄(저장소)을 미리 해 본 사람을 바로 쓰겠다는 뜻입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**쿠버네티스 확장 개발** — CRD·컨트롤러·웹훅, 스케줄러 플러그인, CSI·CNI 같은 저장소·네트워크 플러그인.[6][7][2]",
+     "**저장소** — 키-값·관계형·객체 저장소를 수십 대 이상으로 운영·튜닝.[16][17]"
+    ]
+   },
+   "how_far": "'or' 라서 둘 중 하나면 됩니다.[1] 오픈소스 오퍼레이터에 고친 코드를 올려 본 기록은 이 줄을 증명하기 좋은 재료입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    6,
+    7,
+    16,
+    17
+   ],
+   "study": [
+    "kubebuilder",
+    "programming-k8s",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Passionate about reliability, performance optimization, and building systems that scale seamlessly",
+   "short": "신뢰성·성능 최적화·매끄럽게 커지는 시스템을 만드는 일 자체를 좋아하는 사람.",
+   "why": "공용 바닥을 맡는 팀은 남이 만든 기능보다 '안 죽고 빠른 것'이 성과입니다 {추론}. 업무 넷째 줄의 'pedantic focus' 와 같은 말입니다.[1]",
+   "how_far": "면접에서는 **스스로 재서 찾은 병목을 고친 사례**(무엇을 쟀고, 몇 배 빨라졌나)로 보여 주는 것이 가장 확실합니다 {추론}. 구글 SRE 책의 감시·SLO 말로 설명할 수 있으면 좋습니다.[12][21]",
+   "refs": [
+    1,
+    12,
+    21
+   ],
+   "study": [
+    "sre-book",
+    "sre-workbook-slo"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency in Golang, Python, Rust, and/or gRPC",
+   "short": "Go·Python·Rust 를 능숙하게, 그리고 서비스 사이 호출 방식 gRPC 를 다룰 줄 아는 것.",
+   "why": "자격 줄의 언어를 '써 봤다'에서 '능숙하다'로 올린 줄이고, 여기에 gRPC 를 더했습니다.[1] gRPC 는 서비스가 서로의 함수를 부르듯 호출하게 하는 방식이고, Envoy 의 xDS 도 gRPC 위에서 돈다.[27][9]",
+   "actually": {
+    "items": [
+     "**gRPC** — `.proto` 파일에 함수와 메시지 모양을 적으면 여러 언어의 호출 코드가 만들어진다. HTTP/2 위에서 스트리밍도 된다.[27]",
+     "**시간 제한·재시도** — 호출마다 마감 시간(deadline)을 두고, 재시도는 멱등한 호출에만 건다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 Go 나 Python 으로 gRPC 서버·클라이언트를 만들고, 마감 시간이 지났을 때 무엇이 돌아오는지 확인해 본 것 {추론}.",
+   "refs": [
+    1,
+    9,
+    27
+   ],
+   "study": [
+    "grpc-intro",
+    "tucker-go",
+    "rust-book-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Kubernetes, Bazel, Buildkite, Argo, and/or Envoy",
+   "short": "쿠버네티스·Bazel·Buildkite·Argo·Envoy 를 실제로 써 본 경험.",
+   "why": "첫 우대 줄(익숙함)을 '경험'으로 올린 줄입니다 — 같은 도구 목록이 두 번 나올 만큼 이 팀이 매일 쓰는 도구입니다.[1] {추론}",
+   "how_far": "and/or 라서 하나 이상이면 됩니다.[1] 그중 쿠버네티스는 업무 첫 줄이어서 가장 무게가 큽니다 {추론}. 최소선은 kind 클러스터에 Argo CD 로 앱을 배포하고 Envoy 를 앞에 둔 작은 구성을 직접 띄워 본 경험.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "k8s-in-action-ko",
+    "argo-cd",
+    "envoy-docs",
+    "bazel-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Oobservability tools, service meshes, and large-scale storage systems",
+   "short": "관측 도구·서비스 메시·큰 저장소를 써 본 경험(공고 원문의 'Oobservability' 는 오타).",
+   "why": "업무의 Envoy·관측·저장소 세 줄을 다시 묶은 줄입니다.[1] 같은 회사 관측 공고가 적은 도구(Prometheus·Grafana·OpenTelemetry·VictoriaMetrics·ClickHouse·Kafka)가 이 회사에서 쓰는 쪽으로 보입니다.[3] {추론}",
+   "how_far": "셋을 다 깊게 할 필요는 없고, **하나를 깊게(운영·장애 경험), 나머지는 원리를 설명할 수 있는** 정도가 현실적입니다 {추론}.",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "otel-docs",
+    "envoy-docs",
+    "ddia-ko"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "쿠버네티스를 쓰다가 '이건 컨트롤러로 자동화하면 되겠다'는 생각이 드는 사람",
+   "남의 서비스가 잘 돌게 하는 바닥 일을 성과로 여기는 사람",
+   "p99 지연·카디널리티 같은 숫자를 직접 재 보고 고치는 것이 재미있는 사람",
+   "경력 2년 정도에서 대규모 인프라로 넘어가고 싶은 백엔드 개발자[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][22]",
+   "업무 범위가 쿠버네티스·트래픽·관측·저장소·개발 도구까지 넓다[1]",
+   "회사가 대면 근무를 우선한다고 밝혔다[5]",
+   "팀의 기술 발표·글이 공개되지 않아 내부 구성을 미리 알 수 없다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "validating webhook 서버가 죽으면 클러스터에 무슨 일이 생기고, 어떻게 설계해 막겠습니까?",
+   "a": "failurePolicy(Fail/Ignore), 시간 제한, 여러 대 띄우기, 시스템 네임스페이스 제외.[7]"
+  },
+  {
+   "q": "컨트롤러가 같은 이벤트를 두 번 받거나 중간에 죽었다 살아나면 어떻게 되나요?",
+   "a": "멱등한 reconcile, 원하는 상태와 지금 상태의 비교, 재큐.[6][28]"
+  },
+  {
+   "q": "서버 몇 대만 유독 밀립니다. 부하 분산 방식과 재시도 설정에서 무엇을 의심하나요?",
+   "a": "라운드로빈의 요청 무게 무시, least request(P2C), 재시도 폭주와 회로 차단기.[10][11]"
+  },
+  {
+   "q": "지표 저장소 비용이 한 달 새 열 배가 됐습니다. 무엇부터 보겠습니까?",
+   "a": "카디널리티가 큰 라벨 찾기, 수집 단계에서 막는 규칙.[14]"
+  },
+  {
+   "q": "키-값 저장소에 노드를 하나 더할 때 데이터 이동을 줄이는 방법은?",
+   "a": "일관 해싱·가상 노드, 복제본과 이동 중 읽기.[17]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Infrastructure (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966709002?gh_jid=8966709002",
+   "kind": "posting",
+   "date": "2026-12-01 게시 · 2026-12-16 조회",
+   "note": "SpaceXSI Infrastructure 팀 — 쿠버네티스 컨트롤러·입장 검사기, Envoy 트래픽·메시·디스커버리, 엑사바이트 데이터·관측, 저장소 · 경력 2년 · Go·Rust·Python · 기본급 $140,000~$225,000 · 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Sr. Software Engineer, Platform Infrastructure (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946103002",
+   "kind": "posting",
+   "date": "2026-11-30 게시 · 2026-12-16 조회",
+   "note": "슈퍼컴퓨팅 클러스터를 떠받치는 분산 시스템, GPU·커널·네트워크·파일 시스템 성능 분석, 팀 생산성 도구 · 시스템 프로그래밍 5년, 쿠버네티스(CNI·CSI·서비스 메시·Operator) · $180,000~$330,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. Software Engineer, Observability (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946360002",
+   "kind": "posting",
+   "date": "2026-11-30 게시 · 2026-12-16 조회",
+   "note": "시계열 수십억 개·로그 페타바이트, 지표·로그·추적·경보 플랫폼, 계측 모범 사례를 회사 전체에 · Go·Rust·Scala · Kafka·Prometheus·OpenTelemetry·VictoriaMetrics·ClickHouse · $180,000~$330,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Security Engineer, Kubernetes (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957282002",
+   "kind": "posting",
+   "date": "2026-11-30 게시 · 2026-12-16 조회",
+   "note": "X 와 SpaceXSI 를 함께 떠받치는 쿠버네티스 플랫폼 · 오퍼레이터·입장 검사·RBAC 점검 · $100,000~$198,000"
+  },
+  {
+   "n": 5,
+   "title": "SpaceXSI · Colossus",
+   "url": "https://x.ai/colossus",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "멤피스 122일 건설 · 92일 만에 GPU 20만 장으로 두 배 · 대면 근무 우선 · 사무실 팰로앨토·시애틀·멤피스·런던 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 6,
+   "title": "Kubernetes 문서 · Controllers",
+   "url": "https://kubernetes.io/docs/concepts/architecture/controller/",
+   "kind": "reference",
+   "note": "원하는 상태와 지금 상태를 비교해 맞추는 제어 고리"
+  },
+  {
+   "n": 7,
+   "title": "Kubernetes 문서 · Dynamic Admission Control",
+   "url": "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/",
+   "kind": "reference",
+   "note": "mutating·validating 웹훅, failurePolicy·timeoutSeconds, 웹훅 장애가 요청을 막을 수 있다는 주의"
+  },
+  {
+   "n": 8,
+   "title": "Envoy 문서 · Architecture overview",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/arch_overview",
+   "kind": "reference",
+   "note": "리스너·클러스터·재시도·회로 차단기·관측"
+  },
+  {
+   "n": 9,
+   "title": "Envoy 문서 · xDS REST and gRPC protocol",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol",
+   "kind": "reference",
+   "note": "제어면이 Envoy 에 설정·서버 목록을 밀어 주는 API(gRPC 스트림)"
+  },
+  {
+   "n": 10,
+   "title": "Envoy 문서 · Supported load balancers",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers",
+   "kind": "reference",
+   "note": "라운드로빈·least request(무작위 둘 중 덜 바쁜 쪽)·링 해시·Maglev"
+  },
+  {
+   "n": 11,
+   "title": "Matt Klein · Lyft's Envoy: Experiences Operating a Large Service Mesh (SREcon17 Americas)",
+   "url": "https://www.usenix.org/conference/srecon17americas/program/presentation/klein",
+   "kind": "reference",
+   "date": "2017-03",
+   "note": "Envoy 를 만든 이유(서비스 호출 실패·지연, 관측), 서비스 메시 운영 경험"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호(지연·트래픽·오류·포화)"
+  },
+  {
+   "n": 13,
+   "title": "OpenTelemetry 문서 · Observability primer",
+   "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+   "kind": "reference",
+   "note": "로그·지표·추적(span)의 뜻"
+  },
+  {
+   "n": 14,
+   "title": "Prometheus 문서 · Metric and label naming",
+   "url": "https://prometheus.io/docs/practices/naming/",
+   "kind": "reference",
+   "note": "라벨 값 조합마다 새 시계열 — 값이 끝없이 많은 라벨(사용자 id 등)을 쓰지 말라는 주의"
+  },
+  {
+   "n": 15,
+   "title": "Sigelman 외 · Dapper, a Large-Scale Distributed Systems Tracing Infrastructure (Google, 2010)",
+   "url": "https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/",
+   "kind": "reference",
+   "date": "2010",
+   "note": "요청 경로 추적과 표본 추출"
+  },
+  {
+   "n": 16,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly, 2017)",
+   "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
+   "kind": "reference",
+   "date": "2017",
+   "note": "복제·분할·일관성·저장 엔진"
+  },
+  {
+   "n": 17,
+   "title": "DeCandia 외 · Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)",
+   "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+   "kind": "reference",
+   "date": "2007",
+   "note": "일관 해싱·가상 노드·복제로 키-값 저장소를 나누는 법"
+  },
+  {
+   "n": 18,
+   "title": "Bazel 문서",
+   "url": "https://bazel.build/",
+   "kind": "reference",
+   "note": "증분 빌드·원격 캐시·원격 실행"
+  },
+  {
+   "n": 19,
+   "title": "Buildkite 문서 · Agent v3",
+   "url": "https://buildkite.com/docs/agent/v3",
+   "kind": "reference",
+   "note": "자체 서버에서 도는 에이전트가 파이프라인 단계를 실행"
+  },
+  {
+   "n": 20,
+   "title": "Argo CD 문서",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "kind": "reference",
+   "note": "git 의 선언된 상태로 쿠버네티스를 맞추는 GitOps 배포"
+  },
+  {
+   "n": 21,
+   "title": "Google SRE Workbook · Chapter 2 Implementing SLOs",
+   "url": "https://sre.google/workbook/implementing-slos/",
+   "kind": "reference",
+   "note": "SLO 와 error budget(100% − SLO), 예산으로 일의 순서를 정하는 정책"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 23,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 25,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 26,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 27,
+   "title": "gRPC 문서 · Introduction to gRPC",
+   "url": "https://grpc.io/docs/what-is-grpc/introduction/",
+   "kind": "reference",
+   "note": "proto 로 서비스 정의, 여러 언어 코드 생성, HTTP/2"
+  },
+  {
+   "n": 28,
+   "title": "The Kubebuilder Book",
+   "url": "https://book.kubebuilder.io/",
+   "kind": "reference",
+   "note": "Go 로 CRD·컨트롤러·웹훅을 만드는 공식 SIG 안내서"
+  }
+ ],
+ "caveat": "SpaceXSI(옛 xAI) Infrastructure 팀의 기술 발표·블로그는 찾지 못했습니다. 회사 자료는 이 공고, 같은 회사 플랫폼 인프라·관측·쿠버네티스 보안 공고, Colossus 소개 페이지입니다. 컨트롤러·입장 검사·Envoy·관측·저장소의 구체적 방법은 쿠버네티스·Envoy·OpenTelemetry·Prometheus 공식 문서와 Lyft·구글·아마존의 공개 발표·논문으로 \"보통 이런 것\"을 보였습니다. 예시의 클러스터 수·노드 수·규칙·요청 무게는 가정입니다.",
+ "resources": [
+  {
+   "id": "colossus",
+   "title": "Colossus",
+   "by": "SpaceXSI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://x.ai/colossus",
+   "why": "이 팀이 떠받치는 계산 자원이 얼마나 큰지 — 지원 전에 한 번 본다."
+  },
+  {
+   "id": "wiki-k8s",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "업무 첫 줄의 바탕 — 파드·디플로이먼트가 왜 Pending 에 머무는지 읽는 눈부터."
+  },
+  {
+   "id": "k8s-in-action-ko",
+   "title": "쿠버네티스 인 액션",
+   "by": "마르코 룩샤 · 강인호 외 옮김 · 에이콘출판 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=235962702",
+   "why": "업무 첫 줄·우대 '쿠버네티스 경험' — API 서버·컨트롤러·스케줄러가 안에서 어떻게 맞물리는지 한국어로."
+  },
+  {
+   "id": "kubebuilder",
+   "title": "The Kubebuilder Book",
+   "by": "Kubernetes SIGs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://book.kubebuilder.io/",
+   "why": "업무 '컨트롤러·admission plugin 만들기' 그 자체 — CRD·reconcile·웹훅을 Go 로 따라 만든다."
+  },
+  {
+   "id": "programming-k8s",
+   "title": "Programming Kubernetes",
+   "by": "Michael Hausenblas · Stefan Schimanski · O'Reilly · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/programming-kubernetes/9781492047094/",
+   "why": "우대 '쿠버네티스 생태계 개발' — client-go·informer·work queue 로 컨트롤러가 수천 객체에서도 버티는 원리."
+  },
+  {
+   "id": "envoy-docs",
+   "title": "Envoy 문서 · Architecture overview",
+   "by": "Envoy Proxy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/arch_overview",
+   "why": "업무 둘째 줄 — 부하 분산 방식·재시도·회로 차단기·관측이 Envoy 안에서 어떻게 생겼나."
+  },
+  {
+   "id": "envoy-xds",
+   "title": "Envoy xDS protocol",
+   "by": "Envoy Proxy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol",
+   "why": "업무 '서비스 디스커버리' — 제어면을 직접 만들 때 읽는 원본."
+  },
+  {
+   "id": "otel-docs",
+   "title": "OpenTelemetry 문서",
+   "by": "OpenTelemetry · CNCF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opentelemetry.io/docs/",
+   "why": "업무 '로그·추적·지표' — 계측 표준과 수집기(Collector) 구성을 익힌다."
+  },
+  {
+   "id": "learning-otel",
+   "title": "Learning OpenTelemetry",
+   "by": "Ted Young · Austin Parker · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/learning-opentelemetry/9781098147174/",
+   "why": "업무 셋째 줄 — 회사 전체에 관측을 깔 때의 수집 길·표본 추출·운영 결정."
+  },
+  {
+   "id": "dapper",
+   "title": "Dapper, a Large-Scale Distributed Systems Tracing Infrastructure",
+   "by": "Sigelman 외 · Google · 2010",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/",
+   "why": "업무 'tracing' 의 원전 — 큰 규모에서 추적을 싸게 남기는 표본 추출."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 정재부 외 옮김 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=299930005",
+   "why": "자격 '분산 시스템·데이터 인프라'와 업무 '저장소' — 복제·분할·일관성을 한국어로 한 권에."
+  },
+  {
+   "id": "dynamo",
+   "title": "Dynamo: Amazon's Highly Available Key-value Store",
+   "by": "DeCandia 외 · SOSP 2007",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+   "why": "업무 '키-값 저장소' — 일관 해싱·복제·장애 처리를 실제 시스템으로."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016(온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "업무 '신뢰성·표준화'의 언어 — 감시·경보·장애 대응·자동화."
+  },
+  {
+   "id": "sre-workbook-slo",
+   "title": "The Site Reliability Workbook · Implementing SLOs",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/implementing-slos/",
+   "why": "업무 넷째 줄 — 신뢰성을 숫자 목표로 두고 일의 순서를 정하는 법."
+  },
+  {
+   "id": "bazel-docs",
+   "title": "Bazel Documentation",
+   "by": "Google · Bazel",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://bazel.build/",
+   "why": "우대 'Bazel' — 큰 저장소 빌드를 캐시·원격 실행으로 빠르게 만드는 법."
+  },
+  {
+   "id": "argo-cd",
+   "title": "Argo CD 문서",
+   "by": "Argo Project",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "why": "우대 'Argo' — git 에 적은 상태로 클러스터를 맞추는 배포(GitOps)."
+  },
+  {
+   "id": "grpc-intro",
+   "title": "Introduction to gRPC",
+   "by": "gRPC 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grpc.io/docs/what-is-grpc/introduction/",
+   "why": "우대 'gRPC' — proto 로 서비스를 정의하고 호출 코드를 만드는 첫걸음."
+  },
+  {
+   "id": "tucker-go",
+   "title": "Tucker의 Go 언어 프로그래밍 (2판)",
+   "by": "공봉식 · 골든래빗 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=Tucker%EC%9D%98%20Go%20%EC%96%B8%EC%96%B4%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D",
+   "why": "자격 'Go' — 쿠버네티스 도구를 읽고 쓰기 위한 Go 기본기를 한국어로."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language 한국어 번역",
+   "by": "Rust 커뮤니티",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://doc.rust-kr.org/",
+   "why": "자격 'Rust' — 고성능 수집기·도구 쪽을 노린다면."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "쿠버네티스 안을 들여다보기",
+   "time": "2~3주",
+   "goal": "kubectl apply 한 줄이 API 서버·입장 검사·etcd·컨트롤러·스케줄러를 거치는 길을 그림으로 설명할 수 있다.",
+   "resources": [
+    "wiki-k8s",
+    "k8s-in-action-ko",
+    "tucker-go"
+   ],
+   "task": "kind 로 노드 3대 클러스터를 띄우고, 메모리 한도가 노드보다 큰 파드를 만들어 Pending 이유를 읽는다. 디플로이먼트를 지웠다 만들며 이벤트 순서를 기록한다."
+  },
+  {
+   "title": "컨트롤러와 입장 검사기 만들기",
+   "time": "3~4주",
+   "goal": "Go 로 CRD·컨트롤러·validating webhook 을 만들어 클러스터에 붙인다.",
+   "resources": [
+    "kubebuilder",
+    "programming-k8s"
+   ],
+   "task": "Kubebuilder 로 가상의 TrainingJob 자원(복제 수·GPU 수)을 만들고, 컨트롤러가 그 수만큼 파드를 맞추게 한다. 팀 라벨이 없으면 거절하는 웹훅을 붙이고, 웹훅을 꺼서 failurePolicy 에 따라 무엇이 달라지는지 기록한다."
+  },
+  {
+   "title": "트래픽 나누기",
+   "time": "2~3주",
+   "goal": "Envoy 로 부하 분산 방식·재시도·회로 차단을 바꾸며 차이를 숫자로 보인다.",
+   "resources": [
+    "envoy-docs",
+    "envoy-xds",
+    "grpc-intro"
+   ],
+   "task": "응답 시간이 다른 가짜 gRPC 서버 5대 앞에 Envoy 를 두고, 라운드로빈과 least request 의 p99 지연을 부하 도구로 잰다. 서버 하나를 느리게 만들어 재시도 설정이 지연을 어떻게 키우는지 본다."
+  },
+  {
+   "title": "관측 길 깔기",
+   "time": "2~3주",
+   "goal": "지표·로그·추적을 한 곳에 모으고, 카디널리티가 비용에 주는 영향을 잰다.",
+   "resources": [
+    "otel-docs",
+    "learning-otel",
+    "sre-book",
+    "dapper"
+   ],
+   "task": "3단계 구성에 OpenTelemetry Collector·Prometheus 를 붙여 황금 신호 대시보드를 만든다. 요청 id 라벨을 일부러 붙였다 떼며 시계열 수와 메모리 사용을 비교해 표로 남긴다."
+  },
+  {
+   "title": "저장소와 신뢰성",
+   "time": "3주 + 계속",
+   "goal": "복제·분할·일관성을 설명하고, 노드 장애 때 무슨 일이 나는지 직접 보인다.",
+   "resources": [
+    "ddia-ko",
+    "dynamo",
+    "sre-workbook-slo"
+   ],
+   "task": "위 일관 해싱 예제를 복제본 3개짜리 작은 키-값 저장소로 키우고, 노드 하나를 죽였을 때 읽기 성공률을 잰다. 그 결과로 SLO 하나와 error budget 계산을 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 $140,000~$225,000** 이 적혀 있다 — 주식·보너스는 따로, 수준은 사람마다 정한다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$140,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 공고 원문. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$225,000",
+    "amount": 30938,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 회사 Sr. Software Engineer, Platform Infrastructure",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "시니어·시스템 프로그래밍 5년, 팰로앨토. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 회사 Sr. Software Engineer, Observability",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "관측 플랫폼, 팰로앨토. 막대는 하한 [3]"
+   },
+   {
+    "label": "같은 회사 Security Engineer, Kubernetes",
+    "value": "$100,000~$198,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 쿠버네티스 플랫폼의 보안, 팰로앨토. 막대는 하한 [4]"
+   }
+  ],
+  "how": "기본급만 적혀 있고, 주식·장기 현금 보상·재량 보너스는 '대상이 될 수 있다'고만 적었다 [1]. 같은 회사 시니어 인프라 공고($180,000~)보다 범위가 낮아 경력 2년대부터 여는 단계로 보인다 {추론}. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 조회) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [25], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [26]. 이 팀이 어느 건물에 앉는지는 확인되지 않았다 {추론}."
+ }
+}
