@@ -1,0 +1,996 @@
+{
+ "id": "openai-applied-ai-engineer-tokyo",
+ "company": "OpenAI",
+ "role": "Applied AI 엔지니어 (도쿄)",
+ "team": "Go To Market · Technical Success — Applied AI Engineering (도쿄)",
+ "jobs": [
+  "ats-ashby:OpenAI:4762783e-61e1-4d36-af1d-8dee3c5f70e2"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "일본 기업의 제품·개발 팀 옆에서 OpenAI 모델로 **AI 기능과 시스템을 직접 짜고, 평가로 재고, 운영까지 올리는** 고객 현장 엔지니어입니다.[1] 한 고객에서 배운 것은 재사용 도구와 제품 피드백으로 돌려줍니다.[1][4]",
+  "env": "영업 조직 안의 Technical Success 팀이고, 도쿄 사무실 주 3일 출근입니다.[1] 일본 고객은 메루카리·라쿠텐·LINE 야후처럼 **자기 서비스 안에** AI 기능을 넣어 왔고[14][15][16], 도입 전 보안·데이터 조건을 꼼꼼히 따집니다.[15][16]",
+  "oneline": "코드를 직접 짜는 고객 대면 엔지니어 — 성과는 시연이 아니라 **운영 중인 시스템과 계속 쓰이는지**로 잡히고, 일본어·영어가 둘 다 필요합니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "You’ll work directly with product and engineering teams in Japan to build, evaluate, and launch AI features in the products their external and internal customers use every day.",
+   "short": "일본 회사의 제품·개발 팀 옆에 붙어, 그 회사 고객이 매일 쓰는 앱에 AI 기능을 넣고 재고 내보내는 일.",
+   "why": "이 줄은 같은 팀의 미국·독일 공고에는 없고 도쿄 공고에만 맨 앞에 붙었습니다.[1][2] OpenAI 는 2024년 아시아 첫 사무실을 도쿄에 열었고[17], 공개된 일본 고객 사례도 사내 도구보다 **자기 서비스 안의 기능**이 많습니다 — 메루카리의 출품 도우미, LINE 야후의 LINE AI 어시스턴트·야후 검색 요약, 라쿠텐의 고객 문의 자동 답변.[14][15][16]",
+   "actually": {
+    "intro": "일본 고객이 공개한 '제품 안의 AI 기능'입니다.",
+    "items": [
+     "**메루카리 AI 출품 지원** — 사진을 올리면 분류를 고르고 제목·설명을 써 준다. 기획부터 출시까지 약 두 달, 분당 수백 건이 만들어진다.[14]",
+     "**메루카리 AI 어시스턴트** — 안 팔린 상품에 '이렇게 고치면 잘 팔린다'를 제안. 잘 팔린 상품 분석은 큰 모델로 미리, 화면의 제안은 가벼운 모델로.[14]",
+     "**LINE AI 어시스턴트** — LINE 앱 안의 유료 대화 서비스. 야후 검색에서는 맛집·상품 후기 요약과 여행 일정 만들기.[16]",
+     "**라쿠텐 고객 문의** — 사내 지식 문서를 찾아 붙이는 방식(RAG, 검색 증강 생성)으로 며칠 걸리던 답을 자동으로.[15]",
+     "출시 뒤에도 잰다 — 메루카리는 AI 가 쓴 설명과 사람이 실제로 올린 설명을 견주며 기능을 고쳤다.[14]"
+    ]
+   },
+   "how_far": "기능의 주인은 고객 회사의 제품 팀입니다. 이 자리는 그 팀과 **같이 코드를 짜고 평가를 세워 출시까지 가게 돕는** 쪽이고, 출시 뒤 운영은 고객 팀이 맡도록 넘깁니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    14,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "mercari-story",
+    "oai-agents-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner directly with enterprise customers to identify high-value opportunities and translate them into technical architectures, implementation plans, evaluation strategies, and measurable success criteria.",
+   "short": "고객과 '어디에 AI 를 쓰면 값이 큰가'를 고르고, 구조·일정·평가 방법·성공 숫자를 먼저 합의하는 일.",
+   "why": "OpenAI 의 고객 현장 조직은 일을 **찾기 → 시제품 → 검증 → 운영 시작 → 확장** 다섯 단계로 나누고, 성공을 처음에 합의한 **측정할 수 있는 업무 결과**로 정합니다. 기존 제품 기능으로 되는 일이면 맞춤 구축을 하지 않습니다.[5] 같은 조직 책임자는 '결과부터 정한다'를 첫 원칙으로 꼽았습니다.[4]",
+   "actually": {
+    "items": [
+     "**후보 고르기** — 값(얼마나 자주·얼마나 비싼 일인가) × 난이도(데이터가 있나, 틀리면 얼마나 위험한가)로 줄 세운다 {추론}.",
+     "**성공 숫자** — '정확도 90% 이상, 응답 p95 3초 안, 상담원 처리 시간 30% 감소'처럼 고객 업무 숫자로 적는다(숫자는 예) {추론}.",
+     "**평가 계획을 먼저** — '좋다'의 정의와 골든셋(정답을 단 예제 묶음)을 만드는 일부터 시작한다.[8]",
+     "**하지 않을 일 적기** — 기존 기능으로 되는 일은 맞춤 구축 대상에서 뺀다.[5]"
+    ]
+   },
+   "how_far": "사업 우선순위는 고객 임원이 정합니다. 이 자리는 **기술적으로 되는지·얼마나 걸리는지·무엇으로 잴지**를 근거와 함께 내놓는 사람입니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    8
+   ],
+   "study": [
+    "fde-openai",
+    "oai-evals-business"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, build, and deploy AI systems that solve important customer problems and produce measurable business outcomes.",
+   "short": "고객의 중요한 문제를 푸는 AI 시스템을 설계·구축·배포하고, 그 효과가 사업 숫자로 보이게 하는 일.",
+   "why": "팀 소개는 성공을 '활동이나 멋진 시연'이 아니라 **운영 중인 시스템·지속 사용·고객이 본 효과**로 잰다고 못 박았습니다.[1] OpenAI 고객 현장 책임자도 기업 AI 가 막히는 곳의 약 80% 는 모델이 아니라 배포라고 말했습니다.[7]",
+   "actually": {
+    "items": [
+     "**단순한 것부터** — 한 번 부르는 프롬프트 → 정해진 순서의 워크플로 → 스스로 도구를 고르는 에이전트 순으로, 필요할 때만 복잡하게.[21][24]",
+     "**에이전트 부품** — 모델·도구(함수 호출)·지시문, 그리고 가드레일(막는 규칙)과 사람 확인 단계.[24]",
+     "**재사용** — OpenAI 는 맞춤 코드의 약 90% 를 걷어내고 공통 부품으로 바꿔, 첫 배포에 두 달 걸린 일을 두 번째 팀은 하루에 했다고 밝혔다.[4]"
+    ]
+   },
+   "how_far": "시스템 전체를 혼자 맡는다기보다 **핵심 AI 부분을 짜고 고객 팀이 이어받을 수 있게 만드는** 수준입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    7,
+    21,
+    24
+   ],
+   "study": [
+    "oai-agents-guide",
+    "building-agents",
+    "ai-engineering"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work hands-on in code to build prototypes, evaluation harnesses, reference implementations, integrations, and production accelerators.",
+   "short": "직접 코드를 짜서 시제품·평가 도구·참고 구현·연동 코드·운영용 가속 도구를 만드는 일.",
+   "why": "팀 소개가 '코드를 쓰고 디버깅하고 평가 시스템을 만든다'고 적었고[1], 자격 줄에도 '관리만이 아니라 코드에 직접 기여한 것'을 따로 묻습니다.[1]",
+   "actually": {
+    "items": [
+     "**시제품** — 고객 데이터 일부로 짧은 기간 안에 돌아가는 화면이나 API {추론}.",
+     "**평가 도구(eval harness)** — 골든셋을 넣으면 모델 답을 채점해 점수·실패 목록을 뽑는 스크립트. 프롬프트·모델을 바꿀 때마다 다시 돌린다.[8][9]",
+     "**참고 구현** — 고객 개발자가 베껴 쓸 수 있는 깨끗한 예제 저장소 {추론}.",
+     "**연동** — 고객 사내 시스템(인증·문서 저장소·티켓 시스템)과 잇는 코드 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "작은 평가 도구 — 일본어 전각 숫자 하나로 점수가 갈린다",
+     "body": "가짜 데이터 5건으로 주문번호를 뽑는 기능을 채점했습니다. 모델이 '１２３４５'(전각)를 돌려주면 그냥 비교하면 오답이 됩니다. NFKC 정규화를 넣자 60% → 80%, 남은 실패는 진짜 오답 하나입니다(직접 돌린 출력). 점수가 낮으면 채점 규칙부터 의심하는 것이 오류 분석의 첫걸음입니다.[8][20]",
+     "lang": "python",
+     "code": "import unicodedata, statistics\n\ngolden = [\n    {\"q\": \"注文番号１２３４５の配送状況は？\", \"want\": \"12345\", \"got\": \"１２３４５\", \"ms\": 820},\n    {\"q\": \"Order 777 where is it?\",           \"want\": \"777\",   \"got\": \"777\",       \"ms\": 640},\n    {\"q\": \"注文番号 ９０２１ キャンセルしたい\", \"want\": \"9021\",  \"got\": \"9021\",      \"ms\": 910},\n    {\"q\": \"返品したいです\",                    \"want\": \"\",      \"got\": \"0000\",      \"ms\": 700},\n    {\"q\": \"注文番号５５５の領収書\",            \"want\": \"555\",   \"got\": \"555\",       \"ms\": 2400},\n]\n\ndef norm(s):\n    return unicodedata.normalize(\"NFKC\", s).strip()\n\ndef grade(row, use_norm):\n    got = norm(row[\"got\"]) if use_norm else row[\"got\"]\n    return got == row[\"want\"]\n\nfor use_norm in (False, True):\n    score = sum(grade(r, use_norm) for r in golden) / len(golden)\n    print(f\"NFKC={use_norm}: 정확도 {score:.0%}\")\n\nfails = [r[\"q\"] for r in golden if not grade(r, True)]\nprint(\"남은 실패:\", fails)\n\nlat = sorted(r[\"ms\"] for r in golden)\np50 = statistics.median(lat)\np95 = lat[min(len(lat) - 1, round(0.95 * (len(lat) - 1)))]\nprint(f\"p50 {p50}ms / p95 {p95}ms\")\n# NFKC=False: 정확도 60%\n# NFKC=True: 정확도 80%\n# 남은 실패: ['返品したいです']\n# p50 820ms / p95 2400ms"
+    }
+   ],
+   "how_far": "제품 수준의 완성도보다 **빨리 돌아가고, 고객이 읽고 이어받을 수 있는 코드**가 기준입니다. 평가 도구는 언제든 다시 돌릴 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    9,
+    20
+   ],
+   "study": [
+    "oai-eval-best",
+    "hamel-evals",
+    "agents-sdk"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Make sound technical decisions across models, agents, retrieval, tools, data, reliability, observability, latency, cost, safety, security, and governance.",
+   "short": "모델·에이전트·검색·도구·데이터부터 지연·비용·보안·거버넌스까지 저울질해 설계를 정하는 일.",
+   "why": "한 기능에도 선택지가 많고 서로 부딪힙니다 — 큰 모델은 대개 정확하지만 느리고 비쌉니다. 메루카리는 출품 지원을 큰 모델로 시작했다가 **비용과 응답 속도 때문에 작은 모델로 옮겼고**, 덕분에 사진 여러 장도 받게 됐습니다.[14]",
+   "actually": {
+    "items": [
+     "**모델** — 같은 평가 데이터로 돌려 보고, 기준을 넘는 가장 가벼운 모델·설정을 고른다.[11]",
+     "**지연** — 평균이 아니라 p50·p95 로 재고, 출력 토큰 줄이기·요청 합치기·스트리밍 등으로 줄인다.[10]",
+     "**비용** — 토큰 수 × 단가. 큰 모델로 기준을 세운 뒤 작은 모델이 그 기준을 넘는지 시험한다.[12]",
+     "**데이터** — API 데이터는 기본으로 학습에 쓰이지 않고, 남용 감시 기록은 30일, 무보관(ZDR)은 승인을 받아 켠다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "모델 하나 바꾸면 한 달 비용이 열몇 배 달라진다",
+     "body": "하루 10만 건, 요청마다 입력 1,500·출력 300 토큰일 때입니다. 단가는 설명용 가정값입니다(직접 돌린 출력). 그래서 '작은 모델로도 기준을 넘나'를 평가로 확인하는 것이 설계 결정의 중심이 됩니다.[11][12]",
+     "lang": "python",
+     "code": "req_per_day = 100_000\ntok_in, tok_out = 1_500, 300\nmodels = {\"큰 모델(가정 단가)\": (2.50, 10.00), \"작은 모델(가정 단가)\": (0.15, 0.60)}  # 100만 토큰당 $\nfor name, (p_in, p_out) in models.items():\n    day = req_per_day * (tok_in * p_in + tok_out * p_out) / 1_000_000\n    print(f\"{name}: 하루 ${day:,.1f} / 30일 ${day * 30:,.0f}\")\n# 큰 모델(가정 단가): 하루 $675.0 / 30일 $20,250\n# 작은 모델(가정 단가): 하루 $40.5 / 30일 $1,215"
+    }
+   ],
+   "how_far": "정답은 없습니다. 고객이 받아들일 지연·비용·위험의 선을 숫자로 받고, **그 선을 넘는 가장 단순한 설계**를 근거와 함께 고르면 됩니다 {추론}.",
+   "refs": [
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "study": [
+    "oai-model-selection",
+    "oai-latency",
+    "oai-production"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Diagnose complex implementation challenges, reproduce failures, test hypotheses, and drive blockers toward resolution.",
+   "short": "구현이 막히면 실패를 재현하고, 가설을 세워 시험하고, 막힌 것을 끝까지 풀어내는 일.",
+   "why": "LLM 기능의 실패는 '가끔' 일어나서 재현이 어렵습니다. OpenAI 는 실패 사례 50~100개를 직접 읽고 유형별로 묶는 오류 분석을 권합니다.[8]",
+   "actually": {
+    "items": [
+     "**기록(trace) 읽기** — 어떤 입력·검색 결과·도구 호출을 거쳐 그 답이 나왔는지 한 줄씩 본다.[20]",
+     "**재현** — 문제 입력을 평가 세트에 넣어, 고친 뒤에도 다시 나오지 않는지 지킨다.[9]",
+     "**가설 하나씩** — 검색이 틀렸나, 지시문이 모호한가, 모델 한계인가, 연동 버그인가를 하나씩 지워 간다 {추론}.",
+     "**장애 기록** — 큰 장애는 원인과 재발 방지를 비난 없이 적는다(포스트모템).[22]"
+    ]
+   },
+   "how_far": "고객 시스템의 버그는 고객 팀이 고치지만, **어디서 깨졌는지 짚어 주고 OpenAI 쪽 문제면 안에서 끌고 가는** 데까지가 이 자리입니다 {추론}.",
+   "refs": [
+    8,
+    9,
+    20,
+    22
+   ],
+   "study": [
+    "hamel-evals",
+    "oai-eval-best",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help customers progress from promising prototypes to reliable production systems, sustained adoption, and scaled impact.",
+   "short": "그럴듯한 시제품을 믿을 만한 운영 시스템으로 바꾸고, 실제로 계속 쓰이고 넓게 퍼지게 돕는 일.",
+   "why": "OpenAI 의 고객 현장 책임자는 Morgan Stanley 사례에서 시제품은 6~8주 만에 됐지만 현업이 믿고 쓰기까지 약 4개월이 더 걸렸다고 말했습니다(라벨링·시범 운영·검증 도구).[6] 회사는 이 일을 사용량이 아니라 운영과 지표로 평가한다고 밝혔습니다.[7]",
+   "actually": {
+    "items": [
+     "**운영 준비** — 요청 한도·재시도·키 관리·비용 한도.[12]",
+     "**감시** — 정확도·지연·비용을 운영 데이터로 계속 재고, 목표(SLO)를 넘으면 알린다.[22]",
+     "**사람 쪽** — 현업이 결과를 믿게 시범 운영과 검증 도구를 둔다.[6]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "OpenAI 고객 현장의 다섯 단계[5]",
+     "steps": [
+      "찾기 · 쓸 곳과 성공 숫자",
+      "시제품 · 작게 돌려 보기",
+      "검증 · 평가로 기준 넘기",
+      "운영 시작 · 감시·되돌리기 준비",
+      "확장 · 다른 팀·업무로"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "확장 단계의 영업·교육은 다른 팀이 함께합니다. 이 자리는 **운영에 올릴 기술 조건을 채우고, 지표로 '쓰이고 있다'를 보이는** 데까지입니다 {추론}.",
+   "refs": [
+    5,
+    6,
+    7,
+    12,
+    22
+   ],
+   "study": [
+    "jarvis-altimeter",
+    "oai-production",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with customer engineering teams and OpenAI Product, Research, Engineering, Security, and go-to-market teams, translating deployment experience into high-signal product feedback.",
+   "short": "고객 개발팀과 OpenAI 안의 제품·연구·보안·영업 팀 사이에서, 현장에서 배운 것을 제품 피드백으로 돌려주는 일.",
+   "why": "팀 소개는 배포에서 얻은 교훈을 **더 나은 제품과 재사용 패턴**으로 바꾼다고 적었습니다.[1] 이 자리는 영업 조직(Go To Market) 안의 Technical Success 팀에 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**'신호가 높은' 피드백** — '불편하다'가 아니라 재현 입력·영향받는 고객 수·우회 방법을 붙여 보낸다 {추론}.",
+     "**현장 → 제품의 예** — OpenAI 는 고객 일(Klarna)에서 만든 에이전트 패턴이 Swarm 을 거쳐 Agents SDK 가 됐다고 설명했다.[6]",
+     "**보안 팀과** — 고객 보안 검토 질문에 답하고, 반복되는 질문은 문서로 만든다 {추론}."
+    ]
+   },
+   "how_far": "제품 결정은 제품 팀이 합니다. 이 자리는 **근거가 붙은 요청**을 꾸준히 보내는 사람입니다 {추론}.",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "fde-openai",
+    "jarvis-altimeter"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create reusable architectures, tooling, playbooks, and technical guidance that accelerate future enterprise deployments.",
+   "short": "한 고객에서 한 일을 다음 고객이 바로 쓰게 구조·도구·안내서·기술 문서로 남기는 일.",
+   "why": "OpenAI 는 맞춤 코드의 약 90% 를 공통 부품으로 바꿔, 첫 배포에 두 달 걸린 일을 두 번째 팀은 하루에 했다고 밝혔습니다.[4] 같은 책임자는 재사용 비율을 20% 에서 50% 로 올린 경험과 함께 **너무 이른 일반화**를 경계했습니다.[6]",
+   "actually": {
+    "items": [
+     "**참고 구조** — '사내 문서 Q&A', '고객 문의 분류' 같은 자주 나오는 모양의 기본 설계도 {추론}.",
+     "**도구** — 평가 도구·연동 어댑터를 저장소로 만들어 다음 고객이 복사해 쓰게.[4]",
+     "**플레이북** — 보안 검토 답변, 성공 숫자 예, 흔한 실패와 대처 {추론}."
+    ]
+   },
+   "how_far": "여러 고객에서 같은 문제가 되풀이된 뒤에 일반화하는 것이 기준입니다.[6]",
+   "refs": [
+    4,
+    6
+   ],
+   "study": [
+    "fde-openai",
+    "jarvis-altimeter"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a demonstrated track record of designing, building, and delivering AI or machine-learning systems in enterprise environments, including taking systems from prototype to production.",
+   "short": "기업 환경에서 AI·ML 시스템을 시제품부터 운영까지 실제로 끌고 간 경력이 있어야 해서.",
+   "why": "이 자리의 성과가 운영 중인 시스템과 지속 사용으로 잡히기 때문입니다.[1] 시제품까지만 만들어 본 경력과 운영까지 끌고 간 경력을 가르는 줄입니다 {추론}.",
+   "how_far": "연차는 적혀 있지 않습니다.[1] 최소선은 **'내가 만든 AI 기능이 실제 사용자에게 몇 달 이상 쓰였다'를 숫자와 함께 말할 수 있는 것**입니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ai-engineering",
+    "oai-production"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Relevant backgrounds may include applied AI or ML engineering, forward-deployed engineering, software engineering, customer engineering, solutions architecture, or technical consulting.",
+   "short": "꼭 'AI 엔지니어' 출신이 아니어도 된다 — 고객 현장·일반 개발·솔루션 아키텍트·컨설팅 출신도 길이 열려 있다.",
+   "why": "공고는 출신으로 Applied AI·ML 엔지니어, FDE(고객 현장 엔지니어), 소프트웨어 엔지니어, 고객 엔지니어, 솔루션 아키텍트, 기술 컨설팅을 함께 적었습니다.[1] 고객과 기술을 같이 다루는 일이라 어느 쪽에서 와도 다른 쪽을 채우면 된다는 뜻으로 읽힙니다 {추론}.",
+   "how_far": "출신보다 앞 줄(시제품 → 운영 경험)과 다음 줄(코드에 직접 기여)을 채우는지가 기준입니다.[1] 일반 백엔드 개발자라면 AI 기능 하나를 운영까지 올린 경험을 만들어 두는 것이 가장 빠른 길입니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "fde-openai",
+    "ai-engineering"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can point to substantial personal contributions in code, architecture, evaluation, debugging, or production engineering—not only program or stakeholder management.",
+   "short": "관리·조율만 한 사람이 아니라 코드·설계·평가·디버깅에 손으로 크게 기여한 사람을 찾아서.",
+   "why": "고객 앞에 서는 자리라 프로젝트 관리 경력만 있는 지원자도 몰리기 쉽습니다 {추론}. 공고는 그것만으로는 안 된다고 줄을 따로 두었습니다.[1]",
+   "how_far": "면접에서 '내가 직접 짠 부분'을 보여 줄 수 있어야 합니다. 저장소, 평가 결과표, 장애 기록처럼 **본인 기여가 드러나는 결과물**을 준비합니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "hamel-evals"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are highly proficient in Python and comfortable working across an AI application stack; experience with JavaScript, TypeScript, or another relevant language is valuable.",
+   "short": "파이썬을 아주 잘 하고, AI 앱 전체(API·검색·서버·화면)를 오갈 수 있어야 해서. JS·TS 는 더하면 좋다.",
+   "why": "OpenAI 의 평가·에이전트 도구 문서가 파이썬 예제 중심이고[9][24], 평가 도구도 대개 파이썬으로 짭니다.[20] 고객 제품의 화면·서버가 자바스크립트·타입스크립트인 경우도 많아 함께 적은 것으로 보입니다 {추론}.",
+   "level": {
+    "basic": "함수·클래스·예외 처리 · 가상환경 · HTTP 요청 · JSON 다루기",
+    "work": "비동기(asyncio)로 API 여러 번 부르기 · 재시도·타임아웃 · 타입 힌트·pydantic · pytest · pandas",
+    "team": "고객이 이어받을 수 있는 평가 도구·연동 코드 · 스트리밍 응답 · 웹 화면(TS) 하나 붙이기"
+   },
+   "how_far": "'highly proficient' 는 문법이 아니라 **처음 보는 고객 코드베이스에서 바로 고칠 수 있는** 수준입니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    20,
+    24
+   ],
+   "study": [
+    "agents-sdk",
+    "ai-engineering"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand how to evaluate AI systems systematically using representative data, graders, production signals, and human judgment.",
+   "short": "대표 데이터·채점기·운영 신호·사람 판단으로 AI 시스템을 체계적으로 재는 법을 알아야 해서.",
+   "why": "OpenAI 는 평가를 'AI 의 OKR·KPI'라고 부르며 정하기 → 재기 → 고치기를 되풀이하라고 합니다.[8] 줄에 나온 네 가지가 각각 평가 재료입니다.[9]",
+   "actually": {
+    "items": [
+     "**대표 데이터** — 실제 사용 분포를 닮은 골든셋. 쉬운 것만 모으면 점수가 부풀려진다 {추론}.",
+     "**채점기(grader)** — 문자열 일치·코드 검사, 사람 채점, LLM 이 채점하는 'LLM 심사관'. 심사관은 위치·길이 편향이 있어 사람 판정과 맞춰 본다.[9]",
+     "**운영 신호** — 좋아요/싫어요, 다시 묻기, 상담원 이관 비율처럼 운영에서 나오는 숫자 {추론}.",
+     "**사람 판단** — 실패 사례를 직접 읽고 유형을 나누는 오류 분석.[8][20]"
+    ]
+   },
+   "how_far": "평가 도구를 직접 만들어 프롬프트·모델 변경 전후를 숫자로 비교할 수 있으면 최소선입니다. LLM 심사관을 쓴다면 **사람 판정과 얼마나 맞는지**까지 확인합니다.[9]",
+   "refs": [
+    8,
+    9,
+    20
+   ],
+   "study": [
+    "oai-evals-business",
+    "oai-eval-best",
+    "hamel-evals"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have navigated enterprise production requirements such as integrations, reliability, observability, security, privacy, data governance, performance, and cost.",
+   "short": "연동·안정성·관측·보안·개인정보·데이터 거버넌스·성능·비용 같은 기업 운영 요건을 겪어 봤어야 해서.",
+   "why": "일본 고객들도 도입 전에 이 점을 따졌습니다 — LINE 야후는 입력을 보관하지 않는 것(무보관), 학습에 쓰지 않는 것, 제3자에게 넘기지 않는 것을 확인했고[16], 라쿠텐은 넓은 보안 평가를 먼저 거쳤다고 밝혔습니다.[15]",
+   "actually": {
+    "items": [
+     "**보안** — 프롬프트 주입(사용자 입력이 지시문을 덮어쓰는 공격)과 민감정보 노출이 LLM 위험 목록 1·2번이다.[19]",
+     "**데이터** — API 데이터 학습 미사용·보관 기간·무보관 승인 같은 조건을 고객 보안 팀에 설명한다.[13]",
+     "**운영** — 키 관리, 요청 한도, 비용 한도.[12]"
+    ]
+   },
+   "how_far": "모든 분야 전문가일 필요는 없습니다. **고객 보안 팀의 질문 목록에 막히지 않고 답하거나 답할 사람을 데려올 수 있는** 정도가 기준입니다 {추론}.",
+   "refs": [
+    12,
+    13,
+    15,
+    16,
+    19
+   ],
+   "study": [
+    "oai-data-controls",
+    "owasp-llm",
+    "oai-production"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can connect technical decisions to customer workflows, adoption, and measurable business outcomes.",
+   "short": "기술 선택을 고객 업무 흐름·실제 사용·사업 숫자와 이어서 설명할 수 있어야 해서.",
+   "why": "성공이 활동이 아니라 고객이 본 효과로 잡히기 때문입니다.[1] OpenAI 는 성공 기준을 처음에 업무 결과로 합의한다고 밝혔습니다.[5]",
+   "actually": {
+    "items": [
+     "'정확도를 92% 로 올렸다'보다 '상담원 한 건 처리 시간이 몇 분 줄었다'로 말한다 {추론}.",
+     "메루카리는 출품 지원의 효과를 출품 전환율과 사용자당 판매로 보았다.[14]"
+    ]
+   },
+   "how_far": "기술 지표 하나와 업무 지표 하나를 **같은 그림 안에서** 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    14
+   ],
+   "study": [
+    "fde-openai",
+    "oai-evals-business"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Communicate with clarity and credibility across hands-on engineers, technical leaders, security teams, product leaders, and executives.",
+   "short": "현장 개발자부터 보안팀·제품 리더·임원까지, 상대에 맞춰 분명하고 믿을 만하게 말해야 해서.",
+   "why": "팀이 일하는 상대가 고객 임원·제품·개발 팀·보안 리더·전환 조직까지라고 팀 소개에 적혀 있습니다.[1]",
+   "how_far": "같은 내용을 **개발자에겐 코드와 숫자로, 임원에겐 효과와 위험으로** 다시 말할 수 있으면 됩니다 {추론}. 일본 기업의 사전 합의(네마와시)·품의(링기) 문화에 대한 일반론도 참고합니다.[25]",
+   "refs": [
+    1,
+    25
+   ],
+   "study": [
+    "eu-japan-culture"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring high agency, strong technical judgment, and end-to-end ownership in ambiguous environments.",
+   "short": "정해진 게 없는 상황에서 스스로 움직이고, 기술 판단을 내리고, 끝까지 책임질 수 있어야 해서.",
+   "why": "고객마다 기존 시스템·데이터·보안 요건·조직이 달라 매번 새 문제입니다.[1] 회사는 모델·제품이 빠르게 바뀌는 환경이라고 말했습니다.[4]",
+   "how_far": "면접에서는 '아무도 맡지 않은 문제를 내가 잡아 끝낸 경험'을 처음·중간·결과 숫자로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "jarvis-altimeter"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Learn quickly, challenge assumptions constructively, and collaborate with humility; experience in a particular industry or with OpenAI products is not required.",
+   "short": "빨리 배우고, 전제를 정중하게 따지고, 겸손하게 협업하면 된다 — 업종·OpenAI 제품 경험은 필수가 아니다.",
+   "why": "공고가 업종 경험과 OpenAI 제품 경험이 필요 없다고 직접 적었습니다.[1] 팀이 엔터프라이즈를 업종이 아니라 복잡도로 정의하기 때문입니다.[1]",
+   "how_far": "OpenAI API 를 써 본 적 없다면 지원 전에 작은 기능 하나를 만들어 보는 정도로 충분합니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "oai-agents-guide"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are able to speak Japanese and English fluently.",
+   "short": "일본 고객과 일하고 OpenAI 본사 팀과도 일하므로 일본어·영어 둘 다 막힘없이 해야 해서.",
+   "why": "고객은 일본 회사이고[1][17], 제품·연구·보안 팀과의 협업은 영어로 이뤄질 것입니다 {추론}. 일본에서는 소프트뱅크와의 합작사 SB OAI Japan 도 기업용 패키지를 팔고 있어 일본어로 기술을 설명할 자리가 많습니다.[18]",
+   "actually": {
+    "items": [
+     "**일본어** — 고객 회의, 요구 정리, 일본어 데이터로 만든 평가 세트 읽기 {추론}.",
+     "**영어** — 본사 팀에 현장 피드백 보내기, 기술 문서 {추론}.",
+     "**일본어 데이터의 함정** — 전각·반각 문자처럼 채점과 검색 결과를 바꾸는 부분(업무 4번 줄 예시)."
+    ]
+   },
+   "how_far": "'fluently' 라 둘 다 업무 회의를 혼자 이끌 수 있는 수준이 기준입니다 {추론}.",
+   "refs": [
+    1,
+    17,
+    18
+   ],
+   "study": [
+    "eu-japan-culture"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "AI 기능을 실제 사용자에게 내보내고 운영 숫자로 고쳐 본 개발자",
+   "평가 숫자로 결정하는 것이 편한 사람[8]",
+   "한 고객 일을 끝내고 다음에 쓸 도구로 정리하는 게 즐거운 사람[4]",
+   "일본어·영어로 개발자와 임원 모두와 이야기할 수 있는 사람[1]"
+  ],
+  "hard": [
+   "고객이 바뀔 때마다 시스템·데이터·조직이 새로 바뀐다[1]",
+   "코드만 짜는 자리가 아니다 — 고객 회의·보안 검토 대응이 일의 큰 몫이다 {추론}",
+   "일본어·영어 둘 다 유창해야 한다[1]",
+   "모델·제품이 빠르게 바뀌어 설계를 자주 다시 본다[4]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "고객이 '가장 좋은 모델로 해 주세요'라고 합니다. 어떻게 정하겠어요?",
+   "a": "같은 평가로 기준을 넘는 가장 가벼운 것 — 메루카리가 작은 모델로 옮긴 이유.[11][14]"
+  },
+  {
+   "q": "시연은 잘 됐는데 현업이 안 씁니다. 무엇부터 보겠어요?",
+   "a": "시제품 6~8주 뒤 4개월이 더 걸린 사례.[6]"
+  },
+  {
+   "q": "가끔 엉뚱한 답이 나온다는 신고가 왔습니다. 어떻게 재현하고 고치겠어요?",
+   "a": "기록 읽기·오류 분석·평가 세트에 넣기.[8][20]"
+  },
+  {
+   "q": "LLM 심사관 점수를 믿어도 되나요?",
+   "a": "사람 판정과 맞춰 보기, 위치·길이 편향.[9]"
+  },
+  {
+   "q": "고객 보안 팀이 '우리 데이터가 학습에 쓰이나, 얼마나 보관되나'를 묻습니다.",
+   "a": "API 데이터 조건과 무보관 — LINE 야후가 확인한 항목.[13][16]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Applied AI Engineer - Tokyo",
+   "url": "https://jobs.ashbyhq.com/openai/4762783e-61e1-4d36-af1d-8dee3c5f70e2",
+   "kind": "posting",
+   "date": "2026-03-25 게시",
+   "note": "Ashby 공개 API 로 확인 — 부서 Go To Market · 팀 Technical Success, 하이브리드(주 3일 출근)·이주 지원, 급여 칸 없음. 2026-12-16 수집"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 · Applied AI Engineer, Enterprise (샌프란시스코)",
+   "url": "https://jobs.ashbyhq.com/openai/01091aed-427d-4e10-8cdb-fb500cf55bb9",
+   "kind": "posting",
+   "date": "2026-07",
+   "note": "같은 팀 미국 공고 — 업무·자격 17줄이 도쿄 공고와 같다, 기본급 $251K–$278K + 주식(Ashby 공개 API)"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용 · Applied AI Engineer, Mid-Market Enterprise (샌프란시스코)",
+   "url": "https://jobs.ashbyhq.com/openai/1af2996f-046c-466f-bf35-4b13da116af4",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 팀 중견기업 담당 — 기본급 $211K–$278K + 주식(Ashby 공개 API)"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI · What FDE means at OpenAI (Colin Jarvis)",
+   "url": "https://openai.com/index/forward-deployed-engineering-means/",
+   "kind": "company",
+   "date": "2026-10-22",
+   "note": "고객 현장 조직 책임자의 글 — 네 원칙, 맞춤 코드 약 90% 제거, 첫 배포 두 달 → 두 번째 팀 하루. 같은 회사 앞선 풀이에서 읽음"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI · Forward Deployed Engineering (사업 소개)",
+   "url": "https://openai.com/business/forward-deployed-engineering/",
+   "kind": "company",
+   "note": "다섯 단계, 성공 = 처음 합의한 측정 가능한 업무 결과, 기존 기능으로 되면 맞춤 구축 불필요. 앞선 풀이에서 읽음"
+  },
+  {
+   "n": 6,
+   "title": "Altimeter · Colin Jarvis, Head of Forward Deployed Engineering at OpenAI",
+   "url": "https://www.youtube.com/watch?v=cBD7_R-Cizg",
+   "kind": "company",
+   "date": "2025-11",
+   "note": "40분 인터뷰 — 같은 회사 앞선 풀이(openai-applied-ai-engineering-manager-enterprise)에서 자막 전부를 읽은 내용을 다시 씀: Morgan Stanley 6~8주 + 4개월, Klarna → Swarm → Agents SDK, 재사용 20%→50%, 이른 일반화"
+  },
+  {
+   "n": 7,
+   "title": "TNW · OpenAI's Colin Jarvis says enterprise AI is stuck on deployment, not models",
+   "url": "https://thenextweb.com/news/openai-colin-jarvis-enterprise-ai-deployment-fde-humanx",
+   "kind": "news",
+   "date": "2026-09-23",
+   "note": "약 80% 가 배포 문제, 운영·지표로 평가 — 앞선 풀이에서 확인"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · How evals drive the next chapter in AI for businesses",
+   "url": "https://openai.com/index/evals-drive-next-chapter-of-ai/",
+   "kind": "company",
+   "date": "2025-11-19",
+   "note": "정하기 → 재기 → 고치기, 골든셋, 50~100개 오류 분석, 평가 = AI 의 OKR·KPI"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI 문서 · Evaluation best practices",
+   "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+   "kind": "company",
+   "note": "채점 방식(지표·사람·LLM 심사관과 편향), 지속 평가"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI 문서 · Latency optimization",
+   "url": "https://developers.openai.com/api/docs/guides/latency-optimization",
+   "kind": "company",
+   "note": "p50·p95 측정, 지연 줄이는 원칙"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI 문서 · Model selection",
+   "url": "https://developers.openai.com/api/docs/guides/model-selection",
+   "kind": "company",
+   "note": "같은 입력으로 시험, 기준을 넘는 가장 가벼운 설정"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI 문서 · Production best practices",
+   "url": "https://developers.openai.com/api/docs/guides/production-best-practices",
+   "kind": "company",
+   "note": "확장·키 관리·비용(큰 모델로 기준 → 작은 모델 시험)"
+  },
+  {
+   "n": 13,
+   "title": "OpenAI 문서 · Data controls in the OpenAI platform",
+   "url": "https://developers.openai.com/api/docs/guides/your-data",
+   "kind": "company",
+   "note": "API 데이터 학습 미사용, 남용 감시 기록 30일, 무보관(ZDR) 사전 승인"
+  },
+  {
+   "n": 14,
+   "title": "OpenAI · Mercari 고객 사례",
+   "url": "https://openai.com/index/mercari/",
+   "kind": "company",
+   "note": "AI 어시스턴트(2023-10)·AI 출품 지원(2024-09), GPT-4 → GPT-4o mini(비용·지연, 여러 장 사진), 기획~출시 약 두 달, 분당 수백 건, 출시 뒤 사람이 쓴 설명과 비교. 날짜 표기 없음, 2026-12-16 확인"
+  },
+  {
+   "n": 15,
+   "title": "OpenAI · Rakuten 고객 사례 (2024)",
+   "url": "https://openai.com/index/rakuten-2024/",
+   "kind": "company",
+   "date": "2024",
+   "note": "사내 지식 RAG 로 고객 문의 자동 답변, 도입 전 넓은 보안 평가, 후기 요약 개발 중"
+  },
+  {
+   "n": 16,
+   "title": "OpenAI · LINEヤフー 고객 사례",
+   "url": "https://openai.com/ja-JP/index/ly-corporation/",
+   "kind": "company",
+   "note": "LINE AI 어시스턴트·야후 검색 요약(GPT-4o), 사내 SeekAI(2024-07), 2024-12 까지 쓰임새 32개, 무보관·학습 미사용·제3자 미제공 확인. 2026-12-16 확인"
+  },
+  {
+   "n": 17,
+   "title": "OpenAI · OpenAI、東京オフィスを開設",
+   "url": "https://openai.com/ja-JP/index/introducing-openai-japan/",
+   "kind": "company",
+   "date": "2024-04-14",
+   "note": "아시아 첫 사무실, 일본어 맞춤 GPT-4 모델 발표"
+  },
+  {
+   "n": 18,
+   "title": "SoftBank Group · SB OAI Japan 합작사 설립",
+   "url": "https://group.softbank/en/news/press/20251105",
+   "kind": "news",
+   "date": "2025-11-05",
+   "note": "OpenAI 50%·소프트뱅크 쪽 50%, 기업용 '크리스털 인텔리전스' 일본 판매 — 앞선 풀이에서 확인"
+  },
+  {
+   "n": 19,
+   "title": "OWASP · Top 10 for LLM Applications 2025",
+   "url": "https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/",
+   "kind": "reference",
+   "date": "2024-11",
+   "note": "LLM01 프롬프트 주입, LLM02 민감정보 노출 — 일반론"
+  },
+  {
+   "n": 20,
+   "title": "Hamel Husain · Your AI Product Needs Evals",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "kind": "reference",
+   "date": "2024-03",
+   "note": "단위 테스트 → 사람·모델 평가 → A/B, 기록(trace) 읽기 — 일반론"
+  },
+  {
+   "n": 21,
+   "title": "Anthropic · Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "kind": "reference",
+   "date": "2024-12",
+   "note": "워크플로와 에이전트 구분, 단순하게 시작 — 일반론"
+  },
+  {
+   "n": 22,
+   "title": "Google · Site Reliability Engineering (온라인 무료판)",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "kind": "reference",
+   "note": "SLO, 장애 대응, 비난 없는 포스트모템 — 일반론"
+  },
+  {
+   "n": 23,
+   "title": "GVA 法人検索 · OpenAI Japan 合同会社(법인번호 4010403030746)",
+   "url": "https://toukibo.ai-con.lawyer/search-service/result/4010403030746",
+   "kind": "reference",
+   "note": "본점 소재지 — 같은 회사 앞선 풀이(openai-applied-ai-architect-partner-tokyo)의 출처 재사용"
+  },
+  {
+   "n": 24,
+   "title": "OpenAI · A practical guide to building agents",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "kind": "company",
+   "note": "에이전트 부품(모델·도구·지시문)·가드레일·사람 개입 — 앞선 풀이에서 읽음"
+  },
+  {
+   "n": 25,
+   "title": "EU-Japan Centre · From Understanding to Navigating Japanese Business Culture",
+   "url": "https://www.eu-japan.eu/sites/default/files/report_from_understanding_to_navigating_japanese_business_culture.pdf",
+   "kind": "reference",
+   "note": "네마와시·링기 등 합의·결재 방식 — 일반론, 앞선 풀이에서 확인"
+  }
+ ],
+ "caveat": "이 팀(도쿄 Applied AI Engineering)이 직접 일하는 방식을 설명한 발표는 찾지 못해, 같은 회사 고객 현장 조직(FDE) 책임자의 글·인터뷰와 OpenAI 개발 문서, 일본 고객 사례 세 편으로 일의 모습을 보였다. Altimeter 인터뷰·FDE 글·안내서·법인 주소는 같은 회사의 앞선 풀이에서 읽은 것을 다시 썼다(이번 회차에 받은 영상 없음). 예시 코드의 데이터와 단가는 설명용 가정값이다. 도쿄 공고에는 급여가 없어 같은 팀 미국 공고로만 보였다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "mercari-story",
+   "title": "Mercari 고객 사례",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/mercari/",
+   "why": "업무 첫 줄 '일본 제품 팀과 AI 기능 출시'의 실제 모습 — 큰 모델로 시작해 작은 모델로 옮긴 이유까지."
+  },
+  {
+   "id": "fde-openai",
+   "title": "What FDE means at OpenAI",
+   "by": "Colin Jarvis · OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/forward-deployed-engineering-means/",
+   "why": "결과부터 정하기·재사용으로 두 달을 하루로 — 업무 2·9번 줄의 회사 쪽 설명."
+  },
+  {
+   "id": "jarvis-altimeter",
+   "title": "Colin Jarvis — Head of Forward Deployed Engineering at OpenAI: Trust. Product. Impact.",
+   "by": "Altimeter Capital · 40분",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=cBD7_R-Cizg",
+   "why": "시제품에서 운영까지 4개월이 왜 걸렸나, 현장 패턴이 어떻게 제품이 되나 — 업무 7·8번 줄."
+  },
+  {
+   "id": "oai-evals-business",
+   "title": "How evals drive the next chapter in AI for businesses",
+   "by": "OpenAI · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/evals-drive-next-chapter-of-ai/",
+   "why": "평가를 왜 먼저 세우나 — 자격 '체계적인 평가' 줄의 출발점."
+  },
+  {
+   "id": "oai-eval-best",
+   "title": "Evaluation best practices",
+   "by": "OpenAI 개발 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+   "why": "채점기 종류와 LLM 심사관의 편향 — 평가 도구를 직접 짤 때 규칙서."
+  },
+  {
+   "id": "hamel-evals",
+   "title": "Your AI Product Needs Evals",
+   "by": "Hamel Husain · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "why": "기록(trace) 읽기와 오류 분석을 실제 제품 예로 — 업무 '실패 재현·가설 시험' 줄."
+  },
+  {
+   "id": "oai-model-selection",
+   "title": "Model selection",
+   "by": "OpenAI 개발 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/api/docs/guides/model-selection",
+   "why": "정확도·지연·비용을 같은 평가로 견주어 모델 고르기 — 업무 5번 줄."
+  },
+  {
+   "id": "oai-latency",
+   "title": "Latency optimization",
+   "by": "OpenAI 개발 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/api/docs/guides/latency-optimization",
+   "why": "p95 로 재고 지연을 줄이는 원칙 — 업무 5번 줄의 '지연'."
+  },
+  {
+   "id": "oai-production",
+   "title": "Production best practices",
+   "by": "OpenAI 개발 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/api/docs/guides/production-best-practices",
+   "why": "운영에 올릴 때의 키·한도·비용 관리 — 업무 7번 줄과 운영 요건 줄."
+  },
+  {
+   "id": "oai-data-controls",
+   "title": "Data controls in the OpenAI platform",
+   "by": "OpenAI 개발 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/api/docs/guides/your-data",
+   "why": "고객 보안 팀이 묻는 데이터 보관·학습 여부에 답하는 근거."
+  },
+  {
+   "id": "oai-agents-guide",
+   "title": "A practical guide to building agents",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "why": "에이전트 부품과 가드레일을 한 번에 — 업무 3번 줄의 설계 기본."
+  },
+  {
+   "id": "agents-sdk",
+   "title": "OpenAI Agents SDK (Python)",
+   "by": "OpenAI 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openai.github.io/openai-agents-python/",
+   "why": "파이썬으로 도구 호출·에이전트·추적을 짜는 공식 도구 — 시제품·참고 구현 만들기."
+  },
+  {
+   "id": "building-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "why": "워크플로로 될 일을 에이전트로 만들지 않는 기준 — 다른 회사의 일반론."
+  },
+  {
+   "id": "owasp-llm",
+   "title": "OWASP Top 10 for LLM Applications 2025",
+   "by": "OWASP GenAI Security Project",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/",
+   "why": "프롬프트 주입·민감정보 노출 — 기업 보안 요건 줄."
+  },
+  {
+   "id": "ai-engineering",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=AI%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81%20%EC%B9%A9%20%ED%9B%84%EC%98%8C",
+   "why": "평가·RAG·에이전트·추론 비용을 한 권으로 — 'AI 앱 스택 전반' 요건의 지도."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google (온라인 무료판)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "SLO·장애 대응·포스트모템 — 운영 단계와 디버깅 줄."
+  },
+  {
+   "id": "eu-japan-culture",
+   "title": "From Understanding to Navigating Japanese Business Culture",
+   "by": "EU-Japan Centre for Industrial Cooperation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.eu-japan.eu/sites/default/files/report_from_understanding_to_navigating_japanese_business_culture.pdf",
+   "why": "일본 기업의 사전 합의·결재 방식 — 고객 임원·현업과 말할 때의 배경."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "OpenAI 가 고객 일을 하는 방식 익히기",
+   "time": "1주",
+   "goal": "찾기 → 시제품 → 검증 → 운영 → 확장 다섯 단계와 '결과부터 정하기'를 일본 고객 사례로 설명할 수 있다.",
+   "resources": [
+    "fde-openai",
+    "jarvis-altimeter",
+    "mercari-story"
+   ],
+   "task": "메루카리 출품 지원을 다섯 단계로 다시 그려, 단계마다 '성공 숫자 하나'를 가정해 적는다."
+  },
+  {
+   "title": "작은 AI 기능 하나 만들기",
+   "time": "2~3주",
+   "goal": "파이썬으로 검색 증강(RAG)이나 도구 호출이 들어간 기능을 끝까지 돌린다.",
+   "resources": [
+    "oai-agents-guide",
+    "agents-sdk",
+    "building-agents",
+    "ai-engineering"
+   ],
+   "task": "가상의 일본어 FAQ 30건으로 '고객 문의 자동 답변' 시제품을 만든다. 워크플로 판과 에이전트 판을 둘 다 짜서 비교한다."
+  },
+  {
+   "title": "평가 도구 세우기",
+   "time": "2주",
+   "goal": "골든셋·채점기·오류 분석으로 변경 전후를 숫자로 비교한다.",
+   "resources": [
+    "oai-evals-business",
+    "oai-eval-best",
+    "hamel-evals"
+   ],
+   "task": "2단계 기능에 골든셋 50건을 만들고 문자열 채점 + LLM 심사관을 붙인다. 심사관 점수를 내가 매긴 점수와 맞춰 보고, 전각/반각처럼 채점 규칙이 틀린 곳을 찾는다."
+  },
+  {
+   "title": "운영 조건 채우기",
+   "time": "2주",
+   "goal": "지연·비용·보안 요건을 숫자로 재고 설계를 고른다.",
+   "resources": [
+    "oai-model-selection",
+    "oai-latency",
+    "oai-production",
+    "oai-data-controls",
+    "owasp-llm",
+    "sre-book"
+   ],
+   "task": "같은 골든셋으로 큰 모델과 작은 모델의 정확도·p95·월 비용 표를 만들고, 프롬프트 주입 시험 입력 10개로 막히는지 확인한 뒤 '보안 팀 질문 답변서' 한 장을 쓴다."
+  },
+  {
+   "title": "재사용 가능한 결과물로 정리",
+   "time": "1주",
+   "goal": "다음 고객이 복사해 쓸 수 있는 저장소와 일본어·영어 설명서를 남긴다.",
+   "resources": [
+    "eu-japan-culture",
+    "fde-openai"
+   ],
+   "task": "1~4단계를 저장소 하나로 정리하고 README 를 일본어·영어로 쓴다. 임원용 한 쪽 요약(효과·위험·비용)도 붙인다."
+  }
+ ],
+ "pay": {
+  "summary": "도쿄 공고에는 **급여가 적혀 있지 않다** — 참고로 같은 업무·자격 줄을 쓰는 미국 공고는 기본급 연 21만 1천 ~ 27만 8천 달러 + 주식이다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉(도쿄)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "Ashby 공개 API 의 같은 공고에 급여 칸이 비어 있다 [1]"
+   },
+   {
+    "label": "같은 팀 Applied AI Engineer, Enterprise (샌프란시스코)",
+    "value": "연 $251K ~ $278K + 주식",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "업무·자격 17줄이 도쿄 공고와 같다 [2]"
+   },
+   {
+    "label": "같은 팀 Applied AI Engineer, Mid-Market Enterprise (샌프란시스코)",
+    "value": "연 $211K ~ $278K + 주식",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "중견기업 담당, 줄 대부분이 같다 [3]"
+   }
+  ],
+  "how": "미국 공고는 기본급 범위를 적지만 도쿄 공고에는 없다 [1][2]. 미국 숫자는 나라·세금·생활비가 달라 도쿄 연봉으로 옮겨 읽으면 안 된다 {추론}. 주식이 보상의 큰 몫일 수 있지만 금액이 없어 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "하이브리드 — 주 3일 사무실 출근"
+   },
+   {
+    "name": "이주 지원",
+    "detail": "새로 합류하는 사람에게 이주(relocation) 지원"
+   }
+  ],
+  "note": "도쿄 공고 본문에 적힌 것만 옮겼다 [1]. 미국 공고의 복지 목록은 일본 근무에 그대로 맞는지 알 수 없어 싣지 않았다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI Japan 합동회사(OpenAI Japan 合同会社) 등록 본점 · 도쿄 미드타운 타워",
+  "address": "東京都港区赤坂9丁目7番1号 ミッドタウン・タワー (도쿄도 미나토구 아카사카 9-7-1)",
+  "postal": "107-0052",
+  "map_url": "https://map.naver.com/p/search/Tokyo%20Midtown%20Tower",
+  "near": "롯폰기역(도에이 오에도선·도쿄메트로 히비야선)과 이어진 도쿄 미드타운 {추론}",
+  "note": "국세청 법인번호 자료를 옮긴 사이트의 본점 소재지다 [23]. 공고는 'Tokyo, Japan'으로만 적었다 [1]. 실제 근무 사무실은 다를 수 있다 {추론}."
+ }
+}
