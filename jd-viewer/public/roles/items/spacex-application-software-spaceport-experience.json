@@ -20,7 +20,9 @@
   "ats-greenhouse:spacex:8637756002",
   "ats-greenhouse:spacex:8943684002",
   "ats-greenhouse:spacex:8637712002",
-  "ats-greenhouse:spacex:8927257002"
+  "ats-greenhouse:spacex:8927257002",
+  "ats-greenhouse:spacex:8968045002",
+  "ats-greenhouse:spacex:8968037002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -784,6 +786,26 @@
   },
   {
    "section": "qualification",
+   "quote": "Bachelor's degree in Computer Science, Engineering, or another STEM discipline",
+   "short": "컴퓨터공학·공학·그 밖의 이공계(STEM) 학사 하나만 필수 — 경력 연수는 적지 않았다.",
+   "why": "이 Starlink Transit 공고의 기본 자격은 이 한 줄뿐이고, 같은 팀 묶음의 다른 공고처럼 '경험 1년'이나 '학위 대신 실무 몇 년' 문장이 없습니다.[66][42] 대신 우대사항 7줄과 'OS 드라이버부터 화면까지 넘나든다'는 팀 소개가 실제 기준을 보여 줍니다.[66]",
+   "actually": {
+    "items": [
+     "**학위 범위** — 컴퓨터공학·공학 또는 STEM(과학·기술·공학·수학) 학사. 전공이 전기·통신·물리여도 들어갑니다.[66]",
+     "**경력 문장 없음** — 연수 요건이 없어 졸업 예정·신입도 지원할 수 있는 문장입니다.{추론}",
+     "**학위 대신 실무 문장 없음** — 같은 묶음의 Spaceport 공고는 '학위 또는 실무 2년'이었지만 이 공고에는 그 갈음 문장이 없습니다.[1][66]",
+     "**단계** — 급여가 Level 1·2 두 범위로 적혀 신입~초급 경력 자리로 읽힙니다.[66]{추론}"
+    ]
+   },
+   "how_far": "학위는 문턱일 뿐이고 서류에서 가르는 것은 우대 줄 — 특히 네트워크 프로토콜과 '처음부터 만든 것' — 입니다.{추론} 신입이라면 소켓·라우팅을 다룬 개인 프로젝트 하나를 이력서 맨 위에 두는 편이 낫습니다.{추론}",
+   "refs": [
+    1,
+    42,
+    66
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Must be willing to work extended hours and weekends as needed",
    "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다.",
    "why": "SpaceX 공고에 공통으로 붙는 추가 요건입니다.[1][4] 같은 조직의 풀스택 공고는 '발사 일정에 따라' 늦게·주말에 일할 수 있다고 이유를 적었습니다.[5] 스타베이스는 발사·시험 때 도로와 해변이 닫혀[11], 그날 셔틀·출입·공지 앱이 가장 바빠집니다.{추론}",
@@ -1171,6 +1193,88 @@
    ],
    "study": [
     "terraform-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with UNIX-like operating systems",
+   "short": "리눅스 같은 유닉스 계열 OS 를 셸에서 다뤄 본 경험 — 로그·프로세스·네트워크 확인.",
+   "why": "이 팀은 한 분야를 맡더라도 OS 드라이버부터 분산 명령 시스템·화면까지 넘나든다고 적었습니다.[66] 게이트웨이·단말 같은 장비 쪽 코드와 서버는 보통 리눅스 위에서 돌고, 문제를 볼 때 셸이 첫 도구입니다.{추론}",
+   "actually": {
+    "items": [
+     "**파일과 권한** — 설정 파일 찾기, 실행 권한·소유자 바꾸기.[71]",
+     "**프로세스** — 떠 있는 프로세스와 쓰는 메모리 보기, 멈춘 것 끝내기.[71]",
+     "**로그 읽기** — grep·tail 로 오류 줄만 골라 시간 순으로 본다.[71]",
+     "**네트워크 확인** — 열린 포트, 경로(ip route), 연결 상태를 명령으로 확인한다.{추론}",
+     "**작은 스크립트** — 반복 점검을 셸 스크립트로 묶는다.[71]"
+    ]
+   },
+   "how_far": "리눅스 관리자 수준까지는 아닙니다.{추론} 서버나 장비에 접속해 로그·프로세스·포트를 스스로 확인하고, 반복 작업을 스크립트 한 장으로 만들 수 있으면 됩니다.{추론} 같은 팀 다른 공고는 이 줄에 CI/CD 도구까지 묶었지만 이 공고는 OS 만 적었습니다.[42][66]",
+   "refs": [
+    42,
+    66,
+    71
+   ],
+   "study": [
+    "tlcl"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in networking protocols",
+   "short": "TCP/IP·라우팅(BGP) 같은 통신 규약이 실제로 어떻게 패킷을 나르는지 알고 다뤄 본 경험.",
+   "why": "Starlink Transit 은 위성 게이트웨이 설비를 고객 상품으로 바꿔 시골 마을에 수 Gbps 연결을 주는 상품입니다.[66] 인터넷 관측 회사는 Starlink(AS14593)가 이 방식으로 다른 통신사에 **트랜짓**(그 통신사 고객의 트래픽을 인터넷 전체로 날라 주는 일)을 팔기 시작했고, 고객 통신사의 대역이 BGP 로 Starlink 를 거치게 바뀐 날짜까지 보였습니다.[67] 통신사끼리 붙는 상품이라 경로·주소 대역을 다루는 코드가 붙습니다.{추론}",
+   "actually": {
+    "items": [
+     "**주소 대역** — 고객 통신사의 대역(예: /23)이 어디로 가야 하는지 표로 관리한다.[67][70]",
+     "**경로 알리기(BGP)** — 자율 시스템(AS, 한 회사가 운영하는 네트워크 단위)끼리 '이 대역은 나를 거쳐 와라'를 알린다.[69]",
+     "**가장 긴 접두사** — 여러 경로가 겹치면 더 좁은(길이가 긴) 대역이 이긴다 — 아래 예.[70]{추론}",
+     "**TCP 의 동작** — 연결 맺기·재전송·흐름 제어. 위성 구간처럼 지연이 있는 길에서 속도가 어떻게 바뀌는지 설명할 수 있어야 한다.[68]{추론}",
+     "**도구** — 패킷 캡처(tcpdump·Wireshark)로 실제 오간 패킷을 본다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가장 긴 접두사로 다음 홉 고르기 (파이썬, 가상 라우팅 표)",
+     "body": "대역 셋이 겹친 가상 표에서 주소마다 가장 긴 접두사를 고릅니다(대역은 Kentik 글에 나온 공개 대역의 모양만 빌렸고 다음 홉은 지어낸 값입니다).[67][70] 직접 돌린 출력: `103.36.150.9 -> 103.36.150.0/23 via starlink-gw` / `103.36.151.20 -> 103.36.151.0/24 via local-cache` / `8.8.8.8 -> 0.0.0.0/0 default via isp-a`. 실제 라우터는 트라이 같은 자료구조로 같은 일을 빠르게 합니다.{추론}",
+     "lang": "python",
+     "code": "import ipaddress as ip\n# 가상 라우팅 표 — (목적지 대역, 다음 홉)\nroutes = [\n    ('0.0.0.0/0',       'default via isp-a'),\n    ('103.36.150.0/23', 'via starlink-gw'),\n    ('103.36.151.0/24', 'via local-cache'),\n]\ntable = [(ip.ip_network(p), hop) for p, hop in routes]\nfor dst in ['103.36.150.9', '103.36.151.20', '8.8.8.8']:\n    a = ip.ip_address(dst)\n    hits = [(n, h) for n, h in table if a in n]\n    n, h = max(hits, key=lambda x: x[0].prefixlen)  # 가장 긴 접두사가 이긴다\n    print(dst, '->', n, h)"
+    }
+   ],
+   "how_far": "우대사항이라 네트워크 엔지니어 수준을 요구하지는 않습니다.{추론} TCP 와 UDP 의 차이, IP 대역 계산, 라우팅이 경로를 고르는 방법을 말로 설명하고, 소켓으로 간단한 서버·클라이언트를 짜 본 정도면 출발선입니다.[68][72]{추론} BGP 는 '무엇을 하는 규약인지' 아는 것으로 충분합니다.[69]{추론}",
+   "refs": [
+    66,
+    67,
+    68,
+    69,
+    70,
+    72
+   ],
+   "study": [
+    "beej-net",
+    "rfc-tcp",
+    "rfc-bgp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building things from scratch, whether personal projects or green-field work experience",
+   "short": "빈 저장소에서 시작해 끝까지 만든 경험 — 개인 프로젝트든 회사 신규 개발이든.",
+   "why": "팀은 Aviation·Transit·Community·Private Networking 에 '아직 말할 수 없는 상품 몇 개'까지 새 상품을 만드는 팀이라고 소개했고, 프로젝트 매니저 없이 엔지니어가 직접 책임진다고 적었습니다.[66] 새 상품이 많으니 남이 깔아 둔 틀 없이 시작하는 일이 잦습니다.{추론}",
+   "actually": {
+    "items": [
+     "**문제 정하기** — 누가 무엇에 쓰나를 먼저 적고 범위를 줄인다.{추론}",
+     "**뼈대 고르기** — 언어·저장소·배포 방법을 정하고 이유를 남긴다.{추론}",
+     "**작게 내보내기** — 가장 작은 동작하는 판을 먼저 실제로 돌리고 자주 합친다.[15]",
+     "**운영까지** — 테스트·로그·배포를 스스로 붙인다. SpaceX 사내 앱 팀도 만든 엔지니어가 시험까지 맡는다고 말했다.[3]",
+     "**개인 프로젝트도 인정** — 공고가 개인 프로젝트를 명시했다.[66]"
+    ]
+   },
+   "how_far": "규모보다 '빈 칸에서 시작해 내가 정한 것'이 보이는 것이 중요합니다.{추론} 이력서에는 결과물 링크와 함께 왜 그 구조를 골랐고 무엇을 버렸는지 두세 줄을 적으면 됩니다.{추론} 이 공고라면 네트워크 줄과 묶어 소켓 채팅 서버·간단한 라우팅 시뮬레이터 같은 것을 처음부터 만든 경험이 잘 맞습니다.{추론}",
+   "refs": [
+    3,
+    15,
+    66
    ]
   },
   {
@@ -1913,6 +2017,55 @@
    "url": "https://boards.greenhouse.io/spacex/jobs/8927257002?gh_jid=8927257002",
    "kind": "posting",
    "note": "2026-12-16 크롤 원문 확인. Starlink Enterprise Software 팀 — 가장 큰 고객(재난 대응·교육·운송·통신·건설 등)을 위한 화면과 시스템, 전 세계 수천 대 단말 관리 도구·그 데이터를 내주는 핵심 백엔드·영업/운영팀용 사내 화면, UI/UX 부터 분산 시스템·임베디드까지, 프로젝트 매니저 없음. 업무 7·자격 1·우대 8, Level 1 $135,000~$175,000 · Level 2 $155,000~$210,000"
+  },
+  {
+   "n": 66,
+   "title": "SpaceX 채용 · Software Engineer (Starlink Transit) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8968045002?gh_jid=8968045002",
+   "kind": "posting",
+   "note": "2026-12-16 크롤 원문 확인. Starlink Enterprise Products 팀 — Aviation·Transit(게이트웨이 설비를 고객 상품으로 바꿔 시골 마을에 수 Gbps 연결)·Community·Private Networking, OS 드라이버부터 분산 명령 시스템·화면까지, 프로젝트 매니저 없음. 업무 7·자격 1·우대 7, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000, 시애틀–레드먼드 통근 셔틀"
+  },
+  {
+   "n": 67,
+   "title": "Kentik Blog · Starlink Enters Transit Market With Community Gateways (Doug Madory, 2025-03-27)",
+   "url": "https://www.kentik.com/blog/starlink-enters-transit-market-with-community-gateways/",
+   "kind": "news",
+   "note": "인터넷 분석 회사의 BGP 관측 — Starlink(AS14593)가 Community Gateway 로 다른 통신사에 인터넷 트랜짓을 팔기 시작. 나우루·르완다·캐나다 누나빅·미크로네시아 고객의 경로가 언제 AS14593 으로 옮겨졌는지, 1.4m 안테나 4기·Ka 대역·위성 간 레이저 중계"
+  },
+  {
+   "n": 68,
+   "title": "IETF · RFC 9293 Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "kind": "reference",
+   "note": "TCP 표준(2022) — 연결 맺기·재전송·흐름 제어"
+  },
+  {
+   "n": 69,
+   "title": "IETF · RFC 4271 A Border Gateway Protocol 4 (BGP-4)",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271",
+   "kind": "reference",
+   "note": "인터넷 경로 교환 표준 — 자율 시스템(AS) 사이에 어느 대역을 누구를 거쳐 보낼지 알린다"
+  },
+  {
+   "n": 70,
+   "title": "Python 문서 · ipaddress — IPv4/IPv6 manipulation library",
+   "url": "https://docs.python.org/3/library/ipaddress.html",
+   "kind": "reference",
+   "note": "IP 주소·대역(prefix) 계산 표준 라이브러리"
+  },
+  {
+   "n": 71,
+   "title": "William Shotts · The Linux Command Line (linuxcommand.org, 무료 PDF)",
+   "url": "https://www.linuxcommand.org/tlcl.php",
+   "kind": "reference",
+   "note": "셸·파일 권한·프로세스·스크립트 입문서, CC 라이선스로 무료 공개"
+  },
+  {
+   "n": 72,
+   "title": "Brian Hall · Beej's Guide to Network Programming",
+   "url": "https://beej.us/guide/bgnet/",
+   "kind": "reference",
+   "note": "소켓으로 TCP·UDP 프로그램을 직접 짜는 무료 안내서(C)"
   }
  ],
  "caveat": "공고 본문은 Application Software 팀 공통 문구라 'Spaceport Experience' 팀이 맡는 앱은 적혀 있지 않습니다. 같은 회사 Spaceport 운영·교통·식음 공고(2026-11~12)와 스타베이스 시 출입 안내문으로 '이 조직이 무엇을 운영하나'를 보였고, 거기서 앱이 필요한 자리는 {추론} 으로 표시했습니다. 팀이 직접 말한 자료는 2021년 Stack Overflow Blog 인터뷰 두 편이 거의 전부입니다(발표 영상은 찾지 못해 받은 영상 없음). 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다. 급여·복리후생은 같은 조직의 캘리포니아 공고에서 옮긴 것입니다. 2026-12-11 에 Starlink 풀스택 공고(팰로앨토)를 묶으면서 그 공고에만 있는 업무 7줄·자격 1줄·우대 3줄을 더했습니다 — Starlink 쪽 근거는 공고 본문과 Starlink 공개 API 문서이고, 팀이 직접 말한 자료는 같은 2021년 인터뷰뿐입니다.",
@@ -2213,6 +2366,50 @@
    "level": "실무",
    "url": "https://opentelemetry.io/docs/",
    "why": "업무 '지속적인 모니터링·알림' 줄 — .NET 서비스와 브라우저 화면에서 지표·추적을 같은 규격으로 내보내는 법."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts · linuxcommand.org (CC 라이선스 무료 PDF, 종이책 No Starch Press)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.linuxcommand.org/tlcl.php",
+   "why": "우대 'UNIX 계열 OS' 줄 — 셸·권한·프로세스·스크립트를 처음부터 차례로 익힌다."
+  },
+  {
+   "id": "beej-net",
+   "title": "Beej's Guide to Network Programming",
+   "by": "Brian \"Beej\" Hall · beej.us (웹 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://beej.us/guide/bgnet/",
+   "why": "우대 '네트워크 프로토콜' 줄 — 소켓으로 TCP·UDP 서버·클라이언트를 직접 짜 보며 규약이 코드에서 어떻게 보이는지 안다."
+  },
+  {
+   "id": "rfc-tcp",
+   "title": "RFC 9293 — Transmission Control Protocol (TCP)",
+   "by": "IETF · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "why": "네트워크 줄 — 연결 맺기·재전송·흐름 제어의 원래 정의. 처음엔 개요 장만."
+  },
+  {
+   "id": "rfc-bgp",
+   "title": "RFC 4271 — A Border Gateway Protocol 4 (BGP-4)",
+   "by": "IETF · 2006",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271",
+   "why": "Transit 상품의 바탕 — 통신사끼리 대역 경로를 어떻게 알리고 고르는지. 개요와 경로 선택 절만 먼저."
   }
  ],
  "study_path": [
@@ -2353,6 +2550,22 @@
     "peer": true,
     "basis": "공고 · 2026년",
     "note": "같은 풀이에 묶인 시니어 공고(학사 + 실무 5년). 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [64]"
+   },
+   {
+    "label": "Software Engineer (Starlink Transit) · 레드먼드 Level 1",
+    "value": "연 $125,000 ~ $165,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 풀이에 묶인 Starlink Enterprise Products(Transit) 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [66]"
+   },
+   {
+    "label": "Software Engineer (Starlink Transit) · 레드먼드 Level 2",
+    "value": "연 $145,000 ~ $200,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [66]"
    }
   ],
   "how": "SpaceX 공고는 직급(Level)마다 범위를 적고 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [4]. 이 스타베이스 공고에는 금액이 없어 같은 팀 문구를 쓰는 캘리포니아 공고들을 비교로 실었습니다 — 캘리포니아는 생활비가 높아 텍사스 제안과 다를 수 있습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [4]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
