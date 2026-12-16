@@ -1,0 +1,1052 @@
+{
+  "id": "spacex-vehicle-engineering-simulations-software",
+  "company": "SpaceX",
+  "role": "Software Engineer, Simulations (Vehicle Engineering)",
+  "team": "Vehicle Engineering · Simulations 팀 — 팰컨·드래곤·Starlink·스타십 모든 기체가 쓰는 사내 실시간 시뮬레이션 소프트웨어(호손)",
+  "jobs": [
+    "ats-greenhouse:spacex:8829307002",
+    "ats-greenhouse:spacex:8829312002",
+    "ats-greenhouse:spacex:8829309002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "팰컨·드래곤·Starlink·스타십이 함께 쓰는 **사내 실시간 시뮬레이션 프로그램의 C++ 뼈대**를 만들고 고칩니다. 유체·전자·다물체(여러 덩어리가 붙어 움직이는) 물리 모델을 다른 엔지니어와 같이 얹고, 그 시뮬레이션을 쓰는 사람들의 요청으로 기능을 넓힙니다.[1]",
+    "env": "회사는 비행 컴퓨터를 실물로 두고 나머지 세상을 시뮬레이션이 흉내 내는 시험대(HITL)로 비행을 미리 돌립니다.[4][8] 시뮬레이션 시험이 800만 시간을 넘었다는 회사 측 발언이 보도됐습니다.[9] 같은 본문의 공고가 제목만 바꿔 세 개 올라와 있습니다.[1][2][3]",
+    "oneline": "물리를 새로 만드는 자리가 아니라 **물리 계산이 정해진 박자 안에, 늘 같은 결과로, 오래 안 죽고 돌게 하는 C++** 자리입니다. 문턱은 C++ 1년이지만 우대사항이 OS(메모리·스케줄링)·네트워크·고전역학까지 넓습니다. 미국 ITAR 조건이 있습니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Develop and maintain the high-fidelity real-time simulation software used for all vehicles",
+      "short": "모든 로켓·우주선이 쓰는 '진짜처럼 정밀하고, 실제 시간에 맞춰 도는' 시뮬레이션 프로그램을 만들고 지키는 일.",
+      "why": "공고 소개는 이 팀이 회사의 모든 비행 시스템을 받치는 사내 시뮬레이션 소프트웨어를 설계·개발·시험하고, 그 시뮬레이션이 팰컨·팰컨 헤비·드래곤·Starlink·스타십 임무의 성공에 결정적이라고 적었습니다.[1] 회사는 비행 컴퓨터와 센서를 실물로 두고 나머지를 시뮬레이션으로 채운 시험대(HITL, hardware-in-the-loop)에서 소프트웨어를 시험한다고 말했고[4], 드래곤 팀은 개발자 PC 의 컨테이너 안에서도 물리 시뮬레이션과 함께 통합 시험을 돌린다고 했습니다.[7]",
+      "actually": {
+        "intro": "'실시간'과 '고충실도'가 같이 붙은 것이 이 줄의 핵심입니다. 회사 시뮬레이터의 내부 구조는 공개되지 않아, 공개 도구로 '보통 이런 모양'을 보입니다.",
+        "items": [
+          "**실시간(real-time)** — 시뮬레이션 1초가 벽시계 1초 안에 끝나야 한다. 실물 비행 컴퓨터가 시뮬레이터와 선으로 이어져 있으면, 시뮬레이터가 늦는 순간 시험이 무너진다.[4] {추론}",
+          "**고충실도(high-fidelity)** — 유체(추진제 배관·탱크), 전자(전원·배선), 다물체 물리(몸체·엔진·날개가 따로 움직이는 계산)를 실제에 가깝게 모델링한다.[1]",
+          "**고정 박자** — 물리는 늘 같은 간격(예: 10ms)으로만 앞으로 가고, 화면·통신 박자와 떼어 놓는다. 게임 엔진에서 정리된 방식이다.[19][20] 아래 예시가 그 효과다.",
+          "**모든 기체** — 하나의 틀을 여러 기체 팀이 같이 쓴다.[1] 한 팀의 요청이 다른 팀을 깨뜨리지 않게 지키는 것도 '유지'에 들어간다. {추론}",
+          "**같은 일을 하는 공개 도구** — NASA 존슨센터의 Trick 은 우주선 설계·비행 소프트웨어 시험·HITL 에 쓰는 시뮬레이션 틀이고[14], 콜로라도대 Basilisk 는 C/C++ 핵심 + 파이썬 설정으로 된 우주선 시뮬레이터다.[13] 회사 것이 이렇다는 근거는 아니다."
+        ]
+      },
+      "examples": [
+        {
+          "title": "물리는 고정 10ms, 화면 박자는 들쭉날쭉 — 그래도 결과가 같다 (가상 값)",
+          "body": "100m 에서 떨어지는 물체 3초. 출력: smooth : 300 frames -> 300 steps, x = 55.722975 / jittery: 194 frames -> 300 steps, x = 55.722975 / same physics: True. 화면 박자가 4~33ms 로 흔들려도 물리는 정확히 300번, 같은 값이다. 박자마다 dt 를 바꿔 넣으면 이 True 가 깨진다.",
+          "lang": "python",
+          "code": "import random\n\nDT_MS = 10                       # 물리 한 박자 = 10ms (100Hz)\n\ndef step(s):\n    x, v = s                     # 낙하하는 물체: 높이 x(m), 속도 v(m/s)\n    v = v - 9.80665 * DT_MS / 1000\n    x = x + v * DT_MS / 1000\n    return (x, v)\n\ndef run(frame_ms):\n    s, acc, steps = (100.0, 0.0), 0, 0\n    for ft in frame_ms:          # 화면·통신 박자는 들쭉날쭉\n        acc += ft\n        while acc >= DT_MS:      # 물리는 늘 같은 10ms 로만 전진\n            s = step(s); acc -= DT_MS; steps += 1\n    return steps, s\n\ndef frames(total_ms, choices, seed):\n    rng, out = random.Random(seed), []\n    while sum(out) < total_ms:\n        out.append(min(rng.choice(choices), total_ms - sum(out)))\n    return out\n\nsmooth = [10] * 300                               # 3초\njitter = frames(3000, [4, 10, 16, 33], seed=7)    # 같은 3초, 박자만 들쭉날쭉\na, b = run(smooth), run(jitter)\nprint(\"smooth :\", len(smooth), \"frames ->\", a[0], \"steps, x =\", round(a[1][0], 6))\nprint(\"jittery:\", len(jitter), \"frames ->\", b[0], \"steps, x =\", round(b[1][0], 6))\nprint(\"same physics:\", a == b)"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "HITL 시험 한 박자의 흐름 (공개 자료로 그린 일반형)[4][14]",
+          "steps": [
+            "시나리오 불러오기 · 기체·임무·초기 상태",
+            "물리 한 박자 · 유체·전자·다물체 모델 갱신",
+            "센서 값 만들기 · 모델 상태 → 가짜 센서 신호",
+            "실물 비행 컴퓨터 · 신호를 받아 명령 계산",
+            "명령 받기 · 밸브·엔진·추력기 모델에 반영",
+            "기록 · 박자마다 상태와 지연을 남긴다"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "무엇을 모델링할지(유체·전자·역학 식)는 그 분야 엔지니어가 정하고, 이 자리는 그 모델이 얹히는 **틀 — 시간 진행·모델 연결·실시간 지키기·기록**을 맡습니다.[1] 최소선은 '정해진 박자를 넘긴 적이 있는지 숫자로 보이고, 넘기면 왜인지 찾는 것'입니다. {추론}",
+      "refs": [
+        1,
+        4,
+        7,
+        13,
+        14,
+        19,
+        20
+      ],
+      "study": [
+        "fix-timestep",
+        "game-patterns",
+        "trick",
+        "basilisk"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Develop prototypes to prove out key design concepts and quantify technical constraints",
+      "short": "새 설계가 되는지 작은 시제품으로 먼저 만들어 보고, '얼마나 빠르게·얼마나 크게'를 숫자로 재는 일.",
+      "why": "같은 문장이 회사의 다른 시뮬레이션 팀 공고에도 있습니다 — 시뮬레이션·비행 시스템 팀 공고도 '핵심 설계 개념을 증명하는 시제품'을 업무로 적었습니다.[11] 실시간 시뮬레이터는 모델을 하나 더 얹을 때마다 박자 안에 들어오는지가 문제라, 큰 공사 전에 숫자를 먼저 재는 습관이 필요합니다. {추론}",
+      "actually": {
+        "items": [
+          "**한계 재기** — '모델 하나 더 얹으면 한 박자가 몇 ms 늘어나나', '스레드를 나누면 얼마나 줄어드나'를 작은 코드로 먼저 잰다. {추론}",
+          "**버려도 되는 코드** — 시제품은 답을 얻으면 버린다. 본 코드에 들어갈 때는 시험과 리뷰를 다시 거친다. 회사는 변경마다 책임 엔지니어가 재현 → 수정 → 리뷰 → 병합 뒤 시험까지 맡는다고 했다.[4]",
+          "**결과는 표 한 장** — 측정 조건(기계·컴파일 옵션·입력 크기)과 숫자, 결론. 재현할 수 있어야 설계 근거가 된다. {추론}"
+        ]
+      },
+      "how_far": "'된다/안 된다'가 아니라 '이 조건에서 이 숫자라서 이 설계를 고른다'까지 말하는 것이 이 줄입니다. {추론}",
+      "refs": [
+        4,
+        11
+      ],
+      "study": [
+        "flamegraphs",
+        "game-patterns"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Maintain the highest standards of excellence, never settle for the status quo",
+      "short": "지금 돌아간다고 멈추지 말고 더 낫게 만들라는 태도 요구 — 시뮬레이터 품질 기준을 늘 올리는 일.",
+      "why": "공고는 '소프트웨어 모범 관행을 아끼는 사람'을 찾는다고 적었습니다.[1] 시뮬레이터는 비행 소프트웨어를 시험하는 바닥이라, 시뮬레이터가 틀리면 그 위의 시험이 다 틀립니다. {추론} 회사 비행 소프트웨어 리드는 지표를 그때 돌던 코드 판과 함께 저장한다고 발표했습니다[6] — 나중에 '무엇이 바뀌어서 달라졌나'를 따지기 위한 습관입니다.",
+      "actually": {
+        "items": [
+          "**측정으로 말하기** — 박자 지연·메모리·실패율을 늘 재 두고, 나빠지면 바로 안다. {추론}",
+          "**시험이 먼저** — 고친 것마다 시험을 붙인다. 작은 단위 시험을 많이, 느린 통합 시험은 적게.[31]",
+          "**판 기록** — 결과 파일에 코드 판을 같이 적는다.[6]"
+        ]
+      },
+      "how_far": "태도 줄이라 면접에서 '누가 시키지 않았는데 고친 것'을 결과 숫자와 함께 말할 수 있으면 됩니다. {추론}",
+      "refs": [
+        1,
+        6,
+        31
+      ],
+      "study": [
+        "test-pyramid"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Improve reliability and performance of simulation software",
+      "short": "시뮬레이터가 덜 죽고 더 빨리 돌게 — 재서 병목을 찾고, 고친 뒤 결과가 안 바뀌었는지 시험하는 일.",
+      "why": "회사 CI 는 한 달에 약 100만 번 빌드를 돌리고 일꾼 기계 약 550대에서 시험을 나눠 돈다고 했습니다(2021년).[4] 시뮬레이션이 그 시험의 큰 몫이면 한 번 느려지거나 죽는 것이 수많은 엔지니어를 기다리게 합니다. {추론} 회사 비행 소프트웨어 쪽은 실행 중 메모리 할당을 피한다고 발표했습니다[6] — 실시간으로 돌아야 하는 코드의 공통 습관입니다.",
+      "actually": {
+        "items": [
+          "**프로파일링** — 어디서 시간이 드는지 재고 불꽃 그래프(flame graph, 함수별 시간을 한 장으로 쌓은 그림)로 본다.[27]",
+          "**메모리 버그 잡기** — 해제한 메모리 쓰기·범위 밖 읽기는 AddressSanitizer 같은 도구가 실행 중에 잡아 준다.[29]",
+          "**할당 줄이기** — 박자 반복 안에서 new 를 부르지 않고 시작할 때 잡아 둔다. 할당은 걸리는 시간이 일정하지 않다.[6][23]",
+          "**수치 회귀 시험** — 빠르게 고친 뒤에도 같은 시나리오가 허용 오차 안에서 같은 답을 내는지 본다. {추론}"
+        ]
+      },
+      "how_far": "'느리다'를 숫자(어느 함수가 몇 %)로 말하고, 고친 뒤 같은 숫자로 나아졌음과 결과가 안 바뀌었음을 시험으로 보이는 데까지입니다. {추론}",
+      "refs": [
+        4,
+        6,
+        23,
+        27,
+        29
+      ],
+      "study": [
+        "flamegraphs",
+        "asan",
+        "googletest"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Work with simulation software users to develop new features and improve user experiences",
+      "short": "시뮬레이터를 쓰는 회사 안 엔지니어(비행 소프트웨어·추진·GNC)의 요청을 받아 기능을 만들고 쓰기 편하게 하는 일.",
+      "why": "공고 소개는 이 자리가 여러 엔지니어링 그룹을 가로질러 일한다고 적었습니다.[1] 사용자는 회사 밖 고객이 아니라 같은 회사의 비행 소프트웨어·하드웨어 엔지니어입니다. 2015년 회사 시뮬레이션 그룹 발표도 엔진 안은 센서를 다 달 수 없어 모델로 추정한다고 설명했습니다[10] — 모델을 쓰는 사람과 만드는 사람이 계속 붙어 일하는 이유입니다. {추론}",
+      "actually": {
+        "items": [
+          "**설정으로 바꾸기** — 시나리오를 코드가 아니라 입력 파일·파이썬으로 바꾸게. Trick 은 입력 파일로, Basilisk 는 파이썬으로 시뮬레이션을 짠다.[13][14]",
+          "**모델 끼우는 자리** — 새 밸브·센서 모델을 핵심 코드를 고치지 않고 붙일 수 있는 인터페이스. {추론}",
+          "**결과 보기** — 박자마다 남긴 기록을 사용자가 바로 그림으로 볼 수 있게. {추론}"
+        ]
+      },
+      "how_far": "요청을 그대로 받아 적는 게 아니라 '그 요청이 다른 기체 팀을 깨뜨리지 않는 모양'으로 바꿔 제안하는 것까지입니다. 우대사항의 '팀 안에서 소통' 줄과 이어집니다.[1] {추론}",
+      "refs": [
+        1,
+        10,
+        13,
+        14
+      ],
+      "study": [
+        "trick",
+        "basilisk"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in computer science, engineering, math, or STEM discipline; OR 2+ years of professional experience in software development in lieu of a degree",
+      "short": "컴퓨터·공학·수학 등 이공계 학사, 아니면 학위 대신 소프트웨어 개발 경력 2년.",
+      "why": "공고는 학위가 없어도 개발 경력 2년이면 같은 문턱으로 봅니다.[1] 같은 본문을 쓰는 다른 두 공고도 같습니다.[2][3]",
+      "how_far": "학위 전공보다 아래 C++ 줄과 우대사항의 물리·수학 줄이 실제 경쟁을 가릅니다. {추론}",
+      "refs": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years development experience in C++",
+      "short": "C++ 로 개발한 경험 1년 이상 — 시뮬레이터 핵심이 C++ 라서.",
+      "why": "이 공고가 고른 기술은 C++ 하나입니다.[1] 회사 비행 소프트웨어도 C++ 가 주력이라고 드래곤 소프트웨어 리드가 말했습니다.[5] 시뮬레이터가 비행 코드와 같은 언어면 모델·인터페이스를 맞추기 쉽습니다. {추론}",
+      "level": {
+        "basic": "값·참조·포인터, RAII(객체가 사라질 때 자원을 돌려주는 규칙), 표준 컨테이너가 메모리에 어떻게 놓이나",
+        "work": "가상 함수·템플릿으로 모델 인터페이스 짜기, 스마트 포인터 소유권, 시험 붙인 C++ 프로젝트",
+        "team": "박자 안 할당 0, 캐시를 의식한 데이터 배치, 스레드 사이 데이터 나누기[6][12]"
+      },
+      "how_far": "1년은 문턱일 뿐이고 우대사항 첫 줄이 '강한 C++ 설계·개발'입니다.[1] '내가 만든 C++ 시뮬레이션 코드 + 시험 + 잰 숫자'를 보여 줄 수 있으면 됩니다. {추론}",
+      "refs": [
+        1,
+        5,
+        6,
+        12
+      ],
+      "study": [
+        "learncpp",
+        "cpp-core",
+        "game-patterns"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Willing to work extended hours and weekends when needed",
+      "short": "필요하면 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
+      "why": "공고 '추가 요건'에 적힌 줄입니다.[1] 시뮬레이션 시험이 발사 준비 일정에 묶여 있어, 발사를 앞두고 시뮬레이터 문제가 나오면 일정에 맞춰 풀어야 합니다. {추론}",
+      "how_far": "지원 조건이라 협상 대상이 아닙니다. 실제 빈도는 면접에서 물어봐도 됩니다. {추론}",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+      "why": "ITAR 은 '미국인'을 시민·영주권자·보호 대상자로 정의하고, 그 밖의 사람에게 기술 자료를 보여 주는 것도 수출로 봅니다.[32] 이 자리는 로켓·우주선의 유체·전자·역학 모델을 직접 다룹니다.[1]",
+      "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 있어야 해서 사실상 지원이 어렵습니다. {추론}",
+      "refs": [
+        1,
+        32
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+      "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[33]",
+      "refs": [
+        33
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[34]",
+      "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+      "refs": [
+        1,
+        34
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong software design and development skills in C++",
+      "short": "C++ 를 '돌아가게'가 아니라 여러 팀이 오래 고칠 수 있게 설계하는 실력.",
+      "why": "하나의 시뮬레이션 틀을 모든 기체 팀이 같이 씁니다.[1] 모델이 늘어날수록 '새 모델을 붙여도 핵심을 안 고치는' 설계가 중요해집니다. {추론} 회사의 다른 C++ 시뮬레이션 공고(Starlink)는 '복잡한 추상화보다 단순하고 부담 적은 해법'을 취향으로 적었습니다.[12]",
+      "actually": {
+        "items": [
+          "**인터페이스** — 모델마다 '입력·출력·한 박자 갱신' 약속을 같게 두면 틀이 모델 속을 몰라도 된다. 게임 루프의 'Update Method' 와 같은 생각이다.[20]",
+          "**소유권** — 누가 메모리를 만들고 지우나를 코드로 분명히. C++ 핵심 지침의 자원 관리 장이 기준이 된다.[30]",
+          "**단순함** — 속도·안전을 해치면 추상화를 줄인다.[12]"
+        ]
+      },
+      "how_far": "'왜 이렇게 나눴나'를 남이 읽을 수 있는 말로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [
+        1,
+        12,
+        20,
+        30
+      ],
+      "study": [
+        "cpp-core",
+        "game-patterns"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding of distributed computing systems, networking protocols, memory management, and CPU scheduling",
+      "short": "여러 기계·프로세스로 나뉜 시뮬레이션을 이해하는 바닥 — 네트워크·메모리·CPU 스케줄링 같은 운영체제 기초.",
+      "why": "HITL 에서는 시뮬레이터와 실물 비행 컴퓨터가 선으로 이어져 신호를 주고받습니다.[4][8] 실시간 박자를 지키려면 OS 가 언제 내 스레드를 돌리는지, 메모리가 언제 늦어지는지, 패킷이 언제 늦게 오는지를 알아야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "**CPU 스케줄링** — 리눅스는 일반 스레드와 실시간 우선순위 스레드(SCHED_FIFO 등)를 따로 다룬다. 실시간 스레드는 우선순위가 높으면 먼저 돈다.[24] 박자가 가끔 튀는 원인이 여기 있다. {추론}",
+          "**메모리 관리** — 할당·해제 시간은 일정하지 않고, 처음 만지는 페이지는 늦다. 그래서 시작할 때 미리 잡아 둔다.[6][25]",
+          "**네트워크 프로토콜** — TCP 는 늦더라도 다 보내고, UDP 는 늦을 바엔 버린다. ROS 2 가 쓰는 DDS 는 이 둘 사이를 설정(QoS)으로 고른다.[18][26]",
+          "**분산** — 한 기체의 모델 여러 개, 여러 컴퓨터를 한 시계에 맞추는 문제. 기록마다 시각을 남겨야 나중에 맞춰 볼 수 있다. {추론}"
+        ]
+      },
+      "how_far": "운영체제 교재 수준(프로세스·스레드·가상 메모리·스케줄링)을 설명할 수 있고, 소켓으로 두 프로그램을 이어 본 경험이면 출발선입니다. 실시간 리눅스 튜닝 경험은 더하기입니다. {추론}",
+      "refs": [
+        4,
+        6,
+        8,
+        18,
+        24,
+        25,
+        26
+      ],
+      "study": [
+        "ostep",
+        "beej",
+        "ros-on-dds"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Thorough knowledge of classical physics and math (algebra, calculus, Euclidean geometry)",
+      "short": "뉴턴 역학과 대수·미적분·기하 — 시뮬레이터가 하는 일이 운동 방정식을 시간에 따라 푸는 것이라서.",
+      "why": "공고는 유체·전자·다물체 물리 모델을 함께 만든다고 적었습니다.[1] 모델을 직접 유도하지 않더라도, 받은 식을 코드로 옮길 때 적분 방법 하나로 결과가 크게 갈립니다(아래 예시). {추론}",
+      "actually": {
+        "items": [
+          "**미적분** — 위치·속도·가속도의 관계를 작은 시간 간격으로 쪼개 더하는 것이 수치 적분이다.[21]",
+          "**기하** — 좌표계 바꾸기, 회전(행렬·쿼터니언), 두 물체 사이 거리·접촉.[21][22]",
+          "**에너지 보존** — 힘을 잃지 않는 계(용수철)에서 에너지가 새거나 늘면 적분기가 틀린 것이다. 이것이 CI 시험이 된다(아래 예시). {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 10ms 간격, 적분 순서만 바꾸면 — 용수철 100초 (가상 값)",
+          "body": "출력: explicit euler : energy after 100 s +5355.45%  worst 5355.45% / semi-implicit  : energy after 100 s +0.87%  worst 1.01% / test_energy_bounded: pass. 위치·속도를 갱신하는 순서 한 줄 차이로 에너지가 54배가 되거나 1% 안에 머문다. 마지막 함수가 CI 에 거는 물리 불변량 시험의 모양이다.",
+          "lang": "python",
+          "code": "k, m, dt = 4.0, 1.0, 0.01          # 용수철 상수, 질량, 간격 10ms (가상 값)\n\ndef energy(x, v):\n    return 0.5 * m * v * v + 0.5 * k * x * x\n\ndef explicit(x, v):                 # 옛 위치·속도로 둘 다 갱신\n    return x + v * dt, v - k / m * x * dt\n\ndef semi_implicit(x, v):            # 새 속도로 위치를 갱신\n    v = v - k / m * x * dt\n    return x + v * dt, v\n\nfor name, f in ((\"explicit euler\", explicit), (\"semi-implicit\", semi_implicit)):\n    x, v = 1.0, 0.0\n    e0, worst = energy(x, v), 0.0\n    for _ in range(10000):          # 100초 = 약 32번 진동\n        x, v = f(x, v)\n        worst = max(worst, abs(energy(x, v) - e0) / e0)\n    print(f\"{name:15}: energy after 100 s {(energy(x, v) - e0) / e0 * 100:+.2f}%  worst {worst * 100:.2f}%\")\n\ndef test_energy_bounded():           # CI 에 거는 물리 불변량 시험\n    x, v = 1.0, 0.0\n    e0 = energy(x, v)\n    for _ in range(10000):\n        x, v = semi_implicit(x, v)\n        assert abs(energy(x, v) - e0) / e0 < 0.02\n    return \"pass\"\n\nprint(\"test_energy_bounded:\", test_energy_bounded())"
+        }
+      ],
+      "how_far": "물리 엔지니어가 준 식을 읽고 '이 적분기·이 간격이면 이 정도 오차'를 따질 수 있으면 됩니다. 새 물리 이론을 만드는 자리는 아닙니다. {추론}",
+      "refs": [
+        1,
+        21,
+        22
+      ],
+      "study": [
+        "baraff",
+        "mit-dynamics"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong skills in debugging, performance optimization and unit testing",
+      "short": "버그를 잡고, 재서 빠르게 하고, 단위 시험으로 지키는 실력 — 업무 넷째 줄을 맡을 손.",
+      "why": "업무에 '신뢰성과 성능 개선'이 따로 있습니다.[1] 회사는 병합 전 시험과 병합 뒤 재시험을 다 한다고 했고[4], 드래곤 팀은 단위 시험 → 물리 시뮬레이션을 붙인 통합 시험 → HITL 순으로 시험을 쌓는다고 했습니다.[7]",
+      "actually": {
+        "items": [
+          "**단위 시험** — GoogleTest 같은 C++ 시험 틀로 경계값·실패 경로를 시험한다.[28]",
+          "**디버깅 도구** — 메모리 오류는 AddressSanitizer, 느린 곳은 프로파일러.[27][29]",
+          "**시험 모양** — 작은 단위 시험을 많이, 느린 통합 시험은 적게.[31] 시뮬레이터에서는 '에너지 보존'·'고정 박자 결과 동일' 같은 물리 불변량이 좋은 단위 시험이다. {추론}"
+        ]
+      },
+      "how_far": "자기 C++ 프로젝트에 단위 시험 + 프로파일 결과 한 장 + '이 버그는 이렇게 찾았다' 한 문단을 붙여 보여 줄 수 있으면 됩니다. {추론}",
+      "refs": [
+        1,
+        4,
+        7,
+        27,
+        28,
+        29,
+        31
+      ],
+      "study": [
+        "googletest",
+        "asan",
+        "flamegraphs",
+        "test-pyramid"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Creative approach to problem solving",
+      "short": "정해진 답이 없는 문제(새 기체·새 모델)를 스스로 방법을 찾아 푸는 태도.",
+      "why": "공고는 복잡한 문제를 즐기고 변하는 환경에서 잘 일하는 사람을 찾는다고 적었습니다.[1] 스타십처럼 아직 개발 중인 기체는 모델도 계속 바뀝니다. {추론}",
+      "how_far": "면접에서 '처음 본 문제를 어떻게 쪼개 풀었나'를 한 사례로 말할 수 있으면 됩니다. {추론}",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with open source C++ simulators such as ROS2 and Gazebo",
+      "short": "로봇 쪽 공개 시뮬레이션 도구(ROS 2·Gazebo)를 써 봤으면 좋다 — 같은 종류의 문제를 공개 코드로 겪어 봤다는 뜻.",
+      "why": "공고가 이름을 든 공개 도구입니다.[1] Gazebo 는 스스로를 3D 로봇 시뮬레이터라고 소개하고 물리 계산은 DART 엔진을 기본으로 씁니다.[15][16] ROS 2 는 로봇 프로그램끼리 메시지를 주고받는 틀이고, Gazebo 와는 ros_gz_bridge 로 이어집니다.[17] '시뮬레이터 + 실제 제어 코드를 메시지로 잇기'가 HITL 과 같은 모양이라 우대하는 것으로 읽힙니다. {추론}",
+      "actually": {
+        "items": [
+          "**Gazebo** — 세계(SDF 파일)를 불러 물리 엔진으로 시간을 진행하고, 센서 값을 만들어 낸다.[15][16]",
+          "**ROS 2** — 통신 바닥에 DDS(실시간 발행·구독 표준)를 쓰고, 늦을 바엔 버릴지·늦어도 다 받을지를 QoS 설정으로 고른다.[18]",
+          "**이어 붙이기** — 브리지가 Gazebo 의 메시지와 ROS 2 메시지를 서로 옮긴다. 주제(topic)마다 방향을 정한다.[17]"
+        ]
+      },
+      "how_far": "Gazebo 세계에 로봇 하나를 띄우고 ROS 2 노드로 센서를 읽어 제어 명령을 보내는 작은 예제를 직접 돌려 본 정도면 이 줄을 채웁니다. {추론}",
+      "refs": [
+        1,
+        15,
+        16,
+        17,
+        18
+      ],
+      "study": [
+        "gazebo",
+        "ros-on-dds"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements",
+      "short": "요구가 자주 바뀌는 환경에서도 흔들리지 않고 일하는 능력.",
+      "why": "이 시뮬레이터를 여러 기체 팀이 같이 쓰고, 각 팀의 일정·요구가 따로 움직입니다.[1] {추론}",
+      "how_far": "바뀐 요구를 받았을 때 '무엇을 미루고 무엇을 먼저 하나'를 정하고 알린 사례 하나면 됩니다. {추론}",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work independently and in a team, take initiative, and communicate effectively",
+      "short": "혼자서도 팀으로도 일하고, 먼저 나서서 알리는 소통 능력.",
+      "why": "공고는 이 자리가 여러 엔지니어링 그룹을 가로질러 일한다고 적었습니다.[1] 시뮬레이터 하나를 바꾸면 여러 팀의 시험 결과가 바뀔 수 있습니다. {추론}",
+      "how_far": "큰 변경 전에 '무엇이 바뀌고, 누구의 무엇이 깨질 수 있고, 언제까지'를 사용자에게 먼저 알리는 것이 이 줄의 실체입니다. {추론}",
+      "refs": [
+        1
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "게임 엔진·물리 엔진·로봇 시뮬레이터를 만들어 봤고, 그걸 진짜 로켓 시험에 쓰고 싶은 사람[1]",
+      "C++ 와 운영체제 바닥(메모리·스케줄링)을 같이 파는 것이 즐거운 사람[1]",
+      "내 코드가 다른 엔지니어의 시험을 빠르게 만드는 데서 보람을 느끼는 사람[1]",
+      "ROS 2·Gazebo 로 로봇을 시뮬레이션해 본 사람[1]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자가 아니면 사실상 지원이 어렵다[32]",
+      "긴 시간·주말 근무가 조건이다[1]",
+      "사용자(다른 팀) 요청이 일의 순서를 정하는 일이 많다[1]",
+      "회사 시뮬레이터의 내부 구조는 공개된 적이 없어 지원 전에 알기 어렵다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "실시간 시뮬레이터가 10ms 박자를 가끔 15ms 로 넘깁니다. 무엇부터 재 보겠어요?",
+      "a": "OS·메모리 우대 줄 — 박자 안 할당, 스레드 스케줄링, 첫 페이지 접근, 로그 쓰기.[6][24]"
+    },
+    {
+      "q": "화면 박자가 들쭉날쭉해도 물리 결과가 늘 같게 하려면 시뮬레이션 루프를 어떻게 짜겠어요?",
+      "a": "첫 업무 줄의 예시 — 고정 박자와 누적기.[19]"
+    },
+    {
+      "q": "용수철 하나를 오일러로 돌렸더니 에너지가 계속 늘어납니다. 왜 그렇고, 이걸 어떻게 시험으로 막겠어요?",
+      "a": "물리·수학 우대 줄의 예시 — 적분 순서와 에너지 불변량 시험.[21]"
+    },
+    {
+      "q": "시뮬레이터와 실물 비행 컴퓨터 사이 통신에 TCP 와 UDP 중 무엇을 쓰겠어요? 늦은 패킷은 어떻게 하죠?",
+      "a": "네트워크 우대 줄 — 늦을 바엔 버리기 vs 다 받기, DDS QoS.[18][26]"
+    },
+    {
+      "q": "추진 팀이 새 밸브 모델을 넣어 달라는데, 넣으면 한 박자가 2ms 늘어납니다. 어떻게 하겠어요?",
+      "a": "시제품·사용자 협업 업무 줄 — 숫자로 재고, 모양을 바꿔 제안하기.[1]"
+    }
+  ],
+  "caveat": "회사 시뮬레이터의 코드·구조·규모는 공개되지 않았습니다. 회사 쪽 근거는 이 공고(제목만 다른 같은 본문 공고 셋), 같은 회사의 다른 시뮬레이션 공고, 2021년 Stack Overflow 인터뷰, 2013년 리눅스 컨퍼런스 발표 보도, 2015년 회사 시뮬레이션 그룹 발표, NASA 블로그와 2020년 브리핑 보도입니다. 실시간 시뮬레이터·HITL 구조는 공개 도구(NASA Trick·Basilisk·Gazebo)와 교재로 '보통 이런 모양'을 보였습니다. 예시 코드의 숫자는 모두 연습용 가상 값입니다(이 머신에 C++ 컴파일러가 없어 예시는 파이썬으로 돌렸습니다).",
+  "resources": [
+    {
+      "id": "fix-timestep",
+      "title": "Fix Your Timestep!",
+      "by": "Glenn Fiedler · Gaffer On Games",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://gafferongames.com/post/fix_your_timestep/",
+      "why": "물리를 고정 간격으로 돌리고 화면·다른 시계와 떼는 법. 첫 업무 줄 '실시간 시뮬레이션'의 기본 루프를 손으로 짜 보기 위해."
+    },
+    {
+      "id": "game-patterns",
+      "title": "Game Programming Patterns",
+      "by": "Robert Nystrom",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://gameprogrammingpatterns.com/game-loop.html",
+      "why": "웹에 전 장 무료. 'Game Loop'·'Update Method'·'Data Locality' 장이 시뮬레이션 루프·모델 인터페이스·캐시 배치의 입문."
+    },
+    {
+      "id": "trick",
+      "title": "Trick Simulation Environment",
+      "by": "NASA Johnson Space Center",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://nasa.github.io/trick/",
+      "why": "우주선 설계·비행 소프트웨어 시험·HITL 용 공개 시뮬레이션 틀. '모든 기체가 쓰는 실시간 시뮬레이터'가 어떤 부품으로 되는지 코드로 본다."
+    },
+    {
+      "id": "basilisk",
+      "title": "Basilisk Astrodynamics Simulation Framework",
+      "by": "University of Colorado AVS Lab · LASP",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://hanspeterschaub.info/basilisk/",
+      "why": "C/C++ 핵심 + 파이썬 설정으로 된 공개 우주선 시뮬레이터. '사용자가 설정으로 시나리오를 바꾸는' 구조를 읽어 본다."
+    },
+    {
+      "id": "learncpp",
+      "title": "Learn C++",
+      "by": "learncpp.com",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.learncpp.com/",
+      "why": "무료 C++ 입문 강좌. 자격요건 'C++ 1년'의 바닥(참조·포인터·클래스·RAII)을 빠르게 채운다."
+    },
+    {
+      "id": "cpp-core",
+      "title": "C++ Core Guidelines",
+      "by": "Bjarne Stroustrup · Herb Sutter 편",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "why": "자원 관리·인터페이스·소유권 규칙. 우대 '강한 C++ 설계' 줄의 기준표로."
+    },
+    {
+      "id": "ostep",
+      "title": "Operating Systems: Three Easy Pieces",
+      "by": "Remzi · Andrea Arpaci-Dusseau",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "why": "웹에 전 장 무료인 운영체제 교재. 우대 '메모리 관리·CPU 스케줄링' 줄을 위해 스케줄링·가상 메모리 장을 읽는다. 한국어 번역판도 있다."
+    },
+    {
+      "id": "beej",
+      "title": "Beej's Guide to Network Programming",
+      "by": "Brian \"Beej\" Hall",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://beej.us/guide/bgnet/",
+      "why": "C 소켓으로 TCP·UDP 프로그램을 직접 짜 보는 무료 안내서. 우대 '네트워크 프로토콜' 줄의 첫 손."
+    },
+    {
+      "id": "ros-on-dds",
+      "title": "ROS 2 Design · ROS on DDS",
+      "by": "Open Robotics(William Woodall)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://design.ros2.org/articles/ros_on_dds.html",
+      "why": "ROS 2 가 왜 DDS 를 통신 바닥으로 골랐고 QoS 로 무엇을 고르는지. 'ROS 2' 줄과 '분산·네트워크' 줄을 한 번에."
+    },
+    {
+      "id": "gazebo",
+      "title": "Gazebo Docs · Getting Started / ROS 2 Integration",
+      "by": "Open Robotics",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://gazebosim.org/docs/latest/getstarted/",
+      "why": "공고가 이름을 든 공개 시뮬레이터. 세계를 띄우고 ros_gz_bridge 로 ROS 2 와 잇는 예제를 그대로 따라 한다."
+    },
+    {
+      "id": "baraff",
+      "title": "Physically Based Modeling (SIGGRAPH 강의 노트)",
+      "by": "Andrew Witkin · David Baraff",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.cs.cmu.edu/~baraff/sigcourse/",
+      "why": "미분방정식 수치 풀이·강체 역학·구속 조건을 코드 관점으로. '고전 물리·수학'과 '다물체' 줄을 위해."
+    },
+    {
+      "id": "mit-dynamics",
+      "title": "MIT OCW 2.003SC Engineering Dynamics",
+      "by": "MIT OpenCourseWare",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/",
+      "why": "공학 역학 무료 강의(강의 영상·문제). 회전·다물체·진동을 식으로 다시 익힌다."
+    },
+    {
+      "id": "flamegraphs",
+      "title": "Flame Graphs",
+      "by": "Brendan Gregg",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.brendangregg.com/flamegraphs.html",
+      "why": "프로파일 결과를 한 장으로 읽는 법. '성능 개선' 업무 줄을 위해."
+    },
+    {
+      "id": "asan",
+      "title": "AddressSanitizer",
+      "by": "LLVM/Clang",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "why": "C++ 메모리 오류를 실행 중에 잡는 도구. '디버깅' 우대 줄과 '신뢰성' 업무 줄을 위해."
+    },
+    {
+      "id": "googletest",
+      "title": "GoogleTest Primer",
+      "by": "Google",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://google.github.io/googletest/primer.html",
+      "why": "C++ 단위 시험 틀. 물리 불변량 시험을 C++ 로 옮길 때."
+    },
+    {
+      "id": "test-pyramid",
+      "title": "The Practical Test Pyramid",
+      "by": "Ham Vocke · martinfowler.com",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "why": "단위 시험을 많이, 큰 시험을 적게 — 시뮬레이터 시험을 어떻게 쌓을지의 기본 모양."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "고정 박자 루프와 적분기",
+      "time": "1~2주",
+      "goal": "고정 간격 시뮬레이션 루프를 짜고, 적분 방법·간격에 따라 에너지 오차가 어떻게 바뀌는지 설명할 수 있다.",
+      "resources": [
+        "fix-timestep",
+        "game-patterns",
+        "baraff"
+      ],
+      "task": "업무 첫 줄·물리 줄의 두 예시를 고쳐 간격 1·10·50ms × 오일러·반암시·RK4 의 에너지 오차 표를 만든다. 용수철 두 개를 이은 가상 다물체로 늘려 본다."
+    },
+    {
+      "title": "C++ 로 옮기고 시험 붙이기",
+      "time": "3~4주",
+      "goal": "같은 시뮬레이터를 C++ 로 옮기고, 모델 인터페이스와 GoogleTest 시험을 붙인다.",
+      "resources": [
+        "learncpp",
+        "cpp-core",
+        "googletest",
+        "test-pyramid"
+      ],
+      "task": "'한 박자 갱신' 인터페이스를 가진 가상 밸브·탱크·용수철 모델 셋을 만들고, 에너지 보존·고정 박자 결과 동일 시험을 CI(예: GitHub Actions)에 건다."
+    },
+    {
+      "title": "실시간 지키기 — 재고 고치기",
+      "time": "2~3주",
+      "goal": "박자마다 걸린 시간을 기록하고, 넘긴 박자의 원인을 프로파일러·OS 지식으로 찾는다.",
+      "resources": [
+        "ostep",
+        "flamegraphs",
+        "asan"
+      ],
+      "task": "박자 안에 일부러 new/delete 와 로그 쓰기를 넣은 판과 뺀 판을 만들어 박자 시간의 p50·p99·최대를 비교한다. AddressSanitizer 로 일부러 넣은 메모리 버그를 잡아 본다."
+    },
+    {
+      "title": "둘로 나누고 잇기 — 가짜 HITL",
+      "time": "2주",
+      "goal": "시뮬레이터와 '비행 컴퓨터' 역할 프로그램을 따로 띄워 UDP 로 잇고, 늦은 패킷을 다룬다.",
+      "resources": [
+        "beej",
+        "ros-on-dds"
+      ],
+      "task": "시뮬레이터가 10ms 마다 가짜 센서 값을 보내고 제어 프로그램이 명령을 돌려보내는 두 프로세스를 만든다. 패킷을 일부러 늦추거나 버려 보고 결과가 어떻게 흔들리는지 기록한다."
+    },
+    {
+      "title": "공개 시뮬레이터로 넓히기 (선택)",
+      "time": "1~2주",
+      "goal": "Gazebo 세계를 띄우고 ROS 2 노드로 센서를 읽어 제어한다.",
+      "resources": [
+        "gazebo",
+        "ros-on-dds",
+        "trick",
+        "mit-dynamics"
+      ],
+      "task": "Gazebo 에 바퀴 달린 로봇 하나를 띄우고 ros_gz_bridge 로 ROS 2 노드와 이어, 거리 센서 값으로 멈추는 제어기를 만든다. 내가 만든 가짜 HITL 과 무엇이 같고 다른지 한 쪽으로 정리한다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 기본급 **Level 1 연 $125,000~$160,000 · Level 2 연 $145,000~$195,000**(호손) — 같은 본문 공고 셋이 같은 숫자. 주식·보너스는 따로",
+    "rows": [
+      {
+        "label": "이 공고 · Level 1",
+        "value": "연 $125,000 ~ $160,000",
+        "amount": 17188,
+        "basis": "공고 · 2026년",
+        "note": "기본급. 단계와 금액은 직무 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+      },
+      {
+        "label": "이 공고 · Level 2",
+        "value": "연 $145,000 ~ $195,000",
+        "amount": 19938,
+        "basis": "공고 · 2026년",
+        "note": "막대는 하한 [1]. 같은 본문의 다른 두 공고도 같은 범위 [2][3]"
+      },
+      {
+        "label": "Software Engineer, C++ Simulations (Starlink) · 레드먼드",
+        "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "회사의 다른 C++ 시뮬레이션 자리(위성 GNC 시뮬레이터), 워싱턴주. 막대는 L1 하한 [12]"
+      },
+      {
+        "label": "미국 소프트웨어 개발자 중앙값",
+        "value": "연 $133,080",
+        "amount": 18298,
+        "peer": true,
+        "basis": "미국 노동통계국(BLS) · 2024년 5월",
+        "note": "회사·지역·경력이 섞인 전국 값. 이 자리의 초봉이 아니다. 막대는 1달러 1,375원 가정 [39]"
+      },
+      {
+        "label": "주식·장기 보상",
+        "value": "금액 없음",
+        "basis": "공고 · 2026년",
+        "note": "회사 주식 또는 장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다 — 그래서 숫자가 있습니다 [35]. 실제 단계와 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었습니다 [1]. 회사 평균 급여 공시는 찾지 못했고, BLS 중앙값은 경력이 섞인 전국 값입니다 [39]. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않은 값입니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "주식·장기 보상",
+        "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "회사 주식을 할인된 값에 살 수 있다"
+      },
+      {
+        "name": "건강보험",
+        "detail": "의료·안과·치과 보장"
+      },
+      {
+        "name": "퇴직연금",
+        "detail": "401(k) 제도"
+      },
+      {
+        "name": "보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+      },
+      {
+        "name": "병가",
+        "detail": "회사 정책에 따라 유급 병가 적립(법정 기준 이상)"
+      },
+      {
+        "name": "그 밖",
+        "detail": "여러 할인과 혜택"
+      }
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단을 옮겼다 [1]. 같은 본문의 다른 두 공고도 같은 문구다 [2][3]. 금액·회사 부담 비율 같은 세부는 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 호손 단지",
+    "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [38]",
+    "note": "공고 근무지는 'Hawthorne, CA'다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [36]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [37]."
+  },
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Software Engineer, Simulations (Vehicle Engineering) (Hawthorne, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8829307002?gh_jid=8829307002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "우리 수집본으로 읽음 — Simulations 팀, 모든 비행 시스템을 받치는 사내 시뮬레이션(유체·전자·다물체 물리), 팰컨·팰컨 헤비·드래곤·Starlink·스타십. 업무 5·자격 2·추가 요건 1·우대 8·ITAR. Level 1 $125,000~$160,000 · Level 2 $145,000~$195,000"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX 채용 · Simulation Software Engineer (Vehicle Engineering) (Hawthorne, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8829312002?gh_jid=8829312002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "우리 수집본으로 읽음 — 제목만 다르고 업무·자격·우대·급여가 이 공고와 같다"
+    },
+    {
+      "n": 3,
+      "title": "SpaceX 채용 · Software Engineer, C++ (Simulations) (Hawthorne, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8829309002?gh_jid=8829309002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "우리 수집본으로 읽음 — 제목만 다르고 업무·자격·우대·급여가 이 공고와 같다"
+    },
+    {
+      "n": 4,
+      "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+      "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+      "kind": "company",
+      "date": "2021-05-11",
+      "note": "Software Delivery Engineering 인터뷰 — HITL 시험대(비행 컴퓨터·센서 실물), HTCondor 기반 CI 월 약 100만 빌드·일꾼 약 550대, 책임 엔지니어 절차(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 5,
+      "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+      "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+      "kind": "company",
+      "date": "2021-05-10",
+      "note": "드래곤 소프트웨어 리드 인터뷰 — C++ 주력(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 6,
+      "title": "LWN.net · ELC: SpaceX lessons learned",
+      "url": "https://lwn.net/Articles/540368/",
+      "kind": "news",
+      "date": "2013-03-06",
+      "note": "비행 소프트웨어 리드의 발표 보도 — 실행 중 할당 피하기, 지표를 코드 판과 함께 저장(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 7,
+      "title": "InfoQ · JavaScript Reaches the Final Frontier: Space",
+      "url": "https://www.infoq.com/news/2020/06/javascript-spacex-dragon/",
+      "kind": "news",
+      "date": "2020-06-30",
+      "note": "단위 시험 → 개발자 PC 컨테이너 안 물리 시뮬레이션 통합 시험 → HITL(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 8,
+      "title": "NASA Commercial Crew Blog · Crew Dragon Simulated Flight Ensures Hardware, Software are Ready for Missions",
+      "url": "https://blogs.nasa.gov/commercialcrew/?p=1495",
+      "kind": "reference",
+      "note": "스페이스X 가 호손 드래곤 항전 시험대에서 우주정거장 비행을 흉내 냄(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 9,
+      "title": "Wccftech · SpaceX Conducted Staggering Eight Million Hours Of Dragon & Falcon 9 Simulation Tests",
+      "url": "https://wccftech.com/spacex-dragon-falcon-9-testing/amp/",
+      "kind": "news",
+      "date": "2020-10",
+      "note": "2020-10 브리핑에서 회사 관계자가 하드웨어·소프트웨어를 엮은 시뮬레이션 시험이 800만 시간을 넘었다고 말했다는 보도(회사 원문 기록은 못 찾음, 같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 10,
+      "title": "insideHPC · GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)",
+      "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI",
+      "kind": "company",
+      "date": "2015",
+      "note": "회사 시뮬레이션 그룹 리드의 발표 — 엔진 안은 센서를 다 달 수 없어 모델로 추정, 연소 시뮬레이션(같은 회사 다른 풀이에서 자막을 다 읽고 정리한 것을 가져옴). 11년 전 말이라 지금 방식과 다를 수 있다"
+    },
+    {
+      "n": 11,
+      "title": "SpaceX 채용 · Software Engineer - Simulation & Flight Systems (Hawthorne, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8735368002?gh_jid=8735368002",
+      "kind": "posting",
+      "note": "회사의 다른 시뮬레이션 팀 — '핵심 설계 개념을 증명하는 시제품' 줄이 같다(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 12,
+      "title": "SpaceX 채용 · Software Engineer, C++ Simulations (Starlink) (Redmond, WA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8682197002?gh_jid=8682197002",
+      "kind": "posting",
+      "note": "Starlink GNC 시뮬레이터 — 단순·저부담 C++ 선호, 할당·데이터 배치, L1 $125,000~$165,000 · L2 $145,000~$200,000(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 13,
+      "title": "Basilisk Astrodynamics Simulation Framework (문서)",
+      "url": "https://hanspeterschaub.info/basilisk/",
+      "kind": "reference",
+      "note": "다른 곳(콜로라도대 AVS Lab·LASP) — C/C++ 핵심, 파이썬 설정"
+    },
+    {
+      "n": 14,
+      "title": "NASA · Trick Simulation Environment",
+      "url": "https://nasa.github.io/trick/",
+      "kind": "reference",
+      "note": "다른 기관(NASA 존슨센터) — 우주선 설계·비행 소프트웨어·HITL 용 시뮬레이션 틀, 입력 파일"
+    },
+    {
+      "n": 15,
+      "title": "Gazebo Docs · Getting Started with Gazebo",
+      "url": "https://gazebosim.org/docs/latest/getstarted/",
+      "kind": "reference",
+      "note": "Gazebo Sim 을 3D 로봇 시뮬레이터로 소개, SDF 세계"
+    },
+    {
+      "n": 16,
+      "title": "Gazebo Sim API · Physics",
+      "url": "https://gazebosim.org/api/sim/9/physics.html",
+      "kind": "reference",
+      "note": "기본 물리 엔진 DART, Bullet 은 초기 지원, 엔진은 플러그인"
+    },
+    {
+      "n": 17,
+      "title": "Gazebo Docs · Use ROS 2 to interact with Gazebo",
+      "url": "https://gazebosim.org/docs/latest/ros2_integration/",
+      "kind": "reference",
+      "note": "ros_gz_bridge 가 ROS 2 와 Gazebo Transport 사이 메시지를 옮김, 주제마다 방향 지정"
+    },
+    {
+      "n": 18,
+      "title": "ROS 2 Design · ROS on DDS",
+      "url": "https://design.ros2.org/articles/ros_on_dds.html",
+      "kind": "reference",
+      "note": "ROS 2 통신 바닥으로 DDS(RTPS) 선택, QoS 로 UDP 처럼 버리기부터 TCP 처럼 다 받기까지 고름"
+    },
+    {
+      "n": 19,
+      "title": "Glenn Fiedler · Fix Your Timestep!",
+      "url": "https://gafferongames.com/post/fix_your_timestep/",
+      "kind": "reference",
+      "note": "고정 시간 간격 물리 루프와 누적기"
+    },
+    {
+      "n": 20,
+      "title": "Robert Nystrom · Game Programming Patterns — Game Loop",
+      "url": "https://gameprogrammingpatterns.com/game-loop.html",
+      "kind": "reference",
+      "note": "게임 루프·Update Method, 웹 전 장 무료"
+    },
+    {
+      "n": 21,
+      "title": "Witkin · Baraff · Physically Based Modeling (SIGGRAPH 강의 노트)",
+      "url": "https://www.cs.cmu.edu/~baraff/sigcourse/",
+      "kind": "reference",
+      "note": "미분방정식 수치 풀이·강체 역학·구속 조건"
+    },
+    {
+      "n": 22,
+      "title": "MIT OpenCourseWare · 2.003SC Engineering Dynamics",
+      "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/",
+      "kind": "reference",
+      "note": "공학 역학 무료 강의"
+    },
+    {
+      "n": 23,
+      "title": "cppreference · Dynamic memory management",
+      "url": "https://en.cppreference.com/w/cpp/memory",
+      "kind": "reference",
+      "note": "C++ 표준 메모리 관리(할당기·스마트 포인터)"
+    },
+    {
+      "n": 24,
+      "title": "Linux man-pages · sched(7)",
+      "url": "https://man7.org/linux/man-pages/man7/sched.7.html",
+      "kind": "reference",
+      "note": "리눅스 스케줄링 정책 — 일반(SCHED_OTHER)과 실시간(SCHED_FIFO·SCHED_RR), 정적 우선순위"
+    },
+    {
+      "n": 25,
+      "title": "Arpaci-Dusseau · Operating Systems: Three Easy Pieces",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "kind": "reference",
+      "note": "운영체제 교재, 웹 무료 — 스케줄링·가상 메모리"
+    },
+    {
+      "n": 26,
+      "title": "Beej's Guide to Network Programming",
+      "url": "https://beej.us/guide/bgnet/",
+      "kind": "reference",
+      "note": "소켓·TCP·UDP 입문"
+    },
+    {
+      "n": 27,
+      "title": "Brendan Gregg · Flame Graphs",
+      "url": "https://www.brendangregg.com/flamegraphs.html",
+      "kind": "reference"
+    },
+    {
+      "n": 28,
+      "title": "GoogleTest Primer",
+      "url": "https://google.github.io/googletest/primer.html",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "Clang · AddressSanitizer",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "kind": "reference",
+      "note": "범위 밖 접근·해제 뒤 사용 등 메모리 오류를 실행 중에 찾음"
+    },
+    {
+      "n": 30,
+      "title": "C++ Core Guidelines",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "kind": "reference",
+      "note": "자원 관리·인터페이스 규칙"
+    },
+    {
+      "n": 31,
+      "title": "Martin Fowler (Ham Vocke) · The Practical Test Pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "kind": "reference"
+    },
+    {
+      "n": 32,
+      "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+      "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+      "kind": "reference",
+      "note": "ITAR 의 '미국인' 정의"
+    },
+    {
+      "n": 33,
+      "title": "EEOC · Prohibited Employment Policies/Practices",
+      "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+      "kind": "reference"
+    },
+    {
+      "n": 34,
+      "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+      "url": "https://www.dol.gov/agencies/ofccp/section-503",
+      "kind": "reference",
+      "note": "연방 계약 업체의 장애인 적극 고용 의무"
+    },
+    {
+      "n": 35,
+      "title": "California Labor Code § 432.3",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+    },
+    {
+      "n": 36,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.htm",
+      "kind": "company",
+      "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 37,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+      "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+      "kind": "company",
+      "note": "회사 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 38,
+      "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+      "url": "https://clui.org/ludb/site/space-x-headquarters",
+      "kind": "reference",
+      "note": "호손 공항 동쪽 끝 건물 무리 — 주 연구개발·생산 단지"
+    },
+    {
+      "n": 39,
+      "title": "미국 노동통계국 · Occupational Outlook Handbook — Software Developers",
+      "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+      "kind": "reference",
+      "note": "소프트웨어 개발자 연봉 중앙값 $133,080(2024년 5월) — 회사·지역·경력이 섞인 전국 값"
+    }
+  ]
+}
