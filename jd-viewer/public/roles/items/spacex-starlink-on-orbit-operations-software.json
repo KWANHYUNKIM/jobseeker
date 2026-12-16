@@ -1,0 +1,1065 @@
+{
+ "id": "spacex-starlink-on-orbit-operations-software",
+ "company": "SpaceX",
+ "role": "Satellite On-Orbit Operations Software Engineer",
+ "team": "Starlink 위성 궤도 운영 팀 — 궤도 위 위성 1만 기 넘게를 운영하는 소프트웨어·당직(레드먼드)",
+ "jobs": [
+  "ats-greenhouse:spacex:8706537002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "궤도에 떠 있는 Starlink 위성 1만 기 넘게가 **고장 나도 스스로·지상에서 바로 대응하게 하는 소프트웨어**를 만들고, 직접 위성에 명령을 보내며 운영하는 자리입니다.[1] 고장 감지·대응 코드를 위성과 지상에 몇 시간~며칠 안에 내보냅니다.[1]",
+  "env": "근무지는 워싱턴주 레드먼드이고 한 주씩 돌아가는 당직이 있습니다.[1] 회사는 고장 위험이 커진 위성을 조작이 안 되기 전에 미리 궤도에서 내립니다.[4] ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][17]",
+  "oneline": "자격은 '이공계 학사 + 개발 1년 + 하드웨어와 맞물린 소프트웨어 경험'이고[1], 실제로 가르는 것은 **실물 하드웨어 고장을 쫓아 본 경험**과 당직을 감당할 수 있느냐입니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop and rapidly deploy software (to satellites and ground systems) that automates fault detection, response, and operational workflows",
+   "short": "위성 고장을 사람 대신 알아채고 대응하는 코드를 짜서, 위성과 지상에 빨리 내보내는 일.",
+   "why": "공고는 이 팀이 고장 감지·대응 자동화 소프트웨어를 '보통 몇 시간~며칠 안에' 배포한다고 적었습니다.[1] 위성이 1만 기를 넘어[1] 경보 하나하나를 사람이 보면 운영 인원이 끝없이 늘어납니다 — 공고가 '효율적인 운영 인원'을 목표로 적은 이유입니다.[1] Starlink 는 위성 소프트웨어를 몇 기 먼저 → 넓혀 가는 식으로 거의 매주 함대에 배포하고[2], 2024년 초 몇 달 동안만 위성 소프트웨어 빌드 193개를 내보냈습니다.[8]",
+   "actually": {
+    "intro": "회사가 이 팀의 고장 규칙을 공개하지는 않았습니다. 아래는 회사 발표와 NASA 고장 관리 안내서로 본 '보통 이런 것'입니다.",
+    "items": [
+     "**감지(detection)** — 온도·전류·전압·자세 같은 텔레메트리(위성이 내려보내는 상태 값)가 한계를 넘었나 본다. 한 번 튄 값이 아니라 '여러 번 중 몇 번'으로 판정해 헛경보를 줄인다.[12] {추론}",
+     "**격리(isolation)** — 고장 난 부품을 끄거나 예비로 바꿔 다른 계통으로 번지지 않게 한다.[12]",
+     "**대응(response)** — 위성 안에서는 안전 모드로 들어가고, 지상에서는 정해진 절차(재부팅·설정 되돌리기·궤도 내리기)를 자동으로 건다.[12] {추론}",
+     "**운영 흐름 자동화** — 경보 → 원인 후보 → 사람에게 보낼지 자동으로 처리할지를 코드로 정한다. 구글 SRE 책은 사람이 손으로 반복하는 운영 일(토일)을 줄이는 것을 엔지니어 일로 본다.[16]",
+     "**배포** — 위성 쪽 판은 몇 기에 먼저 올려 지켜보고, 문제가 없으면 기하급수로 넓히고, 이상하면 되돌린다.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "헛경보를 줄이는 '5번 중 3번' 판정 (직접 돌린 출력)",
+     "body": "배터리 온도 한계를 55도로 둘 때, 한 번 튄 58도(2번째)는 고장으로 보지 않고, 최근 5개 중 3개가 넘는 6번째에서 처음 고장을 선언합니다. 값이 돌아와도(9번째 35도) 창 안에 넘은 값이 남아 있어 한동안 고장 상태를 유지합니다 — 판정을 언제 풀지도 정해야 한다는 뜻입니다. 숫자는 설명용 가정입니다.",
+     "lang": "python",
+     "code": "from collections import deque\n\ndef make_monitor(limit, n=3, m=5):\n    window = deque(maxlen=m)\n    def check(value):\n        window.append(value > limit)\n        return sum(window) >= n\n    return check\n\nbattery_temp = [31, 33, 58, 32, 34, 57, 59, 61, 60, 35]\ncheck = make_monitor(limit=55)\nfor t, v in enumerate(battery_temp):\n    print(t, v, \"FAULT\" if check(v) else \"ok\")\n# 0 31 ok / 1 33 ok / 2 58 ok / 3 32 ok / 4 34 ok / 5 57 ok\n# 6 59 FAULT / 7 61 FAULT / 8 60 FAULT / 9 35 FAULT"
+    }
+   ],
+   "how_far": "어떤 값을 고장으로 볼지는 부품을 설계한 엔지니어와 함께 정합니다.[1] 이 자리는 그 규칙을 **위성 코드와 지상 코드로 옮기고, 헛경보·놓친 고장을 줄여 가며, 빨리 안전하게 배포**하는 쪽입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    8,
+    12,
+    16
+   ],
+   "study": [
+    "nasa-fm",
+    "so-starlink",
+    "sre-toil",
+    "py-deque"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and improve ground software systems that manage vehicle state, streamline commanding, support deorbits, and enable real-time anomaly triage",
+   "short": "위성마다의 상태를 관리하고, 명령·궤도 내리기·이상 분류를 쉽게 해 주는 지상 프로그램을 만든다.",
+   "why": "위성은 정상 운영·안전 모드·고장 의심·궤도 내리는 중처럼 상태가 계속 바뀝니다 {추론}. 회사는 고장 위험이 커진 위성을 조작 불능이 되기 전에 미리 궤도에서 내리고, 2024년 초까지 6,000기 가까이 쏜 가운데 406기의 궤도 내리기를 시작했다고 밝혔습니다.[4] 2025-12 ~ 2026-05 여섯 달에만 260기를 대기권으로 들여보냈다는 FCC 보고가 보도됐습니다.[7]",
+   "actually": {
+    "items": [
+     "**위성 상태(vehicle state)** — 위성 한 기마다 지금 어떤 모드인지, 어떤 부품이 꺼졌는지, 어떤 판의 소프트웨어인지를 한곳에 둔다 {추론}.",
+     "**명령 간소화** — 같은 명령을 수백 기에 보낼 때 대상 고르기·사전 점검·결과 확인을 도구가 대신한다 {추론}.",
+     "**궤도 내리기 지원** — 회사는 내리는 위성도 끝까지 조종·충돌 회피가 되게 하고, 위험이 큰 근접 상황에서는 내리는 쪽이 피한다고 적었다. 대부분 약 여섯 달에 걸쳐 원을 그리며 천천히 내린다.[4]",
+     "**충돌 회피와 맞물림** — 위성은 스스로 충돌을 피하고 지상은 상시 감시한다.[5] 여섯 달 동안 회피 기동이 수만 번이라[6] 궤도 내리기 계획도 이것과 겹치지 않게 짜야 한다 {추론}.",
+     "**실시간 분류(triage)** — 새 경보가 '한 기만의 문제'인지 '같은 판 여러 기의 문제'인지 먼저 가른다. 회사가 100기를 한꺼번에 내리기로 한 것도 작은 무리에서 공통 문제를 찾았기 때문이다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "경보를 '문제 × 하드웨어 판'으로 묶기 (직접 돌린 출력)",
+     "body": "같은 경보가 같은 판의 여러 위성에서 나면 한 기의 고장이 아니라 공통 원인일 가능성이 큽니다. 가상의 경보 6건을 SQLite 로 묶은 결과입니다. 위성 번호·판 이름은 지어낸 것입니다.",
+     "lang": "sql",
+     "code": "SELECT code, hw_ver, COUNT(DISTINCT sat) AS sats, MIN(ts) AS first_seen\nFROM alert\nGROUP BY code, hw_ver\nORDER BY sats DESC;\n-- ('BATT_TEMP_HIGH', 'v2mini', 4, 100)\n-- ('GPS_LOSS', 'v2mini', 1, 103)\n-- ('WHEEL_CURRENT', 'v1.5', 1, 100)"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "위성 한 기의 마지막 길 — 회사 문서로 본 순서[4]",
+     "steps": [
+      "정상 운영 · 사용자에게 인터넷 제공",
+      "위험 발견 · 같은 무리의 공통 문제 또는 고장 징후",
+      "궤도 내리기 시작 · 조종·충돌 회피는 유지",
+      "약 여섯 달 하강 · 원을 그리며 천천히",
+      "대기권 재진입 · 다 타서 사라짐"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "궤도를 어떻게 내릴지(궤도 역학)는 GNC(유도·항법·제어) 엔지니어가 정합니다.[1] 이 자리는 **그 결정을 수백 기에 실수 없이 적용하고, 지금 어느 위성이 어떤 상태인지 한눈에 보이게** 하는 도구를 맡습니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    7
+   ],
+   "study": [
+    "starlink-sustain",
+    "gnc-memo",
+    "sql-levelup"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop operational processes, strategies, and automation for new hardware versions, new satellite capabilities, and evolving performance targets",
+   "short": "새 판 위성·새 기능이 나올 때마다 그것을 어떻게 운영할지 절차와 자동화를 새로 만든다.",
+   "why": "Starlink 는 발사 때마다 위성이 조금씩 바뀌고 소프트웨어 개발자가 생산 현장에 같이 있습니다.[2] 회사는 한 주에 위성을 최대 55기 만들 수 있다고 밝혔고[4], 2026년에는 550km 위성 4,400기를 480km 로 낮추는 계획을 발표했습니다.[24] 하드웨어 판과 운영 목표가 계속 움직이니 운영 절차도 따라 바뀌어야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**새 판 운영 준비** — 새 부품의 정상 범위·고장 신호·대응 절차를 설계팀과 정하고 경보 규칙에 넣는다 {추론}.",
+     "**운영 목표가 바뀔 때** — 고도를 낮추면 공기 저항·연료 사용이 달라져 감시할 값과 한계도 바뀐다.[24] {추론}",
+     "**전략** — 여러 판이 섞인 함대에서 판마다 다른 절차를 코드 한 벌로 다루게 설정으로 나눈다 {추론}.",
+     "**되먹임** — 공고는 이 팀이 만든 도구·개선이 다음 세대 위성 설계로 바로 들어간다고 적었다.[1]"
+    ]
+   },
+   "how_far": "새 판이 올라가기 전에 '무엇을 보면 정상이고 무엇이 고장인가'를 표로 정리하고, 그것을 자동 점검으로 바꿀 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    24
+   ],
+   "study": [
+    "so-starlink",
+    "nasa-fm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Detect and triage emerging anomalies on satellite bus and payload hardware and command orbital assets in a rotating on-call schedule",
+   "short": "위성 본체·통신 장비에 새로 생기는 이상을 찾아 분류하고, 당직 때 직접 위성에 명령을 보낸다.",
+   "why": "공고는 이 팀이 위성에 명령을 보내고 경보에 실시간으로 대응하며 함대를 운영한다고 적었습니다.[1] '버스(bus)'는 위성을 살아 있게 하는 본체(전력·자세·추진·열), '페이로드(payload)'는 위성이 하는 일 — Starlink 에서는 인터넷을 나르는 통신 장비입니다 {추론}. 회사 GNC 메모도 24시간 도는 운영 팀이 위성을 지켜본다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**새로 생기는 이상** — 한 기에서 처음 보이는 이상한 값이 같은 판 다른 위성에도 퍼지는지 지켜본다.[4] {추론}",
+     "**버스 쪽** — 배터리·태양전지판·추력기·자세 제어 바퀴 같은 부품 {추론}.",
+     "**페이로드 쪽** — 통신 안테나·레이저 링크 같은 인터넷 장비 {추론}.",
+     "**명령** — 당직자가 직접 위성을 안전 모드로 돌리거나 부품을 바꾸는 명령을 보낸다.[1]",
+     "**당직 운영의 보통** — 구글 SRE 책은 당직 한 번에 받는 사건 수를 제한하고, 사건 뒤에는 탓하지 않는 사후 보고서를 쓰라고 권한다.[13][15] SpaceX 규칙은 공개되지 않았다."
+    ]
+   },
+   "how_far": "당직 첫 주에 모든 부품을 알 필요는 없습니다. 런북(대응 절차서)을 따라 경보를 분류하고, 모르면 그 부품 엔지니어를 부를 줄 알면 됩니다 {추론}. 자주 울리는 경보는 다음 주의 자동화 일감이 됩니다.[16]",
+   "refs": [
+    1,
+    4,
+    5,
+    13,
+    15,
+    16
+   ],
+   "study": [
+    "sre-oncall",
+    "sre-postmortem",
+    "nasa-fm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with engineers from adjacent disciplines (mechanical, thermal, electrical, GNC, network, test) to deliver high-performance, high-reliability connectivity",
+   "short": "기계·열·전기·GNC·네트워크·시험 엔지니어와 함께 원인을 찾고 고친다는 뜻.",
+   "why": "공고는 이 자리가 소프트웨어·전기·기계 공학의 교차점에 있다고 적었습니다.[1] 위성 이상은 한 분야로 끝나지 않습니다 — 온도가 오르면 전력이 바뀌고, 자세가 흔들리면 통신이 끊깁니다 {추론}.",
+   "actually": {
+    "items": [
+     "**열** — 온도 이상이 설계 문제인지 궤도·태양 각도 탓인지 같이 본다 {추론}.",
+     "**전기** — 전류·전압 이상의 원인 부품을 좁힌다 {추론}.",
+     "**GNC** — 자세·궤도 관련 경보, 궤도 내리기 계획.[5]",
+     "**네트워크** — 위성 이상이 사용자 인터넷 품질에 어떻게 나타나는지 {추론}.",
+     "**시험** — 궤도에서 본 고장을 지상 시험대에서 재현한다.[3]"
+    ]
+   },
+   "how_far": "다른 분야 말을 다 할 필요는 없고, 데이터를 뽑아 '이 시각에 이 값이 이렇게 바뀌었다'를 정확히 보여 줄 수 있으면 대화가 됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Challenge assumptions and work to find simple solutions to complex problems",
+   "short": "'원래 그렇게 한다'를 의심하고 가장 단순한 해결책을 찾으라는 주문.",
+   "why": "운영 인원을 늘리지 않고 함대를 키우려면 절차가 단순해야 합니다.[1] 회사는 작은 무리에서 공통 문제를 찾자 고치려 애쓰는 대신 그 위성들을 미리 내리는 쪽을 골랐습니다.[4]",
+   "actually": {
+    "items": [
+     "**규칙 줄이기** — 경보 규칙이 늘어나면 시끄러워진다. 구글 SRE 책은 사람이 바로 움직여야 하는 것만 호출하라고 권한다.[14]",
+     "**자동화 전에 없애기** — 반복 작업을 자동화하기 전에 그 작업이 꼭 필요한지 먼저 묻는다.[16] {추론}"
+    ]
+   },
+   "how_far": "면접에서 '복잡하게 만들었다가 단순하게 바꾼 경험'을 하나 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    14,
+    16
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, computer engineering, electrical engineering, aerospace engineering, robotics, physics, or other STEM discipline",
+   "short": "컴퓨터·전기·항공·로봇·물리 등 이공계 학사가 필요하다.",
+   "why": "공고는 '소프트웨어 실력과 하드웨어 경험을 둘 다 가진 어떤 배경의 엔지니어'든 찾는다고 적었습니다.[1] 그래서 전공 폭이 넓습니다.",
+   "how_far": "이공계 학사면 됩니다.[1] 같은 조직 비행 소프트웨어 공고와 달리 '학위 대신 경력' 길은 적혀 있지 않습니다.[1][10]",
+   "refs": [
+    1,
+    10
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional software development experience (Python and/or C++ strongly preferred; experience with SQL, bash, or similar also valuable)",
+   "short": "실무 개발 1년 이상. 파이썬·C++ 이 가장 좋고 SQL·bash 도 쓸모 있다.",
+   "why": "Starlink 위성·지상 코드는 거의 C++ 이고 시제품은 파이썬으로 만든다고 리드들이 말했습니다.[2] 운영 자리는 경보·텔레메트리를 SQL 로 뽑고, 서버에서 bash 로 일을 엮는 일이 잦습니다 {추론}.",
+   "level": {
+    "basic": "파이썬 스크립트로 파일·로그 다루기 · SQL SELECT/GROUP BY/JOIN · bash 파이프와 반복문",
+    "work": "C++ 로 클래스·메모리 관리 · 파이썬으로 작은 서비스·명령줄 도구 · SQL 윈도우 함수로 시계열 다루기",
+    "team": "위성에 올라가는 C++ 고장 대응 코드와 지상의 파이썬 운영 도구를 둘 다 고친다 {추론}"
+   },
+   "actually": {
+    "items": [
+     "**파이썬** — 운영 도구·자동화·데이터 분석 {추론}.",
+     "**C++** — 위성 위에서 도는 고장 감지·대응 코드. 공고는 위성에도 배포한다고 적었다.[1]",
+     "**SQL** — '지난 하루 이 경보가 몇 기에서 났나' 같은 질문 {추론}.",
+     "**bash** — 리눅스 서버에서 명령을 엮는 접착제. SpaceX 비행체 컴퓨터도 리눅스다.[9]"
+    ]
+   },
+   "how_far": "1년이면 충분하다고 적었습니다.[1] 파이썬이나 C++ 중 하나는 자신 있게, 나머지는 읽고 고칠 정도면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    9
+   ],
+   "study": [
+    "learncpp",
+    "modoocode",
+    "py-deque",
+    "sql-levelup",
+    "bash-manual"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building software that interacts with hardware (e.g., robotics, embedded systems, control systems, test automation)",
+   "short": "로봇·임베디드·제어·시험 자동화처럼 실제 하드웨어와 맞물려 도는 소프트웨어를 만든 경험.",
+   "why": "공고 머리말은 소프트웨어 실력과 하드웨어 경험을 '둘 다' 가진 사람을 찾는다고 적었습니다.[1] 하드웨어는 소프트웨어처럼 다시 시작하면 고쳐지지 않고, 센서 값에는 잡음과 고장이 섞여 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**로봇** — 모터·센서를 읽고 움직여 본 것.",
+     "**임베디드** — 마이크로컨트롤러 보드에서 센서를 주기적으로 읽은 것.",
+     "**제어** — 목표값을 맞추는 되먹임 코드.",
+     "**시험 자동화** — 장비에 붙여 자동으로 측정·판정한 것. SpaceX 도 비행 컴퓨터·센서를 붙인 시험대를 쓴다.[3]"
+    ]
+   },
+   "how_far": "학교 프로젝트라도 실물 장비를 소프트웨어로 다루고, 고장·잡음을 어떻게 처리했는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "making-embedded",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+   "short": "임무가 걸린 마감이면 밤늦게·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "공고는 이 줄을 '추가 요건'으로 따로 적었습니다.[1] 위성 이상은 시간을 가리지 않고, 발사가 잦아 새 위성이 올라가는 주기도 짧습니다.[4] {추론}",
+   "actually": {
+    "items": [
+     "**새 판 첫 운영** — 새 하드웨어가 올라간 직후에 일이 몰린다 {추론}.",
+     "**미국 기준** — 연봉제 엔지니어는 보통 초과 근무 수당 면제 직군이다 {추론}."
+    ]
+   },
+   "how_far": "선택이 아니라 조건입니다.[1] 지원 전에 스스로 받아들일 수 있는지 정합니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work on an “on-call” basis on a weeklong rotational schedule",
+   "short": "한 주씩 돌아가며 맡는 당직(밤·주말 경보 호출)을 설 수 있어야 한다.",
+   "why": "업무 줄에 '돌아가는 당직 일정으로 위성에 명령'이 이미 들어 있습니다.[1] 같은 Starlink 의 망 관측 소프트웨어 공고도 당직을 한 주씩 돌린다고 적었습니다.[26]",
+   "actually": {
+    "items": [
+     "당직 주간에는 경보가 오면 정해진 시간 안에 응답한다.[13] {추론}",
+     "구글 SRE 책은 한 근무 조당 사건 수를 제한하고, 사건 뒤 돌아보기를 쓰라고 권한다.[13][15]",
+     "이 팀의 당직 주기 외 응답 시간·수당은 공개되지 않았다 {추론}."
+    ]
+   },
+   "how_far": "조건입니다.[1] 면접에서 한 주 평균 호출 수와 새벽 호출 빈도를 물어볼 만합니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    15,
+    26
+   ],
+   "study": [
+    "sre-oncall"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+   "why": "위성·우주 기술은 미국 국제무기거래규정(ITAR)이 통제해서, 외국인에게 기술 자료를 보여 주는 것 자체가 수출로 칩니다. ITAR 의 '미국인' 정의에 시민·영주권자·보호 대상자가 들어갑니다.[17]",
+   "actually": {
+    "items": [
+     "**되는 사람** — 미국 시민·국적자, 영주권자, 난민, 망명자.[1]",
+     "**그 밖** — 미국 국무부 허가를 받을 수 있으면 된다고 적었지만, 개인 지원자가 받기는 사실상 어렵다 {추론}.",
+     "**한국 지원자** — 한국 국적만으로는 지원이 막힌다고 보는 편이 맞다 {추론}."
+    ]
+   },
+   "how_far": "해당하지 않으면 이 공고는 지원이 어렵습니다 {추론}. 비슷한 일은 국내 위성 운영사·위성 제작사의 운영 소프트웨어 자리에서 찾는 편이 현실적입니다 {추론}.",
+   "refs": [
+    1,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 등으로 차별하지 않고 능력으로 뽑는다는 평등 고용 선언.",
+   "why": "미국 법은 인종·피부색·종교·성별·출신국·나이·장애 등에 따른 고용 차별을 금지합니다.[18] 공고 끝에 붙는 표준 문구입니다.[1]",
+   "how_far": "지원 준비와 상관없는 줄입니다 {추론}.",
+   "refs": [
+    1,
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의를 요청하려면 메일로 연락하라는 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인 차별 금지·적극 고용 의무를 집니다.[19] 그래서 계획서 열람과 '합리적 편의' 요청 창구를 공고에 적습니다.[1]",
+   "how_far": "면접 일정·장소·방식에 도움이 필요한 사람만 쓰면 됩니다.[1]",
+   "refs": [
+    1,
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Master’s degree in computer science, computer engineering, electrical engineering, aerospace engineering, robotics, physics, or other STEM discipline",
+   "short": "같은 분야 석사가 있으면 더 좋다 — 필수는 아니다.",
+   "why": "공고는 학사를 자격으로, 석사를 우대로 나눴습니다.[1] 기본급 단계(Level)와 금액은 지식·기술·학력·경력으로 사람마다 정한다고 적었습니다.[1]",
+   "how_far": "없어도 지원할 수 있습니다.[1] 석사 연구가 하드웨어·제어·신뢰성 쪽이면 이야기할 거리가 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of computers, programming languages (Python, C/C++), and formal software development processes",
+   "short": "컴퓨터 구조·파이썬·C/C++ 를 깊이 알고, 리뷰·시험·배포 같은 정식 개발 절차에 익숙한 것.",
+   "why": "위성에 올라가는 코드는 잘못되면 수천 기가 같이 멈출 수 있습니다 {추론}. 그래서 SpaceX 는 책임 엔지니어가 재현 → 수정 → 리뷰 → 병합 뒤 시험까지 끝까지 맡고, 사내 CI 가 한 달에 약 100만 번 빌드를 돌린다고 말했습니다.[3]",
+   "actually": {
+    "items": [
+     "**컴퓨터 이해** — 메모리·스레드·실시간 지연. 비행 소프트웨어 리드는 실행 중 메모리 할당을 피한다고 했다.[25]",
+     "**정식 절차** — 코드 리뷰·단위 시험·CI·단계적 배포·되돌리기.[2][3]",
+     "**방사선** — 우주에서는 메모리 비트가 뒤집혀서, 메모리를 시작할 때 다 잡아 두는 식으로 대비한다.[2]"
+    ]
+   },
+   "how_far": "자기 코드에 시험을 붙이고 리뷰를 받아 병합하는 흐름을 실무에서 해 봤으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    25
+   ],
+   "study": [
+    "learncpp",
+    "so-testing",
+    "tlpi"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with real-time or near-real-time systems, automation, and data-driven decision making",
+   "short": "들어오는 값에 바로 반응하는 시스템, 자동화, 데이터로 판단하는 일을 해 본 경험.",
+   "why": "이 팀은 경보에 실시간으로 대응하고, 운영 인원을 늘리지 않고 신뢰성을 높이는 것을 목표로 합니다.[1] 위성은 머리 위를 몇 분만 지나가서[2] 지상과 닿는 시간 안에 판단해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**준실시간** — 텔레메트리가 들어오는 즉시 규칙을 돌려 경보를 낸다 {추론}.",
+     "**데이터로 판단** — '이 경보가 진짜 고장으로 이어진 비율'을 세어 규칙을 고친다 {추론}.",
+     "**보통의 기준** — 구글 SRE 책은 증상 중심 경보와 지연·트래픽·오류·포화 네 가지 신호를 권한다.[14]"
+    ]
+   },
+   "how_far": "들어오는 데이터를 실시간으로 처리해 판단을 자동화한 작은 시스템 하나를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    14
+   ],
+   "study": [
+    "sre-monitoring",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience troubleshooting complex hardware/software systems (robotics, spacecraft, industrial automation, or similar)",
+   "short": "하드웨어와 소프트웨어가 섞인 복잡한 장비의 문제를 직접 쫓아 원인을 찾아 본 경험.",
+   "why": "이 팀의 일상이 위성 이상의 원인 찾기입니다.[1] 원인이 코드인지, 부품인지, 환경(온도·방사선)인지 가려야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**좁혀 가기** — 언제부터, 어느 위성에서, 어느 판에서 나나를 먼저 센다 {추론}.",
+     "**재현** — 궤도의 고장을 지상 시험대에서 다시 일으킨다.[3]",
+     "**우주 특유** — 통신 끊김·방사선 고장·저장 장치 비트 뒤집힘·전력 제한.[27]"
+    ]
+   },
+   "how_far": "면접에서 '어떤 장비가 이상했고, 무엇을 의심했고, 어떻게 증명했나'를 순서대로 말할 수 있는 사례 하나가 핵심입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    27
+   ],
+   "study": [
+    "so-testing",
+    "nasa-fm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of hardware reliability and electrical+mechanical failure mechanisms",
+   "short": "부품이 왜·어떻게 망가지는지(전기·기계 고장 원리)와 신뢰성의 기본을 아는 것.",
+   "why": "같은 판 위성 무리에서 고장 가능성을 높이는 공통 문제를 찾아 미리 내렸다는 회사 발표처럼[4], 고장을 '언제 날지'까지 읽어야 운영 결정을 내립니다 {추론}.",
+   "actually": {
+    "items": [
+     "**전기** — 과전류·단락·배터리 열화·방사선에 의한 비트 뒤집힘.[2][27] {추론}",
+     "**기계** — 바퀴·구동부 마모, 열 반복에 따른 피로 {추론}.",
+     "**신뢰성 숫자** — 고장률·평균 고장 간격(MTBF)·초기 고장/마모 고장 구분 {추론}.",
+     "**운영 결정** — 고장 가능성이 높아진 무리는 조작 불능이 되기 전에 내린다.[4]"
+    ]
+   },
+   "how_far": "부품 설계까지는 아닙니다. 텔레메트리 추세를 보고 '마모 쪽인가 갑작스런 고장인가'를 말할 수 있는 정도면 됩니다 {추론}.",
+   "refs": [
+    2,
+    4,
+    27
+   ],
+   "study": [
+    "oconnor-rel",
+    "nasa-fm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing functional test plans, field operations tools, or operational software for physical systems",
+   "short": "실물 장비용 기능 시험 계획, 현장 운영 도구, 운영 소프트웨어를 만들어 본 경험.",
+   "why": "궤도 위 위성은 이 팀의 '현장'입니다.[1] 새 판 위성이 올라오면 기능이 다 되는지 확인할 시험 계획과, 운영자가 쓸 도구가 함께 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**기능 시험 계획** — 새 기능이 궤도에서 제대로 도는지 단계별로 확인하는 목록 {추론}.",
+     "**현장 운영 도구** — 공장·설비·장비 현장에서 쓰는 점검·진단 도구 {추론}.",
+     "**SpaceX 의 시험** — 생산 라인 위성과 무반향실에서 시험하고, CI 안에서 전체 망을 시뮬레이션한다.[2]"
+    ]
+   },
+   "how_far": "실물 장비에 대해 '무엇을, 어떤 순서로, 무엇이 나오면 통과'를 적은 시험 계획을 써 본 경험이면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "so-testing",
+    "so-starlink"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to thrive in a highly cross-functional, fast-paced engineering environment",
+   "short": "여러 분야가 섞여 빠르게 돌아가는 환경에서 잘 해낸 경험을 보여 달라는 것.",
+   "why": "몇 시간~며칠 안에 배포하고[1], 매주 함대에 새 판이 나가며[2], 여러 분야 엔지니어와 같이 일합니다.[1]",
+   "how_far": "다른 분야와 함께 짧은 시간에 문제를 끝낸 사례 하나를 준비합니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "로봇·드론·임베디드 장비를 직접 만지며 고장을 쫓아 본 개발자[1]",
+   "운영 경보가 시끄러우면 규칙을 고쳐 줄이는 걸 즐기는 사람[1][16]",
+   "파이썬 도구와 C++ 코드를 둘 다 오가는 데 거부감이 없는 사람[1][2]",
+   "자기가 만든 코드가 실제 하드웨어에서 도는 걸 보고 싶은 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][17]",
+   "한 주씩 돌아가는 당직과 연장·주말 근무가 조건이다[1]",
+   "레드먼드(WA) 근무다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "위성 배터리 온도가 가끔 한계를 넘습니다. 언제 고장으로 선언하고, 언제 풀겠어요?",
+   "a": "업무① — '여러 번 중 몇 번' 판정과 해제 조건, 헛경보와 놓침의 맞바꿈.[12]"
+  },
+  {
+   "q": "같은 경보가 서로 다른 위성 네 기에서 났습니다. 무엇부터 보겠어요?",
+   "a": "업무②④ — 같은 하드웨어 판·같은 소프트웨어 판인지 먼저 가른다. 회사도 작은 무리의 공통 문제를 찾아 미리 내렸다.[4]"
+  },
+  {
+   "q": "고장 대응 코드를 1만 기에 내보냅니다. 어떤 순서로, 무엇을 보고 멈추겠어요?",
+   "a": "업무① — 몇 기 먼저, 지표, 되돌리기, 기하급수 확대.[2]"
+  },
+  {
+   "q": "당직 때 같은 경보가 매일 밤 울립니다. 어떻게 하겠어요?",
+   "a": "토일 줄이기와 사후 보고서.[13][15][16]"
+  },
+  {
+   "q": "하드웨어와 맞물린 소프트웨어에서 직접 원인을 찾아 고친 경험을 말해 주세요.",
+   "a": "자격·우대의 하드웨어 경험 줄 — 의심 → 증명 → 수정의 순서.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Satellite On-Orbit Operations Software Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8706537002?gh_jid=8706537002",
+   "kind": "posting",
+   "date": "2026-08-14 게시",
+   "note": "이 공고 — 위성 1만 기+·사용자 1,200만+, 고장 감지·대응 자동화를 몇 시간~며칠 안에 위성·지상에 배포, 명령·실시간 경보·운영 인원 효율, 다음 세대 설계로 되먹임. 업무 6·자격 3·우대 7·추가 요건 2·ITAR. Level 1 $105,000~$145,000 · Level 2 $120,000~$175,000, 시애틀→레드먼드 셔틀"
+  },
+  {
+   "n": 2,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Starlink 소프트웨어 리드 인터뷰 — 위성·지상 코드 거의 C++, 시제품은 파이썬, 위성은 몇 분만 머리 위, 매주 함대 배포(몇 기 → 되돌리기 → 기하급수), 생산 라인·무반향실 시험, CI 안 전체 망 시뮬레이션, 발사마다 위성이 바뀜, 방사선 비트 뒤집힘 대비(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "HITL 시험대, 사내 CI 월 약 100만 빌드, 책임 엔지니어(재현→수정→리뷰→병합 뒤 시험)(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX · Commitment to Space Sustainability",
+   "url": "https://api.starlink.com/public-files/Commitment%20to%20Space%20Sustainability.pdf",
+   "kind": "company",
+   "date": "2024-02",
+   "note": "이번 회차에 전부 읽음 — 600km 아래, 고장 나도 5년 안 자연 낙하, 조작 불능 위험이 커진 위성을 미리 내림, 6,000기 가까이 중 406기 궤도 내리기 시작(17기 조작 불능), 공통 문제를 찾은 초기 v1 약 100기 추가로 내림·약 여섯 달, 내리는 중에도 조종·충돌 회피 유지, 주 최대 55기 생산"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX GNC Technical Memo SAT-51385 · Starlink Conjunction Avoidance with Crewed Space Stations",
+   "url": "https://starlink.com/public-files/space_station_conjunction_avoidance.pdf",
+   "kind": "company",
+   "date": "2022-04-23",
+   "note": "위성 자동 충돌 회피, 선별 시스템의 상시 감시, 24시간 운영 팀(같은 회사 다른 풀이가 전부 읽은 출처)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Gen 1·Gen 2 반기 보고서 (FCC 제출, 2025-12-01~2026-05-31)",
+   "url": "https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/bff0244acfb947505791bf252f851ce6",
+   "kind": "company",
+   "date": "2026-07-01",
+   "note": "충돌 확률 3e-7 이상이면 기동, 여섯 달 회피 기동 65,137 + 142,015회(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 7,
+   "title": "SatNews · SpaceX controlled deorbit report discloses decommissioning of 260 Starlink satellites over six months",
+   "url": "https://satnews.com/2026/07/05/spacex-controlled-deorbit-report-discloses-decommissioning-of-260-starlink-satellites-over-six-months/",
+   "kind": "news",
+   "date": "2026-07-05",
+   "note": "FCC 반기 보고를 인용 — 2025-12-01~2026-05-31 260기 제어 재진입. 기사의 다른 해석은 쓰지 않음"
+  },
+  {
+   "n": 8,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024-03",
+   "note": "연초 이후 위성 소프트웨어 빌드 193개 배포·시험(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 9,
+   "title": "Silicon UK · SpaceX Starlink Satellites 'Run Linux Computers In Space'",
+   "url": "https://silicon.co.uk/workspace/spacex-starlink-linux-345634",
+   "kind": "news",
+   "date": "2020-06-09",
+   "note": "Starlink 소프트웨어 책임자 질의응답 보도 — 위성 컴퓨터는 리눅스, 대략 매주 업데이트(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX 채용 · Software Engineer, Flight Software (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8752581002?gh_jid=8752581002",
+   "kind": "posting",
+   "date": "2026-08-26 첫 게시",
+   "note": "같은 레드먼드 Starlink 비행 소프트웨어 자리 — 학사 또는 경력 2년, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000"
+  },
+  {
+   "n": 11,
+   "title": "SpaceX 채용 · Backend Software Engineer, GNC (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8753321002",
+   "kind": "posting",
+   "date": "2026-11-18 게시",
+   "note": "같은 레드먼드 Space Safety 팀 — 위성 수천 기 관리 소프트웨어, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000"
+  },
+  {
+   "n": 12,
+   "title": "NASA-HDBK-1002 · Fault Management Handbook (Draft 2)",
+   "url": "https://nasa.gov/wp-content/uploads/2015/04/636372main_NASA-HDBK-1002_Draft.pdf",
+   "kind": "reference",
+   "date": "2012-04",
+   "note": "다른 기관 — 비행 시스템 고장 관리(감지·격리·대응)를 설계·시험·운영하는 안내서. 승인 전 초안"
+  },
+  {
+   "n": 13,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "note": "당직 부담 제한 — 구글의 방식, SpaceX 규칙 아님"
+  },
+  {
+   "n": 14,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 증상 기준 경보, 사람이 바로 움직여야 하는 것만 호출"
+  },
+  {
+   "n": 15,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "탓하지 않는 사후 보고서"
+  },
+  {
+   "n": 16,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "손으로 반복하는 운영 일을 줄이는 것"
+  },
+  {
+   "n": 17,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의 — 시민·영주권자·보호 대상자"
+  },
+  {
+   "n": 18,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 업체의 장애인 차별 금지·적극 고용 의무"
+  },
+  {
+   "n": 20,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  },
+  {
+   "n": 21,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 22,
+   "title": "GeekWire · SpaceX leases new 125,000-square-foot complex in Seattle area as Starlink operation grows",
+   "url": "https://www.geekwire.com/2021/spacex-leases-new-125000-square-foot-complex-seattle-area-starlink-satellite-operation-grows/",
+   "kind": "news",
+   "date": "2021",
+   "note": "레드먼드가 Starlink 위성 개발·제조의 본거지(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 23,
+   "title": "미국 노동통계국 · Occupational Outlook Handbook — Software Developers",
+   "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+   "kind": "reference",
+   "note": "2024년 5월 기준 소프트웨어 개발자 연봉 중앙값 $133,080 — 회사·지역·경력이 섞인 전국 값"
+  },
+  {
+   "n": 24,
+   "title": "Space.com · SpaceX lowering orbits of 4,400 Starlink satellites for safety's sake",
+   "url": "https://www.space.com/space-exploration/satellites/spacex-lowering-orbits-of-4-400-starlink-satellites-for-safetys-sake",
+   "kind": "news",
+   "date": "2026-01",
+   "note": "Starlink 엔지니어링 부사장 발표 — 550km 위성 4,400기를 2026년 동안 480km 로(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 25,
+   "title": "LWN.net · ELC: SpaceX lessons learned",
+   "url": "https://lwn.net/Articles/540368/",
+   "kind": "news",
+   "date": "2013",
+   "note": "비행 소프트웨어 리드의 발표 보도 — 비행 제어에 리눅스, 실행 중 할당 피하기, 실패마다 새 지표(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 26,
+   "title": "SpaceX 채용 · Software Engineer, Network Observability (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8577262002",
+   "kind": "posting",
+   "date": "2026-12-14 처음 수집",
+   "note": "위성·단말·게이트웨이 원시 텔레메트리 파이프라인, 한 주씩 돌아가는 당직(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 27,
+   "title": "LWN · Introducing Space Grade Linux",
+   "url": "https://lwn.net/Articles/1036168",
+   "kind": "news",
+   "date": "2025-09-09",
+   "note": "ELC 발표 보도 — 통신 끊김·방사선 고장·NAND 비트 뒤집힘·전력 제한. SpaceX 내부 정보는 없음(같은 회사 다른 풀이에서 가져옴)"
+  }
+ ],
+ "caveat": "이 팀이 직접 쓴 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고, 회사의 우주 지속가능성 문서(이번 회차에 전부 읽음)·GNC 메모·FCC 반기 보고서·지연 보고서, 2021년 Stack Overflow 인터뷰, 같은 레드먼드 조직의 다른 공고입니다. 고장 감지·격리·대응의 구조는 NASA 고장 관리 안내서(승인 전 초안)로, 당직·경보·토일은 구글 SRE 책으로 '보통 이런 것'을 보였습니다 — SpaceX 가 같은 방식을 쓰는지는 확인하지 않았습니다. 이번 회차에 받은 영상은 없습니다. 예제 코드의 온도·위성 번호·판 이름은 모두 설명용 가정입니다.",
+ "resources": [
+  {
+   "id": "so-starlink",
+   "title": "Network protocols in orbit: Building a space-based ISP",
+   "by": "Stack Overflow Blog · 2021 (Starlink 소프트웨어 리드 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사 사람이 직접 말한 일하는 방식 — 매주 함대 배포·되돌리기, 발사마다 바뀌는 위성. 업무①③을 읽기 전에 먼저."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021 (SpaceX 시험 조직 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "HITL 시험대·CI·책임 엔지니어. 자격 '하드웨어와 맞물린 소프트웨어'와 우대 '기능 시험 계획' 줄을 위해."
+  },
+  {
+   "id": "starlink-sustain",
+   "title": "Commitment to Space Sustainability",
+   "by": "SpaceX · 2024",
+   "kind": "doc",
+   "url": "https://api.starlink.com/public-files/Commitment%20to%20Space%20Sustainability.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "한 쪽짜리. 회사가 고장 위험 위성을 어떻게 판단하고 내리는지 — 업무② '궤도 내리기 지원'의 배경."
+  },
+  {
+   "id": "gnc-memo",
+   "title": "Starlink Conjunction Avoidance with Crewed Space Stations (GNC Technical Memo)",
+   "by": "SpaceX · 2022",
+   "kind": "doc",
+   "url": "https://starlink.com/public-files/space_station_conjunction_avoidance.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "위성 자동 충돌 회피와 24시간 운영을 회사가 직접 쓴 메모. 업무②④가 맞물리는 GNC 쪽 일을 이해하기."
+  },
+  {
+   "id": "nasa-fm",
+   "title": "NASA-HDBK-1002 Fault Management Handbook (Draft 2)",
+   "by": "NASA · 2012",
+   "kind": "doc",
+   "url": "https://nasa.gov/wp-content/uploads/2015/04/636372main_NASA-HDBK-1002_Draft.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우주 비행체의 고장 감지·격리·대응을 어떻게 설계하고 시험·운영하나. 업무①④의 말과 틀. 승인 전 초안이라 용어 잡기용으로."
+  },
+  {
+   "id": "sre-oncall",
+   "title": "Site Reliability Engineering · Being On-Call",
+   "by": "Google · O'Reilly 2016 (무료 공개)",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "당직 부담을 어떻게 나누고 사건에 어떻게 대응하나. 자격 '한 주씩 돌아가는 당직' 줄을 위해."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Site Reliability Engineering · Monitoring Distributed Systems",
+   "by": "Google · O'Reilly 2016 (무료 공개)",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "무엇을 경보로 올리고 무엇을 올리지 않나. 우대 '준실시간·데이터로 판단' 줄을 위해."
+  },
+  {
+   "id": "sre-postmortem",
+   "title": "Site Reliability Engineering · Postmortem Culture",
+   "by": "Google · O'Reilly 2016 (무료 공개)",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사건 뒤 탓하지 않고 원인과 재발 방지를 적는 법. 업무④ 이상 분류 뒤의 일."
+  },
+  {
+   "id": "sre-toil",
+   "title": "Site Reliability Engineering · Eliminating Toil",
+   "by": "Google · O'Reilly 2016 (무료 공개)",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "어떤 운영 일을 자동화해야 하나. 업무① '운영 흐름 자동화'와 '효율적인 운영 인원'의 바탕."
+  },
+  {
+   "id": "learncpp",
+   "title": "Learn C++",
+   "by": "learncpp.com",
+   "kind": "doc",
+   "url": "https://www.learncpp.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "C++ 기초부터 RAII·스마트 포인터까지 무료로. 위성 쪽 고장 대응 코드를 읽고 고치기 위해."
+  },
+  {
+   "id": "modoocode",
+   "title": "씹어먹는 C++",
+   "by": "모두의 코드",
+   "kind": "doc",
+   "url": "https://modoocode.com/135",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "한국어로 C++ 를 처음부터 읽는 무료 강좌. Learn C++ 와 같은 목적의 한국어 길."
+  },
+  {
+   "id": "py-deque",
+   "title": "collections — 컨테이너 데이터형 (deque)",
+   "by": "Python 공식 문서(한국어)",
+   "kind": "doc",
+   "url": "https://docs.python.org/ko/3/library/collections.html",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "최근 N개만 들고 다니는 deque — 위 '5번 중 3번' 판정 같은 시계열 감시의 기본 도구."
+  },
+  {
+   "id": "sql-levelup",
+   "title": "SQL 레벨업",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "집계·CASE·윈도우 함수로 한 번에 처리하기. 경보·텔레메트리를 묶어 세는 SQL 을 위해. 서점 검색 링크입니다."
+  },
+  {
+   "id": "bash-manual",
+   "title": "GNU Bash Reference Manual",
+   "by": "GNU",
+   "kind": "doc",
+   "url": "https://www.gnu.org/software/bash/manual/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "파이프·반복문·종료 코드. 자격 줄의 'bash' 를 위해."
+  },
+  {
+   "id": "tlpi",
+   "title": "The Linux Programming Interface",
+   "by": "Michael Kerrisk · No Starch Press · 2010",
+   "kind": "book",
+   "url": "https://man7.org/tlpi/",
+   "lang": "en",
+   "level": "실무",
+   "why": "리눅스 프로세스·시그널·시간·파일. 위성 컴퓨터도 리눅스라 우대 '컴퓨터 이해' 줄을 위해."
+  },
+  {
+   "id": "making-embedded",
+   "title": "Making Embedded Systems, 2nd Edition",
+   "by": "Elecia White · O'Reilly · 2024",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "lang": "en",
+   "level": "실무",
+   "why": "센서·주기 작업·전원·고장 처리. 자격 '하드웨어와 맞물린 소프트웨어'와 우대 '실시간' 줄을 위해."
+  },
+  {
+   "id": "oconnor-rel",
+   "title": "Practical Reliability Engineering",
+   "by": "Patrick O'Connor · Andre Kleyner · Wiley",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=Practical%20Reliability%20Engineering",
+   "lang": "en",
+   "level": "심화",
+   "why": "고장률·마모·전기·기계 고장 원리를 다루는 신뢰성 공학 교과서. 우대 '하드웨어 신뢰성·고장 원리' 줄을 위해. 판은 서점에서 확인."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터",
+   "time": "하루",
+   "goal": "ITAR 신분·근무지·당직 조건이 나에게 맞는지 판단하고, 이 팀의 일을 말로 설명한다.",
+   "task": "자격 줄을 '신분·학력·경력·근무 조건' 네 칸으로 나눠 내 상황을 적고, 회사 지속가능성 문서와 인터뷰를 읽고 업무 여섯 줄을 내 말로 한 줄씩 다시 써 본다.",
+   "resources": [
+    "starlink-sustain",
+    "so-starlink"
+   ]
+  },
+  {
+   "title": "파이썬·SQL·bash 로 감시 도구",
+   "time": "2~3주",
+   "goal": "가상 텔레메트리를 받아 규칙으로 경보를 내고, 경보를 묶어 세는 도구를 만든다.",
+   "task": "가상 위성 100기 × 하루 치 온도·전류 값을 만들고, '5번 중 3번' 판정기로 경보를 낸 뒤 SQLite 에 넣어 '경보 × 하드웨어 판' 표를 뽑는다. bash 로 매 시간 돌게 엮는다.",
+   "resources": [
+    "py-deque",
+    "sql-levelup",
+    "bash-manual"
+   ]
+  },
+  {
+   "title": "고장 관리의 말 익히기",
+   "time": "1~2주",
+   "goal": "감지·격리·대응과 경보·당직·사후 보고서를 구분해 설명할 수 있다.",
+   "task": "2단계 도구에 '고장 → 안전 모드 명령 → 해제 조건'을 붙이고, 가상 사건 하나로 한 쪽짜리 사후 보고서를 써 본다.",
+   "resources": [
+    "nasa-fm",
+    "sre-monitoring",
+    "sre-oncall",
+    "sre-postmortem"
+   ]
+  },
+  {
+   "title": "C++ 와 실물 하드웨어",
+   "time": "3~6주",
+   "goal": "작은 보드에서 센서를 읽고 고장을 스스로 감지·대응하는 C++ 코드를 돌린다.",
+   "task": "아두이노나 라즈베리 파이에 온도 센서를 붙여, 한계를 넘으면 팬을 켜고 센서가 끊기면 안전 상태로 가는 코드를 C++ 로 짠다. 센서를 뽑아 고장을 일부러 일으켜 시험한다.",
+   "resources": [
+    "learncpp",
+    "modoocode",
+    "making-embedded",
+    "tlpi"
+   ]
+  },
+  {
+   "title": "신뢰성 심화 (선택)",
+   "time": "계속",
+   "goal": "텔레메트리 추세로 마모 고장과 갑작스런 고장을 가르고 운영 결정을 말할 수 있다.",
+   "task": "가상 배터리 100개의 용량이 줄어드는 데이터를 만들어, 언제 '미리 내릴' 무리를 고를지 기준을 세워 본다.",
+   "resources": [
+    "oconnor-rel",
+    "gnc-memo"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급 **Level 1 연 $105,000~$145,000 · Level 2 연 $120,000~$175,000**(레드먼드) — 같은 레드먼드 비행 소프트웨어 자리보다 하한이 낮다. 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "연 $105,000 ~ $145,000",
+    "amount": 14438,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 단계와 금액은 직무 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "연 $120,000 ~ $175,000",
+    "amount": 16500,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [1]"
+   },
+   {
+    "label": "같은 레드먼드 Starlink 비행 소프트웨어",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 사업·같은 근무지의 위성 소프트웨어 개발 자리. 막대는 L1 하한 [10]"
+   },
+   {
+    "label": "같은 레드먼드 Starlink Backend SWE, GNC",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 조직의 지상 소프트웨어 자리. 막대는 L1 하한 [11]"
+   },
+   {
+    "label": "미국 소프트웨어 개발자 중앙값",
+    "value": "연 $133,080",
+    "amount": 18298,
+    "peer": true,
+    "basis": "미국 노동통계국(BLS) · 2024년 5월",
+    "note": "회사·지역·경력이 섞인 전국 값. 이 자리의 초봉이 아니다. 막대는 1달러 1,375원 가정 [23]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식 또는 장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사의 공고에 급여 범위와 복리후생 개요를 적게 합니다 [20]. 실제 단계와 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었습니다 [1]. 경력 요건이 1년이라 같은 근무지 개발 자리보다 범위가 낮게 잡힌 것으로 보입니다 {추론}. 비상장사라 회사 평균 급여 공시는 찾지 못했고, BLS 중앙값은 경력이 섞인 전국 값입니다 [23]. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않은 값입니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가를 적립"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 평일 왕복 회사 셔틀"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단을 옮겼다 [1]. 금액·회사 부담 비율 같은 세부는 공고에 없다. 셔틀은 평일만이라 주말 당직에는 해당하지 않을 수 있다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [21]. 레드먼드에는 2021년 Starlink 위성 개발·제조 본거지로 보도된 시설도 있어 [22] 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+ }
+}
