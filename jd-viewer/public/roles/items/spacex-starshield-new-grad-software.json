@@ -5,7 +5,8 @@
   "team": "Starshield 소프트웨어 팀 — 정부용 위성망(스타실드)의 위성 비행 소프트웨어·위성 간 네트워크·지상 명령 시스템·시험 도구를 만든다. 신입은 면접에서 세부 분야가 갈린다",
   "jobs": [
     "ats-greenhouse:spacex:8743440002",
-    "ats-greenhouse:spacex:8621463002"
+    "ats-greenhouse:spacex:8621463002",
+    "ats-greenhouse:spacex:8621649002"
   ],
   "researched_at": "2026-12-16",
   "tldr": {
@@ -46,6 +47,34 @@
       "refs": [
         1,
         3,
+        9,
+        11,
+        12
+      ],
+      "study": [
+        "so-dragon",
+        "so-isp",
+        "lwn-elc"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Create highly reliable software systems that control thousands of satellites in low earth orbit",
+      "short": "저궤도 위성 수천 대를 사람 손 없이 안전하게 움직이는, 멈추면 안 되는 소프트웨어를 만드는 일.",
+      "why": "경력직 공고는 신입 공고의 '수백 대' 자리에 '수천 대'를 적었고, 팀이 수천 대 위성 무리를 안전하고 보안 있게 운영하는 소프트웨어를 만든다고 소개했습니다.[36][1] 위성은 쏘아 올린 뒤 손으로 고칠 수 없으니 소프트웨어가 스스로 버티고 상태를 알려야 합니다.[11][12]",
+      "actually": {
+        "intro": "위의 '수백 대' 줄과 같은 일입니다. 대수가 늘면 달라지는 점만 적습니다.",
+        "items": [
+          "**한 대씩이 아니라 무리로** — 스타링크는 지상 서비스가 망 전체 계획을 계산해 위성들에 내려보내고, 매주 궤도의 위성 무리에 새 소프트웨어를 올린다고 설명했습니다.[9]",
+          "**고장은 늘 어딘가에 있다** — 수천 대면 '모두 정상'인 순간이 드물어, 고장 난 부분을 찾아 우회하고 나머지는 계속 도는 설계가 기본입니다.[11]",
+          "**지표로 말하게** — 디버거를 붙일 수 없으니 모든 것을 지표로 남기고 경보를 자동화한다는 것이 회사 비행 소프트웨어 리드의 교훈이었습니다.[12]",
+          "**메모리를 미리 잡기·방사선 대비** — 스타링크 핵심 코드는 메모리를 시작할 때 다 잡고, 공유 상태는 정해진 메모리 구역에 둡니다.[9]"
+        ]
+      },
+      "how_far": "이미 있는 틀(배포·고장 처리·텔레메트리) 위에서 기능 하나를 맡는 데서 시작한다고 보는 것이 자연스럽습니다 {추론}. 경력직이라면 '내 코드가 수천 대에 나갔을 때 무엇이 잘못될 수 있고 어떻게 알아챌지'를 먼저 말할 수 있어야 합니다 {추론}.",
+      "refs": [
+        36,
+        1,
         9,
         11,
         12
@@ -134,6 +163,28 @@
     },
     {
       "section": "task",
+      "quote": "Work directly with end customers to deliver quality products and data to meet their needs",
+      "short": "정부 고객을 직접 만나 무엇이 필요한지 듣고, 쓸 만한 제품·데이터로 넘겨주는 일.",
+      "why": "공고는 스타실드의 고객을 정보 기관·국방 쪽 파트너로 적고, 이들에게 정보를 제때 믿을 만하게 전하는 것이 사명이라고 했습니다.[36] 스타실드는 지구 관측·통신·탑재체 호스팅을 정부에 제공하는 사업이고[7], 정찰국(NRO)과의 기밀 계약으로 위성망을 만든다는 익명 소식통 보도도 있습니다.[8]",
+      "actually": {
+        "items": [
+          "**요구 듣기** — '데이터를 얼마나 빨리, 어떤 모양으로' 받아야 하는지 고객과 직접 맞춥니다. 회사 관리자는 엔지니어가 문제 정의부터 끝까지 맡는다고 설명했습니다.[45]",
+          "**넘겨주기** — 고객 쪽 시스템이 받을 수 있는 형식·인터페이스로 데이터를 보냅니다 {추론}.",
+          "**운영 중 지원** — 팀이 운영 중인 시스템을 직접 유지한다고 공고가 적었으니, 고객이 겪는 문제를 엔지니어가 바로 받습니다.[36]",
+          "**말할 수 있는 범위** — 기밀 사업이라 누구에게 무엇을 말할 수 있는지가 정해져 있습니다. 그래서 인가가 조건입니다 {추론}."
+        ]
+      },
+      "how_far": "계약·우선순위는 사업 담당과 팀 리드가 정하고 {추론}, 엔지니어의 최소선은 고객이 말한 필요를 기술 요구(지연·형식·가용성 숫자)로 바꿔 적고, 넘긴 뒤 실제로 쓰이는지 확인하는 것입니다 {추론}.",
+      "refs": [
+        36,
+        7,
+        8,
+        45
+      ],
+      "study": []
+    },
+    {
+      "section": "task",
       "quote": "There are several roles within the Starshield software team with different focus areas.",
       "short": "한 공고로 뽑지만 비행·네트워크·지상·시뮬레이션·시험 도구 중 한 분야로 면접이 갈린다는 뜻.",
       "why": "스타실드 소프트웨어 팀은 경력직 공고에서도 같은 문장을 쓰고, 아래 업무 목록을 '포함될 수 있다'로 묶었습니다.[2][3] 그때그때 채용이 필요한 분야와 지원자 이력에 맞춰 면접 분야를 정한다는 뜻입니다.[1]",
@@ -195,6 +246,42 @@
     },
     {
       "section": "task",
+      "quote": "Develop novel embedded cryptography applications for satellites and ground equipment",
+      "short": "위성·지상 장비 안에서 도는 암호 기능(명령 인증·데이터 암호화·키 관리)을 만드는 일.",
+      "why": "공고는 국가 안보 임무 때문에 망과 데이터를 지키는 새 기술을 만든다고 적었고, 보안 응용과 임베디드 개발을 배우려는 사람을 찾는다고 했습니다.[36] 위성에 가짜 명령이 먹히거나 데이터가 새면 되돌릴 수 없습니다 {추론}.",
+      "actually": {
+        "intro": "스타실드 내부 구현은 공개되지 않았습니다. 회사가 스타링크에 대해 밝힌 원칙과, 미국 국가 안보 시스템의 공개 기준으로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**장비 신원** — 망 안의 장비마다 스스로를 증명하는 신원이 있어야 하고, 그 신원은 새로 만들 수 없고·복사하기 어렵고·폐기하기 쉬워야 한다고 스타링크가 밝혔습니다.[39]",
+          "**보안 부팅·키 보관** — 외부 연구자 분석에 따르면 스타링크 단말은 부팅 단계마다 서명과 SHA-512 해시를 확인하고, 통신용 키는 보안 칩 안에 둡니다.[40]",
+          "**쓸 수 있는 알고리즘이 정해져 있다** — 미국 국가 안보 시스템은 NSA 가 정한 목록(AES-256, SHA-384/512, 양자 내성 ML-KEM·ML-DSA, 펌웨어 서명용 LMS·XMSS)을 쓰고 정해진 일정 안에 양자 내성으로 옮겨야 합니다.[38]",
+          "**키 수명** — 키를 언제 만들고 바꾸고 폐기할지의 기준은 NIST SP 800-57 입니다.[41]",
+          "**새로 만든다는 뜻** — 'novel'은 새 암호 알고리즘이 아니라 검증된 알고리즘을 작은 장비·좁은 링크에 맞게 엮는 응용입니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "명령에 인증 태그와 순번을 붙이면 위조·재전송을 막는다",
+          "body": "가상 키로 위성 명령에 HMAC-SHA384 태그(키를 아는 쪽만 만들 수 있는 검사값)와 순번을 붙였습니다. 같은 프레임을 다시 보내면 순번에서, 1비트를 바꾸면 태그에서 거부됩니다. 실제 장비는 키를 보안 칩·HSM 안에 두고 알고리즘도 정해진 목록에서 고릅니다.[38][40]",
+          "lang": "python",
+          "code": "import hmac, hashlib\nKEY = bytes(range(32))           # 가상 키 — 실제로는 HSM·보안 칩 안에 있다\nlast_seq = 0\n\ndef sign(seq, cmd):\n    msg = seq.to_bytes(8, \"big\") + cmd\n    return msg + hmac.new(KEY, msg, hashlib.sha384).digest()\n\ndef accept(frame):\n    global last_seq\n    msg, tag = frame[:-48], frame[-48:]\n    if not hmac.compare_digest(tag, hmac.new(KEY, msg, hashlib.sha384).digest()):\n        return \"거부: 서명 불일치\"\n    seq = int.from_bytes(msg[:8], \"big\")\n    if seq <= last_seq:\n        return \"거부: 재전송(순번 %d <= %d)\" % (seq, last_seq)\n    last_seq = seq\n    return \"수락: \" + msg[8:].decode()\n\nf1 = sign(1, b\"SAT07 ANT=ON\")\nprint(accept(f1))\nprint(accept(f1))                       # 같은 프레임을 다시 보냄\nbad = bytearray(sign(2, b\"SAT07 ANT=ON\")); bad[12] ^= 1\nprint(accept(bytes(bad)))               # 전송 중 1비트 바뀜·위조\nprint(accept(sign(3, b\"SAT07 ANT=OFF\")))\n# 수락: SAT07 ANT=ON\n# 거부: 재전송(순번 1 <= 1)\n# 거부: 서명 불일치\n# 수락: SAT07 ANT=OFF"
+        }
+      ],
+      "how_far": "암호 알고리즘을 직접 만드는 자리가 아닙니다 {추론}. 최소선은 해시·MAC·서명·암호화가 각각 무엇을 막고 무엇은 못 막는지 설명하고, 검증된 라이브러리를 상수 시간 비교·재전송 방지까지 포함해 바르게 쓰는 것입니다.[38][41] 공고도 보안을 '배우려는' 사람을 찾는다고 적었습니다.[36]",
+      "refs": [
+        36,
+        38,
+        39,
+        40,
+        41
+      ],
+      "study": [
+        "realworld-crypto-ko",
+        "serious-crypto"
+      ]
+    },
+    {
+      "section": "task",
       "quote": "Implement networking technologies to direct data across a variety of satellites, ground operations centers, and users",
       "short": "위성·지상 운영 센터·사용자 사이로 데이터를 어느 길로 보낼지 정하는 네트워크 코드를 만드는 일.",
       "why": "스타실드 팀은 '우주 위 메시(그물) 네트워크'를 만든다고 공고에 적었습니다.[1] 스타링크는 지상 서비스가 망 구조를 계산해 장비에 내려보내고, 위성은 그 계획대로 이어진다고 설명했습니다.[9]",
@@ -226,6 +313,36 @@
         "kurose",
         "kurose-ko",
         "beej"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Develop highly performant networks to connect sensor data to end users",
+      "short": "위성 센서가 찍은 데이터를 쓰는 사람에게 빠르고 끊김 없이 보내는 망을 만드는 일.",
+      "why": "스타실드는 지구 관측 같은 센서 임무를 정부에 제공하고[7], 공고는 첨단 센서·위성 간 레이저·우주 위 클라우드 연산을 다음 세대 능력으로 꼽았습니다.[36] 관측 데이터는 늦게 오면 쓸모가 줄어서 '제때'가 사명 문장에 들어 있습니다.[36]",
+      "actually": {
+        "items": [
+          "**레이저로 건너가기** — 위성 간 레이저 링크 무리에서 99% 넘는 가동을 달성했다는 회사 엔지니어의 학회 논문이 있습니다.[13] 스타링크 레이저망은 하루 4200만 GB 넘게 나른다고 밝혔습니다.[14]",
+          "**지연 줄이기** — 스타링크는 지연을 잰 뒤 경로 고르기·스케줄링을 고쳐 혼잡 시간 중앙 지연을 48.5ms 에서 33ms 로 줄였다고 밝혔습니다.[15]",
+          "**큰 데이터를 나눠 보내기** — 영상 같은 큰 데이터는 잘게 나누고, 잃은 조각만 다시 보내거나 미리 여분을 붙여 보냅니다 {추론}. TCP·UDP 의 차이가 여기서 나옵니다.[21][22]",
+          "**우주에서 먼저 줄이기** — 우주 위 연산으로 필요한 부분만 골라 내려보내면 링크를 덜 씁니다 {추론}."
+        ]
+      },
+      "how_far": "망 구조는 시니어가 정하고 {추론}, 최소선은 처리량·지연·손실을 숫자로 재고, 바꾼 코드가 그 숫자를 어떻게 바꿨는지 보여 주는 것입니다.[15]",
+      "refs": [
+        7,
+        13,
+        14,
+        15,
+        21,
+        22,
+        36
+      ],
+      "study": [
+        "kurose",
+        "kurose-ko",
+        "beej",
+        "ddia-ko"
       ]
     },
     {
@@ -405,6 +522,26 @@
     },
     {
       "section": "qualification",
+      "quote": "Bachelor's degree in computer science, engineering, math, or scientific discipline; OR 2+ years of professional experience in software development in lieu of a degree",
+      "short": "이공계 학사, 또는 학위 대신 소프트웨어 개발 경력 2년 이상.",
+      "why": "이 경력직 공고는 학위가 없어도 실무 2년이면 받는다고 적었습니다.[36] 같은 팀 신입 공고는 학사만 적었고, 같은 팀 다른 경력직 공고도 같은 '또는 2년' 문장을 씁니다.[1][2]",
+      "actually": {
+        "items": [
+          "**전공** — 컴퓨터공학·공학·수학·과학 계열이면 됩니다.[36]",
+          "**경력 길** — 학위 대신 'professional' 개발 경력 2년. 수업 과제가 아니라 남이 쓰는 코드를 만든 기간입니다 {추론}.",
+          "**신입 공고와의 차이** — 졸업 연도 조건이 없고, 대신 이미 유효한 인가를 요구합니다(아래 줄).[36][1]"
+        ]
+      },
+      "how_far": "둘 중 하나면 됩니다.[36] 학위 없이 지원하면 이력서에 2년 동안 무엇을 만들어 실제로 썼는지가 학위 자리를 대신합니다 {추론}.",
+      "refs": [
+        36,
+        1,
+        2
+      ],
+      "study": []
+    },
+    {
+      "section": "qualification",
       "quote": "Professional development experience in C, C++, Python, C# or another object oriented language (internship experience is applicable)",
       "short": "C·C++·파이썬·C# 등 객체지향 언어로 실제 개발해 본 경험 — 인턴 경험도 인정한다.",
       "why": "비행·위성 코드는 C++, 시제품·시험 도구는 파이썬이 주력이라[9][10] 둘 중 하나로 실제 코드를 써 본 사람을 찾습니다. 회사 사내 앱 조직은 C#·.NET 도 씁니다 {추론}.",
@@ -464,6 +601,30 @@
     },
     {
       "section": "qualification",
+      "quote": "Development experience in C, C++, or Rust",
+      "short": "C·C++·Rust 중 하나로 개발해 본 경험 — 위성·장비 위 코드가 이 언어들이라서.",
+      "why": "업무 줄이 ARM·PowerPC·x86 위의 리눅스 C++ 와 장비 안 암호 응용입니다.[36] 스타링크 위성·지상 소프트웨어는 거의 다 C++ 라고 회사 리드가 설명했습니다.[9] 같은 회사 기밀 보안 공고도 언어 줄에 Rust 를 적었고[43], NSA 는 C/C++ 메모리 오류가 취약점의 큰 몫이라며 Rust 같은 메모리 안전 언어를 권했습니다.[42]",
+      "level": {
+        "basic": "셋 중 하나로 포인터·메모리를 직접 다루는 프로그램을 리눅스에서 빌드·디버깅한다.",
+        "work": "C++ 에서 버퍼 넘침·해제 뒤 사용을 찾아 고치고, 같은 기능을 Rust 로 쓰면 무엇이 컴파일에서 막히는지 설명한다 {추론}.",
+        "team": "위성·장비 C++ 코드와 새로 쓰는 Rust 부품을 오가고, 마이크로컨트롤러에서는 운영체제 없이 돈다 {추론}.[48]"
+      },
+      "how_far": "셋 다가 아니라 '하나'입니다.[36] 신입 공고와 달리 파이썬·C# 은 빠졌으니, 파이썬만 써 봤다면 C++ 나 Rust 결과물을 하나 준비해야 합니다 {추론}.",
+      "refs": [
+        36,
+        9,
+        42,
+        43,
+        48
+      ],
+      "study": [
+        "learncpp",
+        "rust-book-ko",
+        "nsa-memsafe"
+      ]
+    },
+    {
+      "section": "qualification",
       "quote": "Graduating in the class of 2026 or 2027",
       "short": "2026년 또는 2027년 졸업(예정)자만 받는 신입 공고라는 뜻.",
       "why": "졸업 연도로 신입 채용 묶음을 나눈 것입니다.[1] 스타링크 신입 공고도 같은 연도를 적었습니다.[5]",
@@ -479,6 +640,29 @@
         2,
         4,
         5
+      ],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Active Top Secret, Top Secret SCI, or DOE Level Q clearance",
+      "short": "지원할 때 이미 유효한 최고 기밀(TS)·TS/SCI·에너지부 Q 인가가 있어야 한다.",
+      "why": "스타실드는 정보 기관·국방 고객의 국가 안보 사업이라[36][7] 기밀을 다루려면 사람마다 정부 인가가 필요합니다 {추론}. 신입 공고는 '입사 뒤 받아도 된다'였지만 이 공고는 자격요건에 '이미 유효한(Active)' 인가를 적었습니다.[1][36]",
+      "actually": {
+        "items": [
+          "**TS·TS/SCI** — 최고 기밀 같은 고민감 직위는 Tier 5 신원 조사를 거칩니다.[27] SCI 는 그 위에 특정 정보 묶음에 대한 접근을 더한 것입니다 {추론}.",
+          "**DOE Q** — 미국 에너지부의 접근 인가로, 판정 절차가 연방 규정 10 CFR 710 에 있습니다.[37] 공고는 이것도 같은 급으로 받아 줍니다.[36]",
+          "**바로 아래 줄** — 인가를 얻어 유지하는 것이 고용 조건이고, 못 받으면 업무 조정이나 고용 종료가 될 수 있다고 적었습니다.[36]",
+          "**수당** — 유효한 인가를 가진 사람이 기밀 사업에 정식 투입되면 기본급 10%(연 최대 2만 달러)를 더 받습니다.[36]"
+        ]
+      },
+      "how_far": "인가는 개인이 따로 신청할 수 없고 정부 일을 하는 직장에서 받습니다 {추론}. 그래서 이 줄은 사실상 '미국 국방·정보 쪽에서 이미 일한 사람'을 뜻하고, 없으면 같은 팀 신입 공고(입사 뒤 취득)가 길입니다.[1] {추론}",
+      "refs": [
+        36,
+        1,
+        7,
+        27,
+        37
       ],
       "study": []
     },
@@ -517,6 +701,27 @@
       },
       "how_far": "조건에 동의해야 지원할 수 있습니다.[1]",
       "refs": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Willing to work extended hours and weekends when needed",
+      "short": "필요하면 야근·주말 근무를 할 수 있어야 한다는 조건.",
+      "why": "위의 신입 공고 줄과 같은 뜻입니다.[1][36] 위성 배포·궤도 위 이상·정부 납품처럼 일정이 정해진 일은 근무 시간 밖에도 생깁니다 {추론}.",
+      "actually": {
+        "items": [
+          "**언제** — 배포 직후 지표 확인, 궤도 위 이상 대응, 고객 납품 마감 {추론}.",
+          "**공통 문구** — 스페이스X 공고 대부분에 붙는 문장입니다.[2][3][5]"
+        ]
+      },
+      "how_far": "조건에 동의해야 지원할 수 있습니다.[36]",
+      "refs": [
+        36,
         1,
         2,
         3,
@@ -665,6 +870,37 @@
     },
     {
       "section": "preference",
+      "quote": "Solid fundamental knowledge of computer architecture, networks, debugging, and software testing",
+      "short": "컴퓨터 구조·네트워크 기초와 디버깅·시험 실력이 탄탄하면 좋다.",
+      "why": "신입 공고의 두 우대 줄(컴퓨터 구조·네트워크 / 디버깅·성능·단위 시험)을 한 줄로 합친 문장입니다.[1][36] 여러 칩 위의 C++ 와 위성 사이 망이 업무이고[36], 로켓 위에서는 디버거를 붙일 수 없어 지표와 로그로 디버깅한다고 회사가 발표했습니다.[12]",
+      "actually": {
+        "items": [
+          "**컴퓨터 구조** — 바이트 순서·정렬·캐시. 우주 방사선이 비트를 뒤집을 수 있어 스타링크는 공유 상태를 따로 관리합니다.[9]",
+          "**네트워크** — 계층·라우팅·지연·손실·처리량.[21][22]",
+          "**디버깅** — 땅에서는 디버거, 궤도에서는 텔레메트리와 로그로 재현합니다.[12]",
+          "**시험** — 모든 변경이 리뷰와 자동 시험을 거친다고 회사가 설명했고[10], 작은 시험을 많이·큰 시험을 적게 두는 '시험 피라미드'가 보통의 모양입니다.[25]"
+        ]
+      },
+      "how_far": "위의 두 줄(컴퓨터 구조·네트워크, 디버깅·시험)의 풀이와 예제가 그대로 이 줄의 준비입니다. 경력직이니 '이 버그를 이렇게 찾았다'는 실제 이야기 하나가 최소선입니다 {추론}.",
+      "refs": [
+        1,
+        36,
+        9,
+        10,
+        12,
+        21,
+        22,
+        25
+      ],
+      "study": [
+        "csapp",
+        "kurose",
+        "googletest",
+        "practical-test-pyramid"
+      ]
+    },
+    {
+      "section": "preference",
       "quote": "Ability to work effectively and creatively in a dynamic environment with changing needs and requirements",
       "short": "요구가 자주 바뀌는 환경에서도 흔들리지 않고 새 방법을 찾는 힘.",
       "why": "같은 팀 공고는 정보·국방 고객이 최고의 기술을 '빠르게, 반복해서' 받기를 원한다고 적었습니다.[3] 스타링크는 매주 새 소프트웨어를 배포합니다.[9]",
@@ -718,6 +954,54 @@
         27
       ],
       "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Production experience with containerization technologies (e.g. Docker, Kubernetes)",
+      "short": "Docker·Kubernetes 컨테이너를 실서비스에서 운영해 본 경험 — 지상 쪽 시스템이 그 위에서 돌아서.",
+      "why": "공고는 팀이 분산 지상망의 소프트웨어를 직접 운영한다고 적었습니다.[36] 같은 스타실드의 충돌 회피 공고도 Docker·Kubernetes 를 이름으로 적었고[44], 회사는 스타링크 텔레메트리 저장소를 Kubernetes 로 수평 확장되게 지었다고 설명했습니다.[45]",
+      "actually": {
+        "items": [
+          "**이미지** — 지상 처리 프로그램을 한 번 빌드한 이미지로 어디서나 똑같이 돌립니다 {추론}.",
+          "**파드·디플로이먼트·서비스** — 처리 작업자를 몇 개 띄울지, 새 버전으로 어떻게 바꿀지.[46]",
+          "**잡(Job)** — 한 번 돌고 끝나는 처리를 띄우고 실패하면 다시.[46]",
+          "**폐쇄망** — 기밀 환경은 인터넷에 안 붙는 경우가 많아 이미지를 안에서 들고 다녀야 합니다 {추론}."
+        ]
+      },
+      "how_far": "'production'이라 띄워만 본 것보다 운영 중 문제(재시작 반복·메모리 초과)를 직접 고쳐 본 경험이 좋습니다 {추론}.",
+      "refs": [
+        36,
+        44,
+        45,
+        46
+      ],
+      "study": [
+        "wiki-docker",
+        "wiki-kubernetes"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with relational databases (PostgreSQL, CockroachDB, or similar)",
+      "short": "PostgreSQL·CockroachDB 같은 관계형 DB 경험 — 위성·명령·데이터 상태를 잃지 않고 저장해야 해서.",
+      "why": "같은 스타실드 충돌 회피 공고도 PostgreSQL 과 CockroachDB 를 이름으로 적었습니다.[44] CockroachDB 는 PostgreSQL 과 비슷한 SQL 을 쓰면서 여러 노드에 데이터를 복제해 일부가 죽어도 계속 답하는 분산 DB 입니다.[47] 지상망이 여러 곳에 흩어져 있으니 맞닿는 부분입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**상태 저장** — 어느 위성에 어떤 소프트웨어가 올라갔는지, 어떤 명령이 나갔는지 같은 기록 {추론}.",
+          "**트랜잭션** — 여러 변경을 한 덩어리로 묶어 전부 되거나 전부 안 되게 합니다.[49]",
+          "**분산 DB 의 차이** — 노드가 여럿이면 충돌한 트랜잭션을 다시 시도하라는 오류가 생기고, 코드가 그 재시도를 처리해야 합니다.[47]"
+        ]
+      },
+      "how_far": "SQL 로 조인·인덱스·트랜잭션을 다루고, 분산 DB 에서는 재시도해야 하는 트랜잭션이 생긴다는 것을 아는 정도면 출발선입니다.[47][49] {추론}",
+      "refs": [
+        44,
+        47,
+        49
+      ],
+      "study": [
+        "cockroach-docs",
+        "ddia-ko"
+      ]
     },
     {
       "section": "preference",
@@ -1115,6 +1399,92 @@
       "free": true,
       "level": "입문",
       "why": "궤도·궤도 역학·우주선 통신의 기본을 무료로. 우대 '수학·물리'와 시뮬레이션 업무를 위해."
+    },
+    {
+      "id": "realworld-crypto-ko",
+      "title": "리얼월드 암호학",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005150418",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "해시·MAC·서명·TLS·하드웨어 암호를 실제 쓰임새로 설명하는 한국어 번역서 — '내장 암호 응용' 업무 줄의 출발점.",
+      "by": "데이비드 웡 · 임지순 옮김 · 제이펍 · 2023"
+    },
+    {
+      "id": "serious-crypto",
+      "title": "Serious Cryptography, 2nd Edition",
+      "kind": "book",
+      "url": "https://nostarch.com/serious-cryptography-2nd-edition",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "why": "암호 기본 요소가 어떻게 잘못 쓰여 깨지는지까지 다룬다 — 위성·지상 장비에 암호를 엮을 때 '이 조합이 안전한가'를 판단하는 힘.",
+      "by": "Jean-Philippe Aumasson · No Starch Press · 2024"
+    },
+    {
+      "id": "rust-book-ko",
+      "title": "The Rust Programming Language (한국어 번역)",
+      "kind": "book",
+      "url": "https://doc.rust-kr.org/",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "자격요건의 Rust. 소유권·빌림이 어떤 메모리 버그를 컴파일 때 막는지 직접 겪어 본다.",
+      "by": "Steve Klabnik · Carol Nichols"
+    },
+    {
+      "id": "nsa-memsafe",
+      "title": "NSA Cybersecurity Information Sheet: Software Memory Safety",
+      "kind": "doc",
+      "url": "https://media.defense.gov/2022/Nov/10/2003112742/-1/-1/0/CSI_SOFTWARE_MEMORY_SAFETY.PDF",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "정부 쪽이 왜 C/C++ 대신 Rust 같은 언어를 권하는지 짧게 읽는다 — 'C, C++, or Rust' 줄의 배경.",
+      "by": "NSA"
+    },
+    {
+      "id": "wiki-docker",
+      "title": "개발자를 위한 도커",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "/wiki/docker",
+      "why": "우리 사이트의 책. 이미지·컨테이너·빌드를 명령과 출력으로 익힌다 — 컨테이너 우대 줄의 바탕."
+    },
+    {
+      "id": "wiki-kubernetes",
+      "title": "쿠버네티스 입문",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "/wiki/kubernetes",
+      "why": "우리 사이트의 책. 파드·디플로이먼트·잡을 띄우고 Pending·CrashLoopBackOff 를 읽는 연습 — '실서비스 경험' 우대 줄로 가는 첫걸음."
+    },
+    {
+      "id": "cockroach-docs",
+      "title": "CockroachDB Architecture Overview",
+      "by": "Cockroach Labs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.cockroachlabs.com/docs/stable/architecture/overview",
+      "why": "공고가 이름으로 든 분산 SQL DB 가 복제·장애를 어떻게 다루는지. PostgreSQL 만 써 봤다면 차이(재시도해야 하는 트랜잭션)를 여기서."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스 · 2018",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+      "why": "복제·분할·트랜잭션·스트림 처리. 관계형 DB 우대 줄과 '센서 데이터를 사용자에게' 업무를 설명할 말을 준다."
     }
   ],
   "study_path": [
@@ -1223,6 +1593,13 @@
         "basis": "공고 · 2026년",
         "peer": true,
         "note": "L1 $125k~160k, L2 $145k~195k — 이 공고와 같은 범위 [6]"
+      },
+      {
+        "label": "같은 팀 Software Engineer (Starshield) - Top Secret Clearance — 인가 보유 경력직",
+        "value": "연 $125,000 ~ $175,000 (Level 1~2)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "L1 $125k~150k, L2 $145k~175k — 이미 유효한 TS·TS/SCI·DOE Q 인가가 자격요건, 인가 수당 10%(연 최대 $20,000)는 같다 [36]"
       }
     ],
     "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [29]. 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 같은 스타실드 신입이라도 보안 소프트웨어 자리는 Level 1 하한이 5천 달러 높고, 스타링크 신입(팰로앨토)은 인가 조건 없이 더 높다 [4][5]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
@@ -1573,6 +1950,111 @@
       "kind": "posting",
       "date": "2026-12-12",
       "note": "그린하우스 원문(12-16 API 로 읽음) — 제목은 HPC 지만 부서는 Starshield Software Engineering, 업무·우대 줄은 이 풀이의 신입 공고와 같다. 머리말: 우주 경험은 필요 없고 실제 시스템용 C++ 개발 경험을 원한다. 자격은 학사 또는 개발 경력 2년, C·C++·파이썬 또는 풀스택. 연봉 L1 $125k~150k·L2 $145k~175k, 인가 수당 10%(연 최대 $20,000)"
+    },
+    {
+      "n": 36,
+      "title": "SpaceX Careers · Software Engineer (Starshield) - Top Secret Clearance (Hawthorne, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8621649002?gh_jid=8621649002",
+      "kind": "posting",
+      "date": "2026-07-06 첫 게시 · 2026-12-12 갱신",
+      "note": "Greenhouse 공개 API 로 원문 확인 — 업무 줄 대부분이 신입 공고와 같고 '수천 대'·고객 직접 협업·내장 암호·센서 데이터 망 줄이 더 있다. 학사 또는 경력 2년, C·C++·Rust, 이미 유효한 TS·TS/SCI·DOE Q 인가. 기본급 L1 $125,000~$150,000 · L2 $145,000~$175,000, 인가 보유자 기밀 사업 투입 뒤 10%(연 최대 $20,000)"
+    },
+    {
+      "n": 37,
+      "title": "10 CFR Part 710 — Procedures for Determining Eligibility for Access to Classified Matter or Special Nuclear Material (eCFR)",
+      "url": "https://www.ecfr.gov/current/title-10/chapter-III/part-710",
+      "kind": "reference",
+      "note": "미국 에너지부(DOE)의 접근 인가(Q·L) 판정 절차를 정한 연방 규정"
+    },
+    {
+      "n": 38,
+      "title": "NSA · Announcing the Commercial National Security Algorithm Suite 2.0 (CNSA 2.0)",
+      "url": "https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF",
+      "kind": "reference",
+      "date": "2022-09",
+      "note": "국가 안보 시스템이 쓸 공개 알고리즘 목록 — AES-256, SHA-384/512, 양자 내성 ML-KEM·ML-DSA, 펌웨어 서명용 LMS·XMSS 와 전환 일정"
+    },
+    {
+      "n": 39,
+      "title": "Starlink · Starlink Welcomes Security Researchers (Bring on the Bugs)",
+      "url": "https://api.starlink.com/public-files/StarlinkWelcomesSecurityResearchersBringOnTheBugs.pdf",
+      "kind": "company",
+      "date": "2022-08",
+      "note": "회사가 직접 쓴 보안 원칙 — 다층 방어·보안 부팅·장비 신원(만들 수 없음·복사 어려움·폐기 쉬움)·최소 권한"
+    },
+    {
+      "n": 40,
+      "title": "Lennert Wouters · Glitched on Earth by Humans: A Black-Box Security Evaluation of the SpaceX Starlink User Terminal (Black Hat USA 2022)",
+      "url": "https://i.blackhat.com/USA-22/Wednesday/US-22-Wouters-Glitched-On-Earth.pdf",
+      "kind": "reference",
+      "date": "2022-08",
+      "note": "스타링크 단말의 보안 부팅(서명·SHA-512 확인)·보안 칩 STSAFE 안 키로 하는 상호 인증 TLS — 외부 연구자의 분석"
+    },
+    {
+      "n": 41,
+      "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+      "kind": "reference",
+      "note": "키 수명·보관·교체·폐기"
+    },
+    {
+      "n": 42,
+      "title": "NSA · Software Memory Safety (Cybersecurity Information Sheet)",
+      "url": "https://media.defense.gov/2022/Nov/10/2003112742/-1/-1/0/CSI_SOFTWARE_MEMORY_SAFETY.PDF",
+      "kind": "reference",
+      "date": "2022-11",
+      "note": "C/C++ 메모리 오류가 취약점의 큰 몫 — Rust 같은 메모리 안전 언어로 옮기기를 권함"
+    },
+    {
+      "n": 43,
+      "title": "SpaceX Careers · Security Software Engineer - Top Secret Clearance (Hawthorne, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8564158002",
+      "kind": "posting",
+      "note": "같은 회사 기밀 사업 보안 소프트웨어 공고 — 언어 줄에 Rust, 최고 기밀 인가가 입사 조건"
+    },
+    {
+      "n": 44,
+      "title": "SpaceX Careers · Software Engineer, Collision Avoidance (Starshield)",
+      "url": "https://job-boards.greenhouse.io/spacex/jobs/8749208002",
+      "kind": "posting",
+      "date": "2026-08-31 게시",
+      "note": "같은 스타실드 공고 — Docker·Kubernetes·PostgreSQL·CockroachDB 를 이름으로 적음"
+    },
+    {
+      "n": 45,
+      "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+      "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+      "kind": "company",
+      "date": "2021-05-13",
+      "note": "SpaceX 소프트웨어 팀 관리자 인터뷰 — 엔지니어가 문제 정의부터 끝까지, 스타링크 텔레메트리 저장소를 Kafka·HBase·Kubernetes 로"
+    },
+    {
+      "n": 46,
+      "title": "Kubernetes 문서 · Concepts",
+      "url": "https://kubernetes.io/docs/concepts/",
+      "kind": "reference",
+      "note": "파드·디플로이먼트·서비스·잡"
+    },
+    {
+      "n": 47,
+      "title": "CockroachDB 문서 · Architecture Overview",
+      "url": "https://www.cockroachlabs.com/docs/stable/architecture/overview",
+      "kind": "reference",
+      "note": "복제·노드 장애 생존, PostgreSQL 호환 SQL, 트랜잭션 재시도"
+    },
+    {
+      "n": 48,
+      "title": "Rust · Embedded devices",
+      "url": "https://www.rust-lang.org/what/embedded",
+      "kind": "reference",
+      "note": "운영체제 없는 마이크로컨트롤러에서도 Rust 를 쓰는 길(no_std·HAL) — 공식 소개"
+    },
+    {
+      "n": 49,
+      "title": "PostgreSQL 문서 · Transactions (Tutorial 3.4)",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+      "kind": "reference",
+      "note": "여러 변경을 한 덩어리로 — 전부 되거나 전부 안 되거나"
     }
   ],
   "caveat": "스페이스X 는 스타실드 소프트웨어 팀의 구조·코드·시험 환경을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 팀·같은 사업의 공고들, 스타실드 소개 페이지, 그리고 2021년 스택오버플로 블로그에 실린 스타링크·드래곤·시험 조직 엔지니어 인터뷰와 2013년 비행 소프트웨어 리드의 리눅스 컨퍼런스 발표 보도입니다 — 스타실드가 스타링크 기술을 쓴다는 공고 문장에 기대 스타링크 쪽 설명을 옮겼고, 스타실드에서도 똑같은지는 확인할 수 없습니다. 인터뷰는 몇 년 전 것이라 숫자(월 빌드 수 등)는 지금과 다를 수 있습니다. 정찰국 계약 내용은 익명 소식통 보도입니다. 예제 코드의 위성·거리·패킷·지표는 모두 가상입니다. 미국 공고라 연봉은 공고의 기본급만 실었고, 회사 전체 평균 급여 공시는 찾지 못했습니다. 팀 발표 영상은 찾지 못해 받은 영상이 없습니다.",
