@@ -1,0 +1,623 @@
+{
+  "id": "spacex-starlink-mobile-sr-global-supply-manager",
+  "company": "SpaceX",
+  "role": "시니어 글로벌 공급 매니저 — 스타링크 모바일",
+  "team": "Starlink Infrastructure Operations",
+  "jobs": [
+    "ats-greenhouse:spacex:8966846002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "스타링크 모바일이 위성망과 **함께 깔려는 지상 이동통신망**(기지국 수만 곳)을 시장(지역)마다 **어느 시공 업체와, 어떤 자재로, 언제까지, 얼마에** 세울지 정하고 끝까지 끌고 가는 구매·공급 관리자 자리입니다.[1] 회사는 2026-11 에 이 지상 5G 망의 기지국 칩·소프트웨어 공급사로 Qualcomm 을 골랐고, 2027년부터 수만 곳 규모로 깔기 시작한다고 보도됐습니다.[7][8]",
+    "env": "공고를 낸 곳은 스타링크 지상망의 공급사·비용·납기를 맡는 Infrastructure Operations 팀입니다.[1] 같은 팀의 다른 공고들은 게이트웨이(위성 지상국)·데이터센터 접속 거점을 같은 방식으로 맡습니다.[2][3] 미국 연방통신위원회(FCC)는 2026-05 에 EchoStar 주파수 이전을 승인하면서 '같은 처지의 지상 통신망 수준'의 구축 일정 조건을 붙였습니다 — 이 자리가 맞추는 속도의 바깥 틀입니다.[9] 레드먼드 주 5일 출근, 국내외 기지국 현장 출장, ITAR(미국 수출 통제) 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+    "oneline": "**개발 자리가 아니라 학사+8년(또는 12년) 경력의 구매·운영 리더** 자리입니다. 개발자에게 닿는 곳은 업무 마지막 줄 — 공급사 관리·품질 검토·현장 구축을 **AI 도구로 늘려 가는 일**과, 그 판단을 받치는 시장별 숫자(시공 능력·자재·납기)입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Negotiate creative and flexible agreements with major partners",
+      "short": "큰 협력사(시공·장비·부지 업체)와 틀에 박히지 않은 유연한 계약을 협상하는 일.",
+      "why": "같은 팀의 지상국 공급 매니저 공고도 첫 줄이 '창의적이고 유연한 계약으로 큰 공급사와 장기 계약'입니다.[2] 기지국 수만 곳을 몇 해에 걸쳐 까는 계획이라[8] 한 번 맺은 틀 계약이 수천 건의 개별 주문을 덮어야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**틀 계약(MSA)** — 단가·책임·보험·분쟁 처리 같은 공통 조건을 한 번 정해 두고, 개별 현장은 짧은 작업 지시서로 붙인다.[20]",
+          "**유연함의 예** — 물량을 고정하지 않고 구간별 단가(많이 주면 싸게), 앞당기면 보너스·늦으면 배상(지체상금).[24]{추론}",
+          "**협상 전 준비** — 깨지면 갈 다른 길(BATNA, 다른 업체·자체 시공)을 먼저 확인한다.[13]",
+          "**품목 성격 나누기** — 이익 영향과 공급 위험으로 품목을 넷으로 나눠, 위험이 큰 품목은 장기 협력, 흔한 품목은 경쟁 입찰.[12]"
+        ]
+      },
+      "how_far": "법률 문구는 법무팀이 씁니다 — 이 자리는 무엇을 얻고 무엇을 내줄지(단가·물량·일정·위약) 정하고 상대와 합의하는 쪽입니다.{추론}",
+      "study": ["getting-to-yes-ko", "pon-batna", "kraljic-hbr"],
+      "refs": [2, 8, 12, 13, 20, 24]
+    },
+    {
+      "section": "task",
+      "quote": "Drive regional market-readiness decisions by analyzing contractor capacity as well as material and kit availability to determine how and when we will be able to deploy infrastructure in each market",
+      "short": "시장마다 시공 인력·자재·장비 묶음이 언제 갖춰지는지 따져 '언제 깔 수 있나'를 정하는 일.",
+      "why": "공고 소개는 이 팀이 여러 시장을 동시에 맞춰 '발사 속도에 맞는 속도로' 지상 커버리지를 채워야 한다고 적었습니다.[1] FCC 승인 조건도 지상망 수준의 구축 일정표를 요구합니다.[9]",
+      "actually": {
+        "intro": "한 시장이 '준비됐다'는 말은 보통 세 줄이 다 갖춰졌다는 뜻입니다 — 사람(시공 팀), 물건(장비 묶음), 허가·부지.{추론}",
+        "items": [
+          "**시공 능력** — 업체별 팀 수 × 한 팀이 주에 끝내는 현장 수.{추론}",
+          "**자재·키트** — 한 현장에 들어가는 무선 장비·안테나·거치대·케이블·전원을 한 묶음(키트)으로 보고, 창고에 있는 수와 주별 입고 수를 센다.{추론}",
+          "**기지국 장비** — 회사가 고른 장비는 64송신·64수신 대규모 다중 안테나(Massive MIMO) 무선부다 — 무겁고 비싼 품목이라 입고 일정이 곧 구축 일정이 된다.[7]{추론}",
+          "**병목** — 둘 중 늦게 끝나는 쪽이 그 시장의 준비 날짜를 정한다.[18] 이 생각을 공장 소설로 풀어 널리 알린 책이 『더 골』이다.[29]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "시장별 준비 날짜 — 시공 팀과 키트 중 무엇이 막나 (직접 돌린 출력)",
+          "body": "현장 수·팀 수·키트 수는 설명용 가짜 숫자입니다. Market C 는 팀이 넉넉해도 키트 입고가 늦어 20주가 걸립니다 — 이 시장은 시공 업체를 더 붙일 게 아니라 자재를 당겨야 합니다.",
+          "lang": "python",
+          "code": "import math\nmarkets = {\"Market A\": (600, 10, 3, 200, 60), \"Market B\": (400, 4, 3, 400, 0), \"Market C\": (900, 20, 3, 100, 40)}\nfor m, (sites, crews, rate, kits, inflow) in markets.items():\n    w_crew = math.ceil(sites / (crews * rate))\n    w_kit = 0 if kits >= sites else math.ceil((sites - kits) / inflow)\n    lim = \"crews\" if w_crew >= w_kit else \"kits\"\n    print(f\"{m}: crews {w_crew} wk, kits {w_kit} wk -> ready in {max(w_crew, w_kit)} wk (limited by {lim})\")\n# Market A: crews 20 wk, kits 7 wk -> ready in 20 wk (limited by crews)\n# Market B: crews 34 wk, kits 0 wk -> ready in 34 wk (limited by crews)\n# Market C: crews 15 wk, kits 20 wk -> ready in 20 wk (limited by kits)"
+        }
+      ],
+      "how_far": "결정을 혼자 내리지는 않습니다 — 숫자로 '이 시장은 몇 주 뒤, 막는 것은 이것'을 내놓고 영업·정책·엔지니어링과 출시 순서를 합의하는 데까지입니다.[1]{추론}",
+      "study": ["the-goal-ko", "sqlite-datefunc"],
+      "refs": [1, 7, 9, 18, 29]
+    },
+    {
+      "section": "task",
+      "quote": "Build and qualify a contractor vendor base for each market, and plan and manage deployment schedules for on-time or ahead-of-schedule delivery",
+      "short": "시장마다 쓸 시공 업체를 찾아 검증해 두고, 구축 일정을 짜서 제때나 더 빨리 끝내게 하는 일.",
+      "why": "같은 팀의 해외 인프라 공고는 '지역마다 필요한 공급사 관계를 찾아 세우는 것'을 첫 업무로 적었습니다.[3] 시장마다 허가·노동·업체 사정이 달라 한 업체로 전국을 덮기 어렵습니다.{추론}",
+      "actually": {
+        "items": [
+          "**업체 찾기** — 제안 요청서(RFP)로 같은 조건의 견적·일정·인력 계획을 받아 견준다.[23]",
+          "**검증(qualify)** — 안전 기록·보험·자격·시범 현장 몇 곳의 결과로 본 물량을 줄지 정한다.{추론}",
+          "**일정** — 현장 하나는 부지 확정 → 허가 → 시공 → 장비 설치 → 개통 시험 순서. 가장 긴 줄(임계 경로)이 날짜를 정한다.[16]",
+          "**반복 공사의 일정표** — 같은 작업을 수천 번 하는 공사는 팀이 현장을 차례로 옮겨 가는 속도로 그린다(라인 오브 밸런스).[17]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "기지국 현장 하나가 켜지기까지 (보통 이런 순서)",
+          "steps": [
+            "부지 · 어디에 둘지 고르고 임대·사용 계약",
+            "허가 · 지자체 인허가·전력 연결 신청",
+            "시공 업체 배정 · 검증된 업체에 작업 지시",
+            "자재 도착 · 그 현장의 키트가 창고에서 출고",
+            "설치 · 거치대·안테나·무선 장비·전원",
+            "개통 시험 · 신호·연결 확인 후 망에 붙임"
+          ],
+          "mine_from": 2
+        }
+      ],
+      "how_far": "현장 감독을 직접 하지는 않습니다 — 업체 풀을 만들고, 일정표가 밀리는 시장을 먼저 찾아 사람·자재를 옮기는 판단까지입니다.[1]{추론}",
+      "study": ["pmbok", "the-goal-ko"],
+      "refs": [1, 3, 15, 16, 17, 23]
+    },
+    {
+      "section": "task",
+      "quote": "Ensure procurement and delivery of ground infrastructure is completed on time and on or under budget",
+      "short": "지상 인프라를 사고 들여오는 일이 제때, 예산 안에서 끝나도록 책임지는 일.",
+      "why": "같은 팀의 지상국 공급 매니저·해외 인프라 공고에도 똑같은 문장이 있습니다 — 이 팀의 기본 성적표입니다.[2][3]",
+      "actually": {
+        "items": [
+          "**예산 대비 실적** — 지금까지 쓴 돈과 끝낸 양을 계획과 견줘, 일정이 밀렸는지·돈이 더 드는지를 따로 본다(획득 가치 관리).[25]",
+          "**주문 추적** — 발주 → 출하 → 입고 → 현장 도착까지 늦은 주문을 먼저 찾는다.{추론}",
+          "**변경 관리** — 현장 사정으로 생긴 추가 비용(변경 지시)을 승인 절차로 묶어 예산이 새지 않게 한다.{추론}"
+        ]
+      },
+      "how_far": "회계 마감은 재무팀이 합니다 — 이 자리는 '어느 시장·어느 업체 때문에 예산이 넘나'를 먼저 알아채고 대책을 내는 쪽입니다.{추론}",
+      "study": ["pmbok"],
+      "refs": [2, 3, 25]
+    },
+    {
+      "section": "task",
+      "quote": "Set and meet aggressive targets for spend/suppliers, speed, and quality in accordance with global and organizational goals",
+      "short": "비용·공급사, 속도, 품질 목표를 높게 잡고 실제로 맞추는 일 — 셋을 한꺼번에 본다.",
+      "why": "같은 팀 공고들도 '비용·속도·품질 지표'를 최적화한다고 적었습니다.[2][3] 셋은 서로 당깁니다 — 싸게 사면 늦거나 다시 해야 하는 일이 늘 수 있습니다.{추론}",
+      "actually": {
+        "items": [
+          "**지출 분석** — 시장·업체·품목별로 돈이 어디 쓰였는지 묶어 본다.[22]",
+          "**총비용으로 견주기** — 견적 단가만이 아니라 재시공·지연 비용까지 더한 값으로 업체를 고른다(총소유비용).[19]",
+          "**속도** — 현장 하나를 여는 데 걸린 일수, 주별 개통 수.{추론}",
+          "**품질** — 첫 검사에 통과한 현장 비율, 재방문 수.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "싼 견적이 정말 싼가 — 재시공·지연까지 더한 총비용 (직접 돌린 출력)",
+          "body": "견적·재시공률·지연 주수·비용은 설명용 가짜 숫자입니다. 견적은 Peakworks 가 45만 달러 싸지만, 재시공과 지연을 더하면 Northline 이 6만 달러 쌉니다.",
+          "lang": "python",
+          "code": "bids = {  # contractor: (price per site $, expected rework rate, weeks late per 100 sites)\n    \"Northline\": (18000, 0.05, 1),\n    \"Peakworks\": (16500, 0.20, 3),\n}\nrework_cost, delay_cost_per_week, sites = 6000, 40000, 300\nfor c, (price, rework, late) in bids.items():\n    total = sites * price + sites * rework * rework_cost + (sites / 100) * late * delay_cost_per_week\n    print(f\"{c}: bid ${sites*price:,.0f}  true cost ${total:,.0f}\")\n# Northline: bid $5,400,000  true cost $5,610,000\n# Peakworks: bid $4,950,000  true cost $5,670,000"
+        }
+      ],
+      "how_far": "목표를 정하는 것까지가 이 자리의 몫입니다 — 위에서 주는 전체 목표를 시장·업체별 숫자로 쪼개고 매주 따라가는 데까지입니다.[1]{추론}",
+      "study": ["kraljic-hbr"],
+      "refs": [1, 2, 3, 19, 22]
+    },
+    {
+      "section": "task",
+      "quote": "Build cross-functional relationships and drive performance and continuous improvement in team members and processes",
+      "short": "여러 팀과 관계를 쌓고, 팀원과 업무 절차가 계속 나아지게 이끄는 일.",
+      "why": "같은 팀 지상국 공급 매니저 공고에도 같은 줄이 있고, 계획·엔지니어링·운영에서 입력을 모아 분기 계획을 짠다고 적었습니다.[2] 스타링크 모바일은 통신사 협력·정책·커뮤니케이션 팀이 따로 있어 출시 시장 순서가 여러 팀의 합의로 정해집니다.[4][5]{추론}",
+      "actually": {
+        "items": [
+          "**엔지니어링** — 현장 설계·장비 사양이 바뀌면 키트 구성과 업체 작업 범위도 바뀐다.{추론}",
+          "**정책·규제** — 시장마다 주파수·허가 사정이 다르다.[5]",
+          "**통신사 협력·홍보** — 출시 날짜가 정해지면 그 날짜에 맞춰 망이 켜져 있어야 한다.[4]",
+          "**절차 개선** — 반복되는 일을 표준 양식·도구로 바꿔 사람 손을 줄인다.[30]",
+          "**업체와의 관계** — 큰 협력사와는 정기 성과 검토로 문제를 일찍 꺼낸다(공급사 관계 관리).[21]"
+        ]
+      },
+      "how_far": "다른 팀을 지휘하지는 않습니다 — 숫자를 같이 보는 자리를 만들고 막힌 것을 먼저 꺼내는 쪽입니다.{추론}",
+      "refs": [2, 4, 5, 21, 30]
+    },
+    {
+      "section": "task",
+      "quote": "Use and develop AI tools that allow for supplier management, quality reviews, and site deployment in a scalable way",
+      "short": "공급사 관리·품질 검토·현장 구축을 사람 수 늘리지 않고 키우도록 AI 도구를 쓰고 만드는 일 — 개발자에게 닿는 줄.",
+      "why": "현장이 수만 곳이면[8] 업체 서류·완공 사진·일정 보고를 사람이 다 읽을 수 없습니다.{추론} 같은 팀 해외 인프라 공고는 Python·C# 개발 경험과 데이터 분석을 우대해, 이 팀이 도구를 직접 만드는 쪽에 가깝다는 걸 보여 줍니다.[3]",
+      "actually": {
+        "items": [
+          "**품질 검토** — 업체가 올린 완공 서류·사진에 빠진 항목이 없는지 먼저 걸러 사람은 걸린 것만 본다.{추론}",
+          "**공급사 관리** — 업체별 일정·품질 숫자를 매주 저절로 모아 늦어지는 업체를 알린다(아래 SQL 예).{추론}",
+          "**현장 구축** — 다음 주 어느 현장에 어느 팀·키트를 보낼지 후보를 뽑는다.{추론}",
+          "**만드는 법** — 정해진 순서의 작업은 '워크플로'로, 판단이 필요한 일만 '에이전트'로 — 단순한 것부터 시작하라는 것이 공개된 권고다.[26]",
+          "**회사 안의 바탕** — SpaceX 는 공급망·구매·재고·품질을 사내 시스템으로 다루고, 그 소프트웨어를 만드는 팀이 따로 있다.[10][11]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "업체별 제때 완공률·첫 검사 통과율 — SQLite (직접 돌린 출력)",
+          "body": "현장 기록은 가짜입니다. Peakworks 는 늘 일찍 끝내지만 첫 검사 통과가 3곳 중 2곳, Northline 은 평균 5.3일 늦습니다 — 고칠 곳이 서로 다릅니다.[27]",
+          "lang": "python",
+          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table site(market text, contractor text, due text, done text, qa_pass int)\")\ndb.executemany(\"insert into site values (?,?,?,?,?)\", [\n    (\"A\", \"Northline\", \"2027-03-01\", \"2027-02-26\", 1), (\"A\", \"Northline\", \"2027-03-08\", \"2027-03-12\", 1),\n    (\"A\", \"Peakworks\", \"2027-03-01\", \"2027-02-27\", 0), (\"A\", \"Peakworks\", \"2027-03-08\", \"2027-03-07\", 1),\n    (\"A\", \"Peakworks\", \"2027-03-15\", \"2027-03-14\", 1), (\"B\", \"Northline\", \"2027-03-01\", \"2027-03-09\", 0),\n    (\"B\", \"Northline\", \"2027-03-08\", \"2027-03-20\", 1)])\nq = \"\"\"\nselect contractor, count(*) sites,\n       round(100.0*avg(done <= due), 0) on_time_pct,\n       round(100.0*avg(qa_pass), 0) first_qa_pct,\n       round(avg(julianday(done) - julianday(due)), 1) avg_slip_days\nfrom site group by contractor order by on_time_pct desc\"\"\"\nfor r in db.execute(q):\n    print(r)\n# ('Peakworks', 3, 100.0, 67.0, -1.3)\n# ('Northline', 4, 25.0, 75.0, 5.3)"
+        }
+      ],
+      "level": {
+        "basic": "업체·시장별 일정·품질 숫자를 SQL 이나 스프레드시트로 직접 뽑는다.",
+        "work": "그 질의를 매주 저절로 돌려 경보를 보내고, 서류 검토 같은 반복 일을 AI 도구에 맡겨 사람은 예외만 본다.",
+        "team": "공고는 '쓰고 만든다'고 적었다 — 내 팀의 일을 도구로 바꾸는 사람이지, 회사 시스템을 개발하는 전담 개발자는 아니다.[1]{추론}"
+      },
+      "how_far": "회사 공용 시스템은 소프트웨어 팀이 만듭니다[11] — 이 자리는 팀 안의 반복 일을 도구로 바꾸고, 그 도구가 틀린 판단을 하지 않는지 사람이 확인하는 선을 정하는 데까지입니다.{추론}",
+      "study": ["anthropic-agents", "sqlite-datefunc"],
+      "refs": [1, 3, 8, 10, 11, 26, 27]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree and 8+ years of experience working in one or more of the following areas, or 12+ years of experience working in one or more of the following areas in lieu of a degree:",
+      "short": "학사 + 아래 분야 경력 8년 이상, 또는 학위 없이 12년 이상.",
+      "why": "같은 팀의 '시니어' 없는 지상국 공급 매니저 공고는 학사+6년(또는 9년)이고[2], 해외 인프라 담당자 공고는 학사 또는 2년입니다.[3] 이 자리가 그 위 단계입니다.",
+      "how_far": "아래 일곱 분야 가운데 하나 이상이면 됩니다 — 분야를 합쳐 세는지는 공고에 없습니다.[1]",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Hardware or product management",
+      "short": "하드웨어·제품 관리 경력.",
+      "why": "현장에 들어가는 장비(무선부·안테나·전원)를 알아야 키트 구성과 납기를 따질 수 있습니다.[1][7]{추론}",
+      "refs": [1, 7]
+    },
+    {
+      "section": "qualification",
+      "quote": "Engineering",
+      "short": "엔지니어링 경력 — 전공 분야는 적지 않았다.",
+      "why": "우대사항이 기술 사양과 현장 하드웨어를 이해하는 능력을 요구합니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Procurement",
+      "short": "구매·조달 경력.",
+      "why": "업무가 협상·조달·예산 관리입니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Supply chain management",
+      "short": "공급망 관리 경력.",
+      "why": "자재·키트 입고 일정을 시장별 구축 일정과 맞추는 일이 업무에 있습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strategy and operations",
+      "short": "전략·운영 경력.",
+      "why": "공고는 이 자리를 '경험 많은 운영 전문가'로 찾는다고 적었습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Technology",
+      "short": "기술 분야 경력.",
+      "why": "같은 팀 공고들에 같은 분야 목록이 있습니다.[2][3]",
+      "refs": [2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Business",
+      "short": "경영·사업 경력 — 같은 팀의 다른 공고에는 없는 이 공고만의 분야.",
+      "why": "같은 팀의 지상국·해외 인프라 공고 목록은 '기술'에서 끝나고 '경영'은 이 공고에만 있습니다.[1][2][3] 큰 협력사와의 상업 협상 비중이 커서로 읽힙니다.{추론}",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work long hours and occasional weekends when necessary to support launch and critical project timelines",
+      "short": "출시·중요 일정 때는 긴 근무와 가끔 주말 근무를 할 수 있어야 한다.",
+      "why": "같은 팀 공고들에 같은 조건이 있습니다.[2][3] 시장 출시 날짜에 맞춰 현장이 켜져 있어야 하기 때문입니다.[4]{추론}",
+      "refs": [2, 3, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "Willingness to travel to domestic and/or international base station sites",
+      "short": "미국 안팎의 기지국 현장으로 출장 갈 수 있어야 한다.",
+      "why": "지상국 공급 매니저 공고는 '지상국 현장', 이 공고는 '기지국 현장'이라고 적었습니다 — 맡는 시설이 다릅니다.[1][2] 비율은 적지 않았습니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Onsite 5 days a week, no hybrid or remote work",
+      "short": "주 5일 사무실 출근 — 재택·혼합 근무 없음.",
+      "why": "같은 팀 지상국 공고도 레드먼드 사무실 주 5일을 적었습니다.[2]",
+      "refs": [2]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "ITAR 때문에 미국 시민·영주권자·난민·망명자 또는 국무부 허가를 받을 수 있는 사람만.",
+      "why": "ITAR(국제 무기 거래 규정)는 방산·우주 관련 기술 자료를 외국인에게 넘기는 것을 통제합니다.[31] 한국 국적자는 국무부 허가를 따로 받지 않는 한 지원하기 어렵습니다.{추론}",
+      "refs": [31]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "평등 고용 문구 — 능력·자격으로만 뽑는다는 법적 고지.",
+      "why": "미국 연방 정부와 계약하는 회사는 평등 고용 의무를 집니다.[32]",
+      "refs": [32]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "재향군인·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 회사 메일로 연락하라는 안내.",
+      "why": "연방 계약 회사는 재향군인·장애인 적극 고용 계획을 두고 요청하면 보여 줘야 합니다.[32]",
+      "refs": [32]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience mentoring or directly managing team members or interns",
+      "short": "팀원이나 인턴을 가르치거나 직접 관리해 본 경험.",
+      "why": "업무에 '팀원의 성과와 지속적 개선을 이끈다'가 있습니다.[1] 같은 팀 지상국 공고에도 같은 우대가 있습니다.[2]",
+      "how_far": "'직접 관리'가 아니어도 됩니다 — 가르쳐 본 경험(멘토링)도 같은 줄에 넣었습니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated success in critical multidisciplinary project execution",
+      "short": "여러 분야가 얽힌 중요한 프로젝트를 끝까지 해낸 실적.",
+      "why": "현장 하나에 부지·허가·시공·장비·개통 시험이 차례로 얽힙니다.[15][16] 이런 일을 여러 시장에서 동시에 굴려야 합니다.[1]",
+      "how_far": "면접에서는 '무엇을 맡았고, 어디서 막혔고, 숫자로 어떻게 끝났나'를 말할 수 있으면 됩니다.{추론}",
+      "study": ["pmbok"],
+      "refs": [1, 15, 16]
+    },
+    {
+      "section": "preference",
+      "quote": "Self-starting, able to identify areas for improvement with minimal direction",
+      "short": "누가 시키지 않아도 고칠 곳을 스스로 찾아 움직이는 사람.",
+      "why": "공고는 이 자리에 '모호한 환경에서 잘 해내는 사람'을 찾는다고 적었습니다.[1] 처음 까는 망이라 정해진 절차가 아직 적습니다.{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent project management, communication, and organizational skills",
+      "short": "프로젝트 관리·소통·정리 능력이 뛰어난 사람.",
+      "why": "업무에 일정 계획·관리와 여러 팀과의 관계 쌓기가 있습니다.[1]",
+      "actually": {
+        "items": [
+          "**일정** — 임계 경로·반복 공사 일정표.[16][17]",
+          "**비용** — 계획 대비 실적.[25]",
+          "**정리** — 시장·업체·현장 상태를 한 표로.{추론}"
+        ]
+      },
+      "study": ["pmbok"],
+      "refs": [1, 16, 17, 25]
+    },
+    {
+      "section": "preference",
+      "quote": "Experienced negotiator with proven commercial results.",
+      "short": "숫자로 보여 줄 수 있는 상업 협상 실적이 있는 사람.",
+      "why": "업무 첫 줄이 큰 협력사와의 협상입니다.[1] 같은 팀 공고들도 같은 우대를 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**실적의 모양** — '단가 몇 % 절감', '납기 몇 주 단축', '위약 조건 확보'처럼 결과를 숫자로.{추론}",
+          "**원칙 협상** — 입장이 아니라 이해관계에 집중하고, 객관적 기준을 쓰는 방식.[28]",
+          "**대안** — 협상이 깨질 때의 최선의 대안(BATNA)이 약하면 협상력도 약하다.[13]"
+        ]
+      },
+      "study": ["getting-to-yes-ko", "pon-batna"],
+      "refs": [1, 2, 13, 28]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong technical aptitude to understanding complex contracts/commercials, technical specifications, and physical hardware at sites/datacenters",
+      "short": "복잡한 계약·상업 조건, 기술 사양, 현장·데이터센터의 실제 장비를 이해하는 기술 감각.",
+      "why": "같은 팀 지상국 공고에도 같은 줄이 있습니다 — 거기는 데이터센터·광케이블·인터넷 교환점이 대상입니다.[2] 이 공고의 대상은 기지국 현장입니다.[1]",
+      "actually": {
+        "items": [
+          "**기지국 장비** — 안테나 옆의 무선부(RU)와 물리 계층을 처리하는 분산부(DU)로 나뉜다. 회사가 고른 칩이 그 둘이다.[7][8]",
+          "**현장 모양** — 큰 철탑(매크로) 말고도 작은 기지국(스몰셀)이 있다 — 크기와 설치 비용이 다르다.[14][15]",
+          "**계약 쪽** — 일괄 도급(턴키)인지, 자재는 우리가 주고 시공만 맡기는지에 따라 위험을 누가 지는지 달라진다.[35]"
+        ]
+      },
+      "how_far": "장비를 설계할 필요는 없습니다 — 사양서의 숫자(무게·전력·크기)가 현장 비용과 일정에 무엇을 뜻하는지 읽을 수 있으면 됩니다.{추론}",
+      "refs": [1, 2, 7, 8, 14, 15, 35]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience presenting to leadership",
+      "short": "경영진 앞에서 발표해 본 경험.",
+      "why": "같은 팀 지상국 공고는 지역의 큰 투자·확장 결정을 평가하는 일을 적었습니다.[2] 시장별 준비 결정은 출시 일정과 이어져 위로 올라갑니다.[1]{추론}",
+      "how_far": "한 장에 '결론 → 막는 것 → 필요한 결정' 순서로.{추론}",
+      "refs": [1, 2]
+    }
+  ],
+  "fit": {
+    "good": [
+      "통신사·타워 회사·시공사에서 기지국이나 광케이블 구축을 여러 지역 동시에 굴려 본 사람[1][15]",
+      "큰 업체와 틀 계약을 협상해 숫자로 된 실적이 있는 사람[1]",
+      "시공 능력·자재·일정을 숫자로 맞춰 보는 걸 좋아하고, 그 일을 도구로 자동화하고 싶은 사람[1][3]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][31]",
+      "개발 자리가 아니다 — 학사+8년(또는 12년)의 구매·운영 계열 경력이 기본이다[1]",
+      "주 5일 레드먼드 출근, 국내외 기지국 출장, 긴 근무·주말 근무가 있을 수 있다[1]",
+      "지상망은 2027년에 깔기 시작한다고 보도된 아직 이른 사업이다 — 정해진 절차가 적다[8]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "어떤 시장은 시공 팀이 넉넉한데 장비 묶음이 늦게 옵니다. 업체를 더 붙이겠어요?",
+      "a": "두 줄 중 늦은 쪽이 준비 날짜를 정한다는 병목 사고.[18]"
+    },
+    {
+      "q": "가장 싼 견적을 낸 업체를 고르지 않는다면 이유는 무엇인가요?",
+      "a": "재시공·지연까지 더한 총비용.[19]"
+    },
+    {
+      "q": "수천 곳에 쓸 틀 계약에서 꼭 넣고 싶은 조건 셋은?",
+      "a": "구간 단가·일정 위약·변경 절차 같은 유연한 계약 요소.[20][24]"
+    },
+    {
+      "q": "업체 완공 서류 검토에 AI 를 쓴다면 어디까지 맡기겠어요?",
+      "a": "정해진 확인은 워크플로로, 사람은 예외만 — 그리고 사람이 확인하는 선.[26]"
+    },
+    {
+      "q": "협상 전에 무엇부터 준비하나요?",
+      "a": "내 쪽과 상대 쪽의 BATNA.[13]"
+    }
+  ],
+  "resources": [
+    {
+      "id": "getting-to-yes-ko",
+      "title": "Yes를 이끌어내는 협상법",
+      "by": "로저 피셔 · 윌리엄 유리",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://search.kyobobook.co.kr/search?keyword=Yes%EB%A5%BC%20%EC%9D%B4%EB%81%8C%EC%96%B4%EB%82%B4%EB%8A%94%20%ED%98%91%EC%83%81%EB%B2%95",
+      "why": "협상 업무 줄과 '상업 협상 실적' 우대를 위해 — 입장 대신 이해관계로, 객관적 기준과 대안(BATNA)으로 협상하는 틀."
+    },
+    {
+      "id": "pon-batna",
+      "title": "What is BATNA? How to Find Your Best Alternative to a Negotiated Agreement",
+      "by": "Harvard Program on Negotiation",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.pon.harvard.edu/daily/batna/translate-your-batna-to-the-current-deal/",
+      "why": "협상 준비를 위해 — 깨질 때의 대안을 먼저 세우는 법을 짧게."
+    },
+    {
+      "id": "kraljic-hbr",
+      "title": "Purchasing Must Become Supply Management",
+      "by": "Peter Kraljic · Harvard Business Review · 1983",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://hbr.org/1983/09/purchasing-must-become-supply-management",
+      "why": "비용·공급사 목표 줄을 위해 — 품목을 이익 영향 × 공급 위험으로 나눠 어디는 장기 협력, 어디는 경쟁 입찰로 갈지 정하는 원전."
+    },
+    {
+      "id": "the-goal-ko",
+      "title": "더 골",
+      "by": "엘리 골드렛 · 동양북스",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%94%20%EA%B3%A8%20%EA%B3%A8%EB%93%9C%EB%A0%9B",
+      "why": "시장 준비 결정 줄을 위해 — 가장 느린 곳(제약)이 전체 속도를 정한다는 생각을 소설로 익힌다."
+    },
+    {
+      "id": "pmbok",
+      "title": "A Guide to the Project Management Body of Knowledge (PMBOK Guide)",
+      "by": "Project Management Institute",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.pmi.org/standards/pmbok",
+      "why": "일정·예산·프로젝트 관리 줄을 위해 — 일정 계획·비용 관리·이해관계자 관리의 공통 말."
+    },
+    {
+      "id": "fcc-da-26-471",
+      "title": "FCC DA 26-471 — SpaceX·EchoStar 주파수 이전 승인 결정문",
+      "by": "FCC · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://docs.fcc.gov/public/attachments/DA-26-471A1.pdf",
+      "why": "이 자리가 맞추는 속도의 바깥 틀을 알기 위해 — 지상 구축 의무와 그 대신 붙은 구축 조건."
+    },
+    {
+      "id": "sqlite-datefunc",
+      "title": "SQLite Date And Time Functions",
+      "by": "SQLite 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.sqlite.org/lang_datefunc.html",
+      "why": "AI 도구·공급사 관리 줄을 위해 — 설치 없이 파이썬 sqlite3 로 업체별 지연 일수·제때 완공률을 내는 연습."
+    },
+    {
+      "id": "anthropic-agents",
+      "title": "Building effective agents",
+      "by": "Anthropic",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "why": "AI 도구 줄을 위해 — 정해진 순서의 일(워크플로)과 판단이 필요한 일(에이전트)을 나누고 단순한 것부터 만드는 법."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "구매·계약 말 익히기",
+      "time": "1~2주",
+      "goal": "틀 계약·제안 요청서·총소유비용·BATNA·크랄직 매트릭스를 작은 예로 설명할 수 있다.",
+      "resources": ["kraljic-hbr", "pon-batna", "getting-to-yes-ko"],
+      "task": "가상의 기지국 품목 8개(무선 장비·안테나·거치대·케이블·전원·시공·부지 임대·운송)를 크랄직 네 칸에 나누고, 칸마다 어떤 계약으로 살지 한 줄씩 쓴다."
+    },
+    {
+      "title": "병목과 일정",
+      "time": "2주",
+      "goal": "현장 하나의 일정을 임계 경로로, 수천 곳의 일정을 팀 이동 속도로 그리고 어디가 막는지 말할 수 있다.",
+      "resources": ["the-goal-ko", "pmbok"],
+      "task": "가상의 시장 3곳(현장 수·업체 팀 수·키트 입고 속도)으로 시장별 준비 주수를 계산하는 파이썬 스크립트를 만들고, 키트 입고를 두 배로 늘리면 어느 시장이 당겨지는지 비교한다."
+    },
+    {
+      "title": "숫자로 업체 관리",
+      "time": "2주",
+      "goal": "업체별 제때 완공률·첫 검사 통과율·평균 지연 일수를 질의 한 번으로 뽑아 주간 성적표를 낼 수 있다.",
+      "resources": ["sqlite-datefunc"],
+      "task": "가상의 현장 기록 500건을 SQLite 에 넣고, 업체·시장별 성적표와 '이번 주 지연 위험 현장 10곳' 목록을 뽑는다."
+    },
+    {
+      "title": "반복 일을 도구로",
+      "time": "2~3주",
+      "goal": "완공 서류 검토 같은 반복 일을 정해진 확인(규칙)과 판단(AI)으로 나눠 도구로 만들고, 사람이 볼 예외만 남길 수 있다.",
+      "resources": ["anthropic-agents"],
+      "task": "가상의 완공 보고서 50건(빠진 사진·서명이 섞인 것)을 규칙으로 먼저 거르고, 남은 것만 요약해 사람에게 넘기는 작은 스크립트를 만든다."
+    },
+    {
+      "title": "사업의 틀 읽기",
+      "time": "1주",
+      "goal": "FCC 결정문에서 지상 구축 의무와 그 대신 붙은 조건이 무엇인지 찾아 설명할 수 있다.",
+      "resources": ["fcc-da-26-471"],
+      "task": "결정문의 구축 요건 문단을 읽고, 인구 몇 %를 언제까지 덮어야 하는 의무가 어떤 식으로 바뀌었는지 한 장으로 정리한다."
+    }
+  ],
+  "pay": {
+    "summary": "이 공고 기본급 **연 16만 5천~24만 5천 달러** — 같은 팀의 '시니어' 없는 지상국 공급 매니저(13만 5천~18만 5천 달러)보다 한 단계 위다",
+    "rows": [
+      {
+        "label": "이 공고 · Sr. Global Supply Chain Manager (Redmond, WA)",
+        "value": "연 $165,000 ~ $245,000",
+        "basis": "공고 · 2026년",
+        "note": "공고 보상 문단의 기본급 범위 [1]"
+      },
+      {
+        "label": "Global Supply Manager, Ground Infrastructure (Starlink) · 레드먼드",
+        "value": "연 $135,000 ~ $185,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 팀, 학사+6년 — 게이트웨이·데이터센터 쪽 [2]"
+      },
+      {
+        "label": "International Infrastructure Operations Specialist (Starlink) · 레드먼드 Level 1~2",
+        "value": "연 $85,000 ~ $140,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 팀 실무자 — Level 1 $85,000~$115,000, Level 2 $100,000~$140,000 [3]"
+      },
+      {
+        "label": "Communications Manager, Starlink Mobile · 레드먼드 Level 3",
+        "value": "연 $120,000 ~ $175,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 스타링크 모바일 조직의 비개발 매니저 [4]"
+      },
+      {
+        "label": "Sr. RAN Software Engineer (Starlink Mobile) · 레드먼드 Level 3",
+        "value": "연 $165,000 ~ $270,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 조직의 시니어 개발자 [6]"
+      },
+      {
+        "label": "기본급 밖의 보상",
+        "value": "주식 또는 장기 현금 보상·재량 보너스·직원 주식 할인 구매",
+        "basis": "공고 · 2026년",
+        "note": "받을 수 '있다'고 적었다 [1]"
+      }
+    ],
+    "how": "SpaceX 공고는 직급마다 범위를 적고, 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 워싱턴주는 공고에 급여 범위와 복지 개요를 적게 합니다.[34] 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았습니다."
+  },
+  "benefits": {
+    "items": [
+      { "name": "건강 보험", "detail": "의료·안과·치과" },
+      { "name": "퇴직 연금", "detail": "401(k)" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "육아", "detail": "유급 육아 휴가" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 워싱턴주 법에 따른 유급 병가" },
+      { "name": "주식", "detail": "장기 보상(회사 주식 또는 장기 현금), 직원 주식 할인 구매(ESPP)" },
+      { "name": "통근", "detail": "시애틀 몇 곳 ↔ 레드먼드 사무실 회사 셔틀(월~금)" },
+      { "name": "그 밖", "detail": "재량 보너스, 각종 할인·혜택" }
+    ],
+    "note": "이 공고(2026-12-01 게시)의 보상·복리후생 문단을 옮겼다 [1]. 워싱턴주 근무자 기준이다."
+  },
+  "location": {
+    "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+    "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+    "postal": "98053",
+    "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+    "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+    "note": "공고 근무지는 'Redmond, WA' 주 5일 출근이다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [33]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+  },
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · Sr. Global Supply Manager, Starlink Mobile", "url": "https://boards.greenhouse.io/spacex/jobs/8966846002?gh_jid=8966846002", "kind": "posting", "date": "2026-12-01 게시", "note": "그린하우스 API 로 확인(12-12 갱신). 위성-휴대폰 별자리 + 전국 지상망, Infrastructure Operations 팀, 업무 7·자격·우대 7, $165k~245k, 보상·복지·셔틀" },
+    { "n": 2, "title": "SpaceX 채용 · Global Supply Manager, Ground Infrastructure (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8604026002?gh_jid=8604026002", "kind": "posting", "date": "2026-06-23 게시", "note": "같은 팀 — 데이터센터·광케이블·인터넷 교환점 공급사, 지역 분기 계획·예산, 학사+6년(또는 9년), $135k~185k, 레드먼드 주 5일" },
+    { "n": 3, "title": "SpaceX 채용 · International Infrastructure Operations Specialist (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8766913002?gh_jid=8766913002", "kind": "posting", "date": "2026-09-03 게시", "note": "같은 팀 — 게이트웨이·PoP, 지역 공급사 관계, Python·C# 개발 경험·데이터 분석 우대, Level 1 $85k~115k·Level 2 $100k~140k" },
+    { "n": 4, "title": "SpaceX 채용 · Communications Manager, Starlink Mobile", "url": "https://boards.greenhouse.io/spacex/jobs/8972427002?gh_jid=8972427002", "kind": "posting", "date": "2026-12-04 게시", "note": "전 세계 통신사와 함께 서비스, 출시부터 확산까지 통신사 온보딩, Level 3 $120k~175k" },
+    { "n": 5, "title": "SpaceX 채용 · Satellite Policy Manager (Starlink Mobile)", "url": "https://boards.greenhouse.io/spacex/jobs/8691166002?gh_jid=8691166002", "kind": "posting", "date": "2026-08-07 게시", "note": "각국 규제 기관·주파수 정책·인허가" },
+    { "n": 6, "title": "SpaceX 채용 · Sr. RAN Software Engineer (Starlink Mobile)", "url": "https://boards.greenhouse.io/spacex/jobs/8673035002?gh_jid=8673035002", "kind": "posting", "date": "2026-08-05 게시", "note": "레드먼드 — 4G/5G 기지국(eNB/gNB) 소프트웨어 검증, Level 3 $165k~270k" },
+    { "n": 7, "title": "Qualcomm · SpaceX Selects Qualcomm to Accelerate Starlink Mobile's Nationwide 5G Network", "url": "https://www.qualcomm.com/news/releases/2026/11/spacex-selects-qualcomm-to-accelerate-starlink-mobile-s-nationwi", "kind": "news", "date": "2026-11-04", "note": "Benton Institute 재게시본으로 본문 확인 — 미국 전국 지상 5G 망, Dragonwing QRU100·QDU100, 64T64R Massive MIMO" },
+    { "n": 8, "title": "Electronic Design · SpaceX Taps Qualcomm to Supply Infrastructure for Starlink Mobile 5G Network", "url": "https://www.electronicdesign.com/technologies/embedded/news/55418084/electronic-design-spacex-selects-qualcomm-to-supply-infrastructure-for-starlink-mobile-5g-network", "kind": "news", "date": "2026-11", "note": "다음 해(2027)부터 전국 구축 시작, 여러 해 계약 동안 수만 곳. 스타링크 Michael Nicolls 수석부사장 인용 — 처음으로 완전히 통합된 위성·지상 전국망" },
+    { "n": 9, "title": "FCC · DA 26-471 Memorandum Opinion and Order (GN Docket No. 25-302)", "url": "https://docs.fcc.gov/public/attachments/DA-26-471A1.pdf", "kind": "reference", "date": "2026-05-12", "note": "EchoStar 주파수 약 65MHz 를 SpaceX 에 이전 승인. AWS-3·H 블록은 인구 75%, AWS-4 는 지상 70% 구축 의무 — 면제하는 대신 '같은 처지의 지상망 수준' 구축 조건, 기존 통신 현장 채무용 24억 달러 신탁 조건(EchoStar)" },
+    { "n": 10, "title": "Stack Overflow Blog · Building the software that helps build SpaceX", "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/", "kind": "company", "date": "2021-05-13", "note": "Application Software 매니저 인터뷰 — 사내 ERP(Warp Drive)가 공급망·조달·재고·품질을 다룬다" },
+    { "n": 11, "title": "SpaceX 채용 · Lead Software Engineer, Application Software (Procurement)", "url": "https://boards.greenhouse.io/spacex/jobs/8907619002?gh_jid=8907619002", "kind": "posting", "date": "2026-10-21 게시", "note": "호손 — 스타링크·xAI 공장용 제조 소프트웨어, 대형 AI 연산 센터용 공급망 소프트웨어를 만드는 팀" },
+    { "n": 12, "title": "Peter Kraljic · Purchasing Must Become Supply Management (Harvard Business Review)", "url": "https://hbr.org/1983/09/purchasing-must-become-supply-management", "kind": "reference", "date": "1983", "note": "이익 영향 × 공급 위험으로 품목을 나누는 크랄직 매트릭스의 원전" },
+    { "n": 13, "title": "Harvard PON · What is BATNA?", "url": "https://www.pon.harvard.edu/daily/batna/translate-your-batna-to-the-current-deal/", "kind": "reference", "note": "협상이 깨질 때의 최선의 대안" },
+    { "n": 14, "title": "Wikipedia · Small cell", "url": "https://en.wikipedia.org/wiki/Small_cell", "kind": "reference" },
+    { "n": 15, "title": "Wikipedia · Cell site", "url": "https://en.wikipedia.org/wiki/Cell_site", "kind": "reference" },
+    { "n": 16, "title": "Wikipedia · Critical path method", "url": "https://en.wikipedia.org/wiki/Critical_path_method", "kind": "reference" },
+    { "n": 17, "title": "Wikipedia · Line of balance", "url": "https://en.wikipedia.org/wiki/Line_of_balance", "kind": "reference", "note": "반복 작업 공사의 일정 기법" },
+    { "n": 18, "title": "Wikipedia · Theory of constraints", "url": "https://en.wikipedia.org/wiki/Theory_of_constraints", "kind": "reference" },
+    { "n": 19, "title": "Wikipedia · Total cost of ownership", "url": "https://en.wikipedia.org/wiki/Total_cost_of_ownership", "kind": "reference" },
+    { "n": 20, "title": "Wikipedia · Master service agreement", "url": "https://en.wikipedia.org/wiki/Master_service_agreement", "kind": "reference" },
+    { "n": 21, "title": "Wikipedia · Supplier relationship management", "url": "https://en.wikipedia.org/wiki/Supplier_relationship_management", "kind": "reference" },
+    { "n": 22, "title": "Wikipedia · Spend analysis", "url": "https://en.wikipedia.org/wiki/Spend_analysis", "kind": "reference" },
+    { "n": 23, "title": "Wikipedia · Request for proposal", "url": "https://en.wikipedia.org/wiki/Request_for_proposal", "kind": "reference" },
+    { "n": 24, "title": "Wikipedia · Liquidated damages", "url": "https://en.wikipedia.org/wiki/Liquidated_damages", "kind": "reference", "note": "지체상금" },
+    { "n": 25, "title": "Wikipedia · Earned value management", "url": "https://en.wikipedia.org/wiki/Earned_value_management", "kind": "reference" },
+    { "n": 26, "title": "Anthropic · Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "kind": "reference", "note": "워크플로와 에이전트의 구분, 단순한 것부터" },
+    { "n": 27, "title": "SQLite · Date And Time Functions", "url": "https://www.sqlite.org/lang_datefunc.html", "kind": "reference", "note": "julianday() 로 날짜 차이" },
+    { "n": 28, "title": "Wikipedia · Getting to Yes", "url": "https://en.wikipedia.org/wiki/Getting_to_Yes", "kind": "reference", "note": "원칙 협상 — 이해관계·객관적 기준·BATNA" },
+    { "n": 29, "title": "Wikipedia · The Goal (novel)", "url": "https://en.wikipedia.org/wiki/The_Goal_(novel)", "kind": "reference" },
+    { "n": 30, "title": "Wikipedia · Continuous improvement process", "url": "https://en.wikipedia.org/wiki/Continuous_improvement_process", "kind": "reference" },
+    { "n": 31, "title": "eCFR · 22 CFR Subchapter M — International Traffic in Arms Regulations", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M", "kind": "reference" },
+    { "n": 32, "title": "U.S. Department of Labor · OFCCP", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference", "note": "연방 계약 회사의 평등 고용·재향군인·장애인 의무" },
+    { "n": 33, "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND", "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352", "kind": "reference", "note": "22630 NE Marketplace Dr, Redmond WA 98053" },
+    { "n": 34, "title": "Washington RCW 49.58.110 — 공고 급여 공개", "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위와 복지 개요를 적는다" },
+    { "n": 35, "title": "Wikipedia · Turnkey", "url": "https://en.wikipedia.org/wiki/Turnkey", "kind": "reference" }
+  ],
+  "caveat": "스타링크 모바일 지상망 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 Infrastructure Operations 팀·스타링크 모바일 조직의 다른 공고, Qualcomm 발표(2026-11)와 그 보도, FCC 결정문(2026-05)입니다. 지상망은 2027년에 깔기 시작한다고 보도된 단계라 '시장'의 단위, 키트 구성, 업체 검증 기준은 공개되지 않았고 통신 구축 업계의 일반 관행으로 '보통 이런 것'을 보였습니다({추론} 표시). 예제의 시장·업체·숫자는 모두 가상입니다."
+}
