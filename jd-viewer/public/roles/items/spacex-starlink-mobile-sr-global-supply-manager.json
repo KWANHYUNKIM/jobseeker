@@ -6,7 +6,8 @@
   "jobs": [
     "ats-greenhouse:spacex:8966846002",
     "ats-greenhouse:spacex:8965599002",
-    "ats-greenhouse:spacex:8946130002"
+    "ats-greenhouse:spacex:8946130002",
+    "ats-greenhouse:spacex:8965965002"
   ],
   "researched_at": "2026-12-16",
   "tldr": {
@@ -553,6 +554,99 @@
       ]
     },
     {
+      "section": "task",
+      "quote": "Own the technical win across the most strategic healthcare accounts, partnering with Account Executives to lead technical strategy, discovery, demos and proofs of concept,",
+      "short": "영업 담당과 짝을 이뤄 보험사·병원·헬스테크 큰 고객이 '기술적으로 쓸 수 있다'고 결론 내게 만드는 일.",
+      "why": "이 공고는 SpaceXSI Strategic Verticals 팀 Healthcare 담당으로, 보험사(payer)·의료기관(provider)·병원 그룹·헬스테크 회사의 개발팀이 Grok Build·API·Agent SDK 를 평가하고 개념 증명(PoC)을 돌리게 하는 현장 기술 책임자를 뽑습니다.[59] 같은 업종의 상주 개발 조직도 구매·보안·품질·AI 거버넌스 검토를 따로 적습니다.[52] 기술 승리의 흐름은 같은 회사 High Tech·Life Sciences 판 줄(위)과 같고, 다른 것은 고객 업종입니다.[36][50]",
+      "actually": {
+        "items": [
+          "**발견(discovery)** — 고객 개발팀만이 아니라 보안·개인정보·IT·임상 쪽이 각각 무엇을 걱정하는지 따로 묻는다. 공고도 보안·IT 이해관계자와의 신뢰와 보안 검토를 따로 적는다.[59]",
+          "**고객이 둘로 갈린다** — 보험사는 청구·심사 쪽 시스템이, 병원은 EHR(전자 건강 기록)이 중심이라 같은 시연도 붙일 곳이 다르다.[59][65]{추론}",
+          "**규정이 걸리는 데이터 가리기** — 환자 정보(PHI)가 PoC 에 들어가는지부터 정한다. 들어가면 HIPAA 보안 규칙의 보호 조치와 계약 검토가 먼저다.[66]{추론}"
+        ]
+      },
+      "how_far": "계약 금액·조건은 영업 담당이 정하고, 이 자리는 기술 판단을 끝까지 끌고 갑니다.[36]{추론} 고객이 'PHI 가 들어가나', 'FHIR 로 붙나' 같은 말을 할 때 알아듣고 PoC 범위를 그에 맞게 나누는 것이 최소선입니다.{추론}",
+      "study": [
+        "mastering-technical-sales",
+        "hl7-fhir-r4"
+      ],
+      "refs": [
+        59,
+        52,
+        36,
+        50,
+        65,
+        66
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "and serve as the go-to healthcare expert who shapes industry solutions",
+      "short": "고객이 의료 쓰임새를 물을 때 먼저 찾는 사람이 되고, 의료 업종 본보기 해법을 만드는 일.",
+      "why": "같은 회사의 의료·생명과학 상주 개발 조직 공고는 잘된 구현을 다시 쓸 수 있는 납품 방식과 참조 구조로 정리하라고 적습니다.[52] 현장 엔지니어가 여러 의료 고객에게서 본 쓰임새가 그 재료입니다.{추론}",
+      "actually": {
+        "items": [
+          "**업종 말 알기** — 진료비를 내는 쪽(payer)과 진료하는 쪽(provider)은 쓰는 시스템이 다르고, 병원 쪽 중심은 EHR 이다.[59][65]{추론}",
+          "**업계 해법** — 여러 의료 고객에서 되풀이되는 쓰임새(예: FHIR 연동 코드, 낡은 HL7 v2 인터페이스 정리)를 본보기로 묶는다.[52][64]{추론}",
+          "**제품 쪽에 돌려주기** — 업종에서 되풀이되는 요구는 제품·개발팀에 구체적인 요청으로 올린다(공고의 '고객의 목소리' 줄).[59]"
+        ]
+      },
+      "how_far": "의학 학위는 공고 요건에 없습니다 — 요건은 고객 대면 기술직 3년과 개발 1년입니다.[59] 고객 개발자·보안 담당과 같은 말로 이야기할 수 있을 만큼 의료 데이터 표준과 규정 이름을 아는 것이 최소선입니다.{추론}",
+      "study": [
+        "hl7-fhir-r4",
+        "hitrust-csf"
+      ],
+      "refs": [
+        52,
+        59,
+        65,
+        64
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build working prototypes and live demos that show how a real healthcare workflow runs end to end",
+      "short": "병원·보험사 일 흐름(환자 기록 받기 → 정리 → 사람 확인)이 처음부터 끝까지 실제로 도는 시연을 만드는 일.",
+      "why": "같은 자리 공고들은 시연을 개발 흐름에서 회사 핵심 시스템까지 이어 보이라고 적습니다.[51] 의료 고객의 핵심 시스템은 EHR 이고, 병원 일상 업무는 HL7 v2 메시지로 이어져 있으며 새 표준 FHIR 는 REST API 로 데이터를 주고받습니다.[64][60] 그래서 의료 시연은 '두 형식에서 같은 환자 정보를 꺼내 쓰는' 데까지 보여야 현실처럼 보입니다.{추론}",
+      "actually": {
+        "items": [
+          "**FHIR 로 읽기** — Patient·Observation 같은 리소스를 REST 로 읽는다. 기관마다 Patient 기록을 따로 둬서 한 사람에 기록이 여럿일 수 있다.[60][61]",
+          "**v2 메시지 읽기** — 입원(ADT) 메시지는 MSH·PID·PV1 세그먼트를 | 로 나눈 평문이다(아래 예).[64]",
+          "**권한 받기** — EHR 에 붙는 앱은 SMART App Launch(OAuth 2.0)로 범위를 받고, 화면 없는 서버는 Backend Services 방식을 쓴다.[62]",
+          "**실제 API 모양에 맞추기** — Epic 같은 EHR 회사가 공개 샌드박스를 열어 두어 가짜 환자로 시연할 수 있다.[63]",
+          "**모델에 보낼 것 줄이기** — 이름·번호를 빼고 필요한 칸만 넘긴다. 시연이라도 실제 환자 정보는 넣지 않는다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 환자를 HL7 v2 와 FHIR 에서 꺼내기 (직접 돌린 출력)",
+          "body": "환자는 가짜입니다. v2 는 MSH 의 첫 칸이 구분자 자신이라 메시지 종류(MSH-9)가 split 결과의 8번에 옵니다. 마지막 줄은 모델에 넘기기 전에 이름·병원 번호를 빼고 생년만 남긴 모습입니다 — 실제 비식별화 기준은 이보다 훨씬 넓습니다.{추론}",
+          "lang": "python",
+          "code": "import json\nhl7 = \"MSH|^~\\\\&|ADT1|HOSP|||202612160830||ADT^A01|MSG1|P|2.5\\rPID|1||12345^^^HOSP^MR||Hong^Gildong||19800101|M\\rPV1|1|I|W3^301^1\"\nseg = {s.split(\"|\")[0]: s.split(\"|\") for s in hl7.split(\"\\r\")}\nfrom_v2 = {\"event\": seg[\"MSH\"][8], \"mrn\": seg[\"PID\"][3].split(\"^\")[0],\n           \"name\": seg[\"PID\"][5].replace(\"^\", \" \"), \"birth\": seg[\"PID\"][7]}\nfhir = json.loads('{\"resourceType\":\"Patient\",\"identifier\":[{\"value\":\"12345\"}],'\n                  '\"name\":[{\"family\":\"Hong\",\"given\":[\"Gildong\"]}],\"birthDate\":\"1980-01-01\"}')\nfrom_fhir = {\"mrn\": fhir[\"identifier\"][0][\"value\"],\n             \"name\": fhir[\"name\"][0][\"family\"] + \" \" + fhir[\"name\"][0][\"given\"][0],\n             \"birth\": fhir[\"birthDate\"]}\nprint(\"v2  :\", from_v2)\nprint(\"FHIR:\", from_fhir)\nsafe = {k: v for k, v in from_fhir.items() if k not in (\"mrn\", \"name\")}\nsafe[\"birth\"] = safe[\"birth\"][:4]   # keep year only\nprint(\"to model:\", safe)\n# v2  : {'event': 'ADT^A01', 'mrn': '12345', 'name': 'Hong Gildong', 'birth': '19800101'}\n# FHIR: {'mrn': '12345', 'name': 'Hong Gildong', 'birth': '1980-01-01'}\n# to model: {'birth': '1980'}"
+        }
+      ],
+      "how_far": "검증된 운영 연동을 만드는 건 고객과 상주 개발 조직의 일이고,[52] 이 자리는 '이렇게 붙이면 돈다'를 보이는 시연까지입니다.{추론} FHIR 리소스 몇 개를 읽고 쓰고, v2 메시지를 읽을 줄 알면 시연에 충분합니다.{추론}",
+      "level": {
+        "basic": "샌드박스에서 가짜 환자 Patient·Observation 을 읽어 표로 정리한다.",
+        "work": "SMART 권한 흐름으로 붙고, 모델에 보내는 칸을 줄이는 단계를 시연에 넣는다.",
+        "team": "v2·FHIR 연동 시연을 의료 업종 본보기로 정리해 다른 고객에 다시 쓴다.{추론}"
+      },
+      "study": [
+        "hl7-fhir-r4",
+        "smart-app-launch",
+        "epic-on-fhir"
+      ],
+      "refs": [
+        51,
+        64,
+        60,
+        61,
+        62,
+        63,
+        52
+      ]
+    },
+    {
       "section": "qualification",
       "quote": "Bachelor’s degree and 8+ years of experience working in one or more of the following areas, or 12+ years of experience working in one or more of the following areas in lieu of a degree:",
       "short": "학사 + 아래 분야 경력 8년 이상, 또는 학위 없이 12년 이상.",
@@ -874,6 +968,61 @@
         55,
         54
       ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in or selling to payers, providers, health systems or health tech organizations, with exposure to their technical systems, such as EHR platforms, clinical data systems, and HL7 and FHIR integrations",
+      "short": "보험사·병원·병원 그룹·헬스테크에서 일했거나 팔아 보며 EHR·임상 데이터 시스템·HL7/FHIR 연동을 만져 본 경험.",
+      "why": "이 자리의 고객이 바로 이 네 부류라서, 고객의 시스템을 알면 발견과 시연이 빨라집니다.[59] 병원 업무는 HL7 v2 메시지로 이어져 있고 FHIR 는 리소스를 REST API 로 주고받으므로, 두 말을 다 알아들어야 연동 이야기를 할 수 있습니다.[64][60]{추론}",
+      "actually": {
+        "items": [
+          "**payer·provider** — payer 는 진료비를 내는 쪽(보험사), provider 는 진료하는 쪽(병원·의원), health system 은 여러 병원을 묶은 그룹이다.{추론}",
+          "**EHR** — 환자의 건강 정보를 전자로 모아 진료 현장끼리 나누는 기록 시스템.[65]",
+          "**HL7 v2** — 1987년부터 쓰인 병원 메시지 형식. 입·퇴원·처방·결과를 | 로 나눈 평문으로 주고받는다.[64]",
+          "**FHIR** — HL7 이 낸 새 표준. 데이터를 리소스로 나누고 REST API 로 주고받는다.[60]",
+          "**SMART on FHIR** — EHR 위에 앱을 띄울 때 OAuth 2.0 으로 권한을 받는 방식.[62]"
+        ]
+      },
+      "how_far": "우대 사항이라 없어도 지원할 수 있습니다.[59] 의료 업계 경험이 없다면 공개 샌드박스로 FHIR 읽기 앱을 하나 만들어 보이는 것이 가장 빠른 대체입니다.[63]{추론}",
+      "study": [
+        "hl7-fhir-r4",
+        "smart-app-launch",
+        "epic-on-fhir"
+      ],
+      "refs": [
+        59,
+        64,
+        60,
+        65,
+        62,
+        63
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working in or with regulated healthcare environments (HIPAA, HITRUST, HITECH or similar)",
+      "short": "HIPAA·HITRUST·HITECH 같은 의료 규정이 걸린 환경에서 일해 본 경험.",
+      "why": "의료 고객의 보안 검토는 이 규정들로 묻습니다 — 공고도 고보안·규제 환경에서 보안·기술 검토를 이끈다고 적습니다.[59] HIPAA 보안 규칙은 전자 건강 정보에 관리·물리·기술 보호 조치를 요구하고,[66] HITECH 는 그 의무를 협력 업체까지 넓히고 유출 신고를 정했습니다.[67] AI 플랫폼이 환자 정보를 다루면 그 협력 업체 자리에 서게 됩니다.{추론}",
+      "actually": {
+        "items": [
+          "**HIPAA 보안 규칙** — 접근 통제·감사 기록·무결성·인증·전송 보안 같은 기술 보호 조치를 요구한다(45 CFR 164.312).[66]",
+          "**HITECH** — 2009년 법. 500명 이상 유출은 신고하게 하고, HIPAA 보안·개인정보 조항을 협력 업체(business associate)에 직접 적용했다.[67]",
+          "**협력 업체 계약(BAA)** — 환자 정보를 다루는 업체가 지킬 의무를 고객과 계약으로 묶는다 — 의료 PoC 에서 이 계약 여부가 데이터 범위를 정한다.[67]{추론}",
+          "**HITRUST** — 여러 규정·표준을 한 벌의 통제 목록(CSF)으로 묶은 틀. 고객이 납품사에 e1·i1·r2 인증을 묻는다.[68]"
+        ]
+      },
+      "how_far": "규정 해석과 승인은 고객의 보안·개인정보·법무 부서가 합니다.{추론} 지원자에게 필요한 최소선은 위 용어를 알아듣고, '환자 정보를 안 쓰는 범위로 먼저 시험하자'처럼 규정 안에서 되는 길을 같이 찾는 것입니다.{추론} 일반 보안 검토(SOC 2 등)는 위 'enterprise security reviews' 줄과 같습니다.[43]",
+      "study": [
+        "hitrust-csf",
+        "aicpa-soc2"
+      ],
+      "refs": [
+        59,
+        66,
+        67,
+        68,
+        43
+      ]
     }
   ],
   "fit": {
@@ -1098,6 +1247,50 @@
       "level": "심화",
       "url": "https://ispe.org/publications/guidance-documents/gamp-5-guide-2nd-edition",
       "why": "생명과학 고객의 컴퓨터 시스템 밸리데이션을 알아듣기 위해 — 업계가 실제로 따르는 지침, 애자일·AI/ML 부록 포함."
+    },
+    {
+      "id": "hl7-fhir-r4",
+      "title": "FHIR R4 (v4.0.1) 명세",
+      "by": "HL7 International",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://hl7.org/fhir/R4/",
+      "why": "의료 시스템 우대 줄과 의료 시연 줄을 위해 — Patient·Observation 리소스와 REST 검색을 원문으로 본다."
+    },
+    {
+      "id": "smart-app-launch",
+      "title": "SMART App Launch",
+      "by": "HL7 International",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://hl7.org/fhir/smart-app-launch/",
+      "why": "EHR 에 붙는 앱·에이전트가 권한을 어떻게 받는지(OAuth 2.0 범위·환자 맥락) 알기 위해."
+    },
+    {
+      "id": "epic-on-fhir",
+      "title": "Epic on FHIR (샌드박스)",
+      "by": "Epic",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://fhir.epic.com/",
+      "why": "가장 많이 마주칠 EHR 의 공개 샌드박스로 시연을 실제 API 모양에 맞춰 보기 위해."
+    },
+    {
+      "id": "hitrust-csf",
+      "title": "HITRUST Framework (CSF)",
+      "by": "HITRUST Alliance",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://hitrustalliance.net/hitrust-framework",
+      "why": "의료 고객 보안 검토에서 나오는 HITRUST 인증(e1·i1·r2)이 무엇을 보는지 알기 위해."
     }
   ],
   "study_path": [
@@ -1148,6 +1341,18 @@
         "fcc-da-26-471"
       ],
       "task": "결정문의 구축 요건 문단을 읽고, 인구 몇 %를 언제까지 덮어야 하는 의무가 어떤 식으로 바뀌었는지 한 장으로 정리한다."
+    },
+    {
+      "title": "의료 데이터 말 익히기",
+      "time": "1~2주",
+      "goal": "HL7 v2 메시지와 FHIR 리소스에서 같은 환자 정보를 꺼내고, HIPAA·HITRUST 가 보안 검토에서 무엇을 묻는지 설명할 수 있다.",
+      "resources": [
+        "hl7-fhir-r4",
+        "smart-app-launch",
+        "epic-on-fhir",
+        "hitrust-csf"
+      ],
+      "task": "공개 샌드박스의 가짜 환자로 Patient·Observation 을 읽어 표로 만들고, 모델에 넘기기 전에 이름·번호를 빼는 단계를 붙인 작은 시연을 만든다."
     }
   ],
   "pay": {
@@ -1665,6 +1870,77 @@
       "url": "https://en.wikipedia.org/wiki/Contract_research_organization",
       "kind": "reference",
       "note": "제약사의 임상시험 등을 대신 맡는 회사"
+    },
+    {
+      "n": 59,
+      "title": "SpaceX 채용 · Field Engineer (Developer Platform), Healthcare (샌프란시스코)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8965965002?gh_jid=8965965002",
+      "kind": "posting",
+      "date": "2026-12-04 처음 봄",
+      "note": "SpaceXSI Strategic Verticals 팀 Healthcare — 보험사(payer)·의료기관(provider)·병원 그룹·헬스테크 고객, Grok Build·API·Agent SDK 평가와 PoC, 고보안·규제 환경의 보안·기술 검토, 기본급 $196k~217k·OTE $280k~310k, 출장 최대 50%"
+    },
+    {
+      "n": 60,
+      "title": "HL7 · FHIR v4.0.1 (R4)",
+      "url": "https://hl7.org/fhir/R4/",
+      "kind": "reference",
+      "note": "HL7 이 낸 의료 데이터 교환 표준 — Patient·Observation 같은 '리소스'와 REST API"
+    },
+    {
+      "n": 61,
+      "title": "HL7 · FHIR R4 Patient 리소스",
+      "url": "https://hl7.org/fhir/R4/patient.html",
+      "kind": "reference",
+      "note": "환자의 인적·행정 정보 — 기관마다 따로 기록을 두어 한 사람에게 Patient 가 여럿일 수 있다"
+    },
+    {
+      "n": 62,
+      "title": "HL7 · SMART App Launch v2.2.0",
+      "url": "https://hl7.org/fhir/smart-app-launch/",
+      "kind": "reference",
+      "note": "OAuth 2.0 기반으로 앱이 EHR 의 FHIR 서버에 붙는 방식 — 선택된 환자 같은 실행 맥락을 넘겨받고, 화면 없는 서버용 Backend Services 따로"
+    },
+    {
+      "n": 63,
+      "title": "Epic on FHIR",
+      "url": "https://fhir.epic.com/",
+      "kind": "reference",
+      "note": "Epic 을 쓰는 병원에 붙는 앱을 만드는 무료 개발자 자료 — 시험용 샌드박스, 앱 등록, 버전별 FHIR 리소스 명세"
+    },
+    {
+      "n": 64,
+      "title": "Wikipedia · Health Level 7",
+      "url": "https://en.wikipedia.org/wiki/Health_Level_7",
+      "kind": "reference",
+      "note": "HL7 v2(1987~)는 병원 일상 업무(입·퇴원·청구·처방·결과)를 잇는 메시지 — MSH·PID·PV1 같은 세그먼트를 | 로 나눈 평문"
+    },
+    {
+      "n": 65,
+      "title": "Wikipedia · Electronic health record",
+      "url": "https://en.wikipedia.org/wiki/Electronic_health_record",
+      "kind": "reference",
+      "note": "환자·집단의 건강 정보를 전자로 모아 진료 현장끼리 나누는 기록"
+    },
+    {
+      "n": 66,
+      "title": "eCFR · 45 CFR Part 164 Subpart C — HIPAA Security Rule",
+      "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C",
+      "kind": "reference",
+      "note": "전자 건강 정보(ePHI)를 지키는 관리·물리·기술 보호 조치 — 164.312 에 접근 통제·감사 기록·무결성·인증·전송 보안"
+    },
+    {
+      "n": 67,
+      "title": "Wikipedia · HITECH Act",
+      "url": "https://en.wikipedia.org/wiki/Health_Information_Technology_for_Economic_and_Clinical_Health_Act",
+      "kind": "reference",
+      "note": "2009년 법 — EHR 도입 장려금(meaningful use), 500명 이상 유출 신고, HIPAA 보안·개인정보 조항을 협력 업체(business associate)까지 넓힘"
+    },
+    {
+      "n": 68,
+      "title": "HITRUST · HITRUST Framework (CSF)",
+      "url": "https://hitrustalliance.net/hitrust-framework",
+      "kind": "reference",
+      "note": "여러 규정·표준을 한 벌의 통제 목록으로 묶은 틀 — e1·i1·r2 인증 평가가 이것을 쓴다"
     }
   ],
   "caveat": "스타링크 모바일 지상망 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 Infrastructure Operations 팀·스타링크 모바일 조직의 다른 공고, Qualcomm 발표(2026-11)와 그 보도, FCC 결정문(2026-05)입니다. 지상망은 2027년에 깔기 시작한다고 보도된 단계라 '시장'의 단위, 키트 구성, 업체 검증 기준은 공개되지 않았고 통신 구축 업계의 일반 관행으로 '보통 이런 것'을 보였습니다({추론} 표시). 예제의 시장·업체·숫자는 모두 가상입니다. 2026-12-16 에 같은 회사의 'Field Engineer (Developer Platform), High Tech'(뉴욕, SpaceXSI) 공고를 이 풀이에 붙였습니다 — 겹치는 줄은 회사 공통 문구(출장·ITAR·평등 고용 등)이고 일은 다릅니다. 그 공고만의 줄(Grok Build 시연·개념 증명·보안 검토)은 [36]~[49] 출처로 따로 썼습니다. 2026-12-16 에 같은 조직의 'Senior Field Engineer, Life Sciences'(뉴욕, 수집 때 제목 'Field Engineer (Developer Platform), Life Sciences') 공고도 붙였습니다 — 제약·바이오 고객 쪽 새 줄 5개(기술 승리·시연·R&D→환자 성과·거래 공동 책임·규제 업종 경험)는 [50]~[58] 출처로 썼고, 21 CFR Part 11·GAMP 5·FDA CSA 는 이 팀이 아니라 업계 공통 규정으로 '보통 이런 것'을 보인 것입니다.",
