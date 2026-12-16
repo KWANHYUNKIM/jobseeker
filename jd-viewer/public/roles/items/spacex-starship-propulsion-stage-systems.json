@@ -1,0 +1,951 @@
+{
+  "id": "spacex-starship-propulsion-stage-systems",
+  "company": "SpaceX",
+  "role": "Propulsion Engineer, Stage Systems",
+  "team": "Starship 추진 · 스테이지 계통 책임 엔지니어(Stage RE) · 스타베이스",
+  "jobs": [
+    "ats-greenhouse:spacex:8901004002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "스타십 한 단(부스터 또는 우주선) 안의 **엔진을 뺀 모든 유체 계통** — 추진제 공급관, 탱크 가압, 헬륨·질소 고압가스, 자세 제어 추력기, 점화용 가스, 환경 제어 — 을 한 사람이 '내 것'으로 맡는 자리입니다. 공고는 이 사람을 Stage RE(스테이지 책임 엔지니어)라 부르고, 기체·임무마다 스테이지 추진 성능 전체를 이 사람이 책임진다고 적었습니다.[1]",
+    "env": "근무지는 텍사스 스타베이스입니다.[1] 요건·설계만이 아니라 밸브 순서표·비행 소프트웨어 설정·시험 콘솔·발사 뒤 이상 조사까지 이어집니다.[1] 회사가 공개한 비행 보고서를 보면 7·9번째 비행과 Ship 36 사고의 원인이 모두 이 자리의 계통(배관 진동·가압 디퓨저·질소 고압 용기)이었습니다.[9][11]",
+    "oneline": "로켓 한 단의 '배관·밸브·가스'를 설계부터 발사 서명, 사고 조사까지 끝까지 책임지는 기계·항공 엔지니어 자리입니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Develop and maintain top-level requirements, system design, operation, and performance of the associated components for the systems above",
+      "short": "공급관·가압·고압가스·자세 제어 등 스테이지 유체 계통의 요건·설계·운용·성능을 정하고 계속 고쳐 가는 일.",
+      "why": "공고 첫 문단이 '위의 계통'을 나열합니다 — 추진제 공급, 추진제 관리, 헬륨 가압, 공압, 자생 가압, 차압 측정, 엔진 점화 가스, 환경 제어, 자세 제어.[1] Stage RE 는 이 계통들의 기체·임무별 성능 전체를 '소유'한다고 적혀 있습니다.[1] 같은 회사 Merlin 공고는 책임 엔지니어를 '하드웨어의 전 생애에 걸친 첫 번째 기술 창구'라고 설명합니다.[6]",
+      "actually": {
+        "intro": "SpaceX 비행 보고서·V3 발표에 나온 스테이지 계통의 실제 모습입니다.",
+        "items": [
+          "**추진제 공급(feed)** — 메인 탱크에서 33개(부스터)·6개(우주선) 랩터 엔진까지 액체산소·액체메탄을 보내는 관. V3 부스터의 연료 이송관은 팰컨 9 1단만 한 크기로 새로 설계됐다.[12]",
+          "**헤더 탱크** — 착륙용 추진제를 담는 작은 탱크. 3번째 비행에서 헤더 탱크의 액체산소를 메인 탱크로 옮기는 시험을 했다.[8] V3 는 헤더 공급 계통 전체를 진공 단열(vacuum jacketing)로 덮었다.[12]",
+          "**가압(pressurization)** — 추진제가 빠지는 만큼 탱크 빈 공간(ullage, 얼리지)을 가스로 채워 압력을 유지한다. 9번째 비행의 메인 연료 탱크 가압 디퓨저 고장이 이 계통이다.[11]",
+          "**고압가스·자세 제어** — 질소 고압 용기(COPV)와 반동 제어 추력기. Ship 36 의 COPV 는 환경 제어용 질소를 담고 있었다.[11]",
+          "**요건 문서** — '이 계통은 어떤 조건에서 얼마를 해내야 한다'를 숫자로 적고, 기체가 바뀔 때마다 갱신한다. {추론}"
+        ]
+      },
+      "how_far": "1년 차에게 계통 전체를 처음부터 설계하라는 뜻은 아닙니다. 기존 요건 문서를 읽고, 내 계통이 바뀐 기체(V2→V3)에서 무엇이 달라졌는지 숫자로 설명할 수 있는 것이 최소선입니다. {추론}",
+      "refs": [1, 6, 8, 11, 12],
+      "study": ["nasa-sp125", "sutton-rpe"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop and maintain thermal/fluid models of the stage propulsion systems",
+      "short": "탱크 압력·온도·추진제 상태가 비행 중 어떻게 변하는지 계산하는 열·유체 모델을 만들고 고쳐 가는 일.",
+      "why": "같은 스타베이스의 열·유체 해석 팀 공고는 비행 전마다 자세 제어·추진제 상태·탱크 가압을 미리 해석하고 그 흐름을 자동화한다고 적었습니다.[3] 그 팀이 원하는 경험이 0-D·1-D 열·유체 네트워크입니다.[3] 9번째 비행 보고서는 '비행 전 해석이 고장을 예측하지 못했다'고 밝혔습니다 — 모델의 한계가 곧 사고로 이어진다는 뜻입니다.[11]",
+      "actually": {
+        "intro": "'0-D·1-D 네트워크'는 탱크·관·밸브를 점(노드)과 선(가지)으로 놓고 질량·에너지 보존을 시간에 따라 푸는 모델입니다. NASA 도 같은 방식으로 헬륨 가압·자생 가압을 모델링한 논문을 냈습니다.[15]",
+        "items": [
+          "**얼리지 모델** — 탱크 빈 공간의 가스 질량·온도·압력, 액체 표면과의 열·질량 교환.[15]",
+          "**배수(draining)** — 엔진이 마시는 만큼 액면이 내려가고, 가압가스가 그만큼 들어와야 한다.[14]",
+          "**관 흐름** — 공급관의 압력 손실, 가속도 때문에 생기는 액주 압력(아래 예시).",
+          "**가스 계통** — 고압 용기에서 오리피스로 가스가 빠질 때의 막힌 흐름(choked flow).[18]",
+          "**검증** — 시험·비행 데이터와 모델을 겹쳐 그려 어긋난 곳을 고친다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "추진제가 빠진 자리를 메우려면 가스가 얼마나 드나",
+          "body": "메탄 100㎥ 가 빠진 얼리지를 3bar(절대)로 채우는 데 필요한 메탄 가스 질량(이상기체). 직접 돌린 출력: `ullage gas 300 K: 193 kg CH4 to refill 100 m3`, `ullage gas 150 K: 386 kg CH4 to refill 100 m3`. 가스가 차가워지면 두 배가 든다 — 그래서 얼리지 온도를 모델링하는 것이 핵심입니다. 숫자는 예시값입니다.",
+          "lang": "python",
+          "code": "R_ch4 = 8.314/0.01604   # J/kg/K\nP, V = 3e5, 100.0       # Pa, m^3\nfor T in (300.0, 150.0):\n    print(f\"ullage gas {T:.0f} K: {P*V/(R_ch4*T):.0f} kg CH4 to refill 100 m3\")"
+        }
+      ],
+      "how_far": "상용 툴(공고 우대의 MATLAB·Python)로 노드 몇 개짜리 모델을 직접 짜고, 시험 데이터와 맞춰 본 경험이면 출발선입니다.[1][3] 3차원 CFD 는 이 공고 요건에 없습니다.[1]",
+      "refs": [1, 3, 11, 14, 15, 18],
+      "study": ["nasa-sp8112", "nasa-nodal", "coolprop"]
+    },
+    {
+      "section": "task",
+      "quote": "Generate and maintain stage control system timing, valve sequencing, and stage systems mission design; develop CONOPs from conception through flight software configuration, implementation, and execution",
+      "short": "어느 밸브를 몇 초에 열고 닫을지 순서표를 짜고, 운용 개념(CONOPs)을 비행 소프트웨어 설정까지 이어 가는 일.",
+      "why": "로켓의 유체 계통은 밸브 순서로 움직입니다 — 충전, 가압, 엔진 시동 준비, 배출(vent)이 모두 정해진 순서입니다. 2번째 비행에서는 계획된 액체산소 배출을 시작한 순간 누설이 생겨 화재로 이어졌고, 회사는 '배출 관련 운용을 다듬었다'고 적었습니다.[7] 9번째 비행에서는 계획된 노즈콘 배출이 자세 오차를 키웠습니다.[11] 순서표가 곧 안전입니다.",
+      "actually": {
+        "intro": "CONOPs(Concept of Operations, 운용 개념)는 '이 계통을 언제·누가·어떤 순서로 쓰나'를 처음부터 적은 문서입니다. NASA 시스템 엔지니어링 핸드북이 이 말을 정의합니다.[19]",
+        "items": [
+          "**타이밍** — 엔진 시동 전 몇 초에 프리밸브(prevalve)를 열고, 점화 가스를 언제 넣나. {추론}",
+          "**임무 설계** — 이번 비행에서 탱크 압력 목표, 배출 시점, 헤더 탱크 전환 시점을 정한다. 회사는 궤도 비행에서 '탱크 압력을 유지하는 능력'을 중단 기준의 하나로 감시한다고 밝혔다.[13]",
+          "**비행 소프트웨어 설정** — 순서표를 소프트웨어 설정값으로 넣고, 시험에서 실제로 그 순서대로 돌았는지 확인한다.[1]",
+          "**예외 처리** — 압력이 떨어지면 무엇을 끄고 무엇을 여는가. 9번째 비행에서 자동 고장 처리가 노즈콘 배출을 껐다가 다시 켰다.[11]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "순서표의 앞뒤 조건을 코드로 검사하기 (가상 규칙)",
+          "body": "'점화 가스는 두 프리밸브가 열린 뒤에'라는 가상 규칙을 걸어 순서표를 검사합니다. 직접 돌린 출력: `VIOLATION T-0.5 ignition gas needs fuel prevalve` / `VIOLATION T-0.5 ignition gas needs LOX prevalve`. 실제 규칙은 회사 안에서 정합니다 {추론}.",
+          "lang": "python",
+          "code": "seq = [(\"T-0.5\",\"open\",\"ignition gas\"),(\"T-0.0\",\"open\",\"fuel prevalve\"),\n       (\"T-0.0\",\"open\",\"LOX prevalve\"),(\"T+2.0\",\"close\",\"LOX vent\")]\nneed = {\"ignition gas\": [\"fuel prevalve\",\"LOX prevalve\"]}\nstate = {}\nfor t, act, v in seq:\n    for dep in need.get(v, []):\n        if state.get(dep) != \"open\":\n            print(\"VIOLATION\", t, v, \"needs\", dep)\n    state[v] = act"
+        }
+      ],
+      "how_far": "소프트웨어를 직접 짜는 자리가 아니라 **설정값과 순서의 주인**입니다. 비행 소프트웨어 팀이 구현하고, Stage RE 는 그 순서가 계통에 맞는지 검토·승인합니다(업무 7번째 줄).[1]",
+      "refs": [1, 7, 11, 13, 19],
+      "study": ["nasa-se-handbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Support production, test, and launch operations as needed across all SpaceX facilities",
+      "short": "공장·시험장·발사장 어디든 내 계통이 있는 곳에 가서 현장을 지원하는 일.",
+      "why": "스타십은 스타베이스에서 만들고, 맥그리거(텍사스)에서 엔진·부품을 시험하며, 스타베이스와 플로리다에서 쏩니다.[11][2] 9번째 비행의 디퓨저 고장도 맥그리거 시험장에서 재현했습니다.[11] 같은 회사 팰컨 추진 엔지니어 공고도 '모든 시설의 시험·발사 운용 지원'을 같은 말로 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**생산** — 용접·조립 중 내 계통 부품이 도면대로 들어가는지 확인하고 질문에 답한다.",
+          "**시험** — 극저온 충전 시험, 정지 연소(static fire)에 콘솔을 지킨다.",
+          "**발사** — 카운트다운 동안 계통 압력·온도를 보고 판단한다.",
+          "**출장** — 원격 제작 현장으로 이동할 수 있어야 한다(자격요건 마지막 추가 요건).[1]"
+        ]
+      },
+      "how_far": "책상 일만 원하면 맞지 않습니다. 생산 현장 질문에 그날 답하는 것이 최소선입니다. {추론}",
+      "refs": [1, 2, 5, 11]
+    },
+    {
+      "section": "task",
+      "quote": "Review and approve all stage system checkouts and non-conformance dispositions, and perform final vehicle inspections prior to shipment or test",
+      "short": "계통 점검 결과와 '도면과 다르게 만들어진 부품' 처분을 승인하고, 출하·시험 전 마지막 검사를 하는 일.",
+      "why": "Ship 36 은 정지 연소 준비 중 질소 COPV 가 터져 잃었고, 회사는 원인을 '검출할 수 없었거나 덜 걸러진 손상'으로 밝혔습니다.[11] 대책이 인수 기준 갱신·새 비파괴 검사법·추가 검사였습니다 — 점검과 인수 판정이 그만큼 무겁다는 뜻입니다.[11]",
+      "actually": {
+        "intro": "부적합(non-conformance)은 만든 부품이 도면·사양과 다른 것입니다. 항공우주 품질 규격 AS9100 이 부적합 출력물의 관리를 요구합니다.[20]",
+        "items": [
+          "**체크아웃(checkout)** — 조립 뒤 밸브가 명령대로 움직이나, 센서 값이 맞나, 누설이 없나를 확인하는 절차. {추론}",
+          "**처분(disposition)** — 부적합을 '그대로 사용(use-as-is)·재작업·수리·폐기' 중 무엇으로 할지 근거를 적고 서명한다. {추론}",
+          "**최종 검사** — 출하·시험 전 기체에 직접 올라가 배관 고정·라벨·덮개 등을 본다(신체 요건이 붙은 이유).[1]"
+        ]
+      },
+      "how_far": "'그대로 써도 된다'고 서명하려면 왜 괜찮은지 계산·시험 근거가 있어야 합니다. 신입은 선임과 같이 보면서 판단 근거를 쓰는 법부터 배웁니다. {추론}",
+      "refs": [1, 11, 20],
+      "study": ["as9100"]
+    },
+    {
+      "section": "task",
+      "quote": "Generate and maintain all stage test plans; fully support all stage testing operations (including on-console operations); review stage test data; validate stage system performance; and provide final sign-off on system acceptance prior to shipment to the launch pad",
+      "short": "스테이지 시험 계획을 쓰고, 콘솔에서 시험을 돌리고, 데이터를 보고, 발사대로 보내도 된다고 최종 서명하는 일.",
+      "why": "7번째 비행 뒤 회사는 다음 우주선으로 60초짜리 장시간 정지 연소를 하면서 진공 엔진 공급관 구성 세 가지를 시험해 진동 문제를 재현·해결했습니다.[9] 시험을 설계해 원인을 좁히는 것이 이 자리의 핵심 도구입니다.",
+      "actually": {
+        "items": [
+          "**시험 계획** — 무엇을 확인하나(성공 기준), 어떤 순서로, 어디서 멈추나.",
+          "**콘솔 운용(on-console)** — 시험 중 제어실에서 실시간 압력·온도를 보고 진행·중단을 판단.[1]",
+          "**데이터 검토** — 시험 뒤 예측(모델)과 실측을 겹쳐 보고 차이를 설명한다(아래 예시).",
+          "**인수 서명** — '이 스테이지 계통은 발사대에 가도 된다'는 마지막 확인.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "두 압력 기록을 겹쳐 새는 길 찾기 (가상 데이터)",
+          "body": "9번째 비행 보고서는 '메인 연료 탱크 압력이 빠르게 떨어지는 동시에 노즈콘 압력이 올랐다'고 적었습니다.[11] 그런 모양을 가상 데이터로 찾는 코드입니다. 직접 돌린 출력: `t=4s tank -0.29 bar, nose +0.19 bar -> leak path tank->nose?` 이후 두 줄.",
+          "lang": "python",
+          "code": "tank = [3.00,3.00,2.99,2.99,2.70,2.40,2.20]\nnose = [1.00,1.00,1.00,1.01,1.20,1.45,1.60]\nfor i in range(1, len(tank)):\n    dt, dn = tank[i]-tank[i-1], nose[i]-nose[i-1]\n    if dt < -0.1 and dn > 0.1:\n        print(f\"t={i}s tank {dt:+.2f} bar, nose {dn:+.2f} bar -> leak path tank->nose?\")"
+        }
+      ],
+      "how_far": "서명은 혼자 하는 게 아니라 근거가 남는 서명입니다 — 시험 계획의 성공 기준을 미리 숫자로 적어 두고, 데이터가 그 기준을 넘었는지로 판단하는 습관이 최소선입니다. {추론}",
+      "refs": [1, 9, 11],
+      "study": ["nasa-se-handbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Review and approve stage systems launch procedures, final integration instructions, anomaly resolutions, and flight software",
+      "short": "발사 절차서·최종 조립 지시서·이상 해결안·비행 소프트웨어를 내 계통 입장에서 검토·승인하는 일.",
+      "why": "SpaceX 는 비행마다 하드웨어와 함께 운용을 바꿉니다 — 2번째 비행 뒤 '추진제 배출 관련 운용을 다듬었다', 7번째 뒤 '추진제 온도 조정과 새 추력 목표'를 적었습니다.[7][9] 바뀐 절차·소프트웨어가 내 계통에 무엇을 하는지 확인하는 사람이 필요합니다.",
+      "actually": {
+        "items": [
+          "**발사 절차서** — 충전·가압 단계의 압력 한계·대기 시간이 계통 설계와 맞나.",
+          "**최종 조립 지시서** — 기술자가 따라 할 체결·연결 순서에 빠진 것이 없나.",
+          "**이상 해결안** — 다른 팀이 낸 해결책이 내 계통에 부작용을 내지 않나.",
+          "**비행 소프트웨어** — 밸브 순서·한계값이 내가 준 설정대로 들어갔나(업무 3번째 줄).[1]"
+        ]
+      },
+      "how_far": "모든 문서를 처음부터 쓰는 게 아니라 **내 계통 관점의 검토자**입니다. 검토 때 '무엇을 확인했는지'를 남기는 것이 최소선입니다. {추론}",
+      "refs": [1, 7, 9]
+    },
+    {
+      "section": "task",
+      "quote": "Fully support all major launch operations, as directed by the launch director",
+      "short": "주요 발사 때 발사 책임자의 지휘 아래 내 계통 담당으로 콘솔을 지키는 일.",
+      "why": "발사 당일에는 발사 책임자(launch director)가 전체를 지휘하고, 계통별 담당이 자기 계통의 상태를 보고합니다. {추론} 회사는 궤도 비행에서 탱크·공급관 상태, 탱크 압력 유지, 자세 제어 기능을 계속 감시해 계속할지 내려올지 정한다고 밝혔습니다.[13]",
+      "actually": {
+        "items": [
+          "**카운트다운** — 충전 중 계통 압력·온도가 한계 안인지 보고. {추론}",
+          "**보류(hold)·중단 판단** — 이상하면 근거와 함께 '멈춰야 한다'고 말한다. {추론}",
+          "**비행 중 감시** — 500개 넘는 센서 값 중 내 계통 것을 본다.[13]"
+        ]
+      },
+      "how_far": "긴장된 상황에서 짧고 정확하게 말하는 능력이 필요합니다. 같은 회사 팰컨 추진 공고는 '압박 속에서 명확히 생각하고 간결히 말하는 능력'을 우대사항으로 적었습니다.[5]",
+      "refs": [5, 13]
+    },
+    {
+      "section": "task",
+      "quote": "Review launch data, validate flight vehicle performance, and lead any stage-related flight anomaly resolutions and corrective actions",
+      "short": "비행 데이터를 보고 성능을 확인하고, 스테이지 계통 이상이면 원인 조사와 대책을 이끄는 일.",
+      "why": "회사가 공개한 비행 보고서의 원인 대부분이 스테이지 계통입니다 — 산소 필터 막힘(2·3번째), 자세 제어 밸브 막힘(3번째), 공급관 진동으로 인한 누설(7번째), 가압 디퓨저 고장(9번째), 질소 COPV 손상(Ship 36).[7][8][9][11] 조사는 SpaceX 가 이끌고 FAA 가 감독합니다.[11]",
+      "actually": {
+        "intro": "회사 보고서에 적힌 대책은 대체로 세 종류입니다.",
+        "items": [
+          "**하드웨어 변경** — 탱크 안 필터 추가(3번째), 롤 제어 추력기 추가·막힘에 강한 부품(3번째), 디퓨저 재설계(9번째).[8][11]",
+          "**운용 변경** — 추진제 온도 조정·새 추력 목표(7번째), COPV 압력 낮추기(Ship 36).[9][11]",
+          "**검증 강화** — 새 디퓨저를 예상 수명의 10배 넘게 비행 같은 하중으로 돌림, COPV 새 비파괴 검사.[11]",
+          "**설계 다음 세대 반영** — V3 는 뒤쪽 공간을 줄여 누설이 고일 곳을 없앴다.[12]"
+        ]
+      },
+      "how_far": "'이끈다'는 혼자 다 푼다는 뜻이 아니라, 데이터로 가설을 좁히고 재현 시험을 세우고 대책이 끝까지 닫히는지 챙기는 것입니다. {추론}",
+      "refs": [7, 8, 9, 11, 12]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in mechanical, manufacturing, or aerospace engineering",
+      "short": "기계·생산·항공우주 공학 학사 — 유체·열·구조를 배운 전공이면 된다.",
+      "why": "업무가 열·유체 모델, 고압 구조, 제작·검사를 다 씁니다.[1] 생산공학이 들어간 것은 부적합 처분·최종 검사처럼 만드는 현장 일이 크기 때문으로 보입니다. {추론}",
+      "how_far": "같은 팀 다른 공고는 '공학 학사'로 더 넓게 받습니다.[2][3] 전공 이름보다 열역학·유체·재료역학을 들었는지가 중요합니다. {추론}",
+      "refs": [1, 2, 3],
+      "study": ["mitx-thermo"]
+    },
+    {
+      "section": "qualification",
+      "quote": "1 year of mechanical or fluid system design experience",
+      "short": "기계 또는 유체 계통 설계 경험 1년.",
+      "why": "Stage RE 는 첫날부터 계통을 '소유'하므로 설계 검토에서 무엇을 묻는지 아는 사람이 필요합니다.[1] 같은 회사 열·유체 해석 공고는 '학생 프로젝트 팀·인턴 경험도 인정'이라고 분명히 적었습니다.[3]",
+      "how_far": "이 공고는 학생 경험을 인정한다는 말이 없지만, 같은 팀 신입 공고가 따로 열려 있습니다.[4] 대학 로켓 동아리의 가압 계통 설계도 '설계 경험'으로 설명할 수 있게 도면·계산서를 남겨 두면 좋습니다. {추론}",
+      "refs": [1, 3, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work extended hours and weekends as needed",
+      "short": "시험·발사 일정에 맞춰 야근·주말 근무가 있다.",
+      "why": "시험·발사는 날씨·허가·기체 상태로 일정이 정해집니다. 같은 회사 팰컨 추진 공고도 '생산·시험·발사 일정이 요구하면 연장·주말 근무'를 적었습니다.[5]",
+      "how_far": "선택이 아니라 요건입니다.[1]",
+      "refs": [1, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "Flight hardware typically is built in tight quarters and physical dexterity is required",
+      "short": "비행 하드웨어는 좁은 곳에서 만들어서 손재주가 필요하다.",
+      "why": "최종 검사와 점검을 직접 해야 하기 때문입니다(업무 5번째 줄).[1] V2 우주선의 뒤쪽 '다락(attic)'은 액체산소 탱크 바닥과 뒤쪽 열 차폐 사이의 좁은 공간이라고 회사가 설명했습니다.[9]",
+      "how_far": "기계를 직접 만져 본 경험을 보입니다(우대사항 '직접 제작·조립·시험').[1]",
+      "refs": [1, 9]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to perform job duties that require standing, kneeling, crouching, twisting upper body, working in cramped positions in small openings and climbing hand over hand",
+      "short": "서기·무릎 꿇기·웅크리기, 좁은 구멍 안 작업, 손으로 잡고 오르기를 할 수 있어야 한다.",
+      "why": "기체 안쪽 점검은 작은 출입구를 통해 들어가는 일이 있습니다. {추론} 미국 직업안전보건청(OSHA)은 이런 '허가가 필요한 밀폐 공간' 작업에 별도 규칙을 둡니다.[27]",
+      "how_far": "회사 안전 교육을 받고 하는 일입니다. 지원 전 '몸으로 하는 일'이 업무의 일부라는 점만 받아들이면 됩니다. {추론}",
+      "refs": [1, 27]
+    },
+    {
+      "section": "qualification",
+      "quote": "Typically exposed to work in extreme outdoor environments – heat, cold, rain",
+      "short": "더위·추위·비 속 노천 작업이 흔하다.",
+      "why": "스타베이스는 텍사스 남쪽 끝 해안이고, 발사대·시험대 일은 밖에서 합니다.[24] OSHA 는 더위 노출 위험을 따로 안내합니다.[26]",
+      "how_far": "요건입니다.[1]",
+      "refs": [1, 24, 26]
+    },
+    {
+      "section": "qualification",
+      "quote": "Work performed in an environment requiring exposure to fumes, odors, and noise",
+      "short": "연기·냄새·소음에 노출되는 환경에서 일한다.",
+      "why": "용접 연기, 배출되는 가스, 시험 소음이 있는 생산·시험 현장 근무이기 때문입니다. {추론}",
+      "how_far": "보호구를 쓰고 하는 일입니다. {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Schedule varies depending on site operational needs; flexibility required",
+      "short": "현장 운용 사정에 따라 근무 시간이 바뀐다.",
+      "why": "시험·발사 창이 밤일 때도 있고, 시험이 미뤄지면 일정이 같이 밀립니다. 7번째 비행은 오후 4시 37분, 9번째는 오후 6시 36분(중부 시간)에 떴습니다.[9][11]",
+      "how_far": "요건입니다.[1]",
+      "refs": [1, 9, 11]
+    },
+    {
+      "section": "qualification",
+      "quote": "Flexibility to travel to remote build sites",
+      "short": "멀리 떨어진 제작 현장으로 출장 갈 수 있어야 한다.",
+      "why": "SpaceX 는 스타베이스 밖에 맥그리거 시험장과 플로리다 발사장이 있습니다.[11][2] 같은 회사 팰컨 추진 공고는 출장 비율을 '최대 10%'로 적었습니다.[5]",
+      "how_far": "이 공고에는 비율이 없습니다.[1]",
+      "refs": [1, 2, 5, 11]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+      "why": "로켓 추진 기술은 미국 국제무기거래규정(ITAR)이 통제하는 기술입니다. ITAR 정의가 22 CFR 120 에 있습니다.[25]",
+      "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 필요해 사실상 문이 좁습니다. {추론}",
+      "refs": [1, 25]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "평등 고용 문구 — 능력·자격으로만 뽑는다는 회사 표준 문장.",
+      "why": "미국 회사 공고에 붙는 표준 문장입니다. 같은 회사의 다른 공고에도 똑같이 붙어 있습니다.[2][5]",
+      "how_far": "지원자가 따로 준비할 것은 없습니다.",
+      "refs": [1, 2, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "보훈자·장애인 적극 고용 계획을 보거나 면접 편의를 요청하려면 회사 메일로 연락하라는 안내.",
+      "why": "연방 정부와 계약하는 회사가 붙이는 안내 문장입니다. 같은 회사 공고에 공통으로 붙습니다.[2][5]",
+      "how_far": "필요할 때만 씁니다.",
+      "refs": [1, 2, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "Master’s degree in mechanical engineering, aerospace engineering, or another engineering field",
+      "short": "기계·항공 등 공학 석사면 더 좋다.",
+      "why": "열·유체 모델과 압축성 유동처럼 대학원에서 더 깊게 배우는 내용이 업무에 들어 있습니다.[1] 같은 팀의 다른 공고들도 석사를 우대합니다.[3][5]",
+      "how_far": "필수가 아닙니다. 학사 + 설계 경험 1년이 기본선입니다.[1]",
+      "refs": [1, 3, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong first principles understanding of thermodynamics, incompressible flow, and compressible flow",
+      "short": "열역학·비압축성 유동(액체)·압축성 유동(가스)을 공식 암기가 아니라 원리로 이해한다.",
+      "why": "스테이지 계통에는 액체(추진제 공급)와 가스(가압·고압가스·자세 제어)가 같이 흐릅니다.[1] 가스는 압력 비가 일정 이상이면 오리피스에서 '막혀' 유량이 더 늘지 않습니다 — NASA 가 이 막힌 흐름 식을 공개 교재로 설명합니다.[18]",
+      "actually": {
+        "items": [
+          "**비압축성** — 공급관 압력 손실, 가속도가 만드는 액주 압력, 엔진 입구 압력 여유.[16]",
+          "**압축성** — 고압 용기에서 가스가 빠질 때의 막힌 흐름, 배출 밸브 크기.[18]",
+          "**열역학** — 가스가 탱크에 들어가 식으면서 압력이 떨어지는 것, 극저온 액체의 끓음.[14]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "질소 가스가 2mm 구멍으로 얼마나 빠지나 (막힌 흐름)",
+          "body": "20MPa·20°C 질소, 유량계수 0.8 가정. 직접 돌린 출력: `critical ratio p*/p0 = 0.528`, `GN2 20 MPa, 2 mm orifice: 116.7 g/s`. 하류 압력이 상류의 52.8% 밑이면 하류를 더 낮춰도 유량이 같습니다.[18]",
+          "lang": "python",
+          "code": "import math\ng, R, T0, P0, d, Cd = 1.40, 296.8, 293.0, 20e6, 2e-3, 0.8\nA = math.pi*d*d/4\nprint(f\"critical ratio p*/p0 = {(2/(g+1))**(g/(g-1)):.3f}\")\nm = Cd*A*P0*math.sqrt(g/(R*T0))*(2/(g+1))**((g+1)/(2*(g-1)))\nprint(f\"GN2 20 MPa, 2 mm orifice: {m*1000:.1f} g/s\")"
+        },
+        {
+          "title": "가속도가 액체산소 기둥의 압력을 몇 배로 만드나",
+          "body": "액체산소 밀도 1,141kg/㎥[22], 높이 20m 기둥. 직접 돌린 출력: `LOX column 20 m at 1 g: 2.24 bar`, `LOX column 20 m at 3 g: 6.72 bar`. 가속하는 로켓 안에서는 같은 관이라도 바닥 압력이 가속도에 비례해 커집니다.",
+          "lang": "python",
+          "code": "rho, h = 1141.0, 20.0\nfor a in (1, 3):\n    print(f\"LOX column 20 m at {a} g: {rho*9.81*a*h/1e5:.2f} bar\")"
+        }
+      ],
+      "how_far": "면접에서 '왜 그렇게 되나'를 식 없이 말로, 그다음 식으로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 14, 16, 18, 22],
+      "study": ["mitx-thermo", "nasa-choking", "sutton-rpe"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficient knowledge of statics and mechanics of materials",
+      "short": "정역학·재료역학 — 고압 부품이 버티는지 손으로 확인할 수 있다.",
+      "why": "9번째 비행의 디퓨저는 구조가 버티지 못했고, 부스터는 연료 이송관이 하중을 넘어 부서졌다고 회사가 밝혔습니다.[11] 유체 계통 부품도 결국 구조물입니다.",
+      "examples": [
+        {
+          "title": "얇은 원통 탱크의 원주 응력",
+          "body": "σ = P·r/t. 반지름 4.5m(지름 9m), 두께 4mm, 내압 0.3MPa 는 예시값입니다. 직접 돌린 출력: `hoop stress = 338 MPa`. 두께를 반으로 줄이면 응력은 두 배 — 재질 허용치와 견줘 여유를 봅니다.",
+          "lang": "python",
+          "code": "P, r, t = 0.3e6, 4.5, 0.004\nprint(f\"hoop stress = {P*r/t/1e6:.0f} MPa\")"
+        }
+      ],
+      "how_far": "자유물체도·응력 손 계산으로 '대략 맞나'를 먼저 보고, 정밀 해석이 필요한 곳을 알아보는 수준입니다. {추론}",
+      "refs": [11],
+      "study": ["sutton-rpe"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong critical thinking and problem-solving skills, exceptional attention to detail",
+      "short": "비판적으로 따지고 문제를 풀며, 작은 것을 놓치지 않는다.",
+      "why": "Ship 36 사고 원인은 '검출할 수 없었거나 덜 걸러진' COPV 손상이었습니다.[11] 점검·처분 승인 자리에서 작은 이상을 놓치면 기체 하나를 잃을 수 있습니다.",
+      "how_far": "점검표를 '왜 이 항목이 있나'까지 이해하고 쓰는 습관을 보이면 됩니다. {추론}",
+      "refs": [11]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working with pressurized fluid systems and components, such as pneumatic systems, cryogenic systems, pressure control devices, valves, diffusers, and fittings",
+      "short": "공압·극저온 계통, 압력 조절기, 밸브, 디퓨저, 이음쇠 같은 가압 유체 부품을 다뤄 본 경험.",
+      "why": "목록의 '디퓨저'는 9번째 비행의 원인 부품입니다 — 가압가스를 탱크 안으로 퍼뜨려 넣는 통인데, 그 통이 부서졌습니다.[11] 같은 회사 팰컨 추진 공고도 거의 같은 부품 목록을 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**압력 조절기(regulator)** — 고압 용기의 가스를 탱크가 원하는 압력으로 낮춘다.[14]",
+          "**밸브** — 프리밸브·배출 밸브·체크 밸브. NASA 설계 기준서(SP-8094)가 액체로켓 밸브 부품의 설계 기준을 정리했다.[17]",
+          "**디퓨저** — 들어오는 가스가 액면을 세게 때리지 않게 퍼뜨린다. 9번째 비행 뒤 '가스를 더 잘 유도하고 구조 변형을 크게 줄이게' 재설계했다.[11]",
+          "**이음쇠·고압 용기(COPV)** — 탄소섬유로 감은 가벼운 고압 용기. 인수 기준과 비파괴 검사가 핵심이다.[11]"
+        ]
+      },
+      "how_far": "대학 로켓 동아리·연구실에서 고압 질소 계통을 직접 꾸려 본 경험이면 충분히 설명거리가 됩니다. {추론}",
+      "refs": [5, 11, 14, 17],
+      "study": ["nasa-sp8112", "nasa-sp8094"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience testing rocket stage or engine propulsion systems",
+      "short": "로켓 단이나 엔진 추진 계통을 시험해 본 경험.",
+      "why": "이 자리는 스테이지 시험 계획부터 인수 서명까지 맡습니다(업무 6번째 줄).[1] 회사는 문제를 시험대에서 재현해 원인을 확정합니다 — 9번째 비행의 디퓨저 고장, 8번째 비행 뒤 100회 넘는 장시간 랩터 연소 시험.[10][11]",
+      "how_far": "대학 액체로켓 정지 연소 시험의 계획·안전·데이터 경험도 설명거리가 됩니다. {추론}",
+      "refs": [1, 10, 11]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with integrated vehicle pad and launch operations",
+      "short": "조립된 기체를 발사대에서 다루고 쏘아 본 경험.",
+      "why": "Stage RE 는 주요 발사 운용을 모두 지원합니다.[1] V3 발사대는 부스터 충전용 밸브·필터를 발사대 옆 방호 벙커로 옮기고 산소·메탄 계통을 다른 방으로 나눴습니다 — 기체 계통과 발사대 계통이 맞물립니다.[12]",
+      "how_far": "같은 회사의 다른 발사 공고(팰컨)에서 일하던 사람이 유리합니다. {추론}",
+      "refs": [1, 12]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with common aerospace instrumentation (e.g. pressure transducers, RTDs)",
+      "short": "압력 변환기·저항 온도계(RTD) 같은 항공우주 계측기를 안다.",
+      "why": "회사는 스타십에 온도·압력·가속도를 재는 센서가 500개 넘게 있다고 밝혔습니다.[13] 시험 데이터를 믿으려면 센서가 어떻게 숫자를 내는지 알아야 합니다.",
+      "actually": {
+        "items": [
+          "**RTD(저항 온도계)** — 백금 저항이 온도에 따라 바뀌는 것을 읽는다. 저항-온도 관계는 IEC 60751 이 정한다.[21]",
+          "**압력 변환기** — 압력을 전압이나 4~20mA 전류로 바꾼다. {추론}",
+          "**의심하기** — 센서 값이 갑자기 튀면 계통 문제인지 센서 문제인지 먼저 가른다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "극저온에서 Pt100 저항은 얼마인가",
+          "body": "IEC 60751 계수(A=3.9083e-3, B=-5.775e-7, C=-4.183e-12)로 계산.[21] 직접 돌린 출력: `Pt100 at -161.5 C: 34.91 ohm`, `Pt100 at -183.0 C: 25.82 ohm`. 메탄·산소 끓는점 근처에서 저항이 0°C 의 3분의 1 아래로 떨어집니다.",
+          "lang": "python",
+          "code": "A, B, C = 3.9083e-3, -5.775e-7, -4.183e-12\ndef R(T): return 100*(1 + A*T + B*T*T + C*(T-100)*T**3)\nfor T in (0, -161.5, -183.0):\n    print(f\"Pt100 at {T:7.1f} C: {R(T):6.2f} ohm\")"
+        },
+        {
+          "title": "4~20mA 신호를 압력으로 바꾸기 (만 눈금 5,000psi 가정)",
+          "body": "직접 돌린 출력: `4.0 mA -> 0 psi`, `12.0 mA -> 2500 psi`, `19.2 mA -> 4750 psi`. 4mA 밑(0mA)은 '압력 0'이 아니라 선이 끊긴 것입니다 — 그래서 4mA 에서 시작합니다. {추론}",
+          "lang": "python",
+          "code": "def psi(mA, full=5000): return (mA-4)/16*full\nfor mA in (4.0, 12.0, 19.2):\n    print(f\"{mA:4.1f} mA -> {psi(mA):6.0f} psi\")"
+        }
+      ],
+      "how_far": "센서를 설계하는 자리가 아닙니다. 어느 센서가 어디 붙어 있고, 그 숫자를 얼마나 믿을 수 있는지 판단하는 수준입니다. {추론}",
+      "refs": [13, 21],
+      "study": ["iec60751"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with basic concepts of control systems",
+      "short": "제어 계통의 기본 개념 — 되먹임으로 압력·자세를 맞추는 원리를 안다.",
+      "why": "탱크 가압은 압력을 재서 가스를 더 넣거나 막는 되먹임 제어입니다.[14] 9번째 비행에서 우주선은 메인 탱크 압력 하락을 보상해 상승 연소를 끝냈고, 자세 오차는 반동 제어 추력기로 줄였습니다.[11]",
+      "how_far": "제어기를 설계하라는 게 아니라, 뱅뱅(열림·닫힘) 제어와 비례 제어의 차이, 지연이 있으면 왜 흔들리는지를 설명할 수 있는 정도입니다. {추론}",
+      "refs": [11, 14]
+    },
+    {
+      "section": "preference",
+      "quote": "Hands-on hardware experience performing fabrication, assembly, and/or testing (can be professional, academic, entrepreneurial, or hobby setting)",
+      "short": "직접 만들고·조립하고·시험해 본 경험 — 회사·학교·창업·취미 어디서든.",
+      "why": "부적합 처분과 최종 검사는 하드웨어를 손으로 다뤄 본 감각이 있어야 합니다.[1] 같은 회사 추진 공고 여러 곳에 같은 문장이 들어 있습니다.[5]",
+      "how_far": "취미도 인정한다고 공고가 분명히 적었습니다.[1] 무엇을 만들었고 무엇이 실패했는지 사진·기록이 있으면 좋습니다. {추론}",
+      "refs": [1, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated track record of success in a rapidly growing, changing, and highly technical environment – ability to act and execute in a scrappy, entrepreneurial manner against tight timelines",
+      "short": "빠르게 바뀌는 기술 환경에서 빠듯한 일정에 맞춰 직접 해내 온 기록.",
+      "why": "회사는 비행 사이에 하드웨어를 바꿔 다음 비행에 넣습니다 — 7번째 비행(1월) 뒤 8번째 비행(3월)에 대책 일부가 들어갔습니다.[9][10] 스스로 '빠른 반복 개발'을 개발 방식으로 적었습니다.[8]",
+      "how_far": "짧은 일정 안에 무엇을 버리고 무엇을 지켰는지 예를 들 수 있으면 됩니다. {추론}",
+      "refs": [8, 9, 10]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent communication skills (both written and verbal) and ability to succinctly present recommendations to stakeholders, the customers, and management",
+      "short": "말과 글로 분명하게, 관계자·고객·경영진에게 권고를 짧게 전할 수 있다.",
+      "why": "Stage RE 는 승인·서명을 하는 자리라 '왜 괜찮은가/왜 멈춰야 하나'를 짧게 말해야 합니다.[1] 같은 회사 Merlin 공고는 한 주에 고객 브리핑·이상 조사 마무리를 하기도 한다고 적었습니다.[6]",
+      "how_far": "한 장짜리 결론 먼저 쓰기 — 결론, 근거 데이터, 남은 위험 순서. {추론}",
+      "refs": [1, 6]
+    },
+    {
+      "section": "preference",
+      "quote": "Working knowledge of Python and/or MATLAB",
+      "short": "Python 이나 MATLAB 으로 계산·데이터 분석을 할 수 있다.",
+      "why": "열·유체 모델과 시험 데이터 검토를 직접 해야 합니다(업무 2·6번째 줄).[1] 같은 팀 열·유체 해석 공고는 비행마다 하는 해석을 '자동화'하는 것을 업무로 적었고[3], 팰컨 추진 공고는 Git 협업과 반복 업무를 코드로 없애기를 적었습니다.[5]",
+      "level": {
+        "basic": "배열 계산, 그래프 그리기, CSV 시험 데이터 읽기.",
+        "work": "물성 라이브러리(CoolProp 등)[23]로 열역학 계산, 상미분방정식으로 탱크 압력 시간 변화 풀기.",
+        "team": "비행마다 하는 해석·데이터 검토를 스크립트로 자동화하고 동료가 검토할 수 있게 저장소에 남긴다.[3][5]"
+      },
+      "how_far": "소프트웨어 엔지니어 수준은 아닙니다. 위 예시들(막힌 흐름·얼리지·압력 기록 비교)을 스스로 짤 수 있으면 출발선입니다. {추론}",
+      "refs": [1, 3, 5, 23],
+      "study": ["coolprop"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong desire to mentor and develop direct reports",
+      "short": "아래 직원을 가르치고 키우려는 마음.",
+      "why": "이 공고는 직속 부하를 키우는 일을 우대사항에 넣었습니다 — 경력이 쌓이면 계통 하나를 여러 명이 나눠 맡는 구조로 보입니다. {추론}",
+      "how_far": "신입·1년 차 지원이라면 '내가 배운 것을 문서로 남겨 남이 따라 하게 한 경험'으로 설명할 수 있습니다. {추론}",
+      "refs": [1]
+    }
+  ],
+  "fit": {
+    "good": [
+      "대학 액체로켓·하이브리드 로켓 팀에서 가압·공급 계통을 맡아 본 사람[1]",
+      "설계만이 아니라 시험 콘솔·발사 현장까지 가고 싶은 기계·항공 엔지니어[1]",
+      "Python·MATLAB 으로 시험 데이터를 직접 읽고 그래프로 설명하는 사람[1][3]",
+      "가스 플랜트·반도체 가스 설비처럼 고압 가스·극저온 계통을 다뤄 본 사람 {추론}"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][25]",
+      "야근·주말·노천·좁은 공간 작업이 요건에 있다[1]",
+      "텍사스 공고라 급여 범위가 공고에 없다[1]",
+      "학생 경험 인정 문구가 없다 — 신입은 같은 팀 신입 공고가 따로 있다[4]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "추진제가 빠지는 탱크의 압력을 유지하려면 가스가 얼마나 필요한가요? 가스 온도가 반으로 떨어지면?",
+      "a": "얼리지 질량 = PV/RT, 온도가 반이면 두 배. 자생 가압 모델의 핵심.[14][15]"
+    },
+    {
+      "q": "고압 질소 용기에서 작은 구멍으로 새는 유량을 손으로 계산해 보세요.",
+      "a": "막힌 흐름 조건과 식.[18]"
+    },
+    {
+      "q": "비행 중 연료 탱크 압력은 떨어지고 노즈콘 압력은 올랐습니다. 무엇을 의심하나요?",
+      "a": "9번째 비행 보고서의 실제 사례 — 탱크에서 노즈콘으로 새는 길(가압 디퓨저).[11]"
+    },
+    {
+      "q": "부품이 도면과 다르게 만들어졌습니다. '그대로 사용'으로 서명하려면 무엇이 필요한가요?",
+      "a": "부적합 처분의 근거(계산·시험)와 기록.[20]"
+    },
+    {
+      "q": "밸브 순서표를 바꿨을 때 무엇을 확인하나요?",
+      "a": "앞뒤 조건, 압력 한계, 소프트웨어 설정 반영. 2번째 비행의 배출 순서 사례.[7]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Propulsion Engineer, Stage Systems (Starship)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8901004002?gh_jid=8901004002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "스타베이스. Stage RE 소개(계통 목록), 업무 9·자격 2·추가 요건 7·우대 14, ITAR. 급여·복리후생 칸 없음"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX 채용 · Propulsion Engineer (Starship)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8756340002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "스타베이스 — 같은 조직의 설계 쪽 자리: 고압가스 저장·제어, 극저온 유체 관리, 자세 제어, 열 제어 계통을 크기 잡기부터 설계·제작까지"
+    },
+    {
+      "n": 3,
+      "title": "SpaceX 채용 · Propulsion Engineer, Thermal & Fluid Analysis (Starship)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8947790002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "스타베이스 — 비행 전 자세 제어·추진제 상태·탱크 가압 해석과 그 자동화, 0-D·1-D 열·유체 네트워크, MATLAB(학생 팀·인턴 인정)"
+    },
+    {
+      "n": 4,
+      "title": "SpaceX 채용 · New Graduate Engineer, Propulsion (Starship)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8729085002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "같은 조직 신입 공고"
+    },
+    {
+      "n": 5,
+      "title": "SpaceX 채용 · Propulsion Engineer (Falcon Flight Operations)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8789900002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "호손 — 팰컨의 같은 일(스테이지 공급·가압·자세 제어·공압), 콘솔 지원, 이상 조사, Git·Python, 출장 최대 10%. 기본급 L1 $100k~130k·L2 $115k~160k, 보상·복지 문단"
+    },
+    {
+      "n": 6,
+      "title": "SpaceX 채용 · Propulsion Engineer (Merlin Hardware Development)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8632389002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "호손 — 책임 엔지니어(RE) = 하드웨어 전 생애의 첫 기술 창구. 기본급 L1 $100k~117.5k·L2 $115k~140k"
+    },
+    {
+      "n": 7,
+      "title": "SpaceX · Building on the Success of Starship's Second Flight Test (2번째 비행 보고서)",
+      "url": "https://www.spacex.com/updates#flight-2-report",
+      "kind": "company",
+      "date": "2024-02-26",
+      "note": "부스터: 산소 공급 필터 막힘 → 터보펌프 입구 압력 손실. 우주선: 계획된 액체산소 배출 시작 때 뒤쪽 누설 → 화재. 대책: 누설 줄이기·화재 방호·배출 운용 다듬기"
+    },
+    {
+      "n": 8,
+      "title": "SpaceX · On the Path to Rapid Reusability (3번째 비행 보고서)",
+      "url": "https://www.spacex.com/updates#flight-3-report",
+      "kind": "company",
+      "date": "2024-05-24",
+      "note": "헤더 탱크 → 메인 탱크 액체산소 이송 시연, 롤 제어 밸브 막힘이 원인 → 롤 추력기 추가·막힘에 강한 하드웨어, 부스터 산소 탱크 필터 추가"
+    },
+    {
+      "n": 9,
+      "title": "SpaceX · New Year. New Ship. New Lessons. (7번째 비행 보고서)",
+      "url": "https://www.spacex.com/updates#flight-7-report",
+      "kind": "company",
+      "date": "2025-02-24",
+      "note": "다락(attic) = 액체산소 탱크 바닥과 뒤쪽 열 차폐 사이 비가압 공간. 원인: 시험보다 몇 배 센 진동 → 추진 계통 하드웨어 응력 → 누설이 배기 능력 초과. 60초 정지 연소로 공급관 구성 3가지 시험, 추진제 온도·추력 목표 조정, 질소 퍼지·배기구 추가"
+    },
+    {
+      "n": 10,
+      "title": "SpaceX · Fly. Learn. Repeat. (8번째 비행 보고서)",
+      "url": "https://www.spacex.com/updates#flight-8-report",
+      "kind": "company",
+      "date": "2025-05-22",
+      "note": "중앙 랩터 하드웨어 고장 → 추진제 혼합·점화. 맥그리거 장시간 연소 100회 넘게, 이음부 예압·새 질소 퍼지·배수 개선"
+    },
+    {
+      "n": 11,
+      "title": "SpaceX · Flight 9 and Ship 36 Report",
+      "url": "https://www.spacex.com/updates#flight-9-report",
+      "kind": "company",
+      "date": "2025-08-15",
+      "note": "우주선: 메인 연료 탱크 가압 디퓨저 고장(노즈콘 안 연료 탱크 앞 돔), 비행 전 해석이 예측 못함, 맥그리거에서 재현, 재설계·수명 10배 검증. 부스터: 연료 이송관 하중 초과. Ship 36: 환경 제어용 질소 COPV 손상 → 압력 낮춤·인수 기준·새 비파괴 검사·덮개"
+    },
+    {
+      "n": 12,
+      "title": "SpaceX · Introducing Starship V3",
+      "url": "https://www.spacex.com/updates#starship-v3",
+      "kind": "company",
+      "date": "2026-05-12",
+      "note": "우주선 추진 계통 전면 재설계, 헤더 공급 진공 단열 100%, 고압가스 격리 밸브, 극저온 재순환, 이송관 재설계, 발사대 충전 밸브 벙커(산소·메탄 분리)"
+    },
+    {
+      "n": 13,
+      "title": "SpaceX · Starship to Orbit",
+      "url": "https://www.spacex.com/updates#orbital-starship",
+      "kind": "company",
+      "date": "2026-09-15",
+      "note": "궤도 비행 중단 기준 — 탱크·공급관 구조, 탱크 압력 유지, 자세 제어 기능 감시. 센서 500개 이상"
+    },
+    {
+      "n": 14,
+      "title": "NASA SP-8112 · Pressurization Systems for Liquid Rockets",
+      "url": "https://ntrs.nasa.gov/citations/19760015212",
+      "kind": "reference",
+      "date": "1975",
+      "note": "NASA 우주기 설계 기준서 — 탱크 가압 계통(저장 가스·자생 가압 등)의 설계 기준"
+    },
+    {
+      "n": 15,
+      "title": "NASA NTRS · Nodal Modeling of Helium Pressurization and Autogenous Pressurization and Draining using a Multi-Node-Ullage Approach",
+      "url": "https://ntrs.nasa.gov/citations/20240015892",
+      "kind": "reference",
+      "date": "2024",
+      "note": "헬륨 가압과 자생 가압 배수를 노드 모델로 푼 NASA 논문"
+    },
+    {
+      "n": 16,
+      "title": "NASA SP-125 · Design of Liquid Propellant Rocket Engines (2판, Huzel·Huang)",
+      "url": "https://ntrs.nasa.gov/citations/19710019929",
+      "kind": "reference",
+      "date": "1971",
+      "note": "공급·가압·밸브·계통 설계를 다룬 고전 교재, 무료"
+    },
+    {
+      "n": 17,
+      "title": "NASA SP-8094 · Liquid Rocket Valve Components",
+      "url": "https://ntrs.nasa.gov/citations/19740019163",
+      "kind": "reference",
+      "date": "1973",
+      "note": "액체로켓 밸브 부품 설계 기준서"
+    },
+    {
+      "n": 18,
+      "title": "NASA Glenn · Mass Flow Choking",
+      "url": "https://www.grc.nasa.gov/www/k-12/airplane/mflchk.html",
+      "kind": "reference",
+      "note": "막힌 흐름 질량 유량 식"
+    },
+    {
+      "n": 19,
+      "title": "NASA · Systems Engineering Handbook",
+      "url": "https://www.nasa.gov/reference/systems-engineering-handbook/",
+      "kind": "reference",
+      "note": "요건·운용 개념(ConOps)·검증의 정의"
+    },
+    {
+      "n": 20,
+      "title": "SAE · AS9100D 품질 경영 시스템 — 항공·우주·방위 조직 요건",
+      "url": "https://www.sae.org/standards/content/as9100d/",
+      "kind": "reference",
+      "note": "부적합 출력물 관리 요건이 들어 있는 항공우주 품질 규격. SpaceX 가 이 규격을 쓰는지는 확인하지 않았다"
+    },
+    {
+      "n": 21,
+      "title": "IEC 60751:2008 · 산업용 백금 저항 온도계",
+      "url": "https://webstore.iec.ch/en/publication/3400",
+      "kind": "reference",
+      "note": "Pt100 저항-온도 관계와 계수"
+    },
+    {
+      "n": 22,
+      "title": "NIST Chemistry WebBook · 유체 열물성",
+      "url": "https://webbook.nist.gov/chemistry/fluid/",
+      "kind": "reference",
+      "note": "산소·메탄의 끓는점·밀도"
+    },
+    {
+      "n": 23,
+      "title": "CoolProp 문서",
+      "url": "http://www.coolprop.org/",
+      "kind": "reference",
+      "note": "Python 에서 쓰는 공개 유체 물성 라이브러리"
+    },
+    {
+      "n": 24,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+      "kind": "reference",
+      "note": "등록 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 25,
+      "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+      "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "OSHA · Heat Exposure",
+      "url": "https://www.osha.gov/heat-exposure",
+      "kind": "reference"
+    },
+    {
+      "n": 27,
+      "title": "eCFR · 29 CFR 1910.146 Permit-required confined spaces",
+      "url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-J/section-1910.146",
+      "kind": "reference"
+    },
+    {
+      "n": 28,
+      "title": "미국 노동통계국 · Occupational Outlook Handbook — Aerospace Engineers",
+      "url": "https://www.bls.gov/ooh/architecture-and-engineering/aerospace-engineers.htm",
+      "kind": "reference",
+      "note": "2024년 5월 중앙값 $134,830(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 29,
+      "title": "California Labor Code § 432.3",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행) — 같은 회사 다른 풀이에서 가져옴"
+    }
+  ],
+  "caveat": "회사 쪽 근거는 이 공고, 같은 조직의 다른 공고, 그리고 SpaceX 가 직접 낸 비행 보고서·V3 발표입니다. 이 팀이 직접 한 발표 영상은 찾지 못해 자막을 읽지 않았습니다. 체크아웃·부적합 처분·밸브 순서 검토가 회사 안에서 실제로 어떤 절차로 도는지는 공개되지 않아 항공우주 품질 규격(AS9100)·NASA 설계 기준서로 '보통 이런 것'을 보였습니다. 예시 코드의 압력·두께·규칙은 예시값·가상 규칙입니다.",
+  "resources": [
+    {
+      "id": "nasa-sp125",
+      "title": "Design of Liquid Propellant Rocket Engines (NASA SP-125, 2판)",
+      "by": "Dieter K. Huzel · David H. Huang · NASA · 1971",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://ntrs.nasa.gov/citations/19710019929",
+      "why": "업무 1번째 줄(스테이지 계통 설계)의 바탕. 탱크 가압·공급 계통·밸브 장만 먼저 읽어도 '위의 계통' 목록이 그림으로 잡힌다."
+    },
+    {
+      "id": "sutton-rpe",
+      "title": "Rocket Propulsion Elements (9판)",
+      "by": "George P. Sutton · Oscar Biblarz · Wiley · 2017",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "url": "https://search.worldcat.org/title/994788291",
+      "why": "로켓 추진 전반의 표준 교과서. 공급 계통·가압·열역학 장으로 우대 '열역학·유동 원리 이해'를 다진다."
+    },
+    {
+      "id": "nasa-sp8112",
+      "title": "Pressurization Systems for Liquid Rockets (NASA SP-8112)",
+      "by": "NASA · 1975",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://ntrs.nasa.gov/citations/19760015212",
+      "why": "헬륨 가압·자생 가압이 무엇이고 어떤 기준으로 설계하나. 공고의 가압 계통 두 줄과 우대 '디퓨저'에 직접 이어진다."
+    },
+    {
+      "id": "nasa-sp8094",
+      "title": "Liquid Rocket Valve Components (NASA SP-8094)",
+      "by": "NASA · 1973",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://ntrs.nasa.gov/citations/19740019163",
+      "why": "우대 '밸브·압력 조절기·이음쇠 경험'이 없을 때 부품이 왜 그렇게 생겼는지를 설계 기준으로 읽는다."
+    },
+    {
+      "id": "nasa-nodal",
+      "title": "Nodal Modeling of Helium Pressurization and Autogenous Pressurization and Draining using a Multi-Node-Ullage Approach",
+      "by": "NASA · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://ntrs.nasa.gov/citations/20240015892",
+      "why": "업무 2번째 줄 '열·유체 모델'이 실제로 어떤 모양인지 — 얼리지를 노드로 나눠 가압·배수를 푸는 예."
+    },
+    {
+      "id": "mitx-thermo",
+      "title": "MIT OpenCourseWare · 16.512 Rocket Propulsion",
+      "by": "MIT",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://ocw.mit.edu/courses/16-512-rocket-propulsion-fall-2005/",
+      "why": "무료 대학 강의 자료로 로켓 추진의 열역학·유동 기초를 정리한다(학사 요건·우대 '원리 이해')."
+    },
+    {
+      "id": "nasa-choking",
+      "title": "NASA Glenn · Mass Flow Choking",
+      "by": "NASA Glenn Research Center",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.grc.nasa.gov/www/k-12/airplane/mflchk.html",
+      "why": "압축성 유동의 첫 관문인 막힌 흐름을 식 하나로. 고압가스·배출 밸브 크기 계산의 출발점."
+    },
+    {
+      "id": "coolprop",
+      "title": "CoolProp",
+      "by": "CoolProp 개발진",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "http://www.coolprop.org/",
+      "why": "Python 으로 산소·메탄·질소·헬륨의 물성을 불러 탱크 계산을 짠다(우대 'Python/MATLAB')."
+    },
+    {
+      "id": "nasa-se-handbook",
+      "title": "NASA Systems Engineering Handbook",
+      "by": "NASA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.nasa.gov/reference/systems-engineering-handbook/",
+      "why": "요건·운용 개념(CONOPs)·검증·시험 계획의 공통 언어. 업무 1·3·6번째 줄의 낱말을 정확히 쓰게 해 준다."
+    },
+    {
+      "id": "as9100",
+      "title": "AS9100D Quality Management Systems — Requirements for Aviation, Space, and Defense Organizations",
+      "by": "SAE International",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.sae.org/standards/content/as9100d/",
+      "why": "업무 5번째 줄 '부적합 처분'이 품질 체계 안에서 어떤 자리인지. 회사 안 절차를 대신하지는 않는다."
+    },
+    {
+      "id": "iec60751",
+      "title": "IEC 60751:2008 Industrial platinum resistance thermometers and platinum temperature sensors",
+      "by": "IEC",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://webstore.iec.ch/en/publication/3400",
+      "why": "우대 'RTD 를 안다'의 원본. 저항-온도 식과 등급(허용 오차)을 알면 극저온 온도 기록을 얼마나 믿을지 판단할 수 있다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "계통 그림 잡기",
+      "time": "1~2주",
+      "goal": "스테이지의 공급·가압·고압가스·자세 제어 계통이 무엇이고 서로 어떻게 이어지는지 한 장으로 설명할 수 있다.",
+      "resources": ["nasa-sp125", "nasa-se-handbook"],
+      "task": "SpaceX 비행 보고서에 나온 부품(헤더 탱크, 가압 디퓨저, 질소 COPV, 롤 제어 밸브, 연료 이송관)을 가상의 2단 로켓 계통도(P&ID 흉내) 한 장에 배치하고, 각 부품이 고장 나면 무엇이 보일지 한 줄씩 적는다."
+    },
+    {
+      "title": "열·유체 손 계산",
+      "time": "2~3주",
+      "goal": "막힌 흐름, 액주 압력, 얼리지 가스 질량을 손과 Python 으로 계산할 수 있다.",
+      "resources": ["mitx-thermo", "nasa-choking", "sutton-rpe", "coolprop"],
+      "task": "가상의 메탄 탱크(100㎥, 3bar)를 5분 동안 비우는 동안 필요한 가압가스 양을 가스 온도 세 가지로 계산하고, 고압 질소 용기의 오리피스 크기를 정한다."
+    },
+    {
+      "title": "가압 계통 모델",
+      "time": "3~4주",
+      "goal": "노드 몇 개짜리 탱크 가압·배수 모델을 시간에 따라 풀 수 있다.",
+      "resources": ["nasa-sp8112", "nasa-nodal", "coolprop"],
+      "task": "얼리지 노드 1개 + 액체 노드 1개로 탱크 압력을 시간에 따라 푸는 Python 모델을 짜고, 가압 밸브를 뱅뱅 제어로 여닫게 한다. 압력 그래프에서 밸브 지연이 흔들림을 만드는 것을 확인한다."
+    },
+    {
+      "title": "시험·데이터·판정",
+      "time": "2주",
+      "goal": "시험 계획에 성공 기준을 숫자로 적고, 데이터로 합격·불합격과 이상 원인 후보를 말할 수 있다.",
+      "resources": ["iec60751", "as9100", "nasa-sp8094"],
+      "task": "3단계 모델 출력에 센서 잡음·센서 고장(값 튐) 하나·누설 하나를 넣은 가상 시험 데이터를 만든다. 성공 기준을 먼저 쓰고, 데이터 검토 스크립트가 누설과 센서 고장을 가려내는지 확인한 뒤 한 장짜리 판정서를 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "이 텍사스 공고에는 금액이 없다. 같은 회사 팰컨 추진(스테이지 계통) 공고는 기본급 **L1 연 $100,000~$130,000 · L2 연 $115,000~$160,000** 이다",
+    "rows": [
+      {
+        "label": "이 공고 (Starbase, TX)",
+        "value": "표기 없음",
+        "basis": "공고 · 2026년",
+        "note": "공고 원문·공개 API 에 급여·복리후생 칸이 없다 [1]"
+      },
+      {
+        "label": "같은 회사 Propulsion Engineer (Falcon Flight Operations) L1",
+        "value": "연 $100,000 ~ $130,000",
+        "amount": 13750,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "호손. 팰컨 1·2단의 공급·가압·자세 제어·공압 계통을 맡는 같은 성격의 자리. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [5]"
+      },
+      {
+        "label": "같은 회사 Propulsion Engineer (Falcon Flight Operations) L2",
+        "value": "연 $115,000 ~ $160,000",
+        "amount": 15813,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 위 단계 [5]"
+      },
+      {
+        "label": "같은 회사 Propulsion Engineer (Merlin Hardware Development)",
+        "value": "L1 연 $100,000 ~ $117,500 · L2 연 $115,000 ~ $140,000",
+        "amount": 13750,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "호손 멀린 엔진 책임 엔지니어 자리. 막대는 하한 [6]"
+      },
+      {
+        "label": "미국 항공우주 엔지니어 중앙값",
+        "value": "연 $134,830",
+        "amount": 18539,
+        "peer": true,
+        "basis": "미국 노동통계국(BLS) · 2024년 5월",
+        "note": "회사·지역·경력이 섞인 전국 값. 막대는 1달러 1,375원 가정 [28]"
+      },
+      {
+        "label": "주식·장기 보상",
+        "value": "금액 없음",
+        "basis": "공고 · 2026년",
+        "note": "회사 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [5]"
+      }
+    ],
+    "how": "캘리포니아 법은 직원 15명 이상 회사가 공고에 급여 범위를 적게 하지만 [29], 텍사스 공고인 이 자리에는 범위가 없다 [1]. 같은 회사 추진 엔지니어 자리는 L1 하한이 모두 $100,000 이다 [5][6]. 공고들은 단계와 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [5]. 텍사스의 실제 범위가 캘리포니아와 같은지는 모른다 {추론}. 비상장사라 회사 평균 급여 공시는 없고, 한국 연봉과는 나라·세금 기준이 달라 견주지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "건강 보험", "detail": "의료·안과·치과" },
+      { "name": "은퇴 연금", "detail": "401(k)" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 연 3주 적립" },
+      { "name": "육아", "detail": "유급 육아 휴직" },
+      { "name": "주식 구매", "detail": "직원 주식 구매 제도(ESPP)로 할인 구매" },
+      { "name": "기타", "detail": "여러 할인·혜택" }
+    ],
+    "note": "이 스타베이스 공고에는 복리후생 문단이 없어 [1], 같은 회사 Propulsion Engineer (Falcon Flight Operations, 호손) 공고(2026-12)의 '보상과 복리후생' 문단을 옮겼다 [5]. 텍사스 근무자에게 같은 조건인지는 공고에 없다. 금액·회사 부담 비율은 적혀 있지 않다."
+  },
+  "location": {
+    "name": "SpaceX 스타베이스 (Starbase, 텍사스)",
+    "address": "1 Rocket Road, Starbase, TX 78521, USA",
+    "postal": "78521",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+    "note": "공고 근무지는 'Starbase, TX' 다 [1]. 주소는 SEC 에 등록된 회사 주소다 [24]. 원인 재현 시험은 맥그리거(텍사스) 시험장에서 했다고 회사가 밝혔다 [11]. 이 자리가 스타베이스 안 어느 건물인지는 확인하지 않았다 {추론}."
+  },
+  "updated_at": "2026-12-16"
+}
