@@ -1,0 +1,1475 @@
+{
+ "id": "spacex-security-engineer-kubernetes",
+ "company": "SpaceX",
+ "role": "Security Engineer, Kubernetes",
+ "team": "SpaceXSI(옛 xAI) · X 와 SpaceXSI 플랫폼 보안",
+ "jobs": [
+  "ats-greenhouse:spacex:8957284002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "X 와 Grok(SpaceXSI)이 올라가는 **쿠버네티스 플랫폼을 공격자 눈으로 점검하고**, 찾은 빈틈을 정책·도구로 막는 자리입니다.[1]",
+  "env": "SpaceXSI 는 학습·추론 스택을 **쿠버네티스·Rust·JAX** 위에 지었다고 밝혔습니다.[3] 이 팀은 정책 문서보다 **실제로 도는 통제와 도구**, 운영을 망치지 않는 **안전한 검증**을 우선합니다.[1]",
+  "oneline": "\"쿠버네티스 보안 설정을 안다\"가 아니라 **\"어떻게 뚫리는지 알고, 그 길을 코드로 막는\"** 사람을 찾는 공고."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Secure the platform end to end: nodes, clusters, pods, roles, tokens, secrets, service-to-service communication, and the supply chain",
+   "short": "X·SpaceXSI 가 도는 쿠버네티스를 서버(노드)부터 이미지 출처까지 층마다 빈틈 없이 지키는 일.",
+   "why": "이 팀은 X 와 SpaceXSI(옛 xAI)의 인프라·제품·작업이 올라가는 플랫폼을 지킨다고 적었습니다.[1] SpaceXSI 는 Grok 을 만들 때 학습·추론 스택을 **쿠버네티스·Rust·JAX** 위에 지었다고 밝혔고,[3] 그 모델은 멤피스의 슈퍼컴퓨터 Colossus 에서 학습합니다.[4] 모델 학습부터 서비스까지 바닥이 쿠버네티스라는 뜻이고, 공격자는 가장 약한 층 하나로 들어오므로 층을 다 봐야 합니다. {추론}",
+   "actually": {
+    "intro": "공개된 굳히기 지침이 나누는 층입니다. SpaceXSI 의 실제 구성은 공개되지 않았습니다.[16]",
+    "items": [
+     "**노드** — kubelet(노드마다 도는 쿠버네티스 일꾼)의 API 를 익명으로 못 부르게 하고, 노드 OS 를 최소로 굳힌다.[16]",
+     "**클러스터** — API 서버 인증·감사 로그를 켜고, etcd(클러스터 저장소)에 비밀값을 암호화해 넣는다. 기본값은 **암호화 없이** 저장한다.[14][16]",
+     "**파드** — 특권 컨테이너·호스트 공유를 파드 보안 기준(Pod Security Standards)의 Restricted 단계로 막는다.[9]",
+     "**역할·토큰** — RBAC(역할 기반 권한)를 최소로, 서비스 계정 토큰은 짧게 살고 파드에 묶인 토큰으로.[6][8]",
+     "**비밀값** — secret 을 list·watch 할 수 있으면 그 네임스페이스의 비밀값을 다 읽는 셈이다.[7][13]",
+     "**서비스 간 통신** — 네트워크 정책(NetworkPolicy)이 하나도 없으면 모든 파드가 서로 닿는다.[15]",
+     "**공급망** — 이미지가 어디서 어떻게 빌드됐는지 서명·부품 목록(SBOM)·빌드 출처로 증명한다.[25][26][27]"
+    ]
+   },
+   "how_far": "층마다 최고 전문가일 필요는 없습니다. **\"이 층이 뚫리면 다음 층에서 무엇이 막아 주나\"**를 층마다 설명할 수 있으면 됩니다. OWASP 쿠버네티스 Top 10 이 이 층들을 열 가지 실패로 정리해 둬서 점검표로 쓰기 좋습니다.[35] {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    13,
+    14,
+    15,
+    16,
+    25,
+    26,
+    27,
+    35
+   ],
+   "study": [
+    "k8s-sec-docs",
+    "nsa-k8s",
+    "owasp-k8s",
+    "cks"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Find and remediate overprivileged permissions, dangerous pod and workload settings, and escalation paths in operators, admission, networking, identity, and monitoring",
+   "short": "필요 이상 권한·위험한 파드 설정·권한이 번지는 길을 찾아 실제로 고치는 일.",
+   "why": "공고는 설정법보다 **쿠버네티스가 실제로 어떻게 악용되는지** 아는 사람을 원한다고 적었습니다.[1] operator·입장 제어 웹훅·모니터링 에이전트는 클러스터 전체 권한이나 노드 접근을 갖는 일이 많아, 하나만 뚫려도 피해가 큽니다.[7][17]",
+   "actually": {
+    "items": [
+     "**위험한 권한** — 쿠버네티스 문서가 권한 상승 위험으로 꼽는 것: secret list·watch, 파드·워크로드 만들기, hostPath 볼륨 만들기, nodes/proxy, escalate·bind·impersonate, 인증서 서명 요청 승인, 서비스 계정 토큰 만들기, 웹훅 설정 바꾸기.[7]",
+     "**파드 만들기 = 그 네임스페이스의 모든 서비스 계정** — 파드를 만들 수 있으면 아무 서비스 계정이나 붙여 그 권한을 빌릴 수 있다.[7]",
+     "**위험한 파드 설정** — privileged·hostPID·hostNetwork·hostIPC·hostPath 가 하나씩 또는 같이 켜졌을 때 노드를 넘는 길이 각각 다르다(Bad Pods 8가지).[17]",
+     "**operator·모니터링** — 로그 수집기가 노드의 `/` 를 hostPath 로 붙이고 특권으로 도는 식의 설정이 흔하다 — 아래 예시가 그 경우다. {추론}",
+     "**고치는 법** — capability 는 ALL 을 버리고 필요한 것만, 쓰지 않는 토큰은 마운트 끄기(automountServiceAccountToken: false), 역할은 쪼개기.[8][10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "파드 설정에서 위험한 칸 찾기 (가상 파드 2개)",
+     "body": "Bad Pods 의 위험 칸과 토큰 마운트를 훑는 작은 점검기입니다(직접 돌린 출력). 실제로는 `kubectl get pods -A -o json` 결과를 같은 식으로 훑습니다.[8][17]\n\n```\nweb -> OK\nlog-agent -> ['hostPID=true', 'hostPath /', 'token mounted (logger)', 'agent: privileged', \"agent: caps ['SYS_ADMIN']\", 'agent: may run as root']\n```",
+     "lang": "python",
+     "code": "RISKY_CAPS = {\"SYS_ADMIN\", \"SYS_PTRACE\", \"NET_ADMIN\", \"SYS_MODULE\", \"ALL\"}\n\ndef scan(pod):\n    spec, name, out = pod[\"spec\"], pod[\"name\"], []\n    for k in (\"hostPID\", \"hostIPC\", \"hostNetwork\"):\n        if spec.get(k):\n            out.append(f\"{k}=true\")\n    for v in spec.get(\"volumes\", []):\n        if \"hostPath\" in v:\n            out.append(f\"hostPath {v['hostPath']['path']}\")\n    if spec.get(\"automountServiceAccountToken\", True):\n        out.append(f\"token mounted ({spec.get('serviceAccountName', 'default')})\")\n    for c in spec[\"containers\"]:\n        sc = c.get(\"securityContext\", {})\n        if sc.get(\"privileged\"):\n            out.append(f\"{c['name']}: privileged\")\n        add = set(sc.get(\"capabilities\", {}).get(\"add\", []))\n        if add & RISKY_CAPS:\n            out.append(f\"{c['name']}: caps {sorted(add & RISKY_CAPS)}\")\n        if sc.get(\"runAsNonRoot\") is not True:\n            out.append(f\"{c['name']}: may run as root\")\n    return out\n\npods = [\n    {\"name\": \"web\", \"spec\": {\"automountServiceAccountToken\": False,\n        \"containers\": [{\"name\": \"app\", \"securityContext\": {\"runAsNonRoot\": True,\n            \"capabilities\": {\"drop\": [\"ALL\"]}}}]}},\n    {\"name\": \"log-agent\", \"spec\": {\"hostPID\": True, \"serviceAccountName\": \"logger\",\n        \"volumes\": [{\"name\": \"root\", \"hostPath\": {\"path\": \"/\"}}],\n        \"containers\": [{\"name\": \"agent\", \"securityContext\": {\"privileged\": True,\n            \"capabilities\": {\"add\": [\"SYS_ADMIN\"]}}}]}},\n]\nfor p in pods:\n    print(p[\"name\"], \"->\", scan(p) or \"OK\")"
+    }
+   ],
+   "how_far": "**찾기에서 끝나지 않고 고치기까지**입니다 — 공고 첫 문단이 \"문제를 보고만 하지 않는다\"고 적었습니다.[1] 고칠 때는 플랫폼 팀 작업을 깨지 않게 정책을 '경고만'으로 먼저 걸어 영향을 본 뒤 '거부'로 바꿉니다.[9][22]",
+   "refs": [
+    1,
+    7,
+    8,
+    9,
+    10,
+    17,
+    22
+   ],
+   "study": [
+    "bad-pods",
+    "hacking-k8s",
+    "k8s-sec-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assess our own platform the way an adversary would, including container and pod breakout, privilege escalation, and movement across workloads, using safe and constrained validation, then fix what you find",
+   "short": "공격자처럼 우리 클러스터를 뚫어 보되, 운영을 망가뜨리지 않는 범위에서 확인하고 고친다.",
+   "why": "공고는 **운영을 위험하게 하지 않는 안전하고 제한된 검증**을 우선한다고 따로 적었습니다.[1] 실제로 뚫리는지 보지 않으면 '이론상 위험'과 '지금 뚫리는 길'을 가를 수 없고, 운영 중인 Grok·X 서비스를 멈추면 안 되기 때문입니다. {추론}",
+   "actually": {
+    "items": [
+     "**컨테이너 탈출** — 런타임 버그(runc CVE-2024-21626, 열린 파일 핸들이 새어 호스트 파일시스템에 닿음)나, 특권 + hostPID 조합으로 호스트 프로세스에 들어가는 길.[17][21]",
+     "**권한 상승** — 손에 넣은 서비스 계정 토큰으로 무엇을 할 수 있나 `kubectl auth can-i --list` 로 보고, 위험 권한 목록과 맞춘다.[6][7]",
+     "**옆으로 이동** — 같은 노드의 다른 파드 토큰, 네트워크 정책이 없어 닿는 내부 서비스, 클러스터에서 클라우드 계정으로 넘어가기.[15][18][35]",
+     "**기법 지도** — 마이크로소프트의 쿠버네티스 위협 매트릭스와 MITRE ATT&CK 컨테이너 매트릭스로 빠진 기법이 없나 본다.[18][19]",
+     "**경로 그래프** — Datadog 의 KubeHound 처럼 '파드 → 서비스 계정 → 권한 → 노드 → …'를 그래프로 만들어 여러 단계 경로를 한 번에 찾는다.[20]",
+     "**안전하게** — 비밀값을 실제로 읽는 대신 '읽을 수 있다'만 확인, 운영과 같은 설정의 전용 네임스페이스·시험 클러스터에서 재현, 흔적이 남는 표식만 쓴다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "피해 반경(blast radius) 세기 — 어디까지 번지나",
+     "body": "가상 클러스터의 '잡으면 닿는 곳' 그래프를 넓이 우선으로 훑습니다(직접 돌린 출력). 웹 파드는 자기 서비스 계정 하나에서 멈추지만, 로그 에이전트는 노드를 거쳐 operator 의 권한으로 모든 비밀값에 닿습니다. KubeHound 가 하는 일의 아주 작은 판입니다.[20]\n\n```\npod:web: 1 reachable\npod:log-agent: 9 reachable\n   pod:log-agent -> node:worker-1 -> pod:operator -> sa:operator -> secrets:all\n```",
+     "lang": "python",
+     "code": "from collections import deque\n\n# 가상 클러스터: 누가 무엇에 닿을 수 있나 (화살표 = \"여기를 잡으면 저기로 간다\")\nedges = {\n    \"pod:web\":            [\"sa:web\"],\n    \"sa:web\":             [],                                 # 권한 없음\n    \"pod:log-agent\":      [\"sa:logger\", \"node:worker-1\"],     # hostPath / + privileged\n    \"sa:logger\":          [\"secrets:monitoring\"],             # get secrets\n    \"node:worker-1\":      [\"pod:operator\", \"pod:web\"],        # 같은 노드의 파드들\n    \"pod:operator\":       [\"sa:operator\"],\n    \"sa:operator\":        [\"verb:create-pods(all-ns)\", \"secrets:all\"],\n    \"secrets:monitoring\": [], \"secrets:all\": [], \"verb:create-pods(all-ns)\": [],\n}\n\ndef blast(start):\n    seen, q, path = {start}, deque([start]), {start: None}\n    while q:\n        n = q.popleft()\n        for m in edges[n]:\n            if m not in seen:\n                seen.add(m); path[m] = n; q.append(m)\n    return seen, path\n\ndef route(path, end):\n    r = []\n    while end:\n        r.append(end); end = path[end]\n    return \" -> \".join(reversed(r))\n\nfor s in (\"pod:web\", \"pod:log-agent\"):\n    seen, path = blast(s)\n    print(f\"{s}: {len(seen) - 1} reachable\")\n    if \"secrets:all\" in seen:\n        print(\"  \", route(path, \"secrets:all\"))"
+    }
+   ],
+   "how_far": "침투 시험 자격증보다 **찾은 경로를 탐지·통제·도구로 바꾸는 것**이 목표입니다(우대 3번).[1] 같은 회사의 인프라 보안 공고는 OSCP 같은 공격 자격을 우대에 적었지만 이 공고에는 없습니다.[5]",
+   "refs": [
+    1,
+    5,
+    6,
+    7,
+    15,
+    17,
+    18,
+    19,
+    20,
+    21,
+    35
+   ],
+   "study": [
+    "ms-threat-matrix",
+    "kubehound",
+    "hacking-k8s",
+    "bad-pods"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and build security tooling and automation, including AI-assisted analysis, that catches risky configuration and overprivilege before or after it ships",
+   "short": "위험한 설정과 과한 권한을 배포 전(검사·입장 제어)과 배포 후(전수 점검)에 자동으로 잡는 도구를 만든다.",
+   "why": "공고는 **정책 문서보다 실제로 쓰이는 통제와 도구**를 우선한다고 적었습니다.[1] 클러스터와 배포가 많으면 사람이 일일이 보는 방식은 따라가지 못합니다. {추론}",
+   "actually": {
+    "items": [
+     "**배포 전** — CI(자동 빌드·검사)에서 매니페스트·Helm 차트를 검사한다. Trivy 같은 도구가 설정 실수를 잡는다.[28][32]",
+     "**들어오는 순간** — 입장 제어(admission)가 API 서버에 들어오는 요청을 저장 전에 거부한다. 내장 ValidatingAdmissionPolicy(CEL 식) 또는 Kyverno·OPA Gatekeeper.[11][12][22][23]",
+     "**배포 후** — 이미 도는 것을 주기적으로 전수 조사한다. CIS 기준 점검(kube-bench)과 위 예시 같은 자체 점검기.[37]",
+     "**AI 보조 분석** — 공고가 직접 적었다.[1] 수백 개 역할·차트 변경을 요약하고 위험 순으로 줄 세우거나, 찾은 문제를 플랫폼 팀이 읽을 말로 풀어 주는 쓰임이 떠오른다. {추론}",
+     "**언어** — Go·Python·Rust 중 하나(우대 5번).[1] SpaceXSI 는 오래 사람 손 없이 도는 인프라에 Rust 를 고른 이유를 글로 밝혔다.[3]"
+    ]
+   },
+   "how_far": "도구가 잘못 잡는 일(오탐)이 많으면 플랫폼 팀이 무시하기 시작합니다. **잡은 것마다 '왜 위험한가·어떻게 고치나'를 같이 내는 것**까지가 도구입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    11,
+    12,
+    22,
+    23,
+    28,
+    32,
+    37
+   ],
+   "study": [
+    "kyverno-docs",
+    "gatekeeper",
+    "client-go",
+    "bsrs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Strengthen identity and secrets handling so workloads receive only the access they need",
+   "short": "파드마다 딱 필요한 만큼의 신원·권한·비밀값만 받게 해서, 하나가 뚫려도 번지지 않게 하는 일.",
+   "why": "공고는 최소 권한과 겹겹 방어를 **플릿(전체 클러스터) 규모로** 적용하는 것을 우선한다고 적었습니다.[1] 위 예시처럼 피해 반경은 결국 그 파드가 받은 신원과 비밀값이 정합니다.[20]",
+   "actually": {
+    "items": [
+     "**서비스 계정 토큰** — 요즘 토큰은 TokenRequest 로 받는 짧게 살고 자동으로 바뀌는 토큰이다. API 를 안 부르는 파드는 아예 마운트를 끈다.[8]",
+     "**비밀값 보관** — etcd 암호화(가능하면 KMS — 키를 바깥 키 관리 서비스에 둔다), secret 읽기 권한 최소화.[13][14]",
+     "**워크로드 신원** — 클라우드에 닿을 때 고정 키 대신 '이 서비스 계정 = 이 클라우드 역할'로 잇는다(AWS IRSA·GKE Workload Identity).[44][45]",
+     "**서비스 간 신원** — SPIFFE 는 작업마다 짧게 사는 신원 문서(SVID, X.509 또는 JWT)를 줘 서로를 확인하게 하는 표준이다.[24]"
+    ]
+   },
+   "how_far": "키 관리 서비스·신원 시스템을 처음부터 짓는 일은 플랫폼 팀과 나눕니다. 이 자리는 **\"이 파드가 왜 이 비밀값을 가져야 하나\"를 묻고 줄이는 쪽**입니다. {추론}",
+   "refs": [
+    1,
+    8,
+    13,
+    14,
+    20,
+    24,
+    44,
+    45
+   ],
+   "study": [
+    "k8s-sec-docs",
+    "spiffe",
+    "cks"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve supply-chain security through secure base images, continuous scanning, and related controls",
+   "short": "안전한 기본 이미지·끊임없는 취약점 검사·서명 확인으로, 믿을 수 있는 이미지만 클러스터에 올라가게 한다.",
+   "why": "공고 첫 줄이 지킬 대상에 공급망(supply chain — 코드가 이미지가 되어 클러스터에 오기까지의 길)을 넣었습니다.[1] 이미지 하나에 수백 개 패키지가 들어 있어, 우리 코드가 안전해도 들어 있는 부품이 뚫릴 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**안전한 기본 이미지** — 셸·패키지 관리자 없이 앱과 실행에 필요한 것만 담은 distroless 같은 이미지. 가장 작은 것은 약 2MiB 다.[29]",
+     "**끊임없는 검사** — 빌드 때 한 번이 아니라 레지스트리·실행 중 이미지를 새 취약점이 나올 때마다 다시 본다(Trivy).[28]",
+     "**부품 목록(SBOM)** — 이미지에 무엇이 들었나의 목록. 새 취약점이 나오면 어느 이미지가 해당되는지 바로 찾는다.[26]",
+     "**서명과 출처** — Sigstore 의 cosign 으로 이미지에 서명하고, 입장 제어가 서명 없는 이미지를 거부한다. 빌드가 어디서 어떻게 됐는지는 SLSA 단계로 잰다.[22][25][27]"
+    ]
+   },
+   "how_far": "빌드 시스템 자체는 다른 팀 몫이라 보통 **\"서명·검사가 빠진 이미지는 못 들어온다\"는 관문과 기본 이미지 목록**을 이 자리가 맡습니다. {추론}",
+   "refs": [
+    1,
+    22,
+    25,
+    26,
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "sigstore",
+    "slsa",
+    "container-sec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Review changes that affect RBAC, operators, ServiceAccounts, network policies, and anything running with elevated privileges",
+   "short": "권한을 바꾸는 변경(RBAC·operator·서비스 계정·네트워크 정책·특권 작업)을 들어가기 전에 보안 눈으로 읽는다.",
+   "why": "이런 변경 한 줄이 클러스터 전체 권한을 열 수 있기 때문입니다.[7] GitOps 로 운영하면 모든 변경이 깃 저장소의 PR(변경 요청)로 들어오므로 그 PR 이 자연스러운 검토 지점입니다.[33] {추론}",
+   "actually": {
+    "items": [
+     "**RBAC** — 와일드카드 `*`, Role 대신 ClusterRole, escalate·bind·impersonate, secret list·watch 가 새로 생겼나.[6][7]",
+     "**operator** — 새 operator 가 '전 네임스페이스 secret 읽기'나 '파드 만들기'를 요구하나, 그게 정말 필요한가.[7][31]",
+     "**서비스 계정** — 기본(default) 서비스 계정에 권한을 붙이지 않았나, 토큰을 쓰지도 않는데 마운트하나.[8]",
+     "**네트워크 정책** — 정책을 지우거나 '모두 허용'으로 넓히는 변경.[15]",
+     "**특권 작업** — privileged·hostPath·hostNetwork 를 다시 켜는 예외 요청. 예외는 기한과 이유를 남긴다. {추론}"
+    ]
+   },
+   "how_far": "모든 PR 을 사람이 볼 수는 없어서, 위 칸을 자동으로 걸러 **위험한 변경만 사람에게** 오게 만드는 것까지가 이 줄의 끝입니다(업무 4번과 이어진다). {추론}",
+   "refs": [
+    6,
+    7,
+    8,
+    15,
+    31,
+    33
+   ],
+   "study": [
+    "k8s-sec-docs",
+    "argo-cd"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with platform and product teams as a security owner, taking problems from identification through rollout",
+   "short": "문제를 찾아 넘기고 끝이 아니라, 다른 팀과 같이 고친 것이 실제로 다 깔릴 때까지 책임지는 일.",
+   "why": "공고는 플랫폼 팀이 **바로 움직일 수 있는 분명한 발견과 수정안**을 우선한다고 적었습니다.[1] 보안 팀이 고칠 수 없는 남의 서비스가 대부분이라, 고치게 만드는 것도 일입니다. {추론}",
+   "flows": [
+    {
+     "caption": "발견에서 전체 적용까지 {추론}",
+     "steps": [
+      "발견 · 점검·검증으로 찾은 경로",
+      "피해 반경 · 어디까지 번지나 숫자로",
+      "수정안 · 설명 대신 PR 로",
+      "경고 모드 · 깨지는 작업이 있나 본다",
+      "거부 모드 · 새로 못 들어오게",
+      "플릿 전체 · 모든 클러스터에 같은 정책"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "'보안 소유자(security owner)'는 그 문제의 끝을 책임지는 사람이라는 뜻입니다.[1] 경고 → 거부 순서는 파드 보안 기준이 네임스페이스마다 warn·audit·enforce 세 모드를 따로 두는 이유와 같습니다.[9]",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "bsrs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to fleet-wide hardening, policy enforcement, and safer defaults",
+   "short": "클러스터 하나가 아니라 전체(플릿)에 같은 굳히기·정책·안전한 기본값을 깐다.",
+   "why": "공고는 최소 권한과 겹겹 방어를 **플릿 규모로** 한다고 적었고,[1] 우대에 여러 클러스터 환경을 넣었습니다.[1] 클러스터마다 손으로 맞추면 하나는 꼭 빠집니다. {추론}",
+   "actually": {
+    "items": [
+     "**파드 보안 기준** — 네임스페이스 라벨 하나로 baseline·restricted 를 건다. 모드는 enforce(거부)·audit(기록)·warn(경고).[9]",
+     "**정책을 코드로** — Kyverno·Gatekeeper 정책이나 내장 ValidatingAdmissionPolicy 를 깃에 두고 GitOps 로 모든 클러스터에 같은 판을 배포한다.[12][22][23][34]",
+     "**안전한 기본값** — 팀들이 쓰는 Helm 차트 틀에 처음부터 runAsNonRoot·capability 버리기·읽기 전용 루트 파일시스템을 넣어, 아무것도 안 해도 안전하게. {추론}[10]",
+     "**기본 거부 네트워크** — 네임스페이스마다 '기본 거부' 정책을 깔고 필요한 통신만 연다.[15]"
+    ]
+   },
+   "how_far": "새 정책은 먼저 audit 으로 걸어 **얼마나 많은 작업이 걸리는지 세고** 나서 enforce 로 바꿉니다.[9]",
+   "refs": [
+    1,
+    9,
+    10,
+    12,
+    15,
+    22,
+    23,
+    34
+   ],
+   "study": [
+    "kyverno-docs",
+    "gatekeeper",
+    "argo-cd"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years in platform security, Kubernetes security, or offensive security against production infrastructure",
+   "short": "플랫폼 보안·쿠버네티스 보안·운영 인프라 공격(레드팀) 중 한 갈래로 3년 이상.",
+   "why": "이 공고의 기본 자격은 이 한 줄뿐이고 학위 요건이 없습니다.[1] 같은 회사의 다른 보안 공고는 컴퓨터공학 학사를 기본 자격에 넣었습니다.[5]",
+   "actually": {
+    "intro": "세 갈래 중 하나면 됩니다.[1]",
+    "items": [
+     "**플랫폼 보안** — 쿠버네티스·컨테이너 플랫폼을 굳히고 정책을 운영해 본 경험.",
+     "**쿠버네티스 보안** — RBAC·입장 제어·파드 보안·비밀값을 직접 설계·운영.",
+     "**운영 인프라 공격** — 실제 운영 중인 인프라를 대상으로 한 침투 시험·레드팀."
+    ]
+   },
+   "how_far": "공격 쪽 출신은 **고치는 쪽(정책·도구)** 경험을, 플랫폼 운영 출신은 **공격 경로를 찾는** 경험을 보충하면 좋습니다 — 업무가 둘 다를 요구합니다. {추론}",
+   "refs": [
+    1,
+    5
+   ],
+   "study": [
+    "cks",
+    "hacking-k8s"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Open to working out of one of our offices: Palo Alto, Austin, DC, or New York",
+   "short": "팰로앨토·오스틴·워싱턴 DC·뉴욕 중 한 사무실에 출근할 수 있어야 한다.",
+   "why": "공고 근무지는 워싱턴 DC 이고, 같은 내용의 팰로앨토 공고도 같은 네 사무실을 적었습니다.[1][2]",
+   "actually": {
+    "items": [
+     "**원격 근무** — 네 사무실 중 하나로 출근하는 조건이라 완전 원격은 아니다.[1]",
+     "**급여** — 같은 기본급 범위가 DC·팰로앨토 공고 모두에 적혀 있다.[1][2]"
+    ]
+   },
+   "how_far": "미국 안 이주가 필요하면 지원 때 어느 사무실을 원하는지 밝힙니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만, 아니면 국무부 허가가 필요하다.",
+   "why": "SpaceX 는 로켓·위성 같은 방산 기술을 다루고, 미국 규정은 미국 안에 있는 외국인에게 기술 자료를 보여 주는 것도 수출로 봅니다.[38] 그래서 이 회사 거의 모든 공고에 같은 문장이 붙습니다.[1][2][5]",
+   "actually": {
+    "items": [
+     "**'U.S. person'** — 시민·영주권자·보호 대상자(난민·망명자).[38]",
+     "**그 밖** — 국무부 허가를 받을 수 있으면 된다고 적었지만, 회사가 그 절차를 밟아 줄지는 공고에 없다.[1] {추론}"
+    ]
+   },
+   "how_far": "한국 국적만 있다면 이 줄이 사실상 가장 큰 문턱입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    38
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "채용은 능력으로만 정하고 인종·성별·나이 등으로 차별하지 않는다는 미국 법정 문구.",
+   "why": "미국 고용 차별 금지 법률에 따라 회사들이 공고에 붙이는 표준 문장입니다.[39]",
+   "actually": {
+    "items": [
+     "**지원자가 할 일** — 없다. 이력서에 사진·나이·가족 관계를 넣지 않는 미국 관행과 이어진다. {추론}"
+    ]
+   },
+   "how_far": "지원자가 따로 준비할 것은 없습니다.",
+   "refs": [
+    39
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "재향군인·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 회사 메일로 요청하라는 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인·재향군인 고용 적극 조치 계획을 갖춰야 합니다.[40]",
+   "actually": {
+    "items": [
+     "**편의 요청** — 면접에서 통역·시간 연장 같은 조정이 필요하면 미리 요청할 수 있다.[1][40]"
+    ]
+   },
+   "how_far": "필요할 때만 씁니다.",
+   "refs": [
+    1,
+    40
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Deep knowledge of pod and workload security: privileged containers, capabilities, host namespaces, host path mounts, service accounts, RBAC, admission control, and network isolation",
+   "short": "파드 보안 칸 하나하나가 '무엇을 열어 주나'를 공격자 눈으로 설명할 수 있는 수준.",
+   "why": "업무 2·3번(위험한 설정 찾기·탈출 검증)의 바탕입니다.[1] 낱말마다 열어 주는 길이 달라서 이름만 아는 것으로는 고칠 순서를 못 정합니다. {추론}",
+   "actually": {
+    "items": [
+     "**특권 컨테이너(privileged)** — 호스트 장치를 거의 다 본다. 사실상 노드 루트.[17]",
+     "**capability** — 루트 권한을 잘게 나눈 리눅스 권한. SYS_ADMIN 하나로도 할 수 있는 일이 매우 많다. 기본은 ALL 버리기.[10]",
+     "**호스트 네임스페이스** — hostPID 면 노드의 프로세스가, hostNetwork 면 노드의 네트워크가, hostIPC 면 공유 메모리가 보인다.[17]",
+     "**hostPath** — 노드 파일시스템을 파드에 붙인다. `/` 를 붙이면 노드의 모든 파일.[17]",
+     "**서비스 계정·RBAC** — 파드가 API 서버에 무엇을 할 수 있나.[6][8]",
+     "**입장 제어** — 위 칸이 켜진 파드를 저장 전에 거부하는 관문.[11]",
+     "**네트워크 격리** — 정책이 없으면 기본이 '모두 연결'.[15]"
+    ]
+   },
+   "level": {
+    "basic": "칸 이름과 Pod Security Standards 세 단계(privileged·baseline·restricted)가 무엇을 막는지",
+    "work": "Bad Pods 8가지 조합마다 노드로 가는 길을 설명하고, 고친 매니페스트를 쓸 수 있다",
+    "team": "operator·모니터링 에이전트처럼 '꼭 필요해 보이는' 예외를 줄이는 대안을 낼 수 있다"
+   },
+   "refs": [
+    1,
+    6,
+    8,
+    9,
+    10,
+    11,
+    15,
+    17
+   ],
+   "study": [
+    "container-sec",
+    "bad-pods",
+    "k8s-sec-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Working knowledge of identity, secrets, workload identity, service-to-service trust, supply chain, runtime, and cloud access",
+   "short": "신원·비밀값·서비스 간 신뢰·공급망·런타임·클라우드 접근이 어떻게 맞물리는지 실무 수준으로 안다.",
+   "why": "업무 5·6번(신원·비밀값, 공급망)과 같은 내용을 '써 봤다' 수준으로 묻는 줄입니다.[1] OWASP 쿠버네티스 Top 10 에도 비밀값 관리 실패와 '클러스터에서 클라우드로 옆 이동'이 따로 들어 있습니다.[35]",
+   "actually": {
+    "items": [
+     "**워크로드 신원** — 서비스 계정을 클라우드 역할에 잇는 방식(IRSA·Workload Identity).[44][45]",
+     "**서비스 간 신뢰** — SPIFFE 신원 문서로 서로 확인.[24]",
+     "**런타임** — 실행 중 이상한 시스템 호출(예: 컨테이너 안에서 셸이 뜸)을 잡는 Falco 같은 도구.[30]",
+     "**클라우드 접근** — 노드나 파드가 클라우드 메타데이터 주소로 자격 증명을 얻어 클라우드 계정으로 넘어가는 길.[35]"
+    ]
+   },
+   "refs": [
+    1,
+    24,
+    30,
+    35,
+    44,
+    45
+   ],
+   "study": [
+    "spiffe",
+    "falco",
+    "owasp-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to think like an attacker, measure blast radius, and turn the path into a detection, control, or tool",
+   "short": "공격 경로를 찾고, 그 피해 반경을 재고, 그 길을 탐지·통제·도구 중 하나로 바꿀 수 있다.",
+   "why": "이 팀이 가장 보고 싶은 능력으로 보입니다 — 공고 첫 문단이 '실제 위험과 공격을 찾아 오래가는 수정과 도구로 바꾼다'고 적었습니다.[1]",
+   "flows": [
+    {
+     "caption": "한 경로를 셋 중 하나로 {추론}",
+     "steps": [
+      "경로 · 파드 → 토큰 → 권한 → 노드",
+      "피해 반경 · 닿는 비밀값·노드 수",
+      "통제 · 입장 제어 정책으로 막기",
+      "탐지 · 런타임 규칙으로 잡기",
+      "도구 · 같은 경로를 매일 찾는 점검기"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "막을 수 있으면 통제(정책), 막으면 운영이 깨지면 탐지(Falco 규칙), 계속 새로 생기면 도구 — 이 고르는 이유를 말할 수 있으면 됩니다.[20][22][30] {추론}",
+   "refs": [
+    1,
+    20,
+    22,
+    30
+   ],
+   "study": [
+    "kubehound",
+    "falco",
+    "ms-threat-matrix"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Comfortable with operators, custom resources, Helm, and GitOps workflows",
+   "short": "operator·사용자 정의 리소스·Helm·GitOps 로 돌아가는 클러스터를 읽고 고칠 수 있다.",
+   "why": "플랫폼 팀이 이 방식으로 배포하므로 보안 수정도 같은 길로 들어가야 합니다(업무 7번의 검토 지점).[1][33] operator 는 클러스터를 대신 조작하는 프로그램이라 권한이 큰 경우가 많습니다.[7][31]",
+   "actually": {
+    "items": [
+     "**operator** — 사용자 정의 리소스를 보고 제어 루프로 앱을 대신 관리하는 확장.[31]",
+     "**사용자 정의 리소스(CRD)** — 쿠버네티스 API 에 새 종류의 객체를 더하는 것. Kyverno·Gatekeeper 정책도 CRD 다.[22][23][46]",
+     "**Helm** — 쿠버네티스 패키지 관리자. 차트 틀(values)에 보안 기본값을 넣을 수 있다.[32]",
+     "**GitOps** — 깃에 적힌 상태로 클러스터를 계속 맞춘다(Argo CD). 손으로 고친 설정은 되돌아간다.[33][34]"
+    ]
+   },
+   "refs": [
+    1,
+    7,
+    22,
+    23,
+    31,
+    32,
+    33,
+    34,
+    46
+   ],
+   "study": [
+    "argo-cd",
+    "programming-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to build or modify security tooling in Go, Python, or Rust when a control needs automation",
+   "short": "통제를 자동화할 때 Go·Python·Rust 중 하나로 보안 도구를 직접 만들거나 고칠 수 있다.",
+   "why": "쿠버네티스와 그 생태계 도구 대부분이 Go 로 쓰였고, 공식 Go 클라이언트(client-go)로 클러스터 객체를 읽고 지켜볼 수 있습니다.[47] SpaceXSI 는 인프라에 Rust 를 쓰는 이유를 직접 글로 밝혔습니다.[3]",
+   "actually": {
+    "items": [
+     "**Go** — client-go 로 객체를 지켜보는(watch) 점검기, Kyverno·Gatekeeper 같은 기존 도구 고치기.[47]",
+     "**Python** — 위 예시 같은 일회성 분석·보고서, 결과를 AI 분석에 넘기는 접착 코드.",
+     "**Rust** — SpaceXSI 가 '오래 손 안 대고 도는' 인프라에 고른 언어.[3]"
+    ]
+   },
+   "level": {
+    "basic": "kubectl 결과(JSON)를 읽어 위험 칸을 뽑는 스크립트",
+    "work": "client-go 등으로 클러스터를 지켜보다 바뀐 객체만 다시 점검하는 상시 도구",
+    "team": "입장 제어 웹훅이나 정책 엔진 확장처럼 '요청 길 위에' 놓이는 도구 — 느리거나 죽으면 배포가 막힌다"
+   },
+   "refs": [
+    3,
+    47
+   ],
+   "study": [
+    "client-go",
+    "programming-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Bonus: Image scanning, SBOMs, secure base images, policy-as-code (Kyverno, OPA), multi-cluster environments, runtime detection, and security testing of customer-facing application",
+   "short": "이미지 검사·SBOM·기본 이미지·정책 코드·멀티 클러스터·런타임 탐지·고객용 앱 보안 시험을 해 봤으면 가산점.",
+   "why": "업무 6·9번(공급망·플릿 정책)에 쓰이는 구체 도구를 이름으로 적은 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "**이미지 검사·SBOM·기본 이미지** — Trivy · CISA 가 말하는 '부품 목록' · distroless.[26][28][29]",
+     "**정책 코드(Kyverno·OPA)** — Kyverno 는 YAML·CEL 로, OPA 는 Rego 언어로 정책을 쓴다. Gatekeeper 가 OPA 를 입장 제어에 붙인다.[22][23][43]",
+     "**멀티 클러스터** — 같은 정책을 GitOps 로 여러 클러스터에.[34]",
+     "**런타임 탐지** — Falco 는 커널 시스템 호출을 규칙과 대조해 경보를 낸다. CNCF 졸업 프로젝트.[30]",
+     "**고객용 앱 보안 시험** — 플랫폼 위에 올라간 X·Grok 앱 쪽 시험. 앱 보안은 같은 회사에 별도 팀 공고가 있다. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    22,
+    23,
+    26,
+    28,
+    29,
+    30,
+    34,
+    43
+   ],
+   "study": [
+    "kyverno-docs",
+    "gatekeeper",
+    "falco",
+    "sigstore"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing AI-driven security tools or integrating AI into security workflows",
+   "short": "AI 로 보안 도구를 만들거나 보안 업무 흐름에 AI 를 붙여 본 경험.",
+   "why": "업무 4번이 'AI 보조 분석을 포함한' 도구를 적었습니다.[1] 회사 자체가 Grok 을 만드는 SpaceXSI 이기도 합니다.[3]",
+   "actually": {
+    "items": [
+     "**쓰임 예** — 바뀐 RBAC·차트를 요약하고 위험 순 정렬, 경로 그래프 결과를 사람이 읽을 보고서로, 탐지 경보 분류. {추론}",
+     "**주의** — 모델이 틀릴 수 있어 막는 결정(거부)은 규칙이 하고, AI 는 사람이 볼 순서를 돕는 쪽이 안전하다. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    3
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with Kubernetes-based environments and securing cloud-native infrastructure",
+   "short": "쿠버네티스 기반 환경과 클라우드 네이티브 인프라를 지켜 본 경험.",
+   "why": "위 줄들의 바탕을 넓게 다시 적은 것입니다.[1] NIST 는 컨테이너 환경의 위험을 이미지·레지스트리·오케스트레이터·컨테이너·호스트 다섯으로 나눴습니다.[36]",
+   "actually": {
+    "items": [
+     "**점검 기준** — NSA·CISA 굳히기 지침, CIS 기준(kube-bench), NIST SP 800-190.[16][36][37]"
+    ]
+   },
+   "refs": [
+    1,
+    16,
+    36,
+    37
+   ],
+   "study": [
+    "nsa-k8s",
+    "k8s-in-action",
+    "wiki-kubernetes"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven ability to drive technical decisions and influence security practices across teams",
+   "short": "기술 결정을 이끌고 여러 팀의 보안 관행을 바꿔 본 경험.",
+   "why": "이 자리가 고치는 대상은 대부분 남의 팀 서비스입니다.[1] 업무 8번(보안 소유자)과 같은 이야기입니다.",
+   "actually": {
+    "items": [
+     "**보여 줄 것** — '정책을 하나 만들어 경고 → 거부로 몇 개 팀에 깔았다' 같은 끝까지 간 사례. {추론}"
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "bsrs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A passion for challenging the status quo and building transformative security solutions",
+   "short": "익숙한 방식을 그대로 두지 않고 새 보안 해법을 만들려는 태도.",
+   "why": "공고가 정책 문서보다 실제 통제와 도구를 우선한다고 적은 것과 같은 결입니다.[1]",
+   "actually": {
+    "items": [
+     "**면접에서** — 기존 도구로 안 되던 것을 직접 만들어 해결한 사례가 이 줄의 증거가 된다. {추론}"
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Strong collaboration skills, with experience working in dynamic, cross-functional teams",
+   "short": "여러 팀이 섞여 빠르게 바뀌는 환경에서 협업해 본 경험.",
+   "why": "플랫폼·제품 팀과 함께 문제를 끝까지 가져가는 일이 업무에 들어 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**예** — 보안 수정이 상대 팀 배포 일정과 부딪칠 때 예외 기한을 정하고 대신 PR 을 써 주는 식. {추론}"
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "A sense of humor and adaptability to thrive in a fast-paced, mission-driven environment",
+   "short": "빠르게 돌아가는 임무 중심 환경에 맞추는 유연함과 유머.",
+   "why": "SpaceX 공고들에 흔히 붙는 문화 문장입니다.[1][5]",
+   "actually": {
+    "items": [
+     "**지원자가 할 일** — 따로 증명할 것은 없다. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    5
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "취약점을 찾는 것보다 고쳐서 다시 안 생기게 만드는 데서 보람을 느끼는 사람[1]",
+   "파드 설정 한 칸이 무엇을 열어 주는지 끝까지 파 보는 사람",
+   "보안 문서를 쓰기보다 도구를 짜는 사람(Go·Python·Rust)[1]",
+   "남의 팀을 설득해 변경을 끝까지 깔아 본 사람[1]"
+  ],
+  "hard": [
+   "ITAR — 미국 시민·영주권자가 아니면 문턱이 높다[1][38]",
+   "네 사무실 중 한 곳 출근 조건이라 완전 원격은 아니다[1]",
+   "운영 중인 서비스 위에서 검증해야 해 '안전하게'의 선을 늘 스스로 그어야 한다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "파드를 만들 수 있는 권한만 가진 계정으로 어디까지 갈 수 있나요?",
+   "a": "그 네임스페이스의 모든 서비스 계정을 빌리는 길 — RBAC 좋은 관행 문서의 첫 위험.[7]"
+  },
+  {
+   "q": "privileged 와 hostPID 가 같이 켜진 파드를 찾았습니다. 무엇을 확인하고 어떻게 고치겠어요?",
+   "a": "Bad Pods 경로와 경고 → 거부 순서.[9][17]"
+  },
+  {
+   "q": "운영 클러스터에서 컨테이너 탈출을 '안전하게' 확인하려면 무엇을 하고 무엇을 안 하나요?",
+   "a": "공고가 따로 적은 safe and constrained validation.[1]"
+  },
+  {
+   "q": "새 operator 가 전 네임스페이스 secret 읽기 권한을 요구합니다. 리뷰에서 무엇을 묻겠어요?",
+   "a": "업무 7번의 검토 — operator 는 권한이 큰 경우가 많다.[7][31]"
+  },
+  {
+   "q": "서명 안 된 이미지를 막는 정책을 100개 클러스터에 어떻게 깔겠어요?",
+   "a": "정책 코드 + GitOps + audit 먼저.[9][22][34]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Security Engineer, Kubernetes (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957284002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "이 공고 — X·SpaceXSI 플랫폼 보안, 업무 9·자격 1·우대 12, 근무 사무실 넷, 기본급 $100,000~$198,000 · 보상과 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Security Engineer, Kubernetes (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957282002",
+   "kind": "posting",
+   "date": "2026-11-30",
+   "note": "같은 자리의 팰로앨토 공고 — Greenhouse 공개 API 로 확인(2026-11-30 게시·12-12 갱신), 같은 기본급 범위"
+  },
+  {
+   "n": 3,
+   "title": "SpaceXSI · Announcing Grok (Engineering at xAI)",
+   "url": "https://spacexsi.com/news/grok",
+   "kind": "company",
+   "date": "2023-11-03",
+   "note": "학습·추론 스택을 Kubernetes·Rust·JAX 위에 지었다 · Rust 를 고른 이유 · GPU 고장을 자동으로 찾아 처리하는 자체 분산 시스템 (x.ai/news/grok 에서 넘어옴)"
+  },
+  {
+   "n": 4,
+   "title": "SpaceXSI · Colossus",
+   "url": "https://x.ai/colossus",
+   "kind": "company",
+   "note": "멤피스 슈퍼컴퓨터 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Infrastructure Security Engineer, Bare Metal & Platform (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8956991002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 플랫폼의 인프라 보안 공고 — 학사 요건·OSCP 등 자격 우대(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 6,
+   "title": "Kubernetes · Using RBAC Authorization",
+   "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+   "kind": "reference"
+  },
+  {
+   "n": 7,
+   "title": "Kubernetes · Role Based Access Control Good Practices",
+   "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+   "kind": "reference",
+   "note": "권한 상승 위험: secret list/watch, 워크로드 만들기, hostPath PV, nodes/proxy, escalate·bind·impersonate, CSR 승인, 토큰 만들기, 웹훅 설정, 네임스페이스 patch"
+  },
+  {
+   "n": 8,
+   "title": "Kubernetes · Service Accounts",
+   "url": "https://kubernetes.io/docs/concepts/security/service-accounts/",
+   "kind": "reference",
+   "note": "TokenRequest 로 받는 짧게 사는 토큰 · automountServiceAccountToken: false"
+  },
+  {
+   "n": 9,
+   "title": "Kubernetes · Pod Security Standards",
+   "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+   "kind": "reference",
+   "note": "privileged·baseline·restricted, 네임스페이스 모드 enforce·audit·warn"
+  },
+  {
+   "n": 10,
+   "title": "Kubernetes · Configure a Security Context for a Pod or Container",
+   "url": "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+   "kind": "reference",
+   "note": "capability add·drop"
+  },
+  {
+   "n": 11,
+   "title": "Kubernetes · Admission Control",
+   "url": "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Kubernetes · Validating Admission Policy",
+   "url": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/",
+   "kind": "reference",
+   "note": "CEL 식으로 쓰는 내장 입장 정책"
+  },
+  {
+   "n": 13,
+   "title": "Kubernetes · Good practices for Kubernetes Secrets",
+   "url": "https://kubernetes.io/docs/concepts/security/secrets-good-practices/",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Kubernetes · Encrypting Confidential Data at Rest",
+   "url": "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/",
+   "kind": "reference",
+   "note": "기본값으로 API 서버는 etcd 에 암호화 없이 저장"
+  },
+  {
+   "n": 15,
+   "title": "Kubernetes · Network Policies",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+   "kind": "reference",
+   "note": "정책이 없으면 격리 없음"
+  },
+  {
+   "n": 16,
+   "title": "NSA·CISA · Kubernetes Hardening Guidance v1.2",
+   "url": "https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF",
+   "kind": "reference",
+   "date": "2022-08"
+  },
+  {
+   "n": 17,
+   "title": "Bishop Fox · Bad Pods: Kubernetes Pod Privilege Escalation",
+   "url": "https://bishopfox.com/blog/kubernetes-pod-privilege-escalation",
+   "kind": "reference",
+   "note": "privileged·hostPID·hostNetwork·hostIPC·hostPath 조합 8가지와 노드로 가는 길"
+  },
+  {
+   "n": 18,
+   "title": "Microsoft · Threat Matrix for Kubernetes",
+   "url": "https://microsoft.github.io/Threat-Matrix-for-Kubernetes/",
+   "kind": "reference",
+   "note": "쿠버네티스 공격 전술·기법·완화"
+  },
+  {
+   "n": 19,
+   "title": "MITRE ATT&CK · Containers Matrix",
+   "url": "https://attack.mitre.org/matrices/enterprise/containers/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "KubeHound (Datadog)",
+   "url": "https://kubehound.io/",
+   "kind": "reference",
+   "note": "쿠버네티스 공격 경로 그래프 — 여러 단계 경로, 25가지 넘는 기법"
+  },
+  {
+   "n": 21,
+   "title": "NVD · CVE-2024-21626 (runc)",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21626",
+   "kind": "reference",
+   "date": "2024-01",
+   "note": "새어 나온 파일 핸들로 호스트 파일시스템에 닿는 컨테이너 탈출 — runc 1.1.12 에서 고침(NVD 페이지는 이 PC 에서 내용이 안 떠 고친 판은 공개 보도 기준)"
+  },
+  {
+   "n": 22,
+   "title": "Kyverno",
+   "url": "https://kyverno.io/docs/",
+   "kind": "reference",
+   "note": "YAML·CEL 로 쓰는 쿠버네티스 정책 엔진 — 검사·변경·생성·정리, 이미지 서명 확인"
+  },
+  {
+   "n": 23,
+   "title": "OPA Gatekeeper",
+   "url": "https://open-policy-agent.github.io/gatekeeper/website/docs/",
+   "kind": "reference",
+   "note": "OPA 로 평가하는 CRD 기반 입장 제어 웹훅"
+  },
+  {
+   "n": 24,
+   "title": "SPIFFE · Overview",
+   "url": "https://spiffe.io/docs/latest/spiffe-about/overview/",
+   "kind": "reference",
+   "note": "작업 신원 표준 · SVID(X.509·JWT)"
+  },
+  {
+   "n": 25,
+   "title": "Sigstore · Overview",
+   "url": "https://docs.sigstore.dev/",
+   "kind": "reference",
+   "note": "cosign 서명·확인, Fulcio·Rekor"
+  },
+  {
+   "n": 26,
+   "title": "CISA · Software Bill of Materials (SBOM)",
+   "url": "https://www.cisa.gov/sbom",
+   "kind": "reference",
+   "note": "소프트웨어 부품의 중첩 목록"
+  },
+  {
+   "n": 27,
+   "title": "SLSA · Security levels",
+   "url": "https://slsa.dev/spec/v1.0/levels",
+   "kind": "reference",
+   "note": "빌드 출처 단계"
+  },
+  {
+   "n": 28,
+   "title": "Trivy",
+   "url": "https://trivy.dev/",
+   "kind": "reference",
+   "note": "이미지·IaC 검사 오픈소스"
+  },
+  {
+   "n": 29,
+   "title": "GoogleContainerTools · distroless",
+   "url": "https://github.com/GoogleContainerTools/distroless",
+   "kind": "reference",
+   "note": "앱과 실행 의존성만 — 셸·패키지 관리자 없음, 가장 작은 것 약 2MiB"
+  },
+  {
+   "n": 30,
+   "title": "Falco",
+   "url": "https://falco.org/docs/",
+   "kind": "reference",
+   "note": "시스템 호출 기반 런타임 탐지 · CNCF 졸업"
+  },
+  {
+   "n": 31,
+   "title": "Kubernetes · Operator pattern",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Helm · Docs",
+   "url": "https://helm.sh/docs/",
+   "kind": "reference",
+   "note": "쿠버네티스 패키지 관리자"
+  },
+  {
+   "n": 33,
+   "title": "OpenGitOps · Principles",
+   "url": "https://opengitops.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Argo CD documentation",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "OWASP Kubernetes Top Ten",
+   "url": "https://kubernetes-top10.owasp.org/",
+   "kind": "reference",
+   "date": "2025",
+   "note": "K01 위험한 워크로드 설정 … K08 클러스터→클라우드 옆 이동 … K10 기록·감시 부족"
+  },
+  {
+   "n": 36,
+   "title": "NIST SP 800-190 · Application Container Security Guide",
+   "url": "https://csrc.nist.gov/pubs/sp/800/190/final",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "aquasecurity/kube-bench",
+   "url": "https://github.com/aquasecurity/kube-bench",
+   "kind": "reference",
+   "note": "CIS Kubernetes Benchmark 점검 도구"
+  },
+  {
+   "n": 38,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 39,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 41,
+   "title": "U.S. Senate LDA · Space Exploration Technologies Corp. 로비 등록",
+   "url": "https://lda.senate.gov/api/v1/registrants/86595/",
+   "kind": "reference",
+   "note": "주소 1155 F Street NW, Suite 475, Washington, DC 20004 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 42,
+   "title": "Bisnow · SpaceX Inks Office Lease Downtown (The D.C. Deal Sheet)",
+   "url": "https://www.bisnow.com/washington-dc/news/deal-sheet/the-dc-deal-sheet-131536",
+   "kind": "news",
+   "note": "1155 F St. NW 임차 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 43,
+   "title": "Open Policy Agent (OPA)",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "Rego 정책 언어"
+  },
+  {
+   "n": 44,
+   "title": "AWS · IAM roles for service accounts (EKS)",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+   "kind": "reference"
+  },
+  {
+   "n": 45,
+   "title": "Google Cloud · Workload Identity Federation for GKE",
+   "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "kind": "reference"
+  },
+  {
+   "n": 46,
+   "title": "Kubernetes · Custom Resources",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/",
+   "kind": "reference"
+  },
+  {
+   "n": 47,
+   "title": "kubernetes/client-go",
+   "url": "https://github.com/kubernetes/client-go",
+   "kind": "reference",
+   "note": "쿠버네티스 공식 Go 클라이언트"
+  },
+  {
+   "n": 48,
+   "title": "SpaceX 채용 · Sr. Application Security Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946203002",
+   "kind": "posting",
+   "note": "같은 회사 선임 보안 자리 — 기본급 $152,000~$258,000(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 49,
+   "title": "SpaceX 채용 · Security Engineer (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8567571002",
+   "kind": "posting",
+   "note": "정보보안 부서 — Level 1 $130,000~$155,000 · Level 2 $150,000~$195,000(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 50,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "reference",
+   "note": "직원 평균 급여 없음 — 같은 회사 다른 풀이에서 쓴 출처"
+  }
+ ],
+ "caveat": "SpaceXSI·X 플랫폼 보안팀의 발표·기술 블로그는 찾지 못했습니다. 회사 자료는 이 공고와 같은 내용의 팰로앨토 공고, 같은 회사의 인프라 보안 공고, 그리고 2023년 Grok 발표 글(쿠버네티스·Rust·JAX 스택)입니다. 점검·정책·공급망의 구체 방법은 쿠버네티스 공식 문서와 NSA·CISA·NIST·OWASP 기준, 공개 보안 연구로 '보통 이런 것'을 보였고, 예시 코드의 클러스터는 모두 가상입니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "컨테이너가 리눅스 기능으로 어떻게 만들어지는지 실제 명령과 출력으로 — 탈출이 왜 가능한지 이해하는 바탕."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "kubectl 이 돌려준 것을 읽는 연습 — 파드·서비스 계정·네트워크가 무엇인지부터."
+  },
+  {
+   "id": "k8s-in-action",
+   "title": "쿠버네티스 인 액션",
+   "by": "마르코 룩샤 · 에이콘출판",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BF%A0%EB%B2%84%EB%84%A4%ED%8B%B0%EC%8A%A4%20%EC%9D%B8%20%EC%95%A1%EC%85%98",
+   "why": "파드·서비스 계정·RBAC·보안 컨텍스트 장을 한국어로 — 우대 1번 낱말의 정확한 뜻."
+  },
+  {
+   "id": "container-sec",
+   "title": "컨테이너 보안",
+   "by": "리즈 라이스 · 류광 옮김 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88%20%EB%B3%B4%EC%95%88",
+   "why": "네임스페이스·cgroup·capability 로 컨테이너를 이해하면 privileged·hostPath 가 왜 위험한지 보인다 — 업무 2·3번."
+  },
+  {
+   "id": "k8s-sec-docs",
+   "title": "Kubernetes Security 개념 문서",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/docs/concepts/security/",
+   "why": "RBAC 좋은 관행·서비스 계정·파드 보안 기준·비밀값 — 업무 1·2·5번의 정확한 정의."
+  },
+  {
+   "id": "nsa-k8s",
+   "title": "Kubernetes Hardening Guidance v1.2",
+   "by": "NSA · CISA · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF",
+   "why": "노드·클러스터·파드·네트워크·감사 로그를 층별로 굳히는 점검 목록 — 업무 1·9번."
+  },
+  {
+   "id": "owasp-k8s",
+   "title": "OWASP Kubernetes Top Ten",
+   "by": "OWASP · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes-top10.owasp.org/",
+   "why": "가장 흔한 쿠버네티스 보안 실패 열 가지 — 무엇부터 볼지 순서를 잡는다."
+  },
+  {
+   "id": "bad-pods",
+   "title": "Bad Pods: Kubernetes Pod Privilege Escalation",
+   "by": "Bishop Fox",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://bishopfox.com/blog/kubernetes-pod-privilege-escalation",
+   "why": "위험한 파드 설정 조합 8가지와 그 길로 노드를 넘는 법 — 업무 2·3번과 우대 1번."
+  },
+  {
+   "id": "ms-threat-matrix",
+   "title": "Threat Matrix for Kubernetes",
+   "by": "Microsoft",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://microsoft.github.io/Threat-Matrix-for-Kubernetes/",
+   "why": "공격 단계별 기법과 완화 — '공격자처럼 점검' 업무의 빠진 칸 찾기."
+  },
+  {
+   "id": "kubehound",
+   "title": "KubeHound",
+   "by": "Datadog · 오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://kubehound.io/",
+   "why": "클러스터를 공격 경로 그래프로 — 피해 반경 재기(우대 3번)를 도구로 해 보기."
+  },
+  {
+   "id": "hacking-k8s",
+   "title": "Hacking Kubernetes",
+   "by": "Andrew Martin · Michael Hausenblas · O'Reilly · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/search/?q=Hacking%20Kubernetes",
+   "why": "공격자가 클러스터를 넘는 길을 위협 모델로 — 업무 3번 전체."
+  },
+  {
+   "id": "kyverno-docs",
+   "title": "Kyverno documentation",
+   "by": "Kyverno",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kyverno.io/docs/",
+   "why": "YAML 로 쓰는 정책 — 위험 파드 거부·이미지 서명 확인을 직접 걸어 본다(업무 4·9번)."
+  },
+  {
+   "id": "gatekeeper",
+   "title": "OPA Gatekeeper documentation",
+   "by": "Open Policy Agent",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://open-policy-agent.github.io/gatekeeper/website/docs/",
+   "why": "Rego 로 쓰는 입장 제어 — 우대 6번의 OPA."
+  },
+  {
+   "id": "spiffe",
+   "title": "SPIFFE Overview",
+   "by": "SPIFFE",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://spiffe.io/docs/latest/spiffe-about/overview/",
+   "why": "작업마다 짧게 사는 신원 — 서비스 간 신뢰(업무 5번·우대 2번)."
+  },
+  {
+   "id": "sigstore",
+   "title": "Sigstore documentation",
+   "by": "Sigstore",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.sigstore.dev/",
+   "why": "cosign 으로 이미지 서명·확인 — 공급망 업무 6번."
+  },
+  {
+   "id": "slsa",
+   "title": "SLSA specification · Security levels",
+   "by": "OpenSSF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://slsa.dev/spec/v1.0/levels",
+   "why": "빌드 출처를 단계로 재는 법 — 공급망을 어디까지 지킬지 정하는 기준."
+  },
+  {
+   "id": "falco",
+   "title": "Falco documentation",
+   "by": "CNCF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://falco.org/docs/",
+   "why": "실행 중 이상 행동 탐지 규칙 — 공격 경로를 '탐지'로 바꾸는 쪽(우대 3·6번)."
+  },
+  {
+   "id": "argo-cd",
+   "title": "Argo CD documentation",
+   "by": "Argo Project",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "why": "깃 저장소로 클러스터를 맞추는 GitOps — 정책을 플릿에 까는 길(업무 9번·우대 4번)."
+  },
+  {
+   "id": "client-go",
+   "title": "kubernetes/client-go",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/kubernetes/client-go",
+   "why": "Go 로 클러스터 객체를 읽고 지켜보는 공식 클라이언트 — 보안 도구 만들기(업무 4번·우대 5번)."
+  },
+  {
+   "id": "programming-k8s",
+   "title": "Programming Kubernetes",
+   "by": "Michael Hausenblas · Stefan Schimanski · O'Reilly · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/search/?q=Programming%20Kubernetes",
+   "why": "client-go·CRD·operator 를 직접 만드는 책 — operator 의 권한을 읽고 고치는 눈(우대 4·5번)."
+  },
+  {
+   "id": "bsrs",
+   "title": "Building Secure and Reliable Systems",
+   "by": "Google · O'Reilly · 2020(온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://google.github.io/building-secure-and-reliable-systems/",
+   "why": "최소 권한·안전한 기본값·보안 변경을 조직에 까는 법 — 업무 8·9번과 우대 9번."
+  },
+  {
+   "id": "cks",
+   "title": "Certified Kubernetes Security Specialist (CKS)",
+   "by": "The Linux Foundation · CNCF",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist-cks/",
+   "why": "클러스터 굳히기·입장 제어·공급망·런타임 실기 — 이 공고 업무와 거의 겹친다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "컨테이너와 쿠버네티스 바닥",
+   "time": "2~3주",
+   "goal": "파드·서비스 계정·RBAC·네트워크 정책이 무엇인지, 컨테이너가 리눅스 기능으로 어떻게 격리되는지 설명할 수 있다.",
+   "resources": [
+    "wiki-docker",
+    "wiki-kubernetes",
+    "k8s-in-action",
+    "container-sec"
+   ],
+   "task": "kind 같은 로컬 클러스터를 띄워 서비스 계정 둘(권한 없음·secret 읽기)을 만들고, 각 토큰으로 `kubectl auth can-i --list` 결과를 비교해 노트에 남긴다."
+  },
+  {
+   "title": "공격자처럼 보기",
+   "time": "3주",
+   "goal": "위험한 파드 설정과 위험한 RBAC 권한마다 노드·비밀값으로 가는 길을 재현하고 설명할 수 있다.",
+   "resources": [
+    "bad-pods",
+    "ms-threat-matrix",
+    "hacking-k8s",
+    "owasp-k8s"
+   ],
+   "task": "로컬 클러스터에서 Bad Pods 조합 셋(privileged+hostPID, hostPath만, hostNetwork만)을 띄워 각각 노드에서 무엇이 보이는지 기록하고, 위 '피해 반경' 예시처럼 경로 그래프를 손으로 그린다."
+  },
+  {
+   "title": "막기 — 정책과 굳히기",
+   "time": "3주",
+   "goal": "파드 보안 기준·입장 정책·네트워크 기본 거부를 경고 → 거부 순서로 걸 수 있다.",
+   "resources": [
+    "k8s-sec-docs",
+    "nsa-k8s",
+    "kyverno-docs",
+    "gatekeeper"
+   ],
+   "task": "2단계에서 만든 위험 파드를 거부하는 Kyverno 정책과 같은 내용의 ValidatingAdmissionPolicy 를 하나씩 쓰고, audit 모드로 몇 개가 걸리는지 센 다음 enforce 로 바꾼다."
+  },
+  {
+   "title": "신원·공급망",
+   "time": "2~3주",
+   "goal": "토큰 마운트·비밀값 권한을 줄이고, 서명 안 된 이미지를 막을 수 있다.",
+   "resources": [
+    "spiffe",
+    "sigstore",
+    "slsa",
+    "argo-cd"
+   ],
+   "task": "distroless 기반 이미지를 빌드해 Trivy 로 검사하고 cosign 으로 서명한 뒤, 서명 없는 이미지를 거부하는 정책을 Argo CD 로 배포해 본다."
+  },
+  {
+   "title": "도구로 만들기",
+   "time": "계속",
+   "goal": "클러스터를 지켜보다 위험한 변경만 알려 주는 작은 보안 도구를 Go 또는 Python 으로 만든다.",
+   "resources": [
+    "client-go",
+    "programming-k8s",
+    "falco",
+    "kubehound",
+    "bsrs",
+    "cks"
+   ],
+   "task": "위 '위험한 칸 찾기' 예시를 클러스터 전체를 지켜보는 상시 점검기로 키우고, 결과마다 '왜 위험한가·고친 매니페스트'를 같이 내게 한다. Falco 규칙 하나(컨테이너 안 셸 실행)를 더해 탐지까지 잇는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 $100,000~$198,000** 이 적혀 있다 — 주식·보너스는 따로, 레벨과 금액은 사람마다 정한다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$100,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "note": "이 공고(워싱턴 DC) 원문. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$198,000",
+    "amount": 27225,
+    "basis": "공고 · 2026년",
+    "note": "레벨과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 자리 팰로앨토 공고",
+    "value": "$100,000~$198,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 내용의 팰로앨토 공고 — 사무실이 달라도 같은 범위. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 회사 Sr. Application Security Engineer",
+    "value": "$152,000~$258,000",
+    "amount": 20900,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "선임 보안 자리. 막대는 하한 [48]"
+   },
+   {
+    "label": "같은 회사 Security Engineer (호손) · Level 1",
+    "value": "$130,000~$155,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "정보보안 부서 공고, Level 2 는 $150,000~$195,000. 막대는 Level 1 하한 [49]"
+   }
+  ],
+  "how": "기본급만 숫자로 적혀 있고, 주식·장기 현금 보상·재량 보너스는 '대상이 될 수 있다'고만 적었다 [1]. 범위가 두 배 가까이 넓어 레벨에 따라 크게 갈린다 [1]. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다 [50]. 워싱턴 DC 와 팰로앨토는 생활비가 달라 같은 숫자라도 무게가 다르다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 확인) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 워싱턴 DC 사무실 — 공고 근무지 Washington, DC",
+  "address": "1155 F Street NW, Suite 475, Washington, DC 20004, USA",
+  "postal": "20004",
+  "map_url": "https://map.naver.com/p/search/1155%20F%20Street%20NW%20Washington%20DC",
+  "note": "공고에는 도시만 있다 [1]. 주소는 회사가 상원에 낸 로비 등록의 주소이고 [41], 같은 건물에 사무실을 임차했다는 보도가 있다 [42]. X·SpaceXSI 플랫폼 보안팀이 이 사무실에 앉는지는 확인되지 않았다 — 공고는 팰로앨토·오스틴·뉴욕 사무실도 근무지로 적었다 {추론}[1]."
+ }
+}
