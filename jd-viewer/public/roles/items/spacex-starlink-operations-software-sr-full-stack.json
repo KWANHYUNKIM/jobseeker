@@ -6,7 +6,8 @@
  "jobs": [
   "ats-greenhouse:spacex:8948754002",
   "ats-greenhouse:spacex:8722645002",
-  "ats-greenhouse:spacex:8948735002"
+  "ats-greenhouse:spacex:8948735002",
+  "ats-greenhouse:spacex:8656274002"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -149,6 +150,45 @@
   },
   {
    "section": "task",
+   "quote": "Design, build, and operate a highly reliable, distributed telemetry platform capable of ingesting, processing, storing, and querying data at petabyte scale",
+   "short": "위성·로켓이 내려보내는 상태 값을 받아 쌓고 찾게 해 주는 페타바이트급 플랫폼을 만들고 직접 운영한다.",
+   "why": "텔레메트리(telemetry, 기체가 내려보내는 전압·온도·자세 같은 상태 값)가 이 팀의 일 전부입니다 — 업무 첫 줄이 그 플랫폼을 설계·구축·운영하는 것입니다.[42] SpaceX 는 Starlink 용 텔레메트리 저장소를 Kafka·HBase·HDFS·Kubernetes 로 새로 만들고, 아주 큰 용도까지 옆으로 늘릴 수 있게 설계했다고 말했습니다.[5] Dragon 의 텔레메트리는 20~100ms 마다 오는 키·값 흐름이고 운영자가 그 값을 보고 명령을 정합니다.[45]",
+   "actually": {
+    "intro": "팀의 내부 구조는 공개되지 않았습니다. 공고의 네 동사(받기·처리·저장·조회)를 회사 발표와 업계 일반 방식으로 풀면 이렇습니다.",
+    "items": [
+     "**받기(ingesting)** — 지상국에 내려온 값을 큐(Kafka 같은 줄 세우는 저장소)에 먼저 쓴다. 회사의 2021년 저장소가 Kafka 를 썼다.[5][37]",
+     "**처리(processing)** — 원시 값을 단위·이름이 붙은 값으로 풀고, 1분·1시간 요약(최소·최대·평균)을 미리 만든다.{추론}",
+     "**저장(storing)** — 최근 것은 빨리 읽는 곳, 오래된 것은 싸고 큰 곳에 둔다. 회사 IT 는 시뮬레이션·텔레메트리용 엑사바이트(페타바이트의 1,000배)급 파일 시스템을 따로 운영한다.[47]",
+     "**조회(querying)** — '이 위성의 지난 1주일 배터리 전압'처럼 기체 id + 시간 범위로 찾는 질문이 대부분이다.{추론}",
+     "**운영(operate)** — 만든 팀이 직접 띄우고 장애를 받는다. 같은 업무의 인가 없는 공고도 문장이 같다.[43]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "페타바이트는 금방 온다 — 어림 계산",
+     "body": "위성 수·값 종류·주기를 모두 가정해 넣은 계산입니다(직접 돌린 출력, 가상 숫자). 실제 채널 수와 주기는 공개되지 않았습니다.{추론}",
+     "lang": "python",
+     "code": "sats = 9_000            # 위성 수(가정)\nchannels = 2_000        # 위성 한 대가 내려보내는 값의 종류(가정)\nhz = 1                  # 값마다 1초에 한 번(가정)\npoint = 16              # 한 점 = 시각 8바이트 + 값 8바이트\nper_day = sats * channels * hz * point * 86_400\nprint(f\"하루 원본: {per_day/1e12:,.1f} TB\")\nprint(f\"1년 원본: {per_day*365/1e15:,.1f} PB\")\nprint(f\"압축 10배 가정, 1년: {per_day*365/10/1e15:,.2f} PB\")\n\n# 하루 원본: 24.9 TB\n# 1년 원본: 9.1 PB\n# 압축 10배 가정, 1년: 0.91 PB"
+    }
+   ],
+   "how_far": "**한 노드가 죽어도 값이 빠지거나 두 번 들어가지 않고, 흔한 조회가 몇 초 안에 끝나게** 하는 것까지입니다.{추론} 위성에서 무슨 값을 보낼지는 위성 팀이 정하고, 이 자리는 그 값을 받은 뒤부터를 맡습니다.[42]{추론} 자격이 1년 이상이라 처음부터 설계를 다 맡기보다 한 단계(받기 또는 조회)를 맡아 들어가는 자리로 보입니다.[42]{추론}",
+   "refs": [
+    5,
+    37,
+    42,
+    43,
+    45,
+    47
+   ],
+   "study": [
+    "so-blog-build",
+    "ddia",
+    "kafka-book",
+    "hbase-hdfs-docs"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Collaborate with other engineers on architecture, design, and code reviews",
    "short": "설계 문서·설계 회의·코드 리뷰에 같이 참여해 의견을 내고 받는다.",
    "why": "SpaceX 소프트웨어 조직은 리뷰와 자동 시험을 통과해야 코드를 합치고, 고친 사람이 병합 뒤 검증까지 책임진다고 말했습니다.[7] 선임(Level 3) 자리라 리뷰에서 기준을 세우는 몫이 큽니다.[1]{추론}",
@@ -227,6 +267,54 @@
   },
   {
    "section": "task",
+   "quote": "Partner closely with satellite and rocket teams to understand real mission needs and translate them into elegant technical solutions",
+   "short": "위성·로켓 팀이 텔레메트리로 무엇을 알아내야 하는지 듣고, 그걸 단순한 기능으로 바꾼다.",
+   "why": "이 플랫폼의 사용자는 위성과 로켓을 만드는 엔지니어입니다.[42] 로켓 쪽은 운영자가 텔레메트리를 보고 명령을 정하고[45], SpaceX 출신 창업자는 시험 비행 한 번에 테라바이트 텔레메트리가 나오고 회사마다 그걸 다룰 사내 도구를 따로 짓는다고 썼습니다(전 직원 회사의 글).[46]",
+   "actually": {
+    "items": [
+     "**위성 팀** — '같은 고장이 다른 위성에도 있나'처럼 수천 대를 한 번에 훑는 질문이 많다.{추론}",
+     "**로켓 팀** — 한 비행의 몇 분 동안 아주 촘촘한 값을 확대해 보는 질문이 많다.[46]{추론}",
+     "두 질문은 저장 방식이 다르다 — 넓게 훑기는 요약 값, 촘촘히 보기는 원본 값이 맞다.{추론}",
+     "'필요한 기능'보다 '그 기능으로 줄이려는 시간'(예: 원인 찾는 데 몇 시간)을 먼저 적는다.{추론}"
+    ]
+   },
+   "how_far": "**전압·자세·모드 같은 기체 낱말을 배워 엔지니어와 같은 말로 이야기하는 것**이 최소선입니다.{추론} 항공우주 경력은 필요 없다고 공고가 적었습니다.[42]",
+   "refs": [
+    42,
+    45,
+    46
+   ],
+   "study": [
+    "so-blog-flight",
+    "so-blog-build"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Take full end-to-end ownership of the complete software and hardware stack",
+   "short": "코드만이 아니라 그 코드가 도는 서버·디스크·네트워크까지 팀이 책임진다는 뜻.",
+   "why": "공고가 소프트웨어와 **하드웨어** 스택을 함께 적었습니다.[42] 같은 Starlink 의 인프라 공고는 페타바이트급 베어메탈(가상화 없이 실제 서버) 클러스터와 온프레미스(회사 안에 둔) Kubernetes 를 관리하고 하드웨어·네트워크 장애를 찾는다고 적었습니다.[44]",
+   "actually": {
+    "items": [
+     "**소프트웨어** — 받기·처리·조회 서비스의 코드, 배포, 감시·경보.[42]{추론}",
+     "**하드웨어** — 디스크가 차거나 고장 나는 것, 서버를 늘리는 계획(용량 계획)까지 본다.[44]{추론}",
+     "**끝에서 끝** — 값이 지상국에 들어온 순간부터 엔지니어 화면에 보이는 순간까지 어디서 늦거나 빠졌는지 팀이 답한다.{추론}",
+     "Top Secret 판 공고라 기밀 데이터는 인터넷과 끊긴 망에서 다룰 수 있다 — 그러면 클라우드에 맡길 수 없다.[42]{추론}"
+    ]
+   },
+   "how_far": "서버를 직접 조립하는 자리는 아닙니다.{추론} **리눅스에서 디스크·메모리·네트워크 병목을 직접 찾아보고(예: 디스크 사용률·지연 확인), Kubernetes 위 서비스를 장애까지 다뤄 본 것**이 가장 가까운 준비입니다.[44]{추론}",
+   "refs": [
+    42,
+    44
+   ],
+   "study": [
+    "tlcl",
+    "k8s-book",
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Deep dive into business problems, find efficient solutions and apply first principles thinking",
    "short": "업무 문제를 끝까지 파고들어, 관행 대신 기본 원리부터 따져 가장 단순한 해법을 찾는다.",
    "why": "같은 조직의 위성 운영 공고도 가정에 도전하고 복잡한 문제에 단순한 해법을 찾으라고 적었습니다.[4] SpaceX 사내 앱 팀은 엔지니어가 문제 정의부터 끝까지 맡는다고 말했습니다.[5]",
@@ -272,6 +360,18 @@
   },
   {
    "section": "qualification",
+   "quote": "Bachelor's degree in computer science, data science, engineering, math, physics, or scientific discipline; OR 2+ years of professional experience building software in lieu of a degree",
+   "short": "컴퓨터·데이터·공학·수학·물리 학사, 또는 학위 없이 소프트웨어 개발 경력 2년.",
+   "why": "학위 범위에 데이터 과학·수학·물리가 들어간 것이 Operations Software 공고(컴퓨터·공학·STEM)와 다릅니다.[42][1] 인가 요건이 없는 같은 업무 공고도 같은 문장입니다.[43]",
+   "how_far": "학위가 없으면 경력 2년으로 갈음합니다.[42] 다음 줄의 경력 1년과 같이 봐야 합니다 — 학위 + 1년이 최소선입니다.[42]",
+   "refs": [
+    1,
+    42,
+    43
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "5+ years of experience in full stack development, software engineering, data engineering, or data science",
    "short": "풀스택만이 아니라 소프트웨어·데이터 엔지니어링·데이터 과학 경력도 5년에 들어간다.",
    "why": "운영 도구는 화면만큼 텔레메트리 데이터를 다룹니다. SpaceX 는 Starlink 텔레메트리 저장소를 Kafka·HBase 위에 따로 만들었습니다.[5] 데이터 경력을 인정하는 이유로 보입니다.{추론}",
@@ -285,6 +385,45 @@
   },
   {
    "section": "qualification",
+   "quote": "Active Top-Secret or Top-Secret SCI",
+   "short": "지금 유효한 미국 최고 기밀(TS) 또는 TS/SCI 인가를 이미 가져야 한다는 조건.",
+   "why": "제목에 'Top Secret Clearance'가 붙은 판입니다 — 같은 업무의 레드먼드 공고에는 이 줄이 없습니다.[42][43] 스타실드(Starshield)는 스타링크 기술로 정부용 지구 관측·통신을 하는 사업이고 그 공고들도 최고 기밀 인가를 요구합니다.[48] 이 공고가 스타실드 일인지는 적혀 있지 않습니다.{추론}",
+   "actually": {
+    "items": [
+     "**TS/SCI** — SCI 는 등급이 아니라 정보를 따로 칸막이하는 통제 체계라 최고 기밀과 같이 적는다.[50]",
+     "**혼자 신청 못 한다** — 정부가 적격을 판정하고, 회사는 직원·고용 예정자에 대해서만 신청한다.[49]",
+     "**'Active'** — 지금 유효해야 한다. 공부나 자격증으로 채우는 줄이 아니다.[42]",
+     "**보상** — 인가가 있는 사람이 기밀 사업에 정식 브리핑되면 기본급의 10%(연 최대 $20,000)를 더 받는다.[42]"
+    ]
+   },
+   "how_far": "인가가 없으면 같은 업무의 인가 없는 레드먼드 공고[43]를 보는 것이 현실적입니다.{추론} 인가는 미국 시민에게만 나가서 한국 국적만으로는 이 판에 지원하기 어렵습니다.{추론}",
+   "refs": [
+    42,
+    43,
+    48,
+    49,
+    50
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Active Top Secret or TS/SCI. Note that an active clearance may provide the opportunity for you to work on sensitive SpaceX missions. If so, you will be subject to pre-employment drug and random drug and alcohol testing",
+   "short": "인가가 있으면 민감한 임무를 맡을 수 있고, 그때는 입사 전·불시 약물·알코올 검사를 받는다는 안내.",
+   "why": "공고 추가 요건 칸에 적힌 안내입니다.[42] 국방부와 계약하는 회사는 민감한 직위의 직원에게 약물 검사를 하는 프로그램을 둬야 합니다(DFARS 252.223-7004).[51]",
+   "actually": {
+    "items": [
+     "**'may'** — 민감 임무를 맡을 기회가 '있을 수 있다'는 말이고, 모두가 들어가는 것은 아니다.[42]",
+     "**검사** — 민감 임무에 배정되면 입사 전 약물 검사와 불시 약물·알코올 검사를 받는다.[42]"
+    ]
+   },
+   "how_far": "공부할 것이 아니라 받아들일 근무 조건입니다.{추론}",
+   "refs": [
+    42,
+    51
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Must be willing to work extended hours and weekends as needed",
    "short": "일이 몰리면 야근·주말 근무가 있다는 조건.",
    "why": "SpaceX 공고 대부분에 들어가는 문장이고, 이 팀도 같습니다.[1][2] 예전 Constellation Tools 공고는 '임무에 결정적인 마감'이 있을 때라고 적었습니다.[3]",
@@ -293,6 +432,17 @@
     1,
     2,
     3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work extended hours and weekends when needed",
+   "short": "일이 몰리면 야근·주말 근무가 있다는 조건.",
+   "why": "SpaceX 공고 대부분에 들어가는 문장이고, 같은 업무의 레드먼드 공고도 같습니다.[42][43] 발사·이상 대응처럼 날짜를 미룰 수 없는 일이 있을 때입니다.{추론}",
+   "how_far": "협상 대상이 아니라 조건입니다.{추론} 플랫폼을 직접 운영하는 팀이라 장애 때 불려 나올 수 있다는 점도 같이 봅니다.[42]{추론}",
+   "refs": [
+    42,
+    43
    ]
   },
   {
@@ -480,6 +630,40 @@
     "kafka-intro",
     "hbase-hdfs-docs",
     "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing, building, and optimizing large-scale distributed systems for processing and querying high-volume data",
+   "short": "여러 서버에 나눠 대량 데이터를 처리하고 빨리 찾게 하는 시스템을 설계·최적화해 본 경험.",
+   "why": "업무 첫 줄의 페타바이트 플랫폼을 그대로 옮긴 우대 사항입니다.[42] 회사의 텔레메트리 저장소는 옆으로 늘리는(서버를 더 붙이는) 설계였습니다.[5]",
+   "actually": {
+    "items": [
+     "**나누기** — 기체 id·시간으로 데이터를 쪼개 여러 서버에 흩는다. 키를 잘못 고르면 한 서버에만 몰린다.[37]{추론}",
+     "**미리 요약하기** — 1초 값을 1분·1시간 요약으로 미리 만들어 긴 기간 조회가 읽을 양을 줄인다(아래 예).{추론}",
+     "**최적화** — 압축, 자주 읽는 최근 데이터만 빠른 저장소에, 조회 실행 계획 보기.[19]{추론}",
+     "**측정** — 쓰기 지연·조회 시간·저장 용량을 숫자로 재고, 바꾼 뒤에 다시 잰다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "하루치를 다 읽을까, 1분 요약을 읽을까",
+     "body": "가상의 배터리 전압 하루치(1초마다)를 1분 칸으로 미리 요약하면 읽을 줄이 60배 줄어듭니다(직접 돌린 출력). 실제 팀의 요약 방식은 공개되지 않았습니다.{추론}",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\nraw = [(t, 28.0 + random.gauss(0, 0.05)) for t in range(86_400)]\nrollup = {}\nfor t, v in raw:\n    m = t // 60\n    lo, hi, s, n = rollup.get(m, (v, v, 0.0, 0))\n    rollup[m] = (min(lo, v), max(hi, v), s + v, n + 1)\nprint(f\"원본 점: {len(raw):,}개\")\nprint(f\"1분 요약(최소·최대·평균): {len(rollup):,}줄 → {len(raw)//len(rollup)}배 적게 읽는다\")\nlo, hi, s, n = rollup[600]\nprint(f\"10:00 칸 → 최소 {lo:.2f} V, 최대 {hi:.2f} V, 평균 {s/n:.2f} V\")\n\n# 원본 점: 86,400개\n# 1분 요약(최소·최대·평균): 1,440줄 → 60배 적게 읽는다\n# 10:00 칸 → 최소 27.89 V, 최대 28.10 V, 평균 28.00 V"
+    }
+   ],
+   "how_far": "우대 사항입니다.[42] **데이터를 어떤 키로 나눴고, 왜 그 키였으며, 바꾼 뒤 무엇이 몇 배 빨라졌는지 숫자로 말할 수 있으면** 충분한 이야깃거리입니다.{추론}",
+   "refs": [
+    5,
+    19,
+    37,
+    42
+   ],
+   "study": [
+    "ddia",
+    "kafka-book",
+    "pg-explain"
    ]
   },
   {
@@ -952,6 +1136,82 @@
    "title": "The Linux Command Line (William Shotts, 무료 공개판)",
    "url": "https://linuxcommand.org/tlcl.php",
    "kind": "reference"
+  },
+  {
+   "n": 42,
+   "title": "SpaceX 채용 · Software Engineer, Telemetry - Top Secret Clearance (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8656274002?gh_jid=8656274002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "우리 수집본으로 읽음 — Starlink 소개(사용자 900만+), 업무 5·자격 3(+추가 요건: 인가·약물 검사·근무·ITAR)·우대 4, Level 1 $125,000~$160,000 · Level 2 $145,000~$195,000, 인가 보유자는 기밀 사업 브리핑 뒤 10%(연 최대 $20,000) 추가, 복리후생 문단"
+  },
+  {
+   "n": 43,
+   "title": "SpaceX 채용 · Software Engineer, Telemetry (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8656526002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "인가 요건이 없는 같은 업무 공고 — 업무·자격·우대 문장이 같다, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000"
+  },
+  {
+   "n": 44,
+   "title": "SpaceX 채용 · Infrastructure Engineer (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966178002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "여러 데이터센터에 나눠 둔 분산 시스템, 페타바이트급 베어메탈(가상화 없이 실제 서버) 클러스터 관리, 온프레미스 Kubernetes·Istio, 하드웨어·네트워크 장애 찾기"
+  },
+  {
+   "n": 45,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05-10",
+   "note": "Dragon 소프트웨어 개발 리드 인터뷰 — 텔레메트리는 20~100ms 마다 오는 키·값 흐름, 운영자가 그 값을 보고 명령을 정한다(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 46,
+   "title": "Sift · Why We Left SpaceX to Solve the Biggest Challenge in Hardware Engineering",
+   "url": "https://www.siftstack.com/mission-critical/why-we-built-sift",
+   "kind": "reference",
+   "date": "2024-06-11",
+   "note": "SpaceX 출신 창업자의 글 — 시험 비행 한 번에 테라바이트 텔레메트리, 회사마다 사내 텔레메트리 도구를 따로 짓고 고친다. 회사 공식 자료가 아니라 전 직원이 차린 회사의 글(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 47,
+   "title": "SpaceX 채용 · IT Infrastructure Engineer, Virtualization & Storage (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8875925002",
+   "kind": "posting",
+   "note": "시뮬레이션·텔레메트리용 엑사바이트급 파일시스템, 고성능·용량·보관·백업 층(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 48,
+   "title": "SpaceX 채용 · New Graduate Engineer, Security Software - '26/'27 (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8802897002",
+   "kind": "posting",
+   "date": "2026-09-11 게시",
+   "note": "스타실드 = 스타링크 기술·발사 능력으로 국가 안보 지원, 정부용 지구 관측·통신·탑재체 호스팅, 최고 기밀 인가 필수, 인가 보유자는 기밀 사업 투입 뒤 10%(연 최대 $20,000) 추가(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 49,
+   "title": "eCFR · 32 CFR Part 117 (NISPOM)",
+   "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-D/part-117",
+   "kind": "reference",
+   "note": "정부가 인가 적격 판정, 회사는 직원·고용 예정자에 대해서만 신청"
+  },
+  {
+   "n": 50,
+   "title": "Wikipedia · Sensitive compartmented information",
+   "url": "https://en.wikipedia.org/wiki/Sensitive_compartmented_information",
+   "kind": "reference",
+   "note": "SCI 는 등급이 아니라 통제 체계"
+  },
+  {
+   "n": 51,
+   "title": "eCFR · DFARS 252.223-7004 Drug-Free Work Force",
+   "url": "https://www.ecfr.gov/current/title-48/chapter-2/subchapter-H/part-252/subpart-252.2/section-252.223-7004",
+   "kind": "reference",
+   "note": "국방부 계약 회사의 약물 없는 직장 프로그램 — 민감한 직위 직원 검사"
   }
  ],
  "caveat": "이 팀의 내부 구조(화면 구성, 명령 경로, DB 구성, 전송 방식)는 공개되지 않았습니다. 회사 근거는 이 공고·같은 팀 Level 1~2 공고·예전 Constellation Tools 공고(제3자 게시판 사본)·같은 조직 위성 운영 공고·2021년 Stack Overflow 인터뷰 세 편·2020년 Dragon 화면 문답 기사입니다. 인터뷰는 4~5년 전이라 지금 기술과 다를 수 있습니다. 안전 장치·경보 관리는 공정 산업 지침과 업계 일반 방법으로 '보통 이런 것'을 보였고 예제 숫자는 가상입니다. 회사 발표 영상은 찾지 못했습니다.",
@@ -1252,6 +1512,17 @@
    "level": "입문",
    "url": "https://linuxcommand.org/tlcl.php",
    "why": "우대 Linux 줄 — 셸·프로세스·로그 읽기. 당직 때 서버에 들어가 원인을 찾는 기본기."
+  },
+  {
+   "id": "so-blog-flight",
+   "title": "Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "why": "위성·로켓 팀과 일하기 줄 — 로켓 쪽 텔레메트리가 어떤 흐름이고 운영자가 그걸로 무엇을 정하는지 회사 사람의 말로 읽는다."
   }
  ],
  "study_path": [
@@ -1348,6 +1619,14 @@
     "value": "주식 또는 장기 현금 보상 · 재량 보너스 · 직원 주식 할인 구매",
     "basis": "공고 · 2026년",
     "note": "받을 수 '있다'고 적었다 [1]"
+   },
+   {
+    "label": "같은 팀 텔레메트리 Top Secret 판 Level 1~2 · 호손",
+    "value": "연 $125,000 ~ $195,000 (등급 둘) + 인가 수당",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Level 1 $125,000~$160,000, Level 2 $145,000~$195,000 — 인가 보유자는 기밀 사업 브리핑 뒤 10%(연 최대 $20,000) 추가 [42]"
    }
   ],
   "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 금액이 나와 있습니다.[30] 회사 전체 평균 급여는 공시에서 찾지 못해 싣지 않았습니다."
