@@ -1,0 +1,1458 @@
+{
+ "id": "spacex-ai-software-engineer-starship-launch-engineering",
+ "company": "SpaceX",
+ "role": "AI Software Engineer",
+ "team": "Starship Launch Engineering",
+ "jobs": [
+  "ats-greenhouse:spacex:8979474002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십 **발사대(타워·발사 마운트)를 설계·해석·시험·운영하는 기계·구조 엔지니어**가 매일 쓰는 AI 도구·에이전트를 만들고, 모델이 좋아질수록 무엇을 AI 에 맡길지 팀의 길을 정하는 자리입니다.[1]",
+  "env": "텍사스 스타베이스 현장 출근.[1] 사용자는 타워 팔로 부스터를 붙잡는 발사대를 만드는 엔지니어이고[2][8], 이어 붙일 도구는 CAD·FEA(ANSYS·FEMAP)·PLM·사내 데이터, 연결은 MCP 서버입니다.[1] Python·Linux·Docker·Kubernetes 를 씁니다.[1]",
+  "oneline": "모델을 만드는 자리가 아니라 **엔지니어의 계산·검토·고장 찾기를 AI 로 줄이고, 그 답을 믿을 수 있게 기록·평가·사람 검토를 붙이는** 자리."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Work directly with mechanical and structural engineers to understand how they work, identify high-leverage AI opportunities, and define measurable success criteria.",
+   "short": "발사대 기계·구조 엔지니어 옆에서 일하는 법을 보고, AI 가 시간을 가장 많이 줄일 자리와 '성공'의 숫자를 정하는 일.",
+   "why": "이 팀은 스타십 발사·회수를 받치는 발사대 기계장치와 구조물을 설계·제작·운영하고, 이 자리는 그 엔지니어들이 쓸 AI 시스템을 만든다고 공고가 적었습니다.[1] 같은 팀 기계 엔지니어 공고를 보면 그들의 일은 타워·발사 마운트의 용접 구조물, 대형 기계장치, 유압·극저온 계통 설계와 구조·동역학·열·유체 해석입니다.[2] 사용자의 일을 모르면 AI 를 어디에 붙일지 고를 수 없습니다. {추론}",
+   "actually": {
+    "intro": "사용자 쪽 일감은 같은 팀 공고에서, 성공 기준을 정하는 법은 평가 글에서 왔습니다.",
+    "items": [
+     "**사용자** — 타워·발사 마운트·시험대를 설계부터 운영까지 맡는 기계 엔지니어, 강재·콘크리트 계산을 하는 구조 엔지니어.[2][3]",
+     "**시간이 새는 곳 찾기** — 같은 계산을 매번 손으로 다시 하는 곳, 지난 고장 기록을 사람이 뒤지는 곳, 시험 데이터를 눈으로 훑는 곳. {추론}",
+     "**성공 기준을 먼저** — '설계 검토 준비 3시간 → 1시간, 놓친 지난 교훈 0건'처럼 잴 수 있게 적는다. 평가가 없으면 문제를 운영에서야 안다.[13][25]",
+     "**정답은 엔지니어가** — 무엇이 맞는 계산·판정인지는 그 분야 엔지니어가 정하고, 개발자는 그 판단을 시험 문제와 채점 규칙으로 옮긴다.[13]"
+    ]
+   },
+   "how_far": "정하는 것은 쓰는 엔지니어이고, 이 자리는 그 요구를 **측정 가능한 기준과 첫 시제품**으로 바꾸는 데까지 맡습니다. 공고가 항공우주 경험은 필요 없다고 적었으니, 처음엔 엔지니어 옆에서 말을 배우는 것이 일입니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    13,
+    25
+   ],
+   "study": [
+    "anth-evals",
+    "hamel-evals",
+    "ai-eng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and ship AI tools, agents, and workflows for engineering work, including design and analysis support, hand calculations, FEA setup and post-processing, design reviews,",
+   "short": "설계·해석 지원, 손계산, FEA 준비와 결과 정리, 설계 검토를 돕는 AI 도구·에이전트를 만들어 내놓는 일.",
+   "why": "공고가 이 자리의 첫째 책임을 '매일의 엔지니어링 일에 쓰이는 실제 AI 시스템을 만들어 내놓는 것'으로 적고 일감을 하나씩 나열했습니다.[1] 발사대 팀의 목표는 쏘고 나서 손볼 것 없이 바로 다시 쏘는 발사대라서[2], 설계·검토·이상 처리 속도가 곧 발사 간격입니다. {추론}",
+   "actually": {
+    "intro": "공고에 적힌 일감 하나하나가 보통 어떤 도구가 되는지입니다.",
+    "items": [
+     "**손계산(hand calculation)** — 응력·안전 여유 같은 공식 계산. 모델이 직접 셈하지 않고 검증된 계산 함수를 **도구로 부르게** 한다.[9][10]",
+     "**FEA 준비·후처리** — 유한요소 해석(부품을 작은 조각으로 나눠 힘을 계산하는 방법)의 하중·경계 조건 입력 초안, 결과에서 최대 응력·여유 뽑아 표로. ANSYS 는 Python 으로 해석기를 부르는 PyMAPDL 을 낸다.[23]",
+     "**설계 검토** — 도면·계산서를 지난 검토 지적과 기준표에 맞춰 빠진 항목을 짚는 초안. 같은 회사 신뢰성 팀은 설계 검토(PDR·CDR)에 참여해 위험을 찾는다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "모델이 직접 셈하지 않게 — 손계산 도구",
+     "body": "얇은 원통의 둘레 응력 σ=P·r/t 와 안전 여유를 계산하는 도구입니다. 글자로 섞인 단위('36ksi')나 공식이 맞지 않는 두꺼운 벽은 **답하지 않고 이유를 돌려줘** 엔지니어에게 넘깁니다(직접 돌린 출력: 첫 호출 sigma 12000 psi · margin 1.143, 둘째 '양수여야 한다', 셋째 't/r > 0.1 - 얇은 벽 공식을 쓸 수 없다'). 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "# 에이전트에게 줄 '손계산 도구' — 입력 형식을 검사하고, 계산 근거를 같이 돌려준다\nimport json\n\ndef hoop_stress_margin(pressure_psi, radius_in, wall_in, allowable_psi, factor_of_safety=1.4):\n    \"\"\"얇은 원통의 둘레 응력 sigma = P*r/t 와 안전 여유 MS = allowable/(FS*sigma) - 1.\"\"\"\n    for name, v in [(\"pressure_psi\", pressure_psi), (\"radius_in\", radius_in),\n                    (\"wall_in\", wall_in), (\"allowable_psi\", allowable_psi)]:\n        if not isinstance(v, (int, float)) or v <= 0:\n            return {\"ok\": False, \"error\": f\"{name} 는 양수여야 한다: {v!r}\"}\n    if wall_in / radius_in > 0.1:                      # 얇은 벽 가정이 깨지면 답하지 않는다\n        return {\"ok\": False, \"error\": \"t/r > 0.1 - 얇은 벽 공식을 쓸 수 없다, 엔지니어 검토 필요\"}\n    sigma = pressure_psi * radius_in / wall_in\n    ms = allowable_psi / (factor_of_safety * sigma) - 1\n    return {\"ok\": True, \"sigma_psi\": round(sigma), \"margin\": round(ms, 3),\n            \"formula\": \"sigma=P*r/t, MS=allow/(FS*sigma)-1\", \"inputs\": [pressure_psi, radius_in, wall_in, allowable_psi, factor_of_safety]}\n\n# 모델이 도구를 부를 때 보내는 인자(JSON) — 세 번 불렀다고 치자\ncalls = [\n    {\"pressure_psi\": 100, \"radius_in\": 30, \"wall_in\": 0.25, \"allowable_psi\": 36000},\n    {\"pressure_psi\": 100, \"radius_in\": 30, \"wall_in\": 0.25, \"allowable_psi\": \"36ksi\"},   # 단위를 글자로 섞음\n    {\"pressure_psi\": 100, \"radius_in\": 3, \"wall_in\": 0.5, \"allowable_psi\": 36000},       # 두꺼운 벽\n]\nfor c in calls:\n    print(json.dumps(hoop_stress_margin(**c), ensure_ascii=False))"
+    }
+   ],
+   "how_far": "'내놓는다(ship)'가 요점입니다 — 시연이 아니라 엔지니어가 **매일 쓰는 도구**까지 가야 합니다.[1] 계산·판정의 최종 책임은 엔지니어에게 남기고, 도구는 초안·근거·빠진 것을 보여 주는 데까지가 보통입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    9,
+    10,
+    23
+   ],
+   "study": [
+    "anth-agents",
+    "anth-tools",
+    "pymapdl",
+    "mika"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "issue disposition, test and operational data review, and search of prior designs, failures, and lessons learned.",
+   "short": "이상 처리 기록, 시험·운영 데이터 검토, 지난 설계·고장·교훈 검색을 AI 로 돕는 일 — 같은 실수를 되풀이하지 않게.",
+   "why": "발사대 팀의 목표는 쏘고 나서 손볼 것 없이 바로 다시 쏘는 발사대라[2], 발사 뒤 발견된 문제를 빨리 처리하고 지난 교훈을 놓치지 않는 것이 발사 간격을 줄입니다. {추론} 같은 회사 신뢰성 팀은 근본 원인·시정 조치와 데이터로 품질 문제를 줄 세우는 일을 맡습니다.[4]",
+   "actually": {
+    "items": [
+     "**이상 처리(issue disposition)** — 부적합·고장이 나면 원인·조치·'그대로 쓰나 고치나' 판정을 남긴다. AI 는 비슷한 지난 건과 초안을 붙인다.[4] {추론}",
+     "**시험·운영 데이터 검토** — 정지 연소·발사 뒤 센서 기록에서 평소와 다른 구간을 먼저 짚어 엔지니어에게 보인다. 같은 회사 AI 데이터 팀도 비행·시험 데이터 자동 검토를 일감으로 든다.[6]",
+     "**지난 고장·교훈 검색** — NASA 는 교훈 데이터베이스(LLIS)가 잘 안 쓰인다는 감사를 받았고[22], 안전·교훈 보고서를 자연어 처리로 찾는 공개 도구 MIKA 를 만들었다.[21]",
+     "**검색 방식** — 질문과 비슷한 기록을 찾아 붙여 답하게 한다(RAG).[20] 낱말 검색은 표현이 다르면 놓친다(아래 예)."
+    ]
+   },
+   "examples": [
+    {
+     "title": "지난 고장 기록 찾기 — 낱말 검색의 기준선",
+     "body": "낱말 가중치(TF-IDF)만으로도 '용접 균열' 질문은 LL-02 를 0.38 로 찾습니다. 그러나 'leaking·cold' 는 기록의 'leak·cryogenic' 과 글자가 달라 점수가 0.26 에 그칩니다(직접 돌린 출력). 의미 검색(임베딩)을 붙이기 전에 이런 기준선부터 재 두면 나아졌는지 말할 수 있습니다.[20] 기록은 가상입니다. {추론}",
+     "lang": "python",
+     "code": "# 지난 고장·교훈 검색: 낱말 가중치(TF-IDF) 코사인으로 비슷한 기록 찾기 — 의미 검색 전의 기준선\nimport math, re\nfrom collections import Counter\n\nlessons = {\n    \"LL-01\": \"hydraulic actuator seal leak after cryogenic exposure on launch mount clamp\",\n    \"LL-02\": \"weld crack found at tower arm pin joint during inspection after catch\",\n    \"LL-03\": \"quick disconnect failed to release at T-0 due to ice buildup\",\n    \"LL-04\": \"flame deflector steel plate erosion after static fire, water flow too low\",\n    \"LL-05\": \"arm carriage cable wear on tower after repeated lifts\",\n}\n\ndef toks(s): return re.findall(r\"[a-z0-9-]+\", s.lower())\ndocs = {k: Counter(toks(v)) for k, v in lessons.items()}\ndf = Counter(t for c in docs.values() for t in c)\nN = len(docs)\ndef vec(c): return {t: n * math.log((N + 1) / (df.get(t, 0) + 1)) for t, n in c.items()}\ndef cos(a, b):\n    num = sum(a[t] * b.get(t, 0) for t in a)\n    den = math.sqrt(sum(v * v for v in a.values())) * math.sqrt(sum(v * v for v in b.values()))\n    return num / den if den else 0.0\n\nvecs = {k: vec(c) for k, c in docs.items()}\nfor q in [\"crack in weld near arm pin\", \"clamp actuator leaking hydraulic fluid when cold\"]:\n    qv = vec(Counter(toks(q)))\n    top = sorted(((cos(qv, v), k) for k, v in vecs.items()), reverse=True)[:2]\n    print(q, \"->\", [(k, round(s, 2)) for s, k in top])"
+    }
+   ],
+   "how_far": "판정과 근본 원인의 책임은 엔지니어·신뢰성 팀에 있고[4], 도구는 **비슷한 지난 건과 근거를 빠짐없이 보여 주는 것**까지입니다. 찾았어야 할 기록을 놓친 비율을 재는 것이 최소선입니다. {추론}",
+   "refs": [
+    2,
+    4,
+    6,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "mika",
+    "hamel-evals",
+    "ai-eng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Integrate models and agents with engineering tools (CAD, FEA such as ANSYS or FEMAP, and PLM), internal services, and company data,",
+   "short": "모델·에이전트를 CAD·FEA(ANSYS·FEMAP)·PLM 같은 엔지니어링 프로그램과 사내 서비스·데이터에 잇는 일.",
+   "why": "엔지니어의 일이 CAD(설계 프로그램)·FEA·PLM(부품·도면의 판과 승인 이력을 관리하는 시스템) 안에 있어서, AI 가 그 안을 못 보면 도울 수 없습니다.[1] 같은 회사 AI 데이터 엔지니어링 팀도 MCP 서버·RAG·텔레메트리 파이프라인을 도구로 든다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**FEA 프로그램 잇기** — ANSYS 는 PyMAPDL 로 해석기를 Python 에서 부르고[23], FEMAP 은 COM 방식 API 가 있어 VB 외 언어로도 부를 수 있다.[24]",
+     "**PLM·CAD** — 부품 번호로 도면·판·변경 이력을 읽는 도구. 쓰기(판 올리기·승인)는 사람 흐름에 남긴다. {추론}"
+    ]
+   },
+   "how_far": "상용 프로그램의 라이선스·서버 설치는 IT 쪽 일이고, 이 자리는 **API 를 감싸 에이전트가 안전하게 부를 수 있는 도구**로 만드는 데까지입니다. {추론} CAD·FEA 를 써 본 경험은 우대사항 끝의 'a plus' 일 뿐입니다.[1]",
+   "refs": [
+    1,
+    6,
+    23,
+    24
+   ],
+   "study": [
+    "pymapdl",
+    "femap-api",
+    "cs329z-tools"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "including Model Context Protocol (MCP) servers and other interfaces with well-scoped access to the required data and actions.",
+   "short": "MCP 서버 같은 연결 통로를 만들되, 필요한 데이터와 동작에만 접근하게 좁히는 일.",
+   "why": "같은 회사 AI 데이터 엔지니어링 팀도 MCP 서버를 도구로 듭니다.[6] 에이전트가 도면을 바꾸거나 승인을 누를 수 있으면 실수 한 번이 하드웨어 기록에 남습니다 — 그래서 공고가 '잘 좁힌 접근'을 붙였습니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**MCP** — 도구·자료를 모델 앱에 붙이는 공개 규격. 서버 하나를 만들면 여러 모델 앱이 같이 쓴다.[16]",
+     "**좁히기** — 도구마다 읽기/쓰기를 나누고 필요한 데이터만 연다. MCP 보안 권고는 과한 권한·토큰 넘겨주기·확인 없는 실행을 위험으로 꼽는다.[17]",
+     "**쓰기는 사람에게** — PLM 의 판 올리기·승인 같은 동작은 사람 확인을 거치게 한다. {추론}",
+     "**도구 설계** — 이름을 겹치지 않게 묶고 응답을 짧게. 도구도 평가로 다듬는다.[10]"
+    ]
+   },
+   "how_far": "상용 프로그램 설치·라이선스는 IT 쪽이고, 이 자리는 **API 를 감싸 에이전트가 안전하게 부를 수 있는 도구**로 만드는 데까지입니다. {추론}",
+   "refs": [
+    1,
+    6,
+    10,
+    16,
+    17
+   ],
+   "study": [
+    "mcp",
+    "anth-tools"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Architect and own production systems for agentic workflows, tool use, retrieval, and long-context applications,",
+   "short": "에이전트 흐름·도구 호출·검색·긴 문맥을 쓰는 운영 시스템을 설계하고 맡는 일.",
+   "why": "공고가 이 자리를 '운영 시스템을 설계하고 소유한다'고 적었습니다.[1] 발사대 하드웨어 판단에 쓰이는 도구라 틀린 답이 조용히 지나가면 안 됩니다 — 그래서 신뢰성·안전·추적성이 '요구 사항'으로 들어갔습니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**흐름부터 단순하게** — 정해진 순서(작업 흐름)로 되는 일은 그렇게 두고, 단계가 그때그때 달라질 때만 에이전트에게 맡긴다.[9]",
+     "**검색(retrieval)** — 질문과 비슷한 문서를 찾아 붙여 답하게 한다(RAG). 답에 근거 문서를 달 수 있다.[20]",
+     "**긴 문맥** — 문맥이 길수록 가운데 놓인 정보를 놓치기 쉽다.[19] 그래서 필요한 것만 골라 넣고, 오래된 대화는 요약한다.[11]"
+    ]
+   },
+   "how_far": "여러 방식을 다 쓰는 것이 아니라, 일마다 **가장 단순한 구조**를 고르는 판단이 요점입니다.[9] {추론}",
+   "refs": [
+    1,
+    9,
+    11,
+    19,
+    20
+   ],
+   "study": [
+    "anth-agents",
+    "anth-context",
+    "cs329z-tools"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "from design and evaluation through deployment, monitoring, and iteration, with reliability, safety, and traceability as requirements.",
+   "short": "설계·평가부터 배포·감시·개선까지 맡되, 신뢰성·안전·추적성을 조건으로 두는 일.",
+   "why": "공고가 '소유한다'고 적어 만든 사람이 운영까지 맡습니다.[1] 발사대 하드웨어 판단에 쓰이는 도구라 틀린 답이 조용히 지나가면 안 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "**배포 전** — 평가 묶음을 통과해야 내보낸다.[13]",
+     "**감시** — 실행 기록에서 응답 시간·오류·비용을 본다.[18]",
+     "**되풀이** — 모델 판이 바뀌면 회귀 평가를 다시 돌린다.[13]",
+     "**추적성** — 답마다 근거·모델 판·프롬프트 판을 같이 남긴다(업무 ⑥). {추론}"
+    ]
+   },
+   "how_far": "최소선은 **어느 단계가 틀렸는지 기록으로 답할 수 있는 구조** — 검색이 못 찾았나, 도구가 실패했나, 모델이 잘못 읽었나. {추론}",
+   "refs": [
+    1,
+    13,
+    18
+   ],
+   "study": [
+    "otel-genai",
+    "hamel-evals",
+    "anth-evals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop evaluations, benchmarks, representative datasets, and automated graders for real engineering tasks; confirm that scores agree with expert judgment;",
+   "short": "실제 엔지니어링 과제로 평가·벤치마크·데이터셋·자동 채점기를 만들고, 점수가 전문가 판단과 맞는지 확인하는 일.",
+   "why": "모델은 같은 입력에도 답이 흔들려서 '좋아 보인다'로는 나아졌는지 알 수 없습니다.[13] 공고가 '점수가 전문가 판단과 맞는지 확인'과 '오해를 부르는 결과 조사'를 같은 줄에 묶은 이유입니다.[1]",
+   "actually": {
+    "items": [
+     "**과제 모으기** — 지난 설계 검토·이상 처리 기록에서 실제 질문과 엔지니어의 답을 뽑아 시험 문제로. {추론}",
+     "**채점기 세 종류** — 코드로 확인(계산값 오차·표 형식), 모델이 채점(LLM-as-judge), 사람이 채점.[13]",
+     "**모델 채점의 버릇** — 앞에 나온 답·긴 답·자기 답을 편드는 편향이 보고됐다.[14]",
+     "**전문가와 맞추기** — 같은 답을 엔지니어와 채점기가 따로 매기고 일치율과 코헨 카파(우연히 맞는 몫을 뺀 일치도)를 본다.[36]"
+    ]
+   },
+   "how_far": "공개 벤치마크가 아니라 **이 팀 일에 맞는 시험지**를 직접 만드는 쪽입니다. 문제 수십 건으로 시작해 실패 사례를 계속 더하는 것이 보통의 출발입니다.[13][25] {추론}",
+   "refs": [
+    1,
+    13,
+    14,
+    25,
+    36
+   ],
+   "study": [
+    "anth-evals",
+    "llm-judge",
+    "cs329z-tbench"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "and investigate misleading results and other evaluation failures.",
+   "short": "점수가 속이는 경우 — 오해를 부르는 결과와 그 밖의 평가 실패를 파고드는 일.",
+   "why": "채점기가 틀리면 엉뚱한 쪽으로 '개선'하게 됩니다.[13] 공고가 점수 확인과 평가 실패 조사를 한 줄에 묶었습니다.[1]",
+   "actually": {
+    "items": [
+     "**우연** — 문제 수가 적으면 몇 점 차이는 우연이다. 짝지은 비교와 신뢰구간을 같이 적는다.[15]",
+     "**채점기 버릇** — 모델 채점은 긴 답·먼저 나온 답을 편든다.[14]",
+     "**채점기 빈틈** — 정답 형식만 맞으면 통과시키는 채점기는 틀린 계산도 통과시킨다. 실패한 실행 기록을 직접 읽어 찾는다.[13][25]",
+     "**문제 섞임** — 평가 문제가 프롬프트 예시나 검색 자료에 들어가 있으면 점수가 부푼다. {추론}"
+    ]
+   },
+   "how_far": "'점수가 올랐다'는 보고 앞에 **'왜 올랐는지 실패 사례로 확인했다'**를 붙일 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    13,
+    14,
+    15,
+    25
+   ],
+   "study": [
+    "errorbars",
+    "llm-judge",
+    "hamel-evals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Capture execution traces and results so engineers can review, debug, and trust AI outputs, and define structured human review for decisions that affect flight and ground hardware.",
+   "short": "AI 가 한 일을 전부 기록해 엔지니어가 따라가 볼 수 있게 하고, 비행·지상 하드웨어에 닿는 결정엔 사람 검토 절차를 넣는 일.",
+   "why": "이 팀의 결정은 타워·발사 마운트처럼 비행체를 붙잡고 놓는 하드웨어에 닿습니다.[2] 2024년 10월 다섯 번째 시험 비행에서 타워 팔이 슈퍼 헤비 부스터를 처음 붙잡았고, 그 시도 전에 기체·발사대 조건 수천 가지를 확인하고 비행 책임자가 직접 명령해야 했습니다.[8] AI 결과가 그 판단에 섞이려면 근거를 따라갈 수 있어야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**실행 기록(trace)** — 모델 호출·도구 호출·입력·출력·시간을 한 줄로 이어 남긴다. OpenTelemetry 가 생성형 AI 호출의 공통 이름표를 정해 두었다.[18]",
+     "**답에 근거 달기** — 어떤 문서·계산·모델 판으로 나온 답인지 같이 저장한다. {추론}",
+     "**짜인 사람 검토** — 'AI 초안 → 담당 엔지니어 승인 → 책임자 배포'처럼 누가 언제 무엇을 승인하는지 정해 둔다. NIST AI 위험관리 체계는 사람 감독을 다스리기·측정 기능에 넣는다.[29]",
+     "**고칠 수 없는 기록** — 검토 기록을 나중에 고치면 드러나게 한다(아래 예)."
+    ]
+   },
+   "examples": [
+    {
+     "title": "검토 결정을 고쳐 쓰면 드러나는 기록",
+     "body": "줄마다 앞 줄의 해시를 물고 가게 남기면, 나중에 누가 검토 결정 하나를 고쳤을 때 그 줄부터 사슬이 깨집니다(직접 돌린 출력: '기록 온전함' → '1번째 줄에서 깨짐'). 실제 운영에서는 쓰기만 되는 저장소·서명과 함께 씁니다. {추론}",
+     "lang": "python",
+     "code": "# 사람 검토 기록을 고쳐 쓰면 드러나게: 줄마다 앞 줄의 해시를 물고 가는 감사 기록(hash chain)\nimport hashlib, json\n\ndef add(log, entry):\n    prev = log[-1][\"hash\"] if log else \"0\" * 8\n    body = json.dumps(entry, sort_keys=True, ensure_ascii=False)\n    log.append({**entry, \"prev\": prev, \"hash\": hashlib.sha256((prev + body).encode()).hexdigest()[:8]})\n\ndef verify(log):\n    prev = \"0\" * 8\n    for i, row in enumerate(log):\n        entry = {k: v for k, v in row.items() if k not in (\"prev\", \"hash\")}\n        body = json.dumps(entry, sort_keys=True, ensure_ascii=False)\n        if row[\"prev\"] != prev or row[\"hash\"] != hashlib.sha256((prev + body).encode()).hexdigest()[:8]:\n            return f\"{i}번째 줄에서 깨짐\"\n        prev = row[\"hash\"]\n    return \"기록 온전함\"\n\nlog = []\nadd(log, {\"step\": \"ai_draft\", \"model\": \"m-v3\", \"prompt\": \"p-v12\", \"out\": \"MS=+0.29 (clamp bolt)\"})\nadd(log, {\"step\": \"review\", \"who\": \"struct-eng-07\", \"decision\": \"approve_with_note\"})\nadd(log, {\"step\": \"release\", \"who\": \"lead-02\", \"target\": \"launch mount clamp\"})\nprint(verify(log))\nlog[1][\"decision\"] = \"approve\"          # 나중에 누가 검토 결정을 고쳐 쓰면\nprint(verify(log))"
+    }
+   ],
+   "how_far": "어떤 결정에 사람 검토가 필요한지는 엔지니어링·신뢰성 쪽이 정하고[4], 이 자리는 그 절차가 **시스템에서 건너뛸 수 없게** 만드는 데까지입니다. {추론}",
+   "refs": [
+    2,
+    4,
+    8,
+    18,
+    29
+   ],
+   "study": [
+    "otel-genai",
+    "nist-rmf",
+    "hamel-evals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define the team's AI roadmap as model capability increases, prototype new engineering workflows, and turn the ones that work into reliable tools.",
+   "short": "모델이 좋아질수록 무엇을 자동화하고 무엇을 엔지니어에게 남길지 팀의 AI 로드맵을 정하고, 시험 삼아 만든 것 중 되는 것을 도구로 굳히는 일.",
+   "why": "공고가 이 자리의 둘째 책임을 '모델 능력이 커질수록 팀이 AI 를 어떻게 쓸지 — 무엇을 자동화하고, 무엇을 엔지니어에게 남기고, 둘을 어떻게 합칠지 — 정하는 것'으로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**나눠 보기** — 일을 '모델 혼자 해도 됨 / 초안만 / 사람만'으로 나누고, 평가 점수로 칸을 옮긴다. {추론}",
+     "**빠른 시제품** — 몇 주짜리 시험판을 엔지니어 몇 명에게 써 보게 하고, 평가 점수와 실제 사용량으로 살릴지 정한다.[25] {추론}",
+     "**되는 것만 굳히기** — 살린 것은 테스트·감시·권한을 붙여 운영 도구로 옮긴다.[9]"
+    ]
+   },
+   "how_far": "로드맵은 문서보다 **'이 일은 지금 모델로 몇 점이라 초안까지만'처럼 숫자를 붙인 판단**이 설득력 있습니다. {추론}",
+   "refs": [
+    1,
+    9,
+    25
+   ],
+   "study": [
+    "anth-agents",
+    "ai-eng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Stay current with model and tooling advances, bring useful capabilities into the team's systems, and work with infrastructure, security, and other SpaceX AI teams on data handling, auditability, and secure deployment.",
+   "short": "새 모델·도구 소식을 따라가 쓸 만한 것을 들이고, 인프라·보안·다른 사내 AI 팀과 데이터 처리·감사·안전한 배포를 맞추는 일.",
+   "why": "SpaceX 는 2026년 2월 xAI 와 합쳤고[35], 회사 안에 AI 데이터 엔지니어링·Starshield AI 보안 같은 AI 팀이 여럿 있습니다.[6][7] 발사대 기술 자료는 수출 규제(ITAR) 대상이라 어느 모델·서버로 보낼 수 있는지가 보안 문제입니다.[30] {추론}",
+   "actually": {
+    "items": [
+     "**따라가기** — 새 모델이 나오면 팀 평가 묶음으로 바로 돌려 보고 숫자로 비교한다.[13] {추론}",
+     "**데이터 처리** — 어떤 자료를 어느 모델로 보낼 수 있나, 보관·삭제. {추론}",
+     "**안전한 배포** — 컨테이너 격리·역할 기반 권한(RBAC)으로 에이전트가 필요한 것만 건드리게.[26][27]",
+     "**감사 가능** — 누가 무엇을 물었고 무엇이 나갔나를 남긴다.[29]"
+    ]
+   },
+   "how_far": "규칙은 보안·인프라 팀이 정하고, 이 자리는 그 규칙을 **자기 시스템에서 지키는 것**과 다른 팀의 좋은 것을 가져다 쓰는 것까지입니다. {추론}",
+   "refs": [
+    6,
+    7,
+    13,
+    26,
+    27,
+    29,
+    30,
+    35
+   ],
+   "study": [
+    "nist-rmf",
+    "book-docker",
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, data science, engineering, math, or physics; OR 4+ years of professional experience building and training AI/ML systems in lieu of a degree.",
+   "short": "컴퓨터·데이터·공학·수학·물리 학사, 또는 학위 대신 AI/ML 시스템을 만든 실무 4년 이상.",
+   "why": "같은 회사 기체 엔지니어링 AI 자리와 문장이 같습니다.[1][5] 경력 4년이면 학위 대신으로 쳐 실력으로 들어오는 길을 열어 두었습니다.[1]",
+   "how_far": "공고가 '항공우주 경험은 필요 없다, 탄탄한 기본기와 실제로 내놓은 기록이 필요하다'고 밝혔습니다.[1] 전공보다 아래 줄들의 1년 경험이 거름망입니다. {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "+1 years of Python programming development and debugging software on Linux.",
+   "short": "Linux 에서 Python 으로 개발·디버깅한 경험 1년 이상 — 도구·에이전트·평가 코드가 다 이 위에서 돈다.",
+   "why": "공고 기술 목록이 Python·Linux 를 꼽고, PyMAPDL 같은 해석 프로그램 연결도 Python 입니다.[1][23]",
+   "level": {
+    "basic": "가상환경·패키지 설치, 스크립트 실행, 로그 읽기, pdb 로 멈춰 보기",
+    "work": "셸에서 프로세스·파일·권한 다루기, 테스트 붙은 패키지, 프로파일링",
+    "team": "컨테이너 안에서 실패한 에이전트 실행 하나를 로그·실행 기록만으로 재현하고 고치기"
+   },
+   "how_far": "'Linux 에서 디버깅'이 포인트입니다 — 노트북이 아닌 서버·컨테이너 안에서 문제를 찾는 경험. {추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "missing-semester",
+    "pytest"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "+1 years of experience with ML framework such as PyTorch, or practical experience developing agents and model-based applications.",
+   "short": "PyTorch 같은 ML 프레임워크 1년, 또는 에이전트·모델 기반 앱을 실제로 만든 경험.",
+   "why": "이 자리의 일은 모델 학습보다 **에이전트·도구·평가** 쪽이라 '또는' 뒤의 응용 경험도 같은 값으로 받습니다.[1]",
+   "actually": {
+    "items": [
+     "**학습 쪽** — PyTorch 로 데이터 로더·학습 루프·검증을 직접 짜 본 경험.",
+     "**응용 쪽** — 모델 API 에 도구를 붙여 여러 단계를 처리하는 에이전트, MCP 서버.[9][16]"
+    ]
+   },
+   "how_far": "둘 중 하나를 **끝까지(평가 수치까지)** 해 본 결과물이 있으면 됩니다. 이 팀 일감으로는 응용 쪽이 더 바로 쓰입니다. {추론}",
+   "refs": [
+    1,
+    9,
+    16
+   ],
+   "study": [
+    "pytorch-basics",
+    "cs329z-tools",
+    "anth-agents"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "+1 years of experience building or evaluating AI/ML systems through professional work, internships, research, or substantial independent projects.",
+   "short": "AI/ML 시스템을 만들거나 평가한 경험 1년 — 회사·인턴·연구·큰 개인 프로젝트 모두 인정.",
+   "why": "공고가 '꼼꼼한 실험과 운영 시스템을 내놓은 기록'을 요구합니다.[1] 개인 프로젝트도 인정하므로 공개된 결과물이 곧 경력 증명입니다. {추론}",
+   "how_far": "'evaluating' 이 들어 있습니다 — 만든 것뿐 아니라 **어떻게 쟀는지**(평가 세트·기준선·실패 분석)를 설명할 수 있어야 합니다.[1][13] {추론}",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "anth-evals"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role requires you to be onsite. Remote and/or hybrid work will not be considered.",
+   "short": "출근 근무만 — 원격·혼합 근무는 받지 않는다.",
+   "why": "사용자인 발사대 엔지니어들이 스타베이스 현장에 있고, 타워·발사 마운트 하드웨어도 거기서 만들고 운영합니다.[2] 엔지니어 옆에서 일하는 법을 보는 것이 첫째 업무입니다.[1] {추론}",
+   "how_far": "근무지는 텍사스 남쪽 끝 스타베이스입니다(아래 위치).[1][33]",
+   "refs": [
+    1,
+    2,
+    33
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You may be asked to work extended hours/weekends dependent on launch cadence.",
+   "short": "발사 일정에 따라 늦게까지·주말에도 일할 수 있다는 조건.",
+   "why": "이 공고는 같은 회사 다른 공고의 일반 문구와 달리 **'발사 주기에 따라'** 를 붙였습니다.[1][5] 발사대 팀의 일이 발사 전후에 몰리기 때문입니다. {추론}",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.[1] 면접에서 발사 앞뒤 근무 패턴을 묻는 것이 좋습니다. {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "로켓·발사 기술은 국무부 수출 규제(ITAR)를 받고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[30] 이 자리는 발사대 설계·해석 자료를 직접 다룹니다.[1] {추론}",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 필요해 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    30
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[31]",
+   "refs": [
+    31
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[32]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    32
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Taking AI products or features from prototype through production deployment and iteration,",
+   "short": "AI 기능을 시제품에서 운영 배포·되풀이 개선까지 끌고 가 본 경험.",
+   "why": "업무 ②④의 '내놓고 소유한다'를 해 본 사람이면 바로 일할 수 있어서입니다.[1]",
+   "how_far": "규모보다 **실제 사용자가 있었고, 평가로 효과를 재고, 운영 중 고친** 한 건이면 충분한 이야깃거리입니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "anth-agents",
+    "hamel-evals"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "including system design, clean code, testing, version control, backend services, APIs, databases, and interfaces for reviewing AI outputs.",
+   "short": "시스템 설계·깨끗한 코드·테스트·Git·백엔드·API·DB, 그리고 AI 결과를 검토하는 화면까지 만든 경험.",
+   "why": "사람 검토(업무 ⑥)를 돌리려면 검토 화면과 그 뒤의 저장소가 있어야 하고, 전문가 판정이 쌓인 곳이 곧 채점기 검증 데이터가 됩니다.[1][13]",
+   "actually": {
+    "items": [
+     "**API** — 모델 결과·근거·검토 상태를 주고받는 서비스(FastAPI 등). {추론}",
+     "**DB** — 결과·검토자·판정·시각을 남기는 표.[13] {추론}",
+     "**검토 화면** — 원본·AI 답·근거를 나란히 놓고 승인/수정/반려. {추론}",
+     "**테스트** — 계산 도구·채점기에 단위 테스트. 채점기 버그는 곧 잘못된 결론이다. {추론}"
+    ]
+   },
+   "how_far": "작은 CRUD 서비스 하나를 처음부터 배포까지 해 봤으면 됩니다. {추론}",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "fastapi",
+    "pytest",
+    "missing-semester"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Docker and Kubernetes in production, including isolation, access controls, logging, and reproducibility.",
+   "short": "운영 환경의 Docker·Kubernetes 경험 — 격리·접근 통제·기록·재현성까지.",
+   "why": "에이전트는 코드·도구를 실행하므로 상자 밖을 건드리지 못하게 막아야 하고, 같은 조건으로 다시 돌릴 수 있어야 실패를 고칩니다.[1][27]",
+   "actually": {
+    "items": [
+     "**격리** — 컨테이너는 커널 이름공간·제어 그룹으로 나뉜다. root 가 아닌 사용자, 줄인 권한.[27]",
+     "**접근 통제** — RBAC 로 작업마다 필요한 권한만.[26]",
+     "**자원** — 파드마다 CPU·메모리 요청과 한도.[28]",
+     "**재현성** — 이미지 태그 고정, 실행마다 새 컨테이너. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "Dockerfile 작성, 이미지 빌드·실행, 볼륨·환경 변수",
+    "work": "kubectl 로 배포·Job, requests/limits, 로그 보기",
+    "team": "에이전트 도구 서버를 권한을 좁혀 클러스터에 올리고 실행 기록을 모으기"
+   },
+   "how_far": "클러스터 운영은 인프라 팀 몫이고, 이 자리는 **자기 서비스를 안전하게 올리는 것**까지로 보입니다. {추론}",
+   "refs": [
+    1,
+    26,
+    27,
+    28
+   ],
+   "study": [
+    "book-docker",
+    "book-k8s",
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Building agentic systems, tool-use and function-calling workflows, multi-agent orchestration, MCP servers, and integrations between AI systems and real engineering or business software.",
+   "short": "에이전트·도구 호출·여러 에이전트 협업·MCP 서버, 그리고 AI 를 실제 엔지니어링·업무 프로그램에 이은 경험.",
+   "why": "업무 ②③④를 그대로 옮긴 우대 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "**도구 호출(function calling)** — 모델이 JSON 인자로 함수를 부르고 결과를 받아 다음을 정한다.[37]",
+     "**여러 에이전트** — 지휘 에이전트가 하위 에이전트에 나눠 맡기는 방식. 공개된 사례에서 단일 에이전트보다 나았지만 토큰을 약 15배 썼다.[12]"
+    ]
+   },
+   "how_far": "모든 것을 다 해 볼 필요는 없습니다. **실제 프로그램 하나(예: 해석 도구·이슈 트래커)에 MCP 서버를 붙여 쓸 만하게 만든 경험**이 이 팀과 가장 가깝습니다. {추론}",
+   "refs": [
+    1,
+    12,
+    37
+   ],
+   "study": [
+    "mcp",
+    "anth-tools",
+    "cs329z-tools"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Also includes retrieval, structured outputs, and fine-tuning.",
+   "short": "검색·구조화 출력·미세조정도 포함 — 답을 근거와 함께, 정해진 꼴로, 필요하면 모델을 맞춰서.",
+   "why": "공고가 앞 문장에 덧붙여 이 셋을 같은 우대 범위에 넣었습니다.[1]",
+   "actually": {
+    "items": [
+     "**검색(RAG)** — 비슷한 문서를 찾아 붙여 답하게 한다.[20]",
+     "**구조화 출력** — 답을 정해진 JSON 꼴로 받아 프로그램이 바로 읽게 한다. 계산 입력·판정 기록에 쓴다.[37]",
+     "**미세조정** — 원하는 답 예시로 모델을 더 학습시킨다. 검색·프롬프트·도구로 안 될 때의 다음 수다.[9] {추론}"
+    ]
+   },
+   "how_far": "셋 다 깊을 필요는 없습니다. **검색을 붙여 근거를 다는 것**이 이 팀 일감에 가장 먼저 쓰입니다. {추론}",
+   "refs": [
+    1,
+    9,
+    20,
+    37
+   ],
+   "study": [
+    "ai-eng",
+    "trl-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of how models work and where they fail, including context management, reasoning behavior, tool-use reliability, and tradeoffs among models, prompts, tools, and data.",
+   "short": "모델이 어떻게 돌고 어디서 틀리는지 — 문맥 관리·추론·도구 호출의 불안정함, 모델·프롬프트·도구·데이터 사이의 맞바꿈을 아는 것.",
+   "why": "공고 머리말이 '모델이 어떻게 추론하고, 도구를 쓰고, 실패하고, 나아지는지 아는 사람'을 찾는다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**문맥 관리** — 문맥이 길수록 회상이 떨어지므로 가장 작은 고신호 묶음을 넣는다.[11] 가운데 놓인 정보를 놓치는 경향도 있다.[19]",
+     "**도구 호출의 불안정** — 비슷한 도구가 겹치면 엉뚱한 것을 부른다. 도구 이름·설명을 다듬고 평가로 확인한다.[10]",
+     "**맞바꿈** — 같은 문제를 큰 모델·긴 프롬프트·더 나은 도구·더 많은 데이터 중 어디로 풀지 비용과 점수로 고른다. {추론}"
+    ]
+   },
+   "how_far": "'이 실패는 문맥 때문, 이건 도구 설명 때문'처럼 **실패를 종류별로 가른 경험**을 말할 수 있으면 됩니다.[25] {추론}",
+   "refs": [
+    1,
+    10,
+    11,
+    19,
+    25
+   ],
+   "study": [
+    "anth-context",
+    "anth-tools",
+    "cs329z-tools"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Designing task-specific evals, evaluation datasets, automated graders, and production observability systems, including LLM-as-judge, tracing, and quality, safety, and cost metrics.",
+   "short": "일에 맞춘 평가·평가 데이터·자동 채점기, 그리고 LLM 채점·추적·품질·안전·비용 지표를 보는 운영 감시를 설계한 경험.",
+   "why": "업무 ⑤⑥을 해 본 사람이면 바로 일할 수 있어서입니다.[1]",
+   "actually": {
+    "items": [
+     "**LLM-as-judge** — 모델이 채점한다. 편향이 있어 사람 판정과의 일치도를 먼저 잰다.[14][36]",
+     "**추적(tracing)** — 실행 기록에서 단계별 시간·토큰·오류를 본다.[18]",
+     "**지표 셋** — 품질(평가 점수), 안전(사람 검토로 넘어간 비율·잘못된 자동 처리), 비용(요청당 토큰·돈). {추론}"
+    ]
+   },
+   "how_far": "평가와 운영 감시를 **한 지표 체계로 잇는 것** — 운영에서 틀린 사례가 다음 평가 문제가 되는 고리 — 이 요점입니다.[25] {추론}",
+   "refs": [
+    1,
+    14,
+    18,
+    25,
+    36
+   ],
+   "study": [
+    "llm-judge",
+    "hamel-evals",
+    "otel-genai",
+    "errorbars"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A well-reasoned point of view on how engineering work will change as AI improves, backed by systems you have built.",
+   "short": "AI 가 좋아지면 엔지니어링 일이 어떻게 바뀔지에 대한, 직접 만든 시스템으로 뒷받침되는 자기 견해.",
+   "why": "업무 ⑦(팀의 AI 로드맵)을 맡을 사람이라서입니다.[1] 머리말도 '엔지니어가 AI 를 어떻게 써야 하는지에 대한 분명한 견해'를 요구합니다.[1]",
+   "how_far": "'backed by systems you have built' — 말이 아니라 **내가 만든 것에서 본 숫자**로 견해를 뒷받침해야 합니다.[1] 예: '설계 검토 초안 도구를 엔지니어 다섯 명이 석 달 썼고, 이런 일은 맡겼지만 이런 일은 끝내 사람이 했다.' {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "anth-agents",
+    "ai-eng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Implementing systems involving sensitive data, audit trails, or structured human oversight.",
+   "short": "민감한 데이터·감사 기록·짜인 사람 감독이 들어간 시스템을 만든 경험.",
+   "why": "ITAR 대상 기술 자료를 다루고[30], 비행·지상 하드웨어에 닿는 결정에 사람 검토를 넣어야 해서입니다(업무 ⑥).[1]",
+   "how_far": "권한별 접근 통제, 고칠 수 없는 기록, 사람 승인 단계 — 셋 중 하나라도 실제로 만들어 봤으면 이야깃거리입니다. {추론}",
+   "refs": [
+    1,
+    29,
+    30
+   ],
+   "study": [
+    "nist-rmf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to explain technical decisions, work with people across disciplines, learn unfamiliar tools and problem domains,",
+   "short": "기술 결정을 설명하고, 다른 분야 사람과 일하고, 낯선 도구·분야를 배우는 능력.",
+   "why": "사용자가 기계·구조 엔지니어라서 그들의 말(용접 구조물·안전 여유·하중 조건)을 배워 문제를 옮겨야 합니다.[1][2] 머리말도 '엔지니어가 AI 를 어떻게 써야 하는지 분명한 견해와 판단력'을 요구합니다.[1]",
+   "how_far": "'이 도구로 검토 시간이 이만큼 준다, 이런 경우엔 틀린다'를 비개발자 엔지니어에게 한 장으로 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "and deliver results across parallel priorities in a fast-paced, high-reliability environment. Mechanical or structural engineering, CAD, FEA, or engineering data is a plus.",
+   "short": "빠르고 신뢰성이 중요한 환경에서 여러 일을 나란히 해내는 능력 — 기계·구조·CAD·FEA 경험은 덤.",
+   "why": "발사 주기에 맞춰 일이 몰리는 팀이고[1], 사용자의 도구 — SAP 2000·STAAD·RISA-3D 같은 구조 해석 프로그램, AISC·ACI 기준 — 를 알면 말이 빨리 통합니다.[3]",
+   "how_far": "'a plus' 라서 없어도 됩니다.[1] FEA 를 처음 만져 보려면 FEMAP 학생판이 무료입니다.[24] {추론}",
+   "refs": [
+    1,
+    3,
+    24
+   ],
+   "study": [
+    "femap-student",
+    "pymapdl"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "기계·구조 엔지니어 옆에서 그 분야 말을 배우는 게 즐거운 사람 — 항공우주 경험은 필요 없다[1]",
+   "시연보다 매일 쓰이는 도구를 내놓는 데서 보람을 느끼는 사람[1]",
+   "'좋아 보인다' 대신 평가 점수와 전문가 일치도로 확인해야 직성이 풀리는 사람[13][36]",
+   "AI 가 엔지니어링 일을 어떻게 바꿀지 자기 견해가 있고, 그것을 직접 만든 시스템으로 보여 줄 수 있는 사람[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][30]",
+   "원격·혼합 근무가 안 되고, 근무지가 텍사스 남쪽 끝 회사 도시다[1][34]",
+   "발사 주기에 따라 늦게까지·주말 근무를 할 수 있다고 적혀 있다[1]",
+   "텍사스 공고라 급여 범위가 없다 — 제안 금액은 면접에서 확인해야 한다[1]",
+   "팀 자체의 발표·기술 블로그가 없어 실제 일감은 면접에서 확인해야 한다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "엔지니어가 '안전 여유 계산을 AI 가 해 줬으면' 합니다. 어떻게 만드나요?",
+   "a": "모델이 셈하지 않고 검증된 계산 함수를 도구로 부르게, 범위 밖 입력은 거절 — 업무 ②③.[9][10]"
+  },
+  {
+   "q": "FEA 결과 정리 도구가 ANSYS 와 FEMAP 둘 다 써야 합니다. 어떻게 잇나요?",
+   "a": "PyMAPDL·FEMAP COM API 를 감싼 도구, MCP 서버로 묶기 — 업무 ③.[16][23][24]"
+  },
+  {
+   "q": "자동 채점기가 엔지니어와 90% 일치합니다. 믿어도 되나요?",
+   "a": "클래스가 치우치면 일치율이 부풀어 카파를 본다 — 업무 ⑤.[36]"
+  },
+  {
+   "q": "지난 고장 검색에서 'cold' 로 물으면 'cryogenic' 기록을 못 찾습니다.",
+   "a": "낱말 검색의 한계 — 의미 검색·질의 확장 후 기준선과 짝지어 비교 — 업무 ②④.[15][20]"
+  },
+  {
+   "q": "AI 가 발사 마운트 부품의 이상 처리 초안을 씁니다. 어떤 안전장치를 넣나요?",
+   "a": "근거·모델 판 기록, 짜인 사람 승인, 고칠 수 없는 감사 기록 — 업무 ⑥.[18][29]"
+  },
+  {
+   "q": "에이전트가 긴 설계 문서를 읽고 중요한 조건을 놓칩니다. 무엇부터 보나요?",
+   "a": "문맥 가운데 정보 누락·문맥 과다 — 필요한 부분만 검색해 넣기 — 우대 ④.[11][19]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · AI Software Engineer (Starship Launch Engineering) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8979474002",
+   "kind": "posting",
+   "date": "2026-12-09 게시",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 팀 소개·두 가지 책임·업무 8·자격·우대 8. 급여·복리후생 문단 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Mechanical Engineer, Launch Mount/Tower (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8935935002",
+   "kind": "posting",
+   "date": "2026-11-09 게시",
+   "note": "같은 팀의 사용자 — 타워·발사 마운트·시험대, 용접 구조물·대형 기계장치·유압·극저온 계통, T-0 분리·두 단 붙잡기, '손볼 것 없는 발사대' 목표, CAD·FEA"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Structural Engineer, Launch Pad (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8573793002",
+   "kind": "posting",
+   "date": "2026-06-01 게시",
+   "note": "둘째 궤도 발사대 — 강재·콘크리트 계산, SAP 2000·STAAD·RISA-3D·ETABS, AISC·ACI 318·ASCE 7"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Launch Reliability Engineer (Starship) (Cape Canaveral, FL)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8953433002",
+   "kind": "posting",
+   "date": "2026-11-19 게시",
+   "note": "근본 원인·시정 조치, PDR/CDR 참여, 데이터로 품질 문제 우선순위"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · AI Software Engineer (Vehicle Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8910071002",
+   "kind": "posting",
+   "date": "2026-10-23 게시",
+   "note": "같은 이름의 다른 팀 자리 — 급여 L1 $125,000~$160,000 · L2 $145,000~$195,000, 보상·복리후생 문단"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Software Engineer (AI Data Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8880868002",
+   "kind": "posting",
+   "date": "2026-10-08 게시",
+   "note": "MCP·RAG·텔레메트리 파이프라인 — 같은 회사 다른 AI 팀. 같은 회사 다른 풀이에서 가져옴"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · AI Security Software Engineer (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8880556002",
+   "kind": "posting",
+   "date": "2026-10-08 게시",
+   "note": "L1 $130,000~$160,000 · L2 $150,000~$195,000. 같은 회사 다른 풀이에서 가져옴"
+  },
+  {
+   "n": 8,
+   "title": "Space.com · SpaceX catches giant Starship booster with 'Chopsticks' on historic Flight 5",
+   "url": "https://www.space.com/spacex-starship-flight-5-launch-super-heavy-booster-catch-success-video",
+   "kind": "news",
+   "date": "2024-10-13",
+   "note": "첫 타워 붙잡기, 시도 전 기체·발사대 조건 수천 가지와 비행 책임자의 수동 명령"
+  },
+  {
+   "n": 9,
+   "title": "Anthropic Engineering · Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "kind": "reference",
+   "date": "2024-12",
+   "note": "작업 흐름 대 에이전트, 단순한 것부터 — 다른 회사의 공개 글"
+  },
+  {
+   "n": 10,
+   "title": "Anthropic Engineering · Writing effective tools for agents",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "kind": "reference",
+   "date": "2025",
+   "note": "도구 이름 묶기·짧은 응답·평가로 도구 다듬기"
+  },
+  {
+   "n": 11,
+   "title": "Anthropic Engineering · Effective context engineering for AI agents",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+   "kind": "reference",
+   "date": "2025",
+   "note": "문맥이 길수록 회상이 떨어짐, 가장 작은 고신호 묶음"
+  },
+  {
+   "n": 12,
+   "title": "Anthropic Engineering · How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+   "kind": "reference",
+   "date": "2025",
+   "note": "지휘-일꾼 구조, 내부 평가 90.2% 향상, 토큰 약 15배"
+  },
+  {
+   "n": 13,
+   "title": "Anthropic Engineering · Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "kind": "reference",
+   "date": "2026-01",
+   "note": "채점기 종류·능력/회귀 평가. 같은 회사 다른 풀이에서 가져옴"
+  },
+  {
+   "n": 14,
+   "title": "Zheng 외 · Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (arXiv:2306.05685)",
+   "url": "https://arxiv.org/abs/2306.05685",
+   "kind": "reference",
+   "date": "2023",
+   "note": "위치·장황함·자기 강화 편향"
+  },
+  {
+   "n": 15,
+   "title": "Evan Miller · Adding Error Bars to Evals (arXiv:2411.00640)",
+   "url": "https://arxiv.org/abs/2411.00640",
+   "kind": "reference",
+   "date": "2024-11",
+   "note": "표준오차·짝지은 비교"
+  },
+  {
+   "n": 16,
+   "title": "Model Context Protocol · Specification",
+   "url": "https://modelcontextprotocol.io/specification",
+   "kind": "reference",
+   "note": "도구·자료를 모델 앱에 붙이는 공개 규격"
+  },
+  {
+   "n": 17,
+   "title": "Model Context Protocol · Security Best Practices",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices",
+   "kind": "reference",
+   "date": "2025-06",
+   "note": "과한 권한·토큰 넘겨주기 금지·사용자 확인"
+  },
+  {
+   "n": 18,
+   "title": "OpenTelemetry · Semantic conventions for generative AI systems",
+   "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+   "kind": "reference",
+   "note": "모델·에이전트·도구 호출 기록의 공통 속성"
+  },
+  {
+   "n": 19,
+   "title": "Liu 외 · Lost in the Middle: How Language Models Use Long Contexts (arXiv:2307.03172)",
+   "url": "https://arxiv.org/abs/2307.03172",
+   "kind": "reference",
+   "date": "2023",
+   "note": "긴 문맥 가운데 정보의 성능 저하"
+  },
+  {
+   "n": 20,
+   "title": "Lewis 외 · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (arXiv:2005.11401)",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "kind": "reference",
+   "date": "2020",
+   "note": "검색해 붙여 생성하는 방식(RAG)"
+  },
+  {
+   "n": 21,
+   "title": "NASA · MIKA (Manager for Intelligent Knowledge Access) 문서",
+   "url": "https://nasa.github.io/mika/",
+   "kind": "reference",
+   "note": "안전·사고·교훈 보고서의 정보 검색·지식 발견 공개 도구, LLIS 자료 안내"
+  },
+  {
+   "n": 22,
+   "title": "NASA OIG · NASA's Process for Capturing and Sharing Lessons Learned (IG-12-012)",
+   "url": "https://www.oversight.gov/sites/default/files/oig-reports/IG-12-012.pdf",
+   "kind": "reference",
+   "date": "2012",
+   "note": "사업 관리자들이 LLIS 를 잘 찾아보지 않음"
+  },
+  {
+   "n": 23,
+   "title": "Ansys · PyMAPDL (GitHub)",
+   "url": "https://github.com/ansys/pymapdl",
+   "kind": "reference",
+   "note": "Python 에서 MAPDL 해석기를 부르는 공식 라이브러리(MIT), 실행에는 Ansys 라이선스 필요"
+  },
+  {
+   "n": 24,
+   "title": "Siemens Simcenter 블로그 · Customize the FEMAP API",
+   "url": "https://blogs.sw.siemens.com/simcenter/customize-the-femap-api/",
+   "kind": "reference",
+   "note": "FEMAP API 는 OLE/COM, 형식 라이브러리를 들여 다른 언어로도 부름"
+  },
+  {
+   "n": 25,
+   "title": "Hamel Husain · Your AI Product Needs Evals",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "kind": "reference",
+   "date": "2024",
+   "note": "평가 단계·실행 기록 읽기·오류 분석"
+  },
+  {
+   "n": 26,
+   "title": "Kubernetes · Using RBAC Authorization",
+   "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Docker Docs · Docker Engine security",
+   "url": "https://docs.docker.com/engine/security/",
+   "kind": "reference",
+   "note": "커널 이름공간·제어 그룹·capability"
+  },
+  {
+   "n": 28,
+   "title": "Kubernetes · Resource Management for Pods and Containers",
+   "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+   "kind": "reference",
+   "note": "requests·limits"
+  },
+  {
+   "n": 29,
+   "title": "NIST · AI Risk Management Framework (AI RMF 1.0)",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "kind": "reference",
+   "date": "2023-01",
+   "note": "Govern · Map · Measure · Manage"
+  },
+  {
+   "n": 30,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 31,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 33,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "회사 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 34,
+   "title": "Planning Magazine · SpaceX Gets a Crash Course in Launching a Company Town",
+   "url": "https://planning.org/planning/2026/feb/spacex-gets-a-crash-course-in-launching-a-company-town",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "2025년 시 설립, 대부분 SpaceX 직원"
+  },
+  {
+   "n": 35,
+   "title": "TechCrunch · The SpaceX IPO filing has arrived",
+   "url": "https://techcrunch.com/2026/05/20/the-spacex-ipo-filing-has-arrived/",
+   "kind": "news",
+   "date": "2026-05-20",
+   "note": "2026년 2월 xAI 합병"
+  },
+  {
+   "n": 36,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "두 채점자의 우연 보정 일치도"
+  },
+  {
+   "n": 37,
+   "title": "Anthropic Docs · Tool use with Claude",
+   "url": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use",
+   "kind": "reference",
+   "note": "도구 정의(JSON 스키마)·도구 호출·구조화된 입력"
+  },
+  {
+   "n": 38,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  }
+ ],
+ "caveat": "Starship Launch Engineering 팀의 AI 관련 발표·기술 블로그는 찾지 못했습니다(받은 영상 없음). 회사 자료는 이 공고, 같은 팀의 기계·구조 엔지니어 공고, 같은 회사 신뢰성·AI 공고, 증권 신고서와 보도이고, 에이전트·도구·평가·추적의 구체적 방법은 Anthropic·논문·공식 문서·NASA 공개 자료로 '보통 이런 것'을 보였습니다. 급여·복리후생은 이 공고에 없어 같은 이름의 캘리포니아 자리에서 옮겼습니다. 예시 코드는 가상 숫자로 직접 돌린 것입니다.",
+ "resources": [
+  {
+   "id": "anth-evals",
+   "title": "Demystifying evals for AI agents",
+   "by": "Anthropic Engineering · 2026",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "에이전트 평가 용어와 채점기 종류, 능력·회귀 평가 — 업무 ①⑤의 출발점."
+  },
+  {
+   "id": "hamel-evals",
+   "title": "Your AI Product Needs Evals",
+   "by": "Hamel Husain · 2024",
+   "kind": "doc",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사내 AI 앱에 평가를 붙이고 실행 기록을 읽어 고치는 실무 순서 — 업무 ⑤⑥, 운영 감시 우대 줄."
+  },
+  {
+   "id": "llm-judge",
+   "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+   "by": "Zheng 외 · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2306.05685",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "모델 채점기의 편향과 사람과의 일치도 — 업무 ⑤ '점수가 전문가 판단과 맞나'."
+  },
+  {
+   "id": "errorbars",
+   "title": "Adding Error Bars to Evals",
+   "by": "Evan Miller · 2024",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2411.00640",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "점수의 표준오차·짝지은 비교 — 평가 결과를 숫자로 말하기."
+  },
+  {
+   "id": "cs329z-tools",
+   "title": "Stanford CS329Z Lecture 4: How AI Agents Use Tools — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/s0S38lz6O7M",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "function calling·MCP·도구 평가 — 업무 ③④, 에이전트 우대 줄."
+  },
+  {
+   "id": "cs329z-tbench",
+   "title": "Stanford CS329Z 초청 강의: Terminal-Bench 로 배우는 에이전트 평가 — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/7GW-9ug2nvw",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "과제·검증기·보상 해킹·평가 판 관리 — 업무 ⑤ 벤치마크 만들기."
+  },
+  {
+   "id": "mcp",
+   "title": "Model Context Protocol Specification",
+   "by": "Model Context Protocol",
+   "kind": "doc",
+   "url": "https://modelcontextprotocol.io/specification",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "사내 엔지니어링 도구·데이터를 에이전트에 붙이는 규격 — 업무 ③."
+  },
+  {
+   "id": "otel-genai",
+   "title": "OpenTelemetry Semantic Conventions for Generative AI",
+   "by": "OpenTelemetry",
+   "kind": "doc",
+   "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "모델·도구 호출을 실행 기록으로 남기는 공통 이름표 — 업무 ④⑥."
+  },
+  {
+   "id": "nist-rmf",
+   "title": "AI Risk Management Framework (AI RMF 1.0)",
+   "by": "NIST · 2023",
+   "kind": "doc",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "추적성·사람 감독을 조직 규칙으로 정리하는 틀 — 업무 ⑥⑧, 감사 기록 우대 줄."
+  },
+  {
+   "id": "book-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/docker",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "실제로 친 명령과 출력으로 이미지·컨테이너를 익힌다 — Docker 운영 우대 줄."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/kubernetes",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "배포·Pending·CrashLoopBackOff 읽는 법 — Kubernetes 운영 우대 줄."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "Kubernetes Documentation — Jobs · Resource Management",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Job·자원 한도의 공식 설명 — 에이전트 서비스를 클러스터에 올릴 때."
+  },
+  {
+   "id": "pytorch-basics",
+   "title": "PyTorch Tutorials — Learn the Basics",
+   "by": "PyTorch",
+   "kind": "doc",
+   "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "데이터 로더·학습 루프 — ML 프레임워크 요건의 첫걸음."
+  },
+  {
+   "id": "missing-semester",
+   "title": "The Missing Semester of Your CS Education",
+   "by": "MIT",
+   "kind": "course",
+   "url": "https://missing.csail.mit.edu/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "셸·디버깅·Git — 'Linux 에서 개발·디버깅' 요건."
+  },
+  {
+   "id": "pytest",
+   "title": "pytest documentation",
+   "by": "pytest",
+   "kind": "doc",
+   "url": "https://docs.pytest.org/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "계산 도구·채점기에 테스트를 붙인다 — 깨끗한 코드·테스트 우대 줄."
+  },
+  {
+   "id": "fastapi",
+   "title": "FastAPI",
+   "by": "FastAPI",
+   "kind": "doc",
+   "url": "https://fastapi.tiangolo.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "검토 화면 뒤의 API 를 빠르게 — 백엔드·검토 인터페이스 우대 줄."
+  },
+  {
+   "id": "ai-eng",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/6071000005",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "기초 모델로 앱을 만들 때의 평가·RAG·에이전트·미세조정 — 업무 전체의 큰 그림."
+  },
+  {
+   "id": "trl-docs",
+   "title": "Hugging Face TRL 문서",
+   "by": "Hugging Face",
+   "kind": "doc",
+   "url": "https://huggingface.co/docs/trl",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SFT·DPO 를 직접 돌려 본다 — 우대 줄의 '미세조정'."
+  },
+  {
+   "id": "anth-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic Engineering · 2024",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "작업 흐름과 에이전트를 언제 고르나, 단순한 것부터 — 업무 ②④⑦의 설계 감각."
+  },
+  {
+   "id": "anth-tools",
+   "title": "Writing effective tools for agents — with agents",
+   "by": "Anthropic Engineering · 2025",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "에이전트가 잘 부르는 도구의 이름·설명·응답 꼴 — 업무 ③ 손계산·FEA 도구 감싸기."
+  },
+  {
+   "id": "anth-context",
+   "title": "Effective context engineering for AI agents",
+   "by": "Anthropic Engineering · 2025",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "긴 문맥 앱에서 무엇을 넣고 뺄지 — 업무 ④, '모델이 어디서 실패하나' 우대 줄."
+  },
+  {
+   "id": "pymapdl",
+   "title": "PyMAPDL",
+   "by": "Ansys",
+   "kind": "doc",
+   "url": "https://github.com/ansys/pymapdl",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Python 에서 ANSYS 해석기를 부르는 공식 라이브러리 — 업무 ②③ FEA 준비·후처리 자동화(실행엔 라이선스 필요)."
+  },
+  {
+   "id": "femap-api",
+   "title": "Customize the FEMAP API",
+   "by": "Siemens Simcenter 블로그",
+   "kind": "doc",
+   "url": "https://blogs.sw.siemens.com/simcenter/customize-the-femap-api/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "FEMAP 을 바깥 프로그램에서 부르는 COM API 의 시작점 — 업무 ③."
+  },
+  {
+   "id": "femap-student",
+   "title": "Simcenter Femap Student Edition",
+   "by": "Siemens",
+   "kind": "doc",
+   "url": "https://resources.sw.siemens.com/en-US/download-simcenter-femap-student-edition",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "재학생 무료 FEA — 사용자인 기계 엔지니어의 일을 직접 만져 본다(우대 줄의 'FEA is a plus')."
+  },
+  {
+   "id": "mika",
+   "title": "MIKA — Manager for Intelligent Knowledge Access",
+   "by": "NASA",
+   "kind": "doc",
+   "url": "https://nasa.github.io/mika/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "안전·교훈 보고서 검색을 공개 코드로 — 업무 ② '지난 고장·교훈 검색'의 본보기."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Linux·Python·도구 함수",
+   "time": "2~3주",
+   "goal": "계산 함수를 입력 검사·테스트와 함께 만들고 Docker 이미지로 돌릴 수 있다.",
+   "resources": [
+    "missing-semester",
+    "pytest",
+    "book-docker"
+   ],
+   "task": "얇은 원통 응력·볼트 전단·용접 목두께 같은 손계산 함수 세 개를 만들고, 잘못된 단위·범위 밖 입력에 '답하지 않는' 테스트 10개를 붙여 Docker 로 실행한다."
+  },
+  {
+   "title": "에이전트와 도구 연결",
+   "time": "3주",
+   "goal": "계산 함수와 가상 사내 데이터를 MCP 서버로 묶어 에이전트가 부르게 할 수 있다.",
+   "resources": [
+    "anth-agents",
+    "anth-tools",
+    "mcp",
+    "cs329z-tools"
+   ],
+   "task": "1단계 계산 함수 + 가상 '지난 고장 기록' 50건 검색 도구를 MCP 서버로 만들고, 에이전트에게 '이 클램프 설계에서 지난 교훈 중 걸리는 것과 안전 여유'를 묻는 흐름을 만든다."
+  },
+  {
+   "title": "평가와 채점기",
+   "time": "2~3주",
+   "goal": "과제 30개짜리 평가 묶음을 만들고 채점기와 사람 판정의 카파를 잴 수 있다.",
+   "resources": [
+    "anth-evals",
+    "llm-judge",
+    "errorbars",
+    "hamel-evals",
+    "cs329z-tbench"
+   ],
+   "task": "2단계 흐름에 정답이 있는 과제 30개(계산 값·찾아야 할 기록 id)를 쓰고, 코드 채점 + LLM 채점을 붙여 직접 매긴 판정과 카파를 잰다. 검색을 TF-IDF → 임베딩으로 바꿔 짝지은 비교로 나아졌는지 본다."
+  },
+  {
+   "title": "추적·사람 검토·운영",
+   "time": "3주",
+   "goal": "실행 기록과 고칠 수 없는 검토 기록이 남는 서비스를 권한을 좁혀 배포할 수 있다.",
+   "resources": [
+    "otel-genai",
+    "fastapi",
+    "nist-rmf",
+    "book-k8s",
+    "k8s-docs"
+   ],
+   "task": "2~3단계 시스템에 OpenTelemetry 기록, FastAPI 검토 화면(승인/수정/반려), 해시 사슬 감사 기록을 붙여 로컬 Kubernetes(kind)에 읽기 전용 권한으로 올린다."
+  },
+  {
+   "title": "사용자의 말 배우기",
+   "time": "계속",
+   "goal": "기계·구조 엔지니어의 해석 흐름을 이해하고 FEA 후처리를 자동화해 볼 수 있다.",
+   "resources": [
+    "femap-student",
+    "pymapdl",
+    "femap-api",
+    "mika",
+    "ai-eng"
+   ],
+   "task": "FEMAP 학생판으로 간단한 브래킷을 해석해 보고, 결과 표에서 최대 응력·안전 여유를 뽑아 요약하는 스크립트를 만든다. NASA 교훈 공개 자료로 MIKA 검색을 돌려 2단계 검색과 견준다."
+  }
+ ],
+ "pay": {
+  "summary": "이 텍사스 공고에는 급여 범위가 없다 — 같은 이름의 호손(캘리포니아) 자리는 기본급 **L1 $125,000~$160,000 · L2 $145,000~$195,000**",
+  "rows": [
+   {
+    "label": "이 공고 (Starbase, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문·공개 API 에 급여·복리후생 칸이 없다 [1]"
+   },
+   {
+    "label": "같은 회사 AI Software Engineer (Vehicle Engineering) L1",
+    "value": "$125,000~$160,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손, 자격 요건 문장이 이 공고와 같은 자매 자리. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [5]"
+   },
+   {
+    "label": "같은 회사 AI Software Engineer (Vehicle Engineering) L2",
+    "value": "$145,000~$195,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [5]"
+   },
+   {
+    "label": "같은 회사 AI Security Software Engineer (Starshield)",
+    "value": "$130,000~$195,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손, L1 $130,000~$160,000 · L2 $150,000~$195,000. 막대는 하한 [7]"
+   }
+  ],
+  "how": "캘리포니아 법은 직원 15명 이상 회사가 공고에 급여 범위를 적게 하지만 [38], 텍사스 공고인 이 자리에는 범위가 없다 [1]. 비교 줄은 같은 회사의 캘리포니아 AI 자리이고, 텍사스의 실제 제안과 같은지는 모른다 {추론}. 자매 공고는 수준과 기본급을 지식·기술·학력·경력으로 사람마다 정하고, 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적었다 [5]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 스타베이스 공고에는 복리후생 문단이 없어 [1], 자매 자리 AI Software Engineer (Vehicle Engineering, 호손) 공고(2026-10)의 보상·복리후생 문단을 옮겼다 [5]. 캘리포니아 병가처럼 그 주 법에 걸린 항목은 뺐다. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 스타베이스 (Starbase, 텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "near": "브라운즈빌 동쪽 멕시코만 해안 — 2025년 시가 된 회사 도시 [34]",
+  "note": "주소는 회사가 2026년 SEC 에 낸 증권 신고서(S-1/A)의 회사 주소다 [33]. 공고 근무지는 'Starbase, TX' 이고 출근 근무만 받는다 [1]. 발사대 팀 사무실이 이 주소 건물인지는 확인하지 않았다 {추론}."
+ }
+}
