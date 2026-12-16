@@ -1,0 +1,1085 @@
+{
+ "id": "spacex-starlink-network-observability",
+ "company": "SpaceX",
+ "role": "Software Engineer, Network Observability",
+ "team": "Starlink Network Monitoring 팀 — 위성·단말·게이트웨이·지상 설비의 측정값으로 Starlink 망 전체를 지켜보는 도구를 만드는 자리(캘리포니아 호손)",
+ "jobs": [
+  "ats-greenhouse:spacex:8577262002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starlink 의 위성·사용자 단말·게이트웨이·지상 설비가 보내는 **텔레메트리(장비가 스스로 재서 보내는 측정값)를 실시간으로 받아**, 경보와 고객 품질·망 건강 지표, 대시보드로 바꾸는 소프트웨어를 만듭니다.[1] 받는 백엔드부터 화면까지 한 사람이 맡는 **풀스택** 자리입니다.[1]",
+  "env": "사용자 단말 수백만 대가 15초마다 지연을 보고하고[4], 고객은 800만 명이 넘습니다.[5] SpaceX 사내 팀은 Starlink 텔레메트리를 Kafka·HBase·Kubernetes 위에 쌓았다고 밝혔습니다(2021년).[2] 호손 기본급은 Level 1 연 $125,000~150,000, Level 2 $145,000~175,000 이고, 한 주씩 돌아가는 당직이 있습니다.[1]",
+  "oneline": "**대용량 스트림 + 대시보드 + 경보를 혼자 끝까지 만드는 관측 개발자** 자리입니다. 학사 + 인턴 1년이면 문이 열립니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and implement scalable, fault-tolerant data ingestion pipelines to reliably consume raw, high-volume telemetry streams from Starlink satellites, user terminals, gateways, and ground infrastructure in real time",
+   "short": "위성·사용자 단말·게이트웨이·지상 설비가 쉬지 않고 보내는 측정값을 실시간으로, 빠짐없이 받아 넣는 길을 만드는 일.",
+   "why": "공고는 이 팀이 Starlink 망 **전체**의 관측(observability — 밖으로 나온 신호만 보고 안의 상태를 알아내는 능력)을 맡아 실시간 경보와 품질·신뢰도 지표를 만든다고 적었습니다.[1] 회사 문서에 따르면 사용자 단말 수백만 대가 15초마다 지연(latency, 응답까지 걸린 시간)을 보고하고[4], 고객은 800만 명이 넘습니다.[5] 숫자로만 쳐도 하루 수백억 건의 측정값입니다 {추론}.",
+   "actually": {
+    "intro": "텔레메트리(telemetry, 장비가 스스로 재서 보내는 측정값)를 받는 길은 보통 다섯 칸입니다. Starlink 팀의 실제 구성은 공개되지 않았습니다 {추론}.",
+    "items": [
+     "**받기** — 장비마다 다른 형식(위성·단말·게이트웨이)을 받아 공통 모양으로 바꾼다 {추론}.",
+     "**쌓아 두는 줄** — Kafka 같은 이벤트 스트리밍 플랫폼에 주제(topic)별로 쌓고, 여러 소비자가 각자 읽은 위치를 기억하며 읽는다.[15] SpaceX 사내 앱 팀은 Starlink 텔레메트리 저장소를 .NET 5·Kafka·HBase·HDFS·Docker·Kubernetes 로 만들었다고 밝혔다(2021년).[2]",
+     "**fault-tolerant(고장에 버티기)** — 받는 서버 하나가 죽어도 줄에 남은 값을 다른 서버가 이어 읽는다. 대신 '적어도 한 번' 배달이면 같은 값이 두 번 올 수 있어, (장비, 순번)으로 중복을 걸러야 한다.[14]",
+     "**늦게 온 값** — 위성 링크가 잠깐 끊기면 옛 값이 나중에 몰려온다. 저장은 하되 '지금 상태'를 덮지 않는다(아래 예시) {추론}.",
+     "**고르기** — 다 모으지 않는다. 같은 사내 팀은 필요한 데이터만 남기도록 설계했다고 말했다.[2]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "측정값 하나가 경보·대시보드가 되기까지 — 공고와 회사 자료를 한 줄로 이은 것[1][2][4]",
+     "steps": [
+      "장비 · 위성·단말·게이트웨이가 측정값을 만든다",
+      "받기 · 형식을 맞추고 장비·시각·순번을 붙인다",
+      "쌓아 두는 줄 · Kafka 같은 스트림에 주제별로",
+      "가공 · 중복 거르기·늦은 값 처리·1분 집계",
+      "저장 · 시계열·관계형 DB",
+      "경보·대시보드 · 감시 팀과 다른 팀이 본다"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "같은 값이 두 번 오고, 옛 값이 늦게 올 때(직접 돌린 출력, 가상 데이터)",
+     "body": "(장비, 순번)을 열쇠로 써서 재전송된 중복은 버리고, 늦게 온 옛 값은 저장만 하고 '현재 지연'은 덮지 않습니다.",
+     "lang": "python",
+     "code": "# 적어도 한 번(at-least-once) 배달: 같은 측정값이 두 번 오고, 순서도 뒤섞여 온다\nmsgs = [\n    (\"ut-17\", 101, 31.0), (\"ut-17\", 102, 29.5), (\"ut-42\", 7, 45.0),\n    (\"ut-17\", 102, 29.5),  # 재전송된 중복\n    (\"ut-17\", 100, 33.0),  # 늦게 도착한 옛 값\n    (\"ut-42\", 8, 120.0),\n]\nstore, latest = {}, {}\ndup = late = 0\nfor dev, seq, ms in msgs:\n    key = (dev, seq)\n    if key in store:          # (장비, 순번)이 같으면 같은 측정값 → 버린다\n        dup += 1\n        continue\n    store[key] = ms\n    if seq < latest.get(dev, (-1, None))[0]:\n        late += 1             # 저장은 하되 '현재 상태'는 덮지 않는다\n    else:\n        latest[dev] = (seq, ms)\nprint(\"받은 메시지\", len(msgs), \"→ 저장\", len(store), \"| 중복\", dup, \"| 늦게 온 것\", late)\nfor dev, (seq, ms) in sorted(latest.items()):\n    print(f\"{dev} 현재 지연 {ms}ms (순번 {seq})\")\n\n# 받은 메시지 6 → 저장 5 | 중복 1 | 늦게 온 것 1\n# ut-17 현재 지연 29.5ms (순번 102)\n# ut-42 현재 지연 120.0ms (순번 8)"
+    }
+   ],
+   "how_far": "공고의 우대 줄이 스트리밍 플랫폼은 '익숙함(familiarity)'으로 적었습니다.[1] Kafka 클러스터 운영까지가 아니라 **소비자 쪽 코드 — 중복·순서·재시도를 올바르게 다루는 받는 프로그램 — 를 짜 본 것**이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    5,
+    14,
+    15
+   ],
+   "study": [
+    "ddia",
+    "kafka-book",
+    "wiki-kafka",
+    "kafka-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop frontend visualizations, interactive dashboards, and UI components that present processed data in clear, real-time views for monitoring teams and stakeholders",
+   "short": "가공된 망 지표를 감시 팀과 다른 부서가 한눈에 보도록 실시간 대시보드·그래프·화면 부품을 만드는 일.",
+   "why": "공고는 이 팀의 지표가 고객 품질 이해, 위성군 망 건강 추적, 엔지니어링 결정에 쓰인다고 적었습니다.[1] 보는 사람이 감시 팀만이 아니라 'stakeholders(이해관계자)'라서 같은 숫자를 다른 깊이로 보여 줘야 합니다 {추론}. SpaceX 사내 앱 팀은 새 앱을 Angular 로 만든다고 말했습니다.[2]",
+   "actually": {
+    "items": [
+     "**한 장 요약** — 지역·게이트웨이별 중앙 지연·가동률을 지도나 표로. Starlink 는 바깥 발표에서도 세계 중앙 지연(약 26ms)과 하위 10% 사용자의 가동률을 보였다.[5]",
+     "**꼬리 보기** — 평균이 아니라 중앙값과 p99(가장 나쁜 1%)를 같이 그린다. 회사 문서도 중앙값과 p99 를 따로 적었다.[4][11]",
+     "**눌러 들어가기(drill-down)** — 지역 → 게이트웨이 → 위성·단말 순으로 좁힌다 {추론}.",
+     "**실시간 갱신** — 서버가 새 값을 밀어 주면 바뀐 칸만 다시 그린다. 수천 행 표는 보이는 줄만 그린다 {추론}.",
+     "**부품** — 상태 배지·시계열 그래프·경보 목록을 부품으로 만들어 화면마다 같은 규칙을 쓴다 {추론}.",
+     "**대시보드 남발 막기** — 누가 무엇을 결정하려고 보는지부터 정한다.[18]"
+    ]
+   },
+   "how_far": "디자이너가 따로 있다는 말은 공고에 없습니다.[1] **실시간으로 바뀌는 시계열을 그래프·표로 보이고, 지역 → 장비로 눌러 들어가는 화면 하나를 끝까지 만든 것**이면 이 줄을 말할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    5,
+    11,
+    18
+   ],
+   "study": [
+    "react-ko",
+    "angular-docs",
+    "grafana-bp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive automation to reduce manual effort in network monitoring operations and improve anomaly detection accuracy",
+   "short": "사람이 손으로 보던 망 감시를 자동으로 바꾸고, '이상하다'는 판정이 덜 틀리게 만드는 일.",
+   "why": "2025년 7월 Starlink 가 세계적으로 약 2시간 반 끊긴 일은 핵심망을 운영하는 내부 소프트웨어 서비스 고장이었다고 회사가 설명했습니다.[6] 망이 크면 사람이 화면을 지켜보는 방식으로는 못 따라가고, 경보가 틀리면 당번이 지칩니다.[11][12]",
+   "actually": {
+    "items": [
+     "**문턱 고르기** — 모든 곳에 같은 숫자를 걸면 원래 먼 곳은 늘 울리고 가까운 곳의 진짜 고장은 놓친다. 장비마다 '자기 평소'와 견준다(아래 예시) {추론}.",
+     "**증상으로 울리기** — 원인 후보마다가 아니라 사용자가 겪는 증상(지연·끊김)으로 경보를 건다.[11]",
+     "**오류 예산 소진 속도** — 목표(예: 가동률)를 얼마나 빨리 까먹고 있나로 경보를 걸면 잠깐 튀는 값에 덜 울린다.[13]",
+     "**묶기** — 게이트웨이 하나가 죽으면 그 아래 단말 수천 대가 같이 울린다. 위에서 한 건으로 묶는다 {추론}.",
+     "**정확도 재기** — 경보마다 '진짜였나'를 기록해 헛경보 비율과 놓친 건수를 센다 {추론}.",
+     "**반복 손일 없애기** — 당번이 매번 같은 조회를 손으로 한다면 그 조회를 경보에 붙여 둔다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "고정 문턱 vs 자기 평소 대비(직접 돌린 출력, 가상 데이터)",
+     "body": "gw-b 는 원래 멀어서 늘 60ms 근처입니다. 50ms 고정 문턱은 gw-b 에서 10번 다 울리고, gw-a 가 24ms → 41ms 로 갑자기 나빠진 것은 하나도 못 잡습니다. 지난 6개 값의 중앙값과 그 흩어짐(MAD)으로 견주면 gw-a 의 변화만 잡힙니다.",
+     "lang": "python",
+     "code": "from statistics import median\n\n# 게이트웨이 두 곳의 15초 간격 중앙 지연(ms). gw-b 는 원래 멀어서 늘 높다\nseries = {\n    \"gw-a\": [24, 25, 23, 26, 24, 25, 24, 41, 42, 40],\n    \"gw-b\": [58, 61, 57, 60, 59, 62, 58, 60, 59, 61],\n}\nFIXED = 50  # 모든 곳에 같은 문턱\n\n\ndef robust_alerts(xs, window=6, k=5):\n    out = []\n    for i in range(window, len(xs)):\n        past = xs[i - window:i]\n        m = median(past)\n        mad = median(abs(x - m) for x in past) or 1  # 중앙값에서 벗어난 정도\n        if (xs[i] - m) / mad > k:\n            out.append(i)\n    return out\n\n\nfor gw, xs in series.items():\n    fixed = [i for i, x in enumerate(xs) if x > FIXED]\n    print(f\"{gw}: 고정 문턱 경보 {len(fixed)}번, 자기 평소 대비 경보 {robust_alerts(xs)}\")\n\n# gw-a: 고정 문턱 경보 0번, 자기 평소 대비 경보 [7, 8, 9]\n# gw-b: 고정 문턱 경보 10번, 자기 평소 대비 경보 []"
+    }
+   ],
+   "how_far": "기계 학습 모델이 꼭 필요한 줄은 아닙니다 {추론}. **경보 규칙을 데이터로 따져 고치고(헛경보·놓침을 숫자로), 당번의 반복 손일 하나를 자동화해 본 경험**이 가장 가까운 준비입니다 {추론}.",
+   "refs": [
+    6,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "sre-book",
+    "obs-eng",
+    "prom-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain high software standards and software engineering best practices across the full stack",
+   "short": "받는 쪽 백엔드부터 화면까지 전부에서 시험·리뷰·배포 같은 개발 기본기를 높게 지키는 일.",
+   "why": "감시 도구가 고장 나면 망이 고장 나도 아무도 모릅니다 {추론}. 감시 시스템은 단순하고 믿을 만해야 한다는 것이 다른 큰 회사의 공개 원칙입니다.[11] Starlink 소프트웨어는 대략 매주 배포되어[3] 감시 도구도 그 변화를 따라가야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**시험** — 중복·늦은 값·빈 값 같은 '나쁜 데이터'를 일부러 넣는 시험 {추론}.",
+     "**코드 리뷰** — 리뷰 기준은 완벽이 아니라 코드 전체 건강을 낫게 하느냐다.[35]",
+     "**감시 도구 자신을 감시** — 받는 속도·밀린 양(consumer lag)·마지막으로 받은 시각을 지표로 낸다 {추론}.",
+     "**사후 보고서** — 장애 뒤 사람을 탓하지 않고 무엇을 바꿀지 적는다.[34]"
+    ]
+   },
+   "how_far": "규칙을 혼자 정하는 자리라기보다 **팀이 정한 기준을 백엔드·프론트 양쪽에서 지키고, 감시 도구 자체의 건강 지표를 내 본 것**이 출발선입니다 {추론}.",
+   "refs": [
+    3,
+    11,
+    34,
+    35
+   ],
+   "study": [
+    "sre-book",
+    "google-review"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deep dive into business problems, find efficient solutions and apply first principles thinking",
+   "short": "'원래 그렇게 해서'가 아니라 숫자와 기본 원리로 문제를 끝까지 따져 가장 단순한 해법을 찾는 일.",
+   "why": "SpaceX 사내 앱 팀은 엔지니어가 문제를 정의하고, 사업에 미치는 영향을 설명하고, 해법을 끝까지 만든다고 말했습니다.[2] 매니저가 팀을 Starlink 조립 라인에 보내 직접 교대로 일하게 해서 문제를 배웠다는 이야기도 했습니다.[2]",
+   "actually": {
+    "items": [
+     "**문제를 숫자로** — '대시보드가 느리다'를 '어느 질의가 몇 초, 하루 몇 번'으로 바꾼다 {추론}.",
+     "**원리로 따지기** — 15초마다 오는 값을 1초 갱신 화면에 그릴 필요가 있나 같은 질문 {추론}.",
+     "**쓰는 사람 옆에서** — 감시 팀이 실제로 무엇을 손으로 하는지 보고 자동화할 곳을 고른다.[2] {추론}"
+    ]
+   },
+   "how_far": "면접에서 **'관행 대신 계산으로 고른 결정' 사례 하나**로 확인되는 줄입니다 {추론}.",
+   "refs": [
+    2
+   ],
+   "study": [
+    "so-appsw"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelors degree in STEM & 1+ year of industry and/or internship experience; OR 3+ years of professional software development experience in lieu of a STEM degree.",
+   "short": "이공계(STEM) 학사 + 회사·인턴 경험 1년, 또는 학위 대신 개발 경력 3년.",
+   "why": "학위 길과 경력 길 두 가지를 열어 두었습니다.[1] 인턴 경험도 1년에 셉니다.[1]",
+   "actually": {
+    "items": [
+     "**학위 길** — 과학·기술·공학·수학(STEM) 학사 + 회사 또는 인턴 경험 1년 이상.[1]",
+     "**경력 길** — 학위 없이 소프트웨어 개발 경력 3년 이상.[1]",
+     "같은 Starlink 텔레메트리 공고(레드먼드)도 데이터·분산 시스템 개발 자리다. 경력 요건을 견줘 보면 등급 감이 잡힌다.[7]"
+    ]
+   },
+   "how_far": "갓 졸업한 사람도 인턴 1년이면 문이 열립니다.[1] 대신 우대 줄(관측·스트리밍·풀스택)로 경험을 보여 줘야 합니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+   "short": "중요한 마감이 있으면 늦게까지, 주말에도 일할 수 있어야 한다는 조건.",
+   "why": "Starlink 는 대략 매주 소프트웨어를 배포하고[3], 망 장애는 곧바로 고객 수백만 명에게 닿습니다.[5][6] 큰 배포·장애 때 감시 도구가 먼저 준비돼 있어야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "새 위성 세대·새 기능 출시 전에 새 지표·화면을 맞춰야 할 때 {추론}.",
+     "장애 직후 원인 분석에 데이터가 필요할 때 {추론}."
+    ]
+   },
+   "how_far": "조건 줄입니다. 실제로 얼마나 자주인지는 면접에서 묻는 편이 좋습니다 {추론}.",
+   "refs": [
+    3,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work on an \"on-call\" basis on a weeklong rotational schedule",
+   "short": "한 주씩 돌아가며 당직(on-call)을 맡을 수 있어야 한다 — 감시 시스템이 밤에도 돌아서.",
+   "why": "망 감시 도구는 24시간 돌아야 하고, 도구가 멈추면 망 장애를 못 봅니다 {추론}. 다른 큰 회사의 공개 기준으로는 당직이 근무 시간의 25% 를 넘지 않게 하고, 한 근무에 사건이 너무 많지 않게 관리합니다.[12]",
+   "actually": {
+    "items": [
+     "**한 주 당번** — 그 주에 받는 파이프라인·대시보드·경보가 멈추면 연락을 받는다.[1] {추론}",
+     "**먼저 할 일** — 고치기보다 피해를 멈추기(되돌리기·우회), 그다음 원인.[12]",
+     "**경보 정리** — 당번이 받은 헛경보는 다음 주 전에 고친다. 그래야 당번이 덜 지친다.[11][13]"
+    ]
+   },
+   "how_far": "당직 경험이 없어도 지원은 됩니다 {추론}. **장애 하나를 맡아 '감지 → 멈추기 → 원인 → 사후 보고서'까지 해 본 이야기**가 있으면 좋습니다.[34] {추론}",
+   "refs": [
+    1,
+    11,
+    12,
+    13,
+    34
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+   "why": "우주 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제되고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[26]",
+   "actually": {
+    "items": [
+     "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자.[1]",
+     "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없다 {추론}."
+    ]
+   },
+   "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 준비로 채울 수 있는 줄이 아닙니다.",
+   "refs": [
+    1,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 문장.",
+   "why": "미국 고용법은 인종·성별·나이·장애 등을 이유로 한 채용 차별을 금지합니다.[27]",
+   "actually": {
+    "items": [
+     "지원 자격이 아니라 회사의 약속입니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애인·참전 군인 적극 고용 계획을 보거나 면접 편의 조정이 필요하면 회사에 요청한다.",
+   "why": "미국 연방 정부와 계약하는 회사는 장애인 고용 적극 조치 계획을 두어야 합니다.[28]",
+   "actually": {
+    "items": [
+     "면접 장소·방식에 조정이 필요하면 공고의 안내 주소로 요청합니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    28
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building or operating large-scale observability, telemetry, or real-time analytics systems.",
+   "short": "큰 규모의 관측·텔레메트리·실시간 분석 시스템을 만들거나 운영해 본 경험 — 이 팀의 본업이라서.",
+   "why": "공고의 첫 우대 줄이 곧 팀의 일입니다.[1] 같은 Starlink 의 관측 SRE 공고는 Prometheus·Grafana·Alertmanager 와 Mimir·Loki·VictoriaMetrics·ClickHouse 같은 저장소를 적었고[10], 텔레메트리 공고는 페타바이트 규모 분산 텔레메트리 플랫폼을 적었습니다.[7]",
+   "actually": {
+    "items": [
+     "**세 신호** — 지표(metric, 숫자의 시계열)·로그(log, 사건 기록)·추적(trace, 요청 하나의 경로).[16]",
+     "**지표 시스템** — Prometheus 는 대상에서 숫자를 긁어 모아 시계열로 담고 규칙으로 경보를 낸다.[17]",
+     "**황금 신호 넷** — 지연·트래픽·오류·포화.[11]",
+     "**'large-scale'의 뜻** — 값의 종류(꼬리표 조합)가 폭발하지 않게 꼬리표를 고르고, 오래된 값은 줄여 담는다 {추론}.",
+     "**실시간 분석** — 15초 측정값을 1분·1시간 단위로 접어 중앙값·p99 를 미리 계산해 둔다.[4] {추론}"
+    ]
+   },
+   "how_far": "회사 규모의 시스템을 운영해 본 사람이 많지 않다는 것을 회사도 압니다 {추론}. **Prometheus·Grafana 로 내 서비스의 지표·경보를 걸고, 값이 많아졌을 때 무엇이 느려지는지 직접 겪어 본 것**이면 말할 거리가 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    7,
+    10,
+    11,
+    16,
+    17
+   ],
+   "study": [
+    "obs-eng",
+    "prom-book",
+    "otel-primer"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong backend experience with Python, Go, Java, or similar languages.",
+   "short": "Python·Go·Java 같은 언어로 백엔드를 탄탄히 만들어 본 경험 — 받는 파이프라인과 API 가 백엔드라서.",
+   "why": "받기·가공·조회 API 가 모두 백엔드 일입니다.[1] Starlink 리드들은 위성·지상 소프트웨어는 거의 C++, 시제품은 Python 이라고 했고[3], Starlink 제품의 오픈소스 고지에는 Go·gRPC·protobuf·Prometheus 라이브러리가 보입니다.[25] SpaceX 사내 텔레메트리 저장소는 .NET 5 였습니다(2021년).[2]",
+   "level": {
+    "basic": "HTTP API·JSON·DB 연결·단위 시험",
+    "work": "동시에 여러 스트림 받기(스레드·고루틴·비동기) · 재시도·시간 초과 · 메모리 안 넘치게 묶음 처리",
+    "team": "초당 수십만 건을 받으며 밀림(lag)을 지표로 내고, 장애 때 다시 읽어도 결과가 같은(멱등) 소비자"
+   },
+   "actually": {
+    "items": [
+     "**받는 프로그램** — 스트림에서 묶음으로 읽고, 처리 뒤에 읽은 위치를 저장한다(순서를 바꾸면 값을 잃거나 두 번 센다).[14]",
+     "**조회 API** — 대시보드가 부를 집계 API {추론}.",
+     "**언어는 '또는'** — 셋 중 하나를 깊게 알면 된다.[1]"
+    ]
+   },
+   "how_far": "한 언어로 **스트림 소비자 + 조회 API 를 짜고 시험까지 붙여 본 것**이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    14,
+    25
+   ],
+   "study": [
+    "kafka-book",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Frontend experience with React, Angular, or a comparable JavaScript framework.",
+   "short": "React·Angular 같은 프레임워크로 화면을 만들어 본 경험 — 대시보드도 이 팀이 직접 만들어서.",
+   "why": "업무 둘째 줄이 화면입니다.[1] SpaceX 사내 앱 팀은 AngularJS 에서 Angular 로 옮겨 새 앱을 Angular 로 만든다고 했습니다.[2]",
+   "actually": {
+    "items": [
+     "**상태** — 서버가 밀어 주는 새 값을 한곳에서 받고, 바뀐 부품만 다시 그린다.[19][20]",
+     "**그래프** — 시계열 수천 점을 그리되 화면 폭보다 많은 점은 미리 줄여 보낸다 {추론}.",
+     "**부품화** — 상태 배지·시계열 칸·경보 목록을 재사용 부품으로.[19]"
+    ]
+   },
+   "how_far": "둘 중 하나를 깊게 알면 됩니다.[1] **실시간 시계열 그래프와 큰 표가 있는 화면을 끊김 없이 만든 것**이면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    19,
+    20
+   ],
+   "study": [
+    "react-ko",
+    "angular-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with relational databases (PostgreSQL, CockroachDB, etc.) and/or distributed data systems.",
+   "short": "PostgreSQL·CockroachDB 같은 관계형 DB나 분산 데이터 시스템 경험 — 장비 정보와 집계 결과를 담아서.",
+   "why": "SpaceX 사내 앱 팀은 SQL Server 에서 PostgreSQL 로 옮기는 중이라고 했고[2], 텔레메트리 저장소는 HBase·HDFS 같은 분산 저장소를 썼습니다.[2] CockroachDB 는 데이터를 여러 노드에 복제해 노드가 죽어도 버티는 PostgreSQL 호환 분산 DB 입니다.[22]",
+   "level": {
+    "basic": "JOIN·GROUP BY·인덱스",
+    "work": "장비 × 시간 표 설계 · EXPLAIN 으로 느린 질의 찾기 · 시간으로 나눠 담기",
+    "team": "원시 값은 분산 저장소에, 집계·장비 정보는 관계형 DB 에 — 어디에 무엇을 둘지 고르기"
+   },
+   "actually": {
+    "items": [
+     "**관계형 DB** — 장비 목록·위치·소속 게이트웨이처럼 자주 안 바뀌고 서로 엮이는 정보.[21] {추론}",
+     "**분산 저장소** — 하루 수백억 건 원시 측정값처럼 많고 계속 쌓이는 것.[2] {추론}",
+     "**느린 질의** — 실행 계획(EXPLAIN)으로 인덱스를 타는지 본다.[21]"
+    ]
+   },
+   "how_far": "DB 관리자 수준은 필요 없습니다 {추론}. **시계열을 담는 표를 설계하고 실행 계획으로 느린 질의를 고쳐 본 것**이 최소선입니다.[21]",
+   "refs": [
+    2,
+    21,
+    22
+   ],
+   "study": [
+    "pg-explain",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Docker and Kubernetes in production environments.",
+   "short": "실제 서비스에서 도커(프로그램 상자)·쿠버네티스(상자 배치·관리)를 써 본 경험.",
+   "why": "SpaceX 사내 텔레메트리 저장소가 Docker·Kubernetes 위에 있었고[2], 같은 Starlink 텔레메트리·관측 공고들도 Kubernetes 를 적었습니다.[7][10]",
+   "actually": {
+    "items": [
+     "**도커** — 받는 프로그램·API·화면을 이미지로 묶어 어디서나 같은 판으로 띄운다.[23]",
+     "**쿠버네티스** — 받는 프로그램을 여러 벌 띄우고, 밀리면 늘리고, 죽으면 다시 띄운다.[24]",
+     "**'in production'** — 로그·지표를 내고, 배포·되돌리기를 해 본 경험 {추론}."
+    ]
+   },
+   "how_far": "클러스터를 짓는 것은 플랫폼 팀 몫일 수 있습니다 {추론}. **내 서비스를 쿠버네티스에 배포하고 장애(재시작 반복·자원 부족)를 읽어 고쳐 본 것**이면 됩니다 {추론}.",
+   "refs": [
+    2,
+    7,
+    10,
+    23,
+    24
+   ],
+   "study": [
+    "wiki-docker",
+    "wiki-kubernetes"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with streaming data platforms or high-volume data pipelines",
+   "short": "Kafka 같은 스트리밍 플랫폼이나 대용량 데이터 파이프라인에 익숙하면 좋다.",
+   "why": "업무 첫째 줄의 바탕입니다.[1] SpaceX 사내 팀이 Starlink 텔레메트리에 Kafka 를 썼다고 밝혔습니다(2021년).[2]",
+   "actually": {
+    "items": [
+     "**주제·나눔(partition)** — 한 주제를 여러 칸으로 나눠 여러 소비자가 나눠 읽는다. 같은 장비 값은 같은 칸으로 보내야 순서가 지켜진다.[15]",
+     "**배달 보장** — 최대 한 번·적어도 한 번·정확히 한 번의 차이.[14]",
+     "**밀림(lag)** — 쓰는 속도를 읽는 속도가 못 따라가면 화면이 늦어진다 {추론}."
+    ]
+   },
+   "how_far": "'familiarity' 수준입니다.[1] **카프카에 값을 넣고 소비자 그룹으로 나눠 읽으며 중복·순서를 다뤄 본 것**이면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    14,
+    15
+   ],
+   "study": [
+    "kafka-book",
+    "wiki-kafka",
+    "kafka-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to own projects end-to-end and deliver reliable, high-quality software",
+   "short": "프로젝트를 처음부터 배포·운영까지 맡아 믿을 만한 소프트웨어로 끝내 본 경험.",
+   "why": "SpaceX 사내 앱 팀은 제품과 개발 결정을 한 사람·한 팀이 같이 맡고, 엔지니어가 문제 정의부터 끝까지 만든다고 말했습니다.[2] 이 공고도 백엔드와 화면을 한 사람에게 같이 맡깁니다.[1]",
+   "actually": {
+    "items": [
+     "문제 정의 → 설계 → 받는 파이프라인 → 화면 → 배포 → 당직까지 한 사람이 이어 본다 {추론}.",
+     "'demonstrated' — 말이 아니라 배포한 결과물·숫자(지연·장애 건수)로 보인다 {추론}."
+    ]
+   },
+   "how_far": "규모는 작아도 됩니다. **혼자 끝까지 만들고, 배포 뒤 고장을 받아 고친 프로젝트 하나**를 숫자로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "so-appsw"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "숫자가 쏟아지는 곳에서 '무엇이 이상한가'를 찾는 도구를 만드는 일이 재미있는 사람[1]",
+   "백엔드(스트림 받기)와 프론트(대시보드)를 둘 다 해 보고 싶은 사람[1]",
+   "학사 + 인턴 경험으로 들어갈 수 있는 SpaceX 소프트웨어 자리를 찾는 사람[1]",
+   "쓰는 사람(감시 팀) 옆에서 손일을 자동화하는 데서 보람을 느끼는 사람[2]"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][26]",
+   "한 주 단위 당직과 연장·주말 근무가 조건이다[1]",
+   "호손(로스앤젤레스 남서부) 근무다[1]",
+   "백엔드·프론트·데이터·운영을 다 걸쳐서, 한 분야만 깊게 파고 싶은 사람에게는 넓게 느껴질 수 있다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "받는 서버가 재시작된 뒤 대시보드 숫자가 갑자기 두 배가 됐어요. 무엇을 의심하겠어요?",
+   "a": "업무 첫째 줄 — 적어도 한 번 배달의 중복, 위치 저장 순서.[14]"
+  },
+  {
+   "q": "모든 게이트웨이에 '지연 50ms 넘으면 경보'를 걸었더니 당번이 밤새 깼어요. 어떻게 고치겠어요?",
+   "a": "업무 셋째 줄 — 장비마다 평소와 견주기, 증상 기준, 소진 속도 경보.[11][13]"
+  },
+  {
+   "q": "평균 지연은 그대로인데 고객 불만이 늘었어요. 대시보드에 무엇을 더하겠어요?",
+   "a": "업무 둘째 줄 — 중앙값과 p99 를 따로.[4]"
+  },
+  {
+   "q": "단말 수백만 대가 15초마다 보내는 값을 1년 치 보관하려면 무엇을 원시로, 무엇을 집계로 남기겠어요?",
+   "a": "우대 '관측·DB' — 필요한 데이터만 남기기, 집계해 줄여 담기.[2][4]"
+  },
+  {
+   "q": "감시 시스템 자체가 멈춘 걸 어떻게 알아요?",
+   "a": "업무 넷째 줄 — 감시 도구의 밀림·마지막 수신 시각을 지표로.[11]"
+  }
+ ],
+ "caveat": "이 팀의 구조·도구 이름은 공개된 자료가 없습니다. 공고와 SpaceX 엔지니어 인터뷰(2021년 5월 — 사내 앱 팀의 텔레메트리 저장소, Starlink 소프트웨어 리드), Starlink 공개 문서(지연 개선 문서·ITU 발표), 같은 회사의 텔레메트리·관측 공고로 팀이 다루는 일을 보였고, 지금 구조와 다를 수 있습니다. 2021년 인터뷰의 텔레메트리 팀이 이 팀과 같은 팀이라는 근거는 없습니다. 경보·당직·대시보드 설명은 구글 SRE 책 등 다른 곳의 공개 문서로 '보통 이런 것'을 보였습니다. 회사 발표 영상은 찾지 못했습니다. 예제의 장비·숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "so-appsw",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "SpaceX 사내 앱 팀이 Starlink 텔레메트리 저장소(Kafka·HBase·Kubernetes)와 Angular·PostgreSQL 을 어떻게 쓰고, 엔지니어가 끝까지 맡는 방식 — 업무 첫째·다섯째 줄의 회사 쪽 설명. 지원 전에 꼭 읽는다."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 정재부 외 옮김 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=299930005",
+   "why": "스트림 처리·복제·분산 저장 장 — '고장에 버티는' 받는 파이프라인과 분산 데이터 시스템 우대 줄의 바탕."
+  },
+  {
+   "id": "kafka-book",
+   "title": "실전 카프카 개발부터 운영까지",
+   "by": "고승범 · 책만 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=281606911",
+   "why": "스트리밍 우대 줄 — 파티션·소비자 그룹·배달 보장을 한국어로, 운영 감각까지."
+  },
+  {
+   "id": "wiki-kafka",
+   "title": "아파치 카프카 애플리케이션 프로그래밍",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kafka",
+   "why": "업무 첫째 줄 — 실제로 친 명령과 오간 레코드로 '보냈다'와 '처리됐다'의 차이를 익힌다."
+  },
+  {
+   "id": "kafka-docs",
+   "title": "Apache Kafka Documentation · Message Delivery Semantics",
+   "by": "Apache Kafka 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "why": "업무 첫째 줄 — 중복·유실이 어디서 생기는지 정확한 정의."
+  },
+  {
+   "id": "obs-eng",
+   "title": "Observability Engineering",
+   "by": "Charity Majors · Liz Fong-Jones · George Miranda · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/observability-engineering/9781492076438/",
+   "why": "관측 우대 줄 — 지표·로그·추적을 넘어 '모르는 문제를 물어볼 수 있는' 데이터 설계."
+  },
+  {
+   "id": "prom-book",
+   "title": "프로메테우스, 오픈소스 모니터링 시스템",
+   "by": "브라이언 브라질 · 김영기·김현진 옮김 · 책만 · 2019",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=212221193",
+   "why": "관측 우대 줄과 업무 셋째 줄 — 지표 수집·PromQL·경보 규칙을 한국어로."
+  },
+  {
+   "id": "otel-primer",
+   "title": "OpenTelemetry · Observability primer",
+   "by": "OpenTelemetry 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+   "why": "관측 우대 줄 — 지표·로그·추적의 뜻과 쓰임을 짧게."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (구글 SRE 책)",
+   "by": "Google · O'Reilly · 2016 (웹 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "'분산 시스템 감시'·'당직'·'사후 보고서' 장 — 업무 셋째 줄 경보 품질과 당직 자격 줄."
+  },
+  {
+   "id": "grafana-bp",
+   "title": "Grafana · Dashboard best practices",
+   "by": "Grafana Labs 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grafana.com/docs/grafana/latest/dashboards/build-dashboards/best-practices/",
+   "why": "업무 둘째 줄 — 누구를 위해 무엇을 보일지 정하고 대시보드 남발을 막는 법."
+  },
+  {
+   "id": "react-ko",
+   "title": "React 공식 문서(한국어)",
+   "by": "React 팀",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://ko.react.dev/",
+   "why": "프론트 우대 줄 — 상태·부품으로 실시간 화면을 짜는 기본."
+  },
+  {
+   "id": "angular-docs",
+   "title": "Angular Documentation",
+   "by": "Angular 팀",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://angular.dev/overview",
+   "why": "프론트 우대 줄 — SpaceX 사내 앱이 쓰는 프레임워크."
+  },
+  {
+   "id": "pg-explain",
+   "title": "PostgreSQL 문서 · Using EXPLAIN",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "why": "DB 우대 줄 — 느린 질의를 실행 계획으로 찾는 법."
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "Docker 우대 줄 — 실제로 친 명령과 출력을 따라 치며 익힌다."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "Kubernetes 우대 줄 — 배포하고 Pending·CrashLoopBackOff 를 읽는 법."
+  },
+  {
+   "id": "google-review",
+   "title": "Google Engineering Practices — Code Review Developer Guide",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "업무 넷째 줄 '개발 기본기' — 리뷰에서 무엇을 보나."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사와 망 이해",
+   "time": "1주",
+   "goal": "Starlink 가 무엇을 재고(15초 지연·가동률), 사내 팀이 텔레메트리를 어떻게 다뤄 왔는지 설명할 수 있다.",
+   "resources": [
+    "so-appsw",
+    "otel-primer"
+   ],
+   "task": "회사 인터뷰와 지연 문서를 읽고 '장비 → 경보' 흐름 그림 한 장과, 이 팀이 볼 지표 10개(이름·단위·누가 보나) 표를 만든다."
+  },
+  {
+   "title": "받는 파이프라인",
+   "time": "2~3주",
+   "goal": "스트림에서 값을 읽어 중복·늦은 값을 처리하고 1분 집계를 DB 에 넣는다.",
+   "resources": [
+    "kafka-book",
+    "wiki-kafka",
+    "kafka-docs",
+    "ddia"
+   ],
+   "task": "가상 단말 1,000대가 15초마다 지연을 보내는 생성기를 만들고 Kafka 에 넣는다. 일부러 중복·순서 뒤섞임을 섞고, 소비자가 (장비, 순번)으로 거르며 1분 중앙값·p99 를 PostgreSQL 에 넣게 한다. 소비자를 죽였다 살려도 숫자가 같은지 확인한다."
+  },
+  {
+   "title": "대시보드",
+   "time": "2주",
+   "goal": "지역 → 게이트웨이 → 단말로 눌러 들어가는 실시간 화면을 만든다.",
+   "resources": [
+    "react-ko",
+    "angular-docs",
+    "grafana-bp",
+    "pg-explain"
+   ],
+   "task": "2단계 집계를 읽는 API 와 React(또는 Angular) 화면을 만든다. 중앙값·p99 그래프와 단말 1,000행 표를 끊김 없이 갱신하고, 느린 질의 하나를 EXPLAIN 으로 고친다."
+  },
+  {
+   "title": "경보와 당직",
+   "time": "2주",
+   "goal": "헛경보·놓침을 숫자로 재며 경보 규칙을 고치고, 장애를 사후 보고서로 남긴다.",
+   "resources": [
+    "sre-book",
+    "prom-book",
+    "obs-eng"
+   ],
+   "task": "Prometheus·Alertmanager 를 붙여 고정 문턱 경보와 '자기 평소 대비' 경보를 나란히 돌린다. 가짜 장애(게이트웨이 하나 지연 2배)를 넣어 두 방식의 헛경보·놓침을 표로 비교하고, 사후 보고서 한 장을 쓴다."
+  },
+  {
+   "title": "배포 (선택)",
+   "time": "1~2주",
+   "goal": "전체를 컨테이너로 묶어 쿠버네티스에 올리고, 받는 프로그램의 밀림을 지표로 본다.",
+   "resources": [
+    "wiki-docker",
+    "wiki-kubernetes",
+    "google-review"
+   ],
+   "task": "1~4단계를 이미지로 묶어 kind 같은 로컬 클러스터에 올리고, 소비자 수를 늘렸다 줄이며 밀림(lag) 그래프가 어떻게 바뀌는지 기록한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급 **Level 1 연 $125,000~$150,000, Level 2 연 $145,000~$175,000**(호손) — 같은 호손 텔레메트리 자리보다 상한이 조금 낮다. 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "연 $125,000 ~ $150,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 실제 등급과 금액은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "연 $145,000 ~ $175,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 두 번째 등급. 막대는 하한 [1]"
+   },
+   {
+    "label": "Software Engineer, Telemetry - TS (Starlink) · 호손",
+    "value": "L1 $125,000~$160,000 · L2 $145,000~$195,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 호손의 텔레메트리 자리(기밀 인가 필요). 막대는 L1 하한 [8]"
+   },
+   {
+    "label": "Software Engineer, Telemetry (Starlink) · 레드먼드",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "페타바이트 규모 텔레메트리 플랫폼 자리. 막대는 L1 하한 [7]"
+   },
+   {
+    "label": "Site Reliability Engineer, Observability (Starlink) · 레드먼드",
+    "value": "L1 $140,000~$165,000 · L2 $160,000~$200,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Starlink 관측을 운영 쪽에서 맡는 자리. 막대는 L1 하한 [9]"
+   },
+   {
+    "label": "미국 소프트웨어 개발자 중앙값",
+    "value": "연 $133,080",
+    "amount": 18298,
+    "basis": "미국 노동통계국(BLS) · 2024년 5월",
+    "peer": true,
+    "note": "회사·지역·경력이 섞인 전국 값. 이 자리의 초봉이 아니다. 막대는 1달러 1,375원 가정 [32]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 고용주에게 공고에 급여 범위를 적게 합니다 [29]. 실제 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 공고가 적었습니다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 '있다'고만 적혀 금액은 없습니다 [1]. 회사 평균 급여 공시는 찾지 못했고, BLS 중앙값은 경력이 섞인 전국 값입니다 [32]. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않은 값입니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "장기 인센티브",
+    "detail": "회사 주식 또는 장기 현금 보상 대상일 수 있음"
+   },
+   {
+    "name": "보너스",
+    "detail": "재량 보너스 가능"
+   },
+   {
+    "name": "직원 주식 구매",
+    "detail": "Employee Stock Purchase Plan — 할인가로 추가 구매"
+   },
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 방침에 따라 유급 병가 적립(법 기준 이상)"
+   }
+  ],
+  "note": "이 공고의 '보상과 복지' 문단을 우리 말로 옮겼다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽, 로스앤젤레스 남서부 {추론}",
+  "note": "공고 근무지는 'Hawthorne, CA' 다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [30]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스로 적었다 [31]. 이 팀 자리가 단지 안 어느 건물인지는 공개되지 않았다 {추론}."
+ },
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Network Observability (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8577262002?gh_jid=8577262002",
+   "kind": "posting",
+   "note": "우리 수집본(2026-12-16)으로 원문 읽음 — Starlink Network Monitoring 팀, 망 전체 관측·실시간 경보·고객 품질·위성군 망 건강 지표, 업무 5·기본 자격 1·우대 7·추가 조건 2(연장 근무·한 주 단위 당직)·ITAR, L1 $125,000~150,000 · L2 $145,000~175,000, 보상·복지 문단"
+  },
+  {
+   "n": 2,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "SpaceX Application Software 매니저들 인터뷰 — 위성군 운영자 시스템·새 텔레메트리 시스템을 따로 만듦, 텔레메트리 저장소는 .NET 5·Kafka·HBase·HDFS·Docker·Kubernetes 로 수평 확장, 필요한 데이터만 남김, AngularJS → Angular, SQL Server → PostgreSQL, 엔지니어가 문제 정의부터 끝까지, Starlink 조립 라인 교대 근무(이번 회차에 다시 읽음)"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "Starlink 소프트웨어 리드 인터뷰 — 위성·지상 거의 C++·Python 시제품, 대략 매주 함대 배포(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 4,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "중앙 지연 20ms 목표, 미국 혼잡 시간 중앙 48.5→33ms·p99 150ms 넘게→65ms 밑, 단말 수백만 대가 15초마다 지연 보고(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX · Starlink Performance & Reliability (ITU 워크숍 발표)",
+   "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20251204/Documents/David%20Goldman.pdf",
+   "kind": "company",
+   "date": "2025-12",
+   "note": "고객 800만 이상·150개 넘는 나라, 라우터에서 15초마다 측정, 세계 중앙 지연 약 26ms·목표 20ms, 하위 10% 가동률 99.9% 이상(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 6,
+   "title": "ISPreview · Starlink says global broadband outage caused by internal software failure",
+   "url": "https://www.ispreview.co.uk/index.php/2025/07/starlink-says-global-broadband-outage-caused-by-internal-software-failure.html",
+   "kind": "news",
+   "date": "2025-07",
+   "note": "Starlink 엔지니어링 부사장 설명 — 핵심망을 운영하는 내부 소프트웨어 서비스 장애, 약 2.5시간(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Software Engineer, Telemetry (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8656526002",
+   "kind": "posting",
+   "note": "페타바이트 규모 분산 텔레메트리 플랫폼, Kubernetes — L1 $125,000~$165,000 · L2 $145,000~$200,000(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Software Engineer, Telemetry - Top Secret Clearance (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8656274002?gh_jid=8656274002",
+   "kind": "posting",
+   "note": "같은 호손의 Starlink 텔레메트리 자리 — Level 1 $125,000~$160,000 · Level 2 $145,000~$195,000(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Observability (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959037002?gh_jid=8959037002",
+   "kind": "posting",
+   "note": "같은 Starlink 관측 자리 — Level 1 $140,000~$165,000 · Level 2 $160,000~$200,000(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Observability (Starlink) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959038002",
+   "kind": "posting",
+   "note": "Prometheus·Grafana·Alertmanager, Mimir·Loki·VictoriaMetrics·ClickHouse, Kubernetes(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 11,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "다른 회사 공개 책 — 네 가지 황금 신호, 증상 기준 경보, 사람을 깨우는 경보는 진짜 문제일 때만, 감시 시스템은 단순하게"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "note": "근무 시간의 25% 이하만 당직, 한 근무 사건 수 상한 — 구글의 방식, SpaceX 규칙 아님"
+  },
+  {
+   "n": 13,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "오류 예산 소진 속도(burn rate), 여러 창 경보"
+  },
+  {
+   "n": 14,
+   "title": "Apache Kafka 문서 · Message Delivery Semantics",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "kind": "reference",
+   "note": "최대 한 번·적어도 한 번·정확히 한 번, 처리와 위치 저장 순서"
+  },
+  {
+   "n": 15,
+   "title": "Apache Kafka · Introduction",
+   "url": "https://kafka.apache.org/intro",
+   "kind": "reference",
+   "note": "이벤트 스트리밍 — 주제·나눔(partition), 같은 열쇠는 같은 나눔으로 가 순서 보장"
+  },
+  {
+   "n": 16,
+   "title": "OpenTelemetry 문서 · Observability primer",
+   "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+   "kind": "reference",
+   "note": "지표·로그·추적의 뜻과 쓰임"
+  },
+  {
+   "n": 17,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference",
+   "note": "지표를 긁어 모으는 감시 시스템과 경보"
+  },
+  {
+   "n": 18,
+   "title": "Grafana · Dashboard best practices",
+   "url": "https://grafana.com/docs/grafana/latest/dashboards/build-dashboards/best-practices/",
+   "kind": "reference",
+   "note": "RED·USE·네 가지 신호, 대시보드 남발 막기"
+  },
+  {
+   "n": 19,
+   "title": "React 공식 문서(한국어)",
+   "url": "https://ko.react.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Angular Documentation",
+   "url": "https://angular.dev/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "PostgreSQL 문서 · Using EXPLAIN",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "kind": "reference",
+   "note": "실행 계획·EXPLAIN ANALYZE"
+  },
+  {
+   "n": 22,
+   "title": "CockroachDB 문서 · Architecture Overview",
+   "url": "https://www.cockroachlabs.com/docs/stable/architecture/overview",
+   "kind": "reference",
+   "note": "복제·노드 장애 생존, PostgreSQL 호환 SQL"
+  },
+  {
+   "n": 23,
+   "title": "Docker 문서 · Docker overview",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Kubernetes 문서 · 개념(한국어)",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Starlink · Open Source Components License Notices",
+   "url": "https://api.starlink.com/public-files/Starlink-Open-Source-Components-License-Notices.pdf",
+   "kind": "company",
+   "note": "'WiFi Control' 에 Go·gRPC·protobuf·prometheus procfs 등(같은 회사 다른 풀이에서 쓴 출처) — 이 팀이 쓰는 언어라는 근거는 아님"
+  },
+  {
+   "n": 26,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)"
+  },
+  {
+   "n": 27,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"
+  },
+  {
+   "n": 29,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함"
+  },
+  {
+   "n": 30,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 31,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "note": "2026년 증권 신고서의 회사 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 32,
+   "title": "미국 노동통계국 · Occupational Outlook Handbook — Software Developers",
+   "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+   "kind": "reference",
+   "note": "2024년 5월 기준 소프트웨어 개발자 연봉 중앙값 $133,080 — 회사·지역·경력이 섞인 전국 값(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 34,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "리뷰 기준은 완벽이 아니라 코드 건강을 낫게 하느냐"
+  }
+ ]
+}
