@@ -1,0 +1,1265 @@
+{
+  "id": "spacex-starlink-mobile-network-operations",
+  "company": "SpaceX",
+  "role": "네트워크 운영 엔지니어 — 스타링크 모바일",
+  "team": "Starlink Mobile 협력사(partnership) 팀",
+  "jobs": [
+    "ats-greenhouse:spacex:8975263002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "위성이 개조하지 않은 일반 LTE 휴대폰에 바로 붙는 **스타링크 모바일** 망을, 협력 통신사와 함께 돌리는 데 쓰는 **운영 도구**(데이터 파이프라인·경보·대시보드·티켓 자동화·AI 에이전트)를 만들고 직접 굴리는 자리입니다.[1]",
+    "env": "공고는 이 자리를 협력사 팀의 '운영 개발 엔지니어'라고 부르고, 도구를 만들면서 협력사와 망 문제를 같이 가려내 사람 손과 망 중단 시간을 줄이는 것을 목표로 적었습니다.[1] 스타링크는 미국 T-Mobile·뉴질랜드 One NZ·호주 Optus·일본 KDDI 같은 통신사와 손잡고 있습니다.[5] 근무지는 미국 워싱턴주 레드먼드, 당직이 있고 ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][27]",
+    "oneline": "데이터 엔지니어 반 + 망 운영(NOC) 반. **SQL·Python 이 필수**, LTE·SDN/NFV·Prometheus·Airflow·C# 은 우대입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Build endpoints or other collaborative work dealing with customer facing tools",
+      "short": "협력 통신사가 직접 쓰는 도구에 붙는 API(엔드포인트)와 그 화면 뒤 기능을 만드는 일.",
+      "why": "이 팀의 '고객'은 개인 사용자가 아니라 스타링크 모바일을 자기 가입자에게 파는 통신사입니다.[1][5] 통신사는 자기 가입자의 위성 연결 상태·장애 공지·KPI 를 직접 보고 싶어 하므로 그쪽이 부를 수 있는 창구가 필요합니다. {추론}",
+      "actually": {
+        "items": [
+          "**상태 조회 API** — 협력사·나라별 지금의 위성 연결 상태와 진행 중인 장애를 JSON 으로 돌려준다. {추론}",
+          "**KPI 조회 API** — 기간·셀·지표 이름을 받아 시간별 값을 돌려준다. 같은 지표를 내부 대시보드와 같은 공식 판으로 계산해야 숫자가 안 어긋난다. {추론}",
+          "**같이 만드는 일** — 화면은 다른 팀이 만들고 이 자리는 그 뒤 데이터·권한·응답 속도를 맡는 식의 협업. {추론}",
+          "**건강 지키기** — 만든 엔드포인트도 지연·오류율을 재고 경보를 단다(우대사항의 '엔드포인트 운영 건강' 과 같은 이야기).[1][12]"
+        ]
+      },
+      "how_far": "화면을 꾸미는 프런트엔드보다는 API 설계·인증·응답 속도·문서화까지가 이 자리 몫으로 보입니다. {추론} HTTP 메서드·상태 코드·캐시 정도는 막힘없이 설명할 수 있어야 합니다. {추론}",
+      "study": [
+        "wiki-http",
+        "csharp-docs"
+      ],
+      "refs": [
+        1,
+        5,
+        12
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build ETLs and data pipelines",
+      "short": "망 장비·위성·티켓에서 나오는 기록을 모아 정리하고 표로 쌓는 파이프라인을 만드는 일.",
+      "why": "공고는 이 자리가 데이터 파이프라인·모니터링·경보를 개발하고 '소유'한다고 적었습니다.[1] SpaceX 는 스타링크 텔레메트리(장비가 보내는 상태 기록)를 Kafka 로 받아 큰 저장소에 쌓는다고 회사 사람이 밝힌 적이 있습니다.[4]",
+      "actually": {
+        "items": [
+          "**추출(E)** — 망 장비의 성능 카운터 파일, 위성·코어 로그, 협력사가 보낸 장애 티켓을 정해진 주기로 가져온다. {추론}",
+          "**변환(T)** — 시각을 UTC 로 맞추고, 장비마다 다른 이름을 매핑 표로 하나로 바꾸고, 중복·늦게 온 기록을 정리한다. {추론}",
+          "**적재(L)** — PostgreSQL·Spark SQL 에서 바로 질의할 수 있는 시간별·셀별 집계 표로 쌓는다.[23][24]",
+          "**재실행** — 같은 날을 두 번 돌려도 결과가 같게(멱등) 만들어야 KPI 공식을 고친 뒤 지난 기간을 다시 계산할 수 있다.[21] {추론}"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "망 운영 데이터가 대시보드·경보까지 가는 길(보통의 모양) {추론}",
+          "steps": [
+            "장비·위성 · 성능 카운터·로그를 낸다",
+            "수집 · 파일·스트림으로 받아 원본 그대로 저장",
+            "정제 · 시각·이름(매핑 표)·중복 정리",
+            "KPI 계산 · 판이 매겨진 공식으로 시간별 값",
+            "제공 · 대시보드·경보·협력사 API"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "Airflow 같은 스케줄러로 매일 돌고, 실패하면 알림이 오고, 지난 날짜를 다시 돌릴 수 있는 정도가 실무 최소선입니다.[21] {추론}",
+      "study": [
+        "fde-kr",
+        "airflow-docs"
+      ],
+      "refs": [
+        1,
+        4,
+        21,
+        23,
+        24
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own alert implementation and telemetry plumbing",
+      "short": "경보 규칙을 만들고, 그 경보가 기대는 측정값이 끊기지 않고 흘러오게 배관을 책임지는 일.",
+      "why": "공고는 모니터링과 경보를 이 자리가 맡는다고 적었습니다.[1] 구글 SRE 책은 경보가 사람을 부르는 만큼, 사람이 당장 움직일 가치가 있는 것만 울려야 한다고 말합니다.[12]",
+      "actually": {
+        "items": [
+          "**배관(plumbing)** — 장비·서비스가 내는 숫자를 Prometheus 같은 시계열 저장소로 모으는 수집기·내보내기 코드를 달고 고친다.[19]",
+          "**경보 규칙** — '연결 실패율이 15분 동안 평소의 3배' 처럼 조건을 정하고, 당직자에게 갈지 티켓만 남길지 나눈다.[12] {추론}",
+          "**측정이 끊긴 것도 경보** — 숫자가 안 들어오면 '정상' 으로 보이기 쉬워서 데이터가 멈춘 것 자체를 따로 잡는다. {추론}",
+          "**소음 줄이기** — 같은 원인으로 수십 개가 울리면 묶고, 아무도 대응 안 하는 경보는 지운다.[12]"
+        ]
+      },
+      "how_far": "규칙을 쓰는 것에서 끝나지 않고, 그 경보가 실제로 울렸을 때 당직자가 무엇을 하면 되는지(절차 문서)까지 같이 붙여야 '소유' 입니다.[12][17] {추론} 같은 레드먼드 스타링크에는 관측(모니터링) 기반을 따로 맡는 SRE 자리도 있어, 수집 기반 자체보다는 이 망의 지표·경보를 맡는 쪽으로 보입니다.[3] {추론}",
+      "study": [
+        "sre-book",
+        "prom-up-running"
+      ],
+      "refs": [
+        1,
+        3,
+        12,
+        17,
+        19
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own mapping tables and KPI formula versioning",
+      "short": "장비 이름↔협력사·지역을 잇는 매핑 표와, KPI 계산식의 '판(버전)' 을 관리하는 일.",
+      "why": "LTE 의 KPI(접속 성공률·유지율 같은 핵심 성능 지표)는 3GPP 가 TS 32.450 에서 이름과 정의를 정해 두었지만, 실제 계산에 쓰는 카운터는 장비 회사마다 다릅니다.[9] {추론} 협력 통신사와 숫자를 맞춰 보려면 '어느 공식의 몇 판으로 계산했나' 가 남아 있어야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "**매핑 표** — 셀 id → 협력사·나라·위성 빔, 장비 카운터 이름 → 우리 이름. 셀이 새로 생기거나 협력사가 늘면 표가 바뀐다. {추론}",
+          "**공식 판** — 공식을 고치면 새 판 번호를 달고, 대시보드에는 어느 판으로 낸 숫자인지 같이 적는다. {추론}",
+          "**바꾼 날 전후** — 공식이 바뀐 날 그래프가 꺾이면 망이 나빠진 것인지 공식이 바뀐 것인지 가를 수 있어야 한다. {추론}",
+          "**3GPP 의 큰 틀** — 접속성(Accessibility)·유지성(Retainability) 같은 범주별로 KPI 를 정의한다.[9]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 카운터, 공식 판만 바꾼 접속 성공률 (직접 돌린 출력)",
+          "body": "숫자는 가짜입니다. v2 는 단말이 곧바로 다시 시도한 것을 시도 수에서 뺀다는 가상의 규칙입니다. 판을 안 남기면 4%p 차이가 '망이 좋아졌다' 로 읽힙니다. {추론}",
+          "lang": "python",
+          "code": "counters = {\"rrc_att\": 10000, \"rrc_succ\": 9650, \"erab_att\": 9600, \"erab_succ\": 9500,\n            \"rrc_att_retry\": 400}\nFORMULAS = {\n    \"v1\": lambda c: c[\"rrc_succ\"] / c[\"rrc_att\"] * c[\"erab_succ\"] / c[\"erab_att\"],\n    \"v2\": lambda c: c[\"rrc_succ\"] / (c[\"rrc_att\"] - c[\"rrc_att_retry\"]) * c[\"erab_succ\"] / c[\"erab_att\"],\n}\nfor ver, f in FORMULAS.items():\n    print(f\"accessibility@{ver} = {f(counters)*100:.2f}%\")\n# accessibility@v1 = 95.49%\n# accessibility@v2 = 99.47%"
+        }
+      ],
+      "how_far": "어떤 공식이 맞는지는 망 엔지니어·협력사와 같이 정하고, 이 자리는 공식과 표를 코드로 관리하고(리뷰·이력) 지난 기간을 새 판으로 다시 계산할 수 있게 하는 데까지 맡습니다. {추론}",
+      "study": [
+        "3gpp-32450",
+        "fde-kr"
+      ],
+      "refs": [
+        9
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Maintain operational procedures",
+      "short": "장애·작업 때 누가 무엇을 어떤 순서로 하는지 적은 운영 절차서를 최신으로 지키는 일.",
+      "why": "공고는 '사람 손을 최소로' 를 목표로 적었습니다.[1] 절차서가 있어야 Tier 1(맨 앞 대응)이 혼자 처리하고, 절차가 분명한 단계부터 자동화할 수 있습니다.[16] {추론}",
+      "actually": {
+        "items": [
+          "**런북(runbook)** — 경보마다 '먼저 볼 그래프 → 확인 질의 → 조치 → 넘길 곳'. {추론}",
+          "**작업 절차(MOP)** — 설정 변경·점검을 단계별로 적고, 실패하면 되돌리는 방법까지 적는다. 데이터센터 업계는 MOP·SOP·비상 절차(EOP)를 나눠 쓴다.[33]",
+          "**고치기** — 장애 회고에서 절차가 틀렸던 곳을 바로 고친다.[14]"
+        ]
+      },
+      "how_far": "처음 온 사람이 문서만 보고 따라 할 수 있는지가 기준입니다. {추론}",
+      "study": [
+        "uptime-mops",
+        "sre-book"
+      ],
+      "refs": [
+        1,
+        14,
+        16,
+        33
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Assist technicians with tickets and triage; own structured RCA, operations dashboards, and change-impact analysis",
+      "short": "현장 기술자의 티켓 분류를 돕고, 정해진 틀의 원인 분석·운영 대시보드·변경 영향 분석을 맡는 일.",
+      "why": "공고는 기술자의 티켓·분류를 돕는 일을 따로 두 번 적었습니다.[1] 망이 커지는 중이라 위성·설정 변경이 잦고, 바뀐 것 때문에 나빠졌는지를 빨리 가려야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "**분류(triage)** — 들어온 티켓을 심각도·영향 범위(한 사람인가, 한 지역인가, 한 협력사 전체인가)로 나눈다. {추론}",
+          "**구조화된 RCA** — 원인 분석을 정해진 칸(타임라인·영향·근본 원인·재발 방지)으로 쓴다. 구글은 비난하지 않는 회고(postmortem)를 이렇게 쓴다.[14]",
+          "**운영 대시보드** — 협력사·나라별 주요 KPI 와 진행 중인 티켓을 한 화면에. Grafana·Power BI 가 우대사항에 있다.[1][20][25]",
+          "**변경 영향 분석** — 바꾸기 전과 후의 KPI 를 견주고, 일부에만 먼저 내보내 비교하는 카나리(canary) 방식이 흔하다.[15]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "변경 전후 48시간 실패율 비교 — 차이와 부트스트랩 구간 (직접 돌린 출력)",
+          "body": "가짜 숫자입니다. 부트스트랩은 가진 표본을 다시 뽑아 차이가 얼마나 흔들리는지 보는 방법입니다.[34] 구간이 0 을 안 넘으면 '변경 뒤 나빠졌다' 고 말할 근거가 됩니다. 시간대·요일 효과는 따로 봐야 합니다. {추론}",
+          "lang": "python",
+          "code": "import random, statistics\nrandom.seed(7)\nbefore = [random.gauss(2.0, 0.3) for _ in range(48)]\nafter  = [random.gauss(2.6, 0.3) for _ in range(48)]\ndiff = statistics.median(after) - statistics.median(before)\nboot = []\nfor _ in range(2000):\n    a = [random.choice(after) for _ in after]\n    b = [random.choice(before) for _ in before]\n    boot.append(statistics.median(a) - statistics.median(b))\nboot.sort()\nprint(f\"median before={statistics.median(before):.2f}% after={statistics.median(after):.2f}%\")\nprint(f\"diff={diff:+.2f}%p  95% CI=[{boot[50]:+.2f}, {boot[1949]:+.2f}]\")\n# median before=2.00% after=2.67%\n# diff=+0.67%p  95% CI=[+0.44, +0.82]"
+        }
+      ],
+      "how_far": "망 장비를 직접 고치는 것은 기술자·망 엔지니어 몫이고, 이 자리는 데이터로 원인 후보를 좁히고 회고 문서와 대시보드를 남기는 쪽입니다.[1] {추론}",
+      "study": [
+        "sre-book",
+        "sre-canary",
+        "stats-ds-ko"
+      ],
+      "refs": [
+        1,
+        14,
+        15,
+        20,
+        25,
+        34
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Drive communication and live bridges with partners should the need arise",
+      "short": "큰 장애 때 협력 통신사와 실시간 통화방(브리지)을 열고 상황 공유를 이끄는 일.",
+      "why": "망은 스타링크 위성과 통신사 코어망이 이어져 돌아가서, 장애가 나면 두 회사가 같이 봐야 합니다.[1][5] {추론} 공고는 필요할 때 이 자리가 브리지를 이끈다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**역할 나누기** — 구글은 장애 때 지휘(IC)·소통·조치 역할을 나누고, 지휘자를 넘길 때는 분명히 넘긴다.[13]",
+          "**정해진 주기 공지** — 지금 아는 것·모르는 것·다음 공지 시각을 짧게. {추론}",
+          "**기록** — 통화 중 결정과 시각을 적어 두면 나중 회고의 타임라인이 된다.[14]"
+        ]
+      },
+      "how_far": "기술 내용을 다 아는 것보다, 모르는 것을 모른다고 말하고 다음 공지 시각을 지키는 것이 핵심입니다. {추론} 영어로 통신사 엔지니어와 실시간으로 이야기할 수 있어야 합니다. {추론}",
+      "study": [
+        "sre-book"
+      ],
+      "refs": [
+        1,
+        5,
+        13,
+        14
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build AI agents that will help the partnership and pre-sales technical team",
+      "short": "협력사 관리·영업 전 기술 지원 팀이 쓸 AI 에이전트(질문에 답하고 자료를 찾아 주는 도구)를 만드는 일.",
+      "why": "스타링크 모바일은 통신사를 새로 붙여 나라를 넓히는 중이라, 영업 전에 통신사가 묻는 기술 질문(지원 단말·주파수·연동 방식)이 반복됩니다.[1][5] {추론}",
+      "actually": {
+        "items": [
+          "**문서 찾아 답하기** — 내부 연동 문서·지난 답변을 찾아 근거와 함께 답하는 도구. {추론}",
+          "**데이터 묻기** — '이 나라 지난주 접속 성공률' 같은 질문을 미리 만든 SQL·API 로 바꿔 답한다. {추론}",
+          "**단순한 것부터** — Anthropic 은 정해진 순서로 도는 '워크플로' 와 스스로 도구를 고르는 '에이전트' 를 나누고, 꼭 필요할 때만 복잡하게 하라고 권한다.[18]",
+          "**사람 확인** — 협력사에 나가는 답은 사람이 보고 보내게 둔다. {추론}"
+        ]
+      },
+      "how_far": "모델을 새로 학습시키는 일이 아니라, 이미 있는 언어 모델 API 에 도구(검색·질의)를 붙이고 잘못된 답을 줄이는 평가까지가 범위로 보입니다.[18] {추론}",
+      "study": [
+        "anthropic-agents"
+      ],
+      "refs": [
+        1,
+        5,
+        18
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Automate Tier 1: ticket enrichment, end-to-end log analysis, KPI metric diagnosis, and partner notification templates",
+      "short": "맨 앞 대응(Tier 1)을 자동화 — 티켓에 정보 붙이기·로그 따라가기·KPI 진단·협력사 공지 틀.",
+      "why": "구글 SRE 책은 손으로 반복하고 자동화할 수 있는 운영 일을 '토일(toil)' 이라 부르고 줄여야 할 대상으로 봅니다.[16] 공고의 목표도 사람 손과 망 중단 시간을 최소로 줄이는 것입니다.[1]",
+      "actually": {
+        "items": [
+          "**티켓 보강** — 티켓에 적힌 셀·지역으로 매핑 표를 찾아 협력사·빔과 최근 KPI 를 자동으로 붙인다. {추론}",
+          "**끝에서 끝 로그 분석** — 한 사용자 요청을 단말 → 기지국 → 코어 → 협력사 순으로 시각을 이어 어디서 멈췄는지 본다. {추론}",
+          "**KPI 진단** — 어느 KPI 가 평소보다 튀었고 어느 셀·협력사에 몰렸는지 자동으로 줄 세운다. {추론}",
+          "**공지 틀** — 영향 범위·시작 시각·다음 공지를 채워 넣는 템플릿. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "티켓에 매핑 표와 KPI 를 붙이는 보강 (직접 돌린 출력)",
+          "body": "가짜 셀·협력사입니다. 평소의 3배를 넘으면 Tier 2 로 올리라는 힌트를 다는 규칙은 설명용입니다.",
+          "lang": "python",
+          "code": "cells = {\"c-1041\": (\"PartnerA\", \"US\", \"beam-17\"), \"c-2203\": (\"PartnerB\", \"NZ\", \"beam-03\")}\nkpi_1h = {\"c-1041\": {\"attach_fail_pct\": 7.9, \"base\": 1.2},\n          \"c-2203\": {\"attach_fail_pct\": 1.1, \"base\": 1.0}}\nticket = {\"id\": \"T-881\", \"text\": \"customers in area cannot send SMS\", \"cell\": \"c-1041\"}\n\ndef enrich(t):\n    partner, country, beam = cells.get(t[\"cell\"], (\"?\", \"?\", \"?\"))\n    k = kpi_1h.get(t[\"cell\"], {})\n    ratio = k[\"attach_fail_pct\"] / k[\"base\"] if k else None\n    t.update(partner=partner, country=country, beam=beam,\n             attach_fail_pct=k.get(\"attach_fail_pct\"),\n             x_baseline=round(ratio, 1) if ratio else None,\n             tier1_hint=\"KPI degraded -> page Tier 2\" if ratio and ratio > 3 else \"no KPI anomaly\")\n    return t\n\nfor k, v in enrich(ticket).items():\n    print(f\"{k:15s} {v}\")\n# id              T-881\n# text            customers in area cannot send SMS\n# cell            c-1041\n# partner         PartnerA\n# country         US\n# beam            beam-17\n# attach_fail_pct 7.9\n# x_baseline      6.6\n# tier1_hint      KPI degraded -> page Tier 2"
+        },
+        {
+          "title": "사용자별로 로그를 시각순으로 이어 어디서 멈췄나 보기 (직접 돌린 출력)",
+          "body": "가짜 로그입니다. u7 은 코어가 협력사 문자 센터(SMSC)로 넘긴 뒤 10초 동안 답이 없어 실패했습니다 — 위성 구간이 아니라 협력사 쪽을 먼저 의심할 근거입니다. {추론}",
+          "lang": "python",
+          "code": "from datetime import datetime\nlogs = [\n (\"10:00:01.200\", \"ue\", \"u7\", \"SMS send requested\"),\n (\"10:00:01.950\", \"enb\", \"u7\", \"RRC connection setup ok\"),\n (\"10:00:02.400\", \"core\", \"u7\", \"attach accepted\"),\n (\"10:00:04.900\", \"core\", \"u7\", \"SMS forward to partner SMSC\"),\n (\"10:00:14.900\", \"core\", \"u7\", \"SMSC timeout after 10000 ms\"),\n (\"10:00:01.300\", \"ue\", \"u9\", \"SMS send requested\"),\n (\"10:00:02.100\", \"enb\", \"u9\", \"RRC connection setup ok\"),\n (\"10:00:05.200\", \"core\", \"u9\", \"SMS delivered\"),\n]\nts = lambda s: datetime.strptime(s, \"%H:%M:%S.%f\")\nfor u in sorted({l[2] for l in logs}):\n    rows = sorted((l for l in logs if l[2] == u), key=lambda l: l[0])\n    t0 = ts(rows[0][0])\n    print(f\"-- {u}\")\n    for t, src, _, msg in rows:\n        print(f\"  +{(ts(t)-t0).total_seconds():5.1f}s {src:4s} {msg}\")\n# -- u7\n#   +  0.0s ue   SMS send requested\n#   +  0.8s enb  RRC connection setup ok\n#   +  1.2s core attach accepted\n#   +  3.7s core SMS forward to partner SMSC\n#   + 13.7s core SMSC timeout after 10000 ms\n# -- u9\n#   +  0.0s ue   SMS send requested\n#   +  0.8s enb  RRC connection setup ok\n#   +  3.9s core SMS delivered"
+        }
+      ],
+      "how_far": "Tier 1 을 없애는 것이 아니라, Tier 1 이 붙잡고 있던 '정보 모으기' 를 기계가 먼저 해 두게 하는 데까지입니다.[16] {추론} 자동화가 틀렸을 때 사람이 알아챌 수 있게 근거(어느 표·어느 질의)를 같이 남깁니다. {추론}",
+      "study": [
+        "sre-book",
+        "anthropic-agents"
+      ],
+      "refs": [
+        1,
+        16
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in a STEM discipline; OR 2+ years of professional experience in software development or data engineering in lieu of a degree",
+      "short": "이공계 학사, 또는 학위 대신 소프트웨어 개발·데이터 엔지니어링 실무 2년 이상.",
+      "why": "공고의 기본 자격 첫 줄입니다.[1] 학위가 없어도 개발·데이터 실무 2년이면 같은 선에 둡니다.[1]",
+      "how_far": "STEM 은 과학·기술·공학·수학입니다. 컴퓨터공학이 아니어도 이공계면 됩니다.[1] 경력으로 갈음한다면 파이프라인·서비스를 직접 운영해 본 이야기가 있어야 설득력이 있습니다. {추론}",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience utilizing SQL for data analysis",
+      "short": "SQL 로 데이터를 직접 뽑고 묶어 분석해 본 경험.",
+      "why": "KPI 진단·변경 영향 분석·대시보드가 모두 집계 질의에서 시작합니다.[1] 우대사항에 PostgreSQL·Spark SQL 이 같이 나옵니다.[1]",
+      "level": {
+        "basic": "GROUP BY·JOIN·WHERE 로 셀·시간별 실패 수와 비율을 낸다.",
+        "work": "윈도 함수(LAG·이동 평균·백분위)로 평소 대비 변화와 p95 를 내고, 시간 구간을 맞춰 두 표를 잇는다.[24]",
+        "team": "협력사·공식 판마다 같은 KPI 를 같은 정의로 내도록 질의를 표준화하고, 큰 표는 Spark SQL 로 나눠 돌린다.[23] {추론}"
+      },
+      "how_far": "분석용 SQL 이면 됩니다 — DB 관리자 수준의 튜닝까지는 요건에 없습니다.[1] {추론}",
+      "study": [
+        "postgres-docs",
+        "spark-sql"
+      ],
+      "refs": [
+        1,
+        23,
+        24
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with Python",
+      "short": "파이썬 실무 경험 — 파이프라인·자동화·분석의 기본 언어.",
+      "why": "ETL·경보 자동화·티켓 보강·AI 에이전트가 모두 스크립트·서비스 코드입니다.[1] Airflow 작업도 파이썬으로 씁니다.[21]",
+      "level": {
+        "basic": "파일·API 에서 데이터를 읽어 가공하고 결과를 표로 쓴다.",
+        "work": "pandas·SQL 드라이버·HTTP 클라이언트로 매일 도는 작업을 만들고, 실패하면 다시 돌려도 안전하게 짠다.",
+        "team": "Airflow DAG·Prometheus 내보내기·에이전트 도구 함수까지 파이썬으로 운영한다.[19][21] {추론}"
+      },
+      "study": [
+        "airflow-docs"
+      ],
+      "refs": [
+        1,
+        19,
+        21
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be able to participate in on-call rotation to support critical operations as needed",
+      "short": "돌아가며 맡는 당직(온콜)에 들어갈 수 있어야 한다.",
+      "why": "공고의 추가 요건입니다.[1] 망은 밤에도 돌고, 이 자리가 만든 경보가 그 시간에 울립니다. {추론} 구글은 당직의 부담을 줄이려고 한 번에 처리할 호출 수와 쉬는 시간을 관리합니다.[17]",
+      "how_far": "협력사가 여러 나라에 있어 시간대가 겹치지 않는 장애도 있을 수 있습니다. {추론}",
+      "refs": [
+        1,
+        17
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+      "why": "ITAR(미국 국제무기거래규정)는 방산 관련 기술 자료를 외국인에게 보여 주는 것도 수출로 봅니다.[27] 그래서 공고는 미국 시민·영주권자 등이거나 국무부 허가를 받을 수 있어야 한다고 적었습니다.[1]",
+      "how_far": "한국에서 지원한다면 이 줄이 가장 먼저 걸립니다. 회사가 허가 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+      "refs": [
+        1,
+        27
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+      "why": "미국은 고용에서 인종·성별·나이 등에 따른 차별을 법으로 막고, 공고에 이런 문구를 붙입니다.[28] 자격 요건이 아닙니다.",
+      "refs": [
+        28
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+      "why": "미국 연방 계약 회사는 장애인 고용 계획을 두게 되어 있어(재활법 503조) 공고에 연락처를 붙입니다.[29]",
+      "refs": [
+        29
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "2+ years of experience developing software, analysis, processes, or projects in a rapidly changing, highly demanding environment, with the ability to run these projects independently",
+      "short": "빠르게 바뀌고 요구가 센 환경에서 2년 이상, 일을 혼자 끝까지 끌고 간 경험.",
+      "why": "공고는 이 자리가 제안 → 시험 → 배포 → 지원까지 혼자 끌고 간다고 적었습니다.[1] 망 자체가 위성을 계속 올리며 커지는 중입니다.[6]",
+      "how_far": "면접에서는 '누가 시키지 않았는데 문제를 찾아 끝까지 고친' 사례 하나를 숫자(줄인 시간·장애)와 함께 말할 수 있으면 됩니다. {추론}",
+      "refs": [
+        1,
+        6
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience owning production health of APIs/endpoints, data pipelines, or operational platforms",
+      "short": "운영 중인 API·파이프라인·플랫폼이 건강한지를 내 책임으로 지켜 본 경험.",
+      "why": "이 자리는 만든 것을 직접 운영합니다 — 엔드포인트·파이프라인·경보를 '소유' 한다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**API** — 지연·트래픽·오류·포화 네 가지 기본 신호를 잰다.[12]",
+          "**파이프라인** — 제때 끝났나(신선도), 행 수가 평소와 비슷한가, 실패 재시도. {추론}",
+          "**장애 뒤** — 회고를 쓰고 재발 방지를 실제로 넣는다.[14]"
+        ]
+      },
+      "study": [
+        "sre-book",
+        "observability-hanbit"
+      ],
+      "refs": [
+        1,
+        12,
+        14
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience implementing alerts, telemetry, and operational automation",
+      "short": "경보·측정값 수집·운영 자동화를 직접 넣어 본 경험.",
+      "why": "업무의 '경보 구현과 텔레메트리 배관', 'Tier 1 자동화' 와 그대로 겹칩니다.[1]",
+      "actually": {
+        "items": [
+          "**Prometheus** — 대상에서 숫자를 주기적으로 긁어(pull) 시계열로 쌓고, 규칙으로 경보를 만든다.[19]",
+          "**Grafana** — 여러 저장소의 숫자를 한 대시보드에 그리고 경보를 건다.[20]",
+          "**자동화** — 경보가 울리면 진단 질의를 먼저 돌려 티켓에 붙인다. {추론}"
+        ]
+      },
+      "study": [
+        "prom-up-running",
+        "grafana-docs"
+      ],
+      "refs": [
+        1,
+        19,
+        20
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building or operating AI agents or similar automation for technical support or pre-sales workflows",
+      "short": "기술 지원·영업 전 업무용 AI 에이전트나 비슷한 자동화를 만들거나 돌려 본 경험.",
+      "why": "업무에 협력사·영업 전 기술 팀을 돕는 AI 에이전트를 만드는 줄이 있습니다.[1]",
+      "actually": {
+        "items": [
+          "**도구 붙이기** — 문서 검색·SQL 질의·티켓 조회를 함수로 만들어 언어 모델이 부르게 한다.[18]",
+          "**평가** — 지난 질문·정답 묶음으로 답이 맞는지 정기적으로 잰다. {추론}",
+          "**비슷한 자동화** — 규칙 기반 챗봇·티켓 자동 분류도 이 줄에 든다고 공고가 적었다.[1]"
+        ]
+      },
+      "study": [
+        "anthropic-agents"
+      ],
+      "refs": [
+        1,
+        18
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong design and problem-solving skills, with a focus on operations at scale",
+      "short": "규모가 커져도 무너지지 않는 운영을 설계하고 문제를 푸는 힘.",
+      "why": "공고는 협력 망이 세계적으로 운영을 넓히는 중이라고 적었습니다.[1] 협력사·나라가 늘수록 사람이 하나씩 보는 방식은 안 맞습니다.[16] {추론}",
+      "how_far": "'협력사가 10곳에서 50곳이 되면 이 대시보드·경보·매핑 표는 어떻게 되나' 를 설명할 수 있으면 됩니다. {추론}",
+      "study": [
+        "ddia-ko",
+        "sre-book"
+      ],
+      "refs": [
+        1,
+        16
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency with statistics, data analysis, data visualization, and cost-benefit analysis",
+      "short": "통계·데이터 분석·시각화, 그리고 '할 만한가' 를 따지는 비용·효과 분석에 능숙함.",
+      "why": "변경 영향 분석과 KPI 진단은 '정말 나빠졌나' 를 가리는 통계 문제이고, 자동화할 일을 고를 때는 아끼는 시간과 만드는 비용을 견줘야 합니다.[1][16] {추론}",
+      "actually": {
+        "items": [
+          "**통계** — 중앙값·백분위·신뢰 구간·부트스트랩으로 차이가 우연인지 본다.[34]",
+          "**시각화** — 시계열 그래프에 변경 시점을 표시해 꺾임을 보이게 한다. {추론}",
+          "**비용·효과** — 'Tier 1 이 하루 40건 × 10분을 쓰는데, 자동화에 2주' 처럼 숫자로 우선순위를 정한다. {추론}"
+        ]
+      },
+      "study": [
+        "stats-ds-ko"
+      ],
+      "refs": [
+        1,
+        16,
+        34
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Understand data engineering and the design and implementation of systems used for collecting, storing, and analyzing large volumes of data",
+      "short": "많은 데이터를 모으고 저장하고 분석하는 시스템의 설계와 구현을 이해함.",
+      "why": "망 장비·위성 로그는 양이 많고, SpaceX 는 스타링크 텔레메트리를 Kafka·HBase·HDFS 같은 분산 저장소에 쌓는다고 밝혔습니다.[4]",
+      "actually": {
+        "items": [
+          "**수집** — 스트림(Kafka)과 파일 배치를 같이 다룬다.[4]",
+          "**저장** — 원본은 싸게 오래, 집계는 빠르게 질의되게 나눠 둔다. {추론}",
+          "**분석** — 큰 표는 Spark SQL 로 나눠 계산한다.[23]"
+        ]
+      },
+      "study": [
+        "fde-kr",
+        "ddia-ko"
+      ],
+      "refs": [
+        4,
+        23
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with operational open-source technologies such as Prometheus, Grafana, PostgreSQL, Spark SQL, PowerBI, Jupyter, Datahub, and AirFlow",
+      "short": "운영에 쓰는 도구들 — Prometheus·Grafana·PostgreSQL·Spark SQL·Power BI·Jupyter·DataHub·Airflow 경험.",
+      "why": "이 팀이 쓰는 도구 이름을 공고가 직접 나열한 줄입니다.[1] 업무의 경보·대시보드·ETL 과 하나씩 짝이 맞습니다. {추론}",
+      "actually": {
+        "items": [
+          "**Prometheus** — 숫자 지표 수집·저장·경보 규칙.[19]",
+          "**Grafana** — 지표 대시보드와 경보.[20]",
+          "**PostgreSQL** — 매핑 표·KPI 집계·티켓 같은 정리된 표.[24]",
+          "**Spark SQL** — 큰 로그를 여러 대로 나눠 SQL 로 집계.[23]",
+          "**Power BI** — 협력사·관리자용 보고 화면(마이크로소프트 제품이라 오픈소스는 아니다).[25]",
+          "**Jupyter** — 원인 분석을 코드·그래프·설명과 같이 남기는 노트북.[26]",
+          "**DataHub** — 어떤 표가 어디서 와서 누가 쓰는지 찾는 데이터 카탈로그.[22]",
+          "**Airflow** — 매일 도는 작업의 순서·재시도·지난 날짜 재실행.[21]"
+        ]
+      },
+      "how_far": "전부를 깊게 알 필요는 없고, 수집(Prometheus) → 저장(PostgreSQL) → 작업 순서(Airflow) → 화면(Grafana) 한 줄을 직접 이어 본 경험이면 나머지는 금방 붙습니다. {추론}",
+      "study": [
+        "prom-up-running",
+        "grafana-docs",
+        "airflow-docs",
+        "postgres-docs",
+        "spark-sql",
+        "datahub-docs"
+      ],
+      "refs": [
+        1,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work cross-functionally with operations, engineering, partnership, and pre-sales teams",
+      "short": "운영·엔지니어링·협력사 관리·영업 전 팀과 두루 일할 수 있음.",
+      "why": "공고는 이 자리가 여러 부서와 협업하며 도구를 만든다고 적었습니다.[1] 요구하는 사람이 넷이라 우선순위를 직접 맞춰야 합니다. {추론}",
+      "how_far": "같은 KPI 를 운영은 '지금 장애냐', 협력사 팀은 '계약 수준을 지켰나', 영업은 '새 나라에서 얼마나 되나' 로 묻는다는 것을 알고 화면을 나눠 줄 수 있으면 됩니다. {추론}",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience creating detailed documentation and procedures from scratch",
+      "short": "아무것도 없는 데서 상세한 문서와 절차를 처음부터 써 본 경험.",
+      "why": "업무에 운영 절차 유지가 있고, 협력사가 늘 때마다 새 연동·대응 절차가 필요합니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "**런북** — 경보마다 볼 것·할 것·넘길 곳. {추론}",
+          "**절차서(MOP·SOP)** — 단계·확인 지점·되돌리기.[33]",
+          "**회고 문서** — 정해진 틀로 쓰고 공유한다.[14]"
+        ]
+      },
+      "study": [
+        "uptime-mops"
+      ],
+      "refs": [
+        1,
+        14,
+        33
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience optimizing and automating operational processes and workflows",
+      "short": "운영 절차와 업무 흐름을 줄이고 자동화해 본 경험.",
+      "why": "구글 SRE 는 운영 시간 중 반복 일(toil)의 비율을 재서 줄이는 것을 목표로 둡니다.[16] 이 공고의 목표도 사람 손을 최소로 줄이는 것입니다.[1]",
+      "how_far": "'무엇을 자동화했고, 전에 하루 몇 건·몇 분이던 것이 얼마로 줄었나' 를 숫자로 말할 수 있으면 됩니다. {추론}",
+      "study": [
+        "sre-book"
+      ],
+      "refs": [
+        1,
+        16
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with end-to-end log analysis and KPI metric diagnosis",
+      "short": "요청 하나를 처음부터 끝까지 로그로 따라가고, KPI 가 왜 바뀌었는지 진단해 본 경험.",
+      "why": "Tier 1 자동화 줄에 같은 낱말이 나옵니다.[1] 위성 망은 단말·위성·지상국·통신사 코어가 이어져 있어 어느 구간에서 멈췄는지를 가려야 합니다.[5] {추론}",
+      "actually": {
+        "items": [
+          "**이어 붙이기** — 사용자(또는 세션) 식별자와 시각으로 여러 장비의 로그를 한 줄로 잇는다. {추론}",
+          "**KPI 쪼개기** — 접속 성공률이 떨어졌으면 RRC 연결·베어러 설정 중 어느 단계 실패가 늘었는지 나눈다. 3GPP 의 접속성 정의가 그런 단계로 되어 있다.[9]",
+          "**모으는 범위 좁히기** — 협력사·나라·셀·단말 기종별로 나눠 어디에 몰렸는지 본다. {추론}"
+        ]
+      },
+      "study": [
+        "3gpp-32450",
+        "stats-ds-ko"
+      ],
+      "refs": [
+        1,
+        5,
+        9
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with C#",
+      "short": "C# 경험 — SpaceX 지상 소프트웨어에 많이 쓰이는 언어.",
+      "why": "SpaceX 소프트웨어 매니저는 스타링크 텔레메트리 저장 시스템을 .NET 으로 만든다고 말했습니다.[4] 같은 프로그램의 데이터 엔지니어 공고도 객체 지향 언어 개발 경험을 우대합니다.[2]",
+      "how_far": "우대사항이라 파이썬으로 일하다 기존 C# 서비스의 엔드포인트를 읽고 고칠 수 있는 정도면 충분해 보입니다. {추론} 마이크로소프트의 한국어 C# 설명서로 시작할 수 있습니다.[32]",
+      "study": [
+        "csharp-docs"
+      ],
+      "refs": [
+        2,
+        4,
+        32
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience supporting LTE networks at an operator, vendor, or satellite provider",
+      "short": "통신사·장비 회사·위성 회사에서 LTE 망을 지원해 본 경험.",
+      "why": "스타링크 모바일은 개조하지 않은 LTE 휴대폰에 위성이 기지국처럼 붙는 서비스입니다.[1][5] 협력사의 LTE 망과 맞물려 돌아가니 LTE 용어로 이야기할 수 있어야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "**LTE 연결 순서** — 단말이 RRC 연결을 맺고, 코어망에 붙고(attach), 데이터 길(베어러)을 연다. KPI 도 이 단계로 나뉜다.[9]",
+          "**위성 특성** — 위성 망은 대역폭이 좁아 안드로이드는 앱이 위성 사용을 따로 선언하게 한다.[8] T-Mobile 의 스타링크 위성 서비스는 2025년 10월 지도·메신저 같은 앱 14개에 위성 데이터를 열었다.[7]",
+          "**협력사 쪽** — 문자 센터·코어망은 통신사 장비라 문제 위치에 따라 넘길 곳이 다르다. {추론}"
+        ]
+      },
+      "how_far": "무선 설계를 하라는 것이 아니라, 티켓과 KPI 를 읽을 때 'RRC 실패냐 코어 실패냐' 를 구분할 정도의 LTE 운영 지식입니다. {추론}",
+      "study": [
+        "3gpp-32450",
+        "android-sat"
+      ],
+      "refs": [
+        1,
+        5,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working within complex software-defined networking (SDN) and/or network function virtualization (NFV) environments",
+      "short": "SDN(망 제어를 소프트웨어로)·NFV(망 장비를 일반 서버의 소프트웨어로) 환경 경험.",
+      "why": "통신사 코어망은 전용 장비 대신 일반 서버 위 가상 기능(VNF)으로 많이 옮겨 갔고, ETSI 가 그 구조(NFV)를 정해 두었습니다.[10] SDN 은 망의 제어와 전달을 나눠 소프트웨어로 제어하는 방식입니다.[11] {추론} 스타링크 모바일의 코어 쪽이 어떤 구조인지는 공개되지 않았습니다.",
+      "actually": {
+        "items": [
+          "**NFV 의 세 칸** — 가상 망 기능(VNF), 그 아래 서버·가상화 기반(NFVI), 그리고 둘을 관리·조율하는 MANO.[10]",
+          "**운영에서 달라지는 것** — 장비가 아니라 가상 기계·컨테이너가 죽고 다시 뜨므로, 경보·매핑 표가 그 변화를 따라가야 한다. {추론}"
+        ]
+      },
+      "study": [
+        "etsi-nfv"
+      ],
+      "refs": [
+        10,
+        11
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "데이터 파이프라인을 만드는 것만큼 그것이 밤에 깨지지 않게 지키는 일도 좋아하는 사람[1]",
+      "반복되는 수작업을 보면 자동화부터 떠올리는 사람[1][16]",
+      "협력사 엔지니어와 영어로 장애 상황을 정리하고 공유하는 것이 편한 사람[1]",
+      "통신사·장비사에서 LTE 망 운영을 해 보고 개발 쪽으로 넓히고 싶은 사람[1]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][27]",
+      "당직이 요건에 있다[1]",
+      "개발·데이터·운영·협력사 대응이 한 자리에 섞여 있어, 한 가지만 깊게 하고 싶은 사람에게는 산만할 수 있다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "어느 협력사의 접속 성공률이 어젯밤부터 3%p 떨어졌습니다. 무엇부터 보겠어요?",
+      "a": "KPI 진단 줄 — 공식 판이 바뀌었나, 어느 단계(RRC·코어) 실패인가, 어느 셀·빔에 몰렸나, 그 시각에 바뀐 것은.[9][15]"
+    },
+    {
+      "q": "KPI 계산식을 고쳤는데 지난 석 달 대시보드는 어떻게 하겠어요?",
+      "a": "매핑 표·KPI 공식 판 관리 줄 — 판 번호, 다시 계산, 바뀐 날 표시.[9]"
+    },
+    {
+      "q": "울리는 경보가 하루 200개인데 대부분 무시됩니다. 어떻게 줄이겠어요?",
+      "a": "경보 구현 줄 — 사람이 움직일 가치가 있는 것만 호출, 묶기, 지우기.[12]"
+    },
+    {
+      "q": "Tier 1 업무 중 무엇을 먼저 자동화하겠어요? 어떻게 고르나요?",
+      "a": "토일 줄이기와 비용·효과 분석.[16]"
+    },
+    {
+      "q": "협력사 기술 질문에 답하는 AI 에이전트가 틀린 답을 내면 어떻게 막겠어요?",
+      "a": "AI 에이전트 줄 — 단순한 워크플로부터, 근거 붙이기, 사람 확인, 평가 묶음.[18]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Network Operations Engineer (Starlink Mobile)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8975263002?gh_jid=8975263002",
+      "kind": "posting",
+      "note": "프로그램·팀 소개·업무·요건·연봉 범위·복지"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX 채용 · Data Engineer (Starlink Mobile)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8694609002?gh_jid=8694609002",
+      "kind": "posting",
+      "note": "같은 프로그램의 데이터 엔지니어 공고 — 객체 지향 언어(C# 등) 우대"
+    },
+    {
+      "n": 3,
+      "title": "SpaceX 채용 · Site Reliability Engineer, Observability (Starlink) (Redmond, WA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8959037002?gh_jid=8959037002",
+      "kind": "posting",
+      "note": "같은 레드먼드 스타링크의 관측(모니터링) 공고"
+    },
+    {
+      "n": 4,
+      "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+      "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+      "kind": "company",
+      "date": "2021-05-13",
+      "note": "SpaceX 소프트웨어 매니저 인터뷰 — 스타링크 텔레메트리 저장소(.NET·Kafka·HBase·HDFS)"
+    },
+    {
+      "n": 5,
+      "title": "Starlink · Direct to Cell",
+      "url": "https://www.starlink.com/business/direct-to-cell",
+      "kind": "company",
+      "note": "휴대폰 직접 연결 서비스 소개와 협력 통신사 목록(T-Mobile·One NZ·Optus·KDDI 등)"
+    },
+    {
+      "n": 6,
+      "title": "SatNews · SpaceX unveils 150Mbps performance target for upgraded Direct to Cell Starlink",
+      "url": "https://satnews.com/2026/02/25/spacex-unveils-150mbps-performance-target-for-upgraded-direct-to-cell-starlink/",
+      "kind": "news",
+      "date": "2026-02-25",
+      "note": "차세대 위성으로 사용자당 최대 150Mbps 목표"
+    },
+    {
+      "n": 7,
+      "title": "9to5Google · T-Mobile's satellite internet powers Google Maps & more",
+      "url": "https://9to5google.com/2025/10/01/t-mobiles-satellite-internet-powers-google-maps-more/",
+      "kind": "news",
+      "date": "2025-10-01"
+    },
+    {
+      "n": 8,
+      "title": "Android Developers · Develop for constrained satellite networks",
+      "url": "https://developer.android.com/develop/connectivity/satellite/constrained-networks",
+      "kind": "reference",
+      "note": "앱이 위성 망 사용을 선언, 좁은 대역폭에 맞춘 동작"
+    },
+    {
+      "n": 9,
+      "title": "3GPP TS 32.450 (ETSI TS 132 450 V18.0.0) · E-UTRAN Key Performance Indicators: Definitions",
+      "url": "https://www.etsi.org/deliver/etsi_ts/132400_132499/132450/18.00.00_60/ts_132450v180000p.pdf",
+      "kind": "reference",
+      "date": "2024-05",
+      "note": "LTE KPI 정의 — 접속성(Accessibility)·유지성(Retainability) 등 범주별"
+    },
+    {
+      "n": 10,
+      "title": "ETSI GS NFV 002 · Network Functions Virtualisation (NFV); Architectural Framework",
+      "url": "https://www.etsi.org/deliver/etsi_gs/NFV/001_099/002/01.02.01_60/gs_NFV002v010201p.pdf",
+      "kind": "reference",
+      "note": "VNF·NFVI·MANO 구조"
+    },
+    {
+      "n": 11,
+      "title": "RFC 7426 · Software-Defined Networking (SDN): Layers and Architecture Terminology",
+      "url": "https://www.rfc-editor.org/rfc/rfc7426",
+      "kind": "reference"
+    },
+    {
+      "n": 12,
+      "title": "Google SRE Book · Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "reference",
+      "note": "네 가지 기본 신호, 경보는 사람이 움직일 가치가 있는 것만"
+    },
+    {
+      "n": 13,
+      "title": "Google SRE Book · Managing Incidents",
+      "url": "https://sre.google/sre-book/incident-response/",
+      "kind": "reference",
+      "note": "장애 지휘자(IC) 역할과 분명한 넘기기"
+    },
+    {
+      "n": 14,
+      "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "reference"
+    },
+    {
+      "n": 15,
+      "title": "Google SRE Workbook · Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "kind": "reference",
+      "note": "일부에만 먼저 내보내고 평가해 계속할지 정하는 방식"
+    },
+    {
+      "n": 16,
+      "title": "Google SRE Book · Eliminating Toil",
+      "url": "https://sre.google/sre-book/eliminating-toil/",
+      "kind": "reference"
+    },
+    {
+      "n": 17,
+      "title": "Google SRE Book · Being On-Call",
+      "url": "https://sre.google/sre-book/being-on-call/",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "Anthropic · Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "kind": "reference",
+      "date": "2024-12-19",
+      "note": "워크플로와 에이전트의 구분, 단순한 것부터"
+    },
+    {
+      "n": 19,
+      "title": "Prometheus · Overview",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "kind": "reference"
+    },
+    {
+      "n": 20,
+      "title": "Grafana 문서",
+      "url": "https://grafana.com/docs/grafana/latest/",
+      "kind": "reference"
+    },
+    {
+      "n": 21,
+      "title": "Apache Airflow 문서",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/index.html",
+      "kind": "reference",
+      "note": "파이썬으로 쓰는 작업 순서(DAG)·재시도·지난 날짜 재실행"
+    },
+    {
+      "n": 22,
+      "title": "DataHub · Documentation",
+      "url": "https://docs.datahub.com/docs/",
+      "kind": "reference",
+      "note": "오픈소스 데이터 카탈로그·메타데이터 플랫폼"
+    },
+    {
+      "n": 23,
+      "title": "Apache Spark · Spark SQL, DataFrames and Datasets Guide",
+      "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+      "kind": "reference"
+    },
+    {
+      "n": 24,
+      "title": "PostgreSQL 문서",
+      "url": "https://www.postgresql.org/docs/current/",
+      "kind": "reference"
+    },
+    {
+      "n": 25,
+      "title": "Microsoft Learn · Power BI 설명서",
+      "url": "https://learn.microsoft.com/ko-kr/power-bi/",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "Project Jupyter 문서",
+      "url": "https://docs.jupyter.org/en/latest/",
+      "kind": "reference"
+    },
+    {
+      "n": 27,
+      "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+      "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+      "kind": "reference"
+    },
+    {
+      "n": 28,
+      "title": "EEOC · Prohibited Employment Policies/Practices",
+      "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "U.S. DOL OFCCP · Section 503",
+      "url": "https://www.dol.gov/agencies/ofccp/section-503",
+      "kind": "reference"
+    },
+    {
+      "n": 30,
+      "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+      "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+      "kind": "reference",
+      "note": "22630 NE Marketplace Dr, Redmond WA 98053"
+    },
+    {
+      "n": 31,
+      "title": "Washington L&I · Equal Pay and Opportunities Act",
+      "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+      "kind": "reference",
+      "note": "워싱턴주 공고에 급여 범위·복지 개요를 적게 하는 법"
+    },
+    {
+      "n": 32,
+      "title": "Microsoft Learn · C# 설명서",
+      "url": "https://learn.microsoft.com/ko-kr/dotnet/csharp/",
+      "kind": "reference"
+    },
+    {
+      "n": 33,
+      "title": "Uptime Institute · Roundtable recap: MOPs, SOPs and EOPs",
+      "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+      "kind": "reference"
+    },
+    {
+      "n": 34,
+      "title": "Wikipedia · Bootstrapping (statistics)",
+      "url": "https://en.wikipedia.org/wiki/Bootstrapping_(statistics)",
+      "kind": "reference"
+    }
+  ],
+  "caveat": "스타링크 모바일 운영 팀이 직접 쓴 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 프로그램·같은 지역의 공고 두 건, 2021년 SpaceX 소프트웨어 팀 인터뷰, 스타링크의 Direct to Cell 소개 페이지입니다. KPI 정의·NFV·경보·장애 대응·에이전트 설계는 3GPP·ETSI 표준과 구글 SRE 책·Anthropic 글로 '보통 이런 것'을 보였고, 이 팀의 실제 공식·장비·도구 구성은 공고에 적힌 도구 이름 말고는 확인하지 않았습니다. 예시 코드의 숫자와 규칙은 모두 가짜입니다.",
+  "resources": [
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering (구글 SRE 책)",
+      "by": "Google · O'Reilly 2016 · 웹 무료",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "why": "모니터링·장애 대응·회고·토일·당직 장(章)이 이 공고의 업무 줄과 거의 일대일로 맞는다. 경보·RCA·Tier 1 자동화·당직 요건을 위해."
+    },
+    {
+      "id": "sre-canary",
+      "title": "The Site Reliability Workbook — 16장 Canarying Releases",
+      "by": "Google",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "why": "변경을 일부에만 먼저 내보내 비교하는 법. '변경 영향 분석' 업무를 위해."
+    },
+    {
+      "id": "observability-hanbit",
+      "title": "데브옵스 엔지니어를 위한 실전 관찰 가능성 엔지니어링",
+      "by": "한빛미디어",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/debeuobseu-enjinieoreul-wihan/9791169212519/",
+      "why": "운영 중인 서비스가 건강한지 재고 원인을 묻는 방법을 한국어로. '운영 건강 책임' 우대사항을 위해."
+    },
+    {
+      "id": "prom-up-running",
+      "title": "Prometheus: Up & Running (2판)",
+      "by": "Julien Pivotto · Brian Brazil · O'Reilly",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/prometheus-up/9781098131135/",
+      "why": "지표 수집·PromQL·경보 규칙·Alertmanager 를 처음부터. '경보 구현과 텔레메트리 배관' 업무를 위해."
+    },
+    {
+      "id": "grafana-docs",
+      "title": "Grafana 공식 문서",
+      "by": "Grafana Labs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://grafana.com/docs/grafana/latest/",
+      "why": "운영 대시보드와 경보를 만드는 법. '운영 대시보드' 업무와 도구 우대사항을 위해."
+    },
+    {
+      "id": "airflow-docs",
+      "title": "Apache Airflow 문서",
+      "by": "Apache Software Foundation",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/index.html",
+      "why": "매일 도는 ETL 을 파이썬 DAG 로 쓰고 재시도·지난 날짜 재실행을 하는 법. 'ETL·파이프라인' 업무를 위해."
+    },
+    {
+      "id": "postgres-docs",
+      "title": "PostgreSQL 문서",
+      "by": "PostgreSQL Global Development Group",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.postgresql.org/docs/current/",
+      "why": "윈도 함수·백분위 집계 장(章). 'SQL 로 분석' 필수 요건과 매핑 표 관리를 위해."
+    },
+    {
+      "id": "spark-sql",
+      "title": "Spark SQL, DataFrames and Datasets Guide",
+      "by": "Apache Software Foundation",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+      "why": "큰 로그를 여러 대에서 SQL 로 집계. Spark SQL 우대사항과 대용량 데이터 이해를 위해."
+    },
+    {
+      "id": "datahub-docs",
+      "title": "DataHub Documentation",
+      "by": "DataHub Project",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.datahub.com/docs/",
+      "why": "표의 출처·계보·주인을 찾는 데이터 카탈로그. DataHub 우대사항과 매핑 표·KPI 정의 공유를 위해."
+    },
+    {
+      "id": "fde-kr",
+      "title": "견고한 데이터 엔지니어링",
+      "by": "조 라이스 · 맷 하우슬리 · 한빛미디어 · 2023",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%AC%EA%B3%A0%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+      "why": "생성·수집·변환·저장·제공의 데이터 엔지니어링 지도를 한국어로. ETL 업무와 '대용량 데이터 시스템 이해' 우대사항을 위해."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스 · 2018",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "심화",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "why": "저장·복제·스트림 처리의 원리. '규모 있는 운영 설계' 와 대용량 데이터 우대사항을 위해."
+    },
+    {
+      "id": "stats-ds-ko",
+      "title": "데이터 과학을 위한 통계 (2판)",
+      "by": "피터 브루스 · 앤드루 브루스 · 피터 게데크 · 이준용 옮김 · 한빛미디어 · 2021",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ridibooks.com/books/443000901",
+      "why": "표본·부트스트랩·신뢰 구간·검정을 파이썬 코드로. '통계·데이터 분석' 우대사항과 변경 영향 분석을 위해."
+    },
+    {
+      "id": "anthropic-agents",
+      "title": "Building effective agents",
+      "by": "Anthropic · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "why": "워크플로와 에이전트를 언제 나눠 쓰는지, 도구를 어떻게 붙이는지. 'AI 에이전트를 만든다' 업무와 우대사항을 위해."
+    },
+    {
+      "id": "3gpp-32450",
+      "title": "3GPP TS 32.450 — E-UTRAN Key Performance Indicators: Definitions",
+      "by": "3GPP · ETSI TS 132 450 V18.0.0",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.etsi.org/deliver/etsi_ts/132400_132499/132450/18.00.00_60/ts_132450v180000p.pdf",
+      "why": "LTE KPI 의 표준 정의. 'KPI 공식 판 관리', 'KPI 진단', 'LTE 망 지원' 줄을 위해 — 통신사와 같은 말로 숫자를 이야기하게 된다."
+    },
+    {
+      "id": "etsi-nfv",
+      "title": "ETSI GS NFV 002 — NFV Architectural Framework",
+      "by": "ETSI",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.etsi.org/deliver/etsi_gs/NFV/001_099/002/01.02.01_60/gs_NFV002v010201p.pdf",
+      "why": "VNF·NFVI·MANO 그림 한 장. SDN/NFV 우대사항을 위해."
+    },
+    {
+      "id": "android-sat",
+      "title": "Develop for constrained satellite networks",
+      "by": "Android Developers",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://developer.android.com/develop/connectivity/satellite/constrained-networks?hl=ko",
+      "why": "휴대폰이 위성 망을 어떻게 다르게 대하는지 공식 지침(한국어). LTE·위성 망 지원 우대사항의 배경."
+    },
+    {
+      "id": "uptime-mops",
+      "title": "Roundtable recap: MOPs, SOPs and EOPs",
+      "by": "Uptime Institute",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+      "why": "작업 절차·표준 절차·비상 절차를 나눠 쓰는 법. '운영 절차 유지'·'문서를 처음부터' 줄을 위해."
+    },
+    {
+      "id": "csharp-docs",
+      "title": "C# 설명서",
+      "by": "Microsoft Learn",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://learn.microsoft.com/ko-kr/dotnet/csharp/",
+      "why": "SpaceX 지상 소프트웨어의 .NET 코드를 읽고 엔드포인트를 고칠 정도로. C# 우대사항과 엔드포인트 업무를 위해."
+    },
+    {
+      "id": "wiki-http",
+      "title": "모든 개발자를 위한 HTTP 웹 기본 지식",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "/wiki/http-basic",
+      "why": "요청·응답·상태 코드·캐시를 와이어 원문으로 읽는다. '협력사용 엔드포인트' 업무를 위해."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "LTE KPI 를 SQL 로 내기",
+      "time": "2주",
+      "goal": "가짜 셀 카운터로 접속 성공률·유지율을 시간·셀·협력사별로 SQL 로 낼 수 있다.",
+      "task": "셀 100개 × 7일 × 시간별 가짜 카운터(RRC 시도·성공, 베어러 시도·성공, 끊김)를 PostgreSQL 에 넣고, TS 32.450 의 범주대로 KPI 표와 '평소 대비' 열을 윈도 함수로 만든다.",
+      "resources": [
+        "3gpp-32450",
+        "postgres-docs"
+      ]
+    },
+    {
+      "title": "매일 도는 파이프라인과 공식 판",
+      "time": "2~3주",
+      "goal": "Airflow 로 매일 KPI 를 계산하고, 공식을 v2 로 바꾸면 지난 기간을 다시 계산할 수 있다.",
+      "task": "1단계 계산을 Airflow DAG 로 옮기고, KPI 공식을 판 번호가 붙은 파일로 분리한다. 매핑 표에 셀을 추가하고 v2 공식으로 지난 7일을 다시 돌려 두 판 그래프를 나란히 그린다.",
+      "resources": [
+        "airflow-docs",
+        "fde-kr"
+      ]
+    },
+    {
+      "title": "경보와 대시보드",
+      "time": "2주",
+      "goal": "Prometheus·Grafana 로 KPI 를 그리고, 사람이 움직일 가치가 있는 경보만 울리게 만들 수 있다.",
+      "task": "Docker 로 Prometheus·Grafana 를 띄우고, 파이썬 내보내기로 셀별 실패율을 낸다. '15분 동안 평소의 3배' 경보와 '데이터가 안 들어옴' 경보를 걸고, 일부러 장애를 넣어 울리는지 본다. 경보마다 런북 한 장을 쓴다.",
+      "resources": [
+        "prom-up-running",
+        "grafana-docs",
+        "sre-book",
+        "uptime-mops"
+      ]
+    },
+    {
+      "title": "Tier 1 자동화와 변경 영향 분석",
+      "time": "2주",
+      "goal": "티켓을 자동으로 보강하고, 변경 전후 KPI 차이가 우연인지 구간으로 말할 수 있다.",
+      "task": "가짜 티켓 50건에 매핑 표·최근 KPI 를 붙이는 스크립트를 만들고, 가짜 설정 변경 시점 전후 48시간을 부트스트랩으로 비교해 한 장짜리 RCA 문서(타임라인·영향·원인·재발 방지)를 쓴다.",
+      "resources": [
+        "stats-ds-ko",
+        "sre-canary",
+        "sre-book"
+      ]
+    },
+    {
+      "title": "작은 운영 에이전트 (선택)",
+      "time": "1~2주",
+      "goal": "문서 검색과 KPI 질의 두 도구를 가진 간단한 에이전트를 만들고 틀린 답을 잴 수 있다.",
+      "task": "가짜 연동 문서 10장과 1단계의 KPI 표를 도구로 붙여 '지난주 PartnerA 접속 성공률은?' 같은 질문 20개에 답하게 하고, 정답 묶음으로 맞힌 비율을 잰다.",
+      "resources": [
+        "anthropic-agents"
+      ]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 기본급이 적혀 있다 — 1단계 **연 $105,000 ~ $145,000**, 2단계 **연 $120,000 ~ $175,000**. 주식·보너스는 따로다",
+    "rows": [
+      {
+        "label": "Level 1 기본급",
+        "value": "연 $105,000 ~ $145,000",
+        "basis": "공고 · 2026년",
+        "note": "단계와 기본급은 지식·기술·학력·경력에 따라 사람마다 정한다고 적었다 [1]"
+      },
+      {
+        "label": "Level 2 기본급",
+        "value": "연 $120,000 ~ $175,000",
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 2단계 범위 [1]"
+      },
+      {
+        "label": "주식·장기 보상",
+        "value": "금액 없음",
+        "basis": "공고 · 2026년",
+        "note": "회사 주식이나 장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 있다고만 적었다 [1]"
+      }
+    ],
+    "how": "워싱턴주는 공고에 급여 범위와 복지 개요를 적게 한다 — 그래서 숫자가 있다 [31]. 이 숫자는 기본급이고, 주식·보너스는 금액 없이 따로 적혀 있다 [1]. 같은 프로그램의 데이터 엔지니어 공고(1단계 $125,000~)보다 범위가 낮다 [1][2]. 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강 보험",
+        "detail": "의료·안과·치과"
+      },
+      {
+        "name": "은퇴 연금",
+        "detail": "401(k)"
+      },
+      {
+        "name": "보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+      },
+      {
+        "name": "병가",
+        "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가 적립"
+      },
+      {
+        "name": "육아",
+        "detail": "유급 육아 휴직"
+      },
+      {
+        "name": "주식 구매",
+        "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+      },
+      {
+        "name": "통근 셔틀",
+        "detail": "시애틀 몇 곳 ↔ 레드먼드 사무실, 월~금 왕복"
+      },
+      {
+        "name": "기타",
+        "detail": "여러 할인·혜택"
+      }
+    ],
+    "note": "이 공고의 '보상과 복지' 칸에 적힌 것만 옮겼다 [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+  },
+  "location": {
+    "name": "SpaceX 레드먼드 사업장",
+    "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+    "postal": "98053",
+    "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+    "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [30]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀이 그 주소에 있는지는 확인하지 않았다 {추론}."
+  }
+}
