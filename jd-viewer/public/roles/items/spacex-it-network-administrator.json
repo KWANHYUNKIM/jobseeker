@@ -4,7 +4,8 @@
  "role": "IT 네트워크 관리자",
  "team": "IT Networking 팀 · 스타베이스",
  "jobs": [
-  "ats-greenhouse:spacex:8859658002"
+  "ats-greenhouse:spacex:8859658002",
+  "ats-greenhouse:spacex:8969479002"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -328,6 +329,25 @@
   },
   {
    "section": "qualification",
+   "quote": "Must be willing to work extended hours and occasional weekends when necessary to support launch and critical project timelines.",
+   "short": "발사·중요 일정이 몰릴 때 연장 근무와 가끔 주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "이 공고는 그 이유를 '발사와 중요한 프로젝트 일정'이라고 적었습니다.[36] 같은 회사 OT 공고도 정비를 중요 작업 사이·저녁·주말에 잡는다고 했습니다.[6]",
+   "actually": {
+    "items": [
+     "**발사·시험 전후** — 망이 멈추면 안 되는 때라 대기하거나 현장에 남는다 {추론}.",
+     "**정비 창** — 망을 잠깐 끊는 업데이트·교체는 일이 적은 저녁·주말에 잡힌다.[6]",
+     "같은 팀 관리자 공고의 '필요하면 연장·주말' 줄과 달리 주말 앞에 '가끔'이 붙었다.[1][36]"
+    ]
+   },
+   "how_far": "조건 줄입니다. 면접에서 일정이 몰리는 때가 언제쯤인지 물어 두면 됩니다 {추론}.",
+   "refs": [
+    36,
+    6,
+    1
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Ability to lift heavy objects up to 35 lbs. unassisted.",
    "short": "약 16kg(35파운드)까지 혼자 들 수 있어야 한다는 조건.",
    "why": "스위치·UPS·케이블 묶음을 직접 옮기고 랙에 거는 일이 있어서입니다.[1] {추론}",
@@ -579,6 +599,31 @@
   },
   {
    "section": "preference",
+   "quote": "Network monitoring and automation tools.",
+   "short": "망 상태를 지켜보는 감시 도구와, 여러 장비 설정을 한 번에 바꾸는 자동화 도구를 써 본 경험.",
+   "why": "업무의 '사내·외부 도구로 망 상태 감시' 줄에 쓰이고[36], 같은 팀에는 설정·백업·업데이트·경보 도구를 만드는 자동화 자리가 따로 있습니다.[4]",
+   "actually": {
+    "items": [
+     "**감시** — SNMP로 장비 카운터를 주기적으로 읽어 사용률·오류 그래프와 경보로 바꾼다.[22][28]",
+     "**자동화** — Ansible 같은 도구는 장비에 따로 깔 것 없이 SSH·HTTPS로 붙어, 플레이북에 적은 설정을 여러 장비에 똑같이 넣는다.[37]",
+     "**둘을 잇기** — 경보가 난 포트를 스크립트로 조회하거나, 바뀐 설정을 매일 받아 비교하는 식이다 {추론}."
+    ]
+   },
+   "how_far": "도구를 새로 만드는 건 자동화 자리 몫이고[4], 엔지니어는 **만든 도구를 쓰고, 반복 작업 하나쯤은 플레이북·스크립트로 바꿔 본** 정도면 우대 줄을 채웁니다 {추론}.",
+   "refs": [
+    36,
+    4,
+    22,
+    28,
+    37
+   ],
+   "study": [
+    "snmp-exporter",
+    "ansible-network"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Documentation and procedural installation.",
    "short": "문서를 남기고, 정해진 절차서를 따라 설치하는 습관.",
    "why": "IDF를 '네트워크 표준에 맞춰' 짓는 일과 문서 업무 줄이 이것을 전제로 합니다.[1]",
@@ -627,6 +672,31 @@
     1,
     31,
     32
+   ],
+   "study": [
+    "ccna",
+    "jncis"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industry-standard certifications such as CCNA, CCNP, JNCIS, or JNCIP.",
+   "short": "시스코(CCNA·CCNP)·주니퍼(JNCIS·JNCIP) 네트워크 자격증 — 엔지니어 판은 입문 JNCIA가 빠졌다.",
+   "why": "관리자 판 공고와 같은 줄인데 주니퍼 입문 단계(JNCIA)를 뺐습니다.[1][36] 엔지니어 자리라 한 단계 위를 본다는 뜻으로 읽힙니다 {추론}. 필수가 아니라 우대입니다.[36]",
+   "actually": {
+    "items": [
+     "**CCNA** — 시스코 입문 단계, 기초 네트워크 전반.[31]",
+     "**CCNP Enterprise** — 핵심 시험(ENCOR) 하나와 골라 보는 심화 시험 하나를 붙어야 한다. 심화 시험에는 자동화(ENAUTO)도 있다.[38]",
+     "**JNCIS-ENT** — 주니퍼 기업 라우팅·스위칭 전문가 단계.[32] JNCIP는 그 위 단계 {추론}."
+    ]
+   },
+   "how_far": "하나만 고른다면 CCNA가 출발점이고, 학위 없이 경력으로 지원한다면 CCNP나 JNCIS가 실력을 보이는 데 더 쓸모 있습니다 {추론}.",
+   "refs": [
+    1,
+    36,
+    31,
+    32,
+    38
    ],
    "study": [
     "ccna",
@@ -897,6 +967,26 @@
    "title": "U.S. DOL OFCCP · Section 503",
    "url": "https://www.dol.gov/agencies/ofccp/section-503",
    "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "SpaceX 채용 · IT Network Engineer (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8969479002",
+   "kind": "posting",
+   "date": "2026-12-07",
+   "note": "같은 업무 10줄의 엔지니어 판 — 학위+3년 또는 5년, 발사·중요 일정 때 연장·가끔 주말, 우대에 '감시·자동화 도구'. 소개에 데이터센터 구축 현장 지원. 날짜는 우리 크롤러가 처음 본 날"
+  },
+  {
+   "n": 37,
+   "title": "Ansible · Network Getting Started",
+   "url": "https://docs.ansible.com/ansible/latest/network/getting_started/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "Cisco · CCNP Enterprise certification",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html",
+   "kind": "reference"
   }
  ],
  "caveat": "스페이스X IT 네트워크 팀의 발표·기술 블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 팀·같은 사업장의 네트워크 공고들(2026-12 그린하우스 — 특히 업무 줄이 같은 IT Network Engineer 공고)이고, 무선 측정·NAC·포트 보안·통신실·DHCP 같은 구체적 방법은 시스코 공식 문서·IEEE·IETF RFC·TIA·FOA 공개 문서로 '보통 이런 것'을 보였습니다. 스타베이스 망의 실제 구조·장비 구성은 공개되지 않았습니다.",
@@ -1032,6 +1122,17 @@
    "level": "입문",
    "url": "https://sre.google/sre-book/postmortem-culture/",
    "why": "사람 탓 없이 장애를 기록하는 법. 장애 처리·정비 창 줄."
+  },
+  {
+   "id": "ansible-network",
+   "title": "Ansible Network Getting Started",
+   "by": "Ansible (Red Hat)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.ansible.com/ansible/latest/network/getting_started/index.html",
+   "why": "에이전트 없이 SSH로 스위치 여러 대에 같은 설정을 넣는 첫걸음. '감시·자동화 도구' 우대 줄의 자동화 쪽."
   }
  ],
  "study_path": [
@@ -1166,5 +1267,6 @@
   "postal": "78521",
   "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
   "note": "공고 근무지가 Starbase, TX 이고 [1], 주소는 SEC 에 등록된 회사 주소다 [11]. 공고에 건물 주소는 따로 없다."
- }
+ },
+ "updated_at": "2026-12-16"
 }
