@@ -1,0 +1,1112 @@
+{
+ "id": "spacex-starlink-regulatory-applied-ai-ops",
+ "company": "SpaceX",
+ "role": "Operations Engineer II, Applied AI (Starlink Regulatory)",
+ "team": "Starlink Regulatory · Applied AI (Bastrop, TX)",
+ "jobs": [
+  "ats-greenhouse:spacex:8981935002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "각국 정부·규제 기관과 일해 스타링크의 **면허와 주파수**를 따내는 규제팀에 붙어, 그 팀이 매일 쓰는 **Grok 기반 AI 도구**를 찾고·만들고·재고·정착시키는 자리입니다.[1]",
+  "env": "회사는 2026년 2월 xAI 와 합쳤고 도구는 Grok 에 붙입니다.[1][6] 근무지는 텍사스 Bastrop 상주, 출장 최대 25% 입니다.[1] 사용자는 개발자가 아니라 변호사·정책 담당입니다. {추론}",
+  "oneline": "모델 연구자가 아니라 **한 부서 전담 AI 도구 엔지니어**. 코딩보다 '무엇을 만들지 찾고, 정말 맞는지 재고, 쓰이게 만드는' 힘을 더 본다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Embed with the Starlink Regulatory team to understand their work, turn their needs and ideas into well-defined use cases with clear measures of success, and design technical solutions that align with the team’s goals",
+   "short": "규제팀 옆에 붙어 일을 배우고, '이걸 AI 로 해 줬으면' 을 성공 기준이 있는 과제로 바꿔 설계하는 일.",
+   "why": "공고는 Starlink Regulatory 팀을 전 세계 규제 기관·정부와 일해 스타링크가 쓸 **면허와 주파수**를 따내는 팀이라고 소개하고, 이 자리가 그 팀이 매일 쓰는 AI 도구를 맡는다고 적었습니다.[1] 같은 팀 RF 공고는 통신이 강하게 규제되는 사업이라 법·정책 대응을 돕는다고 썼습니다.[2] 회사는 2025년에만 35개 나라·지역·시장에 새로 서비스를 열었다고 밝혀, 나라마다 면허 서류가 계속 생깁니다.[16]",
+   "actually": {
+    "intro": "규제팀의 일에서 나올 법한 과제와 성공 기준을 적는 방식입니다. 팀이 실제로 무엇을 먼저 고를지는 공개되지 않았습니다.",
+    "items": [
+     "**일을 배우기** — 미국은 위성 면허 신청을 FCC 전자 시스템(ICFS)에 양식 312 와 기술 부록(Schedule S)으로 낸다.[13] 나라 밖 주파수는 ITU 에 사전 공표·조정·통보 단계로 위성망 자료를 낸다.[14] 이런 서류 흐름부터 익힌다.",
+     "**과제 후보** — 각국 규제 문서·의견서 요약, 우리가 낸 서류와 상대 서류 비교, 면허 조건·기한 추적, 질의 답변 초안. {추론}",
+     "**기한이 많은 일** — 예를 들어 FCC 는 2차 위성 7,500기 추가 허가에 '허가 수의 절반을 2028년 12월 1일까지 쏘아 운용' 같은 단계 기한을 붙였다.[12] 이런 조건을 표로 뽑아 지키는 도구가 한 예다. {추론}",
+     "**성공 기준** — '좋아졌다' 대신 '서류 한 건 검토 3시간 → 1시간, 놓친 조건 0건' 처럼 숫자로 적는다.[23]"
+    ]
+   },
+   "how_far": "규제 판단(무엇을 주장할지)은 변호사·규제 담당이 하고, 개발자는 **그들이 하는 반복 작업을 찾아 숫자 있는 과제로 바꾸는** 데까지 맡습니다. {추론} 과제 하나를 '문제·현재 걸리는 시간·성공 숫자' 한 장으로 적을 수 있으면 최소선입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    12,
+    13,
+    14,
+    16,
+    23
+   ],
+   "study": [
+    "fcc-part25",
+    "itu-nongso",
+    "hamel-evals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Serve as the team's main technical owner for AI tools, from first conversation through production launch, adoption, and ongoing support, working with SpaceX software, data, and AI platform teams as needed",
+   "short": "규제팀 AI 도구의 기술 책임자로, 첫 대화부터 출시·정착·운영 지원까지 한 사람이 끝까지 맡는 일.",
+   "why": "공고는 '첫 대화부터 운영 출시, 정착, 계속된 지원까지' 라고 범위를 적고, 필요하면 회사의 소프트웨어·데이터·AI 플랫폼 팀과 일한다고 했습니다.[1] 회사 엔지니어들은 맡은 사람이 끝까지 책임지는 방식을 설명했습니다.[35]",
+   "flows": [
+    {
+     "caption": "도구 하나의 수명(보통의 순서)",
+     "steps": [
+      "첫 대화 · 규제팀이 무엇에 시간을 쓰나 듣는다",
+      "과제 정의 · 성공 숫자를 적는다",
+      "시제품 · Grok 에 문서·도구를 붙여 손으로 돌린다",
+      "평가 · 실제 질문으로 정답률·근거 정확도를 잰다",
+      "운영 출시 · 권한·기록·장애 대비를 건다",
+      "정착 · 교육하고 사용 기록을 본다",
+      "지원 · 틀린 사례를 고치고 평가에 더한다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**혼자 다 만들지는 않는다** — 데이터 연결·모델 플랫폼은 회사 다른 팀 것을 쓰고, 이 자리는 규제팀 쪽 끝을 책임진다.[1]",
+     "**'주인'의 뜻** — 고장 나면 이 사람에게 연락이 온다. 그래서 운영 기록·오류 알림을 처음부터 붙인다.[33] {추론}"
+    ]
+   },
+   "how_far": "모든 단계를 깊게 하라는 뜻이 아니라 **어느 단계도 남에게 넘기고 손을 떼지 않는다**는 뜻입니다. {추론} 최소선은 도구 하나에 대해 평가 세트·사용 기록·고친 이력을 보여 주는 것입니다. {추론}",
+   "refs": [
+    1,
+    33,
+    35
+   ],
+   "study": [
+    "hamel-evals",
+    "otel-genai",
+    "ai-eng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build prototypes, then ship and maintain production tools that integrate with Grok",
+   "short": "회사 AI 모델 Grok 을 쓰는 시제품을 만들고, 그걸 운영 도구로 내놓아 계속 고치는 일.",
+   "why": "SpaceX 는 2026년 2월 Grok 을 만드는 xAI 와 합쳤습니다.[6] 합병 뒤 내부 메모는 SpaceX 직원이 xAI 내부 도구를 쓸 수 있게 될 수 있다고 적었고, 방산·우주 기술 공유 규제 때문에 두 회사 자료는 따로 둔다고 했습니다.[7] 그래서 '모델 고르기' 보다 **Grok 을 잘 붙이기**가 이 자리의 기본값입니다. {추론}",
+   "actually": {
+    "intro": "xAI 공개 문서에 있는 기능으로 본 '붙이기' 입니다.",
+    "items": [
+     "**도구 호출(function calling)** — 모델이 함수 이름과 인자를 내면 우리 코드가 실행해 결과를 돌려준다. 기본으로 여러 호출을 한 번에 낼 수 있어 다 처리해야 한다.[9]",
+     "**구조화 출력** — 답을 정한 JSON 형식으로만 받는다. Pydantic 같은 스키마로 정의한다.[10]",
+     "**문서 검색(RAG — 문서를 찾아 붙여 답하게 하는 방식)** — 규제 문서를 찾아 모델에 붙인다.[24] 키워드 검색과 의미 검색 순위를 합치는 RRF 가 흔하다.[25]",
+     "**기업용 Grok** — xAI 는 기업용 판에 사내 로그인(SSO)·감사 기록·고객 관리 암호 키를 둔다고 밝혔다.[8] 사내 도구도 이런 통제 위에서 돈다. {추론}",
+     "**남이 쓴 문서 조심** — 상대 회사 의견서처럼 바깥 문서를 모델에 넣으면 그 안에 숨은 지시(프롬프트 주입)가 모델을 움직일 수 있다. 도구 권한은 읽기부터 준다.[27]"
+    ]
+   },
+   "how_far": "모델을 학습시키는 게 아니라 **API 로 부르는 모델에 문서·도구·화면을 엮는 것**이 기본입니다.[9] 시제품은 빨리, 운영 도구는 권한·기록·평가가 붙은 것 — 이 차이를 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    24,
+    25,
+    27
+   ],
+   "study": [
+    "xai-docs",
+    "cs329z-tools",
+    "cs329z-rag",
+    "anth-agents"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive adoption of AI tools by training users, gathering feedback, tracking usage, and improving tools until they become part of the team's daily work",
+   "short": "도구를 만들고 끝이 아니라, 가르치고 의견을 듣고 사용량을 재며 팀이 매일 쓰게 될 때까지 고치는 일.",
+   "why": "공고는 '팀의 일상 업무가 될 때까지' 를 목표로 적었고, 이 자리가 팀의 일을 **눈에 띄게 빠르고 정확하게** 만들어야 한다고 했습니다.[1] 쓰이지 않는 도구는 그 효과를 낼 수 없습니다. {추론}",
+   "actually": {
+    "items": [
+     "**교육** — 변호사·정책 담당은 개발자가 아니다. 짧은 시연과 '이럴 때 쓰고 이럴 땐 쓰지 마라' 를 같이 알려 준다. {추론}",
+     "**사용량 재기** — 구글 연구진은 사용자 경험을 행복·참여·채택·유지·과업 성공(HEART)으로 나눠 재는 틀을 냈다.[32] 주간 사용자 수와 '지난주 쓴 사람이 이번 주에도 쓰나(유지)' 가 기본이다.",
+     "**의견 모으기** — 답마다 '맞음/틀림/고침' 버튼을 두면 의견이 곧 평가 자료가 된다. {추론}",
+     "**줄인 시간** — 같은 회사 AI 공고도 도구가 줄여 준 시간을 재는 것을 개발자 몫으로 적었다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "주별 사용자와 유지 세기",
+     "body": "첫 주 반짝 쓰고 둘째 주에 떨어졌다가, 고친 뒤 셋째·넷째 주에는 지난주 쓴 사람이 전부 남았습니다(직접 돌린 출력: W1 7/12 = 58% · W2 4/12 = 33% 남은 4/7 · W3 6/12 = 50% 남은 4/4 · W4 8/12 = 67% 남은 6/6). 이름·숫자는 가상입니다.[32]",
+     "lang": "python",
+     "code": "# 주별 사용 기록: 주 -> 그 주에 도구를 쓴 사람(가상). 팀 12명\nteam = 12\nweeks = {\n    \"W1\": {\"kim\", \"lee\", \"park\", \"choi\", \"jung\", \"han\", \"yoon\"},\n    \"W2\": {\"kim\", \"lee\", \"park\", \"choi\"},\n    \"W3\": {\"kim\", \"lee\", \"park\", \"choi\", \"jung\", \"kang\"},\n    \"W4\": {\"kim\", \"lee\", \"park\", \"choi\", \"jung\", \"kang\", \"oh\", \"seo\"},\n}\nprev = None\nfor w, users in weeks.items():\n    line = f\"{w} 사용자 {len(users):2d}/{team} = {len(users)/team:.0%}\"\n    if prev is not None:\n        kept = len(users & prev)\n        line += f\"  지난주 사람 중 남은 {kept}/{len(prev)}\"\n    print(line)\n    prev = users"
+    }
+   ],
+   "how_far": "사용량 숫자 몇 개(주간 사용자·유지·답 평가 버튼)를 처음부터 남기고, 숫자가 떨어지면 사용자에게 직접 물어 고친 이야기를 할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    5,
+    32
+   ],
+   "study": [
+    "heart",
+    "hamel-evals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and run evaluations that measure how well Grok performs on regulatory tasks, and use the results to decide what to fix or build next",
+   "short": "Grok 이 규제 일을 얼마나 잘하는지 시험을 만들어 재고, 그 결과로 다음에 고칠 것·만들 것을 정하는 일.",
+   "why": "규제 문서는 틀린 인용 하나가 큰 문제가 됩니다. {추론} 스탠퍼드 연구진은 '환각이 없다' 고 광고한 상용 법률 AI 도구도 질문의 17% 넘게 틀린 내용이나 엉뚱한 근거를 냈다고 보고했습니다.[17] 공고가 평가를 따로 한 줄로 적은 이유로 읽힙니다. {추론}",
+   "actually": {
+    "intro": "법률·규제 쪽 LLM 평가에서 공개된 방법입니다.",
+    "items": [
+     "**문제 만들기** — 법률 전문가가 손으로 만든 162개 과제로 법률 추론을 재는 LegalBench 처럼, 규제팀 사람이 실제 질문과 정답을 적는다.[18]",
+     "**두 가지 실수를 따로 센다** — 답이 틀린 것, 그리고 답은 그럴듯한데 **근거로 댄 문서가 그 말을 하지 않는 것**.[17]",
+     "**채점** — 정답이 정해진 문제는 코드로, 요약처럼 열린 답은 LLM 채점기로 — 채점기는 사람 판정과 맞는지 먼저 확인한다.[20][21]",
+     "**비교** — 프롬프트·검색 방식을 바꿀 때 같은 문제로 짝지어 비교하고 신뢰구간으로 읽는다.[22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "정답률만 보면 놓치는 것 — 근거까지 맞았나",
+     "body": "정답률은 83% 인데, 검색해 온 문서에 없는 문서를 근거로 댄 답이 2건, 근거 없이 답한 것이 1건이라 '맞고 근거도 확인되는 답' 은 50% 입니다(직접 돌린 출력). 문서 번호·답은 가상입니다.[17]",
+     "lang": "python",
+     "code": "# 규제 질문 평가 — (정답, 모델 답, 근거로 댄 문서, 검색해 온 문서) 가상 기록\ncases = [\n    (\"A\", \"A\", [\"FCC-22-91\"], [\"FCC-22-91\", \"ITU-RR-22\"]),\n    (\"B\", \"B\", [\"ITU-RR-22\"], [\"ITU-RR-22\"]),\n    (\"A\", \"C\", [\"FCC-26-01\"], [\"FCC-22-91\"]),\n    (\"C\", \"C\", [\"NCC-2022\"], [\"NCC-2022\", \"FCC-22-91\"]),\n    (\"B\", \"B\", [\"FCC-22-91\", \"ITU-RR-9\"], [\"FCC-22-91\"]),\n    (\"A\", \"A\", [], [\"ITU-RR-9\"]),\n]\nright = sum(g == a for g, a, _, _ in cases)\nfake = sum(any(c not in got for c in cited) for _, _, cited, got in cases)\nnocite = sum(not cited for _, _, cited, _ in cases)\nprint(f\"정답률 {right}/{len(cases)} = {right/len(cases):.0%}\")\nprint(f\"검색에 없던 문서를 근거로 댄 답 {fake}/{len(cases)}\")\nprint(f\"근거 없이 답한 답 {nocite}/{len(cases)}\")\nok = sum(g == a and bool(cited) and all(c in got for c in cited) for g, a, cited, got in cases)\nprint(f\"맞고 + 근거도 검색에 있는 답 {ok}/{len(cases)} = {ok/len(cases):.0%}\")"
+    }
+   ],
+   "how_far": "최소선은 **규제팀이 적어 준 실제 질문 50~100개 + 정답 + 근거 문서**, 그리고 정답률과 근거 정확도를 같이 내는 자동 채점입니다. {추론} 무엇이 정답인지는 규제팀이 정하고, 개발자는 그것을 시험으로 옮기고 결과를 읽습니다.[23]",
+   "refs": [
+    17,
+    18,
+    20,
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "legal-halluc",
+    "legalbench",
+    "anth-evals",
+    "hamel-evals",
+    "llm-judge",
+    "errorbars"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Stay current on large language models (LLMs), best practices, and tools, and bring the most useful ones to the team",
+   "short": "LLM·모범 사례·도구가 바뀌는 걸 따라가고, 규제팀에 쓸 만한 것을 골라 들여오는 일.",
+   "why": "모델과 기법이 몇 달 단위로 바뀌어서, 새것을 평가 세트로 재 보고 넣는 습관이 곧 이 일입니다. {추론} 공고는 '가장 쓸모 있는 것' 을 들여오라고 했지 전부를 들이라고 하지 않았습니다.[1]",
+   "actually": {
+    "items": [
+     "새 Grok 판이나 기능이 나오면 **같은 규제 평가 세트로** 지금 판과 비교하고 나아졌을 때만 바꾼다.[22]",
+     "따라갈 곳 — 모델 회사의 공개 엔지니어링 글, 대학 강의. 예: 에이전트 설계 글, Stanford 에이전트 강의.[19][34]"
+    ]
+   },
+   "how_far": "최근 몇 달 사이 새 기법 하나를 **자기 평가 세트로 재 보고 넣거나 버린 이야기**를 할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    19,
+    22,
+    34
+   ],
+   "study": [
+    "cs329z-context",
+    "anth-agents"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in a STEM or engineering discipline",
+   "short": "이공계(과학·기술·공학·수학) 또는 공학 학사.",
+   "why": "이 공고는 학위 대신 경력을 받는다는 문구가 없습니다.[1] 같은 회사 Applied AI 공고 중에는 학위 대신 실무 경력을 받는 곳도 있어 자리마다 다릅니다.[4]",
+   "how_far": "전공은 넓게 받습니다 — 컴퓨터만이 아니라 전기·기계·수학·물리 등도 됩니다.[1] 학위가 없으면 이 공고에는 지원 요건을 못 채웁니다.[1]",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of professional experience in engineering, software development, data engineering, or operations/process development",
+   "short": "공학·소프트웨어·데이터 엔지니어링·운영/업무 절차 개선 중 하나로 2년 이상 실무.",
+   "why": "직함이 'Operations Engineer' 라서 개발 경력만이 아니라 **운영·업무 절차를 개선한 경력**도 받습니다.[1] 남의 일을 들여다보고 고치는 경험이 이 자리의 핵심이기 때문으로 읽힙니다. {추론}",
+   "level": {
+    "basic": "한 가지 분야에서 2년 — 예: 사내 데이터 파이프라인 운영, 업무 자동화 스크립트, 공정 개선.",
+    "work": "다른 부서 사람의 업무를 받아 도구·자동화로 바꾸고 쓰이게 만든 경험.",
+    "team": "비개발 부서(법무·정책·규제)를 위해 소프트웨어나 데이터 도구를 만든 경험 — 우대사항에 따로 있다.[1]"
+   },
+   "how_far": "'II' 는 회사 안 직급 단계로 보이며 신입보다는 2년 차 이상 실무자를 뜻합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 늦게까지·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "규제 서류에는 정해진 제출 기한이 있고, FCC 면허에도 배치 단계 기한이 붙습니다.[12][13] 같은 팀 RF 공고도 '임무에 중요한 마감' 때문에 같은 조건을 적었습니다.[2]",
+   "how_far": "늘 그렇다는 뜻이 아니라 **필요할 때 요청받을 수 있다**는 조건입니다. 면접에서 실제 빈도를 묻는 것이 좋습니다. {추론}",
+   "refs": [
+    2,
+    12,
+    13
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel up to 25% of the time to visit different sites",
+   "short": "일하는 시간의 최대 4분의 1 정도는 다른 근무지로 출장 갈 수 있어야 한다는 조건.",
+   "why": "공고의 근무지는 Bastrop, TX 인데, 공고 데이터의 사무실 칸은 Washington, DC 로 되어 있습니다.[1] 규제 담당이 여러 곳에 있어 사용자 옆에 붙으려면 오가야 하는 것으로 보입니다. {추론}",
+   "how_far": "25% 는 상한입니다. 어느 근무지를 얼마나 가는지는 공고에 없으니 면접에서 확인합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role requires you to be onsite. Remote and/or hybrid work will not be considered",
+   "short": "회사에 나와서 일하는 자리 — 재택·혼합 근무는 안 된다는 조건.",
+   "why": "공고는 이 자리가 규제팀에 **깊이 붙어** 그들이 실제로 일하는 방식에 맞는 도구를 만들어야 한다고 적었습니다.[1] 같은 회사 사내 앱 팀도 개발자가 사용자 옆에서 일하는 방식을 말했습니다.[35]",
+   "how_far": "재택·혼합은 받지 않는다고 못 박았습니다.[1] 근무지 근처로 이사해야 합니다.",
+   "refs": [
+    1,
+    35
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 무기 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+   "why": "ITAR 은 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 '수출' 로 봅니다.[28] 규제 서류에는 위성 궤도·안테나 같은 기술 자료가 들어갑니다.[14] 합병 뒤에도 방산·우주 기술 공유 규제 때문에 xAI 와 SpaceX 자료를 나눈다고 했습니다.[7]",
+   "how_far": "국무부 허가를 받을 수 있으면 예외지만, 한국 국적만 있는 지원자에게는 사실상 넘기 어려운 조건입니다. {추론}",
+   "refs": [
+    7,
+    14,
+    28
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않고 능력으로만 뽑는다는 미국 법정 고지.",
+   "why": "미국 연방법은 고용에서 이런 특성에 따른 차별을 금지하고, 회사들은 공고에 이 문구를 싣습니다.[29]",
+   "refs": [
+    29
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈자·장애인 적극 고용 계획을 보거나, 면접 편의가 필요하면 메일로 요청하라는 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인·보훈자 적극 고용 계획을 두어야 합니다.[30] SpaceX 는 정부 발사 계약이 있어 대상입니다. {추론}",
+   "how_far": "지원 요건이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청하면 됩니다.[1]",
+   "refs": [
+    1,
+    30
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience supporting cross-functional teams with a solid grasp of their fast-paced environment, limited resources, and specific pain points",
+   "short": "다른 부서 팀을 직접 도와 본 경험 — 그 팀의 바쁜 속도·부족한 자원·아픈 곳을 알고 도운 것.",
+   "why": "규제팀은 개발 팀이 아니어서, 개발자가 그 팀의 사정을 먼저 알아야 도구가 쓰입니다.[1] 공고는 '팀이 실제로 일하는 방식' 에 맞추라고 거듭 적었습니다.[1]",
+   "how_far": "면접에서 **다른 부서의 어떤 불편을 어떻게 알아냈고, 무엇을 만들어 줬고, 그 뒤 얼마나 쓰였나**를 한 사례로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "heart"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to code along with a track record of developing production-level applications",
+   "short": "코드를 직접 짜고, 실제 운영에 나간 앱을 만든 이력.",
+   "why": "직함은 '운영 엔지니어' 지만 업무는 시제품을 만들고 운영 도구로 내놓아 유지하는 것입니다.[1] 이 줄은 그 일을 손으로 할 수 있느냐를 묻습니다. {추론}",
+   "level": {
+    "basic": "Python 으로 API 를 부르고, 간단한 웹 화면이나 슬랙 봇 같은 입구를 만든다.",
+    "work": "로그인·권한·로그·테스트·배포가 붙은 사내 도구를 실제 사용자에게 운영했다.",
+    "team": "규제 문서(PDF·의견서)를 읽어 검색·요약·비교하는 도구를 Grok 에 붙여 운영한다. {추론}"
+   },
+   "how_far": "언어는 공고에 없습니다.[1] LLM 쪽 라이브러리가 많은 Python 하나를 운영 수준으로 쓰면 시작하기 쉽습니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "book-testing",
+    "book-http"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience shipping real-world applications built on LLMs or related machine learning tools",
+   "short": "LLM 이나 머신러닝 도구로 만든 앱을 실제로 내놓은 경험.",
+   "why": "업무 줄의 '시제품 → 운영 도구' 와 짝입니다.[1] 시제품은 잘 돌아도 느린 응답·비용·이상한 입력 같은 문제는 실제로 쓰여야 보입니다.[23]",
+   "how_far": "회사 일이 아니어도 **실제 사용자가 쓴 LLM 기능 하나**와 그 뒤 고친 숫자(정답률·응답 시간·사용자 수)를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "ai-eng",
+    "hamel-evals"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Working knowledge of common LLM techniques, including prompt design, evaluation methods, agent systems, and retrieval architecture",
+   "short": "프롬프트 설계·평가 방법·에이전트·검색(RAG) 구조 같은 흔한 LLM 기법을 실무에서 쓸 줄 아는 것.",
+   "why": "업무 줄들이 이 넷을 그대로 씁니다 — 도구 만들기(프롬프트·검색), Grok 평가, 반복 작업 자동화(에이전트).[1]",
+   "actually": {
+    "intro": "네 낱말이 규제 도구에서 뜻하는 것입니다.",
+    "items": [
+     "**프롬프트 설계** — '근거 문서 번호를 꼭 달고, 문서에 없으면 모른다고 답하라' 처럼 규칙을 적고 결과 형식을 정한다.[10] {추론}",
+     "**평가** — 위 업무 ⑤의 규제 질문 세트와 채점.[17][20]",
+     "**에이전트(스스로 도구를 골라 여러 단계를 도는 AI)** — 가장 단순한 방식부터 쓰고, 정해진 순서로 풀리면 워크플로로 둔다.[19]",
+     "**검색 구조** — 문서 자르기·키워드+의미 검색·순위 합치기. 정답이 긴 문맥 가운데 묻히면 모델이 잘 못 본다는 실험이 있어 많이 넣는 게 답은 아니다.[25][26]"
+    ]
+   },
+   "how_far": "넷을 모두 깊게보다 **검색 + 평가** 둘을 직접 만들어 봤고, 에이전트는 언제 쓰고 언제 안 쓰는지 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    10,
+    17,
+    19,
+    20,
+    25,
+    26
+   ],
+   "study": [
+    "cs329z-rag",
+    "cs329z-tools",
+    "cs329z-context",
+    "anth-agents",
+    "anth-evals"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Direct experience supporting a legal, policy, government affairs, or regulatory team with software, data, or analysis",
+   "short": "법무·정책·대관·규제 팀을 소프트웨어·데이터·분석으로 직접 도와 본 경험.",
+   "why": "이 자리의 사용자가 바로 그런 팀입니다.[1] 이런 팀은 문장 하나·인용 하나의 정확성을 따지고, 틀린 근거는 상용 법률 AI 에서도 자주 나왔습니다.[17]",
+   "actually": {
+    "items": [
+     "같은 회사의 규제 쪽 공고들은 FCC·FAA 등 기관과의 면허 신청·변경·준수 서류를 준비하고 추적하는 일을 적었다.[3]",
+     "그런 팀을 도운 경험은 '서류가 어떻게 오가고 무엇이 틀리면 안 되나' 를 안다는 뜻이다. {추론}"
+    ]
+   },
+   "how_far": "없으면 공개 규제 문서(FCC 결정문·ITU 안내)로 작은 검색·요약 도구를 만들어 보는 것이 대신할 이야기가 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    17
+   ],
+   "study": [
+    "fcc-part25",
+    "legal-halluc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with telecommunications regulation, spectrum, or satellite licensing, or a genuine interest in learning it",
+   "short": "통신 규제·주파수·위성 면허를 알거나, 적어도 진심으로 배우고 싶어 하는 것.",
+   "why": "규제팀의 일이 바로 각국 면허와 주파수를 따내는 것입니다.[1] 같은 팀 RF 공고는 주파수 간섭 분석과 위성 주파수 조정을 지원한다고 적었습니다.[2]",
+   "actually": {
+    "intro": "처음 배울 때 잡을 뼈대입니다.",
+    "items": [
+     "**미국 면허** — 위성 운용 허가는 FCC 규칙 47 CFR Part 25 를 따르고, 신청은 ICFS 전자 시스템으로만 받는다.[13]",
+     "**허가 규모의 예** — FCC 는 2022년 2차 위성 7,500기를 먼저 허가했고[11], 2026년 1월 7,500기를 더 허가해 모두 15,000기가 됐다. 나머지 신청분은 미뤘다.[12]",
+     "**나라 밖** — 위성망 자료를 ITU 에 내고(사전 공표·조정·통보), 필수 항목은 무선통신규칙 부록 4 에 있다.[14]",
+     "**저궤도 위성의 숙제** — 정지궤도 위성을 보호하려고 저궤도 위성 무리 전체의 전파 세기 한도(EPFD, 무선통신규칙 22조)를 지켜야 한다.[15]"
+    ]
+   },
+   "how_far": "'배울 의지' 도 받는다고 적혔습니다.[1] 면접 전에 위 네 가지를 말로 설명할 수 있으면 충분히 '진심' 을 보일 수 있습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "study": [
+    "fcc-part25",
+    "itu-nongso",
+    "itu-epfd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Clear written and spoken communication, including non-technical end users of your products and executives",
+   "short": "기술을 모르는 사용자와 임원에게도 글과 말로 분명하게 전하는 능력.",
+   "why": "사용자가 변호사·정책 담당이고, 공고는 교육·의견 수집을 업무로 적었습니다.[1] 평가 결과로 '다음에 무엇을 할지' 를 정해 알려야 하는 것도 이 자리입니다.[1]",
+   "how_far": "평가 결과를 '정답률 83% 지만 근거까지 맞는 건 50%' 처럼 **숫자 하나와 그 뜻 한 문장**으로 전할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ownership of projects from start to finish, including finding high-impact problems without being asked and driving them to completion",
+   "short": "시키지 않아도 효과 큰 문제를 찾아내고, 프로젝트를 처음부터 끝까지 책임지고 끝낸 실적.",
+   "why": "공고는 이 자리가 '무엇이 팀을 느리게 하는지 찾고, AI 가 가장 도움될 곳을 정한다' 고 적었습니다.[1] 일감을 받는 자리가 아니라 찾는 자리입니다. {추론}",
+   "how_far": "**누가 시키지 않았는데 찾아낸 문제 → 만든 것 → 줄어든 시간**을 숫자로 말할 수 있는 사례 하나면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to make fast progress on loosely defined problems, set your own priorities, and adapt quickly as requirements change",
+   "short": "정의가 흐린 문제에서도 빨리 나아가고, 우선순위를 스스로 정하고, 요구가 바뀌면 빨리 맞추는 능력.",
+   "why": "규제팀이 처음 내놓는 것은 '이런 게 있으면 좋겠다' 수준이고, 그걸 과제로 바꾸는 것이 이 자리의 첫 업무입니다.[1] 나라마다 규제가 다르고 바뀌어서 요구도 자주 바뀝니다. {추론}",
+   "how_far": "흐린 요구를 받았을 때 **작은 시제품을 먼저 보여 주고 고쳐 간** 사례를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Positive, \"can-do\" attitude and a self-starter mindset in a fast-paced, changing environment",
+   "short": "빠르게 바뀌는 환경에서도 '해 보자' 는 태도로 스스로 일을 시작하는 성향.",
+   "why": "공고 전체가 '스스로 찾고, 스스로 정하고, 끝까지' 를 반복합니다.[1]",
+   "how_far": "태도 줄이라 시험 대상은 아닙니다. 면접의 다른 사례 답에서 드러나는 것입니다. {추론}",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "기술보다 **사람의 일을 들여다보고 시간을 줄여 주는 것**에 재미를 느끼는 사람[1]",
+   "규제·법 문서처럼 정확성이 중요한 글을 다루는 게 괜찮은 사람[17]",
+   "'좋아 보인다' 대신 평가 세트로 확인해야 직성이 풀리는 사람[22]",
+   "위성 면허·주파수를 몰라도 배우고 싶은 사람 — 공고가 그렇게 적었다[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][28]",
+   "학위 대신 경력을 받는다는 문구가 없다[1]",
+   "상주 근무 + 출장 최대 25% + 필요할 때 늦게까지·주말 근무[1]",
+   "규제팀 AI 도구에 관한 회사 발표·글이 없어 실제 일감은 면접에서 확인해야 한다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "규제팀이 'AI 로 서류 검토를 빨리 하고 싶다' 고 합니다. 첫 주에 무엇을 하나요?",
+   "a": "일을 지켜보고 시간을 재서 성공 숫자를 적기 — 업무 ①.[1][23]"
+  },
+  {
+   "q": "Grok 이 규제 질문에 맞게 답하는지 어떻게 재나요?",
+   "a": "실제 질문·정답·근거 세트, 정답률과 근거 정확도를 따로 — 업무 ⑤.[17][18]"
+  },
+  {
+   "q": "답은 맞는데 근거로 단 문서가 그 말을 하지 않습니다. 어떻게 막나요?",
+   "a": "검색해 온 문서만 근거로 달게 하고 코드로 확인 — 업무 ⑤ 예시.[17][10]"
+  },
+  {
+   "q": "도구를 내놓았는데 둘째 주에 사용자가 반으로 줄었습니다. 무엇을 보나요?",
+   "a": "주간 사용자·유지·답 평가 버튼, 그리고 직접 묻기 — 업무 ④.[32]"
+  },
+  {
+   "q": "프롬프트를 바꿨더니 점수가 2점 올랐습니다. 바꿔도 되나요?",
+   "a": "같은 문제로 짝지어 비교하고 신뢰구간으로 — 업무 ⑤⑥.[22]"
+  },
+  {
+   "q": "저궤도 위성이 정지궤도 위성을 왜 신경 써야 하나요?",
+   "a": "EPFD 한도 — 우대 '통신 규제' 줄.[15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Operations Engineer II, Applied AI (Starlink Regulatory)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8981935002?gh_jid=8981935002",
+   "kind": "posting",
+   "date": "2026-12-10 게시",
+   "note": "그린하우스 공개 API 로 확인(12-12 갱신). 부서 Starlink Regulatory, 근무지 Bastrop, TX(사무실 칸은 Washington, DC). 팀 소개·업무 6·자격 2·우대 10·추가 요건. 급여·복리후생 문단 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · RF Systems Analysis Engineer, Regulatory (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8691059002?gh_jid=8691059002",
+   "kind": "posting",
+   "note": "같은 스타링크 규제 쪽 — 법·정책 대응 지원, 간섭 분석·주파수 조정. 급여 L1 $125,000~$160,000 · L2 $145,000~$195,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Regulatory Affairs Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8934255002?gh_jid=8934255002",
+   "kind": "posting",
+   "note": "같은 회사 발사 쪽 규제 — FAA·FCC 등과 면허 신청·변경·준수 서류"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · AI Software Engineer (Vehicle Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8910071002",
+   "kind": "posting",
+   "date": "2026-10-23 게시",
+   "note": "같은 회사 다른 AI 자리 — 급여 L1 $125,000~$160,000 · L2 $145,000~$195,000, 복리후생 문단"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Software Engineer (AI Data Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8880868002",
+   "kind": "posting",
+   "date": "2026-10-08 게시",
+   "note": "도구가 줄인 시간 재기"
+  },
+  {
+   "n": 6,
+   "title": "TechCrunch · The SpaceX IPO filing has arrived",
+   "url": "https://techcrunch.com/2026/05/20/the-spacex-ipo-filing-has-arrived/",
+   "kind": "news",
+   "date": "2026-05-20",
+   "note": "2026년 2월 xAI 합병"
+  },
+  {
+   "n": 7,
+   "title": "Business Insider(AOL 전재) · What xAI is telling employees about the SpaceX merger",
+   "url": "https://www.aol.com/articles/xai-shares-q-staff-expect-004858337.html",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "내부 메모 — SpaceX 직원의 xAI 내부 도구 접근 가능성, 방산·우주 기술 규제로 자료 분리"
+  },
+  {
+   "n": 8,
+   "title": "xAI · Introducing Grok Business and Grok Enterprise",
+   "url": "https://x.ai/news/grok-business",
+   "kind": "company",
+   "date": "2025-12-30",
+   "note": "SSO·SCIM·감사 기록, Enterprise Vault(고객 관리 암호 키), 고객 자료 학습 미사용"
+  },
+  {
+   "n": 9,
+   "title": "xAI Docs · Function calling",
+   "url": "https://docs.x.ai/developers/tools/function-calling",
+   "kind": "company",
+   "note": "모델이 호출을 내고 앱이 실행해 돌려준다, 병렬 호출 기본"
+  },
+  {
+   "n": 10,
+   "title": "xAI Docs · Structured outputs",
+   "url": "https://docs.x.ai/developers/model-capabilities/text/structured-outputs",
+   "kind": "company",
+   "note": "response_format 과 도구 인자의 스키마 준수"
+  },
+  {
+   "n": 11,
+   "title": "CNBC · FCC authorizes SpaceX to begin deploying up to 7,500 next-generation Starlink satellites",
+   "url": "https://www.cnbc.com/amp/2022/12/01/fcc-authorizes-spacex-gen2-starlink-up-to-7500-satellites.html",
+   "kind": "news",
+   "date": "2022-12-01"
+  },
+  {
+   "n": 12,
+   "title": "SatNews · FCC authorizes 7,500 additional Starlink Gen2 satellites",
+   "url": "https://satnews.com/2026/01/12/fcc-authorizes-7500-additional-starlink-gen2-satellites-for-global-gigabit-coverage/",
+   "kind": "news",
+   "date": "2026-01-12",
+   "note": "합계 15,000기, 나머지 신청분 보류, 50% 를 2028-12-01 까지 배치하는 단계 기한"
+  },
+  {
+   "n": 13,
+   "title": "eCFR · 47 CFR Part 25 Subpart B (위성 신청 절차)",
+   "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-B/part-25/subpart-B",
+   "kind": "reference",
+   "note": "ICFS 전자 신청, Form 312·Schedule S"
+  },
+  {
+   "n": 14,
+   "title": "ITU-R · Non-GSO satellite systems 지원 페이지",
+   "url": "https://www.itu.int/en/ITU-R/space/support/nonGSO/Pages/default.aspx",
+   "kind": "reference",
+   "note": "위성망 자료 제출 — 사전 공표·조정·통보, 부록 4 필수 항목"
+  },
+  {
+   "n": 15,
+   "title": "ITU · EPFD support — background",
+   "url": "https://www.itu.int/epfdsupport/background/",
+   "kind": "reference",
+   "note": "저궤도 위성 무리 전체의 EPFD 한도(무선통신규칙 22조)로 정지궤도망 보호"
+  },
+  {
+   "n": 16,
+   "title": "Starlink · Progress",
+   "url": "https://www.starlink.com/progress",
+   "kind": "company",
+   "note": "2025년 새 고객 460만+·새 서비스 지역 35곳"
+  },
+  {
+   "n": 17,
+   "title": "Magesh 외 · Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools (arXiv:2405.20362)",
+   "url": "https://arxiv.org/abs/2405.20362",
+   "kind": "reference",
+   "date": "2024",
+   "note": "상용 법률 AI 도 17% 넘게 환각, 틀린 근거를 환각으로 셈"
+  },
+  {
+   "n": 18,
+   "title": "Guha 외 · LegalBench (arXiv:2308.11462)",
+   "url": "https://arxiv.org/abs/2308.11462",
+   "kind": "reference",
+   "date": "2023",
+   "note": "법률 전문가가 만든 162개 과제"
+  },
+  {
+   "n": 19,
+   "title": "Anthropic Engineering · Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "kind": "reference",
+   "date": "2024-12"
+  },
+  {
+   "n": 20,
+   "title": "Anthropic Engineering · Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "kind": "reference",
+   "date": "2026-01"
+  },
+  {
+   "n": 21,
+   "title": "Zheng 외 · Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (arXiv:2306.05685)",
+   "url": "https://arxiv.org/abs/2306.05685",
+   "kind": "reference",
+   "date": "2023"
+  },
+  {
+   "n": 22,
+   "title": "Evan Miller · Adding Error Bars to Evals (arXiv:2411.00640)",
+   "url": "https://arxiv.org/abs/2411.00640",
+   "kind": "reference",
+   "date": "2024-11"
+  },
+  {
+   "n": 23,
+   "title": "Hamel Husain · Your AI Product Needs Evals",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "kind": "reference",
+   "date": "2024"
+  },
+  {
+   "n": 24,
+   "title": "Lewis 외 · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (arXiv:2005.11401)",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "kind": "reference",
+   "date": "2020"
+  },
+  {
+   "n": 25,
+   "title": "Cormack · Clarke · Büttcher · Reciprocal Rank Fusion (SIGIR 2009)",
+   "url": "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf",
+   "kind": "reference",
+   "date": "2009"
+  },
+  {
+   "n": 26,
+   "title": "Liu 외 · Lost in the Middle (arXiv:2307.03172)",
+   "url": "https://arxiv.org/abs/2307.03172",
+   "kind": "reference",
+   "date": "2023"
+  },
+  {
+   "n": 27,
+   "title": "OWASP · Top 10 for LLM Applications",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "텍사스 면허규제국 신고 기준 Starlink 시설 주소 858 FM 1209, Bastrop"
+  },
+  {
+   "n": 32,
+   "title": "Rodden · Hutchinson · Fu · Measuring the User Experience on a Large Scale (CHI 2010, Google)",
+   "url": "https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/",
+   "kind": "reference",
+   "date": "2010",
+   "note": "HEART — 행복·참여·채택·유지·과업 성공"
+  },
+  {
+   "n": 33,
+   "title": "OpenTelemetry · Semantic conventions for generative AI systems",
+   "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Stanford CS329Z · AI 에이전트 강의(우리 강의 노트)",
+   "url": "https://www.youtube.com/watch?v=DGI4vucR71w",
+   "kind": "reference",
+   "date": "2026 가을",
+   "note": "에이전트·도구·RAG·컨텍스트 — 우리 강의 노트로 읽음"
+  },
+  {
+   "n": 35,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX 사내 앱 팀 — 맡은 사람이 끝까지, 사용자 옆에서 만든다(다른 팀)"
+  }
+ ],
+ "caveat": "Starlink 규제팀이나 이 Applied AI 자리에 관한 회사 발표·블로그는 찾지 못했습니다(받은 영상 없음). 팀이 하는 일은 이 공고와 같은 회사 규제 쪽 공고 두 건, FCC·ITU 공개 문서로 보였고, 도구 아이디어는 {추론} 으로 표시했습니다. Grok 연동은 xAI 공개 문서 기준이며 사내 배치 방식은 알 수 없습니다. 평가·검색 방법은 논문·공개 글의 '보통 이런 것' 입니다. 예시 코드는 가상 데이터로 직접 돌렸습니다. 급여·복리후생은 이 공고에 없어 같은 회사 다른 공고에서 옮겼습니다.",
+ "resources": [
+  {
+   "id": "fcc-part25",
+   "title": "47 CFR Part 25 — Satellite Communications",
+   "by": "미국 연방규정(eCFR)",
+   "kind": "doc",
+   "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-B/part-25",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "미국 위성 면허 신청이 어떤 서류로 어디에 들어가나 — 규제팀이 매일 다루는 규칙의 원문. 필요한 절만 골라 읽는다."
+  },
+  {
+   "id": "itu-nongso",
+   "title": "ITU-R Non-GSO satellite systems 안내",
+   "by": "ITU 무선통신국",
+   "kind": "doc",
+   "url": "https://www.itu.int/en/ITU-R/space/support/nonGSO/Pages/default.aspx",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "저궤도 위성망 자료를 ITU 에 내는 단계(사전 공표·조정·통보) — '위성 면허' 우대 줄의 나라 밖 쪽."
+  },
+  {
+   "id": "itu-epfd",
+   "title": "EPFD support — background",
+   "by": "ITU",
+   "kind": "doc",
+   "url": "https://www.itu.int/epfdsupport/background/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "저궤도 위성 무리가 지켜야 하는 전파 세기 한도의 이유 — 주파수 규제 대화를 따라가기 위한 기초."
+  },
+  {
+   "id": "xai-docs",
+   "title": "xAI Developer Docs — function calling · structured outputs",
+   "by": "xAI",
+   "kind": "doc",
+   "url": "https://docs.x.ai/developers/tools/function-calling",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Grok 에 도구와 정해진 출력 형식을 붙이는 공식 방법 — '도구를 Grok 에 붙인다' 업무 줄."
+  },
+  {
+   "id": "legal-halluc",
+   "title": "Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools",
+   "by": "Magesh 외 · Stanford · 2024",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2405.20362",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "법률 AI 를 어떻게 시험하고 무엇을 환각으로 세나 — 규제 평가 설계의 본보기."
+  },
+  {
+   "id": "legalbench",
+   "title": "LegalBench",
+   "by": "Guha 외 · NeurIPS 2023",
+   "kind": "doc",
+   "url": "https://hazyresearch.stanford.edu/legalbench",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "법률 전문가가 만든 과제 모음 — 규제팀과 평가 문제를 같이 만들 때 형식을 빌린다."
+  },
+  {
+   "id": "heart",
+   "title": "Measuring the User Experience on a Large Scale (HEART)",
+   "by": "Rodden 외 · Google · CHI 2010",
+   "kind": "doc",
+   "url": "https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "채택·유지 같은 사용 지표를 무엇으로 재나 — '정착시키기' 업무 줄."
+  },
+  {
+   "id": "anth-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic Engineering · 2024",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "워크플로와 에이전트를 언제 고르나 — 우대 'LLM 기법' 줄의 에이전트."
+  },
+  {
+   "id": "anth-evals",
+   "title": "Demystifying evals for AI agents",
+   "by": "Anthropic Engineering · 2026",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "평가의 용어와 채점기 종류 — 업무 ⑤."
+  },
+  {
+   "id": "hamel-evals",
+   "title": "Your AI Product Needs Evals",
+   "by": "Hamel Husain · 2024",
+   "kind": "doc",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "AI 기능에 평가를 붙이고 실행 기록을 읽어 고치는 순서 — 업무 ①②⑤."
+  },
+  {
+   "id": "llm-judge",
+   "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+   "by": "Zheng 외 · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2306.05685",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "열린 답을 LLM 으로 채점할 때의 편향 — 요약 평가."
+  },
+  {
+   "id": "errorbars",
+   "title": "Adding Error Bars to Evals",
+   "by": "Evan Miller · 2024",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2411.00640",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "점수 차이가 진짜인지 신뢰구간으로 읽기 — 업무 ⑤⑥."
+  },
+  {
+   "id": "otel-genai",
+   "title": "OpenTelemetry Semantic Conventions for Generative AI",
+   "by": "OpenTelemetry",
+   "kind": "doc",
+   "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "모델·도구 호출을 기록으로 남기는 공통 규격 — 운영 지원 업무."
+  },
+  {
+   "id": "cs329z-tools",
+   "title": "Stanford CS329Z Lecture 4: How AI Agents Use Tools — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/s0S38lz6O7M",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "도구 호출의 검증·재시도 — Grok 에 도구 붙이기."
+  },
+  {
+   "id": "cs329z-rag",
+   "title": "Stanford CS329Z Lecture 3: RAG Explained — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/psLc-46GqY0",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "문서 자르기·하이브리드 검색·RRF·검색기 채점 — 규제 문서 검색."
+  },
+  {
+   "id": "cs329z-context",
+   "title": "Stanford CS329Z Lecture 2: Context Engineering — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/Vr1NzH8bT44",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "구조화 출력·컨텍스트 예산 — 프롬프트 설계와 최신 기법 따라가기."
+  },
+  {
+   "id": "ai-eng",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/6071000005",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "기초 모델로 앱을 만들 때의 평가·RAG·에이전트를 한 권으로 — 업무 전체의 큰 그림."
+  },
+  {
+   "id": "book-testing",
+   "title": "Practical Testing — 실용적인 테스트 가이드",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/practical-testing",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "운영 도구에 붙일 일반 테스트 — '운영 수준 앱' 우대 줄."
+  },
+  {
+   "id": "book-http",
+   "title": "모든 개발자를 위한 HTTP 웹 기본 지식",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/http-basic",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "API 를 부르고 화면을 붙이는 바닥 — 코딩 우대 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "규제 일 이해하기",
+   "time": "1~2주",
+   "goal": "위성 면허가 FCC·ITU 에서 어떤 서류로 오가는지 말로 설명할 수 있다.",
+   "resources": [
+    "fcc-part25",
+    "itu-nongso",
+    "itu-epfd"
+   ],
+   "task": "공개된 FCC 스타링크 허가 결정문 하나를 읽고, 거기 붙은 조건·기한을 표(조건·기한·근거 쪽수)로 손으로 뽑아 본다."
+  },
+  {
+   "title": "Grok 으로 문서 도구 만들기",
+   "time": "2~3주",
+   "goal": "규제 문서를 검색해 근거 번호를 단 답을 정해진 JSON 으로 내는 시제품을 만든다.",
+   "resources": [
+    "xai-docs",
+    "cs329z-rag",
+    "cs329z-tools",
+    "cs329z-context",
+    "book-http"
+   ],
+   "task": "공개 FCC·ITU 문서 30개를 키워드+의미 검색으로 색인해 RRF 로 합치고, 답마다 근거 문서 번호를 다는 질문 도구를 만든다. 1단계의 조건표를 자동으로 뽑게 해 손으로 뽑은 것과 비교한다."
+  },
+  {
+   "title": "평가 세트 만들기",
+   "time": "2주",
+   "goal": "정답률과 근거 정확도를 따로 재고, 프롬프트를 바꿨을 때 나아졌는지 신뢰구간으로 말한다.",
+   "resources": [
+    "legal-halluc",
+    "legalbench",
+    "anth-evals",
+    "hamel-evals",
+    "llm-judge",
+    "errorbars"
+   ],
+   "task": "2단계 도구에 질문 60개(정답·근거 문서 포함)를 만들고, 위 예시처럼 '맞고 근거도 검색에 있는 답' 비율을 낸다. 프롬프트 두 판을 짝지어 비교한다."
+  },
+  {
+   "title": "정착시키고 운영하기",
+   "time": "계속",
+   "goal": "사용 기록·답 평가 버튼·실행 기록으로 도구가 쓰이고 있는지, 어디서 틀리는지 본다.",
+   "resources": [
+    "heart",
+    "otel-genai",
+    "book-testing",
+    "anth-agents",
+    "ai-eng"
+   ],
+   "task": "도구에 '맞음/틀림' 버튼과 실행 기록을 붙이고 주간 사용자·유지·틀린 답 목록을 한 화면에 모은다. 틀린 답을 3단계 평가 세트에 더해 다시 돈다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고에는 금액이 없다 — 같은 스타링크 규제 쪽 RF 공고와 같은 회사 AI 자리는 기본급 **L1 $125,000~$160,000 · L2 $145,000~$195,000**",
+  "rows": [
+   {
+    "label": "이 공고 (Bastrop, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공개 API 로 본 원문에 급여·복리후생 문단이 없다 [1]"
+   },
+   {
+    "label": "RF Systems Analysis Engineer, Regulatory (Starlink) · L1",
+    "value": "연 $125,000 ~ $160,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 스타링크 규제 쪽 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [2]"
+   },
+   {
+    "label": "RF Systems Analysis Engineer, Regulatory (Starlink) · L2",
+    "value": "연 $145,000 ~ $195,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [2]"
+   },
+   {
+    "label": "AI Software Engineer (Vehicle Engineering) · 호손 L1~L2",
+    "value": "연 $125,000 ~ $195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사의 다른 AI 자리. 막대는 하한 [4]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [2][4]. 이 공고에는 금액이 없어 같은 규제 쪽·같은 회사 AI 자리의 공고를 비교로 실었습니다 — 직무·지역이 달라 실제 제안과 다를 수 있습니다 {추론}. 직함의 'II' 가 위 L2 에 해당하는지는 공고에 없습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [2]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고에는 복리후생 문단이 없어 [1], 같은 회사 AI Software Engineer (Vehicle Engineering, 호손) 공고(2026-10)의 보상·복리후생 문단을 옮겼다 [4]. 캘리포니아 병가처럼 그 주에만 해당하는 항목은 뺐다. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX Starlink Bastrop 시설 (Texas)",
+  "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+  "postal": "78602",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 Bastrop 카운티 {추론}",
+  "note": "공고 근무지는 'Bastrop, TX' 이고 공고 데이터의 사무실 칸은 'Washington, DC' 라 둘이 다르다 [1]. 주소는 Starlink 시설의 텍사스 면허규제국 신고를 옮긴 지역 신문 기사다 [31]. 규제팀 자리가 이 건물인지는 확인하지 않았다 {추론}."
+ }
+}
