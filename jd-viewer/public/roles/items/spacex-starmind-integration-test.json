@@ -6,13 +6,15 @@
   "jobs": [
     "ats-greenhouse:spacex:8727656002",
     "ats-greenhouse:spacex:8945237002",
-    "ats-greenhouse:spacex:8945735002"
+    "ats-greenhouse:spacex:8945735002",
+    "ats-greenhouse:spacex:8629248002",
+    "ats-greenhouse:spacex:8950289002"
   ],
   "researched_at": "2026-12-16",
   "updated_at": "2026-12-16",
   "tldr": {
     "what": "우주에서 태양광으로 AI 연산을 돌리는 위성 무리 스타민드(Starmind)의 **연산 장비를 조립·통합·시험하는 라인과 시험 설비**를 맡는 자리입니다 — 시험장의 물리적 설비와 고정구(tooling)를 설계·관리하고, 새 위성이 기존 설비에 들어가게 맞추고, 매일의 통합·시험 흐름을 굴리고, 불량(부적합)의 원인을 찾습니다.[1]",
-    "env": "텍사스 배스트롭(Bastrop) 공장입니다.[1] 같은 공장에 스타민드 전기 시험·자동화·랙 설계 자리가 함께 올라와 있고[4][5][6], 같은 직함의 스타링크 자리(레드먼드)는 업무·우대 문장 대부분이 같습니다.[2] 함께 묶인 추진 계통 공고(레드먼드)는 아르곤 홀 추력기·추진제 공급 계통·위성 주 구조체의 하위 조립품 생산 공정을 맡습니다.[34] 스타링크 V2 Mini 의 아르곤 홀 추력기는 1세대보다 추력 2.4배·비추력 1.5배이고[35], 우주에서 처음 돈 아르곤 홀 추력기로 정리됐습니다.[36]",
+    "env": "텍사스 배스트롭(Bastrop) 공장입니다.[1] 같은 공장에 스타민드 전기 시험·자동화·랙 설계 자리가 함께 올라와 있고[4][5][6], 같은 직함의 스타링크 자리(레드먼드)는 업무·우대 문장 대부분이 같습니다.[2] 함께 묶인 추진 계통 공고(레드먼드)는 아르곤 홀 추력기·추진제 공급 계통·위성 주 구조체의 하위 조립품 생산 공정을 맡습니다.[34] 스타링크 V2 Mini 의 아르곤 홀 추력기는 1세대보다 추력 2.4배·비추력 1.5배이고[35], 우주에서 처음 돈 아르곤 홀 추력기로 정리됐습니다.[36] 시험 소프트웨어·장비를 맡는 같은 직함의 스타링크 항공(기업 항공 고객) 공고(워싱턴주 우딘빌)도 이 풀이에 묶었습니다.[43]",
     "oneline": "소프트웨어 개발 자리가 아니라 **기계·생산 쪽 통합·시험 엔지니어 자리**입니다. 파이썬·MATLAB 은 우대 한 줄이고, 문을 여는 것은 공학 학사 + 설계·제조 실습 1년(인턴·프로젝트 인정), 현장에서 몸으로 일할 수 있는지, ITAR(미국 수출 통제) 신분 조건입니다."
   },
   "lines": [
@@ -352,6 +354,273 @@
       ]
     },
     {
+      "section": "task",
+      "quote": "Design, activate and operate test hardware and equipment including test software as needed to evaluate component and system performance for various mobility network applications",
+      "short": "비행기 같은 '움직이는' 고객용 스타링크 장비가 제 성능을 내는지 재는 시험 장비·시험 소프트웨어를 만들고 돌리는 일.",
+      "why": "이 자리는 기업 항공 고객을 맡는 스타링크 항공(Starlink Aviation) 쪽이고, 시험 소프트웨어·시험 장비·전기·네트워크 통합 시험을 '소유'한다고 공고가 적었습니다.[43] 항공용 장비는 안테나·전원 공급 장치(PSU)·무선 접속 장치(WAP) 세 덩어리로 나가고, 내려받기 40~220Mbps·지연 99ms 미만을 내세웁니다.[44] 시험 장비는 이 숫자가 실제로 나오는지 재는 도구입니다 {추론}.",
+      "actually": {
+        "intro": "공고는 시험 장비 목록을 적지 않았습니다. 회사가 공개한 항공 장비 구성과 항공 장비 일반의 시험 기준으로 본 모습입니다.",
+        "items": [
+          "**구성품 시험** — 안테나·PSU·WAP 를 따로 켜서 전원·통신·무선 성능을 잽니다. 회사 자료는 이 셋을 교체 단위(LRU, 통째로 갈아 끼우는 부품)로 나눠 보여 줍니다.[44]",
+          "**계통(시스템) 시험** — 셋을 이어 붙여 위성과 실제로 통신시키고 속도·지연을 잽니다. 회사가 밝힌 안테나 대역은 받기 10.7~12.7GHz, 보내기 14~14.5GHz(Ku 대역)입니다.[44]",
+          "**'움직이는' 조건** — 회사는 위성을 바꿔 잡는 데 1ms 가 안 걸린다고 적었습니다.[44] 실제 비행 측정에서는 고도에 따라 올리기 속도가 달라졌다는 공개 연구가 있습니다.[49]",
+          "**시험 장비 '활성화'** — 새 시험대를 처음 켜서 측정값이 믿을 만한지(교정·반복성) 확인한 뒤 일상 시험에 넘기는 단계 {추론}."
+        ]
+      },
+      "how_far": "최소선은 장비 하나에 대해 '무엇을 재나(속도·지연·전력)·한계값·측정 순서'를 적은 시험 설정 한 장과, 그 순서를 자동으로 돌리는 짧은 스크립트입니다 {추론}. 안테나 설계 자체는 RF 설계 팀의 일입니다 {추론}.",
+      "refs": [
+        43,
+        44,
+        49
+      ],
+      "study": [
+        "starlink-aviation-brochure",
+        "pyvisa"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Troubleshoot hardware issues real-time, push feedback to correct owners to eliminate repeat issues",
+      "short": "시험 중 터진 하드웨어 문제를 그 자리에서 잡고, 같은 문제가 다시 안 나게 담당 팀에 정확히 넘기는 일.",
+      "why": "공고는 이 자리를 동료 엔지니어·전문가·기술자의 기술 상담 창구로 적었습니다.[43] 같은 직함의 다른 공고들도 걸림돌·낭비를 없애고 부적합의 원인과 시정 조치를 맡긴다고 적었습니다.[2][3]",
+      "actually": {
+        "items": [
+          "**그 자리에서** — 링크가 끊기면 전원·케이블·설정·펌웨어 중 어디인지 순서대로 가르는 것 {추론}.",
+          "**올바른 담당** — 증상이 아니라 원인을 가진 팀(안테나 펌웨어·전원 설계·하네스 조립 등)에 넘깁니다 {추론}. 회사 대표는 요구 사항마다 부서가 아닌 사람 이름이 붙어야 한다고 말했습니다.[8]",
+          "**반복 없애기** — 같은 증상이 몇 번 나왔는지 세고, 반복되는 것부터 원인 수정을 요청합니다. 파레토(많이 나온 순서로 줄 세우기)가 그 도구입니다.[28]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "반복되는 문제를 담당별로 세기",
+          "body": "가상의 시험 기록입니다. 두 번 이상 나온 증상에 표시를 해서 담당에게 넘깁니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "from collections import Counter\nlog = [(\"RF 링크 끊김\", \"안테나 펌웨어\"), (\"PSU 과전류 차단\", \"전원 설계\"),\n       (\"RF 링크 끊김\", \"안테나 펌웨어\"), (\"커넥터 헐거움\", \"하네스 조립\"),\n       (\"RF 링크 끊김\", \"안테나 펌웨어\"), (\"WAP 재부팅\", \"WAP 소프트웨어\")]\nfor (sym, owner), n in Counter(log).most_common():\n    flag = \"  <- 반복: 담당에게 원인 수정 요청\" if n >= 2 else \"\"\n    print(f\"{n}회  {sym:10s} -> {owner}{flag}\")\n# 3회  RF 링크 끊김   -> 안테나 펌웨어  <- 반복: 담당에게 원인 수정 요청\n# 1회  PSU 과전류 차단 -> 전원 설계\n# 1회  커넥터 헐거움    -> 하네스 조립\n# 1회  WAP 재부팅    -> WAP 소프트웨어"
+        }
+      ],
+      "how_far": "최소선은 문제 기록을 '증상·조건·추정 원인·담당·재발 횟수' 칸으로 남기고, 한 주 기록에서 반복 1위를 골라 담당에게 근거와 함께 넘기는 것입니다 {추론}.",
+      "refs": [
+        2,
+        3,
+        8,
+        28,
+        43
+      ],
+      "study": [
+        "nist-handbook"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Aid in investigations and root-cause analysis of any non-conformances, and work with responsible engineers to develop test requirements for flight hardware, driving hardware and system design improvements.",
+      "short": "불량(부적합)의 근본 원인 조사를 돕고, 비행용 하드웨어가 통과해야 할 시험 요구 사항을 담당 엔지니어와 함께 정하는 일.",
+      "why": "같은 직함 공고들의 공통 줄인 '부적합 원인 찾기'와 같은 일입니다.[2][3] 여기서 '비행용 하드웨어'는 항공기에 실리는 단말이고 {추론}, 비행기에 실리는 장비는 보통 RTCA DO-160 의 환경 시험(온도·고도·진동·전원 입력·전자파 등)을 거칩니다.[45][46]",
+      "actually": {
+        "items": [
+          "**조사 돕기** — 불량 장비의 시험 기록·조건·사진을 모아 원인 후보를 좁힙니다. 그럴듯한 원인으로 바로 뛰어드는 것이 큰 함정이라고 업계 지침은 적었습니다.[13]",
+          "**처리 절차** — 부적합을 보고·처리 결정·원인 판단 순서로 다루는 공개 절차가 있습니다.[12]",
+          "**시험 요구 사항** — '이 장비는 어떤 온도·진동·전원 조건에서 무엇을 만족해야 하나'를 숫자로 적는 것. DO-160 은 이런 조건을 범주(category)와 시험 절차로 정해 둔 항공 표준입니다.[45][46]",
+          "**설계 개선으로 잇기** — 시험에서 나온 약점을 설계 담당에게 근거와 함께 돌려줍니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 부적합 한 건의 원인 조사 보고서(증상·조건·후보·검증·결론)와, 장비 하나의 시험 요구 사항 표(조건·합격 기준·근거 표준)를 쓰는 것입니다 {추론}. 요구 사항의 최종 승인은 책임 엔지니어가 합니다 {추론}.",
+      "refs": [
+        2,
+        3,
+        12,
+        13,
+        45,
+        46
+      ],
+      "study": [
+        "aero-rca",
+        "nasa-hdbk-873918",
+        "do-160"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Work with teams across disciplines including electrical, mechanical, and software engineers to conceptualize and develop test systems required to test Starlink hardware",
+      "short": "전기·기계·소프트웨어 엔지니어와 같이 스타링크 하드웨어를 시험할 시험 시스템을 구상부터 만드는 일.",
+      "why": "공고는 이 자리를 동료 엔지니어·전문가·기술자의 기술 상담 창구라고 적었습니다.[43] 시험 시스템 하나에 고정구(기계), 전원·배선(전기), 측정·제어 프로그램(소프트웨어)이 다 들어가기 때문입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**구상** — 무엇을 재야 하는지(요구 사항)에서 출발해 장비 목록·배선도·소프트웨어 흐름을 그립니다 {추론}.",
+          "**기계** — 안테나처럼 기체 위에 붙는 장비를 시험대에 같은 자세로 고정하는 받침 {추론}. 회사는 항공 단말을 동체에 붙이는 모듈형 장착 시스템이라고 설명합니다.[44]",
+          "**전기** — PSU 입력 전원, 측정 장비 연결 {추론}. 데이터 수집 시스템은 센서·측정 하드웨어·프로그램이 도는 컴퓨터로 이뤄집니다.[48]",
+          "**소프트웨어** — 장비를 순서대로 켜고 재고 기록하는 프로그램(다음 줄) {추론}."
+        ]
+      },
+      "how_far": "최소선은 시험 시스템 한 대의 구성도(장비·연결·데이터 흐름) 한 장과 각 부분의 담당을 적는 것입니다 {추론}.",
+      "refs": [
+        43,
+        44,
+        48
+      ],
+      "study": [
+        "ni-daq",
+        "nasa-seh"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Create and modify software applications to run data acquisition and control systems",
+      "short": "측정 장비에서 값을 읽어 모으고(데이터 수집) 장비를 켜고 끄는(제어) 프로그램을 만들고 고치는 일 — 이 자리의 코딩 부분.",
+      "why": "공고는 이 자리가 시험 소프트웨어를 '소유'한다고 적었습니다.[43] 데이터 수집(DAQ)은 전압·전류·온도·압력 같은 물리량을 재는 일이고, 그 결과를 프로그램이 받아 저장합니다.[48]",
+      "actually": {
+        "items": [
+          "**장비와 말하기** — 시험 장비는 보통 SCPI 라는 표준 명령(예: `*IDN?` = '너는 누구냐')을 받습니다. 파이썬에서는 PyVISA 가 그 통로를 열어 줍니다.[47]",
+          "**읽고 저장** — 정해진 간격으로 값을 읽어 시각과 함께 파일·DB 에 쌓습니다 {추론}.",
+          "**제어** — 한계를 넘으면 전원을 끄는 것 같은 안전 동작을 프로그램이 합니다 {추론}.",
+          "**고치기** — 새 장비·새 시험 항목이 생기면 기존 프로그램에 붙입니다 {추론}. 수집 공고의 기술 칸에는 Go 가 붙어 있지만 공고 본문은 언어를 적지 않았습니다.[43]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "가상 전원 장비를 읽다가 한계에서 끄기",
+          "body": "실제 장비 대신 가짜 장비 객체를 썼습니다. 실제라면 `pyvisa.ResourceManager().open_resource(...)` 로 연 장비에 같은 `query`/`write` 를 보냅니다.[47] 숫자는 모두 가상입니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "import random\nrandom.seed(7)\n\nclass FakePSU:  # 가상 전원 공급기 — 실제라면 pyvisa 로 연 장비\n    def __init__(self): self.on = True\n    def query(self, cmd):\n        if cmd == \"*IDN?\": return \"FAKE,PSU-48,0001,1.0\"\n        if cmd == \"MEAS:CURR?\": return f\"{6.0 + random.uniform(-0.3, 0.3) if self.on else 0.0:.2f}\"\n    def write(self, cmd):\n        if cmd == \"OUTP OFF\": self.on = False\n\npsu = FakePSU()\nprint(\"장비:\", psu.query(\"*IDN?\"))\ntemp = 40.0\nfor t in range(8):  # 1초마다 한 번 읽는다고 치고\n    amps = float(psu.query(\"MEAS:CURR?\"))\n    temp += amps * 0.9 - 3.0 if psu.on else -2.0  # 가상 안테나 온도\n    print(f\"t={t}s 전류 {amps:5.2f} A  온도 {temp:5.1f} C\")\n    if psu.on and temp > 52.0:\n        psu.write(\"OUTP OFF\")\n        print(\"  -> 온도 한계 52.0 C 넘음: 전원 차단, 기록 남김\")\n# 장비: FAKE,PSU-48,0001,1.0\n# t=0s 전류  5.89 A  온도  42.3 C\n# t=1s 전류  5.79 A  온도  44.5 C\n# t=2s 전류  6.09 A  온도  47.0 C\n# t=3s 전류  5.74 A  온도  49.2 C\n# t=4s 전류  6.02 A  온도  51.6 C\n# t=5s 전류  5.92 A  온도  53.9 C\n#   -> 온도 한계 52.0 C 넘음: 전원 차단, 기록 남김\n# t=6s 전류  0.00 A  온도  51.9 C\n# t=7s 전류  0.00 A  온도  49.9 C"
+        }
+      ],
+      "how_far": "최소선은 장비 하나를 프로그램으로 읽고(조회), 값을 시각과 함께 저장하고, 한계에서 안전 동작을 하는 스크립트입니다 {추론}.",
+      "refs": [
+        43,
+        47,
+        48
+      ],
+      "study": [
+        "pyvisa",
+        "ni-daq",
+        "jump2py"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Define and manage assembly flow and test operations of satellite sub-assembly production area",
+      "short": "위성에 들어가는 하위 조립품(센서·기기·구동기·배터리·안테나)을 만드는 구역의 조립 순서와 시험 작업을 정하고 굴리는 일.",
+      "why": "이 공고는 스타링크 위성을 움직이고 운용하는 하위 조립품 — 센서·기기·구동기·배터리·안테나 — 의 제조·시험 공정 개발을 이 자리가 이끈다고 적었습니다.[3] 위성 한 대에 들어가기 전에 부품 단위에서 시험을 끝내야 위성 통합 단계에서 다시 뜯지 않습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**흐름 정하기** — 입고 → 조립 단계 → 단위 시험 → 검사 → 출고 순서와 단계마다 누가·무엇을·얼마나 걸려 하는지 적습니다 {추론}. 스페이스X 는 작업 지시·품질·변경 관리를 자체 ERP 로 돌립니다.[9]",
+          "**시험 작업** — 우주 장비는 부품 단위에서도 진동·열진공 같은 환경 시험을 인수 시험 수준으로 거칩니다.[11][29]",
+          "**관계 잇기** — 공고는 이 자리가 생산·설계·공급망 팀 사이를 책임진다고 적었습니다.[3]"
+        ]
+      },
+      "how_far": "최소선은 가상의 조립품 하나로 단계표(순서·소요 시간·시험·검사 지점)를 그리고, 하루 목표 수량에서 어느 단계가 병목인지 계산해 보는 것입니다 {추론}.",
+      "refs": [
+        3,
+        9,
+        11,
+        29
+      ],
+      "study": [
+        "so-spacex",
+        "gevs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Enable day-to-day execution of the production area by eliminating blockers, slow-downs, and waste",
+      "short": "걸림돌·느려짐·낭비를 치워서 생산 구역이 매일 돌아가게 하는 일.",
+      "why": "회사 대표는 공장을 돌며 공정을 지우고 단순화하고 주기를 줄이는 순서를 말했습니다.[8] 린(Lean)에서 낭비는 자원을 쓰지만 고객에게 가치를 만들지 않는 활동입니다.[43]",
+      "actually": {
+        "items": [
+          "**걸림돌** — 부품이 안 왔다, 절차서가 틀렸다, 시험 장비가 고장 났다 — 그날 기술자가 멈춘 이유를 받아 치웁니다 {추론}.",
+          "**낭비 일곱 갈래** — 과잉 생산·대기·운반·과잉 가공·재고·동작·수정(재작업).[43] 현장에서 이 목록으로 하루를 관찰하면 어디서 시간이 새는지 보입니다 {추론}.",
+          "**라인 옆에서** — 스페이스X 소프트웨어 팀도 라인 옆으로 자리를 옮기고 라인 근무를 돌아가며 해 봤습니다.[9]"
+        ]
+      },
+      "how_far": "면접에서 '어떤 작업이 왜 느렸고, 무엇을 바꿔 얼마나 줄였는지'를 숫자로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        8,
+        9,
+        43
+      ],
+      "study": [
+        "lei-waste",
+        "starbase-tour"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Evaluate non-conformances to determine root cause and drive corrective actions to implementation",
+      "short": "규격에서 벗어난 부품·조립품(부적합)의 근본 원인을 찾고, 고치는 조치가 실제로 현장에 들어갈 때까지 끌고 가는 일.",
+      "why": "NASA 는 문제·부적합·이상의 보고·처리·원인 판단 절차를 따로 핸드북으로 둡니다.[12] 이 공고는 기존 줄의 '개선 항목 만들기'가 아니라 '시정 조치를 구현까지'라고 적었습니다 — 조치가 끝났는지까지가 일입니다.[3]",
+      "actually": {
+        "items": [
+          "**원인 찾기** — 우주 업계 원인 조사 지침은 그럴듯한 원인으로 바로 뛰어드는 것을 큰 함정으로 꼽습니다.[13]",
+          "**우선순위** — 부적합 기록을 파레토로 세어 가장 많이 나오는 것부터 봅니다.[28]",
+          "**구현까지** — 절차서·도면·고정구를 바꾸고, 바꾼 뒤 같은 부적합이 다시 나오는지 지켜봅니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 부적합 한 건으로 '현상 → 원인 후보 → 증거로 지운 후보 → 근본 원인 → 조치 → 효과 확인' 한 장 보고서를 쓰는 것입니다 {추론}.",
+      "refs": [
+        3,
+        12,
+        13,
+        28
+      ],
+      "study": [
+        "nasa-hdbk-873918",
+        "aero-rca",
+        "nist-handbook"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Scrutinize current and proposed designs for manufacturability, reliability, and repeatability",
+      "short": "지금 설계와 새 설계를 '쉽게 만들 수 있나·오래 버티나·매번 똑같이 나오나'로 꼼꼼히 따지는 일.",
+      "why": "공고는 이 자리가 새 하드웨어와 기존 하드웨어의 설계·개발에 의견을 낸다고 적었습니다.[3] 제조·조립을 고려한 설계(DFMA)는 부품 수와 조립 동작을 줄이는 원칙을 다룹니다.[15]",
+      "actually": {
+        "items": [
+          "**제조성** — 부품 수, 한 방향에서 조립되나, 공구가 들어가나 {추론}.[15]",
+          "**반복성** — 같은 공정에서 나온 값이 규격 안에 얼마나 여유 있게 들어가는지를 공정 능력 지수(Cp·Cpk)로 잽니다. Cpk 는 평균이 한쪽으로 치우치면 Cp 보다 작아집니다.[44]",
+          "**신뢰성** — 회사 대표는 요구 사항부터 의심하고 부품·공정을 지우라고 말했습니다 — 없는 부품은 고장 나지 않습니다 {추론}.[8]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "토크·치수 10개로 Cp·Cpk 재기",
+          "body": "가상 치수 10개, 규격 9.90~10.10 입니다. 산포만 보면 괜찮아 보여도(Cp 1.10) 평균이 위로 치우쳐 Cpk 는 1 아래입니다 — 규격 밖이 나올 수 있다는 뜻입니다.[44](직접 돌린 출력)",
+          "lang": "python",
+          "code": "import statistics as s\nx = [10.02, 9.98, 10.05, 10.01, 9.97, 10.04, 10.03, 9.99, 10.06, 10.00]\nm, sd = s.mean(x), s.stdev(x)\nLSL, USL = 9.90, 10.10\nprint(f'mean={m:.3f} sd={sd:.4f} Cp={(USL-LSL)/(6*sd):.2f} Cpk={min(USL-m, m-LSL)/(3*sd):.2f}')\n# mean=10.015 sd=0.0303 Cp=1.10 Cpk=0.94"
+        }
+      ],
+      "how_far": "최소선은 도면 하나를 보고 조립 동작 수를 줄이는 제안 두세 개를 내고, 측정값으로 Cpk 를 계산해 공정이 규격을 지키는지 말하는 것입니다 {추론}.",
+      "refs": [
+        3,
+        8,
+        15,
+        44
+      ],
+      "study": [
+        "boothroyd-dfma",
+        "nist-handbook"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Interface with technicians, specialists, and engineers of multiple disciplines to optimize manufacturing and reliability",
+      "short": "기술자·전문가·여러 분야 엔지니어와 같이 일하며 제조와 신뢰성을 끌어올리는 일.",
+      "why": "하위 조립품은 센서·배터리·안테나처럼 분야가 다 달라 기계·전기·소프트웨어 사람이 같이 봐야 합니다.[3] 같은 직함 공고는 팀이 위성의 모든 계통을 이해한다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**기술자와** — 절차서대로 했는데 안 되는 자리를 현장에서 같이 보고 절차서를 고칩니다 {추론}.",
+          "**설계와** — 반복되는 부적합을 설계 변경 요청으로 넘기고 근거 데이터를 붙입니다 {추론}.",
+          "**공급망과** — 들어오는 부품 품질 문제를 업체에 되돌립니다. 공고는 생산·설계·공급망 사이를 이 자리가 책임진다고 적었습니다.[3]"
+        ]
+      },
+      "how_far": "면접에서 다른 분야 사람과 한 문제를 같이 닫은 예 — 누가 무엇을 알고 내가 무엇을 맞췄는지 — 를 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        2,
+        3
+      ],
+      "study": [
+        "so-spacex"
+      ]
+    },
+    {
       "section": "qualification",
       "quote": "Bachelor's degree in an engineering discipline",
       "short": "공학 분야 학사 학위 — 전공은 묻지 않는다.",
@@ -434,6 +703,23 @@
       "how_far": "조건 줄입니다. 15% 는 대략 한 달에 사흘 정도입니다 {추론}. 출장지와 빈도는 면접에서 물어보면 됩니다.",
       "refs": [
         2
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Some travel to our launch sites may be required as needed, up to 25%",
+      "short": "필요하면 발사장 출장이 있다 — 많게는 근무 시간의 4분의 1(25%).",
+      "why": "같은 직함 레드먼드 공고는 발사장 출장을 10%로 적었는데,[2] 이 공고는 25%로 더 많습니다.[43] 왜 항공 쪽 자리가 발사장에 가는지는 공고가 밝히지 않았습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**25%** — 한 달에 대략 한 주 꼴 {추론}.",
+          "**미리 물을 것** — 어디로·얼마나 자주·얼마 동안인지는 면접 때 확인합니다 {추론}."
+        ]
+      },
+      "how_far": "지원 전에 한 달 한 주 정도 집을 비울 수 있는지 스스로 판단하면 됩니다 {추론}.",
+      "refs": [
+        2,
+        43
       ]
     },
     {
@@ -771,6 +1057,31 @@
       "study": [
         "starbase-tour",
         "so-spacex"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in a manufacturing environment",
+      "short": "실제 제조 현장(공장·생산 라인)에서 일해 본 경험.",
+      "why": "이 자리는 생산 구역의 하루 운영과 부적합·절차서를 맡습니다.[3] 스페이스X 는 엔지니어가 라인 옆에서 일하는 것을 중시합니다.[9] 기존 'production environment' 줄과 뜻이 같습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**무엇을 아나** — 작업 지시·검사 기록·부적합 처리·교대 인수인계가 어떻게 도는지 {추론}.[9]",
+          "**현장 감각** — 대표가 공장을 돌며 말한 '지우고·단순화하고·빠르게' 순서를 현장 사례로 말할 수 있는 것 {추론}.[8]",
+          "**채우는 길** — 같은 직함 공고는 인턴·코업·동아리 프로젝트도 경험으로 인정합니다.[2]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 공장 인턴이나 동아리에서 같은 물건을 여러 개 만들며 공정을 바꿔 본 경험이면 이야기할 거리가 됩니다 {추론}.",
+      "refs": [
+        2,
+        3,
+        8,
+        9
+      ],
+      "study": [
+        "starbase-tour",
+        "so-spacex",
+        "lei-waste"
       ]
     },
     {
@@ -1199,9 +1510,75 @@
       "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
       "kind": "reference",
       "note": "22630 NE Marketplace Dr, Redmond WA 98053(같은 회사 다른 풀이에서 쓴 출처)"
+    },
+    {
+      "n": 43,
+      "title": "SpaceX Careers · Integration & Test Engineer (Starlink Aviation)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8629248002?gh_jid=8629248002",
+      "kind": "posting",
+      "date": "2026",
+      "note": "우리 수집본으로 원문 확인(첫 수집 2026-12-07) — 기업 항공 고객 담당, 시험 소프트웨어·시험 장비·전기/네트워크 통합 시험 소유, 업무 5줄·자격 2줄·우대 7줄·추가 조건(발사장 출장 25%), 근무지 Woodinville, WA, 기본급 Level 1 $100k~117.5k·Level 2 $115k~140k"
+    },
+    {
+      "n": 44,
+      "title": "Starlink · Business Aviation — High-Speed Connectivity in the Air (2024-08)",
+      "url": "https://www.claylacy.com/wp-content/uploads/2024/07/Starlink-Business-Aviation-Brochure_Apr2024.pdf",
+      "kind": "company",
+      "date": "2024-08",
+      "note": "스타링크 항공 안내서(공인 대리점이 올린 사본) — 내려받기 40~220Mbps·올리기 8~25Mbps·지연 99ms 미만, 위상 배열 안테나가 위성 전환 1ms 미만, Ku 대역(받기 10.7~12.7GHz·보내기 14~14.5GHz), 교체 단위 안테나·PSU·WAP, 총무게 60lb 미만, 설치 약 14일·STC 보유자, 2024-08 기준 장착 기체 300대 이상"
+    },
+    {
+      "n": 45,
+      "title": "RTCA · DO-160 Environmental Conditions and Test Procedures for Airborne Equipment",
+      "url": "https://www.rtca.org/do-160/",
+      "kind": "reference",
+      "note": "항공기 탑재 장비의 환경 조건·시험 절차 표준, 현행 G 판(2010), FAA AC 21-16G 가 참조"
+    },
+    {
+      "n": 46,
+      "title": "Wikipedia · DO-160",
+      "url": "https://en.wikipedia.org/wiki/DO-160",
+      "kind": "reference",
+      "note": "DO-160G 의 절 목록 — 온도·고도, 진동, 전원 입력, 전압 스파이크, RF 방사·감응, 낙뢰, ESD 등"
+    },
+    {
+      "n": 47,
+      "title": "PyVISA documentation · Communicating with your instrument",
+      "url": "https://pyvisa.readthedocs.io/en/latest/introduction/communication.html",
+      "kind": "reference",
+      "note": "ResourceManager·open_resource·query('*IDN?') 기본 예, 줄 끝 문자 설정"
+    },
+    {
+      "n": 48,
+      "title": "NI · What Is Data Acquisition?",
+      "url": "https://www.ni.com/en/shop/data-acquisition.html",
+      "kind": "reference",
+      "note": "DAQ = 전압·전류·온도·압력·소리 같은 현상을 재는 일, 센서·측정 하드웨어·프로그램이 도는 컴퓨터로 구성"
+    },
+    {
+      "n": 49,
+      "title": "Ullah et al. · A First Look at Starlink In-Flight Performance: An Intercontinental Empirical Study (arXiv 2508.09839)",
+      "url": "https://arxiv.org/abs/2508.09839",
+      "kind": "reference",
+      "date": "2025-08-13",
+      "note": "발트해·태평양 비행 중 측정 — 단일 기기 중앙값 내려받기 64Mbps·올리기 24Mbps, 고도 17,000ft 위에서 올리기가 더 높음(초록으로 확인)"
+    },
+    {
+      "n": 43,
+      "title": "Lean Enterprise Institute · Lexicon — waste / seven wastes",
+      "url": "https://www.lean.org/lexicon-terms/waste/",
+      "kind": "reference",
+      "note": "낭비 = 자원을 쓰지만 고객에게 가치를 만들지 않는 활동, 지금 기술로 못 없애는 것과 바로 없앨 수 있는 것 두 종류. 오노 다이이치의 일곱 낭비(과잉 생산·대기·운반·과잉 가공·재고·동작·수정) (검색 결과로 확인, 2026-12-16)"
+    },
+    {
+      "n": 44,
+      "title": "NIST/SEMATECH e-Handbook · 6.1.6 What is Process Capability?",
+      "url": "https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+      "kind": "reference",
+      "note": "공정 능력 = 관리 상태인 공정의 산출을 규격 한계와 견주는 것, Cp = (USL−LSL)/6σ, Cpk 는 평균에서 가까운 한계까지/3σ 라 공정이 치우치면 Cp 보다 작다(검색 결과로 확인)"
     }
   ],
-  "caveat": "스타민드는 2026년에 발표된 새 사업이라 회사가 통합·시험 설비·절차·한계값을 공개한 자료가 없습니다. 회사 근거는 이 공고와 같은 배스트롭 스타민드 조직의 다른 공고, 같은 직함의 스타링크 공고, 스타민드 소개를 옮긴 기사, 회사 대표의 공장 투어 발언뿐이고, 부적합 처리·형상 관리·환경 시험·정전기 관리·산업안전은 NASA·SAE·미 공군·ESD 협회·OSHA 같은 공개 문서로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 텍사스 공고라 연봉이 없어 같은 직함 레드먼드 공고의 값을 참고로 실었습니다.",
+  "caveat": "스타민드는 2026년에 발표된 새 사업이라 회사가 통합·시험 설비·절차·한계값을 공개한 자료가 없습니다. 회사 근거는 이 공고와 같은 배스트롭 스타민드 조직의 다른 공고, 같은 직함의 스타링크 공고, 스타민드 소개를 옮긴 기사, 회사 대표의 공장 투어 발언뿐이고, 부적합 처리·형상 관리·환경 시험·정전기 관리·산업안전은 NASA·SAE·미 공군·ESD 협회·OSHA 같은 공개 문서로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 텍사스 공고라 연봉이 없어 같은 직함 레드먼드 공고의 값을 참고로 실었습니다. 스타링크 항공(우딘빌) 공고의 줄은 회사의 항공 안내서와 공고 문장, DO-160·PyVISA·NI 같은 공개 문서로 풀었습니다.",
   "resources": [
     {
       "id": "starbase-tour",
@@ -1422,6 +1799,61 @@
       "free": false,
       "level": "실무",
       "why": "공고가 예로 든 CAD 넷 중 하나. 우대 '3D CAD 로 설계·모델링·제조' 줄."
+    },
+    {
+      "id": "starlink-aviation-brochure",
+      "title": "Starlink Business Aviation — High-Speed Connectivity in the Air",
+      "by": "Starlink · 2024",
+      "kind": "doc",
+      "url": "https://www.claylacy.com/wp-content/uploads/2024/07/Starlink-Business-Aviation-Brochure_Apr2024.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "항공 단말의 구성품(안테나·PSU·WAP)·대역·속도·설치를 회사가 직접 정리한 10쪽. 업무 '시험 장비로 성능 평가'에서 무엇을 재야 하는지."
+    },
+    {
+      "id": "do-160",
+      "title": "RTCA DO-160 — Environmental Conditions and Test Procedures for Airborne Equipment",
+      "by": "RTCA",
+      "kind": "doc",
+      "url": "https://www.rtca.org/do-160/",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "why": "비행기에 싣는 장비가 거치는 온도·진동·전원·전자파 시험의 기준. 업무 '비행용 하드웨어 시험 요구 사항'과 우대 '항전 통합'."
+    },
+    {
+      "id": "pyvisa",
+      "title": "PyVISA: Control your instruments with Python",
+      "by": "PyVISA 프로젝트",
+      "kind": "doc",
+      "url": "https://pyvisa.readthedocs.io/en/latest/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "파이썬으로 측정 장비에 명령을 보내고 값을 읽는 표준 도구. 업무 '데이터 수집·제어 소프트웨어'의 첫걸음."
+    },
+    {
+      "id": "ni-daq",
+      "title": "What Is Data Acquisition?",
+      "by": "NI",
+      "kind": "doc",
+      "url": "https://www.ni.com/en/shop/data-acquisition.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "센서·측정 하드웨어·컴퓨터로 이뤄진 데이터 수집 시스템의 기본 구성. 업무 '시험 시스템 구상'과 '데이터 수집'."
+    },
+    {
+      "id": "lei-waste",
+      "title": "Lean Lexicon — waste (muda)·seven wastes",
+      "by": "Lean Enterprise Institute",
+      "kind": "doc",
+      "url": "https://www.lean.org/lexicon-terms/waste/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "'낭비'를 일곱 갈래로 나눠 현장에서 무엇을 볼지 정해 준다. 업무 '걸림돌·느려짐·낭비 없애기'."
     }
   ],
   "study_path": [
@@ -1465,7 +1897,9 @@
         "nasa-seh",
         "smc016",
         "jump2py",
-        "matlab-onramp"
+        "matlab-onramp",
+        "pyvisa",
+        "ni-daq"
       ]
     },
     {
@@ -1503,9 +1937,23 @@
         "value": "연 $100,000 ~ $135,000 / 연 $115,000 ~ $165,000",
         "basis": "공고 · 2026년",
         "note": "함께 묶인 레드먼드 추진 계통 공고 자신의 기본급 [34]. 위 스타링크 공고와 같은 범위다."
+      },
+      {
+        "label": "Integration & Test Engineer (Starlink Aviation) · Level 1",
+        "value": "연 $100,000 ~ $117,500",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "워싱턴주 우딘빌(Woodinville) 근무 기준 기본급 — 이 풀이에 함께 묶인 항공 공고 [43]"
+      },
+      {
+        "label": "Integration & Test Engineer (Starlink Aviation) · Level 2",
+        "value": "연 $115,000 ~ $140,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 공고의 위 등급 [43]"
       }
     ],
-    "how": "텍사스는 공고에 급여를 적을 의무가 없어 배스트롭 스타민드 공고들에는 숫자가 없다 [1] {추론}. 워싱턴주는 공고에 급여 범위를 적게 해서 레드먼드 공고에만 숫자가 있다 [22]. 위 값은 근무지가 다른 같은 직함의 기본급이라 배스트롭 기본급과 같다고 볼 수 없다 {추론}. 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었고, 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적었다 [2]."
+    "how": "텍사스는 공고에 급여를 적을 의무가 없어 배스트롭 스타민드 공고들에는 숫자가 없다 [1] {추론}. 워싱턴주는 공고에 급여 범위를 적게 해서 레드먼드 공고에만 숫자가 있다 [22]. 위 값은 근무지가 다른 같은 직함의 기본급이라 배스트롭 기본급과 같다고 볼 수 없다 {추론}. 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었고, 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적었다 [2]. 같이 묶인 스타링크 항공 공고(우딘빌)는 같은 등급 이름에 상단이 더 낮은 범위를 적었다 [43]."
   },
   "benefits": {
     "items": [
@@ -1546,6 +1994,6 @@
     "postal": "78602",
     "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
     "near": "오스틴 동쪽 배스트롭 카운티 {추론}",
-    "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [23]. 같은 단지에 여러 건물이 있을 수 있어 스타민드 팀의 실제 건물은 면접 때 확인한다 {추론}. 함께 묶인 스타링크 공고의 근무지는 워싱턴주 레드먼드(Redmond, WA)다 [2]. 함께 묶인 추진 계통 공고도 근무지가 레드먼드다 [34]. 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소는 22630 NE Marketplace Dr, Redmond, WA 98053 이다 [42]."
+    "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [23]. 같은 단지에 여러 건물이 있을 수 있어 스타민드 팀의 실제 건물은 면접 때 확인한다 {추론}. 함께 묶인 스타링크 공고의 근무지는 워싱턴주 레드먼드(Redmond, WA)다 [2]. 함께 묶인 추진 계통 공고도 근무지가 레드먼드다 [34]. 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소는 22630 NE Marketplace Dr, Redmond, WA 98053 이다 [42]. 같이 묶인 스타링크 항공 공고의 근무지는 워싱턴주 Woodinville 이다 [43] — 그 사업장의 도로명 주소는 공개 자료로 확인하지 못했다."
   }
 }
