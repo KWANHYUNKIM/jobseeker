@@ -1,0 +1,644 @@
+{
+  "id": "spacex-starshield-lead-software-components-test",
+  "company": "SpaceX",
+  "role": "Lead Software Engineer, Components Test (Starshield)",
+  "team": "Starshield 부품 시험 소프트웨어 — 위성에 들어갈 비행 부품(관성 제어 장치·네트워크 장비 등)을 시험하는 소프트웨어와 시험 시스템을 만드는 팀의 기술 리드 자리",
+  "jobs": [
+    "ats-greenhouse:spacex:8827702002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "정부 고객용 위성 사업 스타실드(Starshield)에서 **위성 부품을 시험하는 소프트웨어 기반을 설계하고 그 팀을 이끄는 자리**입니다.[1] 공고는 시험을 비행 장착 전의 '마지막 방어선'이라 부르고, 하드웨어·소프트웨어·그 사이 접점을 시험하는 시스템을 처음부터 만든다고 적었습니다.[1] 같은 팀의 일반 소프트웨어 엔지니어 공고와 업무 여섯 줄이 똑같고, 이 자리는 그 위에 **리드 세 줄**(기술 리더십·일 나누기·유지보수 부담 줄이기 목표)이 붙었습니다.[1][2]",
+    "env": "캘리포니아 호손 단지입니다.[1] 스타실드는 스타링크 기술과 발사 능력으로 정부에 지구 관측·통신·탑재체 호스팅을 제공하는 사업입니다.[4] 팀은 관성 제어 장치부터 네트워크 하드웨어까지 위성의 비행 부품을 극한 환경에서 시험합니다(같은 팀 공고).[2]",
+    "oneline": "파이썬으로 계측기·비행 장비를 움직이는 **시험 자동화 소프트웨어의 기술 리드** 자리입니다. 객체 지향 5년·파이썬 2년·리눅스 2년이 문턱이고, 우대 줄은 GPIB·CAN·SPI·I2C·Modbus 같은 장비 접점과 제어 루프입니다. 미국 수출 통제(ITAR) 신분 조건이 있어 한국 국적만으로는 지원이 어렵습니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Provide strong technical leadership with a focus on continuous improvement",
+      "short": "팀의 기술 방향을 잡고, 시험 시스템을 조금씩 계속 고쳐 나가는 리더 역할.",
+      "why": "공고는 이 자리에 시험 소프트웨어 기반의 설계·개발을 '이끄는' 기회를 준다고 적었습니다.[1] 같은 팀의 일반 엔지니어 공고에는 이 줄이 없어서, 리드 자리에서 새로 요구하는 일입니다.[2] 시험 시스템은 위성 부품이 바뀔 때마다 따라 바뀌므로 한 번 만들고 끝나지 않습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**기술 결정** — 시험 프레임워크 구조, 계측기 드라이버를 어떻게 나눌지, 공통 라이브러리와 시험별 코드의 경계를 정합니다 {추론}.",
+          "**코드 검토** — 팀원 코드를 보고 재사용 가능한 모양으로 다듬게 합니다 {추론}.",
+          "**지속 개선** — 장애·재시험·수작업이 많이 나는 곳을 숫자로 세어 다음에 고칠 곳을 고릅니다. 구글 SRE 책은 반복 수작업(toil)을 줄이는 엔지니어링에 시간의 절반 이상을 쓰라고 권합니다.[6]",
+          "**사후 검토** — 시험 시스템이 멈춘 사건을 사람 탓 없이 기록하고 재발 방지 항목을 남깁니다.[34]"
+        ]
+      },
+      "how_far": "최소선은 '지금 시험 시스템에서 가장 시간을 많이 잡아먹는 문제 세 가지'를 숫자로 보이고, 그걸 줄이는 기술 계획을 팀과 합의해 끝까지 가져가는 것입니다 {추론}.",
+      "refs": [1, 2, 6, 34],
+      "study": ["managers-path-ko", "sre-toil"]
+    },
+    {
+      "section": "task",
+      "quote": "Manage projects and delegate responsibilities effectively to complete work on time",
+      "short": "시험 시스템 프로젝트를 관리하고, 일을 팀원에게 나눠 맡겨 기한 안에 끝내는 일.",
+      "why": "시험 시스템이 늦으면 생산된 부품이 시험을 못 받고 쌓입니다 {추론}. 공고는 시험 시스템을 생산에 '제때' 넘기는 것을 업무 마지막 줄에서도 다시 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**일 쪼개기** — '새 부품 시험대' 하나를 계측기 드라이버·시험 순서·판정 알고리즘·결과 저장·운영 화면으로 나눕니다 {추론}.",
+          "**맡기기** — 팀원마다 끝까지 책임질 덩어리를 맡기고, 리드는 접점(데이터 형식·API)을 먼저 정해 서로 막히지 않게 합니다 {추론}.",
+          "**기한 관리** — 하드웨어 도착·시험 시작일처럼 바꿀 수 없는 날짜에서 거꾸로 계획합니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 3~5명이 함께 한 프로젝트에서 일을 나누고 일정이 밀렸을 때 무엇을 빼고 무엇을 지켰는지 말할 수 있는 경험입니다 {추론}.",
+      "refs": [1],
+      "study": ["managers-path-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Determine team goals to effectively reduce software maintenance burden",
+      "short": "시험 소프트웨어를 고치고 돌보는 데 드는 품을 줄이도록 팀 목표를 정하는 일.",
+      "why": "부품·계측기·시험 조건이 계속 바뀌는데 시험 코드가 시험대마다 복사돼 있으면, 한 번 바뀔 때마다 여러 군데를 고쳐야 합니다 {추론}. 마틴 파울러는 이렇게 쌓인 구조 문제를 '기술 부채'로 부르고, 그 이자가 새 기능을 넣을 때마다 드는 추가 품이라고 설명합니다.[7]",
+      "actually": {
+        "items": [
+          "**부담 재기** — 시험대별 수정 건수, 장애로 멈춘 시간, 수작업 개입 횟수를 셉니다 {추론}.",
+          "**목표 예** — '같은 계측기 드라이버는 한 벌만', '새 부품 시험 추가는 설정 파일과 판정표만으로', '모든 시험대 코드에 자동 시험' {추론}.",
+          "**반복 수작업 줄이기** — 구글 SRE 는 수동·반복·자동화 가능하고 서비스가 커질수록 같이 늘어나는 일을 toil 로 정의합니다.[6]"
+        ]
+      },
+      "how_far": "최소선은 유지보수 부담을 숫자 하나 이상으로 정의하고, 분기 목표로 줄여 본 경험을 설명하는 것입니다 {추론}.",
+      "refs": [6, 7],
+      "study": ["sre-toil", "fowler-techdebt"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop modular, reusable test and automation software in Python and similar languages for manufacturing and engineering design verification",
+      "short": "생산 시험과 설계 검증에 쓰는, 부품처럼 갈아 끼울 수 있는 시험·자동화 소프트웨어를 파이썬 등으로 만드는 일.",
+      "why": "같은 팀은 부품 하나를 두 번 시험합니다 — 설계가 맞는지 보는 '설계 검증'과, 생산된 하나하나가 멀쩡한지 보는 '생산 시험'입니다.[1][2] 두 시험이 같은 계측기·같은 판정 코드를 쓰도록 모듈로 나누면 한 번 고쳐서 양쪽에 쓰입니다 {추론}. 스페이스X 소프트웨어 엔지니어 인터뷰도 시험 자동화에 파이썬을 쓴다고 설명했습니다.[5]",
+      "actually": {
+        "items": [
+          "**계층 나누기** — 계측기 드라이버(전원·멀티미터·통신 장치) → 시험 단계(켜기·측정·판정) → 시험 순서(부품별 조합) {추론}.",
+          "**설정으로 바꾸기** — 부품마다 다른 한계값·채널 번호는 코드가 아니라 설정 파일로 둡니다 {추론}.",
+          "**가짜 장비** — 진짜 계측기 대신 가짜 객체로 시험 순서를 책상에서 먼저 돌립니다(우대 '객체 지향' 줄 예시).[26]"
+        ]
+      },
+      "how_far": "최소선은 계측기 두세 종을 클래스로 감싸고, 같은 시험 순서를 설정만 바꿔 두 부품에 돌리는 작은 프레임워크입니다 {추론}.",
+      "refs": [1, 2, 5, 26],
+      "study": ["effective-python", "py-classes", "pyvisa"]
+    },
+    {
+      "section": "task",
+      "quote": "Write automation software to interact with flight hardware, test equipment, instrumentation, and production documentation systems",
+      "short": "비행 장비·시험 장비·계측기·생산 기록 시스템과 주고받는 자동화 프로그램을 짜는 일.",
+      "why": "시험 하나는 네 상대와 동시에 대화합니다 — 명령을 받을 비행 장비, 전원·부하 같은 시험 장비, 값을 재는 계측기, 결과를 남길 생산 기록입니다.[1] 같은 스타실드 항전 시험 공고에도 같은 문장이 있어 회사 시험 직무의 공통 업무입니다.[3]",
+      "actually": {
+        "items": [
+          "**계측기** — PyVISA 는 GPIB·USB·이더넷 계측기를 파이썬으로 조종하는 라이브러리입니다.[10]",
+          "**비행 장비** — CAN·SPI·이더넷 같은 장비의 통신선으로 명령을 보내고 텔레메트리를 받습니다(우대 '인터페이스' 줄).[13][15]",
+          "**생산 기록** — 부품 일련번호·시험 결과·사용한 장비를 자동으로 기록 시스템에 남깁니다.[1]"
+        ]
+      },
+      "how_far": "최소선은 계측기 하나를 파이썬으로 조종해 값을 읽고, 결과를 일련번호와 함께 파일·DB 에 남기는 스크립트입니다 {추론}.",
+      "refs": [1, 3, 10, 13, 15],
+      "study": ["pyvisa", "socketcan"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop custom automation solutions to engineering and manufacturing challenges using a combination of embedded electronics and innovative hardware",
+      "short": "시중 장비로 안 되는 시험·생산 문제를 임베디드 전자 장치와 직접 꾸민 하드웨어로 자동화하는 일.",
+      "why": "공고는 하드웨어·소프트웨어·그 사이 접점까지 시험 시스템을 처음부터 만든다고 적었습니다.[1] 회사가 직접 만든 비행 부품은 맞는 기성 시험기가 없는 경우가 많습니다(같은 스타실드 항전 시험 공고).[3]",
+      "actually": {
+        "items": [
+          "**작은 제어 보드** — 마이크로컨트롤러로 릴레이를 켜고 끄거나, 센서를 읽어 PC 로 보냅니다 {추론}.",
+          "**맞춤 고정 장치** — 부품을 같은 자리에 꽂게 하는 지그(고정 틀)와 센서를 붙입니다 {추론}.",
+          "**PC 와 잇기** — 보드는 USB·이더넷·CAN 으로 시험 PC 에 붙고, 파이썬 시험 순서가 그 보드를 계측기처럼 부릅니다 {추론}."
+        ]
+      },
+      "how_far": "소프트웨어 리드라 기판 설계를 직접 하지 않아도 되지만, 보드가 무엇을 하고 어떤 통신으로 붙는지 알고 펌웨어 쪽과 접점을 정할 수 있어야 합니다 {추론}.",
+      "refs": [1, 3],
+      "study": ["ni-meas"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop algorithms to analyze complex test data to determine if components have met acceptance criteria",
+      "short": "복잡한 시험 데이터를 분석해 부품이 합격 기준을 넘었는지 판정하는 알고리즘을 만드는 일.",
+      "why": "시험의 결론은 '이 부품을 위성에 넣어도 되나' 하나입니다.[1] 값 하나를 한계와 비교하는 것부터, 파형·시간 흐름에서 이상을 찾는 것까지 판정 방법이 부품마다 다릅니다 {추론}.",
+      "actually": {
+        "items": [
+          "**한계 판정** — 측정 항목마다 하한·상한을 두고 벗어난 항목을 모두 적습니다(아래 예).",
+          "**공정 능력** — 같은 항목을 여러 부품에서 모아 평균이 한계에서 표준편차 몇 배 떨어져 있나(Cpk)를 봅니다. NIST 핸드북이 정의와 계산을 정리했습니다.[22]",
+          "**흐름 판정** — 켜질 때 전류가 튀는 모양, 온도에 따라 바뀌는 값처럼 한 점이 아닌 데이터 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "합격 판정과 Cpk",
+          "body": "숫자는 모두 가상입니다. 세 부품을 한계표로 판정하고, 5V 전원 열 개 측정값으로 공정 능력 지수 Cpk 를 셉니다. Cpk 1.33 이상이면 흔히 '능력 있음'으로 봅니다 {추론}.",
+          "lang": "python",
+          "code": "import statistics as st\nlimits = {\"rail_5v\": (4.90, 5.10), \"idle_ma\": (0, 450), \"boot_s\": (0, 8.0)}\nunits = {\n    \"SN101\": {\"rail_5v\": 5.01, \"idle_ma\": 412, \"boot_s\": 6.2},\n    \"SN102\": {\"rail_5v\": 5.12, \"idle_ma\": 398, \"boot_s\": 6.0},\n    \"SN103\": {\"rail_5v\": 4.98, \"idle_ma\": 455, \"boot_s\": 9.1},\n}\nfor sn, m in units.items():\n    bad = [k for k, (lo, hi) in limits.items() if not lo <= m[k] <= hi]\n    print(sn, \"PASS\" if not bad else \"FAIL \" + \",\".join(bad))\nxs = [5.01, 5.03, 4.99, 5.02, 5.00, 5.04, 4.98, 5.01, 5.02, 5.00]\nmu, s = st.mean(xs), st.stdev(xs)\nlsl, usl = limits[\"rail_5v\"]\ncpk = min(usl - mu, mu - lsl) / (3 * s)\nprint(f\"mean={mu:.3f} sd={s:.4f} Cpk={cpk:.2f}\")\n# SN101 PASS\n# SN102 FAIL rail_5v\n# SN103 FAIL idle_ma,boot_s\n# mean=5.010 sd=0.0183 Cpk=1.64"
+        }
+      ],
+      "how_far": "합격 기준 자체는 설계 팀이 정합니다 {추론}. 최소선은 그 기준을 코드로 옮겨 실패 항목을 빠짐없이 적고, 여러 부품의 분포를 보고 '한계에 가까워지는 항목'을 먼저 알리는 것입니다 {추론}.",
+      "refs": [1, 22],
+      "study": ["nist-handbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Maintain and troubleshoot existing automation infrastructure and work with partner teams to determine and correct root cause of failures",
+      "short": "이미 돌고 있는 자동화 시험 설비를 돌보고, 고장이 나면 다른 팀과 함께 근본 원인을 찾아 고치는 일.",
+      "why": "시험이 실패했을 때 원인은 부품·시험 장비·소프트웨어 어디에나 있을 수 있어 혼자 닫기 어렵습니다 {추론}. 우주 업계 근본 원인 조사 가이드는 '없앴다면 재발을 막았을 원인'을 찾으라고 하고, 그럴듯한 원인으로 바로 뛰어드는 것을 큰 함정으로 꼽습니다.[24]",
+      "actually": {
+        "items": [
+          "**먼저 시험 장비를 의심** — 배선·접지·계측기 설정·소프트웨어 버전부터 지웁니다 {추론}.",
+          "**재현** — 같은 부품을 다른 시험대에, 다른 부품을 같은 시험대에 올려 원인을 반으로 좁힙니다 {추론}.",
+          "**함께 닫기** — 설계·제조 팀에 증상·조건·데이터·가설을 넘기고 재발 방지를 정합니다.[24]",
+          "**기록** — 사람 탓 없는 사후 검토 문서로 남깁니다.[34]"
+        ]
+      },
+      "how_far": "최소선은 실패 하나를 놓고 '원인 후보 → 지운 근거 → 남은 원인 → 재발 방지'를 한 장으로 쓰는 것입니다 {추론}.",
+      "refs": [24, 34],
+      "study": ["aero-rca"]
+    },
+    {
+      "section": "task",
+      "quote": "Define and implement project plans, manage milestones and hold reviews to assure reliable test systems are delivered to production",
+      "short": "프로젝트 계획과 중간 목표를 세우고 검토 회의를 열어, 믿을 수 있는 시험 시스템을 생산에 넘기는 일.",
+      "why": "생산 라인에 들어간 시험 시스템은 매일 부품을 거르는 장비라, 틀린 판정을 내면 불량이 위성까지 갑니다 {추론}. NASA 시스템 공학 핸드북은 단계마다 검토를 두어 요구 사항을 만족하는지 확인하는 방식을 정리했습니다.[25]",
+      "actually": {
+        "items": [
+          "**설계 검토** — 무엇을 어떤 계측기로 얼마나 정확히 잴지를 시험 대상 설계 팀과 맞춥니다 {추론}.",
+          "**검증** — 기준 부품(합격·불합격을 아는 것)을 넣어 시험 시스템이 제대로 판정하는지 먼저 봅니다 {추론}.",
+          "**넘기기 검토** — 운영 설명서·장애 대응·교육을 갖춰 생산 팀에 넘깁니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 중간 목표 서너 개와 각 목표의 '완료 조건'을 적은 계획서, 그리고 검토에서 나온 지적을 끝까지 닫은 기록입니다 {추론}.",
+      "refs": [25],
+      "study": ["nasa-seh"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in computer science, computer engineering, physics or engineering discipline",
+      "short": "컴퓨터과학·컴퓨터공학·물리학 또는 공학 계열 학사 학위.",
+      "why": "시험 소프트웨어는 코드와 함께 전기·신호·측정을 다루기 때문입니다 {추론}. 같은 팀의 일반 엔지니어 공고는 수학·STEM 전공이나 학위 대신 2년 경력도 받는데, 리드 공고는 학위를 요구합니다.[1][2]",
+      "actually": {
+        "items": [
+          "**소프트웨어 전공** — 컴퓨터과학·컴퓨터공학 {추론}.",
+          "**물리·공학** — 측정·신호를 먼저 배운 사람에게도 열려 있습니다(공고 문구).[1]"
+        ]
+      },
+      "how_far": "전공 조건 줄입니다. 컴퓨터과학 출신이면 회로·측정 기초를 따로 다져 두는 편이 우대 줄에 유리합니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years of development experience in object-oriented language",
+      "short": "객체 지향 언어로 5년 이상 개발한 경험.",
+      "why": "업무가 '모듈화되고 재사용 가능한' 시험 소프트웨어를 요구합니다.[1] 계측기·시험 단계·부품을 클래스로 나눠야 시험대가 늘어도 코드가 복사되지 않습니다 {추론}.",
+      "level": {
+        "basic": "클래스·상속·인터페이스로 역할을 나눠 짜는 정도",
+        "work": "공통 동작을 부모 클래스나 프로토콜로 묶고, 가짜 객체로 시험할 수 있게 의존을 바깥에서 넣는 정도",
+        "team": "여러 시험대가 함께 쓰는 프레임워크의 구조를 정하고, 다른 사람이 새 계측기를 쉽게 붙이게 하는 정도 {추론}"
+      },
+      "actually": {
+        "items": [
+          "**언어** — 파이썬·C++·자바·C# 어느 것이든 객체 지향이면 셉니다(공고 문구가 언어를 정하지 않음).[1]",
+          "**설계 감각** — 파이썬 공식 자습서가 클래스·상속·메서드 재정의를 설명합니다.[26]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "가짜 계측기로 시험 흐름 먼저 짜기",
+          "body": "같은 회사 다른 풀이에서 직접 돌린 예입니다. 전원 공급기가 28.000V 를 내도 멀티미터에는 배선 전압 강하(가상 40mV)만큼 낮게 찍힙니다 — 진짜 장비 없이 시험 순서를 짜 볼 수 있습니다.",
+          "lang": "python",
+          "code": "class Instrument:\n    def __init__(self, name):\n        self.name = name\n    def query(self, cmd):\n        raise NotImplementedError\n\nclass FakePSU(Instrument):\n    def __init__(self):\n        super().__init__(\"PSU\")\n        self.v = 0.0\n    def set_voltage(self, v):\n        self.v = v\n    def query(self, cmd):\n        return {\"MEAS:VOLT?\": f\"{self.v:.3f}\", \"MEAS:CURR?\": \"0.512\"}[cmd]\n\nclass FakeDMM(Instrument):\n    def __init__(self, psu):\n        super().__init__(\"DMM\")\n        self.psu = psu\n    def query(self, cmd):\n        return f\"{self.psu.v - 0.04:.3f}\"  # 배선 전압 강하 40mV(가상)\n\npsu = FakePSU(); dmm = FakeDMM(psu)\npsu.set_voltage(28.0)\nfor inst, cmd in [(psu, \"MEAS:VOLT?\"), (psu, \"MEAS:CURR?\"), (dmm, \"MEAS:VOLT:DC?\")]:\n    print(f\"{inst.name:4s} {cmd:14s} -> {inst.query(cmd)}\")\n# PSU  MEAS:VOLT?     -> 28.000\n# PSU  MEAS:CURR?     -> 0.512\n# DMM  MEAS:VOLT:DC?  -> 27.960"
+        }
+      ],
+      "how_far": "5년이라는 숫자보다, 객체 지향으로 짠 코드가 커지면서 구조를 어떻게 바꿨는지 설명할 수 있어야 리드 자리에 맞습니다 {추론}.",
+      "refs": [1, 26],
+      "study": ["py-classes", "effective-python"]
+    },
+    {
+      "section": "qualification",
+      "quote": "2+ years of development experience in Python",
+      "short": "파이썬으로 2년 이상 개발한 경험.",
+      "why": "업무 첫 줄이 파이썬 시험·자동화 소프트웨어입니다.[1] 스페이스X 소프트웨어 엔지니어 인터뷰도 시험 자동화에 파이썬을 쓴다고 설명했습니다.[5]",
+      "level": {
+        "basic": "자료형·함수·파일 입출력으로 측정값 CSV 를 읽어 판정하는 정도",
+        "work": "패키지·가상 환경·pytest 를 쓰고, 계측기·통신 라이브러리로 장비를 조종하는 정도",
+        "team": "여러 시험대가 쓰는 파이썬 패키지를 버전 관리·CI 로 배포하고, 타입 힌트·로깅·예외 처리를 팀 규칙으로 정하는 정도 {추론}"
+      },
+      "actually": {
+        "items": [
+          "**장비 조종** — PyVISA(계측기)·python-can(CAN)·pymodbus(Modbus) 같은 라이브러리 {추론}.",
+          "**데이터** — 측정값을 모아 판정·그래프로 {추론}.",
+          "**좋은 파이썬** — 『Effective Python』은 파이썬다운 코드를 항목별로 정리한 책입니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 파이썬으로 장비나 바깥 시스템과 대화하는 프로그램을 만들어 실제로 운영해 본 2년입니다 {추론}.",
+      "refs": [1, 5],
+      "study": ["jump2py", "effective-python", "pyvisa"]
+    },
+    {
+      "section": "qualification",
+      "quote": "2+ years of experience with Linux operating systems",
+      "short": "리눅스 운영체제를 2년 이상 다뤄 본 경험.",
+      "why": "시험 PC·자동화 서버가 리눅스로 돌고, 장비 통신(CAN 등)도 리눅스 커널 기능을 쓰는 경우가 많습니다 {추론}. 리눅스 커널은 CAN 장치를 네트워크 소켓처럼 다루는 SocketCAN 을 제공합니다.[14]",
+      "actually": {
+        "items": [
+          "**셸** — 로그 찾기, 프로세스·서비스 관리, 권한. 무료 공개 책 『The Linux Command Line』이 셸부터 스크립트까지 다룹니다.[27]",
+          "**장치** — 시리얼·USB 장치 파일, 네트워크 인터페이스 설정, CAN 인터페이스 올리기.[14]",
+          "**배포** — 시험 PC 여러 대에 같은 환경을 깔고 유지 {추론}."
+        ]
+      },
+      "how_far": "최소선은 셸로 서버를 다루고, 장치가 안 잡힐 때 로그·권한·드라이버를 순서대로 확인할 수 있는 정도입니다 {추론}.",
+      "refs": [14, 27],
+      "study": ["tlcl", "socketcan"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Willing to work extended hours and weekends as needed",
+      "short": "필요하면 연장 근무와 주말 근무를 할 수 있어야 한다는 조건.",
+      "why": "발사·생산 일정에 맞춰 시험이 밀릴 수 없는 때가 있어서로 보입니다 {추론}. 같은 팀 일반 엔지니어 공고와 스타실드 항전 시험 공고에도 같은 조건이 있습니다.[2][3]",
+      "actually": {
+        "items": [
+          "시험 시스템이 생산 라인을 막고 있으면 시간과 상관없이 대응해야 할 수 있습니다 {추론}."
+        ]
+      },
+      "how_far": "조건 줄입니다. 일정이 몰리는 시기와 평소의 차이를 면접에서 물어보는 편이 좋습니다 {추론}.",
+      "refs": [2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Note that an active clearance may provide the opportunity for you to work on sensitive SpaceX missions; if so, you will be subject to pre-employment drug and random drug and alcohol testing",
+      "short": "보안 인가가 있으면 민감한 임무에 참여할 수 있고, 그 경우 입사 전·불시 약물·알코올 검사를 받는다는 안내.",
+      "why": "스타실드는 국가 안보용 사업이라[4] 기밀 임무에 들어가는 사람에게 추가 조건이 붙습니다.[1]",
+      "actually": {
+        "items": [
+          "**필수 아님** — 인가가 '있으면' 기회가 생긴다는 안내라 지원 조건은 아닙니다.[1]",
+          "**등급** — 미국 기밀은 대외비·비밀·최고 기밀 세 단계이고, SCI 는 그 위에 얹는 접근 통제입니다.[36]",
+          "**검사** — 민감 임무에 들어가면 입사 전 약물 검사와 불시 약물·알코올 검사를 받습니다.[1]"
+        ]
+      },
+      "how_far": "안내 줄입니다. 인가는 고용주가 신청해 주는 것이라 혼자 준비할 수 없습니다 {추론}.",
+      "refs": [1, 4, 36]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+      "why": "우주·방산 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자와 보호 대상자가 들어갑니다.[28]",
+      "actually": {
+        "items": [
+          "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+          "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없습니다 {추론}."
+        ]
+      },
+      "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 준비로 채울 수 있는 줄이 아닙니다.",
+      "refs": [1, 28]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+      "why": "미국 연방 정부와 계약한 회사는 고용 평등과 적극 고용 의무를 집니다.[29]",
+      "actually": {
+        "items": [
+          "지원 자격이 아니라 회사의 약속입니다.[1]"
+        ]
+      },
+      "how_far": "준비할 것은 없습니다.",
+      "refs": [1, 29]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접에 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+      "why": "연방 계약 회사는 참전 군인·장애인 적극 고용 계획을 갖춰야 합니다.[29]",
+      "actually": {
+        "items": [
+          "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다.[1]"
+        ]
+      },
+      "how_far": "준비할 것은 없습니다.",
+      "refs": [1, 29]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience leading a team of diverse individuals",
+      "short": "배경이 서로 다른 사람들로 된 팀을 이끌어 본 경험.",
+      "why": "공고는 이 팀이 여러 분야가 섞인 환경에서 일한다고 적었습니다.[1] 시험 시스템에는 소프트웨어·전기·기계·생산 사람이 함께 붙습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**말 맞추기** — 소프트웨어 엔지니어와 전기 엔지니어가 같은 '채널'·'한계'를 같은 뜻으로 쓰게 합니다 {추론}.",
+          "**성장** — 팀원마다 맡은 덩어리를 끝까지 책임지게 하고 정기적으로 일대일로 이야기합니다. 『개발 7년차, 매니저 1일차』가 테크 리드·팀장 단계에서 겪는 일을 사례로 다룹니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 공식 팀장이 아니어도, 테크 리드로 몇 명의 일을 나누고 이끈 사례가 있으면 이야기할 거리가 됩니다 {추론}.",
+      "refs": [1],
+      "study": ["managers-path-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent communication skills both written and verbal",
+      "short": "글과 말로 모두 분명하게 소통하는 능력.",
+      "why": "리드는 계획을 세우고 검토를 열고 다른 팀과 실패 원인을 함께 닫아야 합니다 — 셋 다 문서와 회의로 일어납니다.[1]",
+      "actually": {
+        "items": [
+          "**글** — 시험 시스템 설계 문서, 검토 자료, 실패 보고서 {추론}.",
+          "**말** — 설계·제조 팀과의 원인 논의, 일정 협상 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 기술 문서 하나를 남이 읽고 바로 판단할 수 있게 쓸 수 있으면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with control feedback loop design and implementation",
+      "short": "측정값을 보고 출력을 계속 고치는 제어 피드백 루프를 설계하고 구현해 본 경험.",
+      "why": "시험대는 온도·전압·압력·속도 같은 조건을 정해진 값으로 붙들어 두고 시험해야 할 때가 있습니다 {추론}. 같은 팀은 관성 제어 장치 같은 비행 제어 장치도 시험합니다.[2]",
+      "actually": {
+        "items": [
+          "**PID** — 오차에 비례(P), 오차의 누적(I), 오차의 변화율(D)을 더해 출력을 정합니다.[20]",
+          "**적분 포화(windup)** — 출력이 한계에 붙어 있는 동안 적분이 계속 쌓이면 목표를 크게 넘어갑니다. 그동안 적분을 멈추는 것이 흔한 대책입니다.[20]",
+          "**설계** — 대상의 반응 속도를 보고 이득을 정하고, 안정성을 따집니다. 무료 교재 『Feedback Systems』가 기초부터 다룹니다.[21]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "비례 제어만으로는 목표에 못 닿는다",
+          "body": "가상 열판(히터 0~100%, 바깥 25도로 식음)을 60도로 맞춥니다. 비례 제어만 쓰면 56도 근처에서 멈추고, 적분을 더하면 60도에 닿습니다. 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "def run(kp, ki, kd, steps=600, dt=1.0, sp=60.0):\n    T, integ, prev_e, peak = 25.0, 0.0, None, 25.0\n    for _ in range(steps):\n        e = sp - T\n        d = 0.0 if prev_e is None else (e - prev_e) / dt\n        u = kp*e + ki*integ + kd*d\n        if 0 < u < 100:\n            integ += e*dt          # 포화일 때 적분 멈춤(windup 방지)\n        u = max(0.0, min(100.0, u))\n        T += dt*(0.02*u - 0.01*(T - 25.0))\n        prev_e = e\n        peak = max(peak, T)\n    return T, peak\n\nfor g in [(4, 0, 0), (4, 0.05, 0)]:\n    T, peak = run(*g)\n    print(f\"Kp,Ki,Kd={g}: 600초 뒤 {T:.2f}도, 최고 {peak:.2f}도\")\n# Kp,Ki,Kd=(4, 0, 0): 600초 뒤 56.11도, 최고 56.11도\n# Kp,Ki,Kd=(4, 0.05, 0): 600초 뒤 60.00도, 최고 60.00도"
+        }
+      ],
+      "how_far": "우대 줄입니다. P·I·D 각각이 무엇을 고치는지, 적분 포화가 왜 생기는지 설명하고 작은 시뮬레이션을 짤 수 있으면 됩니다 {추론}.",
+      "refs": [2, 20, 21],
+      "study": ["fbs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing, debugging, and deploying software used in real-world applications",
+      "short": "실제로 쓰이는 소프트웨어를 만들고, 고치고, 배포해 본 경험.",
+      "why": "시험 시스템은 생산 라인에서 매일 돌아가는 운영 소프트웨어입니다.[1] 연습용 코드와 달리 장애가 곧 생산 중단입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**배포** — 시험 PC 여러 대에 같은 버전을 깔고, 문제가 나면 되돌립니다 {추론}.",
+          "**디버깅** — 현장에서만 나는 문제를 로그와 재현으로 좁힙니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 누군가 실제로 쓰는 프로그램을 운영하며 장애를 고쳐 본 사례 하나면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with continuous integration and agile development",
+      "short": "지속적 통합(CI)과 애자일 방식으로 개발해 본 경험.",
+      "why": "여러 사람이 같은 시험 프레임워크를 고치면 자주 합치고 자동으로 확인해야 서로 깨뜨리지 않습니다.[8] 스페이스X 소프트웨어 엔지니어 인터뷰는 회사가 자체 CI 와 실제 하드웨어를 엮은 시험을 쓴다고 설명했습니다.[5]",
+      "actually": {
+        "items": [
+          "**CI** — 팀원 모두가 적어도 하루 한 번 주 줄기에 합치고, 합칠 때마다 자동 빌드·시험으로 통합 오류를 빨리 찾는 방식입니다.[8]",
+          "**시험 코드의 CI** — 판정 함수·드라이버를 가짜 장비로 시험해 커밋마다 돌립니다 {추론}.",
+          "**애자일** — 계획보다 변화에 대응하기, 동작하는 소프트웨어를 자주 내놓기를 앞세우는 원칙입니다.[9]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 저장소에 커밋마다 시험이 도는 CI 를 꾸려 본 경험이면 충분합니다 {추론}.",
+      "refs": [5, 8, 9],
+      "study": ["fowler-ci"]
+    },
+    {
+      "section": "preference",
+      "quote": "Extensive knowledge of digital and analog interfaces, including GPIB, USB, VISA, TCP/IP, VLAN, CAN bus, SPI, I2C, Modbus, and analog-to-digital conversion",
+      "short": "GPIB·USB·VISA·TCP/IP·VLAN·CAN·SPI·I2C·Modbus·아날로그-디지털 변환 같은 장비 접점을 폭넓게 아는 것.",
+      "why": "시험 소프트웨어가 대화하는 상대(계측기·비행 부품·생산 설비)가 저마다 다른 선과 규칙으로 말하기 때문입니다.[1] 같은 팀 일반 엔지니어 공고에도 같은 목록이 있습니다.[2]",
+      "actually": {
+        "intro": "목록을 쓰임새로 묶으면 넷입니다.",
+        "items": [
+          "**계측기** — GPIB(IEEE 488)는 8비트 병렬 버스로 한 버스에 장비 15대까지 붙습니다.[12] VISA 는 GPIB·USB·이더넷 계측기를 같은 함수로 부르게 하는 표준 API 이고, 지금은 IVI 재단이 관리합니다.[11] PyVISA 가 그 파이썬 판입니다.[10]",
+          "**네트워크** — TCP/IP 위에 장비를 붙이고, VLAN(IEEE 802.1Q)은 이더넷 프레임에 4바이트 태그를 넣어 12비트 번호로 최대 4,094개 망을 나눕니다.[18]",
+          "**보드·부품 사이** — CAN 은 차동 신호 두 선 위에서 메시지 ID 로 우선순위를 다투는 버스입니다.[13] SPI 는 클럭·데이터 두 선·칩 선택의 네 선으로 양방향 동시 통신을 합니다.[15] I2C 는 클럭과 데이터 두 선에 7비트 주소로 여러 칩을 붙입니다.[16]",
+          "**설비** — Modbus 는 16비트 레지스터를 읽고 쓰는 산업 설비 규약이고, TCP 판은 502번 포트를 씁니다.[17]",
+          "**아날로그** — ADC 는 전압을 숫자로 바꿉니다. 한 칸(LSB)의 크기는 기준 전압 ÷ 2^비트 수입니다.[19]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "ADC 숫자를 전압으로, Modbus 레지스터 두 개를 실수로",
+          "body": "숫자는 가상입니다. 12비트·3.3V ADC 의 2482 는 약 2V 입니다. Modbus 레지스터는 16비트라 32비트 실수 하나가 두 칸에 나뉘어 오는데, 칸 순서를 장비와 다르게 읽으면 엉뚱한 값이 나옵니다. 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "import struct\ncounts, bits, vref = 2482, 12, 3.3\nlsb = vref / 2**bits\nprint(f\"LSB={lsb*1000:.3f} mV, {counts} counts -> {counts*lsb:.4f} V\")\nregs = [0x41E4, 0x0000]          # Modbus holding register 2개(가상)\nval = struct.unpack(\">f\", struct.pack(\">HH\", *regs))[0]\nprint(f\"regs {regs[0]:#06x} {regs[1]:#06x} -> float {val}\")\nval_sw = struct.unpack(\">f\", struct.pack(\">HH\", regs[1], regs[0]))[0]\nprint(f\"word 순서를 거꾸로 읽으면 -> {val_sw:.3e}\")\n# LSB=0.806 mV, 2482 counts -> 1.9997 V\n# regs 0x41e4 0x0000 -> float 28.5\n# word 순서를 거꾸로 읽으면 -> 2.364e-41"
+        }
+      ],
+      "how_far": "우대 줄입니다. 열 가지를 다 깊게 알 필요는 없고, 각각이 어디에 쓰이고 어떻게 생겼는지(선 수·주소·속도) 설명하고, 두세 가지는 실제로 파이썬으로 다뤄 본 정도면 이야기가 됩니다 {추론}.",
+      "refs": [1, 2, 10, 11, 12, 13, 15, 16, 17, 18, 19],
+      "study": ["pyvisa", "socketcan", "modbus-spec", "ni-meas"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience troubleshooting interactions between software and hardware, such as network devices and lab instrumentation",
+      "short": "네트워크 장비·실험실 계측기처럼 소프트웨어와 하드웨어가 맞물리는 곳의 문제를 찾아 고쳐 본 경험.",
+      "why": "공고는 이 팀이 하드웨어·소프트웨어·그 사이 접점을 모두 시험한다고 적었습니다.[1] 접점 문제는 코드만 봐서도, 장비만 봐서도 보이지 않습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**흔한 원인** — 시간 초과 설정, 명령 끝 문자, 바이트·워드 순서(위 Modbus 예), 같은 주소의 장비 두 대, VLAN 이 달라 안 보이는 장비 {추론}.",
+          "**도구** — 패킷 캡처, 버스 분석기, 오실로스코프로 선 위에 실제로 무엇이 오가는지 봅니다 {추론}.",
+          "**측정 쪽** — 접지 루프·잡음·샘플링이 값을 흔들 수 있습니다.[35]"
+        ]
+      },
+      "how_far": "우대 줄입니다. '코드 탓인지 장비 탓인지'를 가른 사례 하나를 순서대로 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 35],
+      "study": ["ni-meas"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience automating processes and testing to improve manufacturing yields and reduce production time",
+      "short": "공정과 시험을 자동화해 생산 수율(합격률)을 올리고 생산 시간을 줄여 본 경험.",
+      "why": "스타실드 위성은 대량 생산되는 통신 위성이라[1] 부품 하나당 시험 시간이 줄면 전체 생산이 빨라집니다 {추론}.",
+      "actually": {
+        "items": [
+          "**수율** — 첫 시도에 합격한 수 ÷ 들어간 수를 첫 통과 수율(FPY)이라 하고, 여러 공정을 거치면 공정별 수율을 곱한 누적 수율로 봅니다.[23]",
+          "**시험 시간 줄이기** — 기다리는 시간(장비 안정화·사람 손)을 찾아 자동화하고, 독립된 측정을 동시에 돌립니다 {추론}.",
+          "**재시험 줄이기** — 시험 장비 탓 실패(가짜 불합격)를 세어 먼저 없앱니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 자동화 전후의 시간·합격률을 숫자로 비교한 사례가 있으면 좋습니다 {추론}.",
+      "refs": [1, 23]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements",
+      "short": "요구가 자주 바뀌는 환경에서도 제대로 일하는 능력.",
+      "why": "공고는 팀이 변화하는 요구 속에서 여러 분야와 함께 일한다고 적었습니다.[1] 위성 부품 설계가 바뀌면 시험도 같이 바뀝니다 {추론}.",
+      "actually": {
+        "items": [
+          "바뀔 곳(한계값·채널·부품 종류)을 설정으로 빼 두면 요구가 바뀌어도 코드를 덜 고칩니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 요구가 중간에 바뀐 프로젝트에서 무엇을 지키고 무엇을 바꿨는지 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of computer architecture and networks",
+      "short": "컴퓨터 구조와 네트워크를 아는 것.",
+      "why": "시험 대상 중에 위성의 네트워크 하드웨어가 있고(같은 팀 공고)[2], 시험 시스템도 여러 PC·계측기가 네트워크로 이어진 구조입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**컴퓨터 구조** — CPU·메모리·버스·인터럽트를 알면 임베디드 보드와 장비 통신 문제를 읽기 쉽습니다 {추론}.",
+          "**네트워크** — IP·TCP·이더넷·VLAN 을 알면 장비가 '안 보일 때' 어디부터 볼지 압니다.[18]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 학부 컴퓨터 구조·네트워크 과목 수준을 실제 장비 문제에 쓸 수 있으면 됩니다 {추론}.",
+      "refs": [2, 18]
+    },
+    {
+      "section": "preference",
+      "quote": "Creative approach to problem solving, exceptional analytical skills and engineering fundamentals",
+      "short": "문제를 새롭게 푸는 자세, 뛰어난 분석력, 탄탄한 공학 기초.",
+      "why": "공고는 팀 엔지니어들이 끝없이 궁금해하고 새로운 것을 배우고 시도한다고 적었습니다.[1] 기성 해법이 없는 위성 부품 시험에서는 기초에서 풀어야 할 때가 많습니다 {추론}.",
+      "actually": {
+        "items": [
+          "면접에서는 처음 보는 문제를 놓고 가정·계산·검증 순서로 풀어 가는 과정을 보일 수 있습니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 남들이 안 하던 방법으로 문제를 푼 사례 하나를 근거(숫자)와 함께 준비합니다 {추론}.",
+      "refs": [1]
+    }
+  ],
+  "resources": [
+    { "id": "itar-us-person", "title": "22 CFR § 120.62 — U.S. person", "by": "미국 연방 규정(ITAR) · Cornell LII", "kind": "doc", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "lang": "en", "free": true, "level": "입문", "why": "ITAR 가 말하는 '미국인'이 누구인지의 원문. 자격 'ITAR 신분 조건'에 내가 들어가는지 지원 전에 판단할 때." },
+    { "id": "managers-path-ko", "title": "개발 7년차, 매니저 1일차 (The Manager's Path 번역판)", "by": "카미유 푸르니에 · 한빛미디어 · 2020", "kind": "book", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423", "lang": "ko", "free": false, "level": "실무", "why": "테크 리드·팀장이 일을 나누고 사람을 이끄는 법을 사례로. 업무 '기술 리더십'·'일 나누기'와 우대 '팀을 이끈 경험'." },
+    { "id": "sre-toil", "title": "Site Reliability Engineering — Chapter 5. Eliminating Toil", "by": "Google", "kind": "doc", "url": "https://sre.google/sre-book/eliminating-toil/", "lang": "en", "free": true, "level": "실무", "why": "반복 수작업을 정의하고 줄이는 목표를 세우는 법. 업무 '유지보수 부담을 줄이는 팀 목표'." },
+    { "id": "fowler-techdebt", "title": "Technical Debt", "by": "Martin Fowler", "kind": "doc", "url": "https://martinfowler.com/bliki/TechnicalDebt.html", "lang": "en", "free": true, "level": "입문", "why": "유지보수 부담을 '부채와 이자'로 설명하는 짧은 글. 팀에 유지보수 목표를 설득할 때." },
+    { "id": "fowler-ci", "title": "Continuous Integration", "by": "Martin Fowler", "kind": "doc", "url": "https://martinfowler.com/articles/continuousIntegration.html", "lang": "en", "free": true, "level": "입문", "why": "CI 의 정의와 실천(매일 합치기·자동 시험·깨진 빌드 바로 고치기). 우대 'CI·애자일'." },
+    { "id": "jump2py", "title": "점프 투 파이썬", "by": "박응용 · 위키독스", "kind": "book", "url": "https://wikidocs.net/book/1", "lang": "ko", "free": true, "level": "입문", "why": "파이썬을 처음 하는 사람을 위한 무료 한국어 책. 자격 '파이썬 2년'의 첫걸음." },
+    { "id": "effective-python", "title": "Effective Python", "by": "Brett Slatkin", "kind": "book", "url": "https://effectivepython.com/", "lang": "en", "free": false, "level": "실무", "why": "파이썬다운 코드를 항목별로. 업무 '모듈화되고 재사용 가능한 시험 소프트웨어'를 팀 규칙으로 만들 때." },
+    { "id": "py-classes", "title": "파이썬 자습서 9. 클래스", "by": "Python 공식 문서(한국어)", "kind": "doc", "url": "https://docs.python.org/ko/3/tutorial/classes.html", "lang": "ko", "free": true, "level": "입문", "why": "클래스·상속·메서드 재정의. 자격 '객체 지향 5년'과 계측기를 클래스로 감쌀 때." },
+    { "id": "pyvisa", "title": "PyVISA: Control your instruments with Python", "by": "PyVISA 프로젝트", "kind": "doc", "url": "https://pyvisa.readthedocs.io/en/latest/", "lang": "en", "free": true, "level": "실무", "why": "계측기를 파이썬으로 조종하는 라이브러리. 업무 '계측기와 대화하는 자동화'와 우대 'GPIB·USB·VISA'." },
+    { "id": "socketcan", "title": "SocketCAN — Controller Area Network", "by": "Linux Kernel 문서", "kind": "doc", "url": "https://www.kernel.org/doc/html/latest/networking/can.html", "lang": "en", "free": true, "level": "실무", "why": "리눅스에서 CAN 장치를 소켓으로 다루는 법. 자격 '리눅스'와 우대 'CAN bus'를 한 번에." },
+    { "id": "modbus-spec", "title": "Modbus Specifications (Application Protocol V1.1b3)", "by": "Modbus Organization", "kind": "doc", "url": "https://modbus.org/modbus-specifications", "lang": "en", "free": true, "level": "실무", "why": "Modbus 레지스터·함수 코드 원문. 우대 'Modbus' — 설비를 읽고 쓸 때." },
+    { "id": "ni-meas", "title": "Measurement Fundamentals", "by": "NI", "kind": "doc", "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html", "lang": "en", "free": true, "level": "입문", "why": "DAQ 로 전압·전류를 잴 때의 접지 루프·잡음·샘플링 기초. 우대 '아날로그-디지털 변환'과 '하드웨어·소프트웨어 문제 찾기'." },
+    { "id": "fbs", "title": "Feedback Systems: An Introduction for Scientists and Engineers", "by": "Karl J. Åström · Richard M. Murray", "kind": "book", "url": "https://fbswiki.org/wiki/index.php/Main_Page", "lang": "en", "free": true, "level": "심화", "why": "피드백 제어를 기초부터 다루는 무료 공개 교재. 우대 '제어 피드백 루프 설계'." },
+    { "id": "nist-handbook", "title": "NIST/SEMATECH e-Handbook — Process Capability", "by": "NIST", "kind": "doc", "url": "https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm", "lang": "en", "free": true, "level": "실무", "why": "Cp·Cpk 정의와 계산. 업무 '시험 데이터로 합격 판정하는 알고리즘'." },
+    { "id": "tlcl", "title": "The Linux Command Line", "by": "William Shotts", "kind": "book", "url": "https://linuxcommand.org/tlcl.php", "lang": "en", "free": true, "level": "입문", "why": "셸부터 스크립트까지 무료 공개 책. 자격 '리눅스 2년'을 채울 때." },
+    { "id": "aero-rca", "title": "Root Cause Investigation Best Practices Guide (TOR-2014-02163)", "by": "The Aerospace Corporation · 2014", "kind": "doc", "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf", "lang": "en", "free": true, "level": "실무", "why": "우주 업계용 근본 원인 조사 가이드. 업무 '다른 팀과 실패의 근본 원인 찾기'." },
+    { "id": "nasa-seh", "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "by": "NASA · 2016", "kind": "doc", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "lang": "en", "free": true, "level": "실무", "why": "단계별 검토와 요구 사항 검증. 업무 '계획·중간 목표·검토로 시험 시스템을 생산에 넘기기'." }
+  ],
+  "study_path": [
+    {
+      "title": "지원 가능한지부터",
+      "time": "하루",
+      "goal": "ITAR 신분 조건과 연차 조건(객체 지향 5년·파이썬 2년·리눅스 2년)이 나에게 맞는지 판단한다.",
+      "task": "공고의 자격 줄을 '신분·학력·연차·근무 조건' 네 칸으로 나눠 내 상황을 적는다. 연차가 모자라면 같은 팀 일반 엔지니어 공고(학위 또는 경력 2년)와 견준다.",
+      "resources": ["itar-us-person"]
+    },
+    {
+      "title": "장비와 대화하는 파이썬",
+      "time": "3~4주",
+      "goal": "계측기·CAN·Modbus 장비를 파이썬으로 다루고, 리눅스에서 장치를 올린다.",
+      "task": "가상 CAN 인터페이스(vcan)를 올려 메시지를 주고받고, 가상 Modbus 서버의 레지스터 두 칸을 실수로 읽는다(워드 순서를 바꿔 틀린 값도 확인). 가짜 계측기 클래스로 전원·멀티미터 시험 순서를 짠다.",
+      "resources": ["jump2py", "py-classes", "pyvisa", "socketcan", "modbus-spec", "tlcl"]
+    },
+    {
+      "title": "재사용되는 시험 프레임워크와 판정",
+      "time": "3~4주",
+      "goal": "설정 파일만 바꿔 두 부품을 시험하고, 합격 판정과 Cpk 를 자동으로 낸다.",
+      "task": "드라이버·시험 단계·시험 순서를 세 층으로 나눈 작은 패키지를 만들고, 가상 부품 두 종의 한계표(YAML)로 판정한다. 판정 함수에 pytest 경계값 시험을 붙이고 커밋마다 도는 CI 를 꾸린다.",
+      "resources": ["effective-python", "nist-handbook", "fowler-ci"]
+    },
+    {
+      "title": "제어 루프와 측정",
+      "time": "2주",
+      "goal": "PID 가 무엇을 고치는지 설명하고, ADC 측정이 흔들리는 원인을 안다.",
+      "task": "위 열판 시뮬레이션에 적분 포화 방지를 빼고 돌려 넘침(overshoot)을 비교한다. 12비트 ADC 가상 데이터에 잡음을 넣어 평균 개수에 따른 흔들림을 잰다.",
+      "resources": ["fbs", "ni-meas"]
+    },
+    {
+      "title": "리드의 일",
+      "time": "2~3주",
+      "goal": "유지보수 부담을 숫자로 정의하고, 계획·검토·원인 조사를 문서로 이끈다.",
+      "task": "가상 시험대 세 곳의 장애 기록(원인·멈춘 시간·수작업 횟수)으로 '가장 비싼 문제 세 가지'를 고르고 분기 목표를 쓴다. 그중 하나로 근본 원인 보고서와 중간 목표 세 개짜리 계획서를 쓴다.",
+      "resources": ["managers-path-ko", "sre-toil", "fowler-techdebt", "aero-rca", "nasa-seh"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **연 16만 5천~26만 5천 달러**(기본급)가 적혀 있다 — 같은 팀 일반 엔지니어 자리(L1~L2, 12만 5천~17만 5천 달러)보다 한 단계 위다",
+    "rows": [
+      { "label": "공고 표기 연봉", "value": "연 $165,000 ~ $265,000", "basis": "공고 · 2026년", "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·학력·경력으로 정한다고 적었다 [1]" },
+      { "label": "같은 팀 Software Engineer, Components Test (Starshield)", "value": "연 $125,000 ~ $175,000 (Level 1~2)", "basis": "공고 · 2026년", "peer": true, "note": "업무 여섯 줄이 같은 일반 엔지니어 자리 — L1 $125k~150k, L2 $145k~175k [2]" },
+      { "label": "같은 단지 Avionics Test Engineer (Starshield)", "value": "연 $115,000 ~ $170,000 (Level 1~2)", "basis": "공고 · 2026년", "peer": true, "note": "같은 스타실드 부품 시험 쪽 하드웨어 시험 엔지니어 자리 [3]" }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [30]. 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 리드 자리의 하한($165k)이 같은 팀 일반 자리 L2 의 하한($145k)보다 높다 [1][2]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "의료", "detail": "종합 의료·안과·치과 보험" },
+      { "name": "퇴직 연금", "detail": "401(k) 가입" },
+      { "name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "육아", "detail": "유급 육아 휴직" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 법 기준 이상의 유급 병가" },
+      { "name": "주식", "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)" },
+      { "name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택" }
+    ],
+    "note": "공고의 보상·복지 칸을 옮겼다(2026-12-12 갱신본, API 로 확인) [1]. 금액·매칭 비율은 공고에 없다. 같은 팀 다른 공고에도 같은 문구가 있다 [2]."
+  },
+  "location": {
+    "name": "SpaceX 호손 단지",
+    "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [33]",
+    "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [31]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [32]."
+  },
+  "fit": {
+    "good": [
+      "코드가 화면이 아니라 실제 계측기와 비행 부품을 움직이는 것을 보고 싶은 사람[1]",
+      "시험 시스템을 처음부터 설계하고, 팀이 그걸 같이 쓰게 만드는 일을 좋아하는 사람[1]",
+      "반복 수작업과 복사된 코드를 줄이는 것에서 보람을 느끼는 사람[1][6]",
+      "장비 접점(CAN·Modbus·GPIB)에서 코드와 하드웨어 사이 문제를 끝까지 따라가 본 사람[1]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][28]",
+      "객체 지향 5년·파이썬 2년·리눅스 2년을 모두 요구한다[1]",
+      "연장·주말 근무 조건이 있다[1]",
+      "기밀 임무에 들어가면 약물·알코올 불시 검사를 받는다[1]"
+    ]
+  },
+  "interview": [
+    { "q": "시험대 다섯 곳이 각자 복사한 코드로 돌고 있습니다. 첫 분기에 무엇부터 하겠어요?", "a": "업무 '유지보수 부담을 줄이는 팀 목표'와 '모듈화된 시험 소프트웨어'.[6][7]" },
+    { "q": "새 부품 시험대를 석 달 안에 생산에 넘겨야 합니다. 일을 어떻게 나누고 무엇을 검토하겠어요?", "a": "업무 '일 나누기'와 '계획·중간 목표·검토'.[1][25]" },
+    { "q": "Modbus 로 읽은 온도가 가끔 말도 안 되는 값으로 나옵니다. 어디부터 보겠어요?", "a": "우대 '인터페이스'와 '하드웨어·소프트웨어 문제 찾기' — 워드 순서·시간 초과·주소 충돌.[17]" },
+    { "q": "합격 판정 알고리즘을 바꿨을 때 이미 합격한 부품의 판정이 바뀌지 않았다는 걸 어떻게 보이겠어요?", "a": "업무 '합격 판정 알고리즘'과 우대 'CI'.[8][22]" },
+    { "q": "PID 에서 적분 포화는 왜 생기고 어떻게 막나요?", "a": "우대 '제어 피드백 루프'.[20]" }
+  ],
+  "sources": [
+    { "n": 1, "title": "SpaceX Careers · Lead Software Engineer, Components Test (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8827702002?gh_jid=8827702002", "kind": "posting", "date": "2026-10-15", "note": "그린하우스 원문(영문, 2026-12-12 갱신 — API 로 확인) — 시험은 비행 장착 전 마지막 방어선, 시험 소프트웨어 기반 설계·개발을 이끌기, 하드웨어·소프트웨어·접점 시험 시스템을 처음부터, 업무 9줄·자격 4줄·우대 11줄·추가 조건, 연봉 $165k~265k, 보상·복지 문구, ITAR" },
+    { "n": 2, "title": "SpaceX Careers · Software Engineer, Components Test (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8625615002?gh_jid=8625615002", "kind": "posting", "date": "2026-07-09", "note": "같은 팀 일반 엔지니어 공고(API 로 확인) — 관성 제어 장치·네트워크 하드웨어 등 비행 제어 장치 시험, 시험·제조 공정 개발, 업무 6줄이 이 공고와 같음, 학위 또는 경력 2년, 같은 인터페이스 목록, 연봉 L1 $125k~150k·L2 $145k~175k" },
+    { "n": 3, "title": "SpaceX Careers · Avionics Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8815132002?gh_jid=8815132002", "kind": "posting", "date": "2026-09-17", "note": "같은 스타실드 부품 시험 쪽 하드웨어 시험 자리 — 회사가 직접 만든 비행 장비용 맞춤 시험 장비, 파이썬 자동화 같은 문장, 연장·주말 근무, 연봉 L1 $115k~140k·L2 $135k~170k(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 4, "title": "SpaceX · Starshield — Supporting National Security", "url": "https://www.spacex.com/starshield", "kind": "company", "note": "스타링크 기술과 발사 능력을 바탕으로 정부 고객을 위한 지구 관측·통신·탑재체 호스팅" },
+    { "n": 5, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05-11", "note": "스페이스X 소프트웨어 엔지니어 인터뷰 — 자체 CI, 파이썬, 실제 하드웨어를 엮은 시험(HITL)(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 6, "title": "Google · Site Reliability Engineering — Eliminating Toil", "url": "https://sre.google/sre-book/eliminating-toil/", "kind": "reference", "note": "toil = 수동·반복·자동화 가능·전술적·오래 남는 가치 없음·서비스와 함께 선형으로 늘어나는 일, 운영 일은 50% 아래로" },
+    { "n": 7, "title": "Martin Fowler · Technical Debt", "url": "https://martinfowler.com/bliki/TechnicalDebt.html", "kind": "reference", "note": "구조 문제가 새 기능마다 추가 품(이자)을 만든다" },
+    { "n": 8, "title": "Martin Fowler · Continuous Integration", "url": "https://martinfowler.com/articles/continuousIntegration.html", "kind": "reference", "note": "팀원 모두 적어도 하루 한 번 합치고, 합칠 때마다 자동 빌드·시험으로 통합 오류를 빨리 찾음" },
+    { "n": 9, "title": "Manifesto for Agile Software Development", "url": "https://agilemanifesto.org/", "kind": "reference", "note": "동작하는 소프트웨어, 계획보다 변화에 대응" },
+    { "n": 10, "title": "PyVISA documentation", "url": "https://pyvisa.readthedocs.io/en/latest/", "kind": "reference", "note": "GPIB·RS232·USB·이더넷 계측기를 파이썬으로 조종하는 VISA 래퍼" },
+    { "n": 11, "title": "Wikipedia · Virtual instrument software architecture", "url": "https://en.wikipedia.org/wiki/Virtual_instrument_software_architecture", "kind": "reference", "note": "GPIB·VXI·HiSLIP·USBTMC 위의 계측기 통신 표준 API, IVI 재단이 VISA 5.0 관리" },
+    { "n": 12, "title": "Wikipedia · IEEE-488 (GPIB)", "url": "https://en.wikipedia.org/wiki/IEEE-488", "kind": "reference", "note": "8비트 병렬 버스, 신호선 16개, 한 버스에 장비 15대·케이블 20m" },
+    { "n": 13, "title": "Wikipedia · CAN bus", "url": "https://en.wikipedia.org/wiki/CAN_bus", "kind": "reference", "note": "차동 신호, 메시지 ID 로 중재(우선순위)" },
+    { "n": 14, "title": "Linux Kernel 문서 · SocketCAN", "url": "https://www.kernel.org/doc/html/latest/networking/can.html", "kind": "reference", "note": "CAN 장치를 네트워크 소켓 인터페이스로 다룸" },
+    { "n": 15, "title": "Wikipedia · Serial Peripheral Interface", "url": "https://en.wikipedia.org/wiki/Serial_Peripheral_Interface", "kind": "reference", "note": "모토로라 원래 규격은 네 선으로 양방향 동시(full duplex), 클럭·칩 선택은 주 장치가 구동" },
+    { "n": 16, "title": "Wikipedia · I²C", "url": "https://en.wikipedia.org/wiki/I%C2%B2C", "kind": "reference", "note": "클럭선(SCL)·데이터선(SDA) 두 선, 7비트·10비트 주소" },
+    { "n": 17, "title": "Wikipedia · Modbus", "url": "https://en.wikipedia.org/wiki/Modbus", "kind": "reference", "note": "holding register = 16비트 읽기·쓰기, Modbus TCP 는 502번 포트, 클라이언트가 요청을 시작" },
+    { "n": 18, "title": "Wikipedia · IEEE 802.1Q", "url": "https://en.wikipedia.org/wiki/IEEE_802.1Q", "kind": "reference", "note": "이더넷 프레임에 32비트 태그, 12비트 VID, 최대 4,094개 VLAN" },
+    { "n": 19, "title": "Wikipedia · Analog-to-digital converter", "url": "https://en.wikipedia.org/wiki/Analog-to-digital_converter", "kind": "reference", "note": "분해능과 LSB, 양자화" },
+    { "n": 20, "title": "Wikipedia · Proportional–integral–derivative controller", "url": "https://en.wikipedia.org/wiki/PID_controller", "kind": "reference", "note": "비례·적분·미분 항, 적분 포화(integral windup)와 대책" },
+    { "n": 21, "title": "Åström · Murray · Feedback Systems (fbswiki)", "url": "https://fbswiki.org/wiki/index.php/Main_Page", "kind": "reference", "note": "피드백 제어 무료 공개 교재" },
+    { "n": 22, "title": "NIST/SEMATECH e-Handbook · Process Capability", "url": "https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm", "kind": "reference", "note": "평균·표준편차와 상·하한(USL·LSL)으로 공정 능력 지수 계산" },
+    { "n": 23, "title": "Wikipedia · First-pass yield", "url": "https://en.wikipedia.org/wiki/First_pass_yield", "kind": "reference", "note": "첫 통과 수율(FPY) 정의, 누적 수율(RTY)" },
+    { "n": 24, "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (TOR-2014-02163)", "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf", "kind": "reference", "date": "2014", "note": "근본 원인 = 없앴다면 재발을 막았을 원인, 그럴듯한 원인으로 바로 뛰어드는 것이 큰 함정(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 25, "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "kind": "reference", "date": "2016", "note": "단계별 기술 검토, 요구 사항 검증 방법" },
+    { "n": 26, "title": "Python 자습서 · 9. 클래스", "url": "https://docs.python.org/ko/3/tutorial/classes.html", "kind": "reference", "note": "클래스·상속·메서드 재정의" },
+    { "n": 27, "title": "William Shotts · The Linux Command Line", "url": "https://linuxcommand.org/tlcl.php", "kind": "reference", "note": "무료 공개 리눅스 셸 책" },
+    { "n": 28, "title": "22 CFR § 120.62 — U.S. person (ITAR)", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "kind": "reference", "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자 등" },
+    { "n": 29, "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference", "note": "연방 계약 회사의 고용 평등·적극 고용(참전 군인·장애인) 의무" },
+    { "n": 30, "title": "California Labor Code § 432.3", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)" },
+    { "n": 31, "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D", "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html", "kind": "company", "date": "2022", "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 32, "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A", "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm", "kind": "company", "date": "2026-06", "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 33, "title": "The Center for Land Use Interpretation · Space X Headquarters, California", "url": "https://clui.org/ludb/site/space-x-headquarters", "kind": "reference", "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지" },
+    { "n": 34, "title": "Google · Site Reliability Engineering — Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference", "note": "사람 탓 없는 사후 검토와 재발 방지 항목" },
+    { "n": 35, "title": "NI · Measurement Fundamentals", "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html", "kind": "reference", "note": "DAQ 로 전압·전류·온도를 잼, 접지 루프·잡음·샘플링·절연" },
+    { "n": 36, "title": "Wikipedia · Classified information in the United States", "url": "https://en.wikipedia.org/wiki/Classified_information_in_the_United_States", "kind": "reference", "note": "기밀 3단계(Confidential·Secret·Top Secret), SCI 는 등급이 아니라 접근 통제 체계" }
+  ],
+  "caveat": "스페이스X 는 스타실드 부품 시험 소프트웨어의 구조·장비 목록·판정 기준을 공개하지 않았습니다. 회사 근거는 이 공고, 같은 팀 일반 엔지니어 공고, 같은 스타실드 항전 시험 공고, 스타실드 소개, 회사 엔지니어 인터뷰뿐이고, 리더십·유지보수·인터페이스·제어·수율의 구체 내용은 구글 SRE·마틴 파울러·NIST·NASA·리눅스 커널 문서와 위키백과 등 공개 문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자는 모두 가상이고 직접 돌린 출력입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다."
+}
