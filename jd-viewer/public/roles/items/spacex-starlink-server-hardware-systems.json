@@ -1,0 +1,1381 @@
+{
+ "id": "spacex-starlink-server-hardware-systems",
+ "company": "SpaceX",
+ "role": "Server Hardware Systems Engineer",
+ "team": "Starlink Site Reliability Engineering(SRE) 팀 — 데이터센터·PoP 서버 무리",
+ "jobs": [
+  "ats-greenhouse:spacex:8934140002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "전 세계 데이터센터와 PoP(인터넷 연결 지점)에 흩어진 Starlink 서버의 **하드웨어 고장을 발견 → 수리 → 복귀까지 책임지고**, 그 길을 **지표·경보·자동화 코드**로 만드는 자리입니다.[1]",
+  "env": "Starlink 는 고객 800만 이상·위성 9,000기 이상(2025-12 회사 발표)이고[7], 33개 나라 65개 데이터센터 시설에 연결돼 있습니다(2026-12-10 PeeringDB 조회).[8] 상용 서버와 자체 설계 서버를 같이 다루고, 도구는 리눅스·Python·Go·쿠버네티스·Prometheus 계열입니다.[1]",
+  "oneline": "부품을 가는 기술자가 아니라 **'어느 부품이 왜 고장 났고 얼마나 빨리 되돌렸나'를 코드로 재고 줄이는** 엔지니어. 호손 근무, 미국 시민·영주권자 등만 지원 가능(ITAR)."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Own the end-to-end hardware repair lifecycle for the Starlink server fleet and its components (CPUs,\nmemory, SSDs, NICs, optics, and power supplies): triage alerts, isolate failures to the component level, and drive safe removal from production, repair, validation, and return to service",
+   "short": "서버 부품 고장 경보를 받아 어느 부품인지 좁히고, 서비스에서 안전히 빼고, 고치고, 검사해 다시 넣는 한 바퀴를 책임진다.",
+   "why": "Starlink 망은 데이터센터와 PoP(인터넷 연결 지점)에 흩어진 서버 무리 위에서 돌고, 이 자리는 그 서버의 하드웨어 수명을 '발견 → 수리 → 복귀'까지 맡는다고 공고가 적었습니다.[1] Starlink 는 33개 나라 65개 데이터센터 시설에 연결돼 있어(2026-12-10 PeeringDB 조회) 고장 난 서버가 지구 곳곳에 있습니다.[8] 서버가 많으면 고장은 '가끔'이 아니라 매일 일어납니다 — 구글 서버 연구에서는 메모리(DIMM)의 8% 넘게가 해마다 오류를 겪었습니다.[14]",
+   "actually": {
+    "intro": "회사가 공개한 절차는 없어, 공고 문장과 공개 도구 문서로 '보통 이런 흐름'을 보입니다.",
+    "items": [
+     "**경보 분류(triage)** — 같은 서버에서 경보 여러 개가 한꺼번에 오면 원인 하나로 묶는다. Alertmanager 같은 도구가 비슷한 경보를 묶고(grouping), 상위 경보가 있으면 하위를 누른다(inhibition).[20]",
+     "**부품까지 좁히기** — '서버가 이상하다'가 아니라 'CPU0 의 D1 슬롯 메모리'까지. 리눅스는 메모리 오류를 EDAC 이 메모리 줄(rank)·슬롯 이름별로 세고[12], CPU 내부 오류는 machine check 로 은행(bank) 단위로 남긴다.[13]",
+     "**안전하게 빼기** — 쿠버네티스 노드라면 먼저 새 작업이 안 오게 막고(cordon) 돌던 작업을 옮긴 뒤(drain) 전원을 끈다. drain 은 PodDisruptionBudget(동시에 몇 개까지 내려가도 되나)을 지킨다.[18]",
+     "**수리** — 부품 교체는 현장 기술자나 데이터센터의 대행 인력(remote hands)이 하고, 이 자리는 무엇을 언제 바꿀지 정해 보낸다.[1][34]",
+     "**검증 → 복귀** — 바꾼 뒤 부하 시험·펌웨어·설정 검사를 통과해야 다시 작업을 받는다(uncordon).[1][18]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "서버 한 대의 수리 한 바퀴 — 공고 문장 순서[1]",
+     "steps": [
+      "경보 · 텔레메트리·로그가 이상을 알림",
+      "분류 · 어느 서버·어느 부품인가",
+      "빼기 · cordon → drain → 전원 끔",
+      "수리 · 현장 인력·공급사가 부품 교체",
+      "검증 · 부하 시험·펌웨어·설정 확인",
+      "복귀 · uncordon, 작업 다시 받음"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "부품을 직접 손으로 갈 때도 있겠지만 공고는 이 자리를 주로 사무실 근무로 적었고, 핵심은 **한 바퀴 전체가 멈추지 않게 책임지는 것**입니다.[1] 최소선은 경보 하나를 보고 '어느 부품 · 빼야 하나 · 누구에게 맡기나'를 말할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    12,
+    13,
+    14,
+    18,
+    20,
+    34
+   ],
+   "study": [
+    "sre-book",
+    "dc-computer",
+    "k8s-drain"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage vendor support cases and coordinate on-site work with data center remote hands and field technicians, including parts delivery, site access, and return of failed parts for warranty replacement or failure analysis",
+   "short": "공급사 지원 건을 열고, 데이터센터 대행 인력·현장 기술자의 출입·부품 배송·고장 부품 반송(보증 교체·원인 분석)을 챙긴다.",
+   "why": "Starlink 서버는 회사 건물이 아니라 남의 데이터센터를 빌린 자리(코로케이션)에도 있어서, 부품을 바꾸려면 그 건물 출입과 사람·부품이 같이 맞아야 합니다.[6][8] 같은 조직의 Data Center Specialist 공고는 출장의 약 75% 를 PoP 현장에서 보내는 자리입니다.[6]",
+   "actually": {
+    "items": [
+     "**공급사 지원 건(case)** — 서버 제조사에 '어느 서버(일련번호)·어느 부품·어떤 오류 기록'을 보내 교체를 받는다. 오류 기록(로그·SMART 값)이 같이 가야 빨리 승인된다 {추론}.",
+     "**RMA(반품 승인)** — 고장 부품을 돌려보내 보증으로 새 부품을 받거나, 원인 분석(failure analysis)을 맡긴다.[1]",
+     "**remote hands** — 데이터센터 운영사가 파는 현장 대행 작업. 예를 들어 Equinix 의 Smart Hands 는 고객 대신 장비를 점검·교체해 준다(Starlink 가 이 상품을 쓴다는 뜻은 아니다).[34]",
+     "**출입·배송** — 부품이 언제 도착하나, 누가 몇 시에 들어가나, 작업 순서(MOP)는 무엇인가를 시간대가 다른 곳과 맞춘다.[1][33]"
+    ]
+   },
+   "how_far": "공급사 계약·보증 조건은 구매·공급망 쪽이 정합니다 {추론}. 이 자리는 **지원 건이 멈춰 있지 않게 끝까지 밀고 가는** 사람입니다 — 공고가 우대사항에 '여러 데이터센터와 시간대에 걸쳐 일을 끝까지 몰고 가는 능력'을 따로 적었습니다.[1]",
+   "refs": [
+    1,
+    6,
+    8,
+    33,
+    34
+   ],
+   "study": [
+    "uptime-mops"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build the software and automation behind that path: hardware telemetry and alerting (BMC and Redfish exporters,\nnode-level metrics, log collection), removal of manual steps from diagnostics, production drain and return, alert silencing, and post-repair validation, and component-level tracking from detection to recovery",
+   "short": "위 수리 길을 코드로 만든다 — BMC·Redfish 지표 수집기, 경보, 진단·빼기·복귀·경보 끄기·수리 후 검사의 자동화, 부품 단위 추적.",
+   "why": "공고는 이 자리에 맞는 사람을 '자동화가 먼저인 사람'이라고 했고, 목표를 '좋은 도구와 자동화된 절차로 서버 하드웨어 운영을 늘리는 것'이라고 적었습니다.[1] 서버가 늘 때 사람이 같은 비율로 늘어나는 일을 구글 SRE 책은 고역(toil)이라 부르고, 자동화로 줄여야 할 일로 봅니다.[23]",
+   "actually": {
+    "items": [
+     "**BMC·Redfish exporter** — BMC(서버 메인보드에 붙은 작은 관리용 컴퓨터, 서버가 꺼져 있어도 따로 돈다)에 Redfish(HTTPS 위 JSON 으로 서버를 관리하는 표준 API)로 물어 온도·팬·전원·부품 상태를 Prometheus 지표로 바꾼다.[11][19]",
+     "**노드 지표·로그 수집** — node_exporter 로 운영체제가 보는 하드웨어 지표를, rasdaemon 같은 도구로 메모리·CPU 오류 기록을 모은다.[21][30]",
+     "**진단 자동화** — 경보가 오면 사람이 서버에 들어가 명령을 치는 대신 스크립트가 로그를 모아 '이 DIMM 교체' 같은 판정과 근거를 티켓에 붙인다 {추론}.",
+     "**빼기·복귀·경보 끄기** — 수리 중인 서버는 cordon·drain 과 함께 경보를 정해진 시간 동안 조용히 한다(Alertmanager 의 silence). 끝나면 자동으로 풀어야 경보가 영영 꺼진 채 남지 않는다.[18][20]",
+     "**부품 단위 추적** — '경보 → 판정 → 지원 건 → 교체 → 검증 → 복귀' 각 시각을 부품 하나씩 기록해야 아래 업무④의 지표를 셀 수 있다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "EDAC 카운터로 메모리 교체 판정 (가상 숫자)",
+     "body": "하루 사이 늘어난 수정 가능 오류(CE) 수로 '지켜보기'와 '빼고 교체'를 가르는 작은 판정입니다. 문턱 100 은 가상이고, 실제 문턱은 팀이 정합니다. 구글 연구는 메모리 오류의 대부분이 한 번 지나가는 오류가 아니라 고장 난 칩에서 되풀이되는 오류라고 봤습니다 — 그래서 같은 슬롯에서 CE 가 쌓이면 교체 신호가 됩니다.[14] 직접 돌린 출력: CPU0_DIMM_A1 CE/day=1 -> watch · CPU0_DIMM_D1 CE/day=398 -> drain + RMA · CPU1_DIMM_C1 CE/day=0 -> ok",
+     "lang": "python",
+     "code": "import re\n\n# 가상 서버의 EDAC 카운터(/sys/devices/system/edac/mc/mc*/dimm*/dimm_ce_count 를 모은 것)\n# 어제 값과 오늘 값을 견줘 하루 사이 늘어난 수정 가능 오류(CE)를 본다\nyesterday = {\"mc0/dimm0\": 0, \"mc0/dimm3\": 12, \"mc1/dimm2\": 0}\ntoday     = {\"mc0/dimm0\": 1, \"mc0/dimm3\": 410, \"mc1/dimm2\": 0}\nlabels    = {\"mc0/dimm0\": \"CPU0_DIMM_A1\", \"mc0/dimm3\": \"CPU0_DIMM_D1\", \"mc1/dimm2\": \"CPU1_DIMM_C1\"}\n\nCE_PER_DAY_LIMIT = 100  # 팀이 정하는 문턱(가상)\n\nfor key in sorted(today):\n    delta = today[key] - yesterday.get(key, 0)\n    verdict = \"drain + RMA\" if delta >= CE_PER_DAY_LIMIT else (\"watch\" if delta > 0 else \"ok\")\n    print(f\"{labels[key]:<14} CE/day={delta:<4} -> {verdict}\")"
+    }
+   ],
+   "how_far": "공고의 기술 목록은 Python·Go·쿠버네티스·리눅스입니다.[1] 최소선은 **BMC 나 가짜 Redfish 서버에 물어 지표를 내는 exporter 하나와, 그 지표로 울리는 경보 규칙 하나**를 직접 만들어 본 정도입니다 {추론}. 지표 이름·라벨 규칙은 Prometheus 문서를 따릅니다.[19]",
+   "refs": [
+    1,
+    11,
+    12,
+    14,
+    18,
+    19,
+    20,
+    21,
+    23,
+    30
+   ],
+   "study": [
+    "prom-up-running",
+    "prom-docs",
+    "redfish-mockup",
+    "kernel-edac"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define, measure, and report fleet hardware metrics, including Mean Time to Respond, Repair, and Recover (p50 and p90), backlog trends, and component failure rates, and publish regular status updates to stakeholders.",
+   "short": "응답·수리·복귀까지 걸린 시간(MTTR, 중앙값 p50·상위 10% p90), 밀린 수리 건, 부품별 고장률을 재고 정기적으로 알린다.",
+   "why": "고장을 없앨 수 없으니 '얼마나 빨리 되돌리나'가 서버 무리의 건강을 가르는 숫자입니다 {추론}. MTTR 은 같은 약자로 응답(respond)·수리(repair)·복구(recover)를 다 부르기 때문에, 공고가 셋을 따로 적은 것입니다.[1][25]",
+   "actually": {
+    "items": [
+     "**세 가지 MTTR** — 응답 = 경보에서 사람이 잡기까지, 수리 = 고치는 시간과 시험 시간, 복구 = 고장부터 완전히 다시 쓸 수 있을 때까지.[25] 어디서 시간이 새는지 가르려면 셋을 따로 재야 한다 {추론}.",
+     "**평균 대신 p50·p90** — 부품 하나가 일주일 기다리면 평균이 크게 흔들린다. 중앙값(p50)은 보통의 수리, p90 은 오래 끌린 수리를 보여 준다(아래 예에서 평균 59.6시간, p50 32.4시간).",
+     "**밀린 건(backlog) 추이** — 새로 고장 나는 수보다 고치는 수가 적으면 쌓인다. 쌓이는 곳(부품 배송 대기 · 출입 대기 · 공급사 대기)을 나눠 세야 한다 {추론}.",
+     "**부품별 고장률** — 디스크는 보통 연간 고장률(AFR = 고장 수 ÷ 운영한 디스크-일 × 365)로 센다. Backblaze 는 2026년 3분기 디스크 369,682개에서 1,170개가 고장 나 AFR 1.30% 였다고 공개했다.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "수리 기록으로 p50·p90 세기 (가상 기록 6건)",
+     "body": "직접 돌린 출력: respond p50/p90 (h): (0.3, 1.3) · repair p50/p90 (h): (31.4, 124.0) · recover p50/p90 (h): (32.4, 129.0) · mean recover (h): 59.6. CPU 교체 한 건이 평균을 끌어올리는 것이 보입니다.",
+     "lang": "python",
+     "code": "from datetime import datetime as dt\nfrom statistics import quantiles\n\n# 가상 수리 기록: (부품, 경보, 사람이 잡음, 부품 교체 끝, 서비스 복귀)\nT = \"%m-%d %H:%M\"\nrows = [\n    (\"DIMM\", \"12-01 02:10\", \"12-01 02:25\", \"12-02 15:00\", \"12-02 16:30\"),\n    (\"NVMe\", \"12-01 09:00\", \"12-01 09:05\", \"12-01 20:00\", \"12-01 20:40\"),\n    (\"PSU\",  \"12-02 11:00\", \"12-02 11:40\", \"12-03 10:00\", \"12-03 10:20\"),\n    (\"NIC\",  \"12-03 01:00\", \"12-03 03:00\", \"12-06 12:00\", \"12-06 14:00\"),\n    (\"DIMM\", \"12-04 07:00\", \"12-04 07:10\", \"12-05 09:00\", \"12-05 09:30\"),\n    (\"CPU\",  \"12-05 13:00\", \"12-05 13:20\", \"12-12 10:00\", \"12-12 18:00\"),\n]\n\ndef hours(a, b):\n    return (dt.strptime(b, T) - dt.strptime(a, T)).total_seconds() / 3600\n\ndef p50_p90(xs):\n    q = quantiles(xs, n=10, method=\"inclusive\")\n    return round(q[4], 1), round(q[8], 1)\n\nrespond = [hours(r[1], r[2]) for r in rows]\nrepair = [hours(r[1], r[3]) for r in rows]\nrecover = [hours(r[1], r[4]) for r in rows]\nprint(\"respond p50/p90 (h):\", p50_p90(respond))\nprint(\"repair  p50/p90 (h):\", p50_p90(repair))\nprint(\"recover p50/p90 (h):\", p50_p90(recover))\nprint(\"mean recover (h):\", round(sum(recover) / len(recover), 1))"
+    }
+   ],
+   "how_far": "어떤 숫자를 목표로 할지는 팀이 정합니다 {추론}. 이 자리는 **숫자가 기록에서 자동으로 나오게** 하고, 매주 '무엇이 느려졌나'를 한 쪽으로 쓰는 일까지 맡습니다.[1]",
+   "refs": [
+    1,
+    16,
+    25
+   ],
+   "study": [
+    "sre-book",
+    "prom-up-running"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Write runbooks, methods of procedure (MOPs), and training material so NOC and field technicians can resolve common hardware incidents",
+   "short": "NOC(망 운영 센터)와 현장 기술자가 흔한 하드웨어 사고를 혼자 풀 수 있게 런북·작업 절차서(MOP)·교육 자료를 쓴다.",
+   "why": "작은 팀이 아주 큰 서버 무리를 운영하게 만드는 것이 공고의 목표이고[1], 그러려면 흔한 사고는 엔지니어를 부르지 않고 첫 손에서 끝나야 합니다 {추론}. 데이터센터 업계에서 MOP 는 '정해진 작업을 어떤 순서로 하나'를 적은 문서입니다.[33]",
+   "actually": {
+    "items": [
+     "**런북** — '경보 X 가 오면: 1) 이 명령으로 확인 2) 이 값이면 이 조치 3) 아니면 이 사람에게'. 판단 갈림길을 숫자로 적는다 {추론}.",
+     "**MOP** — 계획된 작업(예: 전원 공급기 교체)의 단계·확인 지점·되돌리기 방법을 적는다. 비상 대응은 EOP, 늘 하는 일은 SOP 로 나눠 부른다.[33]",
+     "**교육 자료** — 사진·슬롯 번호·커넥터 방향처럼 현장에서 헷갈리는 것 위주 {추론}.",
+     "런북의 단계가 늘 같다면 그것은 자동화 후보다 — 업무③과 이어진다.[23]"
+    ]
+   },
+   "how_far": "글을 잘 쓰는 것이 요건으로 따로 적혀 있습니다(우대사항).[1] 최소선은 **처음 보는 사람이 따라 해서 같은 결과가 나오는** 절차서 한 장입니다 {추론}.",
+   "refs": [
+    1,
+    23,
+    33
+   ],
+   "study": [
+    "uptime-mops",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Validate new server hardware before it enters production, including burn-in,\nfirmware, and configuration checks, and use fleet failure trends to drive server design, selection, qualification, and corrective action with vendors and hardware engineering",
+   "short": "새 서버를 들이기 전 오래 돌려 보기(burn-in)·펌웨어·설정을 검사하고, 고장 추세로 설계·기종 선택·공급사 개선을 이끈다.",
+   "why": "고장 난 부품은 처음 몇 주에 많이 드러나므로 서비스에 넣기 전에 걸러야 합니다 {추론}. Meta 는 CPU 가 공급사에서 몇 시간, 조립사에서 (잘해야) 며칠 시험받고 들어오며, 운영 중에도 데이터가 조용히 틀리는 결함(SDC)이 남아 운영 중 시험을 따로 돌린다고 공개했습니다.[17] 공고는 상용 서버(COTS)와 자체 설계 서버를 둘 다 다룬다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**burn-in** — 메모리·CPU·디스크를 몇 시간~며칠 최대 부하로 돌린다. 구글이 써 온 stressapptest(메모리에 무작위 부하)[31], 디스크는 fio(입출력 부하 생성기)[32]가 흔한 도구다.",
+     "**펌웨어·설정 검사** — BIOS·BMC·NIC·SSD 펌웨어 버전과 BIOS 설정이 기준과 같은지 Redfish 로 읽어 대조한다.[11][37]",
+     "**고장 추세 → 설계·선택** — 'A 공급사 SSD 가 B 보다 2배 자주 고장' 같은 숫자를 들고 기종·공급사를 바꾸게 한다. 같은 Starlink 의 신뢰성 팀 공고도 고장 예측·필드 반품 데이터로 설계를 바꾸는 일을 적었다(고객 단말 쪽).[3]",
+     "**새 기종 도입(NPI)·인증(qualification)** — 새 서버가 기준을 통과해야 대량 구매 {추론}."
+    ]
+   },
+   "how_far": "서버 설계 자체는 하드웨어 엔지니어링 팀이 합니다.[1] 이 자리는 **검사 기준과 '현장에서 이렇게 고장 났다'는 숫자**를 대는 쪽입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    11,
+    17,
+    31,
+    32,
+    37
+   ],
+   "study": [
+    "dc-computer",
+    "meta-sdc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, computer engineering, electrical engineering, information technology, or another STEM discipline; OR 2+ years of professional experience in server hardware operations, data center operations, or site reliability engineering in lieu of a degree",
+   "short": "컴퓨터·전기·IT 등 이공계 학사, 또는 학위 대신 서버 하드웨어 운영·데이터센터 운영·SRE 실무 2년 이상.",
+   "why": "학위가 없어도 현장 경력 2년으로 갈음할 수 있게 적었습니다.[1] 같은 조직의 선임 하드웨어/인프라 SRE 자리는 학사 + 5년 또는 7년을 요구해, 이 공고가 그보다 낮은 등급(Level 1~2)임을 보여 줍니다.[1][2]",
+   "how_far": "전공 이름보다 **서버를 실제로 운영한 경험**이 대체 경로로 인정됩니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional experience troubleshooting and repairing enterprise server hardware in a production environment",
+   "short": "운영 중인 기업용 서버의 하드웨어 고장을 찾고 고친 실무 1년 이상 — 이 자리의 핵심 경험.",
+   "why": "업무①의 '부품 단위까지 좁히기'를 해 본 사람이어야 자동화 규칙도 맞게 짤 수 있습니다 {추론}. 기업용 서버는 ECC 메모리·BMC·이중 전원처럼 일반 PC 에 없는 부품과 기록이 있습니다.[11][12]",
+   "actually": {
+    "items": [
+     "메모리 오류 기록을 보고 어느 슬롯인지 찾기.[12]",
+     "디스크 SMART 값(재할당 섹터 등)으로 교체 여부 판단.[26]",
+     "BMC 의 이벤트 기록(SEL)에서 전원·팬·온도 사건 읽기.[28]",
+     "링크가 끊긴 NIC 에서 광 모듈·케이블·포트 중 무엇이 문제인지 가르기.[29]"
+    ]
+   },
+   "how_far": "'운영 환경'이 붙어 있어 집 PC 조립 경험은 보통 해당하지 않습니다 {추론}. 경험이 모자라면 아래 공부 순서의 1~2단계를 해 두고 면접에서 판정 근거를 숫자로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    11,
+    12,
+    26,
+    28,
+    29
+   ],
+   "study": [
+    "comptia-server",
+    "ulsah"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional experience administering Linux systems",
+   "short": "리눅스 서버 관리 실무 1년 이상 — 진단 도구·커널 로그·서비스 관리가 다 리눅스 위에 있어서.",
+   "why": "공고의 기술 목록 첫 줄이 리눅스이고, 우대사항의 진단 도구(EDAC·ipmitool·smartctl·nvme-cli·ethtool)가 모두 리눅스 도구입니다.[1]",
+   "level": {
+    "basic": "셸 · 파일 권한 · 패키지 · systemctl · journalctl · dmesg",
+    "work": "커널 로그 읽기 · /sys 아래 하드웨어 정보 · 디스크·파일시스템 · 네트워크 설정",
+    "team": "수천 대에 같은 명령을 안전히 돌리기 · 커널 오류 기록(MCE·EDAC) 해석 · 부팅·펌웨어 문제"
+   },
+   "how_far": "'administering'이라 쓰는 것을 넘어 **관리해 본** 수준입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ulsah",
+    "systems-perf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience writing scripts or software in at least one language, such as Python, Go, or Bash",
+   "short": "Python·Go·Bash 중 하나로 스크립트나 소프트웨어를 짜 본 경험 — 업무③ 자동화를 위해.",
+   "why": "공고는 이 자리를 '자동화가 먼저'인 자리라고 했고, 기술 목록에 Python·Go 가 있습니다.[1] Prometheus exporter 는 Go 와 Python 공식 라이브러리가 다 있습니다.[19]",
+   "how_far": "자격요건은 '하나 이상'이고, 우대사항은 Python·Go 로 운영 도구·서비스를 만든 경험입니다.[1] 최소선은 **명령 결과를 파싱해 판정하는 스크립트**(위 업무③ 예처럼)입니다 {추론}.",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "go-tour",
+    "prom-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed to support hardware around the world.",
+   "short": "전 세계 하드웨어를 받치느라 필요하면 늦게까지·주말에도 일해야 한다는 조건.",
+   "why": "서버가 여러 대륙·시간대에 있어 고장도 아무 때나 납니다.[1][8] 같은 Starlink 인프라 공고들에도 같은 문장이 있습니다.[2]",
+   "how_far": "조건입니다.[1] 얼마나 자주인지는 공개되지 않았으니 면접에서 묻습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to participate in an on-call rotation for hardware issues.",
+   "short": "하드웨어 장애 당직을 돌아가며 맡아야 한다.",
+   "why": "서버를 빼야 할 고장은 밤에도 생기고, 빼는 판단이 늦으면 서비스가 상합니다 {추론}. 구글 SRE 책은 당직 한 조가 감당할 사건 수를 제한하고 사건 뒤 돌아보기를 쓰라고 권합니다.[24]",
+   "how_far": "조건입니다.[1] 당직 주기·호출 수·보상은 공개되지 않았습니다 {추론}.",
+   "refs": [
+    1,
+    24
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel domestically and internationally to data centers and other Starlink sites as needed, and must hold or be able to obtain a valid passport.",
+   "short": "국내외 데이터센터·Starlink 현장으로 필요할 때 출장 가야 하고, 여권이 있거나 받을 수 있어야 한다.",
+   "why": "Starlink 가 연결된 데이터센터 시설은 33개 나라에 있습니다(2026-12-10 PeeringDB 조회).[8] 공고는 사무실 근무가 기본이지만 현장 팀과 시간을 보내는 것도 권한다고 적었습니다.[1]",
+   "how_far": "조건입니다. 출장 비율은 적혀 있지 않습니다 — 현장 전담인 Data Center Specialist 는 약 75% 입니다.[1][6]",
+   "refs": [
+    1,
+    6,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be able to work in data center environments for extended periods, including standing, kneeling, and working in loud, variable-temperature conditions.",
+   "short": "데이터센터 안에서 오래 서고 무릎 꿇고, 시끄럽고 온도가 들쭉날쭉한 곳에서 일할 수 있어야 한다.",
+   "why": "서버실은 냉각 팬 소음이 크고, 찬 통로와 뜨거운 통로의 온도가 다릅니다 {추론}. 랙 아래 칸 부품을 바꾸려면 무릎을 꿇어야 합니다 {추론}.",
+   "how_far": "신체 조건입니다.[1] 맞춤 조정이 필요하면 아래 안내 줄의 창구로 묻습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be able to lift, push, and pull 50lbs.",
+   "short": "50파운드(약 23kg)를 들고 밀고 당길 수 있어야 한다 — 서버·전원 장치를 옮기는 일.",
+   "why": "미국 산업안전연구원(NIOSH)의 들기 공식은 이상적인 자세에서 기준 무게를 51파운드(약 23kg)로 둡니다 — 공고의 50파운드는 그 언저리입니다.[45]",
+   "how_far": "신체 조건입니다.[1] 무거운 서버는 보통 두 사람이나 리프트로 옮깁니다 {추론}.",
+   "refs": [
+    1,
+    45
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원 가능(또는 국무부 허가).",
+   "why": "SpaceX 는 사업이 ITAR·EAR(미국 수출 통제 규정)을 받는다고 투자설명서에 적었습니다.[9] ITAR 에서는 미국 **안에서라도** 외국인에게 통제 기술 자료를 보여 주면 수출로 봅니다(간주 수출).[41]",
+   "actually": {
+    "items": [
+     "ITAR 의 '미국인'은 시민권자만이 아니라 영주권자와 법이 정한 보호 대상자까지다.[41]",
+     "한국 국적으로 취업 비자만 있으면 보통 지원할 수 없다 {추론}."
+    ]
+   },
+   "how_far": "한국에서 지원하는 개발자에게 **가장 큰 관문**입니다 {추론}. 국무부 허가 길이 적혀 있지만 회사가 받아 줄지는 공개되지 않았습니다.[1]",
+   "refs": [
+    1,
+    9,
+    41
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+   "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지합니다.[42]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1] ITAR 줄의 국적 조건은 차별 금지와 별개로 수출 법규에서 온 것입니다.[41] {추론}",
+   "refs": [
+    1,
+    41,
+    42
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애 등으로 면접에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+   "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획을 두게 돼 있고[43], SpaceX 는 미국 정부와 계약을 맺고 있습니다.[9]",
+   "how_far": "지원자가 채울 요건이 아닙니다. 맞춤 조정을 물을 창구가 있다는 안내입니다.[1]",
+   "refs": [
+    1,
+    9,
+    43
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "3+ years of experience operating a large server fleet in production data center environments",
+   "short": "데이터센터에서 큰 서버 무리를 3년 이상 운영해 본 경험 — 한 대가 아니라 수천 대를 다뤄 본 감각.",
+   "why": "공고는 '작은 팀이 아주 큰 서버 무리를 운영하게' 만드는 것이 목표라고 했습니다.[1] 서버가 많으면 '어디선가 늘 무언가 고장 나 있는' 상태가 평소이고, 구글의 창고 규모 컴퓨터 책은 이 전제를 설계의 출발점으로 둡니다.[46]",
+   "how_far": "자격요건(1년)보다 높은 우대선입니다.[1] 대수·사이트 수·한 해 교체 건수처럼 **규모를 숫자로** 말할 수 있으면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    46
+   ],
+   "study": [
+    "dc-computer"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience diagnosing and replacing server components such as CPUs, DIMMs, NVMe SSDs, NICs, transceivers, power supplies, and system boards",
+   "short": "CPU·메모리(DIMM)·NVMe SSD·NIC·광 모듈·전원 공급기·메인보드를 직접 진단하고 갈아 본 경험.",
+   "why": "업무①이 나열한 부품과 같습니다.[1] 부품마다 고장 신호가 다릅니다.",
+   "actually": {
+    "items": [
+     "**메모리** — 같은 슬롯의 수정 가능 오류(CE)가 늘거나 수정 불가 오류(UE)가 한 번이라도 나면 교체 후보. 구글 연구는 오류가 고장 난 칩에서 되풀이되는 경우가 대부분이라고 봤다.[12][14]",
+     "**SSD** — 구글의 6년 현장 연구는 원시 비트 오류율이 수정 불가 오류를 예측하지 못하고, 플래시가 하드디스크보다 교체율은 낮지만 수정 불가 오류는 더 잦다고 봤다.[15] SMART·NVMe 상태 기록(마모·예비 블록·미디어 오류)을 함께 본다.[26][27]",
+     "**CPU** — machine check 기록, 그리고 기록 없이 계산이 틀리는 결함(SDC).[13][17]",
+     "**NIC·광 모듈** — 링크 오류 카운터와 모듈의 광 세기(아래 네트워크 줄).[29]",
+     "**전원 공급기** — 이중 전원 중 하나가 죽어도 서버는 돈다. BMC 이벤트에서만 보인다.[28]"
+    ]
+   },
+   "how_far": "부품을 갈아 끼우는 손기술보다 **'이 신호면 이 부품'을 근거와 함께 판정하는 능력**이 이 자리의 무게입니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    13,
+    14,
+    15,
+    17,
+    26,
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "comptia-server",
+    "kernel-edac"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with out-of-band management and baseboard management controllers (e.g., HPE iLO, Dell iDRAC, OpenBMC) using Redfish and IPMI",
+   "short": "HPE iLO·Dell iDRAC·OpenBMC 같은 BMC 를 Redfish·IPMI 로 원격 관리해 본 경험.",
+   "why": "서버가 지구 곳곳에 있으니 전원을 켜고 끄거나 센서를 읽는 일은 운영체제가 죽어도 되는 별도 길(out-of-band)로 해야 합니다 {추론}. 업무③의 exporter 가 바로 이 길로 지표를 읽습니다.[1]",
+   "actually": {
+    "items": [
+     "**IPMI** — 오래된 표준. ipmitool 로 센서·이벤트 기록(SEL)·전원을 다룬다.[28] Prometheus 용 원격 IPMI exporter 가 있다.[22]",
+     "**Redfish** — DMTF 가 만든 새 표준(1.0 은 2015년). HTTPS 위 JSON 이라 일반 웹 API 처럼 다룬다. OpenBMC 같은 오픈소스 BMC 도 쓴다.[11]",
+     "**자동화 도구** — OpenStack Ironic 은 Redfish 로 베어메탈 서버를 켜고 끄며 `/redfish/v1/Systems/1` 같은 경로로 서버를 가리킨다.[37] Metal3 는 이를 쿠버네티스 안으로 가져온다.[36]",
+     "**제조사 차이** — iLO·iDRAC 은 같은 Redfish 라도 제조사 확장 칸이 다르다. 공고가 상용 서버와 자체 설계 서버를 다 다룬다고 한 만큼 이 차이를 흡수하는 코드가 필요하다 {추론}.[1]"
+    ]
+   },
+   "how_far": "실제 BMC 가 없어도 DMTF 의 Redfish 가짜 서버(mockup server)로 연습할 수 있습니다.[47]",
+   "refs": [
+    1,
+    11,
+    22,
+    28,
+    36,
+    37,
+    47
+   ],
+   "study": [
+    "redfish-mockup",
+    "dmtf-redfish"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency with Linux hardware diagnostics, such as kernel and machine check logs, EDAC, ipmitool, smartctl, nvme-cli, ethtool, etc",
+   "short": "커널·machine check 로그, EDAC, ipmitool, smartctl, nvme-cli, ethtool 로 리눅스에서 하드웨어를 진단하는 능숙함.",
+   "why": "업무①의 '부품까지 좁히기'에 쓰는 도구 목록입니다.[1]",
+   "actually": {
+    "items": [
+     "**커널·MCE 로그** — CPU 가 찾은 내부 하드웨어 오류. 고칠 수 있는 것은 기록만, 못 고치는 것은 보통 machine check(흔히 패닉)를 낸다.[13]",
+     "**EDAC** — 메모리 컨트롤러가 찾은 ECC 오류를 수정 가능·수정 불가·치명 등으로 나눠 센다.[12] rasdaemon 이 이 사건을 기록한다.[30]",
+     "**ipmitool** — BMC 의 센서·이벤트 기록·전원.[28]",
+     "**smartctl** — 디스크의 SMART 자가 진단 값.[26]",
+     "**nvme-cli** — NVMe SSD 의 상태 기록(smart-log)·펌웨어.[27]",
+     "**ethtool** — NIC 링크 상태·통계, `-m` 으로 광 모듈의 EEPROM 과 광 진단 정보.[29]"
+    ]
+   },
+   "level": {
+    "basic": "명령을 치고 값을 읽는다",
+    "work": "값의 정상 범위와 교체 문턱을 안다",
+    "team": "출력을 파싱해 수천 대에서 자동으로 판정·티켓을 만든다 {추론}"
+   },
+   "refs": [
+    1,
+    12,
+    13,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "study": [
+    "kernel-edac",
+    "systems-perf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Software development experience in Python or Go, including building production tools, services, and automation",
+   "short": "Python·Go 로 운영 도구·서비스·자동화를 실제로 만들어 운영해 본 경험.",
+   "why": "자격요건의 '스크립트 하나'보다 높은 선 — 다른 사람이 매일 쓰는 도구를 만든 경험입니다.[1] 업무③의 exporter·자동 빼기·부품 추적이 모두 상시 도는 서비스입니다.[1]",
+   "how_far": "상시 도는 도구는 테스트·배포·자기 지표·실패 시 안전한 기본값(예: 판정이 애매하면 빼지 않고 사람에게)이 필요합니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "go-tour",
+    "prom-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building monitoring and alerting with Prometheus, Grafana, and Alertmanager, including writing custom exporters",
+   "short": "Prometheus·Grafana·Alertmanager 로 감시·경보를 만들고, 직접 exporter 를 짜 본 경험.",
+   "why": "같은 Starlink 조직의 관측 SRE 공고도 Prometheus 계열 도구를 적었고[1], 업무③이 BMC·Redfish exporter 를 직접 언급합니다.[1]",
+   "actually": {
+    "items": [
+     "**exporter** — 다른 시스템의 값을 Prometheus 형식으로 바꿔 내놓는 작은 서버. 한 exporter 는 한 대상만, 값은 매번 긁을 때 새로 읽는 것이 권장이다.[19]",
+     "**Alertmanager** — 경보를 묶고, 누르고, 조용히 하고, 보낸다.[20]",
+     "**Grafana** — 고장률·MTTR·밀린 건 대시보드(우대사항 마지막 줄과 이어진다).[1]"
+    ]
+   },
+   "refs": [
+    1,
+    19,
+    20
+   ],
+   "study": [
+    "prom-up-running",
+    "prom-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience operating Kubernetes clusters, including node lifecycle tasks such as cordoning, draining, and replacing nodes",
+   "short": "쿠버네티스 클러스터 운영 — 특히 노드를 막고(cordon) 비우고(drain) 갈아 끼우는 일.",
+   "why": "업무①의 '서비스에서 안전히 빼기'가 쿠버네티스에서는 cordon·drain 입니다.[1][18]",
+   "actually": {
+    "items": [
+     "`kubectl cordon` — 새 작업이 이 노드로 안 오게 표시.[18]",
+     "`kubectl drain --ignore-daemonsets` — 돌던 작업을 옮긴다. PodDisruptionBudget 을 지켜서 한꺼번에 너무 많이 내리지 않는다.[18]",
+     "drain 뒤에야 물리 서버를 끄는 것이 안전하다.[18]",
+     "수리 후 `kubectl uncordon` 으로 다시 받는다 {추론}."
+    ]
+   },
+   "how_far": "클러스터 자체 운영은 다른 SRE 팀 몫일 수 있습니다 {추론}. 이 자리는 **노드의 수명 주기 작업**을 자동화하는 수준이면 됩니다.[1]",
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "k8s-drain"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with server networking, including NICs, optics, cabling, and link-level troubleshooting",
+   "short": "NIC·광 모듈·케이블과 링크 단계 문제를 푸는 서버 네트워크 경험.",
+   "why": "링크가 끊겼을 때 원인은 NIC·광 모듈·케이블·스위치 포트 어디든 될 수 있고, 그중 서버 쪽까지가 이 자리의 몫입니다 {추론}.",
+   "actually": {
+    "items": [
+     "광 모듈 EEPROM 의 송수신 광 세기를 ethtool 로 읽는다.[29]",
+     "광 손실 예산 — 커넥터·접속마다 손실이 쌓이므로 받은 빛이 수신 감도보다 커야 한다.[35]",
+     "링크 오류 카운터(CRC 등)가 늘면 케이블·모듈 교체 후보 {추론}."
+    ]
+   },
+   "refs": [
+    29,
+    35
+   ],
+   "study": [
+    "foa-online"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience managing vendor support cases, RMAs, and warranty processes, and coordinating remote hands across multiple data centers and time zones",
+   "short": "공급사 지원 건·RMA·보증 처리와 여러 데이터센터·시간대의 대행 인력 조율 경험.",
+   "why": "업무②와 같은 일입니다.[1]",
+   "how_far": "같은 고장을 몇 번 반송했는지, 보증 기간이 남았는지를 부품 추적 기록에서 바로 뽑을 수 있게 하면 이 일이 빨라집니다 {추론}.",
+   "refs": [
+    1,
+    34
+   ],
+   "study": [
+    "uptime-mops"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with firmware management, TPM enrollment, secure boot, UEFI, and server provisioning at scale",
+   "short": "펌웨어 관리·TPM 등록·Secure Boot·UEFI·대규모 서버 설치(provisioning)에 익숙함.",
+   "why": "새 서버를 들이거나 수리한 서버를 되돌릴 때 펌웨어·보안 부팅 상태가 기준과 같아야 합니다(업무⑥).[1]",
+   "actually": {
+    "items": [
+     "**펌웨어 관리** — 리눅스에서는 공급사가 펌웨어를 올리는 공개 창구(LVFS)와 fwupd 가 있다. 서버는 BMC·Redfish 로 올리기도 한다.[38][37]",
+     "**UEFI·Secure Boot** — 펌웨어가 서명된 부트로더만 실행하게 하는 장치.[39]",
+     "**TPM** — 키와 부팅 측정값을 담는 보안 칩. 표준은 TCG 가 낸다.[40] '등록(enrollment)'은 그 서버의 TPM 을 회사 신뢰 목록에 올리는 절차다 {추론}.",
+     "**대규모 설치** — 네트워크 부팅 → OS 설치 → 설정 → 클러스터 참가를 사람 손 없이. Metal3·Ironic 같은 도구가 이 길을 쓴다.[36][37]"
+    ]
+   },
+   "refs": [
+    1,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "study": [
+    "metal3",
+    "arch-secureboot"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing operational workflows in ticketing systems, and building dashboards for operational metrics such as MTTR and backlog size",
+   "short": "티켓 시스템에서 운영 흐름을 설계하고, MTTR·밀린 건 같은 운영 지표 대시보드를 만든 경험.",
+   "why": "업무④의 지표는 티켓에 '언제 무엇이 일어났나'가 단계별로 찍혀 있어야 셀 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "티켓 상태를 '분류 · 부품 대기 · 출입 대기 · 공급사 대기 · 검증 · 복귀'처럼 나눠야 어디서 시간이 새는지 보인다 {추론}.",
+     "MTTR 의 세 가지 정의를 대시보드에서 섞지 않는다.[25]"
+    ]
+   },
+   "refs": [
+    25
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with server hardware qualification, burn-in testing, or new product introduction",
+   "short": "서버 하드웨어 인증(qualification)·burn-in 시험·새 제품 도입(NPI) 경험.",
+   "why": "업무⑥과 같은 일입니다.[1] Meta 는 출하 전 시험만으로는 SDC 를 다 못 거르고, 정비 때 잠깐씩 시험하는 방식(Fleetscanner)과 운영 중 시험(ripple)을 함께 써야 한다고 정리했습니다 — 운영 중 시험이 15일 안에 결함의 70% 를 찾았다고 합니다.[17]",
+   "how_far": "burn-in 시간·합격 기준은 팀과 하드웨어 엔지니어링이 정합니다 {추론}. 이 자리는 시험을 **자동으로 돌리고 결과를 서버 기록에 남기는** 쪽입니다 {추론}.",
+   "refs": [
+    1,
+    17,
+    31,
+    32
+   ],
+   "study": [
+    "meta-sdc",
+    "dc-computer"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication skills, with the ability to drive work to completion across teams, vendors, and time zones",
+   "short": "글·말로 소통을 잘하고, 팀·공급사·시간대를 넘어 일을 끝까지 몰고 가는 능력.",
+   "why": "업무②(공급사·현장)와 업무⑤(런북·교육)가 모두 다른 사람이 움직여야 끝나는 일입니다.[1]",
+   "how_far": "영어 문서·메일·통화가 일상입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work in a fast-paced environment and manage multiple concurrent repairs across regions",
+   "short": "빠르게 돌아가는 환경에서 여러 지역의 수리를 동시에 관리하는 능력.",
+   "why": "Starlink 서버는 여러 나라에 있고[8], 공고는 서버 무리가 빠르게 늘고 있다고 적었습니다.[1]",
+   "how_far": "동시에 열린 수리 건을 한눈에 보는 도구(업무④의 대시보드)가 있어야 가능합니다 {추론}.",
+   "refs": [
+    1,
+    8
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "손으로 하던 일을 두 번째부터 스크립트로 만드는 사람 — 공고가 '자동화가 먼저'라고 적었다[1]",
+   "서버를 열어 본 경험과 코드를 둘 다 가진 사람",
+   "공급사·현장 인력에게 메일 한 통으로 일을 끝내게 만드는 글솜씨[1]",
+   "고장 숫자를 모아 '이 부품을 바꾸자'고 설득하는 걸 즐기는 사람[1]"
+  ],
+  "hard": [
+   "당직·주말·해외 출장이 조건이다[1]",
+   "미국 시민·영주권자 등만 지원 가능(ITAR)[1]",
+   "50파운드 들기·소음 속 장시간 작업 같은 신체 조건이 있다[1]",
+   "새 기능을 만드는 개발보다 고장과 운영이 일의 중심이다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 DIMM 슬롯에서 수정 가능 오류가 하루 400건 나왔어요. 어떻게 하겠어요?",
+   "a": "오류가 고장 칩에서 되풀이된다는 현장 연구와 EDAC 판정.[12][14]"
+  },
+  {
+   "q": "쿠버네티스 노드의 메모리를 바꾸려면 어떤 순서로 빼고 되돌리나요?",
+   "a": "cordon·drain·PodDisruptionBudget.[18]"
+  },
+  {
+   "q": "MTTR 이 지난달보다 늘었습니다. 무엇부터 보겠어요?",
+   "a": "응답·수리·복구를 나누고 p50·p90 을 보는 업무④.[1][25]"
+  },
+  {
+   "q": "운영체제가 멈춘 서버의 전원 공급기 상태는 어떻게 아나요?",
+   "a": "BMC·Redfish·IPMI 의 out-of-band 길.[11][28]"
+  },
+  {
+   "q": "burn-in 을 통과한 CPU 가 운영 중에 계산을 틀리면 어떻게 잡나요?",
+   "a": "Meta 의 SDC 운영 중 시험.[17]"
+  }
+ ],
+ "caveat": "Starlink 서버 하드웨어 팀이 직접 한 발표·글은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고와 같은 Starlink 조직의 다른 공고들, SpaceX 투자설명서, Starlink 가 관리하는 PeeringDB 기록이고, 진단·자동화·지표의 실제 모습은 리눅스 커널·Kubernetes·Prometheus·DMTF 계열 공식 문서와 구글·Meta·Backblaze 의 공개 현장 자료로 '보통 이런 것'을 보였습니다. 교체 문턱·MTTR 예시 숫자는 모두 가상입니다. 원화 막대는 1달러 1,375원 가정입니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (구글 SRE 책)",
+   "by": "Beyer · Jones · Petoff · Murphy 엮음 · O'Reilly · 2016 (무료 공개본)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "고역(toil) 줄이기·당직·경보·사후 검토 장. 업무③~⑤의 '왜 자동화하나'를 한 권으로."
+  },
+  {
+   "id": "dc-computer",
+   "title": "The Datacenter as a Computer: Designing Warehouse-Scale Machines (3판)",
+   "by": "Luiz André Barroso · Urs Hölzle · Parthasarathy Ranganathan · Springer",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://link.springer.com/book/10.1007/978-3-031-01761-2",
+   "why": "수천 대 서버에서 고장이 평소인 세상 — 고장·수리·가용성 장이 업무①⑥과 우대 첫 줄의 배경."
+  },
+  {
+   "id": "comptia-server",
+   "title": "CompTIA Server+ (SK0-005)",
+   "by": "CompTIA",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.comptia.org/en-us/certifications/server/",
+   "why": "서버 부품·RAID·BMC·전원·냉각·고장 진단의 시험 범위. 자격요건 둘째 줄의 경험이 없을 때 뼈대로."
+  },
+  {
+   "id": "ulsah",
+   "title": "UNIX and Linux System Administration Handbook (5판)",
+   "by": "Evi Nemeth 외 · Addison-Wesley · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.informit.com/store/unix-and-linux-system-administration-handbook-9780134277554",
+   "why": "리눅스 관리 실무 1년 요건 — 부팅·디스크·로그·네트워크·자동화를 실제 운영 관점에서."
+  },
+  {
+   "id": "systems-perf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "why": "CPU·메모리·디스크·네트워크를 리눅스 도구로 들여다보는 법. 하드웨어 진단 우대 줄의 바탕."
+  },
+  {
+   "id": "kernel-edac",
+   "title": "Linux 커널 문서 — EDAC · x86 machine check",
+   "by": "kernel.org",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.kernel.org/driver-api/edac.html",
+   "why": "메모리·CPU 오류가 커널에서 어떻게 분류되고 세어지나. 업무③ 진단 자동화의 원재료."
+  },
+  {
+   "id": "prom-up-running",
+   "title": "Prometheus: Up & Running (2판)",
+   "by": "Julien Pivotto · Brian Brazil · O'Reilly · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/prometheus-up/9781098131135/",
+   "why": "exporter·PromQL·경보 규칙·Alertmanager. 업무③④의 감시·지표."
+  },
+  {
+   "id": "prom-docs",
+   "title": "Prometheus 공식 문서 — Writing exporters · Alertmanager",
+   "by": "prometheus.io",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://prometheus.io/docs/instrumenting/writing_exporters/",
+   "why": "직접 exporter 를 짤 때의 규칙(한 exporter 한 대상, 지표 이름)."
+  },
+  {
+   "id": "redfish-mockup",
+   "title": "DMTF Redfish-Mockup-Server",
+   "by": "DMTF · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/DMTF/Redfish-Mockup-Server",
+   "why": "실제 서버 없이 Redfish 응답을 내는 가짜 서버. BMC exporter 를 집에서 연습하는 길."
+  },
+  {
+   "id": "dmtf-redfish",
+   "title": "DMTF Redfish 표준",
+   "by": "DMTF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "why": "Redfish 스펙·스키마 원문. 제조사마다 다른 칸을 맞출 때 기준."
+  },
+  {
+   "id": "k8s-drain",
+   "title": "Kubernetes 문서 — Safely Drain a Node / 노드",
+   "by": "kubernetes.io",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/",
+   "why": "cordon·drain·PodDisruptionBudget — 서비스에서 안전히 빼는 절차."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "Prometheus·쿠버네티스 생태계 도구가 대부분 Go 다. 공고 기술 목록의 Go 를 시작하는 곳."
+  },
+  {
+   "id": "meta-sdc",
+   "title": "Detecting silent errors in the wild",
+   "by": "Engineering at Meta · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://engineering.fb.com/2022/03/17/production-engineering/silent-errors/",
+   "why": "출하 전 burn-in 만으로 부족한 이유와 운영 중 시험 — 업무⑥의 검사 설계."
+  },
+  {
+   "id": "metal3",
+   "title": "Metal3 문서",
+   "by": "Metal3 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://book.metal3.io/",
+   "why": "베어메탈 서버 설치를 Redfish 로 자동화하는 실제 구조. 대규모 provisioning 우대 줄."
+  },
+  {
+   "id": "arch-secureboot",
+   "title": "ArchWiki — UEFI Secure Boot",
+   "by": "ArchWiki",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot",
+   "why": "서명된 부트로더·키 등록이 실제로 어떻게 돌아가나."
+  },
+  {
+   "id": "uptime-mops",
+   "title": "Roundtable recap: MOPs, SOPs and EOPs",
+   "by": "Uptime Institute",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "why": "업무⑤ MOP 가 데이터센터 업계에서 무엇인지."
+  },
+  {
+   "id": "foa-online",
+   "title": "FOA Online Fiber Optic Reference Guide",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.thefoa.org/tech/ref/contents.html",
+   "why": "광 모듈·손실 예산·커넥터 청소 — 서버 네트워크 우대 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "서버 부품과 고장 신호",
+   "time": "2~3주",
+   "goal": "CPU·메모리·SSD·NIC·전원 공급기마다 어떤 기록이 고장을 알리는지 말할 수 있다.",
+   "resources": [
+    "comptia-server",
+    "kernel-edac",
+    "dc-computer"
+   ],
+   "task": "이 풀이의 '실제로는' 중 부품별 신호를 표 하나(부품 · 보는 명령 · 교체 문턱 · 근거)로 다시 정리하고, 집 리눅스에서 smartctl·nvme-cli·ethtool 출력을 직접 찍어 칸을 채운다."
+  },
+  {
+   "title": "리눅스 진단 자동화",
+   "time": "2주",
+   "goal": "명령 출력을 파싱해 '정상 · 지켜보기 · 교체'를 판정하는 스크립트를 만든다.",
+   "resources": [
+    "ulsah",
+    "systems-perf"
+   ],
+   "task": "가상 EDAC·SMART 값 파일 30개를 만들어(서버 30대 가정) 판정 결과와 근거를 JSON 티켓으로 내는 Python 스크립트를 짠다."
+  },
+  {
+   "title": "BMC·Redfish exporter 와 경보",
+   "time": "2~3주",
+   "goal": "BMC 지표를 Prometheus 로 모으고 경보를 울리고 조용히 할 수 있다.",
+   "resources": [
+    "redfish-mockup",
+    "prom-up-running",
+    "prom-docs",
+    "go-tour"
+   ],
+   "task": "Redfish 가짜 서버를 띄우고, 온도·전원 상태를 읽는 exporter 를 Go 나 Python 으로 짠다. Prometheus 경보 규칙 하나와 Alertmanager silence 를 API 로 걸고 푸는 스크립트를 붙인다."
+  },
+  {
+   "title": "빼기 → 수리 → 복귀 한 바퀴",
+   "time": "2주",
+   "goal": "kind 같은 로컬 쿠버네티스에서 노드를 자동으로 빼고 되돌리며 단계 시각을 기록한다.",
+   "resources": [
+    "k8s-drain",
+    "sre-book"
+   ],
+   "task": "로컬 클러스터 노드 3개에 PodDisruptionBudget 을 건 앱을 띄우고, '판정 → cordon → drain → (가짜 수리) → 검증 → uncordon' 을 도는 스크립트와 단계별 시각 기록을 만든 뒤 위 예처럼 MTTR p50·p90 을 낸다."
+  },
+  {
+   "title": "인증·burn-in·보안 부팅 (선택)",
+   "time": "계속",
+   "goal": "새 서버를 받아들이는 검사 목록을 설계할 수 있다.",
+   "resources": [
+    "meta-sdc",
+    "metal3",
+    "arch-secureboot"
+   ],
+   "task": "가상 서버 기종 둘의 고장 기록(가상)으로 부품별 연간 고장률을 비교하는 한 쪽짜리 보고서와, burn-in·펌웨어 버전·Secure Boot 상태를 확인하는 검사 목록을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급 **Level 1 연 13만 5천~16만 달러, Level 2 연 15만 5천~19만 5천 달러**(호손). 주식·보너스는 따로.",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "연 $135,000 ~ $160,000",
+    "amount": 18563,
+    "basis": "공고 · 2026년",
+    "note": "공고 원문의 기본급 범위. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "연 $155,000 ~ $195,000",
+    "amount": 21313,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 둘째 등급. 막대는 하한 [1]"
+   },
+   {
+    "label": "Site Reliability Engineer (Starlink) · 호손",
+    "value": "연 $135,000 ~ $195,000 (Level 1~2)",
+    "amount": 18563,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 조직의 서비스 SRE. 막대는 하한 [4]"
+   },
+   {
+    "label": "Infrastructure Engineer (Starlink) · 팰로앨토",
+    "value": "연 $150,000 ~ $210,000 (Level 1~2)",
+    "amount": 20625,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 SRE 조직의 인프라 자리. 막대는 하한 [5]"
+   },
+   {
+    "label": "Sr. Hardware / Infrastructure SRE (Starlink) · 레드먼드 Level 3",
+    "value": "연 $165,000 ~ $230,000",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "하드웨어 수명 주기를 맡는 선임 자리(학사+5년). 막대는 하한 [2]"
+   },
+   {
+    "label": "Data Center Specialist (Starlink) · 현장직",
+    "value": "시간당 $34 ~ $51 (연 환산 약 $70,700~$106,100)",
+    "amount": 9725,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "PoP 현장에서 부품을 다루는 시급제 자리. 연 환산은 주 40시간 × 52주 계산값, 막대는 하한 [6]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사의 공고에 급여 범위를 적게 해서 이 공고에도 숫자가 있습니다 [44]. 실제 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 공고가 적었고, 주식·장기 현금 보상·재량 보너스는 '대상이 될 수 있다'고만 적혀 금액이 없습니다 [1]. 회사 평균 급여 공시는 투자설명서에 없어 싣지 않았습니다 [9]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단을 옮겼다(2026-12 수집) [1]. 같은 문단의 워싱턴주 병가·레드먼드 통근 셔틀은 호손 근무에는 해당하지 않아 뺐다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "note": "공고 근무지는 'Hawthorne, CA' 이고, 주로 사무실 근무이며 데이터센터 현장 출장이 있다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [10]. 2026년 투자설명서의 회사 주소는 텍사스 스타베이스다 [9]."
+ },
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Server Hardware Systems Engineer (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8934140002?gh_jid=8934140002",
+   "kind": "posting",
+   "date": "2026-12-11 처음 수집",
+   "note": "Starlink SRE 팀, 업무 6·자격 10·우대 14, Level 1~2 기본급, 복리후생, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Sr. Hardware / Infrastructure Site Reliability Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8573251002?gh_jid=8573251002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 조직 선임 자리 — 학사+5년 또는 7년, 하드웨어 수명 주기 전체, Level 3 $165,000~$230,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Data Engineer, Hardware Reliability (Starlink) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957339002?gh_jid=8957339002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "고객 단말 고장 예측·필드 반품 데이터로 설계·교체 결정 — 서버가 아니라 단말 쪽"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8886620002",
+   "kind": "posting",
+   "date": "2026-12-12 처음 수집",
+   "note": "Level 1~2 $135,000~$195,000 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Infrastructure Engineer (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966178002?gh_jid=8966178002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "Level 1 $150,000~$175,000 · Level 2 $170,000~$210,000 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Data Center Specialist (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8961141002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "PoP 코로케이션 현장직, 출장 약 75%, 시급 $34~$51 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Starlink Performance & Reliability (ITU 워크숍 발표)",
+   "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20251204/Documents/David%20Goldman.pdf",
+   "kind": "company",
+   "date": "2025-12",
+   "note": "고객 800만 이상·위성 9,000기 이상 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 8,
+   "title": "PeeringDB · SpaceX Starlink (AS14593)",
+   "url": "https://www.peeringdb.com/net/18747",
+   "kind": "company",
+   "date": "2026-12-10 조회",
+   "note": "Starlink 가 직접 관리하는 기록 — 연결 시설 65곳(33개 나라) · 같은 회사 다른 풀이에서 센 값"
+  },
+  {
+   "n": 9,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "ITAR/EAR, 직원 평균 급여 없음 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 10,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 11,
+   "title": "Wikipedia · Redfish (specification)",
+   "url": "https://en.wikipedia.org/wiki/Redfish_(specification)",
+   "kind": "reference",
+   "note": "DMTF 의 RESTful 서버 관리 표준, 1.0 은 2015-08, OpenBMC·Ironic·Ansible 이 쓴다"
+  },
+  {
+   "n": 12,
+   "title": "Linux 커널 문서 · EDAC",
+   "url": "https://docs.kernel.org/driver-api/edac.html",
+   "kind": "reference",
+   "note": "수정 가능·수정 불가·지연·치명 오류 구분, rank 별 ce_count"
+  },
+  {
+   "n": 13,
+   "title": "Linux 커널 문서 · x86-64 machine check sysfs",
+   "url": "https://docs.kernel.org/arch/x86/x86_64/machinecheck.html",
+   "kind": "reference",
+   "note": "수정 불가 오류는 보통 machine check(흔히 패닉), 수정된 것은 기록"
+  },
+  {
+   "n": 14,
+   "title": "Schroeder · Pinheiro · Weber · DRAM Errors in the Wild: A Large-Scale Field Study (구글)",
+   "url": "https://research.google/pubs/dram-errors-in-the-wild-a-large-scale-field-study/",
+   "kind": "reference",
+   "date": "2009",
+   "note": "2.5년 현장 측정, DIMM 의 8% 넘게가 해마다 오류, 고장 난 칩의 되풀이 오류가 대부분"
+  },
+  {
+   "n": 15,
+   "title": "Schroeder · Lagisetty · Merchant · Flash Reliability in Production (FAST '16)",
+   "url": "https://www.usenix.org/conference/fast16/technical-sessions/presentation/schroeder",
+   "kind": "reference",
+   "date": "2016",
+   "note": "원시 비트 오류율은 수정 불가 오류를 예측 못 함, 플래시는 교체율 낮고 수정 불가 오류 잦음"
+  },
+  {
+   "n": 16,
+   "title": "Backblaze · Hard Drive Test Data (Drive Stats)",
+   "url": "https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data",
+   "kind": "reference",
+   "date": "2026 Q3",
+   "note": "디스크 369,682개 · 고장 1,170 · AFR 1.30%, 누적 1.41%"
+  },
+  {
+   "n": 17,
+   "title": "Engineering at Meta · Detecting silent errors in the wild",
+   "url": "https://engineering.fb.com/2022/03/17/production-engineering/silent-errors/",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "공급사 몇 시간·조립사 며칠 시험, Fleetscanner(정비 때 시험)·ripple(운영 중 시험), 15일 안에 70%"
+  },
+  {
+   "n": 18,
+   "title": "Kubernetes 문서 · Safely Drain a Node",
+   "url": "https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/",
+   "kind": "reference",
+   "note": "drain 은 PodDisruptionBudget 을 지킨다, 그 뒤 물리 서버를 꺼도 안전"
+  },
+  {
+   "n": 19,
+   "title": "Prometheus · Writing exporters",
+   "url": "https://prometheus.io/docs/instrumenting/writing_exporters/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Prometheus · Alertmanager",
+   "url": "https://prometheus.io/docs/alerting/latest/alertmanager/",
+   "kind": "reference",
+   "note": "묶기·억제·조용히 하기·보내기"
+  },
+  {
+   "n": 21,
+   "title": "GitHub · prometheus/node_exporter",
+   "url": "https://github.com/prometheus/node_exporter",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "GitHub · prometheus-community/ipmi_exporter",
+   "url": "https://github.com/prometheus-community/ipmi_exporter",
+   "kind": "reference",
+   "note": "원격 IPMI exporter"
+  },
+  {
+   "n": 23,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "고역 = 손으로, 되풀이, 자동화 가능, 서비스와 같이 선형으로 늘어나는 일 · SRE 시간의 50% 아래 목표"
+  },
+  {
+   "n": 24,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "note": "구글의 방식, SpaceX 규칙 아님"
+  },
+  {
+   "n": 25,
+   "title": "Atlassian · Common incident management metrics",
+   "url": "https://www.atlassian.com/incident-management/kpis/common-metrics",
+   "kind": "reference",
+   "note": "MTTR 의 네 가지 뜻 — repair·recovery·resolve·respond"
+  },
+  {
+   "n": 26,
+   "title": "smartmontools",
+   "url": "https://www.smartmontools.org/",
+   "kind": "reference",
+   "note": "smartctl — 디스크 SMART"
+  },
+  {
+   "n": 27,
+   "title": "GitHub · linux-nvme/nvme-cli",
+   "url": "https://github.com/linux-nvme/nvme-cli",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "GitHub · ipmitool",
+   "url": "https://github.com/ipmitool/ipmitool",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "ethtool(8) 매뉴얼",
+   "url": "https://man7.org/linux/man-pages/man8/ethtool.8.html",
+   "kind": "reference",
+   "note": "-m: SFP+·QSFP 모듈 EEPROM 과 광 진단 정보"
+  },
+  {
+   "n": 30,
+   "title": "GitHub · mchehab/rasdaemon",
+   "url": "https://github.com/mchehab/rasdaemon",
+   "kind": "reference",
+   "note": "EDAC 추적 사건으로 메모리 오류를 기록하는 RAS 도구"
+  },
+  {
+   "n": 31,
+   "title": "GitHub · stressapptest",
+   "url": "https://github.com/stressapptest/stressapptest",
+   "kind": "reference",
+   "note": "구글이 써 온 메모리·입출력 부하 시험"
+  },
+  {
+   "n": 32,
+   "title": "GitHub · axboe/fio",
+   "url": "https://github.com/axboe/fio",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Uptime Institute · Roundtable recap: MOPs, SOPs and EOPs",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "kind": "reference",
+   "note": "SpaceX 의 실제 MOP 형식은 공개되지 않았다"
+  },
+  {
+   "n": 34,
+   "title": "Equinix 문서 · Smart Hands",
+   "url": "https://docs.equinix.com/smart-hands/",
+   "kind": "reference",
+   "note": "코로케이션 현장 대행 상품 — Starlink 가 쓴다는 뜻 아님"
+  },
+  {
+   "n": 35,
+   "title": "FOA · Loss Budget",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "Metal3 문서(book.metal3.io)",
+   "url": "https://book.metal3.io/",
+   "kind": "reference",
+   "note": "베어메탈 서버를 쿠버네티스 자원으로 — Ironic·Redfish"
+  },
+  {
+   "n": 37,
+   "title": "OpenStack Ironic · Redfish driver",
+   "url": "https://docs.openstack.org/ironic/latest/admin/drivers/redfish.html",
+   "kind": "reference",
+   "note": "/redfish/v1/Systems/1 같은 경로로 BMC 의 서버를 가리킨다"
+  },
+  {
+   "n": 38,
+   "title": "LVFS · Linux Vendor Firmware Service",
+   "url": "https://fwupd.org/",
+   "kind": "reference",
+   "note": "공급사가 펌웨어를 올리는 공개 창구, fwupd"
+  },
+  {
+   "n": 39,
+   "title": "ArchWiki · UEFI Secure Boot",
+   "url": "https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "Trusted Computing Group · TPM Library Specification",
+   "url": "https://trustedcomputinggroup.org/resource/tpm-library-specification/",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "간주 수출, 미국인의 범위"
+  },
+  {
+   "n": 42,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 43,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"
+  },
+  {
+   "n": 44,
+   "title": "California DIR · California Equal Pay Act FAQ",
+   "url": "https://www.dir.ca.gov/dlse/California_Equal_Pay_Act.htm",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사는 공고에 급여 범위(Lab. Code § 432.3)"
+  },
+  {
+   "n": 45,
+   "title": "NIOSH · Applications Manual for the Revised NIOSH Lifting Equation (94-110)",
+   "url": "https://www.cdc.gov/niosh/docs/94-110/",
+   "kind": "reference",
+   "note": "기준 무게 51파운드(23kg)"
+  },
+  {
+   "n": 46,
+   "title": "Barroso · Hölzle · Ranganathan · The Datacenter as a Computer (3판)",
+   "url": "https://link.springer.com/book/10.1007/978-3-031-01761-2",
+   "kind": "reference",
+   "date": "2018",
+   "note": "구글 창고 규모 컴퓨터, 오픈 액세스"
+  },
+  {
+   "n": 47,
+   "title": "GitHub · DMTF/Redfish-Mockup-Server",
+   "url": "https://github.com/DMTF/Redfish-Mockup-Server",
+   "kind": "reference",
+   "note": "Redfish 요청에 답하는 가짜 서버"
+  }
+ ]
+}
