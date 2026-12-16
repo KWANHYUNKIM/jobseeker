@@ -1,0 +1,734 @@
+{
+ "id": "spacex-starlink-principal-polymers-engineer",
+ "company": "SpaceX",
+ "role": "Principal Materials Engineer, Polymers",
+ "team": "Starlink(위성 인터넷) 소비자 하드웨어 — 텍사스 배스트롭 공장에서 집집마다 보내는 안테나·라우터의 플라스틱·고무·접착제를 맡는 수석 재료 엔지니어",
+ "jobs": [
+  "ats-greenhouse:spacex:8966381002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타링크 안테나·라우터 같은 **소비자 기기에 들어가는 플라스틱·고무(엘라스토머)·접착제**를 고르고, 시험하고, 사출 성형 부품을 시제품에서 양산까지 끌고 가고, 고장이 나면 원인을 밝히는 자리입니다.[1]",
+  "env": "텍사스 배스트롭(Bastrop) 공장입니다.[1] 회사는 이 공장에서 하루 1만 5천 대의 스타링크 키트를 만든다고 영상으로 밝혔고[10], 같은 공장의 사출 성형 공고는 공정당 연 100만 개 이상을 뽑는 라인을 새로 키운다고 적었습니다.[2][3]",
+  "oneline": "소프트웨어 자리가 아니라 **고분자 재료 수석(Principal) 자리**입니다. 열가소성 수지·엘라스토머·접착제 시험 경력 10년 이상과 ITAR(미국 수출 통제) 신분 조건이 문을 엽니다.[1][19]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Responsible for the development, test and performance evaluation of polymeric materials used across various Starlink products",
+   "short": "스타링크 기기 여러 종에 쓰는 플라스틱·고무를 새로 고르고, 시험해서 '쓸 만한가'를 숫자로 말하는 일.",
+   "why": "스타링크는 위성뿐 아니라 집·배·비행기에 붙는 수신기(안테나)와 라우터를 직접 설계·생산합니다.[2][5] 안테나는 비·눈·햇빛을 그대로 맞는 바깥 기기라 표준 키트가 방수·방진 IP67, 영하 30도~영상 50도에서 동작하고 눈을 녹이는 기능까지 갖췄다고 회사가 사양으로 밝혔습니다.[9] 겉을 이루는 플라스틱·고무가 이 조건을 몇 년씩 견뎌야 사양이 지켜집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**개발** — 공급사 수지(예: 폴리카보네이트·유리섬유 강화 나일론) 후보를 모으고 필요한 성질(강성·내열·자외선·난연)로 거릅니다.[12][18]",
+     "**시험** — 열 분석(DSC·TGA), 기계 시험(인장·경도), 자외선·온습도 노화 뒤 다시 재기 같은 시험 계획을 세웁니다.[14][15][16]",
+     "**성능 평가** — 노화 전후 값이 얼마나 떨어지는지, 몇 년을 버틸지를 가속 시험으로 추정합니다.[14][18]",
+     "**여러 제품** — 회사는 가정용·이동용·항공·해상 고객을 적었습니다.[5] 같은 재료라도 쓰는 곳마다 조건이 달라 제품별로 다시 봅니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "가속 노화 — 50도에서 10년을 몇 시간으로 줄이나",
+     "body": "아레니우스 식(온도가 오르면 화학 반응이 지수로 빨라진다)에 가상의 활성화 에너지 0.8eV 를 넣은 계산입니다(직접 돌린 출력). 125도에서 391시간이면 50도 10년과 '같다'는 뜻이지만, 그 온도에서 다른 고장(녹거나 물러짐)이 생기면 식이 깨집니다 — 그래서 시험 온도는 재료의 유리 전이 온도(DSC 로 잰다) 아래로 잡습니다.[15][18] {추론}",
+     "lang": "python",
+     "code": "import math\nkB, Ea = 8.617e-5, 0.8            # 볼츠만 상수(eV/K), 가상의 활성화 에너지\ndef af(t_use, t_test):\n    return math.exp(Ea / kB * (1/(t_use+273.15) - 1/(t_test+273.15)))\nfor tt in (85, 105, 125):\n    a = af(50, tt)\n    print(f\"test {tt:3d} C -> AF {a:6.1f}, 10 years = {10*8760/a:7.0f} h\")\n# test  85 C -> AF   16.6, 10 years =    5287 h\n# test 105 C -> AF   65.3, 10 years =    1342 h\n# test 125 C -> AF  224.0, 10 years =     391 h"
+    }
+   ],
+   "how_far": "재료 하나에 대해 '무엇을 재서, 얼마 이상이면 합격'을 정하고 그 근거 데이터를 내놓는 데까지가 이 자리의 몫입니다 {추론}. 부품 모양은 기구 설계 엔지니어가, 성형 공정 조건은 제조 엔지니어가 맡습니다.[2][5]",
+   "refs": [2, 5, 9, 12, 14, 15, 16, 18],
+   "study": ["osswald", "astm-thermal", "ul746"]
+  },
+  {
+   "section": "task",
+   "quote": "Support polymer selection and implementation by collaborating with design engineers to establish required design inputs for ensuring a cost-effective and reliable mass consumer electronic",
+   "short": "설계 엔지니어와 같이 '이 부품은 어떤 성질이 필요한가'를 숫자로 정해, 싸고 튼튼한 양산 기기를 만드는 일.",
+   "why": "배스트롭 기구 설계 엔지니어는 제품 개념부터 대량 생산·출시까지 맡고, 설계 기준과 요구 사항을 같이 정한다고 회사가 적었습니다.[5] 수백만 대를 만드는 소비자 기기라 재료값 몇 센트와 고장률 몇 %가 곧 큰돈입니다 {추론}. 재료 엔지니어는 그 설계 기준에 들어갈 재료 쪽 숫자를 대는 사람입니다.[1]",
+   "actually": {
+    "items": [
+     "**설계 입력(design inputs)** — '영하 30도 낙하에 깨지지 않을 것', '자외선 몇 년 뒤 색이 이만큼 이상 안 바뀔 것' 같은 조건을 재료 시험 값으로 바꿉니다.[9][18] {추론}",
+     "**재료 고르기** — 후보 수지의 값·성질·가공성을 표로 놓고 견줍니다(재료 선택표).[12]",
+     "**두께와 재료의 맞바꿈** — 두꺼우면 튼튼하지만 무겁고, 사출 냉각 시간이 늘어 생산이 느려집니다.[13] {추론}",
+     "**인증 등급** — 전기 기기 외장재는 UL 746C 의 실외 등급(f1 = 자외선·물 노출 시험 통과) 같은 재료 인증을 보고 고르기도 합니다.[18]"
+    ]
+   },
+   "how_far": "설계자가 그린 부품에 '이 재료, 이 두께 이상, 이 시험 통과'를 적어 줄 수 있으면 됩니다 {추론}. 최종 설계 결정은 그 제품을 맡은 설계 엔지니어 몫입니다.[5]",
+   "refs": [1, 5, 9, 12, 13, 18],
+   "study": ["osswald", "ul746", "lee-plastic"]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with other engineers, subject matter experts, and technicians to solve complex material and processing challenges on our current and next generation products",
+   "short": "지금 파는 기기와 다음 기기에서 생기는 재료·가공 문제를 여러 엔지니어·기술자와 같이 푸는 일.",
+   "why": "같은 공장에는 사출 성형 제조 엔지니어, 금형 설계자, 120명 넘는 기술자를 4교대로 이끄는 사출 생산 관리자 자리가 따로 있습니다.[2][4] 재료 문제는 대개 금형·공정·설계가 같이 얽혀 있어 혼자 풀 수 없습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**공정 쪽 문제** — 웰드라인(두 흐름이 만나는 약한 선)·뒤틀림·기포 같은 성형 불량을 재료 쪽에서 봅니다.[13]",
+     "**재료 쪽 문제** — 수지 로트(생산 단위)마다 흐름성·수분이 달라 불량이 늘 때 원인을 찾습니다.[13][16]",
+     "**다음 세대 제품** — 새 기기의 요구 사항에 맞춰 재료를 미리 시험합니다.[5] {추론}",
+     "**기술자와 함께** — 실험실 장비를 돌리는 기술자에게 시험을 맡기고 결과를 해석합니다.[8]"
+    ]
+   },
+   "how_far": "문제 회의에서 '재료 쪽 원인인가 아닌가'를 데이터로 갈라 줄 수 있으면 됩니다 {추론}.",
+   "refs": [2, 4, 5, 8, 13, 16],
+   "study": ["kulkarni", "lee-injection"]
+  },
+  {
+   "section": "task",
+   "quote": "Lead successful scale-up from prototype to production of relevant injection molded parts",
+   "short": "시제품으로 몇 개 찍던 플라스틱 부품을 하루 수만 개씩 찍는 양산으로 넘기는 일을 이끄는 것.",
+   "why": "같은 공장 사출 성형 공고는 스타링크 부품 사출 라인을 유지하고 새 라인을 고객 집에 놓일 수백만 대 규모로 키운다고, 공정마다 연 100만 개 이상을 목표로 한다고 적었습니다.[2][3] 사출 생산 관리자 공고는 '외주에서 사내 생산으로 들이는 일(insourcing)'을 이름에 걸었습니다.[4]",
+   "actually": {
+    "items": [
+     "**사출 성형** — 녹인 수지를 금형에 밀어 넣고 식혀서 꺼내는 공정입니다. 한 번 찍는 데 걸리는 시간(사이클)의 대부분이 식히는 시간입니다.[13]",
+     "**양산 넘기기** — 금형 시험 → 조건 찾기(실험 계획법, DOE) → 공정 범위 확인 → 양산 승인 순서로 갑니다.[2][13]",
+     "**재료 엔지니어의 몫** — 성형 조건이 재료 성질(결정화·잔류 응력·수분)을 바꾸는지 확인하고, 양산 부품이 시제품과 같은 성능을 내는지 시험합니다.[12][13] {추론}",
+     "**규모** — 회사는 이 공장이 하루 1만 5천 키트를 만든다고 밝혔습니다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "벽 두께 0.5mm 가 1년 생산량을 얼마나 바꾸나",
+     "body": "사출 냉각 시간의 흔한 근사식(냉각 시간 ∝ 두께² / 열확산율)에 가상의 값(수지 300도, 금형 90도, 꺼낼 온도 130도, 나머지 공정 12초, 2개 찍는 금형, 가동률 85%)을 넣었습니다(직접 돌린 출력). 두께 2mm → 3mm 면 냉각이 두 배 넘게 늘어 1년 생산량이 약 26% 줄어듭니다. 재료가 바뀌면 열확산율이 바뀌어 이 숫자도 바뀝니다.[13] {추론}",
+     "lang": "python",
+     "code": "import math\nalpha = 0.12e-6                     # 가상의 열확산율 m^2/s\nTm, Tw, Te = 300, 90, 130           # 수지, 금형, 꺼낼 온도(C)\nfor s_mm in (2.0, 2.5, 3.0):\n    s = s_mm / 1000\n    tc = s**2/(math.pi**2*alpha) * math.log(8/math.pi**2*(Tm-Tw)/(Te-Tw))\n    cycle = tc + 12\n    per_year = 3600/cycle * 2 * 24*330 * 0.85\n    print(f\"wall {s_mm} mm -> cooling {tc:4.1f} s, cycle {cycle:4.1f} s, 2-cavity tool {per_year/1e6:4.2f} M parts/yr\")\n# wall 2.0 mm -> cooling  4.9 s, cycle 16.9 s, 2-cavity tool 2.87 M parts/yr\n# wall 2.5 mm -> cooling  7.6 s, cycle 19.6 s, 2-cavity tool 2.47 M parts/yr\n# wall 3.0 mm -> cooling 11.0 s, cycle 23.0 s, 2-cavity tool 2.11 M parts/yr"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "사출 부품이 양산에 들어가는 길(보통의 순서)[2][13]",
+     "steps": [
+      "재료 고르기 · 후보 수지와 합격 기준",
+      "시제품 · 3D 프린트·간이 금형으로 모양 확인",
+      "양산 금형 시험 · 첫 사출, 치수·외관 확인",
+      "조건 찾기 · DOE 로 온도·압력·시간 범위",
+      "부품 검증 · 양산 부품으로 재료 시험 다시",
+      "양산 승인 · 공정 범위·검사 기준 고정"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "공정 조건은 사출 제조 엔지니어가 맡고[2], 이 자리는 '양산 부품이 재료로서 시제품과 같은가'를 판정하고 막히는 재료 문제를 앞장서 푸는 데까지입니다 {추론}. 수석 자리라 여러 부품의 양산 전환을 동시에 이끄는 것이 기대됩니다 {추론}.",
+   "refs": [2, 3, 4, 10, 12, 13],
+   "study": ["kulkarni", "lee-injection"]
+  },
+  {
+   "section": "task",
+   "quote": "Engage in root cause failure investigations as a subject matter expert for failure mechanisms",
+   "short": "기기가 깨지거나 변하면 '왜 그랬나'를 재료 전문가로서 끝까지 밝히는 일.",
+   "why": "같은 회사 드래곤(유인 우주선) 고분자 공고도 비금속 재료 전문가로서 근본 원인 조사·고장 분석을 이끈다는 줄을 둡니다.[6] 바깥에서 몇 년씩 쓰는 기기는 자외선·온도·습기·화학 물질로 서서히 상하고, 이것이 고장의 큰 몫입니다.[14] {추론}",
+   "actually": {
+    "items": [
+     "**겉 보기** — 광학 현미경으로 깨진 면을 보고, 전자 현미경(SEM)으로 크게 봐서 깨짐이 시작된 점과 방향을 찾습니다(파면 분석).[14]",
+     "**성분 보기** — FTIR(적외선으로 화학 결합을 읽기)로 산화·이물질을, EDS(전자 현미경에 붙은 원소 분석)로 무기물 오염을 봅니다.[14][22]",
+     "**열 이력 보기** — DSC 로 결정화도·유리 전이를, TGA 로 충전재 양·분해를 봐서 재료가 사양과 같은지 확인합니다.[15][16]",
+     "**흔한 원인** — 환경 응력 균열(약품+응력), 크리프(오래 눌려 변형), 피로, 자외선 열화, 성형 때 남은 응력.[12][14]"
+    ]
+   },
+   "how_far": "고장 하나를 '원인 → 재현 시험 → 막는 법'까지 보고서로 닫는 것이 기본이고, 전문가(SME)라는 말은 다른 팀이 고장 원인을 물으러 오는 사람이라는 뜻입니다 {추론}.",
+   "refs": [6, 12, 14, 15, 16, 22],
+   "study": ["asm11b", "astm-thermal"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in materials science or an engineering discipline",
+   "short": "재료공학이나 공학 계열 학사.",
+   "why": "고분자 물성·열 분석·기계 시험을 해석하려면 재료 기초(구조와 성질의 관계)가 필요합니다.[12] 같은 회사 고분자 공고들도 재료·고분자·화학공학 학위를 적습니다.[6][7]",
+   "how_far": "학위 이름보다 고분자 재료를 다뤄 본 경력(다음 줄 10년)이 더 무겁습니다 {추론}.",
+   "refs": [6, 7, 12],
+   "study": ["osswald"]
+  },
+  {
+   "section": "qualification",
+   "quote": "10+ years of experience with characterizing, testing, and evaluating the performance of thermoplastics, elastomers, and/or adhesives",
+   "short": "열가소성 수지·고무·접착제를 분석·시험·평가한 경력 10년 이상.",
+   "why": "같은 일을 하는 회사 안의 다른 고분자 자리는 1~2년(일반)·5년(선임)을 요구합니다.[6][7][8] 10년은 그 위 수석(Principal) 등급이라는 뜻이고, 업무 줄의 '전문가(SME)'와 이어집니다.[1]",
+   "actually": {
+    "items": [
+     "**열가소성 수지(thermoplastics)** — 녹였다 굳혔다 할 수 있는 플라스틱. 사출 성형의 재료입니다.[12]",
+     "**엘라스토머(elastomers)** — 고무처럼 늘었다 돌아오는 재료. 방수 패킹·케이블 씰에 쓰입니다.[12]",
+     "**접착제(adhesives)** — 부품끼리 붙이고 물을 막는 재료.[12]",
+     "**'및/또는'** — 셋 중 하나 이상이면 된다는 뜻입니다.[1]"
+    ]
+   },
+   "level": {
+    "basic": "인장·경도·DSC 같은 기본 시험을 돌리고 데이터 시트를 읽는다.[15][20][21]",
+    "work": "시험 계획을 세우고, 노화 시험으로 수명을 추정하고, 재료 합격 기준을 쓴다.[14][18]",
+    "team": "여러 제품의 재료 결정을 맡고 고장 원인 조사를 이끄는 수석 — 10년 이상.[1]"
+   },
+   "how_far": "연수는 거르는 문턱이고, 면접에서는 '어떤 재료를 무슨 시험으로 골랐고 무엇이 고장 났나'를 구체적으로 묻게 됩니다 {추론}.",
+   "refs": [1, 6, 7, 8, 12, 14, 15, 18, 20, 21],
+   "study": ["osswald", "asm11b"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be available to work extended hours and weekends as needed",
+   "short": "필요하면 연장·주말 근무를 해야 함.",
+   "why": "같은 공장 사출 공고들도 짧은 예고로 연장·주말 근무를 할 수 있어야 한다고 적었고[2][3], 사출 생산은 4교대로 돕니다.[4] 양산 라인 문제는 시간을 가리지 않습니다 {추론}.",
+   "refs": [2, 3, 4]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness and ability to travel up to 25% time",
+   "short": "근무 시간의 최대 25%까지 출장.",
+   "why": "공급사(수지·고무·접착제 회사)와 외주 성형 업체를 찾아가 재료·공정 문제를 같이 봐야 하기 때문입니다 {추론}. 같은 회사 드래곤 고분자 공고도 공급사와 부적합·원인 조사를 다룬다고 적었습니다.[6]",
+   "refs": [6]
+  },
+  {
+   "section": "qualification",
+   "quote": "Work performed in an environment requiring exposure to fumes, odors, and noise",
+   "short": "연기·냄새·소음이 있는 곳에서 일함.",
+   "why": "사출기는 수지를 수백 도로 녹여 냄새·가스가 나고, 공장은 시끄럽습니다 {추론}. 실험실에서도 수지를 태우거나 녹이는 시험을 합니다.[16]",
+   "refs": [16]
+  },
+  {
+   "section": "qualification",
+   "quote": "Comfort occasionally working in tight or confined spaces",
+   "short": "가끔 좁은 곳에서 일할 수 있어야 함.",
+   "why": "생산 장비 안쪽이나 설비 사이를 들여다봐야 할 때가 있다는 뜻으로 읽힙니다 {추론}. 같은 회사 공장 공고들에 흔히 붙는 근무 조건입니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 함(ITAR).",
+   "why": "ITAR(국제 무기 거래 규정)는 방위 관련 기술 자료를 '미국인'이 아닌 사람에게 넘기는 것을 수출로 봅니다. 그 '미국인'의 정의가 이 줄의 네 가지입니다.[19]",
+   "how_far": "한국 국적만 있으면 회사가 국무부 허가를 받아야 해서 사실상 문이 좁습니다 {추론}.",
+   "refs": [19]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 등으로 차별하지 않고 능력과 자격으로만 뽑는다는 안내.",
+   "why": "미국 공고에 붙는 고용 평등 문구로, 자격 요건은 아닙니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈·장애인 우대 계획을 보거나 면접 편의가 필요하면 메일로 문의하라는 안내.",
+   "why": "미국 연방 계약 회사에 붙는 안내 문구로, 자격 요건은 아닙니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Master's degree or PhD in materials science, materials engineering, or polymer engineering",
+   "short": "재료·고분자 공학 석사나 박사면 더 좋음.",
+   "why": "고분자 열화·고장 메커니즘은 학부보다 대학원에서 깊게 다룹니다 {추론}. 같은 회사 고분자 공고들도 석·박사를 우대 첫 줄에 둡니다.[6][7]",
+   "refs": [6, 7]
+  },
+  {
+   "section": "preference",
+   "quote": "Diverse knowledge of polymeric and elastomeric materials and their processing",
+   "short": "여러 플라스틱·고무와 그 가공법을 두루 앎.",
+   "why": "스타링크 기기 한 대에도 겉 케이스(경질 플라스틱)·방수 씰(고무)·접착부가 같이 들어가고, 재료마다 성형법(사출·압축 성형·이중 사출)이 다릅니다.[5][12] {추론}",
+   "actually": {
+    "items": [
+     "**범용·엔지니어링 수지** — PP·ABS 같은 범용, PC·PA(나일론)·PBT 같은 엔지니어링 수지의 장단점.[12]",
+     "**엘라스토머** — 실리콘·EPDM·열가소성 엘라스토머(TPE)의 내후성·압축 영구 변형.[12]",
+     "**가공** — 사출·압출·이중 사출(오버몰딩)과 각 공정이 재료에 남기는 흔적(배향·잔류 응력).[12][13]"
+    ]
+   },
+   "how_far": "모든 수지를 다 알 필요는 없고, '이 조건이면 이 계열'을 근거와 함께 말할 수 있으면 됩니다 {추론}.",
+   "refs": [5, 12, 13],
+   "study": ["osswald", "lee-plastic"]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of polymer additives, fillers, and reinforcements, and their impact on polymer processing",
+   "short": "첨가제·충전재·보강재가 성질과 가공에 미치는 영향을 앎.",
+   "why": "바깥 기기는 자외선 안정제·난연제를 넣고, 강성이 필요하면 유리섬유를 섞습니다.[12][18] 섞을수록 흐름성·수축·뒤틀림이 바뀌어 성형 조건도 바뀝니다.[13]",
+   "actually": {
+    "items": [
+     "**첨가제** — 자외선 안정제·산화 방지제·난연제·색소. 실외 등급(UL 746C f1)과 난연 등급에 영향을 줍니다.[18]",
+     "**충전재·보강재** — 유리섬유·탈크·질화붕소 등. 강성·열전도가 오르지만 무거워지고 방향에 따라 수축이 달라집니다.[12]",
+     "**함량 확인** — TGA 로 태우고 남은 재(ash) 비율을 재서 충전재가 사양만큼 들어 있는지 봅니다.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "TGA 잔량으로 유리섬유 30% 로트 거르기",
+     "body": "사양 30%±1.5%(가상)로 세 로트의 TGA 잔량을 판정한 출력입니다. C 로트처럼 충전재가 모자라면 강성이 떨어지고 수축이 달라져, 성형 불량이나 현장 파손의 원인이 됩니다.[16] {추론}",
+     "lang": "python",
+     "code": "spec, tol = 30.0, 1.5\nfor lot, res in ((\"A\", 29.6), (\"B\", 30.8), (\"C\", 27.9)):\n    ok = abs(res - spec) <= tol\n    print(f\"lot {lot}: ash {res:.1f}% -> {'PASS' if ok else 'FAIL'}\")\n# lot A: ash 29.6% -> PASS\n# lot B: ash 30.8% -> PASS\n# lot C: ash 27.9% -> FAIL"
+    }
+   ],
+   "how_far": "첨가제를 직접 배합하기보다는 공급사 배합을 평가하고 사양에 '무엇이 얼마나 들어 있어야 하나'를 적는 쪽입니다 {추론}.",
+   "refs": [12, 13, 16, 18],
+   "study": ["osswald", "astm-thermal", "ul746"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong background in polymer characterization techniques and equipment, including SEM-EDS, FTIR, DSC, TGA, LFA, rheometry, optical microscopy, hardness testers, and mechanical property testing",
+   "short": "SEM-EDS·FTIR·DSC·TGA·LFA·유변 측정·현미경·경도·기계 시험 장비를 잘 다룸.",
+   "why": "같은 회사 드래곤 고분자 공고도 거의 같은 장비 목록을 적었습니다 — 회사 재료 실험실의 기본 장비라는 뜻입니다.[6] 이 장비들이 재료 선택·양산 검증·고장 분석의 증거를 만듭니다.[14]",
+   "actually": {
+    "items": [
+     "**SEM-EDS** — 전자 현미경으로 깨진 면을 크게 보고(SEM), 같은 자리의 원소를 읽습니다(EDS).[14][22]",
+     "**FTIR** — 적외선 흡수로 화학 결합을 읽어 재료 종류·산화·오염을 찾습니다.[14]",
+     "**DSC** — 데우면서 드나드는 열을 재서 녹는점·유리 전이·결정화를 봅니다.[15]",
+     "**TGA** — 데우면서 무게가 줄어드는 것을 재서 휘발분·충전재·분해 온도를 봅니다.[16]",
+     "**LFA** — 한쪽에 빛을 쏘고 반대편 온도 오름으로 열확산율을 잽니다. 열전도율 = 열확산율 × 밀도 × 비열.[17]",
+     "**유변 측정(rheometry)** — 녹은 수지가 얼마나 잘 흐르나. 사출이 잘 채워지는지와 이어집니다.[13][23]",
+     "**경도·기계 시험** — 쇼어 경도(고무), 인장 시험(강도·늘어남).[20][21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "LFA 값으로 열전도율 계산하기",
+     "body": "LFA 는 열확산율을 재고, 열전도율은 밀도와 비열(DSC 로 잰다)을 곱해 얻습니다.[17] 가상의 값 세 개를 넣은 출력입니다(mm²/s × g/cm³ × J/g·K = W/m·K). 안테나 안쪽 전자 부품의 열을 플라스틱으로 빼야 할 때 이런 '열전도 수지'를 견줍니다 {추론}.",
+     "lang": "python",
+     "code": "for name, alpha, rho, cp in ((\"PC\", 0.14, 1.20, 1.20),\n                             (\"PC+30% glass\", 0.20, 1.43, 1.05),\n                             (\"PA66+40% BN\", 0.90, 1.55, 1.10)):\n    k = alpha * rho * cp\n    print(f\"{name:14s} k = {k:.2f} W/m-K\")\n# PC             k = 0.20 W/m-K\n# PC+30% glass   k = 0.30 W/m-K\n# PA66+40% BN    k = 1.53 W/m-K"
+    }
+   ],
+   "level": {
+    "basic": "장비마다 무엇을 재는지 말하고 결과 그래프를 읽는다.[15][16][17]",
+    "work": "고장 부품에 어떤 장비를 어떤 순서로 쓸지 정하고, 결과를 엮어 원인을 말한다.[14]",
+    "team": "장비 결과의 함정(시편 준비·열 이력)을 알고 기술자의 시험을 이끈다.[6] {추론}"
+   },
+   "how_far": "장비를 직접 돌리기보다 '어느 장비로 무엇을 확인할지'를 정하고 해석하는 것이 수석의 몫입니다 {추론}. 같은 회사 공고는 실험실 기술자·전문가에게 시험을 맡긴다고 적었습니다.[8]",
+   "refs": [6, 8, 13, 14, 15, 16, 17, 20, 21, 22, 23],
+   "study": ["astm-thermal", "asm11b"]
+  },
+  {
+   "section": "preference",
+   "quote": "Expert understanding of failure modes in polymeric materials",
+   "short": "플라스틱·고무가 망가지는 방식을 전문가 수준으로 앎.",
+   "why": "업무 줄의 '고장 메커니즘 전문가'와 짝입니다.[1] 고분자는 금속과 달리 시간·온도·약품에 따라 서서히 약해지는 고장이 많습니다.[14]",
+   "actually": {
+    "items": [
+     "**환경 응력 균열(ESC)** — 힘을 받는 부분에 세제·기름 같은 약품이 닿아 금이 가는 것. 플라스틱 고장에서 흔합니다.[14]",
+     "**크리프·응력 완화** — 오래 눌린 고무 씰이 원래대로 안 돌아와 물이 새는 것.[12]",
+     "**자외선·열 열화** — 사슬이 끊겨 색이 변하고 잘 깨집니다(FTIR 로 산화 확인).[14][18]",
+     "**성형 결함발 고장** — 웰드라인·잔류 응력·수분 머금은 수지로 찍어 약해진 부품.[13]"
+    ]
+   },
+   "how_far": "깨진 부품 사진과 시험 결과만으로 그럴듯한 원인 후보를 좁히고, 재현 시험을 설계할 수 있어야 합니다 {추론}.",
+   "refs": [1, 12, 13, 14, 18],
+   "study": ["asm11b"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with developing new processes, improving efficiencies and successfully transferring to production",
+   "short": "새 공정을 만들고 효율을 높여 생산에 성공적으로 넘겨 본 경험.",
+   "why": "배스트롭은 사출 라인을 새로 늘리고 외주 부품을 사내 생산으로 들이는 중이라고 회사 공고들이 적었습니다.[2][4] 새 공정은 실험실에서 되는 것과 공장에서 매일 되는 것이 다릅니다 {추론}.",
+   "actually": {
+    "items": [
+     "**새 공정** — 예: 접착 대신 이중 사출로 씰 붙이기, 새 표면 처리.[12] {추론}",
+     "**효율** — 사이클 시간 줄이기, 불량률 줄이기, 재료 바꿔 값 줄이기.[13]",
+     "**생산으로 넘기기** — 공정 범위·검사 기준·작업 지시를 만들어 제조 팀이 혼자 돌릴 수 있게 하기.[2][13]"
+    ]
+   },
+   "how_far": "넘긴 뒤 수율·불량 숫자가 어떻게 바뀌었는지를 이력서에 숫자로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [2, 4, 12, 13],
+   "study": ["kulkarni"]
+  },
+  {
+   "section": "preference",
+   "quote": "Development of new testing techniques and custom test jigs",
+   "short": "새 시험법과 맞춤 시험 지그(시편을 잡는 틀)를 만들어 본 경험.",
+   "why": "표준 시험(ASTM)은 평평한 시편을 재지만, 실제 부품의 고장(케이블 씰의 물 샘, 마운트 걸쇠의 깨짐)은 부품 모양 그대로 재야 보일 때가 많습니다 {추론}. 같은 회사 고분자 공고도 재료 문제를 평가할 '창의적이고 재빠른 방법'을 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**맞춤 지그** — 실제 부품을 인장 시험기에 물리는 틀, 씰을 일정하게 누르는 틀.[21] {추론}",
+     "**새 시험법** — 현장 고장을 실험실에서 재현하는 순서(예: 냉동 → 낙하 → 방수 확인).[9] {추론}"
+    ]
+   },
+   "how_far": "현장 고장 하나를 재현하는 시험과 지그를 직접 설계해 본 사례가 있으면 됩니다 {추론}.",
+   "refs": [6, 9, 21]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated track record of success in a rapidly growing, fast-paced and highly competitive environment",
+   "short": "빠르게 크고 경쟁이 센 곳에서 성과를 낸 이력.",
+   "why": "회사는 배스트롭 공장이 문을 연 지 약 10개월 만에 표준 안테나 키트 100만 개를 만들었다고 밝혔고[11], 이후 하루 1만 5천 키트로 늘렸습니다.[10] 재료 결정이 몇 주 늦으면 라인 전체가 기다립니다 {추론}.",
+   "refs": [10, 11]
+  }
+ ],
+ "fit": {
+  "good": [
+   "플라스틱·고무가 왜 깨졌는지 파고드는 고장 분석이 즐거운 사람[14]",
+   "실험실 재료 결정이 하루 수만 대 공장 생산으로 이어지는 것을 보고 싶은 사람[2][10]",
+   "소비자 기기 외장재·씰·접착을 오래 다뤄 본 사람[1][5]",
+   "기술자의 시험을 이끌고 설계·제조 엔지니어와 수시로 부딪히며 일하는 사람[1][8]"
+  ],
+  "hard": [
+   "고분자 시험·평가 경력 10년 이상이 기본 조건이다[1]",
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][19]",
+   "연장·주말 근무와 최대 25% 출장이 조건에 있다[1]",
+   "텍사스 공고라 연봉이 적혀 있지 않다[1]",
+   "소프트웨어 경력만으로는 채울 수 없는 자리다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "실외 안테나 외장재 후보 둘을 고른다면 무엇을 재서, 합격선은 어떻게 정하나요?",
+   "a": "업무 '재료 개발·시험·성능 평가'와 '설계 입력 정하기'.[9][18]"
+  },
+  {
+   "q": "가속 노화 시험 온도를 어떻게 정하나요? 너무 높이면 무엇이 깨지나요?",
+   "a": "업무 '성능 평가' — 아레니우스 가정과 유리 전이 온도.[15]"
+  },
+  {
+   "q": "현장에서 돌아온 깨진 케이스를 받았습니다. 어떤 장비를 어떤 순서로 쓰나요?",
+   "a": "업무 '근본 원인 고장 조사' — 현미경 → SEM-EDS → FTIR → DSC·TGA.[14]"
+  },
+  {
+   "q": "시제품 부품은 낙하 시험을 통과했는데 양산 부품은 깨집니다. 무엇을 의심하나요?",
+   "a": "업무 '사출 부품 양산 전환' — 성형 조건·수분·웰드라인·충전재 함량.[13][16]"
+  },
+  {
+   "q": "유리섬유를 넣으면 강성은 오르는데 무엇을 잃나요?",
+   "a": "우대 '첨가제·충전재·보강재와 가공'.[12][13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Principal Materials Engineer, Polymers (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966381002?gh_jid=8966381002",
+   "kind": "posting",
+   "date": "2026-12-02 게시 · 12-12 갱신",
+   "note": "그린하우스 원문(영문) — 스타링크 제품 고분자 재료, 업무 5줄·자격 2줄·우대 8줄·추가 조건 4줄, 근무지 Bastrop, TX. 연봉·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Manufacturing Engineer, Injection Molding (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8858665002?gh_jid=8858665002",
+   "kind": "posting",
+   "date": "2026-09-30 게시",
+   "note": "배스트롭 — 사출 라인 유지·새 라인을 고객 집에 놓일 수백만 대 규모로, 공정당 연 100만 개 이상, DOE·게이지 R&R·SPC, 연장·주말 근무"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Senior Manufacturing Engineer, Injection Molding (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8942670002?gh_jid=8942670002",
+   "kind": "posting",
+   "date": "2026-11-16 게시",
+   "note": "같은 업무 문장, 경력 5년 이상"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · Production Manager - Starlink Insourcing (Injection Molding)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8926818002?gh_jid=8926818002",
+   "kind": "posting",
+   "date": "2026-11-02 게시",
+   "note": "배스트롭 — 감독자와 기술자 120명 이상, 4교대, 품질 근본 원인, ISO9001·AS9100"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · Mechanical Design Engineer, Consumer Hardware (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8948563002?gh_jid=8948563002",
+   "kind": "posting",
+   "date": "2026-11-20 게시",
+   "note": "배스트롭 — 고객에게 바로 보내는 대량 소비자 제품, 고객(외딴 지역·남극 연구자·RV·항공·크루즈·가정), 개념 설계부터 대량 생산·출시까지, 설계 기준·요구 사항"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · Materials Engineer, Polymers (Dragon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8886404002?gh_jid=8886404002",
+   "kind": "posting",
+   "date": "2026-10-14 게시",
+   "note": "호손 — 비금속 재료 근본 원인·고장 분석 SME, 공급사 부적합, SEM-EDS·FTIR·DSC·TGA·LFA·DMA·TMA·유변 측정, Level 1 $100,000~130,000 · Level 2 $115,000~160,000, 보상·복지 문구"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX Careers · Materials Engineer, Polymer Development",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8727431002?gh_jid=8727431002",
+   "kind": "posting",
+   "date": "2026-08-18 게시",
+   "note": "호손 — 접착제·씰런트·도료·코팅 개발, 경력 2년 이상, Level 1 $100,000~130,000 · Level 2 $115,000~160,000"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX Careers · Sr. Materials Engineer, Polymer Development",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8975514002?gh_jid=8975514002",
+   "kind": "posting",
+   "date": "2026-12-09 게시",
+   "note": "호손 — 경력 5년 이상, 기술자·전문가 지도, 재료 실험실과 시험 조율, Level 3 $135,000~215,000"
+  },
+  {
+   "n": 9,
+   "title": "Starlink · How does the Starlink Performance Kit compare to previous versions?",
+   "url": "https://www.starlink.com/support/article/4a1b39b5-c299-93c6-0551-90ba52531d5e",
+   "kind": "company",
+   "note": "표준 키트 IP67 Type 4(케이블 연결 시), 동작 온도 영하 30도~영상 50도, 눈 녹임 시간당 최대 40mm(검색 요약으로 확인 — 페이지가 스크립트로 그려져 직접 읽지 못함)"
+  },
+  {
+   "n": 10,
+   "title": "Tesla Oracle · SpaceX Bastrop factory ramps up Starlink production to 70,000 kits per week in just 20 months",
+   "url": "https://www.teslaoracle.com/2025/03/06/spacex-bastrop-factory-ramps-up-starlink-production-to-70000-per-week-in-just-20-months/",
+   "kind": "news",
+   "date": "2025-03-06",
+   "note": "스페이스X 공장 영상 인용 — 하루 1만 5천 키트, 주 7만 키트"
+  },
+  {
+   "n": 11,
+   "title": "Aviation Week · SpaceX Makes 1M Starlink Terminals At Texas Factory In 10 Months",
+   "url": "https://aviationweek.com/space/commercial-space/spacex-makes-1m-starlink-terminals-texas-factory-10-months",
+   "kind": "news",
+   "date": "2024-09-30",
+   "note": "배스트롭 공장이 문 연 지 약 10개월에 표준 안테나 키트 100만 개, 미국 최대 PCB 공장이 될 것(앞부분만 공개)"
+  },
+  {
+   "n": 12,
+   "title": "Osswald & Menges · Materials Science of Polymers for Engineers (3rd ed.)",
+   "url": "https://shop.elsevier.com/books/material-science-of-polymers-for-engineers/osswald/978-1-56990-514-2",
+   "kind": "reference",
+   "date": "Hanser · 2012",
+   "note": "고분자 기초·가공이 성질에 미치는 영향·기계 거동·파손"
+  },
+  {
+   "n": 13,
+   "title": "Suhas Kulkarni · Robust Process Development and Scientific Molding (3rd ed.)",
+   "url": "https://www.lehmanns.ch/shop/technik/69345926-9781569909089-robust-process-development-and-scientific-molding",
+   "kind": "reference",
+   "date": "Hanser · 2024",
+   "note": "사출 공정 개발·DOE·금형 검증과 양산 승인·냉각"
+  },
+  {
+   "n": 14,
+   "title": "ASM Handbook Vol. 11B · Characterization and Failure Analysis of Plastics",
+   "url": "https://www.mccrone.com/characterization-and-failure-analysis-of-plastics/",
+   "kind": "reference",
+   "note": "ASM International — 고분자 분석(FTIR·SEM 등)·환경 영향·고장 분석"
+  },
+  {
+   "n": 15,
+   "title": "ASTM D3418 · Transition Temperatures and Enthalpies of Fusion and Crystallization of Polymers by DSC",
+   "url": "https://store.astm.org/d3418-21.html",
+   "kind": "reference",
+   "date": "D3418-21",
+   "note": "DSC 로 녹는점·결정화·유리 전이"
+  },
+  {
+   "n": 16,
+   "title": "ASTM E1131 · Compositional Analysis by Thermogravimetry",
+   "url": "https://store.astm.org/e1131-25.html",
+   "kind": "reference",
+   "date": "E1131-25",
+   "note": "TGA 로 휘발분·가연분·재(충전재) 함량"
+  },
+  {
+   "n": 17,
+   "title": "ASTM E1461 · Thermal Diffusivity by the Flash Method",
+   "url": "https://store.astm.org/standards/e1461",
+   "kind": "reference",
+   "date": "E1461-13(2022 재승인)",
+   "note": "레이저 플래시 열확산율, 비열·밀도와 곱해 열전도율"
+  },
+  {
+   "n": 18,
+   "title": "UL Solutions · Understanding UL 746 Series Standards",
+   "url": "https://www.ul.com/services/understanding-ul-746-series-standards",
+   "kind": "reference",
+   "note": "전기 기기용 고분자 재료 — 746B 장기 열 노화, 746C 실외 등급 f1(자외선·물 노출·침수 통과)/f2"
+  },
+  {
+   "n": 19,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의"
+  },
+  {
+   "n": 20,
+   "title": "ASTM D2240 · Rubber Property—Durometer Hardness",
+   "url": "https://store.astm.org/standards/d2240",
+   "kind": "reference",
+   "note": "쇼어 경도(고무·연질 플라스틱)"
+  },
+  {
+   "n": 21,
+   "title": "ASTM D638 · Tensile Properties of Plastics",
+   "url": "https://store.astm.org/standards/d638",
+   "kind": "reference",
+   "note": "플라스틱 인장 시험 — 강도·탄성률·늘어남"
+  },
+  {
+   "n": 22,
+   "title": "ASTM E1508 · Quantitative Analysis by Energy-Dispersive Spectroscopy",
+   "url": "https://store.astm.org/standards/e1508",
+   "kind": "reference",
+   "note": "SEM 에 붙은 EDS 원소 분석"
+  },
+  {
+   "n": 23,
+   "title": "ASTM D1238 · Melt Flow Rates of Thermoplastics by Extrusion Plastometer",
+   "url": "https://store.astm.org/standards/d1238",
+   "kind": "reference",
+   "note": "용융 흐름 지수(MFR) — 녹은 수지의 흐름성"
+  },
+  {
+   "n": 24,
+   "title": "Texas Department of Licensing and Regulation · TABS 2026027619 (SpaceX, 858 FM 1209)",
+   "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2026027619",
+   "kind": "reference",
+   "date": "2026-08-12",
+   "note": "텍사스 주 건축 접근성 등록 — 소유주 SpaceX, 시설 주소 858 FM 1209, Bastrop"
+  }
+ ],
+ "caveat": "스페이스X는 스타링크 기기에 어떤 수지·고무·접착제를 쓰는지 공개하지 않았습니다. 회사 근거는 이 공고와 같은 공장의 사출 성형·생산·기구 설계 공고, 다른 근무지 고분자 공고, 스타링크 제품 사양, 공장 생산량을 옮긴 기사뿐이고, 재료 시험·노화·사출·고장 분석은 교재와 ASTM·UL 표준으로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 텍사스 공고라 연봉이 없어 같은 회사 캘리포니아 고분자 공고의 값을 참고로 실었습니다.",
+ "resources": [
+  {
+   "id": "lee-plastic",
+   "title": "플라스틱 개론과 제품설계",
+   "by": "이국환 · 기전연구사",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%94%8C%EB%9D%BC%EC%8A%A4%ED%8B%B1%20%EA%B0%9C%EB%A1%A0%EA%B3%BC%20%EC%A0%9C%ED%92%88%EC%84%A4%EA%B3%84",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "사출용 플라스틱 종류와 제품 설계를 한국어로. 업무 '설계 엔지니어와 재료 고르기'의 첫걸음."
+  },
+  {
+   "id": "lee-injection",
+   "title": "사출 기술",
+   "by": "이성출 · 기전연구사 · 2013",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%B6%9C%20%EA%B8%B0%EC%88%A0%20%EC%9D%B4%EC%84%B1%EC%B6%9C",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "사출 금형·성형기·성형 조건과 현장 불량 사례. 업무 '사출 부품 양산 전환'을 한국어로."
+  },
+  {
+   "id": "osswald",
+   "title": "Materials Science of Polymers for Engineers (3rd ed.)",
+   "by": "Tim A. Osswald · Georg Menges · Hanser · 2012",
+   "kind": "book",
+   "url": "https://shop.elsevier.com/books/material-science-of-polymers-for-engineers/osswald/978-1-56990-514-2",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "고분자 구조 → 가공 → 성질 → 파손을 한 권으로. 자격 '열가소성·엘라스토머 평가'와 우대 '첨가제·충전재'의 기본서."
+  },
+  {
+   "id": "kulkarni",
+   "title": "Robust Process Development and Scientific Molding (3rd ed.)",
+   "by": "Suhas Kulkarni · Hanser · 2024",
+   "kind": "book",
+   "url": "https://www.lehmanns.ch/shop/technik/69345926-9781569909089-robust-process-development-and-scientific-molding",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "사출 공정 조건 찾기·DOE·금형 검증·양산 승인. 업무 '시제품에서 양산으로'와 우대 '새 공정을 생산에 넘기기'."
+  },
+  {
+   "id": "asm11b",
+   "title": "ASM Handbook Vol. 11B: Characterization and Failure Analysis of Plastics",
+   "by": "ASM International",
+   "kind": "book",
+   "url": "https://www.mccrone.com/characterization-and-failure-analysis-of-plastics/",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "플라스틱 분석 장비와 고장 모드·고장 분석 사례. 업무 '근본 원인 고장 조사'와 우대 '고장 모드 전문 지식'."
+  },
+  {
+   "id": "astm-thermal",
+   "title": "ASTM D3418(DSC) · E1131(TGA) · E1461(LFA) 표준",
+   "by": "ASTM International",
+   "kind": "doc",
+   "url": "https://store.astm.org/d3418-21.html",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "열 분석 세 장비가 무엇을 어떻게 재는지의 기준. 우대 '고분자 분석 장비'를 시험 계획으로 옮길 때."
+  },
+  {
+   "id": "ul746",
+   "title": "Understanding UL 746 Series Standards",
+   "by": "UL Solutions",
+   "kind": "doc",
+   "url": "https://www.ul.com/services/understanding-ul-746-series-standards",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "전기 기기용 플라스틱의 장기 열 노화·실외 등급(f1)이 무엇인지. 업무 '바깥 소비자 기기 재료 평가'."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터",
+   "time": "하루",
+   "goal": "ITAR 신분 조건과 '고분자 시험 10년' 줄이 나에게 어떤 뜻인지 판단한다.",
+   "task": "자격 줄을 신분·학력·경력·근무 조건으로 나눠 내 상황을 적고, 지난 경력에서 열가소성·엘라스토머·접착제를 다룬 일을 연도별로 한 줄씩 쓴다.",
+   "resources": ["ul746"]
+  },
+  {
+   "title": "고분자 재료와 첨가제",
+   "time": "3~4주",
+   "goal": "범용·엔지니어링 수지·엘라스토머의 성질 차이와 충전재·첨가제가 성질·가공에 미치는 영향을 설명한다.",
+   "task": "가상의 실외 안테나 케이스 조건(영하 30도 낙하, 자외선, 방수)을 정하고 후보 수지 다섯 개를 표로 견줘 두 개로 좁히는 재료 선택 메모를 쓴다.",
+   "resources": ["lee-plastic", "osswald", "ul746"]
+  },
+  {
+   "title": "분석 장비와 시험 계획",
+   "time": "3주",
+   "goal": "DSC·TGA·LFA·FTIR·SEM-EDS·기계 시험이 각각 무엇을 잡는지 말하고, 입고 검사 기준을 쓴다.",
+   "task": "가상의 유리섬유 30% 수지에 대해 입고 검사 표(TGA 잔량·DSC 녹는점·MFR)를 쓰고, 가상의 로트 데이터로 합격·불합격을 판정하는 스크립트를 만든다. 아레니우스 가속 노화 계산도 붙인다.",
+   "resources": ["astm-thermal", "osswald"]
+  },
+  {
+   "title": "사출 성형과 양산 전환",
+   "time": "3주",
+   "goal": "사출 사이클·냉각 시간과 성형 조건이 부품 성질을 바꾸는 길을 설명하고, 양산 승인 순서를 그린다.",
+   "task": "가상의 부품 두께 세 가지로 냉각 시간과 연간 생산량을 계산하고, DOE 로 조건 범위를 찾는 실험 계획표(인자·수준·응답)를 쓴다.",
+   "resources": ["lee-injection", "kulkarni"]
+  },
+  {
+   "title": "고장 분석",
+   "time": "2~3주",
+   "goal": "환경 응력 균열·크리프·자외선 열화·성형 결함을 구별하는 조사 순서를 세운다.",
+   "task": "가상의 '겨울에 깨진 케이스' 사례로 장비 순서(현미경 → SEM-EDS → FTIR → DSC)와 각 단계에서 기대하는 증거, 재현 시험과 지그 그림을 한 장 보고서로 쓴다.",
+   "resources": ["asm11b"]
+  }
+ ],
+ "pay": {
+  "summary": "이 공고에는 연봉이 없다(텍사스) — 같은 회사 **캘리포니아 고분자 재료 공고는 연 10만~16만 달러, 선임은 13.5만~21.5만 달러**를 적었다",
+  "rows": [
+   {
+    "label": "같은 회사 Materials Engineer, Polymers (Dragon) · Level 1 / 2",
+    "value": "연 $100,000 ~ $130,000 / $115,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "캘리포니아 호손 근무 기준 기본급, 경력 1년 이상 자리 [6]"
+   },
+   {
+    "label": "같은 회사 Materials Engineer, Polymer Development · Level 1 / 2",
+    "value": "연 $100,000 ~ $130,000 / $115,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "호손, 경력 2년 이상 자리 [7]"
+   },
+   {
+    "label": "같은 회사 Sr. Materials Engineer, Polymer Development · Level 3",
+    "value": "연 $135,000 ~ $215,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "호손, 경력 5년 이상 선임 — 이 공고(10년 이상 수석)보다 한 단계 아래 [8]"
+   }
+  ],
+  "how": "텍사스는 공고에 급여를 적을 의무가 없어 배스트롭 공고들에는 숫자가 없다 [1] {추론}. 위 값은 근무지가 다른 자리의 기본급이고, 이 공고는 선임(5년)보다 위인 수석(10년)이라 위 범위보다 높을 수 있지만 공고로 확인할 수 없다 {추론}. 스페이스X 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적는다 [6]."
+ },
+ "benefits": {
+  "items": [
+   {"name": "의료", "detail": "종합 의료·안과·치과 보험"},
+   {"name": "퇴직 연금", "detail": "401(k) 가입"},
+   {"name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "육아", "detail": "유급 육아 휴직"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 규정에 따른 유급 병가"},
+   {"name": "주식", "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"},
+   {"name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택"}
+  ],
+  "note": "이 공고에는 복지 칸이 없다 [1]. 같은 회사 호손 고분자 공고의 보상·복지 문구를 옮겼다(2026년) [6] — 배스트롭에 같은 조건이 적용되는지는 공고로 확인할 수 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 배스트롭(Bastrop) 사업장 — 스타링크 공장",
+  "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+  "postal": "78602",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 배스트롭 카운티 {추론}",
+  "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [24]. 배스트롭에는 SpaceX 건물이 여럿이라 실제 근무 건물은 면접 때 확인한다 {추론}."
+ }
+}
