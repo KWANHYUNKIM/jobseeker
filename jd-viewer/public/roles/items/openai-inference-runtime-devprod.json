@@ -1,0 +1,784 @@
+{
+  "id": "openai-inference-runtime-devprod",
+  "company": "OpenAI",
+  "role": "Software Engineer, Developer Productivity - Inference Runtime",
+  "team": "Inference Runtime (개발 생산성 담당)",
+  "jobs": ["ats-ashby:OpenAI:9d48e2e6-41a9-4a90-8b3b-6cc960e95c2f"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "ChatGPT·Codex·API·내부 연구가 쓰는 **추론 엔진**(학습이 끝난 모델을 실제로 돌려 답을 만드는 서버 프로그램)의 새 이미지를 내보내기 전에 거르는 **배포 관문(deploy gate)**과, 그 관문을 받치는 CI·테스트·릴리스 도구를 맡습니다.[1] 관문은 새 이미지가 맞는 답을 내는지, 숫자가 틀어지지 않았는지, 첫 토큰까지 걸리는 시간(TTFT)과 토큰 사이 시간(TBT)이 나빠지지 않았는지를 봅니다.[1]",
+    "env": "현재 관문·검증 인프라는 대부분 Python 이고, 엔진 코드 근처는 C++ 입니다(C++ 는 필수 아님).[1] 추론 경험이 없어도 된다고 공고가 직접 적었습니다.[1] 실패가 GPU 배정·테스트 환경 같은 인프라 탓으로 흔들리는 것을 줄이고, 실패를 누가 볼지 자동으로 가려 넘기는 일이 큰 몫입니다.[1]",
+    "oneline": "'새 추론 엔진을 내보내도 되나'를 기계가 믿을 만하게 판정하게 만드는 릴리스·테스트 엔지니어 — 추론 전문가가 아니라 **개발 생산성 전문가**를 찾습니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Improve systems that ensure inference engine releases are correct, performant, and regression-free by evolving tooling and infrastructure for deploy gate validation",
+      "short": "새 추론 엔진 이미지가 '맞고·빠르고·안 나빠졌나'를 내보내기 전에 판정하는 관문을 키우는 일.",
+      "why": "이 자리의 중심 업무라고 공고가 따로 적었습니다 — 연구·운영으로 나가는 모든 엔진 이미지가 맞고, 숫자상 건전하고, 회귀(전엔 되던 것이 나빠짐)가 없고, TTFT·TBT 같은 지표에서 빠른지를 이 관문이 확인합니다.[1] 추론 엔진은 바깥에서 보면 '답이 조금 이상하다' 정도로만 티가 나서 늦게 잡힙니다. Anthropic 은 2025년 8~9월 추론 인프라 버그 셋(라우팅 오류·TPU 설정 오류로 드문 글자가 튀어나옴·컴파일러 오류로 가장 확률 높은 토큰이 빠짐)이 평가에 안 잡히고 몇 주 동안 품질을 떨어뜨렸다고 공개했습니다.[9] 관문이 그런 것을 내보내기 전에 잡는 자리입니다 {추론}.",
+      "actually": {
+        "intro": "OpenAI 관문의 내부 구성은 공개되지 않았습니다. 같은 일을 하는 곳의 공개 자료로 보면 보통 이런 검사들이 한 관문에 묶입니다.",
+        "items": [
+          "**정답 검사** — 정해진 입력에 대한 출력이 기준 엔진과 같은지(결정적 설정에서), 또는 토큰별 확률(logprob)이 허용 오차 안인지 본다.[21]",
+          "**이상 출력 검사** — Anthropic 은 사고 뒤 '예상 밖 글자 출력'을 잡는 검사를 배포 절차에 넣었다고 밝혔다.[9]",
+          "**성능 검사** — 같은 부하로 기준·후보 이미지를 돌려 TTFT·토큰 사이 지연·처리량의 p50·p99 를 비교한다.[16][17]",
+          "**판정과 기록** — 문턱을 넘으면 막고, 왜 막았는지(어느 지표·얼마나)를 사람이 바로 읽게 남긴다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "TTFT 관문 — 평균은 같아도 꼬리가 나빠지면 막는다",
+          "body": "가상 숫자 10번 측정. 중앙값은 1% 남짓 늘었을 뿐인데 p99 가 35% 나빠져 막힌다. 실제 관문은 표본이 훨씬 많고 문턱은 팀이 정한다 {추론}.",
+          "lang": "python",
+          "code": "def pct(xs, p):\n    xs = sorted(xs); k = (len(xs) - 1) * p / 100\n    f = int(k); c = min(f + 1, len(xs) - 1)\n    return xs[f] + (xs[c] - xs[f]) * (k - f)\n\nbase = [180, 182, 185, 190, 178, 181, 240, 183, 186, 179]   # ms, 기준 이미지\ncand = [181, 184, 186, 191, 180, 183, 330, 185, 188, 182]   # ms, 후보 이미지\nfor name, p in ((\"p50\", 50), (\"p99\", 99)):\n    b, c = pct(base, p), pct(cand, p)\n    ratio = (c - b) / b * 100\n    verdict = \"막음\" if ratio > 10 else \"통과\"\n    print(f\"TTFT {name}: 기준 {b:.0f}ms -> 후보 {c:.0f}ms ({ratio:+.1f}%) {verdict}\")",
+          "output": "TTFT p50: 기준 182ms -> 후보 184ms (+1.1%) 통과\nTTFT p99: 기준 236ms -> 후보 317ms (+34.8%) 막음"
+        }
+      ],
+      "how_far": "관문에 무엇을 넣을지(어느 지표·문턱)는 추론 팀과 같이 정하고, 이 자리는 **그 판정을 빠르고 믿을 만하게 돌리는 도구**를 맡는다고 읽힙니다 {추론}. 최소선은 '기준 대 후보'를 같은 조건으로 돌려 비교하고, 분포의 꼬리까지 보고, 막은 이유를 남기는 작은 관문을 직접 만들어 본 정도입니다 {추론}.",
+      "refs": [1, 9, 16, 17, 21],
+      "study": ["anthropic-pm", "vllm-bench", "sre-canary"]
+    },
+    {
+      "section": "task",
+      "quote": "Bring rigor to release, validation, branching, and deployment processes across the inference stack",
+      "short": "추론 쪽 릴리스·검증·브랜치·배포 절차를 사람 기억이 아니라 정해진 규칙으로 돌게 만드는 일.",
+      "why": "이 팀은 새 모델 출시, 추론 최적화, 클라우드 사업자 연동, 대규모 배포를 받치는 도구를 만든다고 공고가 적었습니다.[1] 바꾸는 사람이 많고 바뀌는 속도가 빠르면 '어느 커밋이 어느 이미지로 어디에 나갔나'를 절차가 기억해야 합니다.[13] OpenAI 는 2024년 12월, 스테이징에서 하루 먼저 돌린 텔레메트리 서비스 변경이 운영 쿠버네티스 제어 평면을 무너뜨려 4시간 넘게 장애가 난 일을 공개했습니다 — 테스트가 그 변경의 제어 평면 영향을 못 잡았다고 적었습니다.[10]",
+      "actually": {
+        "intro": "릴리스 절차의 '엄격함'은 보통 이런 규칙들로 나타납니다(구글 릴리스 공학 자료 기준).",
+        "items": [
+          "**밀폐·재현 가능한 빌드** — 같은 커밋은 언제 다시 빌드해도 같은 이미지가 나온다.[13]",
+          "**릴리스 브랜치** — 내보낼 시점에 브랜치를 끊고, 그 뒤로는 고침만 골라 옮긴다(cherry-pick).[26]",
+          "**승격 단계** — 테스트 → 스테이징 → 카나리 → 전체로, 단계마다 통과 조건을 적어 둔다.[12][13]",
+          "**되돌리기 경로** — 이전 이미지로 돌아가는 법을 미리 연습해 둔다. Anthropic 도 세 버그를 모두 되돌리기로 먼저 막았다.[9]"
+        ]
+      },
+      "how_far": "절차를 새로 '발명'하기보다 이미 있는 절차의 빈틈(누가 승인하나, 어느 이미지가 어디 있나, 되돌리기는 몇 분인가)을 찾아 도구로 메우는 일입니다 {추론}. 최소선은 브랜치 전략·승격 단계·되돌리기를 한 장 그림으로 설명할 수 있는 정도입니다 {추론}.",
+      "refs": [1, 9, 10, 12, 13, 26],
+      "study": ["sre-release", "sre-ko", "openai-status"]
+    },
+    {
+      "section": "task",
+      "quote": "Improve canary, async, and large-scale validation workflows for inference systems",
+      "short": "새 엔진을 일부 트래픽에 먼저 태워 보는 카나리, 뒤에서 오래 도는 검증, 대규모 검증 흐름을 다듬는 일.",
+      "why": "관문의 짧은 테스트로는 실제 요청의 다양함을 다 못 봅니다. Anthropic 은 라우팅 버그가 처음엔 요청의 0.8% 에만 영향을 줘 잡히지 않다가 부하 분산 변경 뒤 16% 까지 커졌다고 적었고, 앞으로 '실제 운영 시스템에서 품질 평가를 계속 돌리겠다'고 했습니다.[9] OpenAI 도 모델 업데이트는 오프라인 평가 → 소수 사용자 A/B → 내부 전문가 점검을 거친다고 공개했습니다.[11]",
+      "actually": {
+        "intro": "세 낱말은 보통 이렇게 나뉩니다.",
+        "items": [
+          "**카나리** — 새 이미지를 서버 일부·트래픽 일부에만 올리고 기준 집단과 지표를 견준다. 그래프를 사람이 눈으로 보는 것은 믿기 어려워 자동 판정을 쓴다.[12][22]",
+          "**비동기(async) 검증** — 배포를 막지 않고 뒤에서 몇 시간씩 도는 긴 평가. 결과가 나쁘면 알림을 보내고 다음 승격을 멈춘다 {추론}.",
+          "**대규모 검증** — 여러 모델·여러 GPU 종류·여러 클라우드 조합을 한꺼번에 돌린다. 조합 수가 많아 무엇을 언제 돌릴지 고르는 것 자체가 일이다 {추론}.",
+          "**지표 고르기** — 카나리는 '나빠지면 바로 움직이는' 지표여야 의미가 있다.[12]"
+        ]
+      },
+      "how_far": "카나리 판정의 통계(기준 대 후보 비교, 표본 크기)를 이해하고 판정 결과를 배포 도구에 잇는 데까지가 이 자리입니다 {추론}. 어떤 품질 평가를 돌릴지는 추론·연구 팀이 정합니다 {추론}.",
+      "refs": [9, 11, 12, 22],
+      "study": ["sre-canary", "kayenta", "anthropic-pm"]
+    },
+    {
+      "section": "task",
+      "quote": "Harden CI, testing, and validation infrastructure so failures are actionable and trustworthy",
+      "short": "CI·테스트가 빨갛게 뜨면 '진짜 문제이고, 무엇을 할지 안다'가 되도록 단단하게 만드는 일.",
+      "why": "공고가 '기술적으로 돌아가는 시스템이 아니라 엔지니어가 믿는 시스템'을 원한다고 따로 적었습니다.[1] 실패를 믿지 못하면 사람들은 재실행 버튼부터 누르고, 그러면 진짜 회귀도 같이 묻힙니다.[14] 구글은 CI 결과가 유용하려면 빠르고 정확해야 하며, 신호가 흔들리면 개발자가 CI 를 무시하게 된다고 적었습니다.[15]",
+      "actually": {
+        "intro": "'actionable(행동할 수 있는)'한 실패는 보통 이런 모습입니다.",
+        "items": [
+          "**한 줄 원인** — 실패 화면 맨 위에 '어느 검사가, 기준보다 얼마나'가 나온다 {추론}.",
+          "**재현 명령** — 같은 이미지·같은 입력으로 다시 돌리는 명령을 같이 준다 {추론}.",
+          "**층 구분** — 코드 탓인지 인프라 탓(GPU 노드·네트워크·저장소)인지 먼저 가른다.[14]",
+          "**소유자** — 이 실패를 볼 팀을 붙인다(다섯째 줄과 이어짐).[18]"
+        ]
+      },
+      "how_far": "테스트 자체를 쓰는 것은 각 팀이고, 이 자리는 **테스트가 도는 바닥과 결과를 보여 주는 방식**을 맡는다고 읽힙니다 {추론}.",
+      "refs": [1, 14, 15, 18],
+      "study": ["swe-google-ko", "flaky-google", "practical-testing"]
+    },
+    {
+      "section": "task",
+      "quote": "Reduce noisy or flaky failures caused by infrastructure instability, GPU scheduling, or test environment issues",
+      "short": "코드는 멀쩡한데 GPU 배정·인프라 불안정·환경 탓으로 생기는 들쭉날쭉한 실패를 줄이는 일.",
+      "why": "공고가 원인을 셋으로 콕 집었습니다 — 인프라 불안정, GPU 스케줄링, 테스트 환경.[1] 추론 테스트는 GPU 가 있어야 돌고, GPU 는 비싸서 공유하므로 '자리가 안 나서 시간 초과', '다른 작업이 메모리를 쥐고 있음' 같은 실패가 코드와 상관없이 생깁니다 {추론}. 구글은 전체 테스트 실행의 약 1.5% 가 flaky 결과를 냈고, 이런 실패가 개발자의 신뢰를 갉아먹는다고 적었습니다.[14]",
+      "actually": {
+        "intro": "보통 이런 순서로 줄입니다.",
+        "items": [
+          "**재고 세기** — 같은 커밋에서 다시 돌려 결과가 바뀌는 테스트를 모은다.[14]",
+          "**원인 층 나누기** — 노드·GPU 종류·드라이버 버전별로 실패율을 쪼개 보면 '특정 노드에서만'이 드러난다 {추론}.",
+          "**GPU 요청을 명시** — 쿠버네티스에서는 GPU 를 리소스로 요청해야 그 노드에 배정되고, 노드 라벨로 GPU 종류를 고를 수 있다.[20]",
+          "**격리와 재시도 정책** — 재시도로 덮기만 하면 진짜 문제가 숨는다. flaky 로 표시하고 따로 모아 담당자에게 넘긴다.[14]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 커밋 세 번 — flaky 와 진짜 실패 가르기",
+          "body": "가상 결과. 세 번 중 일부만 실패하면 flaky 대장으로, 매번 실패하면 테스트 소유 팀으로 보낸다. 실제로는 노드·GPU 정보까지 같이 본다 {추론}.",
+          "lang": "python",
+          "code": "runs = {\n    \"test_ttft_small\": [\"pass\", \"fail\", \"pass\"],\n    \"test_logprob_fp8\": [\"fail\", \"fail\", \"fail\"],\n    \"test_stream_end\": [\"pass\", \"pass\", \"pass\"],\n}\nowners = {\"test_ttft_small\": \"runtime-perf\", \"test_logprob_fp8\": \"engine-kernels\", \"test_stream_end\": \"serving-api\"}\nfor t, r in runs.items():\n    f = r.count(\"fail\")\n    kind = \"정상\" if f == 0 else (\"flaky\" if f < len(r) else \"진짜 실패\")\n    to = owners[t] if f == len(r) else (\"flaky 대장\" if f else \"-\")\n    print(f\"{t:17s} {f}/{len(r)} 실패 -> {kind:5s} 담당: {to}\")",
+          "output": "test_ttft_small   1/3 실패 -> flaky 담당: flaky 대장\ntest_logprob_fp8  3/3 실패 -> 진짜 실패 담당: engine-kernels\ntest_stream_end   0/3 실패 -> 정상    담당: -"
+        }
+      ],
+      "how_far": "GPU 클러스터 자체를 운영하는 팀은 따로 있고, 이 자리는 **실패 기록을 모아 원인 층을 보이게 하고, 테스트가 GPU 를 요청·반납하는 방식을 고치는** 데까지로 읽힙니다 {추론}.",
+      "refs": [1, 14, 20],
+      "study": ["flaky-google", "k8s-gpu", "pytest-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Build automation for failure triage, ownership detection, debugging, and escalation",
+      "short": "실패가 나면 분류하고, 누가 볼지 찾고, 디버깅을 돕고, 필요하면 위로 올리는 것을 자동화하는 일.",
+      "why": "공고는 실패가 났을 때의 분류·소유자·디버깅·에스컬레이션 자동화를 이 자리의 일로 적었습니다.[1] 같은 개발 생산성 조직의 팀원은 CI 실패를 고치는 코딩 에이전트를 6주 동안 운영한 이야기를 DevDay 에서 발표했습니다.[5] 사람이 매번 로그를 열어 '이건 누구 것'을 정하는 일을 줄이는 방향입니다 {추론}.",
+      "actually": {
+        "intro": "흔히 쓰는 부품은 이렇습니다.",
+        "items": [
+          "**소유자 찾기** — 실패한 테스트·바뀐 파일의 경로를 CODEOWNERS 같은 소유 표에 맞춰 팀을 찾는다.[18]",
+          "**범인 커밋 찾기** — 어느 커밋부터 나빠졌는지 이분 탐색으로 좁힌다(git bisect 를 자동으로).[19]",
+          "**분류** — 이미 아는 실패(같은 오류 문구·같은 노드)인지 묶어서, 새 실패만 사람에게 보낸다 {추론}.",
+          "**에스컬레이션 규칙** — 출시를 막는 실패가 몇 시간 안 풀리면 당직에게 올린다. 사후에는 비난 없는 사후 검토를 쓴다.[25]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "범인 커밋을 자동으로 좁히기",
+          "body": "`git bisect run` 은 스크립트의 종료 코드(0 = 좋음, 1~127 = 나쁨, 125 = 건너뜀)로 커밋을 판정하며 범위를 반씩 줄인다.[19] 커밋 1,000개 사이라면 약 10번 돌리면 된다.",
+          "lang": "bash",
+          "code": "git bisect start <나쁜 커밋> <좋은 커밋>\ngit bisect run ./check_gate.sh   # 관문 하나만 돌리는 스크립트\ngit bisect reset"
+        }
+      ],
+      "how_far": "모든 실패를 자동으로 고치는 것이 아니라 **사람이 보기 전까지의 시간을 줄이는 것**이 목표입니다 {추론}. 최소선은 실패 로그 묶기·소유자 붙이기·범인 커밋 찾기 중 둘을 작은 저장소에서 직접 자동화해 본 경험입니다 {추론}.",
+      "refs": [1, 5, 18, 19, 25],
+      "study": ["git-bisect", "codeowners", "devday-talk"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner closely with inference teams, research developer productivity, engine acceleration, and infrastructure teams to improve release quality and rollout safety",
+      "short": "추론 팀·연구 쪽 생산성 팀·엔진 가속 팀·인프라 팀 사이에서 릴리스 품질과 배포 안전을 같이 맞추는 일.",
+      "why": "관문은 한 팀이 혼자 못 만듭니다 — 무엇이 '맞는 답'인지는 추론·연구 팀이, 엔진을 빠르게 만드는 변경은 가속 팀이, GPU·클러스터는 인프라 팀이 압니다 {추론}. 공고는 이 자리를 개발자 경험·CI/CD·릴리스 공학·추론 신뢰성이 만나는 곳이라고 소개했습니다.[1] OpenAI 에는 빌드·CI·소스 관리·배포를 맡는 개발 생산성 조직(Engineering Acceleration)이 따로 있습니다.[3][4]",
+      "actually": {
+        "intro": "협업은 보통 이런 모양입니다.",
+        "items": [
+          "**검사 목록 합의** — 각 팀이 '이것만은 막아 달라'는 검사를 내고, 이 자리는 돌리는 비용과 흔들림을 따진다 {추론}.",
+          "**공통 도구** — 연구 쪽과 운영 쪽이 같은 CI 바닥을 쓰면 한 번 고친 것이 양쪽에 간다 {추론}.",
+          "**배포 안전 지표** — 변경 실패율·복구 시간 같은 공통 숫자로 얘기한다.[24]"
+        ]
+      },
+      "how_far": "다른 팀의 결정을 대신하는 자리는 아닙니다 {추론}. 여러 팀의 요구를 듣고 '공통 도구 하나'로 묶는 제안을 할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 3, 4, 24],
+      "study": ["dora", "sre-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Reduce developer friction in testing, debugging, and release workflows so engineers can move faster with confidence",
+      "short": "테스트·디버깅·릴리스에서 개발자를 귀찮게 하는 걸 걷어 내 빠르고도 안심하고 움직이게 하는 일.",
+      "why": "공고는 '다른 엔지니어를 더 빠르고, 안전하고, 자신 있게 만드는 데 진심인 사람'을 찾는다고 적었습니다.[1] 같은 조직의 Git 백엔드 글은 코딩 에이전트(Codex) 때문에 동시에 올라오는 변경이 크게 늘었다고 적었습니다 — 사람이 직접 하는 단계가 남아 있으면 그 단계가 병목이 됩니다.[6]",
+      "actually": {
+        "intro": "'마찰'은 보통 이런 것입니다.",
+        "items": [
+          "**로컬에서 재현이 안 됨** — 관문 실패를 노트북·개발 서버에서 한 명령으로 다시 돌리게 한다 {추론}.",
+          "**기다림** — 관문 전체가 몇 시간 걸리면 바뀐 부분과 관련된 검사부터 돌려 먼저 답을 준다 {추론}.",
+          "**정해진 길(golden path)** — 자주 하는 일은 문서와 도구로 한 길을 깔아 준다.[23]",
+          "**셀프서비스** — 새 검사 추가·문턱 조정을 각 팀이 직접 할 수 있게 한다. 공고도 '개발자 셀프서비스 도구'를 적었다.[1]"
+        ]
+      },
+      "how_far": "마찰을 줄였다는 것을 **숫자로**(대기 시간·재실행 횟수·실패 뒤 첫 응답까지 걸린 시간) 보일 수 있어야 합니다 {추론}.",
+      "refs": [1, 6, 23],
+      "study": ["dora", "practical-testing"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You have strong experience with CI/CD systems, testing infrastructure, release tooling, developer productivity, or large-scale build and validation systems",
+      "short": "CI/CD·테스트 인프라·릴리스 도구·개발 생산성·대규모 빌드 검증 중 하나 이상을 깊게 해 본 경험.",
+      "why": "업무 여덟 줄이 다 이 바탕 위에 있습니다.[1] 공고는 이 자리가 흔한 사내 도구 일이 아니라고 하면서도, 필요한 실력은 추론이 아니라 개발 생산성·테스트·릴리스 공학 쪽이라고 따로 적었습니다.[1]",
+      "actually": {
+        "intro": "'경험'으로 보여 줄 수 있는 것은 보통 이런 것입니다.",
+        "items": [
+          "CI 파이프라인을 설계·운영하며 **대기 시간이나 실패율을 숫자로 줄인** 일 {추론}",
+          "테스트 러너·테스트 선택·재시도 정책 같은 **테스트 바닥**을 만든 일.[15]",
+          "릴리스 브랜치·승격·되돌리기를 **도구로** 만든 일.[13]"
+        ]
+      },
+      "how_far": "다섯 가지를 다 할 필요는 없고 'or' 로 묶였습니다.[1] 연차는 이 공고에 적혀 있지 않습니다.[1] 같은 조직의 다른 공고는 5년·7년 이상을 적었으므로 경력직 자리로 보는 것이 맞습니다 {추론}.",
+      "refs": [1, 13, 15],
+      "study": ["swe-google-ko", "sre-release"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You are excited by high-impact infrastructure where small regressions in correctness, latency, or reliability meaningfully affect production systems",
+      "short": "정확도·지연·안정성이 조금만 나빠져도 운영에 크게 번지는 인프라를 다루는 데 끌리는 사람.",
+      "why": "추론 엔진은 아주 많은 요청을 받으므로 작은 퇴보가 곱해집니다 {추론}. Anthropic 의 사례에서는 버그 하나가 몇 주 동안 일부 요청의 답 품질을 떨어뜨렸고, Claude Code 사용자의 약 30% 가 잘못 보내진 요청을 한 번 이상 겪었습니다.[9]",
+      "actually": {
+        "intro": "'작은 회귀'의 예.",
+        "items": [
+          "토큰 고르는 방식을 근사로 바꿨더니 가끔 가장 확률 높은 토큰이 빠짐.[9]",
+          "새 커널로 평균은 빨라졌는데 긴 입력에서만 p99 TTFT 가 나빠짐 {추론}.",
+          "설정 하나가 드문 글자(영어 답에 태국어 글자)의 확률을 높임.[9]"
+        ]
+      },
+      "how_far": "태도 줄이지만 면접에서는 '작은 회귀를 어떻게 잡겠나'로 확인될 가능성이 큽니다 {추론}.",
+      "refs": [9],
+      "study": ["anthropic-pm"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You care about building systems engineers can trust, not just systems that technically function",
+      "short": "그냥 돌아가는 게 아니라, 엔지니어가 결과를 믿고 따를 수 있는 시스템을 만드는 데 신경 쓰는 사람.",
+      "why": "관문이 자주 틀리게 막으면 사람들이 관문을 건너뛰는 길을 찾습니다 {추론}. OpenAI 도 사이코펀시(아첨) 사고 뒤에, 지표가 좋아도 정성 신호가 나쁘면 출시를 막겠다고 적었습니다 — 신호를 믿을 수 있어야 그 규칙이 섭니다.[11]",
+      "actually": {
+        "intro": "믿음은 보통 이런 숫자로 잽니다.",
+        "items": [
+          "**거짓 막음 비율** — 관문이 막았는데 실제로는 문제가 없던 비율 {추론}.",
+          "**놓친 회귀** — 관문을 통과했는데 운영에서 발견된 문제 수 {추론}.",
+          "**재실행으로 통과한 비율** — 높으면 신호가 흔들린다는 뜻.[14]"
+        ]
+      },
+      "how_far": "자기가 만든 시스템의 '틀린 비율'을 재 본 적이 있다고 말할 수 있으면 됩니다 {추론}.",
+      "refs": [11, 14],
+      "study": ["flaky-google"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You have strong developer empathy and enjoy improving workflows, reducing friction, and making engineers more effective",
+      "short": "다른 개발자의 불편을 내 일처럼 느끼고, 일하는 흐름을 고쳐 그들을 더 잘 일하게 하는 걸 즐기는 사람.",
+      "why": "이 자리의 고객은 사내 엔지니어입니다.[1] 개발 생산성 조직은 엔지니어를 고객으로 대하고 그들의 흐름을 관찰해 도구를 만듭니다.[4][23]",
+      "actually": {
+        "intro": "흔히 하는 일.",
+        "items": [
+          "사람들이 관문 실패를 어떻게 다루는지 옆에서 지켜보기 {추론}",
+          "가장 자주 묻는 질문을 도구나 문서로 없애기.[23]",
+          "바꾼 뒤 정말 나아졌는지 설문·지표로 다시 보기.[24]"
+        ]
+      },
+      "how_far": "'사용자를 만나 불편을 듣고 고쳤다'는 이야기 하나를 구체적으로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 4, 23, 24],
+      "study": ["dora"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You demonstrate high ownership and proactively identify problems, drive improvements, and follow issues through resolution",
+      "short": "시키기 전에 문제를 찾고, 개선을 밀고, 끝날 때까지 놓지 않는 사람.",
+      "why": "공고는 이 자리를 '자율적이고 주인의식이 강한 엔지니어'로 소개했습니다.[1] 관문 실패는 여러 팀에 걸쳐 있어서 누군가 끝까지 쫓지 않으면 공중에 뜹니다 {추론}.",
+      "actually": {
+        "intro": "보통 이렇게 드러납니다.",
+        "items": [
+          "flaky 테스트 목록을 스스로 만들고 줄여 나간 기록 {추론}",
+          "사고 뒤 사후 검토의 후속 조치를 끝까지 닫은 일.[25]"
+        ]
+      },
+      "how_far": "면접에서는 '아무도 시키지 않았는데 고친 것' 사례를 물을 가능성이 큽니다 {추론}.",
+      "refs": [1, 25],
+      "study": ["sre-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You are comfortable working in Python-heavy environments and debugging complex distributed systems",
+      "short": "Python 이 주력인 환경과, 여러 기계에 걸친 복잡한 시스템의 디버깅이 편한 사람.",
+      "why": "현재 관문·검증 인프라의 대부분이 Python 이라고 공고가 적었습니다.[1] 추론 엔진은 여러 GPU·여러 서버에 걸쳐 돌고, 실패도 '어느 기계에서 무엇이'를 찾아야 풀립니다 {추론}. OpenAI 의 2024년 12월 장애도 서비스 사이 숨은 의존(DNS 가 쿠버네티스 API 서버에 기댐)이 회복을 늦췄습니다.[10]",
+      "actually": {
+        "intro": "Python 쪽과 분산 디버깅 쪽으로 나뉩니다.",
+        "items": [
+          "**Python 테스트 도구** — pytest 의 픽스처·매개변수화·마커로 큰 테스트 묶음을 다룬다.[27]",
+          "**비교 검사** — 텐서 값을 허용 오차로 비교하는 함수(예: torch.testing.assert_close)를 쓴다.[21]",
+          "**분산 디버깅** — 로그·지표·추적을 시간순으로 맞춰 '처음 어긋난 곳'을 찾는다 {추론}."
+        ]
+      },
+      "level": {
+        "basic": "Python 으로 CLI 도구·테스트를 쓰고, 표준 라이브러리로 파일·프로세스를 다룬다.",
+        "work": "pytest 픽스처·병렬 실행, 타입 힌트, 패키징까지 다루고 큰 테스트 묶음을 운영한다.",
+        "team": "GPU 작업을 띄우고 결과 숫자를 비교하는 검증 스크립트를, 여러 기계의 로그와 함께 디버깅한다 {추론}."
+      },
+      "examples": [
+        {
+          "title": "숫자 맞음 검사 — 허용 오차 안이면 통과",
+          "body": "가상 logprob. 커널만 바꾼 후보1은 작은 오차라 통과하고, 드문 토큰 하나의 확률이 크게 바뀐 후보2는 막는다. 실제 허용 오차는 정밀도(FP16·FP8 등)마다 다르다.[21]",
+          "lang": "python",
+          "code": "ref = [-0.105, -2.302, -0.693, -4.605]    # 기준 엔진의 토큰별 logprob\nnew1 = [-0.106, -2.300, -0.694, -4.610]   # 커널만 바꾼 후보\nnew2 = [-0.105, -0.400, -0.693, -4.605]   # 드문 토큰이 갑자기 흔해진 후보\nfor name, new in ((\"후보1\", new1), (\"후보2\", new2)):\n    worst = max(abs(a - b) for a, b in zip(ref, new))\n    print(f\"{name}: 최대 차이 {worst:.3f} -> {'통과' if worst <= 0.02 else '막음'}\")",
+          "output": "후보1: 최대 차이 0.005 -> 통과\n후보2: 최대 차이 1.902 -> 막음"
+        }
+      ],
+      "how_far": "Python 은 실무 수준, 분산 시스템은 '여러 서비스의 로그를 엮어 원인을 찾아 본' 경험이면 됩니다 {추론}.",
+      "refs": [1, 10, 21, 27],
+      "study": ["pytest-docs", "python-testing-pytest", "openai-status"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You enjoy building automation that reduces manual triage, improves signal quality, and scales operational effectiveness",
+      "short": "손으로 하던 실패 분류를 줄이고 신호 품질을 높이는 자동화를 즐기는 사람.",
+      "why": "업무 여섯째 줄(분류·소유자·에스컬레이션 자동화)과 같은 이야기를 성향으로 다시 적은 줄입니다.[1] 신호 품질은 관문을 믿게 만드는 바탕입니다.[14][15]",
+      "actually": {
+        "intro": "자동화의 예.",
+        "items": [
+          "같은 원인의 실패를 한 묶음으로 합치기 {추론}",
+          "범인 커밋 자동 찾기.[19]",
+          "카나리 자동 판정 — 사람이 그래프를 보지 않게.[22]"
+        ]
+      },
+      "how_far": "자동화 뒤 사람이 손으로 보는 건수가 얼마나 줄었는지를 숫자로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 14, 15, 19, 22],
+      "study": ["git-bisect", "kayenta"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You are comfortable operating in ambiguous areas without a fully predefined roadmap",
+      "short": "정해진 로드맵 없이 무엇부터 할지 스스로 정해야 하는 상황이 편한 사람.",
+      "why": "공고는 추론 스택이 빠르게 바뀌고 있다고 여러 번 적었습니다.[1] 새 모델·새 클라우드 사업자가 붙을 때마다 검증할 조합이 바뀌므로, 할 일 목록이 미리 다 정해져 있기 어렵습니다 {추론}.",
+      "actually": {
+        "intro": "보통 이렇게 풀어 갑니다.",
+        "items": [
+          "실패 기록을 모아 가장 많은 시간을 잡아먹는 것부터 고르기 {추론}",
+          "작게 만들어 한 팀에 먼저 붙여 보고 넓히기.[23]"
+        ]
+      },
+      "how_far": "'우선순위를 스스로 정한 근거'를 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 23],
+      "study": ["dora"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You enjoy partnering closely with engineers to understand workflows, pain points, and operational challenges",
+      "short": "엔지니어 옆에서 그들의 일하는 흐름·불편·운영 고충을 직접 알아내는 걸 즐기는 사람.",
+      "why": "도구가 맞는지 아는 방법은 쓰는 사람을 보는 것입니다.[23] 이 자리는 네 팀 이상과 붙어 일합니다.[1]",
+      "actually": {
+        "intro": "흔한 방법.",
+        "items": [
+          "당직 회고·사고 기록을 읽고 반복되는 고충 찾기.[25]",
+          "릴리스 날 옆에 앉아 손으로 하는 단계를 세기 {추론}"
+        ]
+      },
+      "how_far": "사용자 인터뷰를 정식으로 해 본 적이 없어도, 동료의 불편을 듣고 고친 경험을 말하면 됩니다 {추론}.",
+      "refs": [1, 23, 25],
+      "study": ["sre-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You are pragmatic, collaborative, and motivated by helping teams move faster with more confidence",
+      "short": "완벽보다 실용, 혼자보다 함께, 팀이 더 빨리·안심하고 움직이게 돕는 데서 힘을 얻는 사람.",
+      "why": "관문은 막는 도구이면서 빠르게 내보내게 하는 도구이기도 합니다 — 너무 엄격하면 출시가 멈추고, 느슨하면 사고가 납니다 {추론}. 속도와 안정성은 함께 잴 수 있다는 것이 DORA 연구의 요지입니다.[24]",
+      "actually": {
+        "intro": "실용의 예.",
+        "items": [
+          "모든 검사를 매번 돌리지 않고 위험이 큰 변경에만 긴 검사를 붙이기 {추론}",
+          "문턱을 처음엔 경고로만 두고 신뢰가 쌓이면 막기로 바꾸기 {추론}"
+        ]
+      },
+      "how_far": "트레이드오프(속도 대 안전)를 숫자로 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [24],
+      "study": ["dora"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You are excited to learn about large-scale inference systems, even if you have not worked directly on inference before",
+      "short": "추론 시스템을 해 본 적 없어도 대규모 추론을 배우는 데 설레는 사람 — 경험은 필수가 아니다.",
+      "why": "공고가 추론 경험은 필수가 아니라고 따로 적었습니다.[1] 다만 관문이 무엇을 재는지(TTFT·토큰 사이 시간·처리량, 수치 정밀도)는 알아야 실패를 읽을 수 있습니다 {추론}.",
+      "actually": {
+        "intro": "처음 배우게 될 낱말.",
+        "items": [
+          "**TTFT** — 요청을 보내고 첫 토큰이 오기까지의 시간. **ITL/TBT** — 이어지는 토큰 사이 시간.[16][17]",
+          "**프리필·디코드** — 입력 전체를 한 번에 읽는 단계와 토큰을 하나씩 만드는 단계. 앞쪽이 TTFT, 뒤쪽이 TBT 를 정한다.[17]",
+          "**배치·KV 캐시·정밀도** — 처리량을 올리는 수단들이고, 바꿀 때마다 회귀 위험이 생긴다 {추론}."
+        ]
+      },
+      "how_far": "오픈소스 추론 서버(vLLM 등)를 한 번 띄워 벤치마크를 돌리고 TTFT·ITL 숫자를 읽을 수 있으면 출발선으로 충분합니다 {추론}.",
+      "refs": [1, 16, 17],
+      "study": ["cs336-inference", "vllm-bench"]
+    },
+    {
+      "section": "preference",
+      "quote": "Python experience is highly relevant, as much of the current deploy gate and validation infrastructure is Python-based.",
+      "short": "관문·검증 인프라 대부분이 Python 이라 Python 경험이 크게 도움 된다 — C++ 는 있으면 좋지만 필수 아님.",
+      "why": "공고가 이유까지 적었습니다 — 지금 관문·검증 코드 대부분이 Python 입니다.[1] C++ 는 엔진 코드 근처, CI 빌드 문제, 성능에 민감한 부분을 볼 때 도움이 된다고 했습니다.[1]",
+      "actually": {
+        "intro": "두 언어가 쓰이는 자리 {추론}.",
+        "items": [
+          "**Python** — 관문 실행기, 결과 비교, 분류·알림 자동화.[1]",
+          "**C++** — 엔진 빌드가 깨질 때 컴파일 오류 읽기, 성능 회귀의 원인 코드 짐작하기.[1]"
+        ]
+      },
+      "how_far": "C++ 는 '빌드 오류와 스택 추적을 읽을 수 있는' 정도면 시작에 충분해 보입니다 {추론}.",
+      "refs": [1],
+      "study": ["pytest-docs", "python-testing-pytest"]
+    },
+    {
+      "section": "preference",
+      "quote": "Prior inference experience is not required.",
+      "short": "추론 경험은 없어도 된다고 공고가 못 박았다.",
+      "why": "이 자리에 필요한 바탕은 개발 생산성·테스트·릴리스 공학이고, 추론은 와서 배울 수 있다고 본다는 뜻입니다.[1]",
+      "actually": {
+        "intro": "그래도 미리 해 두면 좋은 것 {추론}.",
+        "items": [
+          "추론 성능 지표의 정의를 읽어 두기.[16][17]",
+          "공개된 추론 사고 기록 한두 개를 읽고 '관문이 무엇을 잡았어야 했나' 생각해 보기.[9]"
+        ]
+      },
+      "how_far": "지원서에서 추론 경험이 없다는 것을 숨길 필요는 없습니다. 대신 배울 계획을 구체적으로 보이면 됩니다 {추론}.",
+      "refs": [1, 9, 16, 17],
+      "study": ["cs336-inference", "anthropic-pm"]
+    },
+    {
+      "section": "preference",
+      "quote": "The ideal candidate is someone with strong instincts around developer productivity, testing, release engineering, and automation who is excited to apply those skills in a deeply impactful inference environment.",
+      "short": "개발 생산성·테스트·릴리스·자동화 감각이 좋고, 그걸 추론 환경에 써 보고 싶은 사람이 이상형이다.",
+      "why": "공고 끝에서 이 자리를 한 문장으로 다시 정리했습니다 — 바탕은 개발 생산성·테스트·릴리스 공학·자동화, 무대는 추론입니다.[1] 이어서 여러 팀에 걸친 모호한 운영 문제를 다루고, 대규모 운영 인프라의 신뢰성·안전·개발자 경험을 높이려는 사람을 찾는다고 적었습니다.[1]",
+      "actually": {
+        "intro": "지원서에서 이 줄에 답하는 법 {추론}.",
+        "items": [
+          "지금까지 만든 CI·테스트·릴리스 도구를 '어떤 회귀를 막았나'로 다시 쓰기",
+          "추론 쪽으로는 작은 관문(성능 비교·숫자 비교)을 직접 만들어 본 결과를 붙이기"
+        ]
+      },
+      "how_far": "두 세계(개발 생산성과 추론)를 잇는 이야기 하나면 충분합니다 {추론}.",
+      "refs": [1],
+      "study": ["swe-google-ko", "vllm-bench"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "빨간 CI 를 보면 '진짜인가'부터 가려 보고 싶은 사람[14]",
+      "동료 엔지니어를 고객으로 대하는 일이 즐거운 사람[1]",
+      "추론은 몰라도 테스트·릴리스 공학으로 그 세계에 들어가고 싶은 사람[1]",
+      "평균이 아니라 꼬리(p99)와 작은 숫자 차이에 예민한 사람[9]"
+    ],
+    "hard": [
+      "공개된 근무지는 샌프란시스코·시애틀이고, 공식 공고 페이지에 원격은 적혀 있지 않다[1]",
+      "잘 되면 아무 일도 안 일어난 것처럼 보이는 일이다 {추론}",
+      "여러 팀 사이에서 '이 실패는 누구 것'을 정리해야 해서 조율이 많다[1]",
+      "연차가 적혀 있지 않지만 같은 조직의 다른 공고는 5년·7년 이상을 요구했다[3][4]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "새 추론 엔진 이미지의 TTFT 평균은 같은데 p99 만 30% 나빠졌습니다. 관문은 막아야 하나요?",
+      "a": "꼬리 지표와 재측정·표본 크기, 어느 입력 길이에서 나빠졌나 가르기.[16][17]"
+    },
+    {
+      "q": "관문 실패의 절반이 재실행하면 통과합니다. 무엇부터 하겠어요?",
+      "a": "flaky 재고 세기, 노드·GPU 별 실패율로 원인 층 나누기, 재시도와 격리 정책.[14][20]"
+    },
+    {
+      "q": "평가에 안 잡히는 수치 회귀(가끔 가장 확률 높은 토큰이 빠짐)를 어떻게 잡겠어요?",
+      "a": "기준 엔진과 logprob 비교, 이상 출력 검사, 운영 트래픽 위의 지속 평가.[9][21]"
+    },
+    {
+      "q": "관문 실패를 맞는 팀에 자동으로 보내는 시스템을 설계해 보세요.",
+      "a": "소유 표, 범인 커밋 찾기, 같은 원인 묶기, 에스컬레이션 시한.[18][19][25]"
+    },
+    {
+      "q": "스테이징에서는 멀쩡했던 변경이 운영에서만 문제를 일으킨 경험이 있나요?",
+      "a": "환경 차이·규모 차이·숨은 의존 — OpenAI 2024년 12월 장애가 예.[10]"
+    }
+  ],
+  "caveat": "OpenAI 의 관문 구성·지표 문턱·도구 이름은 공개되지 않았다. 회사 근거는 이 공고와 같은 조직의 다른 공고, 공개 글(Git 백엔드·사고 기록·사이코펀시 회고), DevDay 발표다. 그 밖의 '보통 이런 것'은 구글·Anthropic·vLLM·NVIDIA 같은 다른 곳의 공개 문서에서 왔다. Ashby 목록은 근무지를 'San Francisco (Remote)' 로 보이지만 공식 공고 페이지는 샌프란시스코·시애틀만 적었다.[1][2]",
+  "pay": {
+    "summary": "공고에 **기본급 연 $230K ~ $385K + 주식**이 적혀 있다 — 같은 조직 빌드·개발 생산성 공고(상한 $490K)보다 상한이 낮다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $230,000",
+        "amount": 33580,
+        "basis": "공고 · 2026년",
+        "note": "OpenAI 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $385,000",
+        "amount": 56210,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 범위 상한. 주식(equity)·성과 보너스는 금액 없이 따로 적었다 [1]"
+      },
+      {
+        "label": "같은 조직 Build Systems / CI 공고",
+        "value": "연 $230,000 ~ $490,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Engineering Acceleration 빌드·CI 팀, 5년 이상 요구 [3]"
+      },
+      {
+        "label": "같은 조직 Developer Productivity 공고",
+        "value": "연 $230,000 ~ $490,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "7년 이상을 요구하는 자리 [4]"
+      }
+    ],
+    "how": "범위가 넓은 것은 여러 직급을 한 공고로 받기 때문으로 보이고, 이 공고가 연차를 적지 않고 추론 경험도 요구하지 않는 것과 상한이 낮은 것이 맞물려 보인다 {추론}. 주식 금액은 적혀 있지 않다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "의료·치과·안과 보험"},
+      {"name": "퇴직", "detail": "401(k) 퇴직연금에 회사 매칭"},
+      {"name": "육아", "detail": "출산한 부모 최대 24주 유급 육아휴가"},
+      {"name": "휴가", "detail": "유연 유급 휴가(PTO), 연 13일 이상 유급 공휴일"},
+      {"name": "성장", "detail": "학습 지원금"},
+      {"name": "식사", "detail": "사무실에서 매일 식사 제공"},
+      {"name": "이주", "detail": "자격이 되는 직원에게 이주 지원"}
+    ],
+    "note": "이 공고 페이지에 적힌 복지 목록이다 [1]. 회사 전체 복지 소개는 OpenAI 채용 페이지에 있다 [7]. 금액이 적힌 항목은 없고, 자세한 내용은 채용 과정에서 안내한다고 적었다."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+    "note": "공고 근무지는 샌프란시스코·시애틀이다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소이고 [8], 이 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+  },
+  "resources": [
+    {
+      "id": "sre-ko",
+      "title": "사이트 신뢰성 엔지니어링",
+      "by": "벳시 베이어 외 · 장현희 옮김 · 제이펍 · 2018",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=129407308",
+      "why": "릴리스 공학·사후 검토·당직 장이 업무 2·6줄(절차와 에스컬레이션)의 바탕을 한국어로 준다."
+    },
+    {
+      "id": "swe-google-ko",
+      "title": "구글 엔지니어는 이렇게 일한다",
+      "by": "타이터스 윈터스·톰 맨쇼렉·하이럼 라이트 · 개앞맵시 옮김 · 한빛미디어 · 2022",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942639",
+      "why": "테스트·지속적 통합 장이 '믿을 수 있는 CI 신호'라는 업무 4줄과 자격 첫 줄을 구글 규모에서 설명한다."
+    },
+    {
+      "id": "practical-testing",
+      "title": "Practical Testing — 실용적인 테스트 가이드",
+      "by": "우리 사이트 책장",
+      "kind": "internal",
+      "lang": "ko",
+      "level": "입문",
+      "url": "/wiki/practical-testing",
+      "why": "테스트가 왜 실패하고 어떻게 믿을 만하게 쓰는지 — 관문에 넣을 테스트를 읽는 눈을 기른다."
+    },
+    {
+      "id": "cs336-inference",
+      "title": "Stanford CS336 Lecture 10: Inference — 강의 노트",
+      "by": "우리 사이트의 강의 노트",
+      "kind": "internal",
+      "lang": "ko",
+      "level": "실무",
+      "url": "/lectures/EfM546A79aM",
+      "why": "추론 경험이 없어도 된다는 줄을 위해 — 프리필·디코드·KV 캐시가 TTFT·TBT 를 어떻게 정하는지 잡는다."
+    },
+    {
+      "id": "sre-release",
+      "title": "Site Reliability Engineering · 8장 Release Engineering",
+      "by": "Google · O'Reilly · 무료 공개",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/release-engineering/",
+      "why": "밀폐 빌드·브랜치·승격 단계 — 업무 2줄 '릴리스 절차의 엄격함'이 무엇인지 원문으로."
+    },
+    {
+      "id": "sre-canary",
+      "title": "The Site Reliability Workbook · Canarying Releases",
+      "by": "Google",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "why": "카나리의 지표 고르기·기준 집단 비교 — 업무 3줄."
+    },
+    {
+      "id": "kayenta",
+      "title": "Introducing Kayenta: An open automated canary analysis tool from Google and Netflix",
+      "by": "Google Cloud Blog · 2018",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://cloud.google.com/blog/products/gcp/introducing-kayenta-an-open-automated-canary-analysis-tool-from-google-and-netflix",
+      "why": "카나리를 사람 눈 대신 기계가 판정하는 방법 — 자동 판정·신호 품질 줄."
+    },
+    {
+      "id": "flaky-google",
+      "title": "Flaky Tests at Google and How We Mitigate Them",
+      "by": "Google Testing Blog · 2016",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+      "why": "flaky 가 얼마나 흔하고 어떻게 다루나 — 업무 5줄."
+    },
+    {
+      "id": "anthropic-pm",
+      "title": "A postmortem of three recent issues",
+      "by": "Anthropic Engineering · 2025-09",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues",
+      "why": "추론 인프라 회귀가 실제로 어떻게 생기고 왜 평가를 빠져나가는지 — 관문이 무엇을 잡아야 하는지 감을 준다."
+    },
+    {
+      "id": "openai-status",
+      "title": "OpenAI 장애 기록 · 2024-12-11 API·ChatGPT·Sora",
+      "by": "OpenAI Status",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up",
+      "why": "이 회사 자신의 배포 사고 기록 — 스테이징을 지난 변경이 운영에서만 터진 이유와 고친 것."
+    },
+    {
+      "id": "vllm-bench",
+      "title": "vLLM 문서 · Benchmark CLI",
+      "by": "vLLM 프로젝트",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.vllm.ai/en/v0.33.0/benchmarking/cli/",
+      "why": "TTFT·ITL·TPOT 를 실제로 재는 도구 — 성능 관문을 직접 만들어 볼 때 쓴다."
+    },
+    {
+      "id": "pytest-docs",
+      "title": "pytest documentation",
+      "by": "pytest-dev",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.pytest.org/",
+      "why": "Python 중심 관문 인프라를 다룰 기본 도구 — 픽스처·매개변수화·마커."
+    },
+    {
+      "id": "python-testing-pytest",
+      "title": "Python Testing with pytest (2판)",
+      "by": "Brian Okken · Pragmatic Bookshelf · 2022",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://pragprog.com/titles/bopytest2/python-testing-with-pytest-second-edition/",
+      "why": "큰 테스트 묶음을 구조화하고 플러그인으로 넓히는 법 — Python 줄을 실무 수준으로."
+    },
+    {
+      "id": "git-bisect",
+      "title": "git-bisect 문서",
+      "by": "Git",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://git-scm.com/docs/git-bisect",
+      "why": "범인 커밋 자동 찾기(bisect run) — 업무 6줄의 디버깅 자동화."
+    },
+    {
+      "id": "codeowners",
+      "title": "GitHub Docs · About code owners",
+      "by": "GitHub",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+      "why": "경로 → 소유 팀 표 — 소유자 찾기 자동화의 가장 흔한 재료."
+    },
+    {
+      "id": "k8s-gpu",
+      "title": "Kubernetes 문서 · Schedule GPUs",
+      "by": "Kubernetes",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/",
+      "why": "GPU 를 요청·배정하는 방식 — GPU 스케줄링 탓의 흔들리는 실패를 읽는 바탕."
+    },
+    {
+      "id": "dora",
+      "title": "DORA · 소프트웨어 전달 성과 지표",
+      "by": "DORA (Google Cloud)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://dora.dev/",
+      "why": "속도와 안정성을 같이 재는 공통 숫자 — 개발자 마찰을 줄였다는 것을 보이는 법."
+    },
+    {
+      "id": "devday-talk",
+      "title": "What Will You Build With Coding Agents That Don't Quit? (DevDay 2026)",
+      "by": "OpenAI",
+      "kind": "video",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.youtube.com/watch?v=U1IVZy9FhVQ",
+      "why": "같은 개발 생산성 조직의 CI 수리 에이전트 운영 이야기 — 실패 분류·디버깅 자동화의 회사 사례."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "추론 지표와 사고 사례 읽기",
+      "time": "1주",
+      "goal": "TTFT·ITL·처리량과 수치 정밀도가 무엇이고, 추론 회귀가 어떤 모습으로 오는지 설명할 수 있다.",
+      "resources": ["cs336-inference", "vllm-bench", "anthropic-pm", "openai-status"],
+      "task": "사고 기록 두 개를 읽고 '어느 관문 검사가 있었으면 잡혔나'를 사고마다 세 줄씩 쓴다."
+    },
+    {
+      "title": "작은 성능·숫자 관문 만들기",
+      "time": "2주",
+      "goal": "기준·후보 두 서버를 같은 부하로 돌려 p50·p99 와 출력 차이를 비교하고 통과·막음을 판정한다.",
+      "resources": ["vllm-bench", "pytest-docs", "python-testing-pytest"],
+      "task": "작은 공개 모델로 추론 서버를 띄워 설정 두 가지(예: 배치 크기)를 기준·후보로 두고, 벤치마크 결과와 고정 입력의 출력을 비교하는 pytest 묶음을 쓴다. 막힌 이유를 한 줄로 찍게 한다."
+    },
+    {
+      "title": "흔들림 줄이기",
+      "time": "1~2주",
+      "goal": "flaky 실패를 세고 원인 층(코드·노드·환경)별로 나눠 보이고, 재시도·격리 정책을 정한다.",
+      "resources": ["flaky-google", "k8s-gpu", "swe-google-ko"],
+      "task": "2단계 관문을 CI 에서 하루 20번 돌리고, 일부러 무작위 지연·자원 부족을 넣어 flaky 를 만든다. 결과를 표로 쌓아 테스트별 flaky 비율과 재시도로 숨겨진 실패를 보인다."
+    },
+    {
+      "title": "분류·소유자·범인 커밋 자동화",
+      "time": "2주",
+      "goal": "실패가 나면 같은 원인을 묶고, 소유 팀을 붙이고, 범인 커밋을 좁혀 알림을 보낸다.",
+      "resources": ["codeowners", "git-bisect", "devday-talk", "sre-ko"],
+      "task": "가상 저장소에 CODEOWNERS 를 두고, 관문 실패 시 실패 문구로 묶기 → 경로로 소유자 찾기 → git bisect run 으로 커밋 찾기 → 한 문단 요약을 만드는 스크립트를 쓴다."
+    },
+    {
+      "title": "카나리와 릴리스 절차",
+      "time": "계속",
+      "goal": "브랜치·승격·카나리 자동 판정·되돌리기를 한 그림으로 설명하고 지표로 개선을 보인다.",
+      "resources": ["sre-release", "sre-canary", "kayenta", "dora"],
+      "task": "1~4단계를 하나의 릴리스 흐름으로 잇고, 카나리 단계에서 기준 대 후보 지표를 자동 판정하게 한다. 변경 실패율과 복구 시간을 기록해 전후를 비교한다."
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "OpenAI 채용 · Software Engineer, Developer Productivity - Inference Runtime", "url": "https://openai.com/careers/software-engineer-developer-productivity-inference-runtime-san-francisco/", "kind": "posting", "date": "2026-12", "note": "팀 소개·배포 관문·TTFT/TBT·업무·자격·Python/C++·근무지(샌프란시스코·시애틀)·급여 범위·복지·이주 지원"},
+    {"n": 2, "title": "OpenAI 채용(Ashby) · Software Engineer, Developer Productivity - Inference Runtime", "url": "https://jobs.ashbyhq.com/openai/9d48e2e6-41a9-4a90-8b3b-6cc960e95c2f", "kind": "posting", "note": "같은 공고의 지원 페이지 — 목록에는 'San Francisco (Remote)'"},
+    {"n": 3, "title": "OpenAI 채용 · Software Engineer, Build Systems / CI", "url": "https://openai.com/careers/software-engineer-build-systems-ci-san-francisco/", "kind": "posting", "note": "Engineering Acceleration 빌드·CI 팀 — 5년 이상, 급여 범위"},
+    {"n": 4, "title": "OpenAI 채용 · Software Engineer, Developer Productivity", "url": "https://openai.com/careers/software-engineer-developer-productivity-san-francisco/", "kind": "posting", "note": "같은 개발 생산성 조직 — 소스 관리·리뷰·빌드·CI·배포, 7년 이상, 급여 범위"},
+    {"n": 5, "title": "OpenAI DevDay 2026 · What Will You Build With Coding Agents That Don't Quit?", "url": "https://www.youtube.com/watch?v=U1IVZy9FhVQ", "kind": "company", "date": "2026", "note": "Engineering Acceleration 팀원 발표 — CI 수리 에이전트 6주 운영(같은 회사 다른 풀이 openai-build-systems-ci 에서 자막을 읽어 확인한 내용)"},
+    {"n": 6, "title": "OpenAI · Scaling Git at OpenAI", "url": "https://openai.com/index/scaling-git-at-openai/", "kind": "company", "date": "2026-11-02", "note": "코딩 에이전트로 늘어난 동시 변경과 Git 백엔드"},
+    {"n": 7, "title": "OpenAI Careers · Benefits", "url": "https://openai.com/careers/", "kind": "company", "note": "공식 복지 소개"},
+    {"n": 8, "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차", "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade", "kind": "news", "date": "2023"},
+    {"n": 9, "title": "Anthropic Engineering · A postmortem of three recent issues", "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues", "kind": "reference", "date": "2025-09-17", "note": "라우팅 오류·TPU 설정 오류·XLA 근사 top-k 컴파일 오류, 평가가 못 잡은 이유, 배포 절차에 넣은 검사"},
+    {"n": 10, "title": "OpenAI Status · API, ChatGPT & Sora 장애 기록 (2024-12-11)", "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up", "kind": "company", "date": "2024-12", "note": "텔레메트리 서비스 배포가 쿠버네티스 API 서버를 과부하 — 테스트가 제어 평면 영향을 못 잡음, DNS 숨은 의존"},
+    {"n": 11, "title": "OpenAI · Expanding on what we missed with sycophancy", "url": "https://openai.com/index/expanding-on-sycophancy/", "kind": "company", "date": "2025-05-02", "note": "모델 업데이트 배포 절차(오프라인 평가·A/B·전문가 점검)와 바꾼 점"},
+    {"n": 12, "title": "The Site Reliability Workbook · 16장 Canarying Releases", "url": "https://sre.google/workbook/canarying-releases/", "kind": "reference"},
+    {"n": 13, "title": "Site Reliability Engineering · 8장 Release Engineering", "url": "https://sre.google/sre-book/release-engineering/", "kind": "reference"},
+    {"n": 14, "title": "Google Testing Blog · Flaky Tests at Google and How We Mitigate Them", "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html", "kind": "reference", "date": "2016-05"},
+    {"n": 15, "title": "Software Engineering at Google · 23장 Continuous Integration", "url": "https://abseil.io/resources/swe-book/html/ch23.html", "kind": "reference"},
+    {"n": 16, "title": "vLLM 문서 · Benchmark CLI (TTFT·ITL·TPOT 정의)", "url": "https://docs.vllm.ai/en/v0.33.0/benchmarking/cli/", "kind": "reference"},
+    {"n": 17, "title": "NVIDIA NIM 문서 · LLM 벤치마크 지표", "url": "https://docs.nvidia.com/nim/benchmarking/llm/metrics.html", "kind": "reference"},
+    {"n": 18, "title": "GitHub Docs · About code owners", "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners", "kind": "reference"},
+    {"n": 19, "title": "Git 문서 · git-bisect", "url": "https://git-scm.com/docs/git-bisect", "kind": "reference"},
+    {"n": 20, "title": "Kubernetes 문서 · Schedule GPUs", "url": "https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/", "kind": "reference"},
+    {"n": 21, "title": "PyTorch 문서 · torch.testing (assert_close)", "url": "https://pytorch.org/docs/stable/testing.html", "kind": "reference"},
+    {"n": 22, "title": "Google Cloud Blog · Introducing Kayenta (Google·Netflix 자동 카나리 분석)", "url": "https://cloud.google.com/blog/products/gcp/introducing-kayenta-an-open-automated-canary-analysis-tool-from-google-and-netflix", "kind": "reference", "date": "2018-04"},
+    {"n": 23, "title": "Spotify Engineering · How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem", "url": "https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem", "kind": "reference", "date": "2020-08"},
+    {"n": 24, "title": "DORA · 소프트웨어 전달 성과 지표", "url": "https://dora.dev/", "kind": "reference"},
+    {"n": 25, "title": "Site Reliability Engineering · 15장 Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference"},
+    {"n": 26, "title": "Trunk Based Development · Branch for release", "url": "https://trunkbaseddevelopment.com/branch-for-release/", "kind": "reference"},
+    {"n": 27, "title": "pytest 문서", "url": "https://docs.pytest.org/", "kind": "reference"}
+  ]
+}
