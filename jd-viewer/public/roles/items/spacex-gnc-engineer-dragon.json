@@ -1,0 +1,492 @@
+{
+  "id": "spacex-gnc-engineer-dragon",
+  "company": "SpaceX",
+  "role": "GNC 엔지니어",
+  "team": "드래곤 GNC(유도·항법·제어) 팀",
+  "jobs": [
+    "ats-greenhouse:spacex:8933642002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "유인·화물 드래곤이 **국제우주정거장(ISS)까지 가서 붙고, 떨어져 나와 궤도를 벗어나고, 바다에 내리기까지의 길을 설계하고 계산하는** 자리입니다. NASA 와 고객의 요구를 받는 단계부터 설계 검토, 관제실의 실시간 운영, 비행 후 데이터 검토까지 한 미션을 처음부터 끝까지 따라갑니다.[1] ISS 를 마지막에 대기권으로 끌어내릴 미국 궤도 이탈선(USDV)의 GNC 설계도 이 팀 일입니다.[1][8]",
+    "env": "호손 본사에서 C++·파이썬으로 궤적·시뮬레이션 도구와 비행 소프트웨어 시험을 다룹니다.[1] 드래곤 비행 코드는 C++ 중심이고[6], 같은 회사 GNC 조직의 몬테카를로는 회사 HPC 위에서 돕니다.[3]",
+    "oneline": "사람이 탄 캡슐의 궤도를 코드로 푸는 사람. 랑데부·도킹·재진입이 모두 계산이고, 고객이 NASA 입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Perform trajectory design, optimization, and dispersion analysis for Crew and Cargo Dragon missions",
+      "short": "드래곤이 ISS 까지 가고 돌아오는 길을 짜고, 연료를 아끼게 다듬고, 오차가 생겨도 버티는지 계산하는 일.",
+      "why": "공고는 이 자리가 궤도 기동·도킹·재진입 경로의 시뮬레이션과 분석을 맡는다고 소개합니다.[1] 드래곤 한 미션은 발사 뒤 위상 맞추기 점화 → 정거장 접근 → 근접 운용 → 도킹, 그리고 귀환 때 분리 → 궤도 이탈 점화 → 재진입 → 착수로 이어지는데, 모든 구간에 따로 궤적이 있습니다.[9][10][12] 회사는 2024년에 '궤도 이탈 점화를 트렁크(태양전지·방열판이 달린 뒷부분) 분리보다 먼저 하도록 소프트웨어를 바꾸고' 착수 지점을 서부 해안으로 옮기겠다고 밝혔습니다 — 버려진 트렁크 잔해가 예측과 달리 땅에 떨어졌기 때문입니다.[11] 궤적 설계와 분산 분석이 실제 안전 문제와 바로 이어진다는 예입니다.",
+      "actually": {
+        "intro": "'궤적 설계'는 길을 정하는 것, '최적화'는 그중 연료(속도 변화량)를 가장 덜 쓰는 길을 고르는 것, '분산 분석'은 점화·질량·대기가 조금씩 달라도 그 길이 안전한지 수천 번 돌려 보는 것입니다.",
+        "items": [
+          "**랑데부 위상 맞추기** — 정거장보다 낮은 궤도에서 출발해 몇 번의 점화로 따라잡는다. 낮은 궤도가 더 빨리 돌기 때문이다.[16] 회사 미션 안내는 궤도 진입 → 위상 점화 → 접근 시작 → 근접 운용 → 도킹 순서를 적었다.[9]",
+          "**근접 운용** — 정거장 둘레 길이 4 km·폭 2 km 의 '접근 타원체' 안으로 들어가면 정거장 규칙을 따른다.[9] 데모-1 비행은 도킹 포트 150 m(웨이포인트 1)·20 m(웨이포인트 2)에서 멈춰 진행 여부를 물었다.[10]",
+          "**궤도 이탈과 재진입** — 궤도 이탈 점화로 근지점을 대기권 안으로 낮추고, 재진입 각도와 착수 지점을 맞춘다.[12] 2025년부터는 점화를 먼저 하고 트렁크를 버려 트렁크가 '알려진 재진입 궤적'으로 캡슐보다 앞쪽 바다에 떨어지게 했다.[11]",
+          "**분산 분석** — 점화 크기·방향 오차, 질량, 대기 밀도를 흩뜨려 착수 타원(높은 확률로 내릴 영역)을 계산한다. 다른 기관 캡슐은 흩어진 진입 상태 2,000개로 착지 오차를 평가했다.[15] 같은 회사 팔컨 GNC 의 몬테카를로는 회사 HPC 에서 돈다.[3] 팔컨 착륙을 이끈 SpaceX 엔지니어도 정밀 착륙의 핵심을 '환경 불확실성에서 오는 궤적 분산을 다스리는 것'이라고 썼다.[4]",
+          "**발사 중단 궤적** — 유인 드래곤은 발사 중 문제가 생기면 캡슐을 떼어 내는 중단 시스템이 있고, 공고는 그 통합을 이 팀 지원 범위로 적었다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "분산 분석 — 궤도 이탈 점화가 1% 틀리면 근지점은 얼마나 흩어지나",
+          "body": "가상의 420 km 원궤도에서 진행 반대 방향으로 90 m/s 를 점화하면 근지점이 약 110 km 로 내려갑니다. 점화 크기에 1% 표준편차 오차를 넣고 5,000번 돌리면 근지점이 3σ 로 ±9 km 흔들립니다. 이 흔들림이 재진입 각도와 착수 지점의 흩어짐으로 이어집니다. 숫자는 설명용 가상 값이고 실제 드래곤 값이 아닙니다(2체 문제만). 직접 돌린 출력.",
+          "lang": "python",
+          "code": "import math, random, statistics\nMU, RE = 398600.4418, 6378.137\nr = RE + 420.0\nv = math.sqrt(MU / r)\ndef perigee_alt(dv):\n    v2 = v - dv\n    a = 1 / (2 / r - v2 * v2 / MU)\n    return 2 * a - r - RE\ndv0 = 0.090\nprint(\"nominal dv=%.0f m/s -> perigee %.1f km\" % (dv0 * 1000, perigee_alt(dv0)))\nrandom.seed(7)\nps = [perigee_alt(random.gauss(dv0, dv0 * 0.01)) for _ in range(5000)]\ns = statistics.pstdev(ps)\nprint(\"1%% burn error: perigee mean=%.1f km, 3sigma=+-%.1f km\" % (statistics.mean(ps), 3 * s))\n# nominal dv=90 m/s -> perigee 109.5 km\n# 1% burn error: perigee mean=109.5 km, 3sigma=+-9.1 km"
+        },
+        {
+          "title": "랑데부 감각 — 정거장보다 조금 낮으면 한 바퀴에 얼마나 앞서 가나",
+          "body": "정거장 근처의 상대 운동을 근사하는 클로히시-윌트셔(CW) 식에서, 원궤도로 Δz 만큼 낮게 돌면 한 바퀴마다 3πΔz 만큼 앞서 갑니다.[16][31] 200 m 낮으면 한 바퀴(약 93분)에 1.9 km. 위상 맞추기 점화를 계획하는 가장 기본 감각입니다. 직접 돌린 출력.",
+          "lang": "python",
+          "code": "import math\nMU, RE = 398600.4418, 6378.137\nr = RE + 420.0\nn = math.sqrt(MU / r**3)\nT = 2 * math.pi / n\nfor dz in (0.2, 1.0):\n    drift = 3 * math.pi * dz\n    print(\"%.1f km below: drifts %.2f km ahead per orbit (%.1f min)\" % (dz, drift, T / 60))\n# 0.2 km below: drifts 1.88 km ahead per orbit (93.0 min)\n# 1.0 km below: drifts 9.42 km ahead per orbit (93.0 min)"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "드래곤 한 미션의 궤적 구간(공개 자료로 본 순서) — 이 직무는 첫 칸부터 마지막 칸까지 궤적을 맡는다",
+          "steps": [
+            "팔컨 9 발사 · 분리(유인은 중단 시스템 대기)[1]",
+            "궤도 진입 · 위상 맞추기 점화[9]",
+            "접근 시작 · 접근 타원체(4×2×2 km) 진입[9]",
+            "근접 운용 · 웨이포인트에서 진행 여부 확인[10]",
+            "자율 도킹 · 정거장 체류[30]",
+            "분리 · 궤도 이탈 점화 → 트렁크 분리(2025~)[11]",
+            "재진입 · 낙하산 · 착수[12]"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "처음부터 미션 전체를 혼자 맡지 않습니다. 랑데부·궤도 이탈·재진입 가운데 한 구간을 '요구 조건 → 시뮬레이션 → 분산 → 결과 보고'로 혼자 돌릴 수 있는 것이 최소선입니다. {추론} 자격요건이 궤도역학·고전역학·모델링·시뮬레이션 1년이고 학교·인턴 프로젝트도 인정하므로, 궤적을 직접 적분하고 몬테카를로를 돌려 본 프로젝트가 출발점입니다.[1]",
+      "level": {
+        "basic": "궤도 요소·비스-비바 식, 호만 전이, CW 상대 운동 식으로 손계산",
+        "work": "섭동·대기·추력이 있는 궤적 적분, 몬테카를로 분산, 최적화 도구 사용",
+        "team": "유인·화물 드래곤의 랑데부·도킹·궤도 이탈·재진입 전 구간과 USDV 궤도 이탈 궤적[1][8]"
+      },
+      "refs": [1, 3, 4, 9, 10, 11, 12, 15, 16, 30, 31],
+      "study": ["curtis", "fehse", "vallado", "genesis-mc", "scipy-ivp"]
+    },
+    {
+      "section": "task",
+      "quote": "Implement new software or algorithms to support mission unique capabilities",
+      "short": "기존 도구로 안 되는 미션 요구가 오면 새 알고리즘·소프트웨어를 직접 짜 넣는 일.",
+      "why": "드래곤은 NASA 정거장 수송(CRS·CCP)만 하지 않고, 민간 우주인 미션도 맡습니다.[1] 2025년 Fram2 는 정거장에 가지 않는 극궤도 유인 비행이었고, 서부 해안 첫 착수 미션이었습니다.[11] 공고는 ISS 를 안전하게 폐기할 USDV 의 '정밀한 궤도 이탈 궤적과 수명 끝 기동' GNC 설계도 이 팀 일로 적었습니다.[1] NASA 는 2024년 6월 USDV 개발을 최대 8억 4,300만 달러에 SpaceX 에 맡겼습니다.[8]",
+      "actually": {
+        "items": [
+          "**정거장에 가지 않는 미션** — 목표 궤도·궤도 경사가 다른 자유 비행 미션의 궤적과 귀환 계획.[11] {추론}",
+          "**새 착수 지역** — 서부 해안 착수로 바뀌면서 궤도 이탈 점화 순서와 트렁크 낙하 지점을 새로 계산했다.[11]",
+          "**USDV** — 무게 수백 톤의 정거장을 사람 사는 곳을 피해 떨어뜨리는 궤도 이탈 설계.[8] 공고가 '정밀한 궤도 이탈 궤적'이라고 적은 부분이다.[1]",
+          "**구현 언어** — 공고가 C++·파이썬을 요구한다.[1] 드래곤 소프트웨어 리드 인터뷰에 따르면 비행 코드는 대부분 C++ 다.[6]"
+        ]
+      },
+      "how_far": "논문이나 요구서에서 읽은 알고리즘을 **시뮬레이터 안에서 돌아가게 만들고, 기존 미션 결과가 바뀌지 않는다는 것을 시험으로 보이는** 데까지가 이 줄입니다. {추론} 비행 소프트웨어에 들어가는 코드는 HITL(실제 비행 컴퓨터를 시험 고리에 넣은 시험) 시험대를 거칩니다.[5]",
+      "refs": [1, 5, 6, 8, 11],
+      "study": ["cpp-pro", "pybind11-docs", "fehse"]
+    },
+    {
+      "section": "task",
+      "quote": "Select flight constants and guidance parameters",
+      "short": "미션마다 비행 소프트웨어가 읽을 상수와 유도 변수 값을 골라 정하는 일.",
+      "why": "같은 드래곤이라도 미션마다 탑재 질량·도킹 포트·착수 지역이 달라 비행 소프트웨어가 읽는 숫자를 매번 정해야 합니다. {추론} 드래곤 소프트웨어 리드는 비행 소프트웨어가 텍스트 설정 파일로 미션별 값을 받는 구조라고 설명했습니다.[6]",
+      "actually": {
+        "intro": "SpaceX 는 드래곤의 상수 목록을 공개하지 않았습니다. 공개된 운용 모습으로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**접근 경로 값** — 웨이포인트 거리, 접근 속도 한계, 멈춰서 기다리는 지점.[10] {추론}",
+          "**궤도 이탈 값** — 점화 크기·시각, 목표 착수 지점, 트렁크 분리 시점.[11][12]",
+          "**재진입 유도 변수** — 착수 지점 오차를 줄이려 진입 중 조향하는 데 쓰는 이득·한계값. {추론}",
+          "**검증** — 고른 값으로 분산 분석을 다시 돌려 요구 조건을 지키는 확률을 보인다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "고른 값을 요구 한계와 대조하는 가장 작은 검사",
+          "body": "가상의 요구 세 줄(도킹 접촉 속도·진입 비행경로각·착수 타원 장축)을 대조합니다. 숫자는 설명용 가상 값입니다. 실제 검증은 이런 규칙과 수천 번의 시뮬레이션 결과를 같이 봅니다 {추론}. 직접 돌린 출력.",
+          "lang": "python",
+          "code": "reqs = [(\"docking contact speed m/s\", 0.08, (0.0, 0.10)),\n        (\"entry flight-path angle deg\", -1.9, (-2.2, -1.2)),\n        (\"landing ellipse major km\", 13.5, (0.0, 12.0))]\nprint(\"%-30s %8s  %s\" % (\"requirement\", \"value\", \"result\"))\nfor name, val, (lo, hi) in reqs:\n    print(\"%-30s %8s  %s\" % (name, val, \"PASS\" if lo <= val <= hi else \"FAIL [%s, %s]\" % (lo, hi)))\nprint(\"summary: %d/%d PASS\" % (sum(lo <= v <= hi for _, v, (lo, hi) in reqs), len(reqs)))\n# requirement                       value  result\n# docking contact speed m/s          0.08  PASS\n# entry flight-path angle deg        -1.9  PASS\n# landing ellipse major km           13.5  FAIL [0.0, 12.0]\n# summary: 2/3 PASS"
+        }
+      ],
+      "how_far": "숫자를 고르는 것보다 **그 숫자가 왜 안전한지 분석으로 설명하는 것**이 핵심입니다. {추론} 최소선은 내가 바꾼 값 하나가 어떤 요구에 걸리는지 분산 결과로 보이는 것입니다. {추론}",
+      "refs": [6, 10, 11, 12],
+      "study": ["curtis", "so-testing"]
+    },
+    {
+      "section": "task",
+      "quote": "Perform post-flight data review and correlation with analyses for continued improvement of predictions",
+      "short": "비행이 끝나면 실제 데이터를 예측과 맞춰 보고, 다음 예측을 더 정확하게 고치는 일.",
+      "why": "드래곤은 같은 캡슐을 여러 번 띄웁니다 — 캡슐마다 다섯 번 인증에서 열다섯 번으로 늘리는 작업이 보도됐습니다.[13] 트렁크 잔해 사례처럼, '업계 표준 모델이 다 타 버린다고 예측했는데 실제로는 아니었다'는 것이 비행 뒤 데이터로 드러났습니다.[11] 예측과 실제를 맞춰 보는 일이 모델을 고치는 출발점입니다.",
+      "actually": {
+        "items": [
+          "**궤도 결정 대조** — 비행 중 항법이 추정한 궤도와 점화 결과를 예측과 비교한다.[18] {추론}",
+          "**착수 지점 대조** — 실제 착수 지점이 예측 착수 타원 안에 들었는지 본다. {추론}",
+          "**모델 고치기** — 벗어난 값이 나오면 원인(점화 모델·대기·질량)을 찾아 시뮬레이션 모델을 고친다. {추론}",
+          "**같은 회사 GNC 의 방식** — 팔컨 GNC 공고도 비행 후 데이터 검토와 이상 해결을 운영 일로 묶었다.[2]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "실제 착수 오차가 예측 분포의 몇 σ 인가",
+          "body": "가상의 예측(착수 지점 오차 평균 0, 1σ 1.2 km)에 실제 값 두 개를 대 봅니다. 3σ 를 넘으면 모델이나 입력을 다시 봅니다. 직접 돌린 출력.",
+          "lang": "python",
+          "code": "for name, actual in ((\"Mission A\", 0.9), (\"Mission B\", 5.1)):\n    m, s = 0.0, 1.2\n    z = (actual - m) / s\n    print(\"%s splashdown miss %.1f km -> %.1f sigma %s\" % (name, actual, z, \"OK\" if abs(z) <= 3 else \"REVIEW\"))\n# Mission A splashdown miss 0.9 km -> 0.8 sigma OK\n# Mission B splashdown miss 5.1 km -> 4.2 sigma REVIEW"
+        }
+      ],
+      "how_far": "신입이 먼저 맡기 좋은 일입니다. {추론} 텔레메트리(비행 중 내려온 데이터)를 읽어 예측과 나란히 그리고, 차이를 '모델·입력·사건' 중 무엇으로 설명할지 한 쪽으로 정리할 수 있으면 최소선입니다. {추론}",
+      "refs": [2, 11, 13, 18],
+      "study": ["crassidis-junkins", "genesis-mc"]
+    },
+    {
+      "section": "task",
+      "quote": "Manage mission operations support",
+      "short": "발사·도킹·분리·착수 때 관제실에서 GNC 를 맡는 운영 지원을 꾸리는 일.",
+      "why": "공고는 이 자리가 관제실에서 실시간 운영을 하고 발사, ISS 랑데부·도킹, 궤도 이탈과 착수 회수를 모든 미션마다 지원한다고 적었습니다.[1] 같은 회사의 드래곤 운영 도구 팀 공고는 개발자가 콘솔 운영자를 겸한다고 적었고[28], 운영자 교육 공고는 드래곤 함대를 조종·감시하는 모든 운영자가 자격·인증 교육을 받는다고 적었습니다.[29]",
+      "actually": {
+        "items": [
+          "**도킹 날** — 드래곤은 상대 항법을 잡고 도킹 축을 따라 스스로 접근한다.[30] 웨이포인트마다 진행 여부를 묻는다.[10] GNC 콘솔은 접근이 계획대로인지 지켜본다. {추론}",
+          "**궤도 이탈 날** — 점화 완료를 확인하고 재진입·착수를 지켜본다. NASA 블로그는 점화 시작·완료를 따로 알린다.[12]",
+          "**사람이 덮어쓸 수 있게** — 드래곤 소프트웨어 리드는 자동으로 돌되 운영자가 개입할 수 있는 구조를 설명했다.[6]",
+          "**시뮬레이터 훈련** — 회사 소프트웨어 팀은 시뮬레이터를 가장 강력한 도구라 했고, 승무원과 운영자가 고장 시나리오로 수백 시간 훈련한다고 했다.[7]"
+        ]
+      },
+      "how_far": "콘솔 자리는 교육과 인증을 거쳐 앉습니다.[29] 추가 요건의 '필요하면 늦게까지·주말에도'는 발사·도킹·착수 시각이 궤도와 날씨로 정해지기 때문입니다.[1] {추론}",
+      "refs": [1, 6, 7, 10, 12, 28, 29, 30],
+      "study": ["so-testing", "nasa-ccp-blog"]
+    },
+    {
+      "section": "task",
+      "quote": "Perform analysis to verify compliance with contractual mission requirements including direct customer interface with NASA",
+      "short": "NASA 와 계약한 미션 요구를 지키는지 분석으로 보이고, NASA 엔지니어와 직접 이야기하는 일.",
+      "why": "유인 드래곤은 NASA 상업 승무원 수송 인증을 받아 날고, 그 인증의 바탕이 되는 문서가 공개돼 있습니다 — 기술·안전·승무원 건강 요구를 모은 CCT-REQ-1130 과, 정거장과 방문선의 접점 요구 SSP 50808 입니다.[14] 계약은 정거장 미션의 승무원 손실 위험을 270회에 1회 이하로 요구했고, 상승·하강은 각각 500회에 1회 이하로 따로 걸었습니다.[32]",
+      "actually": {
+        "intro": "SpaceX 의 분석 보고서는 공개되지 않았습니다. NASA 가 공개한 요구 문서 구조로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**요구 한 줄 → 검증 방법** — 요구마다 분석·시험·검사·시연 중 무엇으로 보일지 정한다. GNC 쪽 요구는 대부분 분석과 시뮬레이션으로 보인다. {추론}",
+          "**확률로 보이기** — 예를 들어 '착수 지점이 회수선 범위 안' 같은 요구는 분산 분석의 확률로 답한다.[15] {추론}",
+          "**정거장 접점** — 접근 타원체 안의 행동은 정거장 쪽 규칙을 따른다.[9][14]",
+          "**NASA 직접 응대** — 설계 검토에서 NASA 엔지니어에게 분석 근거를 설명하고 질문에 답한다.[1]"
+        ]
+      },
+      "how_far": "요구 문서를 처음부터 다 알 필요는 없습니다. 맡은 요구 몇 줄에 대해 '이 분석이 이 요구를 이 확률로 만족한다'를 근거와 함께 쓸 수 있으면 출발점입니다. {추론} 우대사항의 '말과 글의 소통'이 이 줄과 이어집니다.[1]",
+      "refs": [1, 9, 14, 15, 32],
+      "study": ["cct-req-1130", "nasa-ccp-blog"]
+    },
+    {
+      "section": "task",
+      "quote": "Test flight software and document analysis and test results with a focus on automation and efficiency of reporting",
+      "short": "비행 소프트웨어를 시험하고, 분석·시험 결과 보고를 손이 덜 가게 자동화하는 일.",
+      "why": "회사 소프트웨어 전달 팀 인터뷰는 자체 CI 가 한 달에 약 100만 번 빌드하고, 텔레메트리에 자동 단언(맞는 값인지 검사)을 걸어 보고를 만든다고 설명했습니다.[5] 드래곤 2 좌석이 달린 HITL 시험대도 언급됐습니다.[5]",
+      "actually": {
+        "items": [
+          "**시뮬레이션 시험** — 비행 소프트웨어 변경마다 정해진 미션 시나리오를 돌려 궤적이 기준 안에 드는지 본다.[5][7]",
+          "**HITL 시험** — 실제 비행 컴퓨터를 물린 시험대에서 전체 미션을 돌린다.[5]",
+          "**보고 자동화** — 시험 결과에서 통과·실패, 그래프, 요약을 같은 틀로 찍어 낸다. 회사는 텔레메트리 자동 단언·보고 서비스를 두었다.[5]",
+          "**언어** — 시험 실행·도구에 파이썬을 쓴다.[5]"
+        ]
+      },
+      "how_far": "파이썬으로 '시나리오 실행 → 판정 → 보고' 한 바퀴를 묶고 시험 코드(pytest)를 붙일 수 있으면 출발선입니다. {추론}",
+      "level": {
+        "basic": "파이썬으로 파일 읽기·반복 실행·그래프·표 만들기",
+        "work": "시험 프레임워크·CI·결과 자동 판정과 보고서",
+        "team": "드래곤 비행 소프트웨어의 GNC 시험과 미션 분석 보고 자동화[1][5]"
+      },
+      "refs": [1, 5, 7],
+      "study": ["pytest-docs", "practical-testing", "so-testing", "py-tutorial"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in an engineering discipline or physics",
+      "short": "공학 계열이나 물리학 학사 학위가 필요하다는 뜻(컴퓨터공학도 공학 계열).",
+      "why": "랑데부·재진입 궤적은 뉴턴 역학·미분방정식·확률을 매일 씁니다. {추론}",
+      "how_far": "전공 이름보다 **역학·수치해석·제어 과목을 들었는지**가 실제로 보일 것입니다. {추론} 학위 대신 경력을 받는다는 문구는 이 공고에 없습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of experience with orbital mechanics, classical dynamics, modeling and simulation (school/class projects and/or internship projects apply)",
+      "short": "궤도역학·고전역학으로 모델을 세우고 시뮬레이션을 돌려 본 경험 1년 이상(학교·인턴 프로젝트 인정).",
+      "why": "업무의 궤적 설계·분산·비행 후 대조가 모두 이 네 가지 위에 서 있습니다.[1] 괄호 안에 학교·인턴 프로젝트도 된다고 직접 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**궤도역학** — 궤도 요소, 호만 전이, 상대 운동(CW 식), 섭동.[16][17][31]",
+          "**고전역학** — 강체 자세 운동, 추력기 힘·토크. {추론}",
+          "**모델링** — 대기 밀도, 공기력, 낙하산. {추론}",
+          "**시뮬레이션** — 수치 적분과 몬테카를로.[19][15]"
+        ]
+      },
+      "how_far": "궤적을 직접 적분하는 코드를 짜고 몬테카를로 결과를 해석해 본 학교 프로젝트 하나가 최소선입니다. {추론}",
+      "level": {
+        "basic": "궤도 요소·비스-비바 식·호만 전이, 운동 방정식 세우기",
+        "work": "섭동·대기가 있는 궤적 적분, 상대 운동, 몬테카를로",
+        "team": "드래곤 랑데부·도킹·궤도 이탈·재진입 시뮬레이션[1]"
+      },
+      "refs": [1, 15, 16, 17, 19, 31],
+      "study": ["curtis", "vallado", "coursera-schaub", "scipy-ivp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of experience with software languages C++ and/or Python (school/class projects and/or internship projects apply)",
+      "short": "C++ 나 파이썬 중 하나 이상을 1년 넘게 써 본 경험(학교·인턴 프로젝트 인정).",
+      "why": "업무에 새 알고리즘 구현과 비행 소프트웨어 시험·보고 자동화가 있습니다.[1] 드래곤 비행 코드는 대부분 C++ 이고[6], 시험 도구에는 파이썬을 씁니다.[5]",
+      "actually": {
+        "items": [
+          "**C++** — 빠르게 돌아야 하는 시뮬레이션 핵심과 비행 소프트웨어 쪽 알고리즘.[6] {추론}",
+          "**파이썬** — 분석·자동화·그래프·보고서.[5]",
+          "**둘을 잇기** — C++ 계산 코어를 파이썬에서 부르는 바인딩(pybind11 같은 도구)이 흔한 방식이다.[20] 이 팀이 무엇을 쓰는지는 공개되지 않았다."
+        ]
+      },
+      "how_far": "'and/or' 이므로 하나만 있어도 지원 조건은 됩니다.[1] 다만 업무가 두 언어에 걸쳐 있어 하나를 깊게, 다른 하나를 읽을 수 있게 해 두는 것이 안전합니다. {추론}",
+      "level": {
+        "basic": "C++ 클래스·STL·빌드, 파이썬 함수·모듈·넘파이",
+        "work": "C++ 성능 측정·메모리 관리, 파이썬 시험(pytest)·패키지",
+        "team": "드래곤 GNC 알고리즘과 시험·보고 자동화[1]"
+      },
+      "refs": [1, 5, 6, 20],
+      "study": ["cpp-pro", "py-tutorial", "pybind11-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be available to work extended hours and weekends as needed",
+      "short": "미션 일정에 따라 늦게까지, 주말에도 일할 수 있어야 한다는 뜻.",
+      "why": "업무에 관제실 실시간 운영이 있고, 발사·도킹·착수 시각은 궤도와 정거장 일정이 정합니다.[1] {추론}",
+      "how_far": "늘 그렇다는 말이 아니라 '필요할 때'입니다.[1] 얼마나 자주인지는 공고에 없습니다.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+      "why": "우주선 유도·궤적 기술은 미국 무기 수출 규정(ITAR)의 통제 대상이라, 미국 안에서도 '미국인'이 아닌 사람에게 보여 주는 것이 수출로 취급됩니다.[21]",
+      "how_far": "한국 국적만 있으면 사실상 지원이 어렵습니다. 국무부 허가 경로가 적혀 있지만 회사가 신청하는 것이라 지원자가 혼자 준비할 수 없습니다. {추론}",
+      "refs": [1, 21]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않고 능력과 자격으로만 뽑는다는 고용 평등 안내.",
+      "why": "미국 연방법은 이런 특성을 이유로 한 채용 차별을 금지하고, 고용평등위원회(EEOC)가 이를 집행합니다.[22]",
+      "how_far": "지원자가 준비할 요건이 아니라 회사의 약속입니다. {추론}",
+      "refs": [22]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 적극 고용 계획을 보거나, 지원·면접에 편의가 필요하면 회사 메일로 요청하라는 안내.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 두어야 합니다(재활법 503조).[23] 드래곤은 NASA 계약으로 납니다.[1]",
+      "how_far": "필요한 사람만 쓰는 안내입니다. 면접 편의(시간 연장 등)를 요청해도 불이익이 없어야 합니다. {추론}",
+      "refs": [1, 23]
+    },
+    {
+      "section": "preference",
+      "quote": "Master’s degree or PhD in physics or an engineering discipline",
+      "short": "물리학·공학 석사나 박사가 있으면 우대.",
+      "why": "랑데부 유도·궤도 결정·재진입 유도는 대학원 과목(최적 제어·칼만 필터·상대 항법)에서 깊게 다룹니다. {추론} 급여가 두 수준(L1·L2)으로 나뉘고 학력이 수준을 정하는 고려 사항에 들어 있습니다.[1]",
+      "how_far": "우대 줄이므로 없어도 지원할 수 있습니다.[1] 석사 대신 랑데부나 재진입 궤적을 직접 구현한 프로젝트가 비슷한 신호가 됩니다. {추론}",
+      "refs": [1],
+      "study": ["crassidis-junkins", "fehse"]
+    },
+    {
+      "section": "preference",
+      "quote": "2+ years of professional experience in orbital mechanics, classical dynamics, modeling and simulation, and the software languages C++ and Python",
+      "short": "궤도역학·시뮬레이션과 C++·파이썬 두 언어를 회사에서 2년 넘게 써 본 경력이면 우대.",
+      "why": "자격요건의 '1년·학교 프로젝트 인정·하나 이상'이 여기서는 '2년·실무·둘 다'로 올라갑니다.[1] 급여 L2 범위가 있어 경력이 있으면 그쪽으로 볼 수 있습니다.[1] {추론}",
+      "how_far": "같은 회사 팔컨 GNC 공고는 비슷한 요건을 자격요건(1년, 두 언어 모두)으로 두었습니다.[2] 드래곤 쪽은 학교 프로젝트로 문을 열어 둔 만큼, 신입은 이 줄이 없어도 됩니다. {추론}",
+      "refs": [1, 2],
+      "study": ["cpp-pro", "pybind11-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated project or professional experience in launch vehicle and/or spacecraft systems",
+      "short": "발사체나 우주선 시스템을 실제로 다뤄 본 프로젝트·실무 경험이 있으면 우대.",
+      "why": "궤적 계산은 기체 시스템의 제약 안에서만 의미가 있습니다. 드래곤은 자세 제어·궤도 기동용 드라코 추력기와 발사 중단용 슈퍼드라코 엔진을 따로 가집니다.[24] 트렁크 분리 순서를 바꾼 일처럼 궤적과 기체 구성은 함께 움직입니다.[11]",
+      "actually": {
+        "items": [
+          "**학생 위성·큐브샛 팀** — 궤도 결정이나 자세 제어를 짜고 실제 데이터와 비교해 본 경험. {추론}",
+          "**학생 로켓·재진입 캡슐 팀** — 궤적 시뮬레이션과 실제 비행 비교. {추론}"
+        ]
+      },
+      "how_far": "'demonstrated' — 무엇을 했는지 결과물(코드·보고서·비행 데이터 비교)로 보여 줄 수 있어야 합니다. {추론}",
+      "refs": [11, 24]
+    },
+    {
+      "section": "preference",
+      "quote": "Capable of solving complex problems with little to no supervision on schedule as an individual or as a member of an integrated team",
+      "short": "감독이 거의 없어도 혼자서, 또는 여러 팀이 섞인 팀 안에서 복잡한 문제를 기한 안에 푸는 힘.",
+      "why": "공고는 빠르게 돌아가는 환경에서 복잡한 문제를 즐기는 사람을 찾는다고 적었습니다.[1] 회사 인터뷰는 소프트웨어마다 책임 엔지니어가 있어 그 사람이 판단한다고 설명했습니다.[5] 미션 날짜가 곧 기한입니다.[1]",
+      "how_far": "혼자 끝까지 붙드는 것이 아니라 언제 누구에게 물을지 아는 것까지가 이 줄입니다. {추론}",
+      "refs": [1, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "Passion for advancing the commercial space industry and human spaceflight",
+      "short": "상업 우주 산업과 유인 우주 비행을 앞으로 나아가게 하고 싶은 열정.",
+      "why": "이 팀은 NASA 승무원 수송(CCP), 화물 보급(CRS), 민간 우주인 미션을 모두 지원합니다.[1] 공고는 이 자리가 유인 우주 비행 신뢰성의 업계 기준을 세우는 데 기여한다고 적었습니다.[1]",
+      "how_far": "면접에서 '왜 유인 우주인가'를 구체적인 경험(본 미션, 만든 것, 읽은 글)으로 말할 수 있으면 됩니다. {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent communication skills both written and verbal",
+      "short": "글과 말로 분석 결과를 정확하게 전하는 소통 능력.",
+      "why": "이 자리는 NASA·상업 고객의 요구를 받고, 설계 검토를 하고, NASA 와 직접 이야기합니다.[1] 분석·시험 결과를 문서로 남기는 것도 업무입니다.[1]",
+      "how_far": "분석 결과를 한 장으로 — 결론, 근거 숫자, 불확실성, 다음 할 일 — 쓸 수 있는 것이 최소선입니다. {추론}",
+      "refs": [1]
+    }
+  ],
+  "fit": {
+    "good": [
+      "물리·역학 계산을 코드로 푸는 것이 즐거운 사람 — 분석과 소프트웨어가 반반이다[1]",
+      "사람이 탄 미션의 궤도를 직접 계산하고 관제실에서 확인하고 싶은 사람[1]",
+      "NASA 엔지니어 앞에서 숫자로 설명하는 일을 꺼리지 않는 사람[1]",
+      "학교 프로젝트로 궤적·시뮬레이션을 해 본 신입 — 공고가 학교 프로젝트를 인정한다[1]"
+    ],
+    "hard": [
+      "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][21]",
+      "발사·도킹·착수가 밤·주말이면 그때 일한다[1]",
+      "요구 사항 → 설계 검토 → 운영 → 비행 후 검토까지 맡는 범위가 넓다[1]",
+      "실수가 사람이 탄 캡슐에 닿는 무게가 있다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "정거장보다 300 m 낮은 원궤도에 있으면 한 바퀴 뒤 정거장과의 거리는 어떻게 바뀌나요?",
+      "a": "CW 상대 운동의 기본 감각 — 낮으면 빨리 돌아 앞서 간다(업무 1줄).[16][31]"
+    },
+    {
+      "q": "궤도 이탈 점화에 1% 오차가 있으면 착수 지점은 어떻게 흩어질까요? 어떻게 계산하겠어요?",
+      "a": "분산 분석의 입력·출력·판정 기준을 세우는 능력(업무 1줄).[1][15]"
+    },
+    {
+      "q": "모델은 트렁크가 다 타 버린다고 했는데 잔해가 땅에서 발견됐어요. 무엇을 바꾸겠어요?",
+      "a": "비행 후 대조와 모델 개선, 그리고 궤적 순서로 위험을 피하는 판단(업무 1·4줄).[11]"
+    },
+    {
+      "q": "'착수 지점이 회수선 범위 안에 든다'는 요구를 NASA 에 어떻게 증명하겠어요?",
+      "a": "요구를 분석·확률로 검증하는 방법과 설명 능력(업무 6줄).[1][14]"
+    },
+    {
+      "q": "비행 소프트웨어가 바뀔 때마다 궤적 회귀 시험을 자동으로 돌리려면 어떻게 짜겠어요?",
+      "a": "시험·보고 자동화(업무 7줄)와 회사의 CI·자동 단언 방식.[1][5]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · GNC Engineer (Dragon) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8933642002?gh_jid=8933642002", "kind": "posting", "note": "우리 수집본으로 읽음 — 팀 소개(NASA·상업 고객 요구, 궤도 기동·도킹·재진입 분석, 관제실 실시간 운영, CRS·CCP·민간 미션, USDV), 업무 7·자격 3(+추가 요건·ITAR·고용 안내)·우대 6줄, 기본급 L1·L2, 보상·복리후생 문단"},
+    {"n": 2, "title": "SpaceX 채용 · GNC Engineer (Falcon) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8937245002?gh_jid=8937245002", "kind": "posting", "note": "같은 회사 팔컨 GNC — 비행 후 데이터 검토·이상 해결, 궤도역학·C++·파이썬 1년(두 언어 모두), 기본급 L1·L2 같은 범위(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 3, "title": "SpaceX 채용 · Site Reliability Engineer, GNC (Falcon) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8944232002?gh_jid=8944232002", "kind": "posting", "note": "같은 회사 GNC 조직 도구 — HPC 위 대규모 몬테카를로, 자동 분석 파이프라인(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 4, "title": "Lars Blackmore · Autonomous Precision Landing of Space Rockets (NAE Frontiers of Engineering 2016)", "url": "https://www.nap.edu/read/23659/chapter/10", "kind": "company", "date": "2017", "note": "SpaceX 착륙 책임 엔지니어의 글 — 정밀 착륙은 환경 불확실성에서 오는 궤적 분산을 다스리는 일(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 5, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05", "note": "SpaceX 소프트웨어 전달 팀 인터뷰 — 자체 CI 월 약 100만 빌드, HITL 시험대(드래곤 2 좌석 HITL), 책임 엔지니어, 텔레메트리 자동 단언·보고, 파이썬(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 6, "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships", "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/", "kind": "company", "date": "2021-05", "note": "드래곤 소프트웨어 개발 리드 인터뷰 — 대부분 C++, 텍스트 설정, 운영자 덮어쓰기(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 7, "title": "InfoQ · JavaScript Reaches the Final Frontier: Space", "url": "https://www.infoq.com/news/2020/06/javascript-spacex-dragon/", "kind": "news", "date": "2020-06", "note": "데모-2 뒤 SpaceX 소프트웨어 팀 질의응답을 옮긴 기사 — 시뮬레이터가 가장 강력한 도구, 고장 시나리오, 승무원 훈련 수백 시간(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 8, "title": "NASA · NASA Selects International Space Station US Deorbit Vehicle", "url": "https://www.nasa.gov/news-release/nasa-selects-international-space-station-us-deorbit-vehicle", "kind": "reference", "date": "2024-06-26", "note": "USDV 개발·납품 계약 최대 8억 4,300만 달러, 개발 뒤 NASA 가 소유·운영, 사람 사는 곳을 피해 정거장을 떨어뜨림, 드래곤과는 다른 기체(검색 결과로 확인)"},
+    {"n": 9, "title": "NASA Commercial Crew Blog · Crew Dragon Exits Station's Approach Ellipsoid", "url": "https://blogs.nasa.gov/commercialcrew/2020/08/01/crew-dragon-exits-stations-approach-ellipsoid-2", "kind": "reference", "date": "2020-08", "note": "접근 타원체 — 길이 4 km·폭 2 km·깊이 2 km, 정거장을 오가는 모든 기체에 적용(검색 결과로 확인). SpaceX 미션 안내의 순서(궤도 진입·위상 점화·접근 시작·근접 운용·도킹)도 같은 검색에서 확인"},
+    {"n": 10, "title": "The Planetary Society · Crew Dragon docks (Jason Davis, 2019-03-03)", "url": "https://planetary.org/articles/crew-dragon-docks", "kind": "news", "date": "2019-03", "note": "데모-1 — 하모니 앞 포트에서 150 m 웨이포인트 1, 20 m 웨이포인트 2 에서 진행 여부 확인(검색 결과로 확인, 뒤 미션은 다를 수 있음)"},
+    {"n": 11, "title": "Space.com · SpaceX moving Crew Dragon splashdowns to West Coast after multiple space debris incidents", "url": "https://space.com/spacex-crew-9-iss-astronaut-space-junk-dragon", "kind": "news", "date": "2024-07", "note": "SpaceX 발표 — 업계 표준 모델은 트렁크가 다 탄다고 했으나 잔해가 땅에서 발견, 궤도 이탈 점화를 트렁크 분리보다 먼저 하도록 소프트웨어 변경(처음 21회 회수와 같은 순서), 트렁크는 캡슐 앞쪽 바다로, 2025년부터 서부 해안. 첫 적용 Fram2(2025-04)(검색 결과로 확인)"},
+    {"n": 12, "title": "NASA Commercial Crew Blog · Coming Up: Crew Dragon Deorbit Burn", "url": "https://blogs.nasa.gov/commercialcrew/?p=3151", "kind": "reference", "date": "2020-08", "note": "데모-2 귀환 — 트렁크 분리 뒤 궤도 이탈 점화, 점화 뒤 재진입 전 노즈콘 닫힘(검색 결과로 확인). 2025년 이후 순서는 [11]"},
+    {"n": 13, "title": "Spaceflight Now · SpaceX to debut its fifth and final Crew Dragon spacecraft on Axiom Mission 4", "url": "https://spaceflightnow.com/2025/06/10/spacex-to-debut-its-fifth-and-final-crew-dragon-spacecraft-on-axiom-mission-4/", "kind": "news", "date": "2025-06", "note": "유인 드래곤 다섯 대, 캡슐당 5회 인증 → 15회로 늘리는 작업(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 14, "title": "NASA NTRS · ISS Crew Transportation and Services Requirements Document (CCT-REQ-1130 Rev F)", "url": "https://ntrs.nasa.gov/citations/20180006508", "kind": "reference", "date": "2017-09", "note": "승무원 수송 시스템 인증에 필요한 기술·안전·승무원 건강 요구 문서, 공개. 인증 계획(CCT-PLN-2000)은 이 문서와 정거장-방문선 접점 요구(SSP 50808)를 인증 근거로 묶는다(검색 결과로 확인)"},
+    {"n": 15, "title": "NASA NTRS · Genesis 진입 몬테카를로 분석(Lyons · Desai, AAS 05-267)", "url": "https://ntrs.nasa.gov/api/citations/20050050931/downloads/20050050931.pdf", "kind": "reference", "note": "다른 기관 캡슐 — 흩어진 진입 상태 2,000개로 착지 오차 평가(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 16, "title": "Howard D. Curtis · Orbital Mechanics for Engineering Students (4판, Elsevier)", "url": "https://shop.elsevier.com/books/orbital-mechanics-for-engineering-students/curtis/978-0-12-824025-0", "kind": "reference", "note": "두 물체 문제·궤도 전이·상대 운동과 랑데부·강체 역학(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 17, "title": "David A. Vallado · Fundamentals of Astrodynamics and Applications (5판, Microcosm Press, 2022)", "url": "https://celestrak.org/software/vallado-sw.php", "kind": "reference", "note": "섭동·궤도 결정 알고리즘 모음, 저자 소프트웨어 공개 페이지"},
+    {"n": 18, "title": "Crassidis · Junkins · Optimal Estimation of Dynamic Systems, 2nd ed. (CRC Press)", "url": "https://www.routledge.com/Optimal-Estimation-of-Dynamic-Systems/Crassidis-Junkins/p/book/9781032917610", "kind": "reference", "note": "순차 추정·확장 칼만 필터, 응용: 자세 결정·궤도 결정"},
+    {"n": 19, "title": "SciPy · scipy.integrate.solve_ivp", "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html", "kind": "reference", "note": "상미분방정식 초기값 문제 적분"},
+    {"n": 20, "title": "pybind11 documentation", "url": "https://pybind11.readthedocs.io/", "kind": "reference", "note": "C++ 코드를 파이썬에서 부르는 바인딩 라이브러리"},
+    {"n": 21, "title": "22 CFR § 120.62 — U.S. person (ITAR)", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "kind": "reference"},
+    {"n": 22, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+    {"n": 23, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치"},
+    {"n": 24, "title": "NASA · SpaceX Dragon cargo spacecraft fires Draco engines on approach (이미지 설명)", "url": "https://www.nasa.gov/?p=908213", "kind": "reference", "note": "화물 드래곤이 드라코 엔진으로 자동 접근을 미세 조정. 드라코 16기(자세·기동)와 유인형의 발사 중단용 슈퍼드라코 8기는 같은 검색의 공개 자료에서 확인"},
+    {"n": 25, "title": "California Labor Code § 432.3", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"},
+    {"n": 26, "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D", "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html", "kind": "company", "date": "2022", "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 27, "title": "The Center for Land Use Interpretation · Space X Headquarters, California", "url": "https://clui.org/ludb/site/space-x-headquarters", "kind": "reference", "note": "호손 공항 동쪽 끝 건물 무리 — 주 연구개발·생산 단지"},
+    {"n": 28, "title": "SpaceX 채용 · Space Operations Software Engineer (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8931476002?gh_jid=8931476002", "kind": "posting", "note": "프로그램 Dragon · Operations Tools 팀, 콘솔 운영자 겸임(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 29, "title": "SpaceX 채용 · Space Operations Engineer (Ground Operator Training) — 채용 게시판 사본", "url": "https://jobs.thrivecap.com/companies/spacex/jobs/97098174-space-operations-engineer-ground-operator-training", "kind": "posting", "note": "드래곤 함대를 조종·감시하는 모든 운영자의 자격·인증 교육(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 30, "title": "NASA · Dragon arrival (미션 그림)", "url": "https://www.nasa.gov/sites/default/files/atoms/files/dragon_arrival.pdf", "kind": "reference", "note": "드래곤이 정거장과 상대 항법을 잡고 도킹 축을 따라 자율 접근을 시작(검색 결과로 확인)"},
+    {"n": 31, "title": "Clohessy · Wiltshire · Terminal Guidance System for Satellite Rendezvous (Journal of the Aerospace Sciences, 1960)", "url": "https://doi.org/10.2514/8.8704", "kind": "reference", "note": "원궤도 기준 상대 운동의 선형 식(CW 식) — 랑데부 계산의 출발점"},
+    {"n": 32, "title": "GAO-18-476 · NASA Commercial Crew Program: Plan Needed to Ensure Uninterrupted Access to the International Space Station", "url": "https://www.gao.gov/products/gao-18-476", "kind": "reference", "date": "2018-07", "note": "승무원 손실 위험 요구 — 정거장 미션 270회에 1회, 상승·하강 각각 500회에 1회 이하(검색 결과로 확인)"}
+  ],
+  "caveat": "드래곤 GNC 팀의 도구·비행 상수·콘솔 구성과 SpaceX 의 NASA 제출 분석은 공개되지 않았습니다. 회사 자신의 자료(이 공고와 같은 회사의 다른 공고, 소프트웨어 팀 인터뷰, 회사가 발표한 착수 지역·점화 순서 변경)로 확인되는 것만 회사 근거로 쓰고, 접근 타원체·요구 문서·분산 분석 방법은 NASA 등 다른 곳의 공개 문서로 '보통 이런 것'을 보였습니다. 웨이포인트 거리는 첫 시험 비행(2019) 기준이라 지금과 다를 수 있습니다. 회사 발표 영상은 찾지 못했습니다. 코드 예시의 숫자는 설명용 가상 값입니다.",
+  "resources": [
+    {"id": "curtis", "title": "Orbital Mechanics for Engineering Students (4판)", "by": "Howard D. Curtis · Elsevier(Butterworth-Heinemann) · 2020", "kind": "book", "url": "https://shop.elsevier.com/books/orbital-mechanics-for-engineering-students/curtis/978-0-12-824025-0", "lang": "en", "level": "입문", "why": "자격요건 '궤도역학·고전역학 1년'의 교과서. 궤도 전이와 상대 운동·랑데부 장이 업무 1줄의 바탕이다."},
+    {"id": "fehse", "title": "Automated Rendezvous and Docking of Spacecraft", "by": "Wigbert Fehse · Cambridge University Press · 2003", "kind": "book", "url": "https://www.cambridge.org/core/search?q=Automated%20Rendezvous%20and%20Docking%20of%20Spacecraft", "lang": "en", "level": "심화", "why": "위상 맞추기·근접 운용·접근 안전 구역·도킹까지 랑데부 전 과정을 다룬 책. 드래곤의 정거장 접근 구간을 이해하는 데 쓴다."},
+    {"id": "vallado", "title": "Fundamentals of Astrodynamics and Applications (5판)", "by": "David A. Vallado · Microcosm Press · 2022", "kind": "book", "url": "https://celestrak.org/software/vallado-sw.php", "lang": "en", "free": false, "level": "실무", "why": "섭동·궤도 결정·좌표계 알고리즘 사전. 궤적 도구를 직접 짤 때 식과 검증값을 찾는다."},
+    {"id": "coursera-schaub", "title": "Spacecraft Dynamics and Control (Specialization)", "by": "Hanspeter Schaub · University of Colorado Boulder · Coursera", "kind": "course", "url": "https://www.coursera.org/specializations/spacecraft-dynamics-control", "lang": "en", "level": "실무", "why": "강체 자세 운동을 과제로 직접 계산하는 강의. 자격요건의 '고전역학·모델링'을 채운다."},
+    {"id": "crassidis-junkins", "title": "Optimal Estimation of Dynamic Systems (2판)", "by": "John L. Crassidis · John L. Junkins · CRC Press · 2012", "kind": "book", "url": "https://www.routledge.com/Optimal-Estimation-of-Dynamic-Systems/Crassidis-Junkins/p/book/9781032917610", "lang": "en", "level": "심화", "why": "항법(N)의 추정 — 칼만 필터·궤도 결정. 비행 후 데이터로 궤도를 다시 추정해 예측과 맞출 때의 바탕."},
+    {"id": "genesis-mc", "title": "Genesis 진입 몬테카를로 분석 (AAS 05-267)", "by": "Daniel Lyons · Prasun Desai · NASA", "kind": "doc", "url": "https://ntrs.nasa.gov/api/citations/20050050931/downloads/20050050931.pdf", "lang": "en", "free": true, "level": "실무", "why": "캡슐 재진입의 분산 분석을 실제로 어떻게 흩뜨리고 착지 오차를 읽는지 보여 주는 공개 보고서."},
+    {"id": "cct-req-1130", "title": "ISS Crew Transportation and Services Requirements Document (CCT-REQ-1130)", "by": "NASA Commercial Crew Program", "kind": "doc", "url": "https://ntrs.nasa.gov/citations/20180006508", "lang": "en", "free": true, "level": "실무", "why": "업무 6줄 '계약 미션 요구 검증'의 요구가 어떤 모양인지 직접 본다."},
+    {"id": "nasa-ccp-blog", "title": "NASA Commercial Crew Program Blog", "by": "NASA", "kind": "doc", "url": "https://blogs.nasa.gov/commercialcrew/", "lang": "en", "free": true, "level": "입문", "why": "드래곤 미션마다 접근·도킹·궤도 이탈·착수 순서가 시각과 함께 올라온다. 업무 5줄 운영의 흐름을 미리 익힌다."},
+    {"id": "scipy-ivp", "title": "scipy.integrate.solve_ivp", "by": "SciPy 공식 문서", "kind": "doc", "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html", "lang": "en", "free": true, "level": "입문", "why": "궤적을 수치 적분하는 가장 빠른 출발점. 시뮬레이션 요건의 첫 과제를 이걸로 한다."},
+    {"id": "py-tutorial", "title": "파이썬 자습서", "by": "Python 공식 문서(한국어)", "kind": "doc", "url": "https://docs.python.org/ko/3/tutorial/", "lang": "ko", "free": true, "level": "입문", "why": "자격요건 파이썬의 기본기 — 시험·보고 자동화 도구를 짜기 전 언어 자체."},
+    {"id": "cpp-pro", "title": "전문가를 위한 C++", "by": "마크 그레고리 · 한빛미디어", "kind": "book", "url": "https://product.kyobobook.co.kr/detail/S000201305611", "lang": "ko", "level": "실무", "why": "자격요건 C++ 와 업무 2줄 '새 알고리즘 구현'을 위한 최신 C++ — 클래스 설계·메모리·표준 라이브러리."},
+    {"id": "pybind11-docs", "title": "pybind11 documentation", "by": "pybind11 공식 문서", "kind": "doc", "url": "https://pybind11.readthedocs.io/", "lang": "en", "free": true, "level": "실무", "why": "C++ 계산 코어를 파이썬 분석 도구에서 부르는 법. 두 언어를 같이 쓰는 우대 줄의 연결 고리."},
+    {"id": "pytest-docs", "title": "pytest documentation", "by": "pytest 공식 문서", "kind": "doc", "url": "https://docs.pytest.org/", "lang": "en", "free": true, "level": "입문", "why": "업무 7줄 비행 소프트웨어 시험·보고 자동화에 시험을 붙이는 법."},
+    {"id": "practical-testing", "title": "Practical Testing — 실용적인 테스트 가이드", "by": "우리 사이트 책장", "kind": "internal", "url": "/wiki/practical-testing", "lang": "ko", "free": true, "level": "입문", "why": "도구를 고쳐도 결과가 안 바뀌는지 시험으로 지키는 습관 — 궤적 회귀 시험에 그대로 쓴다."},
+    {"id": "so-testing", "title": "Testing software so it's reliable enough for space", "by": "Stack Overflow Blog · 2021", "kind": "doc", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "lang": "en", "free": true, "level": "입문", "why": "회사 소프트웨어 팀이 HITL·CI·자동 단언 보고를 직접 설명한 인터뷰. 업무 7줄이 회사 안에서 어떻게 도는지 본다."}
+  ],
+  "study_path": [
+    {
+      "title": "궤도역학 손계산",
+      "time": "3~4주",
+      "goal": "궤도 요소·비스-비바 식·호만 전이·궤도 이탈 점화를 손과 파이썬으로 계산한다.",
+      "resources": ["curtis", "py-tutorial"],
+      "task": "가상의 420 km 원궤도에서 근지점을 100·80·60 km 로 낮추는 점화 크기를 표로 만들고, 점화 크기가 1% 틀릴 때 근지점이 얼마나 바뀌는지 적는다."
+    },
+    {
+      "title": "상대 운동과 랑데부",
+      "time": "3주",
+      "goal": "CW 식으로 정거장 근처의 상대 운동을 그리고, 두 번 점화로 정해진 지점에 닿는 계획을 세운다.",
+      "resources": ["curtis", "fehse", "scipy-ivp"],
+      "task": "가상의 정거장 뒤 1 km·아래 200 m 에서 출발해 150 m 앞 지점에 반 바퀴 안에 닿는 두 번 점화를 계산하고, CW 근사와 2체 수치 적분 결과를 한 그림에 겹쳐 차이를 본다."
+    },
+    {
+      "title": "재진입 분산과 자동 보고",
+      "time": "3주",
+      "goal": "궤도 이탈 점화·대기 밀도 오차를 흩뜨려 착수 지점 분포를 계산하고 자동 보고서로 낸다.",
+      "resources": ["genesis-mc", "vallado", "pytest-docs", "practical-testing"],
+      "task": "단순 대기 모델로 캡슐 재진입을 적분하고 2,000번 흩뜨려 착수 타원과 '요구 범위를 벗어날 확률'을 그래프 + 한 쪽 요약으로 찍어 낸다. 고정 씨앗에서 결과가 같은지 시험 코드로 지킨다."
+    },
+    {
+      "title": "C++ 코어와 비행 후 대조",
+      "time": "4주~",
+      "goal": "무거운 적분을 C++ 로 옮겨 파이썬에서 부르고, 가상의 비행 데이터를 예측과 맞춘다.",
+      "resources": ["cpp-pro", "pybind11-docs", "crassidis-junkins"],
+      "task": "적분기를 C++ 로 짜 pybind11 로 묶어 속도 차이를 재고, 잡음 섞인 가상 위치 측정으로 간단한 칼만 필터를 돌려 추정 궤도가 예측 분포의 몇 σ 인지 보고한다."
+    },
+    {
+      "title": "요구 검증 한 장",
+      "time": "1주",
+      "goal": "요구 한 줄을 분석으로 검증하는 문서를 쓴다.",
+      "resources": ["cct-req-1130", "nasa-ccp-blog"],
+      "task": "가상의 요구 '착수 지점은 목표에서 99% 확률로 X km 안'을 정하고, 3단계 결과로 만족 여부·근거·불확실성·남은 위험을 한 쪽에 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 기본급 **L1 $125,000~$160,000 · L2 $145,000~$195,000** — 주식·보너스는 따로",
+    "rows": [
+      {"label": "공고 표기 기본급 L1(하한)", "value": "$125,000", "amount": 17188, "basis": "공고 · 2026년", "note": "수준(level)과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"},
+      {"label": "공고 표기 기본급 L1(상한)", "value": "$160,000", "amount": 22000, "basis": "공고 · 2026년", "note": "L1 범위 [1]"},
+      {"label": "공고 표기 기본급 L2(하한)", "value": "$145,000", "amount": 19938, "basis": "공고 · 2026년", "note": "L2 범위 [1]"},
+      {"label": "공고 표기 기본급 L2(상한)", "value": "$195,000", "amount": 26813, "basis": "공고 · 2026년", "note": "L2 범위 [1]"},
+      {"label": "같은 회사 GNC Engineer (Falcon)", "value": "$125,000~$195,000", "amount": 17188, "peer": true, "basis": "공고 · 2026년", "note": "같은 호손 단지 팔컨 GNC, L1·L2 범위가 이 공고와 같다. 막대는 하한 [2]"},
+      {"label": "같은 회사 Space Operations Software Engineer (Dragon)", "value": "$125,000~$195,000", "amount": 17188, "peer": true, "basis": "공고 · 2026년", "note": "드래곤 운영 도구 팀, 같은 범위. 막대는 하한 [28]"}
+    ],
+    "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 범위가 공개돼 있다 [25]. L1·L2 범위가 겹치므로 수준은 면접 결과로 정해진다 [1]. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 회사 평균 급여 공시는 찾지 못해 싣지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+      {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+      {"name": "퇴직연금", "detail": "401(k) 제도"},
+      {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+      {"name": "병가", "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"},
+      {"name": "그 밖", "detail": "여러 할인과 혜택"}
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+  },
+  "location": {
+    "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+    "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [27]",
+    "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [26]. 공고 근무지는 'Hawthorne, CA'다 [1]."
+  }
+}
