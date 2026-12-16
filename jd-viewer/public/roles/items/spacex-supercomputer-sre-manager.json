@@ -1,0 +1,1195 @@
+{
+ "id": "spacex-supercomputer-sre-manager",
+ "company": "SpaceX",
+ "role": "슈퍼컴퓨터 사이트 신뢰성 엔지니어링(SRE) 관리자",
+ "team": "SpaceXSI(옛 xAI) · 멤피스 Colossus 슈퍼컴퓨터 SRE 조직",
+ "jobs": [
+  "ats-greenhouse:spacex:8962640002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Grok 을 학습시키는 멤피스 GPU 슈퍼컴퓨터(Colossus)가 **99% 넘게 돌도록** 계산(GPU 서버)과 시설(전력·냉각·비상 배터리)의 신뢰성을 함께 책임지고, 그 일을 할 SRE 조직(하드웨어 고장 분석·도구·감시·통합 SRE)을 새로 크게 꾸립니다.[1][5]",
+  "env": "여러 캠퍼스의 초대형 GPU 클러스터, 3GW 넘는 사이트 전력, 24시간 운영. 하드웨어 고장이 수십 분마다 나는 규모입니다.[1][7] {추론}",
+  "oneline": "팀장들을 이끄는 운영 책임자. 숫자(가동률·MTTR·재발)로 평가받는 자리입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Serve as the senior operational authority for the SRE organization and represent production reliability concerns in engineering and leadership discussions",
+   "short": "SRE 조직의 최고 운영 책임자로서, 엔지니어링·경영 회의에서 '운영 신뢰성' 쪽 목소리를 내는 일.",
+   "why": "공고 소개는 이 클러스터의 가용성이 곧 **학습 처리량·고객 인도 약속·장비 투자 효율**을 정한다고 적었습니다.[1] 그래서 신뢰성 문제를 설계·투자 회의에서 대신 말해 줄 사람이 필요합니다. 구글 SRE 책은 신뢰성 목표를 '얼마나 멈춰도 되나(오류 예산)'로 바꿔 기능 개발 속도와 맞바꾸는 근거로 쓴다고 설명합니다.[12]",
+   "actually": {
+    "items": [
+     "**가동률 보고** — 이번 주 멈춘 GPU·시간과 원인 상위 몇 가지를 경영진에 보고한다. {추론}",
+     "**변경 검토** — 펌웨어·드라이버·전력 설비 변경이 학습 작업을 얼마나 멈추는지 미리 따진다. {추론}",
+     "**우선순위 다툼** — 새 홀을 빨리 넘길지, 기존 홀을 안정시킬지 같은 결정에 운영 쪽 근거를 낸다.[1][12]"
+    ]
+   },
+   "how_far": "기술 결정을 혼자 내리는 자리가 아니라 **'이 변경이 GPU 가동률을 얼마나 깎나'를 숫자로 들고 회의에 들어가는** 자리입니다.[12] {추론}",
+   "refs": [
+    1,
+    12
+   ],
+   "study": [
+    "sre-book-ko",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead integrated Supercompute systems engineering reliability team responsible for reactive and increasingly proactive cluster and facilities health and reliance initiatives",
+   "short": "슈퍼컴퓨터 클러스터와 시설(전력·냉각)의 건강을 함께 맡는 통합 신뢰성 팀을 이끄는 일 — 고장 대응에서 예방으로.",
+   "why": "공고는 이 관리자가 **계산(compute)과 물리 인프라 둘 다**를 책임진다고 적었습니다.[1] 같은 멤피스 시설 운영 공고는 냉동기·펌프·냉각탑·냉각수 분배 장치(CDU)를 N+1·2N 이중화로 운영한다고 적어, GPU 가 멈추는 원인이 서버만이 아님을 보여 줍니다.[4]",
+   "actually": {
+    "items": [
+     "**반응형** — 노드가 죽으면 빼고, 고치고, 다시 넣는 흐름을 빠르게.[2]",
+     "**예방형** — 온도·전력·GPU 오류 기록으로 '곧 죽을 노드'를 미리 뺀다. 같은 멤피스 관측 팀이 '예측 경보'를 만든다고 적었다.[2]",
+     "**시설 쪽** — 냉각·전력 사건이 홀 하나를 통째로 멈추게 할 수 있어 시설 운영 팀과 같은 사건 체계를 쓴다.[1][4] {추론}",
+     "**비상 전원** — 공고는 홀마다 160MWh 로 4시간 넘게 버티는 Megapack(테슬라 대형 배터리) 절체 체계를 고치는 일도 적었다.[1] 160MWh ÷ 4시간 = 홀당 40MW 이고, 한 대 약 3.9MWh 짜리면 홀당 40대 남짓이다.[23] 보도는 Colossus 에 Megapack 이 들어갔다고 전했다.[21][24][22]"
+    ]
+   },
+   "how_far": "'반응형(reactive) → 점점 예방형(proactive)'이라는 공고 표현대로, 처음엔 고장 처리 속도를, 다음엔 고장 예측·예방 비율을 키우는 것이 목표입니다.[1] {추론}",
+   "refs": [
+    1,
+    4,
+    21,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build out the site reliability engineering sub-teams: compute hardware failure analysis, software tools, cluster monitoring, and integrated site reliability engineering",
+   "short": "SRE 아래 하위 팀 넷 — 하드웨어 고장 분석·소프트웨어 도구·클러스터 감시·통합 SRE — 을 새로 꾸리는 일.",
+   "why": "공고는 SRE 팀 규모를 '크게 늘리는' 것을 이 자리의 책임으로 적었습니다.[1] 하위 팀 이름이 곧 이 조직이 하는 일의 지도입니다.",
+   "actually": {
+    "items": [
+     "**하드웨어 고장 분석** — GPU·메모리·NIC·전원 고장의 원인을 캐고 공급사와 고친다.[1][19]",
+     "**소프트웨어 도구** — 수리 흐름·재고·자동 진단 도구를 만든다. 같은 멤피스 관측 소프트웨어 공고가 UI·API·데이터 파이프라인·당직까지 맡는 팀을 소개했다.[2]",
+     "**클러스터 감시** — 24시간 화면을 보고 사건을 처음 받는 팀.[1]",
+     "**통합 SRE** — 계산·시설·네트워크가 얽힌 사건을 지휘하는 팀.[1] {추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "공고가 적은 하위 팀이 고장 하나를 넘겨받는 순서 {추론}[1]",
+     "steps": [
+      "감시 · 이상 신호를 먼저 본다",
+      "통합 SRE · 사건을 지휘하고 영향 범위를 정한다",
+      "하드웨어 분석 · 원인을 캐고 부품·공급사 조치",
+      "도구 · 같은 일을 다음엔 자동으로"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "팀마다 맡을 일·경계·채용 순서를 정하고, 각 팀을 이끌 리더를 뽑거나 키우는 것까지입니다. 자격요건이 '사람 관리자를 관리한 경력'을 요구하는 이유입니다.[1] {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "managers-path-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive operational superiority",
+   "short": "운영을 '남보다 확실히 잘하는' 수준까지 끌어올리라는 목표 한 줄.",
+   "why": "구체 내용은 아래 줄들(응답 시간·MTTR·절차·지표)에 풀려 있습니다.[1] 공고 소개 문단의 숫자 — 가동률 99% 넘게, 시설 탓 계산 손실 0 — 이 이 줄의 기준입니다.[1]",
+   "how_far": "'우월함'을 말이 아니라 **가동률·수리 시간·재발 건수 같은 숫자로** 보여 주는 것이 이 자리의 평가 방식이 될 가능성이 큽니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define SRE organizational structure and develop culture of 24/7 operational excellence",
+   "short": "SRE 조직도를 정하고, 하루 24시간 운영을 잘하는 문화를 만드는 일.",
+   "why": "GPU 학습은 밤낮이 없어서 클러스터도 늘 돌아야 합니다.[2] 구글 SRE 책은 당직을 두 곳 이상 시간대로 나누면 밤 당직을 줄일 수 있다고 설명합니다.[9]",
+   "actually": {
+    "items": [
+     "**교대** — 24시간 감시 팀은 교대 근무로, 엔지니어는 당직 순번으로. {추론}",
+     "**당직 부담 한도** — 구글은 당직 시간의 대부분을 운영이 아닌 엔지니어링에 쓰게 하고, 한 번 당직에 처리할 사건 수를 제한한다.[9]",
+     "**인수인계** — 교대 때 진행 중인 사건·주의할 노드를 글로 넘긴다. {추론}"
+    ]
+   },
+   "how_far": "교대제(몇 조 몇 교대), 팀장 아래 인원 수, 사이트마다 누구를 둘지를 정하는 것까지가 이 줄입니다. 사람이 지치지 않게 당직 부담을 정해진 한도 안에 두는 것도 '문화'에 들어갑니다.[9] {추론}",
+   "refs": [
+    2,
+    9
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Physics limit anomaly response times and robust proactive health processes",
+   "short": "이상이 생기면 물리적으로 가능한 가장 빠른 시간 안에 반응하고, 미리 건강을 살피는 절차를 튼튼히 하라는 줄.",
+   "why": "GPU 수가 커지면 고장은 '가끔'이 아니라 '수십 분마다'입니다. Meta 는 H100 1만 6천여 장으로 Llama 3 를 학습한 54일 동안 예상 못 한 중단이 419번 있었고 그중 약 78% 가 하드웨어 탓이었다고 보고했습니다.[7] Colossus 는 GPU 20만 장 규모입니다.[5]",
+   "actually": {
+    "items": [
+     "**감지** — GPU 오류(XID)·온도·링크 끊김을 수집해 바로 경보.[19][20]",
+     "**자동 격리** — 오류 난 노드를 스케줄러에서 빼고 작업은 체크포인트에서 다시. {추론}",
+     "**사전 점검** — 노드를 넣기 전·정기적으로 GPU 진단을 돌린다(NVIDIA DCGM 진단).[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "Llama 3 의 고장률을 GPU 20만 장에 그대로 옮기면",
+     "body": "Meta 보고서의 숫자(54일·419번·16,384장)[7]를 장수에 비례해 키운 단순 계산입니다. 실제 고장률은 장비·운영마다 다릅니다 — 직접 돌린 출력.",
+     "lang": "python",
+     "code": "unexpected, days, g = 419, 54, 16384\nper_gpu_day = unexpected / days / g\nfor n in (16384, 100_000, 200_000):\n    perday = per_gpu_day * n\n    print(f\"GPU {n:>7,}장: 하루 {perday:5.1f}번, {24 * 60 / perday:5.1f}분마다\")\n# GPU  16,384장: 하루   7.8번, 185.6분마다\n# GPU 100,000장: 하루  47.4번,  30.4분마다\n# GPU 200,000장: 하루  94.7번,  15.2분마다"
+    }
+   ],
+   "how_far": "'물리 한계'는 사람이 화면을 보고 반응하는 시간이 아니라 **자동 감지 → 자동 격리**까지 줄이라는 뜻으로 읽힙니다. {추론} 최소선은 감지·확인·격리 각 단계에 걸리는 시간을 재는 것입니다. {추론}",
+   "refs": [
+    5,
+    7
+   ],
+   "study": [
+    "llama3-paper",
+    "dcgm-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define on-call responsibilities, incident management protocols, leadership structure, and communication discipline",
+   "short": "누가 언제 당직을 서고, 사건이 나면 누가 지휘하고 누구에게 어떻게 알리는지 규칙을 정하는 일.",
+   "why": "공고 소개는 '여러 분야에 걸친 사건 지휘(incident command)'를 계산 쪽 핵심 업무로 적었습니다.[1] 구글 SRE 책은 큰 사건에서 지휘·운영·연락·계획 역할을 나누고, 지휘자가 상태 문서를 계속 갱신하게 한다고 설명합니다.[8]",
+   "actually": {
+    "items": [
+     "**역할 나누기** — 사건 지휘자·현장 조치·연락 담당을 따로.[8]",
+     "**올리는 기준** — 몇 분 안에 못 풀면 누구에게 올리나(에스컬레이션). {추론}",
+     "**연락 규율** — 한 채널, 정해진 간격의 상태 보고, 끝나면 사후 보고서.[8][10]",
+     "**당직 순번** — 1차·2차 당직과 응답 시간 목표.[9]"
+    ]
+   },
+   "how_far": "규칙을 문서로 만드는 것에서 끝나지 않고, **사건이 실제로 그 규칙대로 굴러가는지** 사후 보고서로 확인하는 것까지입니다.[8][10] {추론}",
+   "refs": [
+    1,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "sre-book",
+    "pd-incident"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop training schemes for tough, competent, and disciplined monitoring and response teams",
+   "short": "감시·대응 팀을 강하고 유능하고 규율 있게 키우는 훈련 과정을 만드는 일.",
+   "why": "구글 SRE 책은 새 SRE 를 당직에 올리기 전에 단계별 학습, 사후 보고서 읽기, 장애 역할극('불운의 바퀴')을 거치게 한다고 설명합니다.[16]",
+   "actually": {
+    "items": [
+     "**단계별 과정** — 감시 화면 읽기 → 노드 격리 → 부품 교체 판단 → 사건 지휘. {추론}",
+     "**역할극** — 지난 사건을 재연해 신입이 대응해 보게 한다.[16]",
+     "**그림자 당직** — 선배 당직을 따라다니며 배운다.[16]"
+    ]
+   },
+   "how_far": "교육 자료 목록·실습(일부러 노드를 망가뜨리고 찾게 하기)·당직 투입 전 확인 항목까지 만드는 것이 최소선입니다.[16] {추론}",
+   "refs": [
+    16
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish clear operational interfaces with data center operations, engineering teams, vendors, and other service owners",
+   "short": "데이터센터 운영·엔지니어링·공급사·다른 서비스 담당과 '누가 무엇을 맡나' 경계를 분명히 정하는 일.",
+   "why": "멤피스에는 시설 운영(냉각·전력 제어)[4], 관측 소프트웨어[2], IT 인프라 SRE[3] 팀이 따로 있습니다. 사건이 나면 어느 팀이 무엇을 하는지 미리 정해 두지 않으면 시간을 잃습니다. {추론}",
+   "actually": {
+    "items": [
+     "**시설 팀** — 냉각·전력 경보가 나면 SRE 가 어떤 랙의 작업을 먼저 빼나. {추론}[4]",
+     "**관측 소프트웨어 팀** — SRE 가 필요한 화면·자동화를 요청하고 같이 쓴다.[2]",
+     "**공급사** — 부품 교체·현장 기술자 출동 약속. {추론}"
+    ]
+   },
+   "how_far": "팀 사이 약속(무엇을 언제까지 해 주나)·연락 창구·넘기는 기준을 글로 정하는 것까지입니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own vendor oversight and accountability mechanisms",
+   "short": "서버·GPU 공급사가 약속을 지키게 하는 감독과 책임 장치를 맡는 일.",
+   "why": "공고 우대사항은 '공급사와 대규모로 협업하며 수리 시간을 줄인 경험'을 따로 적었습니다.[1] 수십만 장의 GPU 를 쓰면 고장 부품 교환(RMA)·현장 수리를 공급사와 같이 해야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**공급사 지표** — 부품별 고장률, 교환 부품 도착 시간, 재고장률. {추론}",
+     "**정기 검토** — 공급사와 수치를 보고 원인·개선을 약속받는다. {추론}",
+     "**증거 모으기** — 고장 로그·진단 결과를 모아 '이 묶음 제품에 결함이 많다'를 보여 준다.[19][20] {추론}"
+    ]
+   },
+   "how_far": "계약 숫자(교체 부품 도착 시간 등)를 정하는 사람은 구매·법무일 수 있지만, **공급사별 고장률·수리 시간을 재고 정기 검토에서 들이미는** 것은 이 자리입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive mean time to repair toward physics limits",
+   "short": "고장 하나를 고치는 데 걸리는 평균 시간(MTTR)을 물리적으로 가능한 최소까지 줄이는 일.",
+   "why": "공고 소개는 '수리 속도를 조율하는 소프트웨어 시스템'과 '하드웨어 병목을 없애는 재고·수리 체계'를 이 자리의 책임으로 적었습니다.[1] 구글 SRE 책은 미리 적어 둔 대응 절차서(플레이북)만으로 MTTR 이 약 3배 좋아진다고 설명합니다.[14]",
+   "actually": {
+    "items": [
+     "**MTTR 쪼개기** — 단계별 시간을 재면 대개 '부품 기다리기'가 가장 길다. {추론}",
+     "**재고** — 자주 고장 나는 부품을 현장에 미리 쌓아 둔다.[1]",
+     "**절차서** — 고장 종류마다 진단·교체 순서를 적어 둔다.[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "MTTR 이 가용성을 얼마나 바꾸나",
+     "body": "노드 한 대가 평균 2,000시간마다 고장 난다고 가정(가상)하면, 가용성 = MTBF ÷ (MTBF + MTTR) 입니다 — 직접 돌린 출력.",
+     "lang": "python",
+     "code": "mtbf_h = 2000\nfor mttr_h in (48, 12, 2):\n    a = mtbf_h / (mtbf_h + mttr_h)\n    print(f\"MTTR {mttr_h:>2}h -> 가용성 {a:.2%}\")\n# MTTR 48h -> 가용성 97.66%\n# MTTR 12h -> 가용성 99.40%\n# MTTR  2h -> 가용성 99.90%"
+    }
+   ],
+   "how_far": "MTTR 을 '감지·진단·부품 대기·교체·검증·복귀' 단계로 쪼개 어디서 시간이 새는지 재는 것이 출발점입니다. {추론} 같은 멤피스 관측 팀이 '노드 수리 속도'를 목표로 도구를 만듭니다.[2]",
+   "refs": [
+    1,
+    2,
+    14
+   ],
+   "study": [
+    "sre-book",
+    "use-method"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define and continuously improve operational procedures and analysis documentation mechanisms with strong emphasis on intelligent automation",
+   "short": "운영 절차와 분석 문서를 만들고 계속 고치는 일 — 사람 손 대신 똑똑한 자동화로.",
+   "why": "구글 SRE 책은 반복되고 손으로 하며 가치를 오래 남기지 않는 일을 '수고(toil)'로 부르고 줄여야 할 대상으로 봅니다.[15] 같은 멤피스 관측 팀은 운영자와 기술자의 일상 작업을 자동화하는 인프라를 만든다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**절차서** — 고장 종류별 진단·조치 순서.[14]",
+     "**분석 문서** — 사건마다 원인·조치를 같은 틀로 남긴다.[10]",
+     "**자동화** — 절차서의 '확인' 단계를 스크립트로, 다음엔 전체를 도구로.[15]"
+    ]
+   },
+   "how_far": "절차서를 쓰는 것에서 멈추지 않고, **절차서의 단계 중 기계가 할 수 있는 것을 하나씩 도구로 옮기는** 것까지입니다.[15] {추론}",
+   "refs": [
+    2,
+    15
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead robustification of documentation workflow",
+   "short": "문서를 만들고 고치는 흐름 자체를 튼튼하게 — 빠뜨림 없이, 늘 최신으로 — 만드는 일.",
+   "why": "사건 대응 문서가 낡으면 대응 시간이 늘어납니다. 구글 SRE 책은 사후 보고서를 같은 틀로 쓰고 검토하고 모아 두는 과정을 설명합니다.[10]",
+   "how_far": "누가 쓰고, 누가 검토하고, 어디에 두고, 언제 다시 보나를 정하는 것까지입니다. 우대사항의 Jira 같은 도구가 이 흐름을 담는 그릇입니다.[1][30] {추론}",
+   "refs": [
+    1,
+    10,
+    30
+   ],
+   "study": [
+    "jira-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure efficient signal to noise in execution",
+   "short": "할 일 처리에서 쓸모 있는 신호는 키우고 소음(쓸데없는 경보·보고)은 줄이라는 줄.",
+   "why": "구글 SRE 책은 경보가 너무 많으면 사람이 무시하게 되므로, 사람이 **지금 무언가 해야 할 때만** 울려야 한다고 설명합니다.[11] SRE 워크북은 오류 예산을 태우는 속도로 경보를 걸면 정확도와 감지 속도를 같이 챙길 수 있다고 설명합니다.[17]",
+   "actually": {
+    "items": [
+     "**경보 정리** — 한 원인이 경보 수백 개를 내지 않게 묶는다. {추론}",
+     "**조치 가능성** — 울리면 할 일이 있는 경보만 사람에게.[11]",
+     "**보고 줄이기** — 회의·보고서도 결정에 쓰이는 숫자만. {추론}",
+     "**경보 규칙을 코드로** — Prometheus 같은 도구는 경보 규칙을 설정 파일로 두어 검토·되돌리기가 된다.[29]"
+    ]
+   },
+   "how_far": "경보마다 '울렸을 때 실제로 조치했나'를 세어, 조치 없는 경보를 없애거나 고치는 것이 최소선입니다. {추론}",
+   "refs": [
+    11,
+    17,
+    29
+   ],
+   "study": [
+    "sre-workbook",
+    "prometheus-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define operational targets, health indicators, alerting standards, and incident severity definitions that facilitate measurable team performance insights and accountability mechanisms",
+   "short": "운영 목표·건강 지표·경보 기준·사건 심각도 등급을 정해, 팀 성과를 숫자로 재고 책임지게 하는 일.",
+   "why": "공고 소개는 가동률 99% 넘게·시설 탓 손실 0 같은 목표를 이미 적었습니다.[1] 구글 SRE 책은 서비스 수준 지표(SLI)와 목표(SLO)로 신뢰성을 재는 법을 설명하고,[13] PagerDuty 의 공개 사건 대응 문서는 SEV-1~5 처럼 심각도를 나누고 등급마다 대응을 정합니다.[18]",
+   "actually": {
+    "items": [
+     "**지표** — 쓸 수 있는 GPU 비율, 고장 노드 수, 평균 수리 시간, 재발 건수. {추론}",
+     "**목표** — 공고가 적은 가동률 99% 이상.[1]",
+     "**심각도** — 예: 홀 하나 정지 = 1등급, 노드 몇 대 = 낮은 등급. {추론}[18]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가동률 1%포인트의 무게",
+     "body": "GPU 20만 장(공개된 규모[5])에서 가동률마다 늘 쉬고 있는 GPU 수 — 직접 돌린 출력.",
+     "lang": "python",
+     "code": "gpus = 200_000\nfor up in (0.99, 0.995, 0.999):\n    lost = gpus * (1 - up)\n    print(f\"uptime {up:.1%}: 늘 쉬는 GPU {lost:,.0f}장, 하루 {lost * 24:,.0f} GPU·시간\")\n# uptime 99.0%: 늘 쉬는 GPU 2,000장, 하루 48,000 GPU·시간\n# uptime 99.5%: 늘 쉬는 GPU 1,000장, 하루 24,000 GPU·시간\n# uptime 99.9%: 늘 쉬는 GPU 200장, 하루 4,800 GPU·시간"
+    }
+   ],
+   "how_far": "지표는 **사용자(학습 팀)가 느끼는 것**을 재야 합니다 — '노드가 살아 있나'보다 '학습 작업이 쓸 수 있는 GPU 가 몇 장인가'.[13] {추론}",
+   "refs": [
+    1,
+    13,
+    18
+   ],
+   "study": [
+    "sre-book",
+    "pd-incident"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive high technical standard for hardware root cause analysis and remediation teams ensuring industry-leading hardware failure diagnostic expertise",
+   "short": "하드웨어 원인 분석(RCA)과 조치 팀의 수준을 업계 최고 고장 진단 실력까지 끌어올리는 일.",
+   "why": "공고 소개는 '깊은 하드웨어 원인 분석'을 계산 쪽 핵심으로 적었습니다.[1] NVIDIA 는 GPU 오류를 XID 번호로 기록하고 번호마다 가능한 원인(드라이버·메모리·버스 떨어짐 등)을 공개합니다.[19]",
+   "actually": {
+    "items": [
+     "**오류 번호 읽기** — XID 로 원인 후보를 좁힌다.[19]",
+     "**진단 돌리기** — DCGM 진단으로 의심 GPU 를 확인한다.[20]",
+     "**묶어 보기** — 같은 부품·같은 랙·같은 시간대에 몰리면 설비(온도·전력) 문제일 수 있다. {추론}",
+     "**자원별 점검** — 자원마다 사용률·포화·오류를 차례로 본다(USE 방법).[28]"
+    ]
+   },
+   "how_far": "'고쳤다'가 아니라 **왜 났는지를 부품·펌웨어·온도·전력 수준에서 설명**하는 것이 기준입니다. Llama 3 보고서도 중단 원인을 GPU·HBM 메모리·네트워크 등으로 나눠 셌습니다.[7]",
+   "refs": [
+    1,
+    7,
+    19,
+    28
+   ],
+   "study": [
+    "dcgm-docs",
+    "xid-docs",
+    "llama3-paper",
+    "use-method"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Integrate with platform engineering teams to develop sophisticated hardware and system understanding to drive high operational reliability",
+   "short": "플랫폼 엔지니어링 팀과 붙어 하드웨어·시스템을 깊이 이해하고 그걸로 가동률을 올리는 일.",
+   "why": "같은 멤피스 IT 인프라 SRE 공고는 서버 사양(CPU·메모리·NIC)·가상화·저장소 설계를 맡는다고 적었습니다.[3] SRE 가 고장 데이터를 플랫폼 팀에 돌려줘야 다음 설계가 나아집니다. {추론}",
+   "how_far": "설계는 플랫폼 팀이 하고, SRE 는 **'이 구성이 운영에서 이렇게 깨진다'는 근거**를 줍니다. {추론}",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive repeat hardware issues to a minimum and lead automation efforts to eliminate manual overhead for unavoidable remediation needs",
+   "short": "같은 하드웨어 고장이 다시 나는 일을 최소로 줄이고, 피할 수 없는 수리는 자동화로 손을 덜어 내는 일.",
+   "why": "Llama 3 보고서에서 가장 흔한 중단 원인은 GPU 고장과 GPU 메모리(HBM3) 고장이었습니다.[7] 같은 노드·같은 부품에서 되풀이되는 고장은 교체만으로 끝나지 않는 원인이 있다는 신호입니다. {추론}",
+   "actually": {
+    "items": [
+     "**재발 찾기** — 수리 기록을 노드·부품별로 세어 두 번 이상 난 것부터 본다. {추론}",
+     "**원인 고치기** — 펌웨어, 장착 불량, 랙 온도 같은 공통 원인을 찾는다. {추론}",
+     "**자동 수리 흐름** — 격리 → 진단 → 수리 요청 → 검증 → 재투입을 사람이 승인만 하게. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "수리 기록에서 되풀이 고장 찾기",
+     "body": "가상의 수리 기록에서 같은 노드·같은 부위가 두 번 이상 나온 것만 뽑습니다. XID 79 는 NVIDIA 문서에서 GPU 가 버스에서 떨어진 오류입니다[19] — 직접 돌린 출력.",
+     "lang": "python",
+     "code": "from collections import Counter\ntickets = [(\"n0412\", \"GPU3 XID 79\"), (\"n0412\", \"GPU3 XID 79\"), (\"n1177\", \"PSU\"),\n           (\"n0412\", \"GPU3 XID 79\"), (\"n2093\", \"NIC link flap\"), (\"n2093\", \"NIC link flap\"),\n           (\"n0550\", \"DIMM ECC\")]\nc = Counter(tickets)\nfor (node, part), k in c.most_common():\n    if k >= 2:\n        print(f\"{node} {part}: {k}번 -> 같은 부품 교체 말고 원인 조사\")\n# n0412 GPU3 XID 79: 3번 -> 같은 부품 교체 말고 원인 조사\n# n2093 NIC link flap: 2번 -> 같은 부품 교체 말고 원인 조사"
+    }
+   ],
+   "how_far": "재발 고장을 찾아 원인을 고치고, 남는 수리(노드 빼기·진단·재투입)는 도구가 하게 만드는 것까지입니다.[15] {추론}",
+   "refs": [
+    7,
+    15
+   ],
+   "study": [
+    "llama3-paper",
+    "xid-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree and 3+ years of experience working in a large scale operations with 2+ years leading people leaders of technical teams; OR 10+ years of experience working in a large scale operations with 5+ years leading people leaders of technical teams",
+   "short": "학사 + 대규모 운영 3년(그중 2년은 '팀장들의 팀장'), 또는 운영 10년(그중 5년 팀장들의 팀장).",
+   "why": "'people leaders 를 이끈' 경력을 요구합니다 — 팀원이 아니라 **팀장을 관리한** 경력입니다.[1] 하위 팀 넷을 꾸리는 자리라서입니다.[1]",
+   "how_far": "학위가 없으면 10년이 필요합니다.[1] 개발자 개인 기여 경력만으로는 맞지 않는 자리입니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "managers-path-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to travel frequently to data center locations to support operations across sites",
+   "short": "여러 데이터센터를 돌며 운영을 도우려고 자주 출장 갈 수 있어야 한다.",
+   "why": "공고는 '여러 캠퍼스의 초대형 GPU 인프라'를 운영한다고 적었습니다.[1] 회사는 멤피스와 미시시피 사우스헤이븐 쪽 시설을 함께 운영한다고 발표했습니다.[6]",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.[1] 같은 멤피스 관측 소프트웨어 공고는 '처음 3개월 현장 상주, 그 뒤 최대 50% 출장'이라고 적었습니다.[2]",
+   "refs": [
+    1,
+    2,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Physical capability to handle data center tasks, including lifting up to 50 lbs unassisted, standing for long periods, and occasional ladder use",
+   "short": "데이터센터 현장 일을 할 체력 — 50파운드(약 23kg)를 혼자 들고, 오래 서 있고, 가끔 사다리를 탄다.",
+   "why": "관리자라도 현장 장비를 직접 다룰 일이 있다는 뜻입니다.[1] GPU 서버·부품 운반, 랙 작업이 그런 일입니다. {추론}",
+   "how_far": "지원 자격 조건이라 면접에서 확인합니다. 필요하면 면접 편의를 요청할 수 있습니다(안내 줄 참고).[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and/or weekends as needed",
+   "short": "필요하면 늦게까지·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "SpaceX 공고에 공통으로 붙는 추가 요건이고,[1][2][3] 이 자리는 클러스터 사건의 당직 책임까지 우대사항에 적었습니다.[1]",
+   "how_far": "얼마나 자주인지는 공고에 없습니다. 면접에서 당직 순번과 사건 빈도를 묻습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓 기술로 국무부 수출 규제(ITAR)를 받고, 미국 안의 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[25] 회사 공고에 공통으로 붙는 줄입니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 필요해 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[26]",
+   "refs": [
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[27]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven ability to lead large, multi-site, 24/7 operations organizations in fast-paced, high-responsibility settings",
+   "short": "여러 곳에 흩어진 24시간 운영 조직을, 빠르고 책임 무거운 환경에서 이끌어 본 경력이면 우대.",
+   "why": "이 자리가 그런 조직을 새로 키웁니다.[1] Colossus 는 122일 만에 지어졌고 92일 만에 두 배로 커졌다고 회사가 밝혔습니다 — '빠른 환경'의 실제 속도입니다.[5]",
+   "how_far": "인원 수·사이트 수·교대제 운영 경험을 숫자로 이력서에 적습니다. {추론}",
+   "refs": [
+    1,
+    5
+   ],
+   "study": [
+    "managers-path-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise in server hardware, cluster reliability, and data center technologies, from deployment through lifecycle management",
+   "short": "서버 하드웨어·클러스터 신뢰성·데이터센터 기술을 설치부터 폐기까지 깊이 알면 우대.",
+   "why": "하드웨어 고장 분석 팀을 이끌고 RCA 수준을 정하는 자리입니다.[1] 시설 쪽은 냉각·전력 이중화(N+1·2N)까지 걸칩니다.[4]",
+   "actually": {
+    "items": [
+     "**설치** — 랙에 넣고, 진단을 통과시키고, 클러스터에 넣는다.[20] {추론}",
+     "**운영** — 펌웨어·드라이버 갱신, 고장 교체.[19]",
+     "**폐기** — 노후·결함 묶음을 걸러 낸다. {추론}"
+    ]
+   },
+   "how_far": "직접 부품을 고칠 줄 아는 것보다 **고장 데이터를 보고 어디가 약한지 판단**하는 깊이가 핵심입니다. {추론}",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "dcgm-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting compute-heavy environments like AI, machine learning, or high-performance computing at scale",
+   "short": "AI·머신러닝·HPC 같은 계산 위주 환경을 대규모로 지원해 본 경험이면 우대.",
+   "why": "이 클러스터는 Grok 모델 학습에 쓰입니다.[5] 대규모 학습은 GPU 하나가 멈춰도 작업 전체가 체크포인트로 되돌아가므로, 고장 하나의 비용이 웹 서비스보다 큽니다.[7]",
+   "how_far": "학습 작업이 고장에 어떻게 반응하는지(멈춤·재시작·체크포인트)를 아는 정도가 최소선입니다.[7] {추론}",
+   "refs": [
+    5,
+    7
+   ],
+   "study": [
+    "llama3-paper"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A track record of owning uptime, Service Level Agreements, or reliability metrics for large compute clusters",
+   "short": "큰 계산 클러스터의 가동률·서비스 수준 약속(SLA)·신뢰성 지표를 책임져 본 실적이면 우대.",
+   "why": "공고 소개는 '고객 인도 약속'과 테넌트(입주 고객) 파트너를 언급합니다.[1] SLA 는 지키지 못하면 대가가 따르는 약속이고, SLO 는 내부 목표입니다.[13]",
+   "how_far": "숫자 하나(가동률 몇 %)를 정하고, 재고, 못 지켰을 때 무엇을 바꿨는지 말할 수 있으면 됩니다.[13] {추론}",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience leading site reliability engineering or equivalent reliability-focused teams, including root cause analysis and procedure ownership",
+   "short": "SRE 나 그와 같은 신뢰성 팀을 — 원인 분석과 절차 책임까지 — 이끌어 본 경험이면 우대.",
+   "why": "업무 줄의 사후 분석·절차·RCA 를 모두 이 사람이 정합니다.[1] 구글 SRE 책은 사후 보고서를 사람 탓 없이 쓰고 조치 항목을 끝까지 쫓는다고 설명합니다.[10]",
+   "how_far": "사건 하나를 '무슨 일·영향·원인·조치'로 설명하고, 그 조치가 실제로 재발을 막았는지까지 말할 수 있으면 됩니다.[10]",
+   "refs": [
+    1,
+    10
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong analytical skills and the ability to explain technical concepts clearly to diverse audiences, from technicians to executive and tenant partners",
+   "short": "분석력이 좋고, 기술 내용을 현장 기술자부터 경영진·입주 고객까지 쉽게 설명할 수 있으면 우대.",
+   "why": "공고가 듣는 사람을 '기술자에서 경영진·테넌트 파트너까지'라고 적었습니다.[1] 사건 중 연락 담당이 따로 있는 이유도 같습니다.[8]",
+   "how_far": "같은 사건을 기술자용(무엇을 할지), 경영진용(영향·비용·언제 끝나나) 두 가지로 쓸 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A history of partnering with vendors at scale, driving mean time to repair down, and scaling operations across multiple sites",
+   "short": "공급사와 대규모로 협업해 수리 시간을 줄이고, 여러 사이트로 운영을 넓혀 본 경력이면 우대.",
+   "why": "업무의 공급사 감독·MTTR 줄과 같은 내용입니다.[1] 회사는 멤피스 일대에 시설을 계속 늘린다고 발표했습니다.[6]",
+   "how_far": "'공급사 수리 시간을 X 에서 Y 로 줄였다'처럼 전후 숫자가 있는 경험을 보입니다. {추론}",
+   "refs": [
+    1,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with tooling and automation (e.g., Jira, Python, Bash) used to monitor cluster health and improve team efficiency",
+   "short": "Jira·Python·Bash 같은 도구로 클러스터 건강을 지켜보고 팀 효율을 올려 본 경험이면 우대.",
+   "why": "Jira 는 사건·수리 요청을 추적하는 작업 관리 도구이고,[30] Python·Bash 는 진단·자동화 스크립트에 씁니다.[31] 같은 멤피스 IT 인프라 SRE 공고도 Python 으로 일상 작업을 자동화한다고 적었습니다.[3]",
+   "level": {
+    "basic": "Bash 로 여러 서버에 같은 명령 돌리기, grep·awk 로 로그 거르기",
+    "work": "Python 으로 수리 기록·지표를 모아 표로 만들기(위 되풀이 고장 예), Jira 로 사건·수리 흐름 관리",
+    "team": "도구 팀이 만드는 자동 수리 흐름을 설계 수준에서 검토 {추론}"
+   },
+   "how_far": "관리자가 직접 큰 시스템을 짜지는 않아도, **스크립트를 읽고 작은 자동화는 직접 쓸 수 있는** 정도를 원한다고 읽힙니다. {추론}",
+   "refs": [
+    3,
+    30,
+    31
+   ],
+   "study": [
+    "jira-docs",
+    "bash-manual"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Enthusiasm for SpaceXSI's mission to accelerate human discovery and unravel the universe",
+   "short": "SpaceXSI 의 '인간의 발견을 앞당기고 우주를 이해한다'는 목표에 열의가 있으면 우대.",
+   "why": "공고 첫머리는 SpaceXSI 가 Colossus 슈퍼컴퓨터부터 Grok 모델·앱까지 만든다고 소개합니다.[1][5]",
+   "how_far": "면접에서 왜 이 회사·이 클러스터인지 자기 말로 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to thrive in a dynamic, mission-focused environment with on-call ownership of cluster-impacting events",
+   "short": "빠르게 바뀌는 환경에서, 클러스터에 영향을 주는 사건의 당직 책임을 지며 잘 버틸 수 있으면 우대.",
+   "why": "관리자도 당직에서 빠지지 않는다는 뜻입니다.[1] 구글 SRE 책은 당직이 지속 가능하려면 사건 수와 쉬는 시간을 관리해야 한다고 설명합니다.[9]",
+   "how_far": "큰 사건에서 지휘자로 서 본 경험과, 팀의 당직 부담을 어떻게 관리했는지를 말할 수 있으면 됩니다.[8][9] {추론}",
+   "refs": [
+    1,
+    8,
+    9
+   ],
+   "study": [
+    "sre-book"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "큰 운영 조직을 처음부터 짜 보고 싶은 관리자[1]",
+   "하드웨어 고장을 데이터로 파고드는 것이 즐거운 사람[1][7]",
+   "숫자로 평가받는 것을 좋아하는 사람 — 가동률·MTTR 목표가 공고에 적혀 있다[1]",
+   "세계 최대급 AI 클러스터 운영 경험을 원하는 사람[5]"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][25]",
+   "팀장들의 팀장 경력이 있어야 한다 — 개인 기여자 경력만으로는 어렵다[1]",
+   "잦은 출장·현장 체력·주말 근무·당직이 조건이다[1]",
+   "테네시 공고라 급여 범위가 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "GPU 20만 장 클러스터에서 가동률이 지난주 99.2% 에서 98.1% 로 떨어졌어요. 첫날 무엇을 보겠어요?",
+   "a": "가동률 목표가 공고의 핵심 숫자다 — 원인을 계산·시설·네트워크로 가르는 순서를 본다.[1][13]"
+  },
+  {
+   "q": "같은 노드에서 GPU 버스 오류가 세 번 났어요. 교체 말고 무엇을 하겠어요?",
+   "a": "재발 하드웨어 고장 최소화와 RCA 수준이 업무 줄이다.[1][19]"
+  },
+  {
+   "q": "냉각 설비 경보로 홀 하나의 온도가 오르고 있어요. 사건 지휘자로서 누구를 부르고 무엇부터 하겠어요?",
+   "a": "'여러 분야에 걸친 사건 지휘'와 시설 신뢰성을 같이 맡는 자리.[1][4][8]"
+  },
+  {
+   "q": "공급사의 교환 부품이 평균 5일 걸려요. MTTR 을 어떻게 줄이겠어요?",
+   "a": "공급사 감독과 MTTR 을 물리 한계까지 줄이는 것이 업무 두 줄이다.[1]"
+  },
+  {
+   "q": "경보가 하루 2,000개 울리는데 팀이 대부분 무시해요. 어떻게 정리하겠어요?",
+   "a": "신호 대 소음, 경보 기준 정의가 업무 줄이다.[1][11][17]"
+  },
+  {
+   "q": "24시간 감시 팀과 하드웨어 분석 팀을 처음 만든다면 몇 명, 어떤 순서로 뽑겠어요?",
+   "a": "하위 팀을 새로 꾸리고 팀 규모를 크게 늘리는 자리.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Manager, Supercomputer Site Reliability Engineering (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962640002?gh_jid=8962640002",
+   "kind": "posting",
+   "date": "2026-12-08 처음 수집",
+   "note": "가동률 99% 넘게·시설 탓 손실 0·사이트 전력 3GW 넘게·홀당 160MWh(4시간 넘게) 메가팩 절체·하위 팀 넷, 업무 18·자격 7·우대 10. 급여·복리후생 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Software Engineer, Observability (Supercompute) (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962672002",
+   "kind": "posting",
+   "date": "2026-12-14 처음 수집",
+   "note": "같은 슈퍼컴퓨터의 관측 소프트웨어 팀 — 예측 경보·노드 수리 속도·GPU 가동률, 처음 3개월 멤피스 상주 뒤 최대 50% 출장"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Infrastructure, Virtualization, & Compute) (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8931114002",
+   "kind": "posting",
+   "date": "2026-12-12 처음 수집",
+   "note": "서버 사양·가상화·저장소·용량 계획·Python 자동화"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Lead Operations Engineer, Data Center Facilities (SpaceXSI) (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8950833002",
+   "kind": "posting",
+   "date": "2026-12-08 처음 수집",
+   "note": "냉동기·펌프·냉각탑·CDU, N+1·2N 이중화, 비상 전원 절체"
+  },
+  {
+   "n": 5,
+   "title": "SpaceXSI · Colossus",
+   "url": "https://x.ai/colossus",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "122일 만에 건설, 92일 만에 GPU 20만 장으로 두 배, Grok 모델 학습 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX · Memphis Local Impact Report",
+   "url": "https://content.spacex.com/cms-assets/sites-assets/Memphis-Local-Impact-Report.pdf",
+   "kind": "company",
+   "date": "2026",
+   "note": "Colossus I·II, 멤피스·사우스헤이븐 고용 계획 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 7,
+   "title": "The Llama 3 Herd of Models (Meta, 3장 인프라·신뢰성)",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "kind": "reference",
+   "date": "2024-07",
+   "note": "H100 16,384장 54일 동안 예상 못 한 중단 419번, 약 78% 하드웨어, GPU 고장·HBM3 가 최다 — 같은 저장소 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 8,
+   "title": "Google SRE Book · Managing Incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "kind": "reference",
+   "note": "지휘·운영·연락·계획 역할 나누기"
+  },
+  {
+   "n": 9,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference"
+  },
+  {
+   "n": 10,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Embracing Risk",
+   "url": "https://sre.google/sre-book/embracing-risk/",
+   "kind": "reference",
+   "note": "가용성 목표와 오류 예산"
+  },
+  {
+   "n": 13,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "SLI·SLO·SLA"
+  },
+  {
+   "n": 14,
+   "title": "Google SRE Book · Introduction",
+   "url": "https://sre.google/sre-book/introduction/",
+   "kind": "reference",
+   "note": "플레이북으로 MTTR 약 3배 개선"
+  },
+  {
+   "n": 15,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Google SRE Book · Accelerating SREs to On-Call and Beyond",
+   "url": "https://sre.google/sre-book/accelerating-sre-on-call/",
+   "kind": "reference",
+   "note": "단계별 학습·사후 보고서 읽기·장애 역할극"
+  },
+  {
+   "n": 17,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "오류 예산 소모 속도 경보"
+  },
+  {
+   "n": 18,
+   "title": "PagerDuty Incident Response · Severity Levels",
+   "url": "https://response.pagerduty.com/before/severity_levels/",
+   "kind": "reference",
+   "note": "공개 사건 대응 문서의 심각도 등급"
+  },
+  {
+   "n": 19,
+   "title": "NVIDIA · Xid Errors",
+   "url": "https://docs.nvidia.com/deploy/xid-errors/index.html",
+   "kind": "reference",
+   "note": "GPU 오류 번호와 가능한 원인"
+  },
+  {
+   "n": 20,
+   "title": "NVIDIA · DCGM User Guide",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "kind": "reference",
+   "note": "GPU 상태 감시·진단"
+  },
+  {
+   "n": 21,
+   "title": "Bloomberg · Musk’s xAI to Use Tesla Batteries at Memphis Supercomputer",
+   "url": "https://www.bloomberg.com/news/articles/2025-05-07/musk-s-xai-to-use-tesla-batteries-at-memphis-supercomputer",
+   "kind": "news",
+   "date": "2025-05-07"
+  },
+  {
+   "n": 22,
+   "title": "Canary Media · xAI has quietly built a massive battery at its Memphis data center hub",
+   "url": "https://www.canarymedia.com/articles/batteries/xai-massive-battery-memphis-data-center",
+   "kind": "news",
+   "date": "2026",
+   "note": "Colossus 2 부지 위성 사진에서 Megapack 컨테이너를 셌다 — 전체 용량은 불명확하다고 적음"
+  },
+  {
+   "n": 23,
+   "title": "Tesla · Megapack 2 XL 데이터시트(코네티컷 입지위원회 제출본)",
+   "url": "https://portal.ct.gov/-/media/csc/3_petitions-medialibrary/petitions_medialibrary/mediapetitionnos1601-1700/pe1607/petitionersubmissions/supplement-attachment-a---megapack_2_xl_datasheet.pdf",
+   "kind": "reference",
+   "note": "한 대 약 3.9MWh"
+  },
+  {
+   "n": 24,
+   "title": "Tom’s Hardware · Musk’s Colossus is fully operational with 200,000 GPUs backed by Tesla batteries",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/musks-colossus-is-fully-operational-with-200-000-gpus-backed-by-tesla-batteries-phase-2-to-consume-300-mw-enough-to-power-300-000-homes",
+   "kind": "news",
+   "date": "2025"
+  },
+  {
+   "n": 25,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 26,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 28,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Atlassian · Jira Software 문서",
+   "url": "https://support.atlassian.com/jira-software-cloud/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "GNU Bash Reference Manual",
+   "url": "https://www.gnu.org/software/bash/manual/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "SpaceX 채용 · Sr. Hardware / Infrastructure Site Reliability Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8573251002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "Level 3 $165,000~$230,000 · 학사+5년 또는 7년 · 복리후생 문단"
+  },
+  {
+   "n": 33,
+   "title": "SpaceX 채용 · Lead Software Engineer, X Chat (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966454002",
+   "kind": "posting",
+   "date": "2026-12-08 수집",
+   "note": "SpaceXSI 리드 엔지니어 $180,000~$390,000 · 복리후생 문단"
+  },
+  {
+   "n": 34,
+   "title": "CoStar · xAI 의 옛 일렉트로룩스 공장 임차(3231 Paul R. Lowry Road)",
+   "url": "https://www.costar.com/article/7380752/xai-lease-of-delta-industrial-park",
+   "kind": "news",
+   "note": "Colossus I 주소 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 35,
+   "title": "SpaceXSI · Our commitment (Memphis)",
+   "url": "https://x.ai/memphis/our-commitment",
+   "kind": "company",
+   "note": "옛 일렉트로룩스 공장 자리 — 같은 회사 다른 풀이에서 쓴 출처"
+  }
+ ],
+ "caveat": "SpaceXSI 슈퍼컴퓨터 SRE 조직의 내부 구조·실제 가동률·고장률·도구는 공개되지 않았습니다. 이 공고와 같은 멤피스 공고 3건(관측 소프트웨어·IT 인프라 SRE·시설 운영)과 회사 발표(Colossus 페이지·멤피스 보고서)만 회사 근거로 썼고, 고장 빈도는 Meta 의 Llama 3 보고서, 운영 방식은 구글 SRE 책·PagerDuty 공개 문서로 '보통 이런 것'을 보였습니다. Megapack 수·용량은 보도마다 다릅니다.",
+ "resources": [
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "업무 줄의 당직·사건 지휘·사후 분석·SLO·수고 줄이기가 모두 이 책의 말이다. 구글 SRE 책의 한국어판."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (온라인 무료판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "사건 관리·당직·신입 교육 장을 필요할 때 바로 찾아 읽는다 — 업무 7·8·11·15줄."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook (온라인 무료판)",
+   "by": "Google · O'Reilly · 2018",
+   "kind": "book",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "경보 기준·SLO 를 실제로 정하는 예제 — 업무 14·15줄(신호 대 소음, 경보 기준)."
+  },
+  {
+   "id": "managers-path-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "자격요건의 '팀장들의 팀장' 경력 — 관리자를 관리하는 단계에서 무엇이 달라지나. 원서 The Manager's Path."
+  },
+  {
+   "id": "pd-incident",
+   "title": "PagerDuty Incident Response 문서",
+   "by": "PagerDuty",
+   "kind": "doc",
+   "url": "https://response.pagerduty.com/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 7·15줄 — 심각도 등급·사건 지휘자 역할·연락 방식을 공개 문서로 본다."
+  },
+  {
+   "id": "llama3-paper",
+   "title": "The Llama 3 Herd of Models (3장 인프라·신뢰성)",
+   "by": "Meta · 2024",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "대규모 GPU 학습에서 무엇이 얼마나 자주 고장 나나 — 업무 6·16·18줄의 실제 숫자."
+  },
+  {
+   "id": "dcgm-docs",
+   "title": "NVIDIA DCGM User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "GPU 상태 수집과 진단 — 사전 점검과 하드웨어 RCA."
+  },
+  {
+   "id": "xid-docs",
+   "title": "NVIDIA Xid Errors",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "url": "https://docs.nvidia.com/deploy/xid-errors/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "GPU 오류 번호를 원인 후보로 바꾸는 표 — 하드웨어 RCA 줄."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "자원마다 사용률·포화·오류를 보는 순서 — 원인 분석의 출발점."
+  },
+  {
+   "id": "prometheus-docs",
+   "title": "Prometheus documentation",
+   "by": "Prometheus 공식 문서",
+   "kind": "doc",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "지표 수집과 경보 규칙 — 건강 지표·경보 기준 줄을 손으로 해 본다."
+  },
+  {
+   "id": "jira-docs",
+   "title": "Jira Software 문서",
+   "by": "Atlassian",
+   "kind": "doc",
+   "url": "https://support.atlassian.com/jira-software-cloud/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대의 Jira — 사건·수리 요청 흐름을 보드로 만드는 법."
+  },
+  {
+   "id": "bash-manual",
+   "title": "GNU Bash Reference Manual",
+   "by": "GNU",
+   "kind": "doc",
+   "url": "https://www.gnu.org/software/bash/manual/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대의 Bash — 여러 서버에 진단 명령을 돌리는 스크립트."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "SRE 기본기와 사건 관리",
+   "time": "3~4주",
+   "goal": "당직·사건 지휘·사후 보고서·SLO 를 남에게 설명하고 직접 정할 수 있다.",
+   "resources": [
+    "sre-book-ko",
+    "sre-book",
+    "pd-incident"
+   ],
+   "task": "가상의 GPU 클러스터(노드 1,000대)에 대해 심각도 등급 4단계, 당직 순번, 사건 지휘 역할표를 한 장으로 만든다. 지난 사건 하나를 지어내 사후 보고서(영향·타임라인·원인·조치)를 쓴다."
+  },
+  {
+   "title": "지표·경보·신호 대 소음",
+   "time": "2~3주",
+   "goal": "사용자 쪽 지표(쓸 수 있는 GPU 비율)를 정하고, 조치 가능한 경보만 울리게 한다.",
+   "resources": [
+    "prometheus-docs",
+    "sre-workbook"
+   ],
+   "task": "가상 노드 지표를 내보내는 작은 스크립트와 Prometheus 를 띄워 가동률 SLO 99% 의 오류 예산 소모 속도 경보를 건다. 일부러 노드를 끄고 경보가 몇 분 만에 오는지 잰다."
+  },
+  {
+   "title": "GPU 하드웨어 고장 읽기",
+   "time": "2~3주",
+   "goal": "GPU 오류 번호와 진단 결과로 원인 후보를 좁히고, 되풀이 고장을 데이터로 찾는다.",
+   "resources": [
+    "xid-docs",
+    "dcgm-docs",
+    "llama3-paper",
+    "use-method"
+   ],
+   "task": "가상의 수리 기록 500줄(노드·부품·XID·시각)을 만들어 Python 으로 부품별 고장률·재발 노드·단계별 MTTR 을 표로 만든다. Llama 3 보고서의 고장 비율과 견준다."
+  },
+  {
+   "title": "팀장들을 이끄는 관리",
+   "time": "계속",
+   "goal": "하위 팀을 나누고, 팀장을 뽑고, 숫자로 성과를 보는 체계를 설계한다.",
+   "resources": [
+    "managers-path-ko",
+    "jira-docs",
+    "bash-manual"
+   ],
+   "task": "하위 팀 넷(하드웨어 분석·도구·감시·통합 SRE)의 역할·경계·주간 지표를 한 쪽 조직 설계서로 쓰고, Jira 보드에 사건 → 수리 → 검증 흐름을 만든다."
+  }
+ ],
+ "pay": {
+  "summary": "이 테네시 공고에는 금액이 없다 — 같은 회사 비교 공고: 레드먼드 선임 하드웨어·인프라 SRE(Level 3) **연 16만 5천~23만 달러**, SpaceXSI 리드 엔지니어 **연 18만~39만 달러**",
+  "rows": [
+   {
+    "label": "이 공고 (Memphis, TN)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여·복리후생 칸이 없다 [1]"
+   },
+   {
+    "label": "Sr. Hardware / Infrastructure SRE (Starlink) · 레드먼드 Level 3",
+    "value": "연 $165,000 ~ $230,000",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사의 하드웨어 SRE 선임(학사+5년). 관리자 자리가 아니다. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [32]"
+   },
+   {
+    "label": "Lead Software Engineer, X Chat · 팰로앨토 (SpaceXSI)",
+    "value": "연 $180,000 ~ $390,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 SpaceXSI 조직의 리드급(8년 넘게) 공고. 직군이 달라 참고만. 막대는 하한 [33]"
+   }
+  ],
+  "how": "SpaceX 공고는 실제 직급과 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적습니다 [32]. 이 멤피스 공고에는 금액이 없어 다른 지역·직군의 같은 회사 공고를 비교로 실었습니다 — 관리자 자리라 실제 제안은 다를 수 있습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [32][33]. 회사 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 멤피스 공고에는 복리후생 문단이 없어, 같은 회사 SpaceXSI 공고(팰로앨토, 2026-12 수집)의 문단을 옮겼다 [33]. 레드먼드 공고도 같은 항목을 적었다 [32]. 멤피스에도 똑같이 적용되는지는 공고로 확인되지 않는다 {추론}."
+ },
+ "location": {
+  "name": "SpaceXSI Colossus I (멤피스)",
+  "address": "3231 Paul R. Lowry Road, Memphis, TN, USA",
+  "map_url": "https://map.naver.com/p/search/3231%20Paul%20R.%20Lowry%20Road%20Memphis%20TN",
+  "near": "옛 일렉트로룩스 공장 자리, 남부 멤피스 [35]",
+  "note": "공고 근무지는 'Memphis, TN' 뿐이다 [1]. 주소는 멤피스의 대표 시설인 Colossus I 건물(CoStar 보도)이다 [34]. 이 자리는 여러 캠퍼스를 오가므로 실제 자리는 Colossus II 나 미시시피 쪽 시설일 수도 있다 [1][6] {추론}."
+ }
+}
