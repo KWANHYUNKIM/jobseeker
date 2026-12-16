@@ -1,0 +1,1023 @@
+{
+ "id": "openai-tpm-developer-velocity",
+ "company": "OpenAI",
+ "role": "Technical Program Manager, Developer Velocity",
+ "team": "Technical Program Management 부서 · ChatGPT 엔지니어링 조직의 Developer Velocity 팀",
+ "jobs": [
+  "ats-ashby:OpenAI:ad958934-fd89-4033-8b13-1a4871d8073c"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "ChatGPT 의 백엔드·웹·모바일·데스크톱 엔지니어들이 **더 빨리 개발하고 더 안전하게 배포하도록** 로컬 개발·CI·테스트·빌드·릴리스 기차·단계 배포·배포 뒤 확인까지의 개선을 여러 팀에 걸쳐 끌고 가는 TPM(기술 프로그램 매니저) 자리입니다.[1][2] 코드를 직접 짜기보다 순서를 정하고, 지표를 세우고, 팀들이 새 도구를 쓰게 만듭니다 {추론}.",
+  "env": "같은 길을 맡은 엔지니어 팀은 빌드·CI, 배포(CD), ChatGPT 속도 팀으로 나뉘어 있습니다.[5][6] 2024년 12월 설정 변경 하나가 30분 만에 모든 클러스터에 깔려 전 서비스가 흔들린 뒤 회사는 단계 배포를 첫 후속 조치로 적었고,[7] 코딩 에이전트 때문에 동시에 올라오는 변경은 크게 늘었습니다.[8]",
+  "oneline": "엔지니어 수백 명의 '커밋에서 사용자까지' 시간을 줄이되 사고는 늘리지 않는 사람 — **숫자로 병목을 찾고 권한 없이 여러 팀을 움직이는 자리**입니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Own the cross-functional roadmap for improving local development, CI, testing, build workflows, and release infrastructure.",
+   "short": "로컬 개발·CI·테스트·빌드·릴리스까지, 여러 팀에 걸친 '개발 속도 개선' 로드맵을 한 사람이 맡아 끌고 간다.",
+   "why": "ChatGPT 엔지니어링 조직은 백엔드·웹·모바일·데스크톱을 한꺼번에 굴리고, 그 길(빌드·CI·배포)은 빌드·CI 팀, 배포(CD) 팀, ChatGPT 쪽 속도 팀처럼 여러 팀이 나눠 맡습니다.[1][5][6] 팀이 나뉘면 각자 자기 칸만 빨라지고 전체 흐름은 그대로일 수 있어서, 칸들을 한 줄로 묶어 순서를 정하는 사람이 필요합니다 {추론}. 같은 조직은 코딩 에이전트 때문에 동시에 올라오는 변경이 크게 늘었다고 밝혔습니다 — 길에 실리는 짐이 커졌다는 뜻입니다.[8]",
+   "actually": {
+    "items": [
+     "**지도 그리기** — 커밋 하나가 로컬 → 리뷰 → CI → 머지 → 릴리스 → 운영으로 가는 길과 칸마다 주인 팀을 한 장에 그린다 {추론}.",
+     "**분기 로드맵** — 칸마다 '이번 분기에 무엇을, 어느 팀이, 무슨 숫자로' 를 적은 표를 만들고 팀들과 합의한다 {추론}.",
+     "**순서 정하기** — 앞 칸이 막히면 뒤 칸을 빠르게 해도 소용없으니, 가장 오래 기다리는 칸부터 고른다(아래 지표 줄의 예).[15]",
+     "**공유 기준** — 빌드·테스트·릴리스에서 팀마다 다르던 규칙(테스트 시간 상한, 릴리스 체크리스트)을 하나로 맞춘다.[1][12]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "변경 하나가 사용자에게 닿기까지(일반적인 모양)",
+     "steps": [
+      "로컬 개발 · 내 컴퓨터에서 빌드·테스트",
+      "코드 리뷰 · 동료가 읽고 승인",
+      "CI · 빌드·테스트 자동 실행",
+      "머지 · 기본 브랜치에 합치기",
+      "릴리스 · 기차에 태우거나 배포 단위로 묶기",
+      "단계 배포 · 일부 → 전체",
+      "배포 뒤 확인 · 지표로 건강 확인"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "최소선은 **커밋에서 운영까지의 길을 단계별로 그리고, 단계마다 주인과 대표 숫자(걸린 시간·실패율)를 붙여 설명할 수 있는 정도**입니다 {추론}. 각 칸을 직접 고치는 건 엔지니어링 팀이고, TPM 은 순서·합의·추적을 맡습니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6,
+    8,
+    12,
+    15
+   ],
+   "study": [
+    "swe-google-ko",
+    "dora-metrics",
+    "devops-handbook-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create a durable intake and prioritization mechanism for developer friction, using evidence to focus teams on the highest-impact improvements.",
+   "short": "개발자가 겪는 불편을 꾸준히 받아 모으는 창구를 만들고, 근거로 순서를 매겨 가장 효과 큰 것부터 고치게 한다.",
+   "why": "공고는 '목소리 큰 요청'이 아니라 근거로 고르라고 적었습니다.[2] 같은 조직의 ChatGPT 속도 공고도 잠깐 울린 알림·고장 클러스터 때문에 배포가 멈추는 일 같은 구체 마찰을 줄이라고 적어, 마찰이 어디서 나는지가 이미 일감의 단위임을 보여 줍니다.[6] 생산성은 숫자 하나로 잴 수 없어서 설문(만족도)과 시스템 기록(시간·횟수)을 같이 봐야 한다는 것이 SPACE 연구의 결론입니다.[16]",
+   "actually": {
+    "items": [
+     "**창구** — 슬랙 채널·양식·정기 설문으로 들어온 불편을 한 표에 모으고 중복을 묶는다 {추론}.",
+     "**크기 재기** — 영향 받는 엔지니어 수 × 잃는 시간을 시스템 기록(CI 재실행 횟수, 빌드 시간)으로 확인한다.[16]",
+     "**비용과 견주기** — 고치는 데 드는 사람-주로 나눠 순서를 매긴다(아래 예).",
+     "**닫기** — 고친 뒤 같은 숫자를 다시 재서 요청한 사람에게 결과를 알린다 — 그래야 창구가 계속 쓰인다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "마찰 목록에 순서 매기기 — 잃는 시간 ÷ 고치는 비용",
+     "body": "가장 많은 시간을 잃는 것(flaky 테스트)이 1등이 아니다 — 싸게 고칠 수 있는 승인 대기가 먼저 온다. 숫자는 가상이다 {추론}.",
+     "lang": "python",
+     "code": "# 개발 마찰 접수함: 영향 받는 엔지니어 수 x 주당 잃는 분 / 고치는 데 드는 사람-주\nitems = [\n    (\"CI 테스트가 가끔 실패(flaky) → 재실행\", 400, 25, 3),\n    (\"로컬 빌드 첫 실행 40분\", 120, 60, 6),\n    (\"모바일 릴리스 체크리스트 손으로 작성\", 15, 180, 2),\n    (\"배포 승인 대기(사람 1명)\", 250, 20, 1),\n]\nrows = []\nfor name, eng, mins, cost in items:\n    hours = eng * mins / 60\n    rows.append((hours / cost, hours, name, cost))\nfor score, hours, name, cost in sorted(rows, reverse=True):\n    print(f\"{score:6.1f}  주당 {hours:6.1f}시간 손실 / 비용 {cost}주  {name}\")\n\n# 출력\n#   83.3  주당   83.3시간 손실 / 비용 1주  배포 승인 대기(사람 1명)\n#   55.6  주당  166.7시간 손실 / 비용 3주  CI 테스트가 가끔 실패(flaky) → 재실행\n#   22.5  주당   45.0시간 손실 / 비용 2주  모바일 릴리스 체크리스트 손으로 작성\n#   20.0  주당  120.0시간 손실 / 비용 6주  로컬 빌드 첫 실행 40분"
+    }
+   ],
+   "how_far": "최소선은 **불편 목록을 '몇 명이·주당 몇 시간·고치는 비용' 으로 바꿔 순서를 매기고, 그 순서를 다른 사람이 납득하게 설명할 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    2,
+    6,
+    16
+   ],
+   "study": [
+    "space-paper",
+    "dora-metrics"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead programs that improve deployment speed and safety, including pre-merge confidence, progressive rollout, release guardrails, rollback readiness, and post-deploy validation.",
+   "short": "배포를 빠르고 안전하게 만드는 프로그램을 이끈다 — 머지 전 확신, 단계 배포, 안전장치, 되돌리기 준비, 배포 뒤 확인까지.",
+   "why": "2024년 12월 OpenAI 전체 장애는 설정 변경 하나가 약 30분 만에 모든 클러스터에 깔려 생겼고, 원인은 3분 만에 찾았지만 되돌리는 데 몇 시간이 걸렸습니다.[7] 회사는 후속 조치로 단계 배포·결함 주입 시험·비상 접근 장치를 적었습니다.[7] 이 줄의 다섯 단어가 그 후속 조치를 배포 길의 앞뒤로 펼친 것입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**머지 전 확신(pre-merge confidence)** — 머지하기 전에 바뀐 코드에 맞는 테스트가 돌았는지 보장한다.[22]",
+     "**단계 배포(progressive rollout)** — 일부 서버·사용자에게 먼저 내보내고 기존 버전과 견준다(카나리).[11]",
+     "**안전장치(guardrails)** — 판정이 나쁘면 다음 단계로 못 넘어가게 막는 규칙.[11][26]",
+     "**되돌리기 준비(rollback readiness)** — 되돌리는 길이 실제로 되는지 미리 연습한다. 되돌리는 도구가 망가진 시스템에 기대면 안 된다.[7]",
+     "**배포 뒤 확인(post-deploy validation)** — 다 깔린 뒤에도 늦게 나타나는 증상을 일정 시간 지켜본다.[7]"
+    ]
+   },
+   "how_far": "TPM 이 카나리 판정기를 짜지는 않습니다 — 그건 배포(CD) 팀 엔지니어의 일입니다.[5] 최소선은 **다섯 단계가 각각 무엇을 막는지, 우리 조직에 어느 칸이 비었는지를 사고 사례 하나로 설명할 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    5,
+    7,
+    11,
+    22,
+    26
+   ],
+   "study": [
+    "openai-incident-2024",
+    "sre-workbook-canary"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve the reliability and predictability of release trains across ChatGPT backend services, web, mobile, and desktop platforms.",
+   "short": "백엔드·웹·모바일·데스크톱의 '릴리스 기차'가 정해진 날 문제없이 떠나도록 믿을 만하고 예측 가능하게 만든다.",
+   "why": "릴리스 기차(release train)는 정해진 주기로 출발하는 배포 묶음입니다 — 준비된 변경만 태우고, 못 탄 건 다음 기차를 기다립니다. 크롬은 2주마다 새 버전을 내고, 브랜치를 자른 뒤 3주를 안정화에 씁니다.[19] 모바일은 앱 스토어 심사·사용자 업데이트를 거쳐야 해서 백엔드처럼 바로 되돌릴 수 없고, 그래서 주기와 단계 배포가 따로 있습니다.[17][18] ChatGPT 는 네 플랫폼이 서로 다른 속도로 움직이는데, 기능 하나가 여러 플랫폼에 걸치면 가장 느린 기차가 출시일을 정합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**플랫폼마다 기차가 다르다** — 백엔드는 하루에도 여러 번, 모바일은 주 단위 주기가 흔하다 {추론}.",
+     "**모바일 단계 출시** — 애플은 7일에 걸쳐 1% → 2% → 5% → 10% → 20% → 50% → 100% 로 퍼뜨리고 최대 30일 멈출 수 있다.[17] 구글 플레이는 비율을 직접 정해 늘리고 멈출 수 있다.[18]",
+     "**예측 가능성 재기** — 정시 출발 비율, 평균 지연, 출발 뒤 급히 고친 핫픽스 수를 기차마다 센다(아래 예).",
+     "**기능 플래그** — 코드는 기차에 태우되 기능은 꺼 두고 나중에 켜면, 기차를 늦추지 않아도 된다.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "기차 여섯 번의 정시율·지연·핫픽스 세기",
+     "body": "평균만 보면 iOS 지연은 1.3일이지만, 실제로는 두 번이 크게 늦었다 — 그 두 번의 원인을 찾는 것이 일이다. 숫자는 가상이다 {추론}.",
+     "lang": "python",
+     "code": "import statistics as st\n# 모바일 릴리스 기차: (예정일 대비 늦은 일수, 출발 뒤 급히 고친 핫픽스 수)\ntrains = {\"iOS\": [(0, 0), (2, 1), (0, 0), (5, 2), (0, 1), (1, 0)],\n          \"Android\": [(0, 0), (0, 0), (0, 1), (0, 0), (3, 1), (0, 0)]}\nfor name, t in trains.items():\n    on_time = sum(1 for late, _ in t if late == 0) / len(t)\n    print(f\"{name:8} 정시 출발 {on_time:.0%}  평균 지연 {st.mean(l for l, _ in t):.1f}일  핫픽스 {sum(h for _, h in t)}건/{len(t)}회\")\n\n# 출력\n# iOS      정시 출발 50%  평균 지연 1.3일  핫픽스 4건/6회\n# Android  정시 출발 83%  평균 지연 0.5일  핫픽스 2건/6회"
+    }
+   ],
+   "how_far": "최소선은 **릴리스 기차·코드 동결·핫픽스·단계 출시를 설명하고, 기차의 정시율·지연을 세는 표를 만들 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    17,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "chrome-release-cycle",
+    "apple-phased-release",
+    "feature-toggles"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with platform, infrastructure, reliability, engineering acceleration, and observability teams to reduce deployment-related incidents and regressions.",
+   "short": "플랫폼·인프라·신뢰성·엔지니어링 가속·관측 팀과 함께, 배포가 원인인 장애와 기능 퇴행을 줄인다.",
+   "why": "공고가 협업 상대로 다섯 팀을 적었습니다.[2] 같은 회사의 Engineering Acceleration 조직에는 빌드·CI 팀과 배포(CD) 팀 공고가 따로 있습니다.[5] 배포 사고는 한 팀만의 잘못으로 생기지 않는 경우가 많아서 — 2024년 장애도 텔레메트리 서비스, 쿠버네티스 API 서버, DNS 캐시가 겹쳐 생겼습니다 — 여러 팀을 한자리에 모으는 사람이 필요합니다.[7]",
+   "actually": {
+    "items": [
+     "**사고 묶어 보기** — 배포가 원인인 장애를 한 표에 모아 '어느 단계에서 막을 수 있었나'로 분류한다.[14]",
+     "**비난 없는 사후 검토(blameless postmortem)** — 누구 탓인지가 아니라 무엇이 그걸 가능하게 했는지를 적고, 후속 조치의 주인과 날짜를 정한다.[14]",
+     "**후속 조치 끝까지 따라가기** — 경위서에 적힌 조치가 실제로 끝났는지 매주 확인한다 {추론}.",
+     "**퇴행(regression)** — 장애까지는 아니어도 느려지거나 기능이 깨진 것도 같은 방식으로 센다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **사후 검토를 진행하고, 후속 조치를 주인·기한이 있는 일감으로 바꿔 끝까지 추적해 본 경험**입니다 {추론}.",
+   "refs": [
+    2,
+    5,
+    7,
+    14
+   ],
+   "study": [
+    "sre-ko",
+    "openai-incident-2024"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Increase visibility into what is shipping when, and make cross-platform dependencies and launch risks clear to engineers, product managers, and launch owners.",
+   "short": "무엇이 언제 나가는지 모두가 보게 하고, 플랫폼끼리 얽힌 의존과 출시 위험을 엔지니어·PM·출시 책임자에게 분명히 한다.",
+   "why": "같은 조직의 ChatGPT 속도 공고도 배포 가시성을 일감으로 적었습니다.[6] 기능 하나가 백엔드 API, 웹, iOS, 안드로이드에 걸치면 '백엔드는 화요일에 나갔는데 앱은 다음 주 기차' 같은 어긋남이 생기고, 출시 책임자는 그 날짜를 알아야 발표 날을 정합니다 {추론}. 구글은 출시를 체크리스트와 출시 조정 엔지니어(LCE)로 관리했습니다.[13]",
+   "actually": {
+    "items": [
+     "**출시 달력** — 플랫폼별 기차 날짜와 각 기차에 실린 기능을 한 화면에 모은다 {추론}.",
+     "**의존 표시** — '웹 기능 X 는 백엔드 Y 가 먼저 나가야 한다'를 적어 두고, Y 가 늦으면 X 에 자동으로 위험 표시를 단다 {추론}.",
+     "**출시 체크리스트** — 용량·모니터링·되돌리기 계획 같은 질문을 출시 전에 묻는다.[13]",
+     "**기능 플래그로 떼기** — 코드 배포와 기능 공개를 떼면, 의존이 늦어도 기능을 꺼 둔 채 배포할 수 있다.[20]"
+    ]
+   },
+   "how_far": "최소선은 **여러 팀이 걸친 출시 하나를 날짜·의존·위험으로 정리한 한 장짜리 출시 계획을 써 본 정도**입니다 {추론}.",
+   "refs": [
+    6,
+    13,
+    20
+   ],
+   "study": [
+    "sre-ko",
+    "feature-toggles"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define and operationalize metrics for developer productivity, build and test health, deployment throughput, release reliability, and engineering velocity.",
+   "short": "개발 생산성·빌드/테스트 건강·배포 처리량·릴리스 신뢰도를 재는 지표를 정하고, 매일 쓰이는 숫자로 만든다.",
+   "why": "'운영화(operationalize)'는 지표를 한 번 발표하고 끝내지 않고, 대시보드·주간 회의·목표에 들어가 계속 쓰이게 한다는 뜻입니다 {추론}. 업계에서 가장 많이 쓰는 배포 지표는 DORA 의 네 가지(배포 빈도·변경 리드 타임·변경 실패율·복구 시간)이고,[15] 생산성은 만족도·성과·활동·협업·효율을 같이 봐야 한다는 SPACE 틀이 있습니다.[16] 빌드·테스트 건강은 테스트가 가끔 실패하는 비율(flaky)처럼 따로 잽니다.[27]",
+   "actually": {
+    "items": [
+     "**배포 지표** — DORA 네 가지를 기록에서 자동으로 계산한다(아래 예).[15]",
+     "**빌드·테스트 건강** — CI 통과율, 재실행 비율, flaky 테스트 수, 빌드 시간 p50·p90.[27]",
+     "**릴리스 신뢰도** — 기차 정시율, 핫픽스 수, 되돌린 배포 수 {추론}.",
+     "**평균보다 중앙값·분위수** — 커밋→운영 시간은 긴 꼬리가 있어서 평균이 실제 체감을 가린다(아래 예) {추론}.",
+     "**운영화** — 팀마다 같은 정의로 계산하게 하고, 숫자가 나빠지면 누가 무엇을 하는지 정한다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "배포 기록 열 줄에서 DORA 네 지표 계산",
+     "body": "리드 타임 평균(16시간)과 중앙값(10시간)이 크게 다르다 — 52시간 걸린 한 건 때문이다. 숫자는 가상이다 {추론}.",
+     "lang": "python",
+     "code": "import statistics as st\n# 한 주 동안의 배포 기록: (커밋→운영 시간(시간), 배포가 장애를 냈나, 복구에 걸린 분)\ndeploys = [(5, False, 0), (30, False, 0), (8, True, 45), (12, False, 0), (52, False, 0),\n           (6, False, 0), (9, True, 120), (20, False, 0), (7, False, 0), (11, False, 0)]\nlead = [d[0] for d in deploys]\nfails = [d for d in deploys if d[1]]\nprint(f\"배포 빈도      {len(deploys)}회/주\")\nprint(f\"리드 타임 중앙값 {st.median(lead):.1f}시간 (평균 {st.mean(lead):.1f}시간 — 긴 꼬리에 끌려간다)\")\nprint(f\"변경 실패율    {len(fails) / len(deploys):.0%}\")\nprint(f\"복구 시간 중앙값 {st.median([d[2] for d in fails]):.0f}분\")\n\n# 출력\n# 배포 빈도      10회/주\n# 리드 타임 중앙값 10.0시간 (평균 16.0시간 — 긴 꼬리에 끌려간다)\n# 변경 실패율    20%\n# 복구 시간 중앙값 82분"
+    }
+   ],
+   "how_far": "최소선은 **DORA 네 지표를 배포 기록에서 직접 계산하고, 각 지표가 무엇을 놓치는지(예: 배포 빈도는 작게 쪼개면 늘어난다) 말할 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    15,
+    16,
+    27
+   ],
+   "study": [
+    "dora-metrics",
+    "space-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive adoption of automation, observability, release orchestration, and scalable developer tooling, with clear ownership and sustained operating cadences.",
+   "short": "자동화·관측·릴리스 조율 도구를 팀들이 실제로 쓰게 만들고, 주인과 정기 점검 주기를 박아 오래 유지되게 한다.",
+   "why": "도구를 만드는 것과 팀들이 옮겨 오는 것은 다른 일입니다 — 스포티파이는 강제 대신 '가장 쉬운 길(golden path)'을 깔아 팀들이 스스로 모이게 했다고 적었습니다.[21] 같은 조직은 CI 실패를 고치는 에이전트를 6주 동안 실제로 돌리며 사람이 검토하는 단계를 두었다고 발표했는데,[9] 이런 새 도구도 누가 주인이고 언제 점검하는지가 정해져야 굳습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**채택률 재기** — 새 릴리스 도구를 쓰는 서비스 비율을 주마다 센다 {추론}.",
+     "**쉬운 길 깔기** — 새 서비스 틀(템플릿)에 관측·단계 배포가 기본으로 들어가게 한다.[21]",
+     "**주인 정하기** — 도구마다 운영 팀·당번·문의 창구를 적는다 {추론}.",
+     "**운영 주기(cadence)** — 주간 배포 건강 회의, 월간 지표 검토처럼 정해진 날에 같은 숫자를 본다 {추론}.",
+     "**에이전트 도구** — 코딩 에이전트가 CI 실패를 고치게 할 때 테스트를 지워 통과시키는 수정을 막는 검토 단계를 둔다.[9]"
+    ]
+   },
+   "how_far": "최소선은 **도구 하나를 다른 팀들에 퍼뜨려 본 경험 — 채택률을 숫자로, 반대한 팀의 이유와 그걸 어떻게 풀었는지를 이야기로** 말할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    9,
+    21
+   ],
+   "study": [
+    "golden-path",
+    "devday-talk"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have led complex technical programs spanning developer infrastructure, CI/CD, build and test systems, release engineering, or distributed systems.",
+   "short": "개발 인프라·CI/CD·빌드/테스트·릴리스 공학·분산 시스템 중 하나 이상에 걸친 복잡한 기술 프로그램을 이끈 경험.",
+   "why": "이 자리가 다루는 길이 바로 이 영역들이고, 같은 조직의 엔지니어 공고는 빌드·CI 와 배포(CD)를 각각 5~7년 이상의 경력으로 뽑습니다.[5][6] TPM 은 그 엔지니어들과 같은 말로 대화해야 합니다 {추론}. 구글은 릴리스 공학을 따로 직무로 둘 만큼 독립된 분야로 봅니다.[12]",
+   "actually": {
+    "items": [
+     "**'프로그램'의 크기** — 한 팀의 프로젝트가 아니라 여러 팀이 몇 분기에 걸쳐 나눠 하는 일(예: CI 시스템 이전, 모노레포 빌드 도구 교체) {추론}.",
+     "**'이끌었다'의 증거** — 범위·일정·위험을 누가 정했고, 막혔을 때 무엇을 바꿨는지 {추론}.",
+     "**릴리스 공학** — 재현 가능한 빌드, 설정 관리, 자동 릴리스.[12]"
+    ]
+   },
+   "how_far": "면접에서 **내가 이끈 프로그램 하나를 '참여 팀 수·기간·시작/끝 숫자·가장 큰 위험과 대응'으로 말할 수 있어야** 합니다 {추론}.",
+   "refs": [
+    5,
+    6,
+    12
+   ],
+   "study": [
+    "sre-ko",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can engage deeply with engineers on workflow architecture, deployment systems, rollout risk, observability, and operational tradeoffs.",
+   "short": "작업 흐름 구조·배포 시스템·롤아웃 위험·관측·운영상의 득실을 엔지니어와 깊이 이야기할 수 있음.",
+   "why": "개발 속도 일은 득실을 고르는 일입니다 — 예를 들어 카나리를 길게 두면 안전하지만 느려지고, 짧게 두면 늦게 나타나는 증상을 놓칩니다.[7][11] TPM 이 이 득실을 이해하지 못하면 엔지니어의 판단을 일정 숫자로만 밀게 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**롤아웃 위험** — 한 단계에 몇 %를 내보내고 몇 분 지켜볼지가 피해 범위와 속도를 정한다.[11]",
+     "**관측** — 판정에 쓸 지표가 버전별로 갈라져 있어야 카나리를 할 수 있다.[11]",
+     "**알림 품질** — 잠깐 튄 값에 멈추지 않도록 오류 예산 소진 속도로 문턱을 건다.[26]",
+     "**운영상 득실** — 자동 되돌리기는 빠르지만 거짓 경보가 많으면 사람들이 끈다 {추론}."
+    ]
+   },
+   "level": {
+    "basic": "카나리·롤백·관측이 무엇인지 안다",
+    "work": "롤아웃 계획의 단계·관찰 시간·판정 지표를 엔지니어와 같이 정한다",
+    "team": "백엔드·모바일·데스크톱처럼 되돌리기 속도가 다른 플랫폼의 위험을 한 출시 계획 안에서 견준다 {추론}"
+   },
+   "how_far": "최소선은 **카나리·블루그린·기능 플래그의 차이와 각각의 비용을 엔지니어 앞에서 설명하고, 2024-12 OpenAI 장애 경위서를 읽고 '어느 단계가 막았어야 했나'를 말할 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    7,
+    11,
+    26
+   ],
+   "study": [
+    "sre-workbook-canary",
+    "openai-incident-2024"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have delivered measurable improvements in developer velocity, deployment throughput, release reliability, or engineering efficiency.",
+   "short": "개발 속도·배포 처리량·릴리스 신뢰도·엔지니어링 효율을 숫자로 보일 만큼 개선해 본 경험.",
+   "why": "공고가 '측정 가능한(measurable)'을 붙였습니다.[2] 이 자리의 성과는 기능이 아니라 남의 속도라서, 숫자 없이는 했다는 것을 보일 방법이 없습니다 {추론}. DORA 연구는 이런 지표가 조직 성과와 이어진다는 것을 해마다 보고합니다.[15]",
+   "actually": {
+    "items": [
+     "**전후 비교** — 같은 정의로 시작 숫자와 끝 숫자를 잰다(예: 커밋→운영 중앙값 2일 → 6시간) {추론}.",
+     "**다른 원인 떼기** — 같은 기간에 인원이 늘거나 휴가철이면 숫자가 저절로 바뀐다. 손대지 않은 팀과 견준다 {추론}.",
+     "**분위수로 말하기** — 평균보다 중앙값·p90 이 체감에 가깝다(지표 줄의 예).[15]"
+    ]
+   },
+   "how_far": "이력서에 **'무엇을 바꿔서 → 어떤 숫자가 → 얼마에서 얼마로'** 한 줄이 최소 하나는 있어야 합니다 {추론}.",
+   "refs": [
+    2,
+    15
+   ],
+   "study": [
+    "dora-metrics",
+    "accelerate-en"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Know how to turn fragmented ownership and recurring manual work into durable mechanisms, standards, and tooling with strong adoption.",
+   "short": "주인이 흩어진 일과 반복되는 수작업을, 오래가는 장치·표준·도구로 바꿔 널리 쓰이게 하는 법을 안다.",
+   "why": "같은 조직의 ChatGPT 속도 공고는 '알림이 잠깐 울렸으니 다시 눌러 주세요' 같은 반복 개입을 없애라고 적었습니다.[6] 구글 SRE 는 이런 반복 수작업을 '토일(toil)'이라 부르고 자동화 대상으로 봅니다.[12] 주인이 없는 일은 아무도 고치지 않으니, 장치로 바꾸기 전에 주인부터 정해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**수작업 찾기** — 릴리스 담당자가 매번 손으로 하는 단계(체크리스트 작성, 슬랙 공지, 버전 올리기)를 적는다 {추론}.",
+     "**표준으로** — 팀마다 다르던 방식을 하나의 문서·템플릿으로 맞춘다.[21]",
+     "**도구로** — 표준이 굳으면 그 단계를 자동화한다 — 순서가 거꾸로면 엉터리 과정을 자동화하게 된다 {추론}.",
+     "**장치(mechanism)** — 사람의 의지가 아니라 정해진 회의·도구·규칙으로 반복되게 만든다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **손으로 하던 일 하나를 표준 → 자동화로 바꾸고, 그 뒤 몇 팀이 썼는지 말할 수 있는 경험**입니다 {추론}.",
+   "refs": [
+    6,
+    12,
+    21
+   ],
+   "study": [
+    "golden-path",
+    "devops-handbook-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Use data and qualitative evidence to prioritize work, define useful metrics, and distinguish real productivity gains from local optimization.",
+   "short": "숫자와 정성 근거(인터뷰·설문)로 우선순위와 지표를 정하고, 진짜 생산성 향상과 '한 칸만 빨라진 것'을 구별한다.",
+   "why": "'국소 최적화(local optimization)'는 흐름의 한 칸만 빨라지고 전체는 그대로인 것입니다 — 가장 오래 기다리는 칸이 아니면 다른 칸을 아무리 줄여도 전체 시간은 거의 안 줄어듭니다 {추론}. DORA 가 '변경 리드 타임'을 커밋부터 운영까지 통째로 재는 것도 그래서입니다.[15] SPACE 는 활동량(커밋 수 같은) 하나만 보면 오해한다고 경고합니다.[16]",
+   "actually": {
+    "items": [
+     "**흐름을 쪼개 재기** — 커밋→운영 시간을 리뷰 대기·CI·머지 큐·기차 대기·배포로 나눠 어디서 기다리는지 본다(아래 예).",
+     "**정성 근거** — 설문·인터뷰로 '어디가 답답한가'를 묻고 숫자와 맞춰 본다.[16]",
+     "**활동량 함정** — PR 수·커밋 수는 쪼개기만 해도 늘어난다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "CI 를 절반으로 줄였는데 전체는 1.4%만 줄었다",
+     "body": "기다림의 절반 넘게가 릴리스 기차 대기다 — 그 칸을 손대지 않으면 CI 개선은 국소 최적화다. 숫자는 가상이다 {추론}.",
+     "lang": "python",
+     "code": "# 커밋→운영 시간을 단계별로 쪼갠다(시간). CI 를 반으로 줄여도 전체는 얼마 안 준다.\nbefore = {\"리뷰 대기\": 10.0, \"CI\": 1.0, \"머지 큐\": 2.0, \"릴리스 기차 대기\": 20.0, \"단계 배포\": 3.0}\nafter = dict(before, CI=0.5)\nfor label, s in ((\"전\", before), (\"CI 절반 뒤\", after)):\n    print(f\"{label:9} 합계 {sum(s.values()):5.1f}시간\")\nprint(f\"CI 는 {1 - after['CI'] / before['CI']:.0%} 줄었지만 전체는 {1 - sum(after.values()) / sum(before.values()):.1%} 줄었다\")\nbig = max(before, key=before.get)\nprint(f\"가장 큰 칸: {big} {before[big]}시간 ({before[big] / sum(before.values()):.0%})\")\n\n# 출력\n# 전         합계  36.0시간\n# CI 절반 뒤   합계  35.5시간\n# CI 는 50% 줄었지만 전체는 1.4% 줄었다\n# 가장 큰 칸: 릴리스 기차 대기 20.0시간 (56%)"
+    }
+   ],
+   "how_far": "최소선은 **자기 팀의 커밋→운영 시간을 단계별로 쪼개 보고, 가장 큰 칸이 어디인지 숫자로 보인 정도**입니다 {추론}.",
+   "refs": [
+    15,
+    16
+   ],
+   "study": [
+    "space-paper",
+    "dora-metrics"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Lead effectively across platform and product teams, resolve ambiguity, and keep multi-team execution moving without direct authority.",
+   "short": "직접 지시할 권한 없이 플랫폼·제품 팀을 함께 움직이고, 애매한 것을 정리해 여러 팀의 실행이 멈추지 않게 한다.",
+   "why": "TPM 은 보통 엔지니어들의 상사가 아닙니다 {추론}. 공고가 협업 상대로 다섯 팀을 적었고,[2] 플랫폼 팀은 '모두에게 맞는 길'을, 제품 팀은 '이번 출시'를 우선하니 둘의 우선순위가 부딪칩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**합의의 근거** — 권한 대신 숫자(지표 줄)와 사고 사례로 설득한다 {추론}.",
+     "**애매함 정리** — '누가 정하나'가 안 정해진 결정을 찾아 결정권자와 날짜를 붙인다 {추론}.",
+     "**막힘 올리기** — 팀끼리 풀리지 않으면 위로 올리는 길(에스컬레이션)과 그 기준을 미리 정한다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 **내가 권한 없이 다른 팀의 일정을 바꾼 이야기 하나**를 구체적으로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    2
+   ],
+   "study": [
+    "devops-handbook-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Use metrics to guide decisions, identify bottlenecks, and demonstrate measurable improvements in throughput, predictability, or reliability.",
+   "short": "지표로 결정하고 병목을 찾고, 처리량·예측 가능성·신뢰도가 좋아졌음을 숫자로 보인다.",
+   "why": "앞 줄들(지표 정의·측정 가능한 개선)과 겹치지만, 이 줄은 '지표를 실제 결정에 쓴다'에 무게가 있습니다 {추론}. 릴리스 기차의 예측 가능성처럼 평균이 아니라 흩어짐(얼마나 들쑥날쑥한가)을 봐야 하는 숫자도 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**병목 찾기** — 흐름에서 가장 오래 기다리는 칸을 찾는다(국소 최적화 줄의 예).",
+     "**예측 가능성** — 기차 정시율·지연의 흩어짐을 본다(릴리스 기차 줄의 예).",
+     "**결정에 쓰기** — '이 숫자가 이만큼 나빠지면 배포를 멈춘다' 같은 규칙으로 만든다 — 오류 예산이 그 예다.[26]"
+    ]
+   },
+   "how_far": "최소선은 **숫자를 보고 무엇을 하지 않기로 결정했던 경험 하나**를 말할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    26
+   ],
+   "study": [
+    "dora-metrics",
+    "sre-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Communicate with precision and can move comfortably between technical detail, operational execution, and executive-level decisions.",
+   "short": "정확하게 말하고, 기술 세부·운영 실행·경영진 결정 사이를 자연스럽게 오간다.",
+   "why": "같은 사실을 듣는 사람마다 다르게 말해야 합니다 — 엔지니어에게는 '머지 큐 대기 p90 이 3시간', 경영진에게는 '기능 하나가 사용자에게 닿기까지 이틀, 그중 하루가 대기'처럼 {추론}. 2024-12 장애 경위서는 기술 원인·시간순 경과·후속 조치를 한 문서에 층층이 적은 예입니다.[7]",
+   "actually": {
+    "items": [
+     "**층 나누기** — 맨 위에 결론과 필요한 결정, 아래에 근거와 세부 {추론}.",
+     "**정확한 말** — '느리다' 대신 '어느 칸이·얼마나·언제부터' {추론}.",
+     "**글로 남기기** — 사후 검토·출시 계획·주간 보고를 같은 형식으로 쓴다.[14]"
+    ]
+   },
+   "how_far": "최소선은 **같은 문제를 엔지니어용 한 문단, 경영진용 세 줄로 따로 써 본 정도**입니다 {추론}.",
+   "refs": [
+    7,
+    14
+   ],
+   "study": [
+    "openai-incident-2024"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Thrive in ambiguous, scaling environments and can bring order to complex cross-functional work without losing pace.",
+   "short": "애매하고 빠르게 커지는 환경에서도 잘 지내고, 속도를 잃지 않으면서 여러 팀의 복잡한 일에 질서를 잡는다.",
+   "why": "OpenAI 는 2025년 말 Sora 안드로이드 앱을 코딩 에이전트와 함께 28일 만에 내놓았다고 공개했습니다 — 18일 만에 사내 배포, 10일 뒤 전 세계 출시.[10] 이런 속도의 조직에서 질서를 잡는다는 건 절차를 늘리는 게 아니라 꼭 필요한 관문만 남기는 일입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**가벼운 질서** — 모든 출시에 같은 무거운 절차를 걸지 않고 위험에 따라 단계를 고른다 {추론}.",
+     "**빠르게 바뀌는 길** — 에이전트로 변경 양이 늘면 어제의 기준(리뷰 시간, CI 용량)이 금방 낡는다.[8]"
+    ]
+   },
+   "how_far": "면접에서 **정해진 절차가 없던 곳에 최소한의 절차를 만들어 본 이야기와, 그 절차가 속도를 늦추지 않았다는 근거**를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    8,
+    10
+   ],
+   "study": [
+    "sora-android-codex"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Care about OpenAI's mission and about expanding responsible access to advanced AI systems.",
+   "short": "고급 AI 를 모두가 책임 있게 쓰게 한다는 OpenAI 의 사명에 마음이 가는 사람.",
+   "why": "OpenAI 공고에 공통으로 붙는 줄입니다.[2] 이 자리에서는 '책임 있게'가 배포 안전으로 이어집니다 — 배포 사고 하나가 전 세계 사용자의 ChatGPT 를 멈춥니다.[7]",
+   "actually": {
+    "items": [
+     "**연결해서 말하기** — 개발 속도와 배포 안전이 사명과 어떻게 이어지는지 자기 말로 {추론}."
+    ]
+   },
+   "how_far": "회사가 공개한 장애 경위서·사명 글을 읽고 내 말로 한두 문장 말할 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    2,
+    7
+   ],
+   "study": [
+    "openai-incident-2024"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "배포 기록·CI 기록에서 병목을 숫자로 찾아내는 게 재밌는 사람[15]",
+   "사고 경위서를 읽고 '어느 단계가 막았어야 했나'를 따지는 게 즐거운 사람[7]",
+   "코드를 직접 짜기보다 여러 팀이 같은 방향으로 움직이게 하는 데서 보람을 느끼는 사람 {추론}",
+   "엔지니어와 기술 이야기를 깊게 나누고, 같은 내용을 경영진에게 세 줄로 줄이는 게 편한 사람[2]"
+  ],
+  "hard": [
+   "직접 지시할 권한 없이 다섯 팀 넘게 맞춰야 한다[2]",
+   "성과가 내 기능이 아니라 남의 속도라 숫자로만 보일 수 있다 {추론}",
+   "개발 인프라·CI/CD·릴리스 공학 중 하나의 실무 프로그램 경험이 사실상 전제다 — 신입에게는 문이 좁다[2]",
+   "샌프란시스코 주 3일 출근이고 원격은 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "커밋에서 운영까지 평균 2일이 걸립니다. 어디부터 보겠어요?",
+   "a": "흐름을 단계별로 쪼개 가장 오래 기다리는 칸을 찾는가 — 국소 최적화 줄.[15][16]"
+  },
+  {
+   "q": "팀마다 '우리 불편이 제일 급하다'고 합니다. 무엇으로 순서를 정하겠어요?",
+   "a": "영향 시간·비용·근거로 줄 세우는 접수 장치 — 마찰 접수 줄.[16]"
+  },
+  {
+   "q": "모바일 릴리스 기차가 자꾸 늦습니다. 무엇을 재고 무엇을 바꾸겠어요?",
+   "a": "정시율·지연·핫픽스와 기능 플래그·코드 동결 — 릴리스 기차 줄.[17][19][20]"
+  },
+  {
+   "q": "OpenAI 2024-12 장애를 막으려면 배포 길의 어느 단계에 무엇이 있었어야 했나요?",
+   "a": "단계 배포·관찰 시간·되돌리기 경로 — 회사가 적은 후속 조치.[7]"
+  },
+  {
+   "q": "CI 시간을 절반으로 줄였는데 개발자들이 체감을 못 한다고 합니다. 왜일까요?",
+   "a": "국소 최적화와 활동량 함정을 구별하는가.[15][16]"
+  },
+  {
+   "q": "권한 없이 다른 팀의 일정을 바꿔야 했던 경험을 말해 주세요.",
+   "a": "공고의 '직접 권한 없이' 줄.[2]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Technical Program Manager, Developer Velocity",
+   "url": "https://openai.com/careers/technical-program-manager-developer-velocity-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개(ChatGPT 엔지니어링 조직의 Developer Velocity 팀)·샌프란시스코 주 3일 출근·이주 지원·급여·복지"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용(Ashby) · Technical Program Manager, Developer Velocity",
+   "url": "https://jobs.ashbyhq.com/openai/ad958934-fd89-4033-8b13-1a4871d8073c",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "이 풀이가 줄을 옮긴 지원 페이지 판"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용 게시판 API · 급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "같은 부서 TPM 공고들의 급여 범위를 견준 곳"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용 · Technical Program Manager, Applied Infrastructure",
+   "url": "https://jobs.ashbyhq.com/openai/0a7f5df1-f5aa-4df6-98a8-5afbc660782b",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 TPM 부서 — 급여 비교"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Delivery / CD",
+   "url": "https://jobs.ashbyhq.com/openai/e14fc37c-7ae5-4a6b-ba0d-a36860cf9bb2",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 길의 배포(CD) 엔지니어 자리 — 단계 배포·자동 되돌리기를 직접 만든다"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Product Velocity",
+   "url": "https://jobs.ashbyhq.com/openai/9909555b-3dc4-4ba2-859e-43eae7c97a34",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "ChatGPT 쪽 속도 엔지니어 자리 — 반복 개입 없애기·배포 가시성·커밋→운영 시간"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI Status · 2024-12-11 장애 경위서(API·ChatGPT·Sora)",
+   "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up",
+   "kind": "company",
+   "date": "2024-12",
+   "note": "설정 변경이 30분 만에 전 클러스터에 깔려 API 서버가 무너진 사건 — 후속 조치로 단계 배포·결함 주입·비상 접근"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · Scaling Git at OpenAI",
+   "url": "https://openai.com/index/scaling-git-at-openai/",
+   "kind": "company",
+   "date": "2026-11-02",
+   "note": "코딩 에이전트로 동시 변경이 크게 늘었다"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI DevDay 2026 · What Will You Build With Coding Agents That Don't Quit?",
+   "url": "https://www.youtube.com/watch?v=U1IVZy9FhVQ",
+   "kind": "company",
+   "date": "2026",
+   "note": "Engineering Acceleration 팀원 발표 — CI 수리 에이전트 6주 운영과 검토 단계(같은 조직 풀이 openai-build-systems-ci 에서 자막을 다 읽었다)"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI · How we used Codex to ship Sora for Android in 28 days",
+   "url": "https://openai.com/index/shipping-sora-for-android-with-codex/",
+   "kind": "company",
+   "date": "2025-12-12",
+   "note": "18일 만에 사내 배포, 10일 뒤 전 세계 출시"
+  },
+  {
+   "n": 11,
+   "title": "The Site Reliability Workbook · 16장 Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference",
+   "note": "카나리의 정의·기준 집단과 견주기·지표 고르기"
+  },
+  {
+   "n": 12,
+   "title": "Site Reliability Engineering · 8장 Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference",
+   "note": "릴리스 공학 — 재현 가능한 빌드·설정 관리·자동 릴리스"
+  },
+  {
+   "n": 13,
+   "title": "Site Reliability Engineering · 27장 Reliable Product Launches at Scale",
+   "url": "https://sre.google/sre-book/reliable-product-launches/",
+   "kind": "reference",
+   "note": "출시 체크리스트와 출시 조정 엔지니어(LCE)"
+  },
+  {
+   "n": 14,
+   "title": "Site Reliability Engineering · 15장 Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "비난 없는 사후 검토와 후속 조치"
+  },
+  {
+   "n": 15,
+   "title": "DORA · Software delivery performance metrics",
+   "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+   "kind": "reference",
+   "note": "배포 빈도·변경 리드 타임·변경 실패율·복구 시간"
+  },
+  {
+   "n": 16,
+   "title": "Forsgren 외 · The SPACE of Developer Productivity (ACM Queue)",
+   "url": "https://queue.acm.org/detail.cfm?id=3454124",
+   "kind": "reference",
+   "date": "2021",
+   "note": "생산성은 만족도·성과·활동·협업·효율을 같이 봐야 한다"
+  },
+  {
+   "n": 17,
+   "title": "Apple App Store Connect 도움말 · Release a version update in phases",
+   "url": "https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases",
+   "kind": "reference",
+   "note": "7일 단계 출시(1%→100%), 최대 30일 멈춤"
+  },
+  {
+   "n": 18,
+   "title": "Google Play Console 도움말 · Release app updates with staged rollouts",
+   "url": "https://support.google.com/googleplay/android-developer/answer/6346149",
+   "kind": "reference",
+   "note": "비율을 정해 늘리고 멈추는 안드로이드 단계 출시"
+  },
+  {
+   "n": 19,
+   "title": "Chromium Docs · Chrome Release Cycle",
+   "url": "https://chromium.googlesource.com/chromium/src/+/HEAD/docs/process/release_cycle.md",
+   "kind": "reference",
+   "note": "2주마다 새 버전, 브랜치 뒤 3주 안정화 — 릴리스 기차의 공개 예"
+  },
+  {
+   "n": 20,
+   "title": "Martin Fowler · Feature Toggles (aka Feature Flags)",
+   "url": "https://martinfowler.com/articles/feature-toggles.html",
+   "kind": "reference",
+   "note": "코드 배포와 기능 공개를 떼는 법"
+  },
+  {
+   "n": 21,
+   "title": "Spotify Engineering · How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem",
+   "url": "https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem",
+   "kind": "reference",
+   "date": "2020",
+   "note": "강제 대신 가장 쉬운 길을 깔아 표준으로 모으는 방식"
+  },
+  {
+   "n": 22,
+   "title": "Software Engineering at Google · 23장 Continuous Integration",
+   "url": "https://abseil.io/resources/swe-book/html/ch23.html",
+   "kind": "reference",
+   "note": "머지 전 테스트·머지 뒤 테스트의 역할"
+  },
+  {
+   "n": 23,
+   "title": "OpenAI Careers · Benefits",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "note": "공식 복지 목록"
+  },
+  {
+   "n": 24,
+   "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+   "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+   "kind": "news",
+   "date": "2023"
+  },
+  {
+   "n": 25,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "15명 이상 회사는 공고에 급여 범위를 적어야 한다"
+  },
+  {
+   "n": 26,
+   "title": "The Site Reliability Workbook · 5장 Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "오류 예산 소진 속도(burn rate)로 알림·배포 중단을 거는 법"
+  },
+  {
+   "n": 27,
+   "title": "Google Testing Blog · Flaky Tests at Google and How We Mitigate Them",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "kind": "reference",
+   "date": "2016",
+   "note": "가끔 실패하는 테스트를 재고 다루는 법"
+  }
+ ],
+ "caveat": "OpenAI 내부 개발·배포 도구의 구성과 팀의 실제 지표는 공개되지 않았습니다. 회사 근거는 이 공고의 두 판, 같은 길을 맡은 엔지니어 공고 2건, 2024-12 장애 경위서, Git 확장 글, DevDay 2026 발표, Sora 안드로이드 출시 글이고, 나머지는 DORA·SPACE·구글 SRE·애플·구글 플레이·크롬 공식 문서로 '보통 이런 일'을 보였습니다. 코드 예시의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "openai-incident-2024",
+   "title": "OpenAI 2024-12-11 장애 경위서",
+   "by": "OpenAI Status · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up",
+   "why": "배포 안전 프로그램 줄의 출발점 — 단계 배포·되돌리기 준비가 왜 필요한지 회사가 직접 쓴 글이고, 경영진용·엔지니어용 글쓰기의 본보기이기도 하다."
+  },
+  {
+   "id": "dora-metrics",
+   "title": "DORA's software delivery performance metrics",
+   "by": "DORA (Google Cloud)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+   "why": "지표 정의 줄 — 배포 처리량·안정성을 재는 업계 표준 네 지표와 그 정의."
+  },
+  {
+   "id": "space-paper",
+   "title": "The SPACE of Developer Productivity",
+   "by": "Nicole Forsgren 외 · ACM Queue · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://queue.acm.org/detail.cfm?id=3454124",
+   "why": "마찰 접수·국소 최적화 줄 — 숫자 하나로 생산성을 재면 왜 틀리는지, 설문과 시스템 기록을 어떻게 섞는지."
+  },
+  {
+   "id": "sre-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "릴리스 공학(8장)·사후 검토(15장)·출시 체크리스트(27장)를 한국어로 — 사고 줄이기·출시 가시성 줄의 바탕."
+  },
+  {
+   "id": "swe-google-ko",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스·톰 맨쇼렉·하이럼 라이트 · 개앞맵시 옮김 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942639",
+   "why": "빌드·CI·지속적 배포 장 — 로드맵이 다루는 길의 칸마다 구글 규모에서 무엇이 문제였는지."
+  },
+  {
+   "id": "devops-handbook-ko",
+   "title": "데브옵스 핸드북",
+   "by": "진 킴 외 · 에이콘출판 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000036689822",
+   "why": "흐름·피드백·학습 세 원칙으로 여러 팀의 배포 길을 바꾸는 법 — 권한 없이 여러 팀을 움직이는 줄과 수작업을 장치로 바꾸는 줄."
+  },
+  {
+   "id": "accelerate-en",
+   "title": "Accelerate: The Science of Lean Software and DevOps",
+   "by": "Nicole Forsgren·Jez Humble·Gene Kim · IT Revolution · 2018",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://itrevolution.com/product/accelerate/",
+   "why": "DORA 지표가 어디서 나왔고 왜 조직 성과와 이어지는지 — 측정 가능한 개선 줄의 근거."
+  },
+  {
+   "id": "sre-workbook-canary",
+   "title": "The Site Reliability Workbook — Canarying Releases",
+   "by": "Google SRE",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "why": "단계 배포·안전장치 줄 — 엔지니어와 롤아웃 위험을 이야기할 때 쓸 낱말과 판단 기준."
+  },
+  {
+   "id": "chrome-release-cycle",
+   "title": "Chrome Release Cycle",
+   "by": "Chromium",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://chromium.googlesource.com/chromium/src/+/HEAD/docs/process/release_cycle.md",
+   "why": "릴리스 기차 줄 — 브랜치·안정화·정기 출발이 실제로 어떻게 짜이는지 공개된 예."
+  },
+  {
+   "id": "apple-phased-release",
+   "title": "Release a version update in phases",
+   "by": "Apple App Store Connect",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases",
+   "why": "모바일 기차 줄 — iOS 단계 출시의 일정과 멈춤 규칙."
+  },
+  {
+   "id": "feature-toggles",
+   "title": "Feature Toggles (aka Feature Flags)",
+   "by": "Pete Hodgson · martinfowler.com",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/articles/feature-toggles.html",
+   "why": "플랫폼 간 의존·출시 위험 줄 — 배포와 공개를 떼어 기차를 늦추지 않는 법."
+  },
+  {
+   "id": "golden-path",
+   "title": "How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem",
+   "by": "Spotify Engineering · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem",
+   "why": "도구 채택 줄 — 강제 대신 쉬운 길로 팀들을 옮겨 오게 한 사례."
+  },
+  {
+   "id": "devday-talk",
+   "title": "What Will You Build With Coding Agents That Don't Quit? (DevDay 2026)",
+   "by": "OpenAI",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=U1IVZy9FhVQ",
+   "why": "같은 조직의 CI 수리 에이전트 운영기 — 자동화 채택 줄에서 새 도구에 어떤 안전장치를 붙였나."
+  },
+  {
+   "id": "sora-android-codex",
+   "title": "How we used Codex to ship Sora for Android in 28 days",
+   "by": "OpenAI · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/shipping-sora-for-android-with-codex/",
+   "why": "빠르게 커지는 환경 줄 — 이 회사의 모바일 출시 속도가 어느 정도인지 감을 잡는다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "길을 그리고 재기",
+   "time": "1~2주",
+   "goal": "커밋→운영 흐름을 단계별로 그리고 DORA 네 지표를 직접 계산할 수 있다.",
+   "resources": [
+    "dora-metrics",
+    "swe-google-ko"
+   ],
+   "task": "가상 서비스의 배포 기록 50줄(커밋 시각·배포 시각·실패 여부·복구 분)을 만들어 DORA 네 지표를 계산하고, 리드 타임을 리뷰·CI·대기·배포로 쪼개 가장 큰 칸을 찾는다."
+  },
+  {
+   "title": "마찰을 근거로 줄 세우기",
+   "time": "1~2주",
+   "goal": "설문과 시스템 기록을 섞어 개선 순서를 정하고 설명할 수 있다.",
+   "resources": [
+    "space-paper",
+    "devops-handbook-ko"
+   ],
+   "task": "가상 개발팀 설문 응답 20개와 CI 재실행 기록을 만들어 마찰 목록을 '영향 시간 ÷ 비용'으로 줄 세우고, 1등을 고른 이유를 한 쪽 메모로 쓴다."
+  },
+  {
+   "title": "릴리스 기차와 단계 출시",
+   "time": "2주",
+   "goal": "백엔드·웹·모바일의 출시 주기 차이와 단계 출시를 설명하고 기차의 정시율을 잴 수 있다.",
+   "resources": [
+    "chrome-release-cycle",
+    "apple-phased-release",
+    "feature-toggles"
+   ],
+   "task": "기능 하나가 백엔드·iOS·안드로이드에 걸친 가상 출시 계획을 쓴다 — 기차 날짜, 의존, 기능 플래그, 단계 출시 비율, 멈출 조건까지 한 장에."
+  },
+  {
+   "title": "배포 안전 프로그램",
+   "time": "2~3주",
+   "goal": "사고 경위서에서 빠진 안전장치를 찾아 여러 팀의 후속 조치로 바꿀 수 있다.",
+   "resources": [
+    "openai-incident-2024",
+    "sre-workbook-canary",
+    "sre-ko"
+   ],
+   "task": "OpenAI 2024-12 장애 경위서를 읽고 비난 없는 사후 검토 문서를 다시 써 본다 — 후속 조치마다 주인 팀·기한·완료를 확인할 지표를 붙인다. 같은 내용을 경영진용 다섯 줄로도 쓴다."
+  },
+  {
+   "title": "도구 채택과 운영 주기",
+   "time": "계속",
+   "goal": "새 도구를 여러 팀에 퍼뜨리고 채택률·효과를 정기적으로 보일 수 있다.",
+   "resources": [
+    "golden-path",
+    "devday-talk",
+    "accelerate-en"
+   ],
+   "task": "1단계의 지표를 주간 대시보드 한 장으로 만들고, 가상 팀 다섯 곳 중 몇 곳이 새 도구를 쓰는지 주마다 기록하는 표와 '숫자가 나빠지면 누가 무엇을 하나' 규칙을 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $207K ~ $445K + 주식**이 적혀 있다 — 같은 TPM 부서 공고 여럿과 같은 범위이고, 범위가 넓어 여러 직급을 같이 뽑는 것으로 보인다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $207,000",
+    "amount": 30222,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 급여 칸. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1][3]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $445,000",
+    "amount": 64970,
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [1]"
+   },
+   {
+    "label": "TPM, Applied Infrastructure",
+    "value": "연 $257,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 TPM 부서, 하한이 높다 [3][4]"
+   },
+   {
+    "label": "Software Engineer, Delivery / CD",
+    "value": "연 $230,000 ~ $490,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "이 자리가 함께 일할 배포 엔지니어 자리 [3][5]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [25]. 회사 채용 페이지는 기본급이 근무 지역·지식·경험에 따라 달라진다고 적었다 [1]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "근무 지역에 맞춘 건강·웰빙 보험, 정신 건강 지원"
+   },
+   {
+    "name": "출산·육아 휴가",
+    "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 휴가 뒤 최대 4주 재택"
+   },
+   {
+    "name": "가족",
+    "detail": "생명·상해 보험, 난임 치료·가족계획 지원"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수는 적혀 있지 않음)"
+   },
+   {
+    "name": "퇴직",
+    "detail": "회사 후원 퇴직연금(401(k) 매칭)"
+   },
+   {
+    "name": "성장",
+    "detail": "연간 학습·성장 지원금"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실에서 매일 식사, 자격이 되면 배달 식사 크레딧"
+   },
+   {
+    "name": "이주",
+    "detail": "자격이 되는 직원에게 이주 지원 — 이 공고는 새 직원 이주 지원을 따로 적었다"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 회사 전체 복지 목록이다 [23]. 식사·이주 지원 문구는 이 공고 페이지에 적혀 있다 [1]. 금액이 적힌 항목은 없다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고 근무지는 샌프란시스코이고 주 3일 사무실 출근(하이브리드)이다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소이고 [24], 이 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+ }
+}
