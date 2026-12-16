@@ -1,0 +1,1466 @@
+{
+ "id": "spacex-starshield-network-ai-infrastructure",
+ "company": "SpaceX",
+ "role": "Network Engineer, AI Infrastructure (Starshield)",
+ "team": "스타실드 AI 인프라 팀 — 최고 기밀 데이터센터의 AI 클러스터 망(같은 팀에 SRE·소프트웨어 엔지니어 공고가 따로 있다)",
+ "jobs": [
+  "ats-greenhouse:spacex:8808182002",
+  "ats-greenhouse:spacex:8808150002",
+  "ats-greenhouse:spacex:8808184002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "정부용 위성 사업 스타실드의 **최고 기밀 데이터센터 망**을 깔고 돌보는 자리입니다. 특히 GPU 10만 장 넘는 AI 클러스터를 잇는 **구리·광 연결**을 설계·시험해 표준으로 굳히고, ML 학습 팀의 통신 모양을 망 구조로 옮깁니다.[1]",
+  "env": "같은 그룹의 Colossus 는 GPU 10만 장을 NVIDIA 이더넷(Spectrum-X)으로 묶었습니다.[9] 공고는 BGP·VXLAN·InfiniBand/NVLink·Blackwell/Rubin 을 우대하고, 배포 도구(ZTP)와 장비 자동화를 업무로 적었습니다.[1]",
+  "oneline": "자격선은 **망 구축 1년(인턴 인정) + 물리 계층 + 장비 설치**로 낮지만, 최고 기밀 인가를 받아 유지하는 것이 고용 조건이라 미국 시민권이 사실상 전제입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Manage network infrastructure and deployments to Top Secret data centers",
+   "short": "최고 기밀(Top Secret) 등급 데이터센터에 망 장비를 깔고, 깔린 망을 계속 돌보는 일.",
+   "why": "스타실드는 스타링크 기술을 정부용으로 쓰는 사업이고[7], 이 팀은 그 사업의 데이터센터 망을 '운영·구축·배포'까지 맡는다고 공고가 적었습니다.[1] 2026년 5월 미 국방부가 SpaceX 를 포함한 8개 회사와 기밀망에서 AI 를 쓰는 협약을 맺었다는 발표가 있었고[10], SpaceX 가 국방부에 연산 용량을 빌려주는 협상을 한다는 보도도 있습니다.[11]",
+   "actually": {
+    "items": [
+     "**출입부터 다르다** — 기밀 시설은 인가(clearance)를 받은 사람만 들어가고, 장비·자료를 밖으로 가지고 나오기 어렵다. 그래서 같은 팀 공고가 모두 최고 기밀 인가를 고용 조건으로 건다.[1][5]",
+     "**인터넷과 떨어진 망** — 기밀망은 보통 바깥 인터넷과 끊겨 있어, 펌웨어·설정 파일도 승인된 경로로만 들여온다 {추론}.",
+     "**배포** — 새 데이터센터(또는 새 줄의 랙)에 스위치·라우터·방화벽을 올리고 회선을 잇고 시험한 뒤 넘긴다.[1]",
+     "**운영** — 경보를 받고, 고장 난 링크를 찾고, 장비를 갈고, 설정을 바꾼다.[1]"
+    ]
+   },
+   "how_far": "데이터센터 위치·고객·보안 규칙은 공개되지 않았습니다.[1] 망 설계는 '팀원과 함께 소유'한다고 했으니 신입(Level 1)도 설계 논의에 들어가되, 큰 결정은 Sr. 엔지니어(5년 이상, Level 3)가 이끈다고 보는 것이 자연스럽습니다.[1][4] {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    7,
+    10,
+    11
+   ],
+   "study": [
+    "net-intro"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, validate, and productize high-speed copper and optical connectivity solutions for AI clusters (100k+ GPU scale)",
+   "short": "GPU 10만 장 넘는 AI 클러스터의 선을 구리로 할지 광으로 할지 정하고, 시험해서, 표준 부품으로 굳히는 일.",
+   "why": "같은 그룹의 Colossus 는 GPU 10만 장을 이더넷(NVIDIA Spectrum-X)으로 묶었고[9] 20만 장으로 두 배를 만들었습니다.[8] 공고는 스타실드 AI 클러스터도 '10만 장 넘는 규모'라고 적었습니다.[1]",
+   "actually": {
+    "intro": "'구리냐 광이냐'는 거리와 전력으로 갈립니다. 숫자는 NVIDIA 공식 부품표입니다.[19]",
+    "items": [
+     "**구리(DAC)** — 전기 신호 그대로, 싸고 전력이 거의 안 든다. 대신 짧다 — 800G/400G OSFP 수동 DAC 는 최대 약 3m. 같은 랙 안 GPU 서버 ↔ 맨 위 스위치용.[19]",
+     "**능동 구리(ACC·AEC)** — 칩으로 신호를 키워 조금 더 멀리(약 2.5~3m). 신호 속도가 200G 급으로 오르면 수동 구리는 0.7m 밑으로 줄어 능동만 쓴다.[19]",
+     "**광(트랜시버 + 광섬유)** — 단일 모드 DR4 는 500m, FR4 는 2km. 랙과 랙, 줄과 줄 사이. 대신 모듈마다 전력과 값이 든다.[19]",
+     "**'productize(굳힌다)'** — 한 번 맞춘 조합(케이블 종류·길이·트랜시버 모델·펌웨어)을 표준으로 정해 다음 랙부터 그대로 찍어 낸다. 10만 장이면 링크가 수십만 개라 '한 가지로 통일'이 곧 신뢰성이다 {추론}.",
+     "**validate(시험)** — 새 케이블·모듈은 링크를 켜고 오류율(BER)·광 세기를 본 뒤 GPU 사이 통신 대역폭(nccl-tests)으로 끝까지 잰다.[21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "스위치 포트 수(radix)가 몇 층짜리 망을 만드나",
+     "body": "막힘 없는 fat-tree(접어 올린 Clos 망)에 붙일 수 있는 서버 포트 수는 2 × (k/2)^층 입니다(k = 스위치 포트 수). 64포트 스위치는 3층이어도 65,536개라 10만 장에 모자라고, 128포트(800G 를 400G 둘로 나눈 경우)는 3층이면 524,288개입니다. 아래는 직접 돌린 출력입니다. 실제 설계는 GPU 마다 NIC 가 여러 개라 계산이 더 복잡합니다 {추론}.",
+     "lang": "python",
+     "code": "def fat_tree_hosts(k, tiers):\n    return 2 * (k // 2) ** tiers\n\nfor k in (64, 128):\n    print(k, [fat_tree_hosts(k, t) for t in (1, 2, 3)])\n# 64 [64, 2048, 65536]\n# 128 [128, 8192, 524288]"
+    }
+   ],
+   "how_far": "부품 선택의 최종 결정은 시니어와 하드웨어 팀이 함께 한다고 보는 것이 맞고, 1~2년 차는 **시험 절차를 돌리고 결과를 숫자로 정리해 넘기는** 몫이 큽니다 {추론}. 최소선은 '이 거리엔 이 케이블, 이유는 전력·값·신호' 를 설명할 수 있는 것.",
+   "refs": [
+    1,
+    8,
+    9,
+    19,
+    21
+   ],
+   "study": [
+    "linkx",
+    "superpod-ra",
+    "nccl-tests"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with ML training teams to translate workload communication patterns into concrete interconnect topology and optical reconfigurability requirements.",
+   "short": "AI 학습이 GPU 끼리 어떤 모양으로 데이터를 주고받는지 듣고, 그걸 '어떤 망 구조·광 경로'로 바꿀지 요구사항으로 적는 일.",
+   "why": "큰 모델 학습은 GPU 수천 장이 매 단계 결과를 모아 나누는(all-reduce 등) 통신을 합니다. 통신 모양을 모르고 망을 짜면 GPU 가 망을 기다리며 논다 — Meta 는 학습 전용 '백엔드 망'을 따로 만들고 토폴로지·라우팅을 작업 모양에 맞췄다고 썼습니다.[12][13]",
+   "actually": {
+    "items": [
+     "**통신 패턴 읽기** — 데이터 병렬은 all-reduce(모두 더해 모두에게), 텐서 병렬은 한 서버 안(NVLink)에서 자주, 파이프라인 병렬은 이웃 단계끼리 주고받기.[12] {추론}",
+     "**층 나누기** — 랙 안은 NVLink(NVL72 는 GPU 72장을 한 묶음으로 GPU 당 1.8TB/s)[20], 랙 사이는 InfiniBand 나 이더넷(RoCE) 망.[14][16]",
+     "**rail-optimized** — 서버마다 1번 GPU 는 1번 스위치 줄(rail)로, 2번은 2번 줄로 — 같은 번호 GPU 끼리는 한 홉에 닿게 한다. NVIDIA 기준 설계(SuperPOD)가 쓰는 방식.[16]",
+     "**광 재구성(optical reconfigurability)** — 거울로 빛의 길을 바꾸는 광 회로 스위치(OCS)를 두면, 케이블을 다시 꽂지 않고 망 모양을 바꿀 수 있다. 구글은 이걸로 데이터센터 망의 맨 위층(spine)을 없앴다고 밝혔다.[17][18]",
+     "**결과물** — '이 작업에는 GPU 몇 장이 한 홉 안에 있어야 한다', '이 구간은 막힘 없이(1:1)' 같은 요구사항 문서 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "nccl-tests 의 두 숫자 — algbw 와 busbw",
+     "body": "nccl-tests 는 all-reduce 결과를 algbw(데이터 크기 ÷ 시간)와 busbw(망이 실제로 나른 양으로 고친 값)로 보입니다. all-reduce 는 busbw = algbw × 2(n−1)/n 입니다.[21] 같은 algbw 180GB/s 라도 GPU 8장이면 315, 1,024장이면 359.6 — 망 성능은 busbw 로 견줍니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "def busbw_allreduce(algbw, n):\n    return algbw * 2 * (n - 1) / n\n\nprint(round(busbw_allreduce(180.0, 8), 1), round(busbw_allreduce(180.0, 1024), 1))\n# 315.0 359.6"
+    }
+   ],
+   "how_far": "ML 팀이 모델을 설계하고, 이 자리는 **그 말을 망 언어로 옮기는 통역**입니다. 분산 학습 코드를 짤 필요는 없지만 all-reduce·텐서/파이프라인 병렬이 망에 무엇을 요구하는지는 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    20,
+    21
+   ],
+   "study": [
+    "lec-cs336-parallel",
+    "meta-roce",
+    "mission-apollo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to various tools for rapid deployments (ZTP/custom provisioning tools)",
+   "short": "새 스위치를 랙에 꽂고 전원만 넣으면 알아서 설정을 받아 오게(ZTP) 만드는 도구를 같이 만드는 일.",
+   "why": "10만 장 규모면 스위치가 수천 대라 한 대씩 콘솔로 설정할 수 없습니다 {추론}. ZTP(Zero Touch Provisioning)는 장비가 켜질 때 DHCP 로 주소와 '설정 파일·스크립트가 있는 곳'을 받아 스스로 설치를 마치는 방식입니다.[22][23]",
+   "actually": {
+    "items": [
+     "**흐름** — 장비 켜짐 → DHCP 요청 → DHCP 응답의 옵션 67 에 적힌 주소에서 스크립트·설정을 받아 실행 → 정해진 OS 버전으로 올리고 설정 적용.[22][23]",
+     "**표준화된 판** — RFC 8572(SZTP)는 장비가 받은 설정이 진짜인지 서명으로 확인하는 '안전한 ZTP' 를 정의했다. 기밀 시설이라면 이런 확인이 더 중요하다.[24] {추론}",
+     "**custom provisioning tools** — 일련번호 → 이름·주소·BGP 번호를 매기는 목록(인벤토리), 그 목록으로 설정을 찍어 내는 틀(템플릿), 다 된 뒤 링크·이웃을 확인하는 점검 스크립트 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "인벤토리로 스위치 설정 찍어 내기 (가상 값)",
+     "body": "ZTP 서버가 장비 일련번호를 보고 내려 줄 설정을 만드는 가장 작은 모양입니다. 주소는 문서용 사설 대역, 장비 이름·번호는 가상입니다(직접 돌린 출력 일부).",
+     "lang": "python",
+     "code": "import ipaddress\n\ninventory = [\n    {\"serial\": \"SN-A01\", \"name\": \"leaf-r01\", \"asn\": 65101},\n    {\"serial\": \"SN-A02\", \"name\": \"leaf-r02\", \"asn\": 65102},\n]\nloopbacks = ipaddress.ip_network(\"10.255.0.0/24\").hosts()\nTEMPLATE = \"\"\"hostname {name}\ninterface Loopback0\n   ip address {lo}/32\nrouter bgp {asn}\n   router-id {lo}\"\"\"\nfor dev in inventory:\n    print(f\"# {dev['serial']}\\n\" + TEMPLATE.format(lo=next(loopbacks), **dev))\n# # SN-A01\n# hostname leaf-r01\n# interface Loopback0\n#    ip address 10.255.0.1/32\n# router bgp 65101\n#    router-id 10.255.0.1\n# ..."
+    }
+   ],
+   "how_far": "'Contribute(기여)' 라고 썼습니다 — 도구 전체를 혼자 만들기보다 템플릿·점검 스크립트를 보태는 수준입니다.[1] Python 으로 파일을 읽고 문자열을 만들고 장비에 붙어 명령을 보내는 정도가 최소선 {추론}.",
+   "refs": [
+    1,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "npa-book",
+    "arista-ztp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve network performance and reliability based upon system performance metrics, including capacity planning, failure detection and remediation",
+   "short": "지표(대역폭·오류·지연)를 보고 어디가 모자랄지 미리 늘리고, 고장 난 링크를 빨리 찾아 고치는 일.",
+   "why": "학습 클러스터에서는 링크 하나가 느려도 수천 장이 그 링크를 기다립니다. Meta 의 Llama 3 학습(H100 1만 6천 장, 54일)에서 예정에 없던 중단 419번 중 약 78% 가 하드웨어(의심 포함) 탓이었고 망 스위치·케이블도 그 안에 있었습니다.[15]",
+   "actually": {
+    "items": [
+     "**용량 계획** — 포트 사용률·버퍼 넘침(드롭)·혼잡 표시(ECN) 추세로 '다음 분기에 스위치 몇 대·링크 몇 개'를 정한다 {추론}.",
+     "**고장 찾기** — 링크 플랩(켜졌다 꺼졌다), CRC 오류 증가, 광 세기 저하를 경보로 잡는다. Meta 는 RoCE 망을 운영하며 이런 진단 도구를 따로 만들었다고 썼다.[12]",
+     "**고치기(remediation)** — 나쁜 링크를 빼고(우회), 트랜시버·케이블을 갈고, 다시 시험해 넣는다. 더러운 광 커넥터가 망 문제의 큰 몫이라는 업계 인용도 있다.[35]",
+     "**학습 쪽 신호** — 학습 작업이 '느려졌다'는 신고가 망 문제인지 GPU 문제인지 가르려면 nccl-tests 같은 통신 시험을 같이 본다.[21]"
+    ]
+   },
+   "how_far": "감시 도구 이름은 공개되지 않았습니다.[1] 1~2년 차는 경보를 보고 원인을 좁혀 표준 절차대로 고치는 것, 시니어는 추세로 증설을 정하는 것이 보통의 나눔입니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    15,
+    21,
+    35
+   ],
+   "study": [
+    "meta-roce",
+    "nccl-tests",
+    "sre-oncall"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assist in capacity augmentation and network optimization deployments",
+   "short": "망을 늘리거나(증설) 더 빠르게 다듬는 작업을 현장에서 거드는 일.",
+   "why": "Colossus 는 GPU 10만 장에서 20만 장으로 두 배가 됐습니다.[8][9] AI 클러스터는 한 번 짓고 끝나지 않고 계속 커집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**증설** — 새 랙 줄을 붙일 때 기존 망을 끊지 않고 spine 과 이을 포트·케이블을 미리 남겨 두는 설계, 그리고 작업 순서(MOP)대로 하나씩 연결 {추론}.",
+     "**최적화** — 트래픽이 몇 링크에만 몰리면(ECMP 해시 쏠림) 경로 나누기 규칙을 바꾼다. Meta 는 학습 트래픽이 흐름 수가 적고 커서 보통의 해시로는 고르게 안 나뉜다는 문제를 겪었다.[12]",
+     "**작업 시간** — 학습을 멈추기 어려워 작업은 정해진 시간 창에 하고, 되돌리는 절차를 같이 준비한다 {추론}."
+    ]
+   },
+   "how_far": "'Assist(거든다)' 입니다 — 계획은 시니어가, 신입은 절차대로 하고 결과를 확인합니다.[1] {추론}",
+   "refs": [
+    1,
+    8,
+    9,
+    12
+   ],
+   "study": [
+    "meta-roce"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead network integration and troubleshooting efforts",
+   "short": "새 망을 기존 망·서버에 붙이는 일과 '왜 안 되지?'를 끝까지 쫓는 일을 앞장서 맡는다.",
+   "why": "망이 붙는 상대는 GPU 서버의 NIC, 저장소, 같은 팀의 쿠버네티스 플랫폼입니다. 같은 팀 SRE 공고는 GPU 를 서버째·가상 머신으로 바깥 고객에게 빌려주는 서비스도 운영한다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**층 따라 내려가기** — 빛이 오나(광 세기) → 링크가 섰나 → 이웃(LLDP·BGP)이 맺어졌나 → 경로가 있나 → 성능이 나오나 순서로 좁힌다 {추론}.",
+     "**도구** — 장비의 인터페이스 카운터, 광 모듈 진단값(DOM), 패킷 캡처, 그리고 GPU 사이 통신 시험.[21]",
+     "**사람 사이** — 서버·저장소·플랫폼 팀이 '망 문제 같다'고 가져오는 일을 받아 망인지 아닌지 가려 돌려준다 {추론}."
+    ]
+   },
+   "how_far": "'Lead(이끈다)' 라고 썼지만 같은 공고가 신입 등급(Level 1)도 받으니, 작은 연동 건을 처음부터 끝까지 맡는 것부터라고 보는 것이 맞습니다.[1] {추론}",
+   "refs": [
+    1,
+    5,
+    21
+   ],
+   "study": [
+    "net-intro"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with hardware, software, and network engineers to improve the Starshield network design",
+   "short": "하드웨어·소프트웨어·다른 망 엔지니어와 같이 스타실드 망 설계를 고쳐 나간다.",
+   "why": "스타실드 팀은 우주의 메시망(위성끼리 잇는 망)·보안 시스템·통신 소프트웨어를 만든다고 공고가 소개했습니다.[1] 데이터센터 망은 그 가운데 AI 연산이 사는 땅입니다. 같은 팀에 SRE·소프트웨어 엔지니어 공고가 따로 있습니다.[5][6]",
+   "actually": {
+    "items": [
+     "**하드웨어 쪽** — 서버의 NIC 수·속도, 랙 전력·냉각, 케이블 길이가 망 설계를 묶는다.[16][19]",
+     "**소프트웨어 쪽** — 쿠버네티스 플랫폼이 GPU 노드를 어떻게 나눠 주는지(테넌트 격리)가 망을 어떻게 나눌지(VRF·VLAN·VXLAN)를 정한다 {추론}.",
+     "**설계 문서** — 바꿀 점·이유·위험·되돌리기를 적어 리뷰받는 일이 많다 {추론}."
+    ]
+   },
+   "how_far": "공고 머리말은 팀이 망 설계를 '소유'하고 개선을 '제안하고 구현'한다고 썼습니다.[1] 신입도 개선을 제안하는 것이 기대되는 문화로 읽힙니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6,
+    16,
+    19
+   ],
+   "study": [
+    "superpod-ra"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assist in updating system configuration and firmware",
+   "short": "스위치·라우터의 설정과 펌웨어(장비 운영 소프트웨어)를 새 판으로 올리는 일을 거든다.",
+   "why": "장비 수천 대의 펌웨어가 제각각이면 같은 문제가 어떤 장비에서만 나는 원인이 됩니다 {추론}. 트랜시버·NIC 도 펌웨어가 있고, 링크 문제를 펌웨어로 고치는 일이 흔합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**한꺼번에 하지 않기** — 몇 대 먼저(카나리) 올리고 지표를 본 뒤 넓힌다 {추론}.",
+     "**트래픽 비우기** — 올리기 전에 그 장비로 가는 경로를 빼(BGP 경로 철회 등) 학습이 끊기지 않게 한다. 대형 데이터센터 BGP 설계 문서는 장비를 하나씩 빼고 넣기 쉬운 것을 BGP 를 쓰는 이유로 든다.[25]",
+     "**기밀 시설** — 새 펌웨어 파일을 들여오는 것 자체가 승인 절차다 {추론}."
+    ]
+   },
+   "how_far": "정해진 절차대로 올리고 결과를 확인·기록하는 수준입니다.[1] {추론}",
+   "refs": [
+    1,
+    25
+   ],
+   "study": [
+    "rfc7938"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build automation for network devices, operational and deployment tools",
+   "short": "망 장비 설정·점검·배포를 사람 손 대신 코드로 돌게 만드는 일.",
+   "why": "규모가 곧 이유입니다 — 장비가 수천 대면 손으로 하는 일은 실수와 시간으로 돌아옵니다 {추론}. 위 ZTP 줄도 같은 맥락입니다.[1]",
+   "actually": {
+    "items": [
+     "**상태 읽기** — 장비마다 인터페이스·BGP 이웃·광 세기를 같은 Python 함수로 읽어 한 표로 모은다. NAPALM 같은 라이브러리가 제조사 차이를 감춘다.[48][49]",
+     "**설정 바꾸기** — 바꿀 설정을 미리 비교(diff)하고 적용하고, 실패하면 되돌린다.[49]",
+     "**운영 도구** — 예: 나쁜 링크 자동 격리, 케이블 연결이 설계도와 같은지 LLDP 로 대조하는 스크립트 {추론}.",
+     "**배포 도구** — 새 랙 한 줄을 넣을 때의 순서를 코드로 묶어 버튼 하나로 {추론}."
+    ]
+   },
+   "how_far": "망 엔지니어에게 기대하는 코딩은 Python·bash 자동화 수준이고, 큰 서비스를 짜는 일은 같은 팀 소프트웨어 엔지니어 몫으로 보입니다.[6] {추론}",
+   "refs": [
+    1,
+    6,
+    48,
+    49
+   ],
+   "study": [
+    "npa-book",
+    "napalm-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in a technical or engineering discipline; OR 4+ years of professional networking experience deploying enterprise network solutions and/or cloud and web-scale networks in lieu of a degree",
+   "short": "공대·기술 학사, 또는 학위 없이 망 구축 실무 4년 이상.",
+   "why": "SpaceX 공고는 학위와 경력을 서로 대신할 수 있게 적습니다. 같은 팀 시니어 공고는 학사 + 5년 또는 학위 없이 7년입니다.[4]",
+   "how_far": "전공은 '기술 또는 공학' 으로 넓습니다.[1] 컴퓨터·전자·정보통신이 아니어도 되지만, 학위가 없으면 4년 실무가 필요합니다.",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ year of networking experience deploying enterprise network solutions and/or cloud and GPU networks (internship/co-op experience qualifies)",
+   "short": "기업망·클라우드·GPU 망을 실제로 깔아 본 경험 1년 이상 — 인턴·코업도 인정.",
+   "why": "신입~2년 차 자리(Level 1·2)라 문턱이 낮습니다.[1] 인턴 경험을 인정한다고 적은 것은 대학생 인턴에서 바로 오는 길을 열어 둔 것으로 읽힙니다 {추론}.",
+   "how_far": "'배포(deploying)' 경험이라는 점이 중요합니다 — 수업 실습보다 실제 장비를 켜고 붙여 본 경험을 묻습니다.[1] 학교 전산실·연구실 클러스터·IDC 인턴도 이야깃거리가 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Layer-1 experience (e.g., transport, DWDM, optical fiber, circuit troubleshooting, activations, etc.)",
+   "short": "케이블·광섬유·광 전송(DWDM) 같은 물리 계층(Layer-1)을 직접 만져 본 경험.",
+   "why": "업무 둘째 줄이 구리·광 연결 설계이고[1], AI 클러스터는 링크 수가 많아 물리 계층 고장이 잦습니다.[15]",
+   "actually": {
+    "items": [
+     "**DWDM** — 광섬유 한 가닥에 파장(색)이 다른 빛을 촘촘히 실어 용량을 늘린다. 파장 간격은 ITU-T 격자로 정한다.[32][36]",
+     "**손실 예산** — 광원 세기에서 광섬유·커넥터·접속점 손실을 빼고도 수신기가 받을 만큼 남는지 계산한다. 커넥터 하나 최대 0.75dB(TIA).[34]",
+     "**OTDR** — 빛을 쏘고 되돌아오는 빛으로 어디서 손실·끊김이 있는지 거리로 찾는다.[33]",
+     "**activation(개통)** — 새 회선을 켜고 시험해 넘기는 일.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "손실 예산 한 번 해 보기 (가상 숫자)",
+     "body": "송신 −1dBm, 수신 감도 −7dBm 이면 쓸 수 있는 손실은 6dB. 단일 모드 광섬유 0.5km(약 0.2dB) + 커넥터 4개×0.75dB(3dB) = 3.2dB 라 2.8dB 가 남는다. 커넥터 기준값은 FOA 가 인용한 TIA 최대값이고[34] 나머지는 가상 숫자다."
+    }
+   ],
+   "how_far": "광 기술자 수준이 아니라 **손실을 재고, 더러운 커넥터를 닦고, 어디가 끊겼는지 찾는** 정도면 됩니다 {추론}.",
+   "refs": [
+    1,
+    15,
+    32,
+    33,
+    34,
+    36
+   ],
+   "study": [
+    "foa-online"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands on experience with the deployment of networking hardware (routers, modems, switch, firewalls, etc..)",
+   "short": "라우터·스위치·방화벽 같은 망 장비를 직접 설치해 본 경험.",
+   "why": "업무가 '배포·운영'이라 장비를 랙에 얹고 켜고 설정해 본 손이 필요합니다.[1]",
+   "actually": {
+    "items": [
+     "랙에 얹기 → 전원·관리망 연결 → 콘솔로 첫 접속 → OS 판 맞추기 → 설정 넣기 → 링크·이웃 확인 {추론}.",
+     "ZTP 가 있으면 가운데 단계가 자동이 된다.[22]"
+    ]
+   },
+   "how_far": "장비 제조사는 가리지 않습니다(우대에 Cisco·Juniper·Arista 자격 모두).[1] 집·학교에서 중고 스위치로 VLAN·라우팅을 해 본 경험도 출발점이 됩니다 {추론}.",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "huni-cisco",
+    "ccna"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+   "short": "최고 기밀(Top Secret) 보안 인가를 받아 계속 유지해야 한다 — 못 받으면 업무 조정이나 해고 사유.",
+   "why": "일터가 최고 기밀 데이터센터입니다.[1] 인가는 미국 정부가 신원 조사를 거쳐 주고, 최고 기밀 등급은 SF-86 질문서를 내는 Tier 5 조사를 받습니다.[38]",
+   "actually": {
+    "items": [
+     "입사 때 바로 필요하지 않을 수 있지만, 합격 뒤 곧바로 신청하라고 권한다.[1]",
+     "인가를 가진 사람이 기밀 사업에 투입되면 기본급 10%(연 최대 $20,000)를 더 받는다.[1]",
+     "보통 미국 시민권이 전제다 — 영주권만으로는 최고 기밀 인가를 받기 어렵다 {추론}."
+    ]
+   },
+   "how_far": "고용 조건입니다.[1] 한국 국적이라면 사실상 지원이 어렵다고 봐야 합니다 {추론}.",
+   "refs": [
+    1,
+    38
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel domestically and globally in the future when needed",
+   "short": "필요하면 미국 안팎으로 출장을 갈 수 있어야 한다.",
+   "why": "데이터센터가 근무지(워싱턴 DC·호손·레드먼드 공고)와 다른 곳에 있을 수 있습니다.[1][2][3] 데이터센터 위치는 공개되지 않았습니다.",
+   "how_far": "출장 비율은 공고에 없습니다.[1] 면접에서 물어볼 만합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be available for on-call rotations",
+   "short": "돌아가며 맡는 당직(밤·주말 장애 호출)에 들어갈 수 있어야 한다.",
+   "why": "학습 작업은 며칠~몇 주 이어지고, 망 장애는 시간을 가리지 않습니다.[15]",
+   "actually": {
+    "items": [
+     "구글 SRE 책은 당직 부담을 줄이려 근무 조당 사건 수를 제한하고 사건 뒤 돌아보기를 쓰라고 권한다 — 구글의 방식이지 SpaceX 규칙은 아니다.[37]",
+     "SpaceX 의 당직 주기·수당은 공개되지 않았다 {추론}."
+    ]
+   },
+   "how_far": "조건입니다.[1]",
+   "refs": [
+    1,
+    15,
+    37
+   ],
+   "study": [
+    "sre-oncall"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 연장 근무·주말 근무를 할 수 있어야 한다.",
+   "why": "같은 팀 SRE·소프트웨어 공고에도 같은 문장이 있습니다 — 팀 공통 조건입니다.[5][6]",
+   "how_far": "조건입니다.[1] 배포 일정이 몰릴 때가 많을 것으로 보입니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원 가능(또는 국무부 허가).",
+   "why": "SpaceX 의 발사·위성 기술은 ITAR(국제 무기 거래 규정)를 받습니다. ITAR 은 미국 안에서라도 외국인에게 통제 기술 자료를 보여 주면 수출로 봅니다.[39]",
+   "how_far": "한국에서 지원하는 개발자에게 가장 큰 관문이고, 이 자리는 위 최고 기밀 인가까지 겹칩니다.[1] {추론}",
+   "refs": [
+    1,
+    39
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+   "why": "미국 연방법은 인종·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지합니다.[40]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1] 국적 조건은 차별이 아니라 수출 법규에서 옵니다.[39] {추론}",
+   "refs": [
+    1,
+    39,
+    40
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애인·참전 군인 적극 고용 계획을 보거나 면접 편의를 요청하는 창구.",
+   "why": "연방 정부와 계약하는 회사는 장애인 고용 적극 조치 의무가 있습니다(재활법 503조).[41]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1]",
+   "refs": [
+    1,
+    41
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Master’s degree in a technical or engineering discipline",
+   "short": "기술·공학 석사면 더 좋다.",
+   "why": "기본 자격은 학사입니다.[1] 석사가 등급(Level)을 정할 때 '학력'으로 들어간다고 공고가 적었습니다.[1]",
+   "how_far": "필수가 아닙니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with physical troubleshooting of fiber",
+   "short": "광섬유 고장을 손으로 찾고 고쳐 본 경험.",
+   "why": "AI 클러스터는 광 링크가 매우 많고, 하나가 나빠도 학습 전체가 느려집니다.[15][19]",
+   "actually": {
+    "items": [
+     "**커넥터 검사·청소** — 현미경으로 보고 닦는 것이 첫 순서. 망 운영자들은 더러운 커넥터를 문제의 15~50% 로 꼽았다.[35]",
+     "**광 세기 재기** — 광원과 파워미터로 손실을 잰다.[34]",
+     "**OTDR** — 끊긴 자리를 거리로 찾는다.[33]",
+     "**굽힘** — 케이블을 너무 꺾으면 빛이 샌다 {추론}."
+    ]
+   },
+   "how_far": "FOA 참고서의 시험 장을 읽고, 가능하면 실습 강좌에서 한 번 해 보는 정도면 면접에서 말할 거리가 됩니다 {추론}.",
+   "refs": [
+    15,
+    19,
+    33,
+    34,
+    35
+   ],
+   "study": [
+    "foa-online"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep understanding of datacenter networks including but not limited to:",
+   "short": "데이터센터 망을 깊이 아는 사람 — 아래 다섯 줄이 그 목록이다.",
+   "why": "공고가 '이것만은 아니다(not limited to)' 라며 다섯 갈래를 적었습니다.[1] 대형 데이터센터는 보통 leaf-spine(Clos) 구조에 BGP 로 경로를 나눕니다.[25]",
+   "flows": [
+    {
+     "caption": "AI 데이터센터 망의 층 — 보통 이런 모양[16][20]",
+     "steps": [
+      "GPU ↔ GPU (랙 안, NVLink)",
+      "GPU 서버 NIC ↔ leaf 스위치 (rail)",
+      "leaf ↔ spine (Clos, 막힘 없이)",
+      "저장소·관리망 (따로)",
+      "바깥 연결 (라우터·방화벽)"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "다섯 갈래를 다 깊이 알 필요는 없고, 아래 줄마다 최소선을 적었습니다 {추론}.",
+   "refs": [
+    1,
+    16,
+    20,
+    25
+   ],
+   "study": [
+    "net-intro",
+    "superpod-ra"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Connectivity (Ethernet, IPv4, IPv6 and MPLS)",
+   "short": "이더넷·IPv4·IPv6·MPLS — 서로 닿게 하는 기본 규약들.",
+   "why": "망의 기본 단위입니다. 데이터센터 안은 이더넷과 IP, 바깥 통신사망과 이을 때는 MPLS 가 자주 나옵니다.[30] IPv6 는 주소가 128비트라 장비가 많은 곳에서 주소가 모자라지 않습니다.[31]",
+   "level": {
+    "basic": "이더넷 프레임·MAC·VLAN, IPv4 주소·서브넷(/24, /31), ARP",
+    "work": "IPv6 주소 체계·이웃 탐색, MTU·점보 프레임, MPLS 레이블로 길을 정하는 원리",
+    "team": "AI 망에서 RoCE(이더넷 위 RDMA)가 왜 손실·혼잡에 예민한가[12]"
+   },
+   "how_far": "'basic' 칸은 면접 기본, 'work' 칸까지가 1~2년 차의 기대치로 보입니다 {추론}.",
+   "refs": [
+    12,
+    30,
+    31
+   ],
+   "study": [
+    "net-intro"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Routing (BGP, OSPF, VXLAN)",
+   "short": "BGP·OSPF·VXLAN — 길을 찾고(라우팅) 망을 겹쳐 나누는(오버레이) 규약.",
+   "why": "대형 데이터센터는 장비 수천 대 사이 경로를 BGP 하나로 나누는 설계를 많이 씁니다 — 규약이 단순하고 장애 범위가 작고, 장비를 빼고 넣기 쉬워서.[25]",
+   "actually": {
+    "items": [
+     "**BGP** — 이웃끼리 '이 주소로 가려면 나를 거쳐라'를 주고받는다. 원래 통신사 사이 규약.[26]",
+     "**OSPF** — 한 조직 안에서 링크 상태를 다 알려 가장 짧은 길을 계산한다.[27]",
+     "**VXLAN** — 이더넷 프레임을 UDP 로 싸서 IP 망 위에 가상 L2 망을 얹는다. 테넌트(고객)마다 망을 나눌 때.[28] 주소 학습은 보통 BGP EVPN 으로.[29]",
+     "**AI 망에서** — 학습 트래픽은 흐름이 적고 커서, 같은 비용의 여러 길(ECMP)에 고르게 나누는 것이 숙제다.[12]"
+    ]
+   },
+   "how_far": "BGP 이웃 맺기·경로 광고·경로 선택 순서와 OSPF 영역, VXLAN 이 무엇을 싸는지를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    12,
+    25,
+    26,
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "rfc7938",
+    "halabi-routing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Switching and routing",
+   "short": "스위칭과 라우팅 — L2 로 같은 망 안을 잇고, L3 로 망과 망을 잇는 기본기.",
+   "why": "위 줄들의 바닥입니다. 장비 설치 자격 줄과 이어집니다.[1]",
+   "level": {
+    "basic": "MAC 학습·VLAN·트렁크·STP 가 왜 있나, 정적 경로·기본 경로",
+    "work": "L3 스위치, LACP 묶기, ECMP, 경로 선택 순서(가장 긴 접두어)",
+    "team": "leaf-spine 에서 L2 를 줄이고 L3 로 끝까지 가는 이유[25]"
+   },
+   "how_far": "CCNA 범위가 이 줄의 목차와 거의 같습니다.[46] {추론}",
+   "refs": [
+    1,
+    25,
+    46
+   ],
+   "study": [
+    "huni-cisco",
+    "ccna"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "InfiniBand/NVLink",
+   "short": "InfiniBand·NVLink — GPU 끼리 아주 빠르게 잇는 전용 연결.",
+   "why": "Meta 는 같은 크기(H100 2만 4천 장) 클러스터 둘을 하나는 RoCE 이더넷, 하나는 InfiniBand 로 지어 견줬고[14], NVIDIA 기준 설계도 GPU 사이 망에 InfiniBand 나 Spectrum-X 이더넷을 씁니다.[16] 같은 그룹의 Colossus 는 이더넷을 골랐습니다.[9]",
+   "actually": {
+    "items": [
+     "**NVLink** — 한 서버·한 랙 안의 GPU 를 바로 잇는다. Blackwell GPU 하나가 1.8TB/s, NVL72 는 72장을 한 NVLink 묶음으로.[20]",
+     "**InfiniBand** — 처음부터 HPC 용으로 만든 망. 손실 없이 보내는 흐름 제어와 RDMA(상대 메모리에 CPU 없이 쓰기)가 기본.[16] {추론}",
+     "**RoCE** — 같은 RDMA 를 이더넷 위에서. 이더넷 장비를 쓸 수 있지만 혼잡 제어를 잘 맞춰야 한다.[12]"
+    ]
+   },
+   "how_far": "세 가지가 각각 어느 층(랙 안/랙 사이)을 맡는지, InfiniBand 와 RoCE 가 무엇이 다른지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    9,
+    12,
+    14,
+    16,
+    20
+   ],
+   "study": [
+    "meta-roce",
+    "superpod-ra"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "NVIDIA GPU deployment stacks (Blackwell/Rubin)",
+   "short": "NVIDIA GPU 장비 묶음(Blackwell·Rubin 세대)을 깔아 본 경험.",
+   "why": "Blackwell 은 지금 세대, Rubin 은 2026년 하반기 출하 목표로 보도된 다음 세대입니다.[20][50] 같은 팀 SRE 공고도 같은 세대를 우대합니다.[5]",
+   "actually": {
+    "items": [
+     "NVIDIA 기준 설계(SuperPOD)는 세대마다 연산망·저장소망·관리망을 나누고 연산망을 rail-optimized 로 짓는다.[16]",
+     "세대가 바뀌면 포트 속도(400G → 800G)와 케이블 종류(수동 구리 → 능동 구리·광)가 바뀐다.[19]"
+    ]
+   },
+   "how_far": "실제 장비 경험은 드뭅니다. 기준 설계 문서를 읽고 '랙 하나에 선이 몇 개, 어떤 종류' 를 그려 볼 수 있으면 충분히 말할 거리가 됩니다 {추론}.",
+   "refs": [
+    5,
+    16,
+    19,
+    20,
+    50
+   ],
+   "study": [
+    "superpod-ra",
+    "linkx"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing network security functions",
+   "short": "방화벽·접근 제어 같은 망 보안 기능을 직접 넣어 본 경험.",
+   "why": "공고 머리말이 '망 보안을 감시하고 개선하는 것'을 이 자리 책임으로 적었습니다.[1] 기밀 데이터센터라 더 무겁습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**방화벽 정책** — 기본은 막고 필요한 것만 연다. NIST 방화벽 지침이 정책 세우기·시험·운영 순서를 정리했다.[45]",
+     "**망 나누기** — 관리망·연산망·고객망을 VRF·VLAN 으로 갈라 서로 못 보게 {추론}.",
+     "**장비 접근** — 장비 로그인은 개인 계정·인증 서버·기록으로 {추론}."
+    ]
+   },
+   "how_far": "방화벽 규칙을 읽고 쓰고, 왜 이 포트를 열었는지 설명할 수 있는 수준이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    45
+   ],
+   "study": [
+    "nist-fw"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Cisco, Juniper, Arista or other industry certification",
+   "short": "Cisco·Juniper·Arista 같은 제조사 자격증.",
+   "why": "제조사를 셋 다 적은 것은 장비가 한 회사 것이 아니라는 뜻일 수 있습니다 {추론}. Colossus 는 NVIDIA 이더넷 스위치를 썼습니다.[9]",
+   "how_far": "입문 자격(CCNA·JNCIA)이면 우대 줄을 채웁니다.[46][47] 시험 범위를 공부 목차로 쓰는 것이 더 쓸모 있습니다 {추론}.",
+   "refs": [
+    9,
+    46,
+    47
+   ],
+   "study": [
+    "ccna",
+    "jncia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work independently and in a team, take initiative, and communicate effectively",
+   "short": "혼자서도, 팀으로도 일하고, 먼저 나서고, 말을 잘 전하는 사람.",
+   "why": "이 자리는 ML 학습 팀·하드웨어·소프트웨어 팀 사이에 서 있습니다.[1]",
+   "how_far": "면접에서는 '다른 팀이 망 탓을 했는데 아니었던 일'처럼 사람 사이에서 문제를 푼 이야기를 준비하면 좋습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to obtain and maintain a Top Secret or Top Secret SCI clearance",
+   "short": "최고 기밀 또는 TS/SCI 인가를 받고 유지할 수 있는 사람.",
+   "why": "기본 자격에 이미 인가 조건이 있고, 우대에는 한 단계 위인 SCI(민감 구획 정보)까지 적었습니다.[1] 조사 종류는 국방 방첩보안국(DCSA)이 안내합니다.[38]",
+   "how_far": "이미 인가가 있는 사람은 기밀 사업에 바로 투입될 수 있고 10% 수당 대상입니다.[1]",
+   "refs": [
+    1,
+    38
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "케이블·광 모듈까지 손으로 만지며 원인을 쫓는 게 즐거운 사람[1]",
+   "GPU 10만 장 규모 AI 클러스터의 망을 직접 겪어 보고 싶은 사람[1][9]",
+   "반복 작업을 Python 으로 줄이는 것이 즐거운 사람[1]",
+   "ML 팀·하드웨어 팀 사이에서 통역하는 것이 편한 사람[1]"
+  ],
+  "hard": [
+   "최고 기밀 인가를 받아 유지하는 것이 고용 조건이다 — 미국 시민권이 사실상 전제다[1][38]",
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][39]",
+   "당직·연장·주말 근무와 국내외 출장 조건이 있다[1]",
+   "기밀 환경이라 쓰는 장비·한 일을 바깥에 말하기 어렵다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 랙 안, 옆 랙, 다른 줄의 랙을 이을 때 각각 어떤 케이블을 고르겠어요?",
+   "a": "거리·전력·값 — 수동 구리 약 3m, DR4 500m.[19]"
+  },
+  {
+   "q": "GPU 10만 장을 막힘 없이 이으려면 64포트 스위치로 몇 층이 필요하죠?",
+   "a": "fat-tree 포트 수 계산.[16]"
+  },
+  {
+   "q": "학습 팀이 '어제부터 느려졌다'고 합니다. 망 문제인지 어떻게 가르겠어요?",
+   "a": "링크 오류·드롭 지표와 nccl-tests busbw.[21]"
+  },
+  {
+   "q": "데이터센터에서 OSPF 대신 BGP 만 쓰는 이유는?",
+   "a": "단순함·장애 범위·장비 빼고 넣기.[25]"
+  },
+  {
+   "q": "새 스위치 500대를 하루에 넣어야 합니다. 어떻게 하겠어요?",
+   "a": "ZTP 흐름과 인벤토리·템플릿·점검.[22]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Network Engineer, AI Infrastructure (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808182002?gh_jid=8808182002",
+   "kind": "posting",
+   "note": "그린하우스 공개 API 로 2026-12-16 원문 확인(첫 게시 2026-09-14, 12-12 갱신) — 팀 소개, 업무 10줄·자격·우대 12줄, 기본급 L1 $125k~160k·L2 $145k~195k, 인가 수당 10%(최대 $20k), 복리후생, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Network Engineer, AI Infrastructure (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808150002",
+   "kind": "posting",
+   "note": "같은 공고의 호손 근무판 — 본문·기본급 같음"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Network Engineer, AI Infrastructure (Starshield) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808184002",
+   "kind": "posting",
+   "note": "같은 공고의 레드먼드 근무판 — 기본급 L1 $125k~165k·L2 $145k~200k, 시애틀 통근 셔틀"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · Sr. Network Engineer, AI Infrastructure (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808192002",
+   "kind": "posting",
+   "note": "같은 팀 시니어 — 업무 같음 + 후배 지도·기술 결정, 학사+5년 또는 7년, Level 3 $165k~265k"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · Site Reliability Engineer, AI Infrastructure (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8807783002",
+   "kind": "posting",
+   "note": "같은 팀 SRE — GPU 를 바깥 고객에게 빌려주는 서비스, 온프레미스 쿠버네티스, Blackwell/Rubin 우대"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · Software Engineer, AI Infrastructure (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8861901002",
+   "kind": "posting",
+   "note": "같은 팀 소프트웨어 엔지니어 공고"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Starshield",
+   "url": "https://www.spacex.com/starshield",
+   "kind": "company",
+   "note": "스타링크 기술과 발사 능력으로 정부에 지구 관측·통신·탑재체 호스팅"
+  },
+  {
+   "n": 8,
+   "title": "SpaceXSI(옛 xAI) · Colossus",
+   "url": "https://x.ai/colossus",
+   "kind": "company",
+   "note": "멤피스 122일 건설, 92일 만에 GPU 20만 장으로 두 배 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 9,
+   "title": "NVIDIA Newsroom · NVIDIA Ethernet Networking Accelerates World's Largest AI Supercomputer, Built by xAI",
+   "url": "https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus",
+   "kind": "reference",
+   "date": "2024-10",
+   "note": "Colossus GPU 10만 장을 Spectrum-X 이더넷(SN5600 스위치·BlueField-3)으로 — 20만 장으로 두 배 중(검색 결과로 확인)"
+  },
+  {
+   "n": 10,
+   "title": "U.S. Department of War · Classified Networks AI Agreements (보도자료)",
+   "url": "https://war.gov/News/Releases/Release/Article/4475177/classified-networks-ai-agreements",
+   "kind": "reference",
+   "date": "2026-05",
+   "note": "SpaceX 등 8개사와 기밀망에서 AI 를 쓰는 협약 — 같은 회사 다른 풀이에서 쓴 출처(검색 결과로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "DatacenterDynamics · SpaceX in talks with Pentagon to provide compute capacity – report",
+   "url": "https://www.datacenterdynamics.com/en/news/spacex-in-talks-with-pentagon-to-provide-compute-capacity-report/",
+   "kind": "news",
+   "date": "2026-07",
+   "note": "월스트리트저널 보도를 옮김 — 깨질 수 있는 협상"
+  },
+  {
+   "n": 12,
+   "title": "Gangidi et al. (Meta) · RDMA over Ethernet for Distributed AI Training at Meta Scale (SIGCOMM 2024)",
+   "url": "https://engineering.fb.com/wp-content/uploads/2024/08/sigcomm24-final246.pdf",
+   "kind": "reference",
+   "date": "2024-08",
+   "note": "다른 회사 — 학습 전용 백엔드 망, RoCEv2, 토폴로지·라우팅·혼잡 제어·운영 도구"
+  },
+  {
+   "n": 13,
+   "title": "Engineering at Meta · RoCE networks for distributed AI training at scale",
+   "url": "https://engineering.fb.com/2024/08/05/data-center-engineering/roce-network-distributed-ai-training-at-scale/",
+   "kind": "reference",
+   "date": "2024-08-05",
+   "note": "위 논문의 블로그 요약"
+  },
+  {
+   "n": 14,
+   "title": "Engineering at Meta · Building Meta's GenAI Infrastructure",
+   "url": "https://engineering.fb.com/2024/03/12/data-center-engineering/building-metas-genai-infrastructure/",
+   "kind": "reference",
+   "date": "2024-03",
+   "note": "H100 24,576장 클러스터 둘 — 하나는 RoCE, 하나는 InfiniBand"
+  },
+  {
+   "n": 15,
+   "title": "Llama Team, Meta · The Llama 3 Herd of Models",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "kind": "reference",
+   "date": "2024",
+   "note": "H100 16,384장 54일 학습 중 예정 밖 중단 419번, 약 78% 가 하드웨어(의심 포함)"
+  },
+  {
+   "n": 16,
+   "title": "NVIDIA DGX SuperPOD 기준 설계 (B200) · Key Components",
+   "url": "https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/dgx-superpod-components.html",
+   "kind": "reference",
+   "note": "연산망 rail-optimized fat tree, 저장소·관리망 분리 — 세대별 기준 설계 공통"
+  },
+  {
+   "n": 17,
+   "title": "Urata et al. (Google) · Mission Apollo: Landing Optical Circuit Switching at Datacenter Scale",
+   "url": "https://arxiv.org/abs/2208.10041",
+   "kind": "reference",
+   "date": "2022-08",
+   "note": "다른 회사 — 데이터센터 규모 광 회로 스위치(OCS) 첫 대규모 운영"
+  },
+  {
+   "n": 18,
+   "title": "Google Cloud Blog · The evolution of Google's Jupiter data center network",
+   "url": "https://cloud.google.com/blog/topics/systems/the-evolution-of-googles-jupiter-data-center-network",
+   "kind": "reference",
+   "date": "2022-08",
+   "note": "OCS 층으로 spine 층을 없애고 집계 블록을 직접 메시로"
+  },
+  {
+   "n": 19,
+   "title": "NVIDIA · LinkX Cables and Transceivers",
+   "url": "https://www.nvidia.com/en-us/networking/interconnect/",
+   "kind": "reference",
+   "note": "수동 DAC 800G/400G OSFP 최대 약 3m, 능동 구리 약 2.5~3m, 200G 신호에서 수동 DAC 0.7m 미만, DR4 500m·FR4 2km(검색 결과로 확인)"
+  },
+  {
+   "n": 20,
+   "title": "NVIDIA · GB200 NVL72",
+   "url": "https://www.nvidia.com/en-us/data-center/gb200-nvl72/",
+   "kind": "reference",
+   "note": "5세대 NVLink GPU 당 1.8TB/s, GPU 72장 한 NVLink 묶음"
+  },
+  {
+   "n": 21,
+   "title": "NVIDIA nccl-tests · PERFORMANCE.md",
+   "url": "https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md",
+   "kind": "reference",
+   "note": "algbw·busbw, all-reduce busbw = algbw × 2(n−1)/n"
+  },
+  {
+   "n": 22,
+   "title": "Arista · Zero Touch Provisioning (Solution Brief)",
+   "url": "https://www.arista.com/en/solutions/zero-touch-provisioning",
+   "kind": "reference",
+   "note": "DHCP 옵션 66·67 로 부팅 설정 서버를 받아 스스로 설정"
+  },
+  {
+   "n": 23,
+   "title": "NVIDIA NVOS 사용자 설명서 · Zero-Touch Provisioning",
+   "url": "https://docs.nvidia.com/networking/display/NVIDIANVOSUserManualforInfiniBandSwitchesv25026077/Zero-Touch+Provisioning",
+   "kind": "reference",
+   "note": "InfiniBand 스위치의 ZTP — 옵션 67 의 URL 에서 설정·스크립트"
+  },
+  {
+   "n": 24,
+   "title": "RFC 8572 · Secure Zero Touch Provisioning (SZTP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc8572",
+   "kind": "reference",
+   "date": "2019",
+   "note": "받은 설정을 서명으로 확인하는 ZTP"
+  },
+  {
+   "n": 25,
+   "title": "RFC 7938 · Use of BGP for Routing in Large-Scale Data Centers",
+   "url": "https://www.rfc-editor.org/rfc/rfc7938",
+   "kind": "reference",
+   "date": "2016"
+  },
+  {
+   "n": 26,
+   "title": "RFC 4271 · A Border Gateway Protocol 4 (BGP-4)",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271",
+   "kind": "reference",
+   "date": "2006"
+  },
+  {
+   "n": 27,
+   "title": "RFC 2328 · OSPF Version 2",
+   "url": "https://www.rfc-editor.org/rfc/rfc2328",
+   "kind": "reference",
+   "date": "1998"
+  },
+  {
+   "n": 28,
+   "title": "RFC 7348 · Virtual eXtensible Local Area Network (VXLAN)",
+   "url": "https://www.rfc-editor.org/rfc/rfc7348",
+   "kind": "reference",
+   "date": "2014"
+  },
+  {
+   "n": 29,
+   "title": "RFC 7432 · BGP MPLS-Based Ethernet VPN",
+   "url": "https://www.rfc-editor.org/rfc/rfc7432",
+   "kind": "reference",
+   "date": "2015",
+   "note": "EVPN — VXLAN 오버레이의 주소 학습에 쓰임"
+  },
+  {
+   "n": 30,
+   "title": "RFC 3031 · Multiprotocol Label Switching Architecture",
+   "url": "https://www.rfc-editor.org/rfc/rfc3031",
+   "kind": "reference",
+   "date": "2001"
+  },
+  {
+   "n": 31,
+   "title": "RFC 8200 · Internet Protocol, Version 6 (IPv6) Specification",
+   "url": "https://www.rfc-editor.org/rfc/rfc8200",
+   "kind": "reference",
+   "date": "2017"
+  },
+  {
+   "n": 32,
+   "title": "FOA · DWDM",
+   "url": "https://www.thefoa.org/tech/dwdm.htm",
+   "kind": "reference",
+   "note": "기존 광섬유로 용량 늘리기"
+  },
+  {
+   "n": 33,
+   "title": "FOA · OTDR",
+   "url": "https://www.thefoa.org/tech/ref/testing/OTDR/OTDR.html",
+   "kind": "reference",
+   "note": "되돌아오는 빛으로 손실 위치를 잰다"
+  },
+  {
+   "n": 34,
+   "title": "FOA · Loss Budget",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "kind": "reference",
+   "note": "커넥터 TIA 최대 0.75dB, 광원과 파워미터로 측정"
+  },
+  {
+   "n": 35,
+   "title": "FOA · Connector Inspection and Cleaning",
+   "url": "https://www.thefoa.org/tech/ref/testing/test/scope.html",
+   "kind": "reference",
+   "note": "더러운 커넥터가 네트워크 문제의 15~50% (망 운영자 인용)"
+  },
+  {
+   "n": 36,
+   "title": "ITU-T G.694.1 · DWDM 주파수 격자",
+   "url": "https://www.itu.int/rec/T-REC-G.694.1",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "구글의 방식, SpaceX 규칙 아님"
+  },
+  {
+   "n": 38,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference",
+   "note": "Tier 5 조사(최고 기밀 등)에 SF-86 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 39,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의"
+  },
+  {
+   "n": 40,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 차별 금지·적극 고용"
+  },
+  {
+   "n": 42,
+   "title": "D.C. Law 25-138 · Wage Transparency Omnibus Amendment Act of 2023",
+   "url": "https://code.dccouncil.gov/us/dc/council/laws/25-138",
+   "kind": "reference",
+   "note": "2024-06-30 시행 — 공고에 최저·최고 예상 급여 표기(검색 결과로 확인)"
+  },
+  {
+   "n": 43,
+   "title": "U.S. Senate LDA · Space Exploration Technologies Corp. 로비 등록",
+   "url": "https://lda.senate.gov/api/v1/registrants/86595/",
+   "kind": "reference",
+   "note": "주소 1155 F Street NW, Suite 475, Washington, DC 20004 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 44,
+   "title": "Bisnow · SpaceX Inks Office Lease Downtown (The D.C. Deal Sheet)",
+   "url": "https://www.bisnow.com/washington-dc/news/deal-sheet/the-dc-deal-sheet-131536",
+   "kind": "news",
+   "note": "1155 F St. NW 임차"
+  },
+  {
+   "n": 45,
+   "title": "NIST SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+   "kind": "reference",
+   "date": "2009"
+  },
+  {
+   "n": 46,
+   "title": "Cisco · CCNA",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 47,
+   "title": "Juniper · JNCIA-Junos",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/junos/jncia-junos.html",
+   "kind": "reference"
+  },
+  {
+   "n": 48,
+   "title": "Network Programmability and Automation (2판) · O'Reilly",
+   "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/",
+   "kind": "reference",
+   "date": "2023-08",
+   "note": "Linux·Python·API·Git 으로 망 자동화"
+  },
+  {
+   "n": 49,
+   "title": "NAPALM 문서",
+   "url": "https://napalm.readthedocs.io/",
+   "kind": "reference",
+   "note": "제조사가 달라도 같은 Python 함수로 장비 상태 읽기·설정 바꾸기"
+  },
+  {
+   "n": 50,
+   "title": "DatacenterDynamics · Nvidia announces Vera Rubin superchip for late 2026",
+   "url": "https://datacenterdynamics.com/en/news/nvidia-announces-vera-rubin-superchip-for-late-2026",
+   "kind": "news",
+   "date": "2025",
+   "note": "Rubin 2026년 하반기 출하 목표 — 보도 기준"
+  }
+ ],
+ "caveat": "SpaceX 는 스타실드 AI 인프라 팀의 망 구조·장비 제조사·감시 도구·데이터센터 위치를 공개하지 않았고, 팀 발표 영상도 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고와 같은 팀 공고들(시니어 네트워크·SRE·소프트웨어), 스타실드·Colossus 소개, NVIDIA 의 Colossus 발표이고, 국방부 협약·연산 협상은 발표·보도입니다. 구리·광 선택, rail 구조, 광 재구성, ZTP, BGP 데이터센터 설계는 NVIDIA·Meta·Google 의 공개 문서와 RFC 로 '보통 이런 것'을 보였습니다. 예제 숫자와 장비 이름·주소는 가상입니다.",
+ "resources": [
+  {
+   "id": "net-intro",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 · 이상훈 · 길벗 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "데이터센터 망을 운영자 눈높이로 — 이더넷·IP·스위칭·라우팅·데이터센터 구조 줄의 바닥."
+  },
+  {
+   "id": "huni-cisco",
+   "title": "후니의 쉽게 쓴 시스코 네트워킹",
+   "by": "진강훈 · 성안당",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%9B%84%EB%8B%88%EC%9D%98%20%EC%89%BD%EA%B2%8C%20%EC%93%B4%20%EC%8B%9C%EC%8A%A4%EC%BD%94%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9",
+   "why": "스위칭·라우팅을 장비 명령과 함께 — '장비 설치 경험'·'스위칭과 라우팅' 줄을 실습으로 채운다."
+  },
+  {
+   "id": "ccna",
+   "title": "Cisco CCNA 자격",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "why": "자격증 우대 줄의 가장 흔한 입문 자격. 시험 범위를 공부 목차로 쓴다."
+  },
+  {
+   "id": "jncia",
+   "title": "Juniper JNCIA-Junos 자격",
+   "by": "Juniper Networks",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/junos/jncia-junos.html",
+   "why": "다른 제조사의 입문 자격 — 공고가 세 제조사를 다 적었다."
+  },
+  {
+   "id": "rfc7938",
+   "title": "RFC 7938 — Use of BGP for Routing in Large-Scale Data Centers",
+   "by": "IETF · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.rfc-editor.org/rfc/rfc7938",
+   "why": "왜 대형 데이터센터는 BGP 하나로 Clos 망을 돌리나 — BGP 우대 줄과 펌웨어 올릴 때 트래픽 빼기의 근거."
+  },
+  {
+   "id": "halabi-routing",
+   "title": "Internet Routing Architectures (2판)",
+   "by": "Sam Halabi · Cisco Press · 2000",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.ciscopress.com/store/internet-routing-architectures-9781578702336",
+   "why": "BGP 경로 정책·다중 연결의 고전. BGP 를 깊게 파고 싶을 때."
+  },
+  {
+   "id": "foa-online",
+   "title": "FOA Online Fiber Optic Reference Guide",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.thefoa.org/tech/ref/contents.html",
+   "why": "DWDM·OTDR·손실 예산·커넥터 검사를 무료로 — Layer-1 자격 줄과 광섬유 고장 찾기 우대 줄."
+  },
+  {
+   "id": "linkx",
+   "title": "NVIDIA LinkX Cables and Transceivers",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.nvidia.com/en-us/networking/interconnect/",
+   "why": "구리·능동 구리·광의 거리·전력 표 — 업무 '구리·광 연결 설계' 를 숫자로 말하게 해 준다."
+  },
+  {
+   "id": "superpod-ra",
+   "title": "NVIDIA DGX SuperPOD 기준 설계",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/dgx-superpod-components.html",
+   "why": "AI 클러스터의 연산망·저장소망·관리망, rail-optimized fat tree — Blackwell/Rubin 배포 우대 줄."
+  },
+  {
+   "id": "nccl-tests",
+   "title": "nccl-tests · PERFORMANCE.md",
+   "by": "NVIDIA · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md",
+   "why": "GPU 사이 통신 대역폭을 재고 읽는 법 — 연결 시험과 성능 개선 줄."
+  },
+  {
+   "id": "meta-roce",
+   "title": "RDMA over Ethernet for Distributed AI Training at Meta Scale",
+   "by": "Gangidi 외 · Meta · SIGCOMM 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://engineering.fb.com/wp-content/uploads/2024/08/sigcomm24-final246.pdf",
+   "why": "AI 학습 망을 실제로 짓고 운영한 회사의 기록 — 통신 패턴 → 토폴로지, 혼잡, 운영 도구."
+  },
+  {
+   "id": "mission-apollo",
+   "title": "Mission Apollo: Landing Optical Circuit Switching at Datacenter Scale",
+   "by": "Urata 외 · Google · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2208.10041",
+   "why": "'광 재구성' 이 실제로 무엇인지 — 업무 셋째 줄의 낱말."
+  },
+  {
+   "id": "lec-cs336-parallel",
+   "title": "Stanford CS336 Lecture 7: Parallelism 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/lectures/SzpOcwdIL0Y",
+   "why": "데이터·텐서·파이프라인 병렬의 통신 패턴 — ML 학습 팀과 말이 통하려면."
+  },
+  {
+   "id": "npa-book",
+   "title": "Network Programmability and Automation (2판)",
+   "by": "Matt Oswalt · Christian Adell · Scott S. Lowe · Jason Edelman · O'Reilly · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/",
+   "why": "Linux·Python·템플릿·API·Git 으로 망 장비 다루기 — ZTP·자동화 업무 줄."
+  },
+  {
+   "id": "napalm-docs",
+   "title": "NAPALM 문서",
+   "by": "NAPALM 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://napalm.readthedocs.io/",
+   "why": "제조사가 달라도 같은 Python 함수로 장비 상태 읽기 — 자동화 줄의 첫 실습 도구."
+  },
+  {
+   "id": "arista-ztp",
+   "title": "Arista Zero Touch Provisioning",
+   "by": "Arista Networks",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.arista.com/en/solutions/zero-touch-provisioning",
+   "why": "ZTP 가 DHCP 로 설정 서버를 찾는 흐름 — 배포 도구 줄."
+  },
+  {
+   "id": "nist-fw",
+   "title": "NIST SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy",
+   "by": "NIST · 2009",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+   "why": "방화벽 정책 세우기·시험·운영 — 망 보안 기능 우대 줄."
+  },
+  {
+   "id": "sre-oncall",
+   "title": "Site Reliability Engineering — Being On-Call",
+   "by": "Google · 무료 온라인판",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "why": "당직이 어떤 일인지, 부담을 어떻게 줄이는지 — 당직 조건 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "망 기본기",
+   "time": "4~6주",
+   "goal": "이더넷·IP·VLAN·라우팅을 설명하고 장비 두세 대로 망을 세울 수 있다.",
+   "resources": [
+    "net-intro",
+    "huni-cisco",
+    "ccna"
+   ],
+   "task": "가상 장비(무료 망 시뮬레이터나 컨테이너 라우터)로 leaf 4대·spine 2대를 만들고 VLAN·L3 링크·정적 경로로 서버 둘을 잇는다. 그림과 설정을 깃에 남긴다."
+  },
+  {
+   "title": "데이터센터 라우팅",
+   "time": "3~4주",
+   "goal": "Clos 망을 BGP 로 돌리고, 장비 하나를 트래픽 없이 빼고 넣을 수 있다.",
+   "resources": [
+    "rfc7938",
+    "halabi-routing"
+   ],
+   "task": "1단계 망에 장비마다 BGP 번호를 주고 ECMP 로 두 길이 다 쓰이는지 확인한다. spine 하나의 경로 광고를 거둬 트래픽이 옮겨 가는지, 다시 넣으면 돌아오는지 본다."
+  },
+  {
+   "title": "물리 계층과 AI 클러스터 구조",
+   "time": "2~3주",
+   "goal": "랙 하나의 선(구리·광)과 손실 예산을 숫자로 말할 수 있다.",
+   "resources": [
+    "foa-online",
+    "linkx",
+    "superpod-ra"
+   ],
+   "task": "가상의 GPU 서버 32대(서버당 NIC 8개) 클러스터를 rail-optimized 로 그린다. 링크마다 거리로 케이블 종류를 고르고 개수를 세고, 광 링크 하나의 손실 예산을 계산한다."
+  },
+  {
+   "title": "자동화 — ZTP 흉내",
+   "time": "3~4주",
+   "goal": "인벤토리 한 장으로 장비 설정을 찍어 내고, 적용 뒤 상태를 자동으로 확인한다.",
+   "resources": [
+    "npa-book",
+    "napalm-docs",
+    "arista-ztp"
+   ],
+   "task": "1~2단계 망의 장비 목록을 YAML 로 적고, 템플릿으로 설정을 만들어 넣는 스크립트와 BGP 이웃·링크 상태를 표로 뽑는 점검 스크립트를 만든다."
+  },
+  {
+   "title": "AI 학습 통신 이해 (선택)",
+   "time": "계속",
+   "goal": "학습 팀의 통신 패턴을 망 요구사항으로 바꿔 말할 수 있다.",
+   "resources": [
+    "lec-cs336-parallel",
+    "nccl-tests",
+    "meta-roce",
+    "mission-apollo"
+   ],
+   "task": "3단계 클러스터에서 데이터 병렬 all-reduce 한 번이 각 층(NVLink·leaf·spine)에 얼마의 트래픽을 싣는지 거칠게 계산하고 busbw 공식으로 기대 대역폭을 적어 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 L1 $125,000~$160,000 · L2 $145,000~$195,000**(워싱턴 DC) — 인가를 가진 사람이 기밀 사업에 들어가면 10%(연 최대 $20,000)를 더 받는다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 L1(하한)",
+    "value": "$125,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "등급과 기본급은 지식·기술·학력·경력으로 정한다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L1(상한)",
+    "value": "$160,000",
+    "amount": 22000,
+    "basis": "공고 · 2026년",
+    "note": "L1 범위 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L2(하한)",
+    "value": "$145,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "L2 범위 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L2(상한)",
+    "value": "$195,000",
+    "amount": 26813,
+    "basis": "공고 · 2026년",
+    "note": "L2 범위. 호손판도 같다 [1][2]"
+   },
+   {
+    "label": "보안 인가 수당",
+    "value": "기본급의 10%, 연 최대 $20,000",
+    "basis": "공고 · 2026년",
+    "note": "유효한 인가를 가진 사람이 기밀 사업에 정식 투입될 때 [1]"
+   },
+   {
+    "label": "같은 공고 레드먼드판",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "본문은 같고 상한만 5천 달러 높다. 막대는 하한 [3]"
+   },
+   {
+    "label": "같은 팀 Sr. Network Engineer, AI Infrastructure",
+    "value": "$165,000~$265,000 (Level 3)",
+    "amount": 22688,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "망 실무 5년 이상, 후배 지도. 막대는 하한 [4]"
+   }
+  ],
+  "how": "워싱턴 DC 는 2024년 6월 30일부터 공고에 최저·최고 예상 급여를 적게 한다 — 그래서 숫자가 있다 [42]. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 '있다'고만 적혀 금액은 없다 [1]. L1·L2 범위가 겹쳐 등급은 면접으로 정해진다 {추론}. SpaceX 전 직원 평균 급여 공시는 찾지 못했고, 한국 회사 연봉과는 기준이 달라 견주지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상일 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "인가 수당",
+    "detail": "유효한 인가 보유자가 기밀 사업에 투입되면 기본급 10%(연 최대 $20,000)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12-16 확인) [1]. 레드먼드판에는 시애틀에서 레드먼드 사무실까지 평일 통근 셔틀이 더 적혀 있다 [3]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다."
+ },
+ "location": {
+  "name": "SpaceX 워싱턴 DC 사무실 — 공고 근무지 Washington, DC",
+  "address": "1155 F Street NW, Suite 475, Washington, DC 20004, USA",
+  "postal": "20004",
+  "map_url": "https://map.naver.com/p/search/1155%20F%20Street%20NW%20Washington%20DC",
+  "note": "공고에는 도시만 있다 [1]. 주소는 회사가 상원에 낸 로비 등록의 주소이고 [43], 같은 건물에 사무실을 임차했다는 보도가 있다 [44]. 최고 기밀 데이터센터의 위치는 공개되지 않았고 출장 조건이 있다 [1]. 같은 공고가 호손·레드먼드 근무로도 올라와 있다 [2][3]."
+ }
+}
