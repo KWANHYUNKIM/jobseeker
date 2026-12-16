@@ -1,0 +1,1077 @@
+{
+  "id": "spacex-evaluation-infrastructure",
+  "company": "SpaceX",
+  "role": "Software Engineer, Evaluation Infrastructure",
+  "team": "SpaceXSI(옛 xAI) · RL Infrastructure 팀 (Palo Alto, CA)",
+  "jobs": [
+    "ats-greenhouse:spacex:8946075002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "**Grok 을 학습시키는 동안 '나아졌나'를 재는 시험 공장**을 만드는 자리입니다. 체크포인트마다 수천 문제를 추론 서버에 보내 답을 받고, 채점하고, 두 모델을 비교하게 하며, 느린 곳(추론·GPU 배분·비동기 실행)을 찾아 고칩니다.[1]",
+    "env": "회사는 Grok 4 를 사전학습만큼 큰 강화학습으로 만들었고[5][21], 학습·추론 스택을 Kubernetes·Rust·JAX 위에 직접 지었다고 밝혔습니다[4]. 이 자리는 그 RL 인프라 팀 안에 있고, 시험 내용을 정하는 평가팀과 따로 있습니다.[1][3]",
+    "oneline": "**평가를 돌리는 분산 시스템 개발자**. 필수는 'Python·PyTorch·JAX·Rust·C++ 중 하나로 운영 품질 코드' 하나, 나머지(분산 시스템·LLM 추론·GPU 스케줄링·비교 화면)는 전부 우대입니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Build highly reliable, efficient, and easy to use infrastructure that runs all our evaluations at scale",
+      "short": "학습 중인 모델의 시험(평가)을 수천~수만 문제씩, 자주, 틀림없이 돌리는 공장을 만드는 일.",
+      "why": "이 팀 이름은 'RL 인프라'이고, 회사는 Grok 4 를 사전학습만큼 큰 규모의 강화학습(RL — 모델이 답을 내면 점수를 주고 그 점수로 고치는 학습)으로 만들었다고 밝혔습니다.[1][5] 강화학습은 **'답을 채점하는 일'이 학습의 한가운데**라서, 체크포인트(학습 중간에 저장한 모델)마다 '나아졌나'를 재는 평가도 같은 규모로 돌아야 합니다.[5] 회사가 공고 첫 줄에 '모든 평가를'이라고 적은 이유입니다.[1]",
+      "actually": {
+        "intro": "평가 한 판은 보통 이렇게 흐릅니다(다른 곳의 공개 도구로 본 '보통 이런 것').[11][12]",
+        "items": [
+          "**평가 작업 만들기** — '체크포인트 1200 을 수학·코딩·안전 시험으로 재라'를 작업 하나로 적는다. 시험지·채점 방식·샘플 수(문제당 답을 몇 개 낼지)를 판(version)과 같이 남긴다.[11][12]",
+          "**추론 서버 띄우기** — 체크포인트를 추론 엔진(vLLM·SGLang 같은 서빙 프로그램)에 올린다. xAI 는 Grok 을 SGLang 으로 서빙한다고 SGLang 쪽이 밝혔다.[7]",
+          "**답 받기** — 문제 수천 개를 서버에 동시에 보낸다(아래 업무 ③의 비동기 실행).[20]",
+          "**채점** — 정답 비교, 코드를 격리된 컨테이너에서 실제로 돌려 보는 채점(SWE-bench 방식), 다른 모델이 매기는 채점(LLM-as-judge).[13][9][37]",
+          "**실패를 실패로 남기기** — 서버 시간 초과로 못 받은 답을 '틀림'으로 세면 점수가 내려간다(아래 예). 다시 시도하고, 끝내 못 받은 문제는 따로 센다.[18]",
+          "**결과 쌓기** — 점수만이 아니라 문제별 답·채점 근거를 저장해 나중에 두 모델을 문제 단위로 비교한다(우대 ⑤).[8]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "체크포인트 하나를 평가하는 흐름 — 보통 이런 것 {추론}",
+          "steps": [
+            "학습 · 연구팀이 체크포인트를 저장",
+            "작업 생성 · 어떤 시험을 몇 샘플로 돌릴지",
+            "자원 받기 · GPU 대기열에서 자리를 얻는다",
+            "추론 · 서버를 띄워 답을 모은다",
+            "채점 · 정답 비교·코드 실행·모델 채점",
+            "집계 · 점수와 오차 막대를 저장",
+            "비교 화면 · 연구자가 전 판과 견준다"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "examples": [
+        {
+          "title": "실패를 '틀림'으로 세면 점수가 내려간다",
+          "body": "실제 정답률 70% 인 모델을 2,000문제로 재는데 추론 호출의 4% 가 시간 초과로 실패한다고 칩시다(가정 값). 실패를 틀림으로 세면 67.6%, 세 번까지 다시 시도하면 69.9% 가 나옵니다(직접 돌린 출력). 2%p 남짓이지만 **두 체크포인트의 차이가 보통 이 정도**라서, 인프라의 실패가 '모델이 나빠졌다'로 보일 수 있습니다. {추론}",
+          "lang": "python",
+          "code": "import random\nrandom.seed(7)\nN = 2000\ntruth = [random.random() < 0.70 for _ in range(N)]   # 모델이 실제로 맞히는 문제(70%)\ndef call():  # 추론 서버 호출: 4% 는 시간 초과로 실패\n    return random.random() >= 0.04\nnaive = sum(t and call() for t in truth) / N          # 실패를 '틀림'으로 셈\ndef with_retry(t, tries=3):\n    for _ in range(tries):\n        if call():\n            return t\n    return None                                        # 끝내 실패 → 따로 표시\nres = [with_retry(t) for t in truth]\ndone = [r for r in res if r is not None]\nprint(f\"실패=틀림: {naive:.3f}\")\nprint(f\"재시도 후: {sum(done)/len(done):.3f} (못 받은 문제 {res.count(None)}개)\")"
+        }
+      ],
+      "how_far": "공고의 형용사 셋 — 믿을 수 있게(reliable), 효율적으로(efficient), 쓰기 쉽게(easy to use) — 이 그대로 기준입니다.[1] 연구자가 시험을 직접 만들고 고르는 쪽이고(업무 ②), 이 자리는 **그 시험이 언제나 같은 조건으로 끝까지 돌고 결과가 남게** 하는 쪽입니다. {추론} 최소선은 '같은 체크포인트·같은 시험을 두 번 돌리면 같은 숫자가 나오고, 실패한 문제 수가 같이 찍히는 것'입니다. {추론}",
+      "refs": [
+        1,
+        5,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        18,
+        20,
+        37
+      ],
+      "study": [
+        "lm-eval-harness",
+        "inspect-ai",
+        "anth-evals",
+        "errorbars"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate closely with modeling & evaluation teams on developing new evals, maintaining evaluation signal quality, and building internal tooling to support training our next-generation of models",
+      "short": "모델·평가팀과 붙어 새 시험을 올리고, 점수가 진짜 실력을 말하게 지키고, 내부 도구를 만드는 일.",
+      "why": "회사에는 따로 '평가팀'이 있습니다 — 옛 xAI 의 Evals 공고는 그 팀이 모델의 능력·행동을 재는 도구를 만들고 실행 인프라와 데이터셋·채점 방식을 맡는다고 적었습니다.[3] 이 자리는 그 팀과 모델팀 사이에서 **시험을 돌리는 바닥**을 맡습니다.[1] 회사는 Grok 4.1 을 낼 때 실제 이용자 요청에 대한 블라인드 비교로 새 모델이 64.78% 더 선호됐다고 밝혔습니다 — 숫자 하나로 출시를 말하는 만큼 그 숫자가 흔들리면 안 됩니다.[6]",
+      "actually": {
+        "items": [
+          "**새 시험 올리기** — 연구자가 만든 문제·채점기를 평가 틀에 꽂는 방법(설정 파일·플러그인)을 정하고, 처음 몇 번은 같이 돌려 본다.[11][12]",
+          "**신호 품질 1 — 오차 막대** — 점수 차이가 우연인지 가른다. 같은 문제를 두 모델이 풀었으면 '짝지은 비교'로 오차가 크게 준다(아래 예).[8]",
+          "**신호 품질 2 — 채점기 버릇** — 모델 채점은 먼저 나온 답·긴 답·자기 답을 편든다는 보고가 있다. 사람 판정과 맞는지 주기적으로 잰다.[9]",
+          "**신호 품질 3 — 시험지 낡음** — 공개 시험 문제가 학습 데이터에 섞이면(오염) 점수가 부푼다. 시험지 판을 남기고 새 문제를 따로 둔다.[14] {추론}",
+          "**안전 시험도 같은 공장에서** — 회사는 Grok 4 모델 카드에 위험한 질문을 거절하는지 재는 안전 평가 묶음을 실었다. 능력 시험과 같은 인프라에서 도는지는 공개되지 않았다.[38] {추론}",
+          "**내부 도구** — 실패한 답을 문제별로 열어 보는 화면, 체크포인트 사이 점수 추이, '이 시험만 다시 돌리기' 버튼 같은 것. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 문제로 쟀으면 짝지어 비교한다",
+          "body": "두 모델이 같은 500문제를 풀어 57.6% 와 60.8% 가 나왔습니다(가상 데이터, 어려운 문제는 둘 다 틀리기 쉽게). 점수를 따로따로 보면 차이 3.2%p 의 95% 구간이 ±6.1%p 라 '모른다'지만, 문제별 차이로 보면 ±1.5%p 라 B 가 낫다고 말할 수 있습니다(직접 돌린 출력). Evan Miller 의 글이 권하는 방식입니다.[8]",
+          "lang": "python",
+          "code": "import random, math\nrandom.seed(1)\nn = 500\n# 두 모델이 같은 문제 500개를 푼다. 어려운 문제는 둘 다 틀리기 쉽다(문제마다 같은 u 를 쓴다).\na, b = [], []\nfor _ in range(n):\n    hard, u = random.random(), random.random()\n    a.append(1 if u < 0.90 - 0.6 * hard else 0)\n    b.append(1 if u < 0.94 - 0.6 * hard else 0)\nma, mb = sum(a) / n, sum(b) / n\nunpaired = math.sqrt(ma * (1 - ma) / n + mb * (1 - mb) / n)\nd = [y - x for x, y in zip(a, b)]\nmd = sum(d) / n\npaired = math.sqrt(sum((x - md) ** 2 for x in d) / (n - 1) / n)\nprint(f\"A {ma:.3f}  B {mb:.3f}  차이 {mb - ma:+.3f}\")\nprint(f\"따로 잰 표준오차 {unpaired:.4f} → 95% 구간 ±{1.96 * unpaired:.3f}\")\nprint(f\"짝지은 표준오차 {paired:.4f} → 95% 구간 ±{1.96 * paired:.3f}\")"
+        }
+      ],
+      "how_far": "시험 내용(무엇을 물을지)은 평가팀·모델팀이 정합니다.[3] 이 자리는 **그 시험이 쉽게 붙고, 숫자에 오차 막대가 붙고, 이상한 숫자를 문제 단위로 파 볼 수 있게** 만드는 쪽입니다. {추론} 면접에선 '점수가 1%p 올랐다는데 믿어도 되나'에 표준오차로 답할 수 있으면 좋습니다. {추론}",
+      "refs": [
+        1,
+        3,
+        6,
+        8,
+        9,
+        11,
+        12,
+        14,
+        38
+      ],
+      "study": [
+        "errorbars",
+        "llm-judge",
+        "hamel-evals",
+        "cs329z-tbench"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Identify and resolve performance bottlenecks in all layers of the eval infrastructure stack, including inference, capacity fleet management, asynchronous eval orchestration, and more",
+      "short": "평가가 느린 곳을 추론 서버·GPU 자원 배분·비동기 실행 순서까지 층층이 찾아 고치는 일.",
+      "why": "평가는 거의 전부 '모델에게 답을 받는 시간'입니다 — 문제 5천 개에 답 8개씩, 답마다 4천 토큰이면 1억 6천만 토큰을 만들어야 합니다(아래 예, 가정 값). 학습이 다음 체크포인트를 내기 전에 평가가 끝나야 연구자가 결과를 보고 다음 결정을 합니다. {추론} 공고가 병목 후보로 셋을 직접 들었습니다.[1]",
+      "actually": {
+        "items": [
+          "**추론(inference)** — 엔진이 요청을 묶어 처리하는 크기, KV 캐시(앞 토큰의 중간 계산을 GPU 메모리에 들고 있는 것)가 꽉 차는지, 생성 길이가 긴 답 몇 개가 전체를 붙잡는지.[15][16][25]",
+          "**용량·장비 관리(capacity fleet management)** — GPU 서버 여러 대를 평가 작업에 얼마나 나눠 줄지, 학습과 자리를 어떻게 나눌지(우대 ④).[17]",
+          "**비동기 실행(asynchronous orchestration)** — 문제를 하나씩 기다리며 보내지 않고 한 번에 여러 개를 보낸다. 다만 서버가 받을 만큼만(동시 개수 상한).[20]",
+          "**채점 쪽 병목** — 코드 채점은 문제마다 컨테이너를 띄워 테스트를 돌려서, GPU 가 놀고 CPU 쪽이 줄을 서기도 한다.[13] {추론}",
+          "**재는 법** — 단계마다 걸린 시간을 남기고(추론 대기·생성·채점), GPU 쪽은 프로파일러 타임라인으로 본다.[24][25]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "평가 한 판의 토큰 계산",
+          "body": "문제 5,000 × 답 8개 × 4,000 토큰 = 1억 6천만 토큰. 서버 한 대(GPU 8장)가 초당 2,000 토큰이면 22.2시간, 2만 토큰이면 2.2시간입니다(직접 돌린 출력, 처리량은 가정 값). **엔진 처리량을 10배 올리는 것과 서버를 10배 쓰는 것이 같은 효과**라서 추론 최적화가 곧 평가 인프라의 일입니다. {추론}",
+          "lang": "python",
+          "code": "# 평가 한 판에 GPU 가 얼마나 드나 — 가정 값\nproblems, samples, out_tok = 5000, 8, 4000      # 문제 수 · 문제당 답 수 · 답 하나의 토큰\ntokens = problems * samples * out_tok\nfor tps in (2000, 20000):                        # 서버 한 대(GPU 8장)의 초당 생성 토큰\n    hours = tokens / tps / 3600\n    print(f\"총 {tokens/1e6:.0f}M 토큰 · 서버당 {tps:,} tok/s → 서버 1대 {hours:.1f}시간, 16대 {hours/16:.1f}시간\")"
+        },
+        {
+          "title": "한 개씩 vs 동시에 — 상한을 둔 비동기",
+          "body": "추론 한 번을 0.02초로 흉내 내 200문제를 보내면, 한 개씩은 6.18초, 동시 16개는 0.40초, 동시 64개는 0.12초가 걸렸습니다(직접 돌린 출력 — 윈도우에서는 잠자기 시간이 조금 길게 잡혀 4초가 아니라 6초가 나왔다). 세마포어(동시에 들어갈 수 있는 개수를 세는 장치)로 상한을 두는 것이 요점입니다 — 상한이 없으면 서버가 넘쳐 시간 초과가 늘어납니다.[20] {추론}",
+          "lang": "python",
+          "code": "import asyncio, time\nasync def infer(i):            # 추론 한 번 = 0.02초(실제로는 수 초)라고 치자\n    await asyncio.sleep(0.02)\n    return i\nasync def serial(n):\n    return [await infer(i) for i in range(n)]\nasync def bounded(n, k):\n    sem = asyncio.Semaphore(k)  # 한 번에 k 개까지만 서버에 보낸다\n    async def one(i):\n        async with sem:\n            return await infer(i)\n    return await asyncio.gather(*(one(i) for i in range(n)))\nfor name, mk in [(\"한 개씩\", lambda: serial(200)), (\"동시 16\", lambda: bounded(200, 16)), (\"동시 64\", lambda: bounded(200, 64))]:\n    t = time.perf_counter(); asyncio.run(mk()); print(f\"{name}: {time.perf_counter() - t:.2f}초\")"
+        }
+      ],
+      "how_far": "'모든 층'이라 범위가 넓습니다.[1] 최소선은 **'어디가 느린지 숫자로 말하기'** — 생성이 느린지, 서버 자리가 없어 기다리는지, 채점이 밀리는지 — 이고, 고치는 손은 엔진 설정·스케줄러·작업 흐름 코드 중 병목이 있는 곳으로 갑니다. {추론}",
+      "refs": [
+        1,
+        13,
+        15,
+        16,
+        17,
+        20,
+        24,
+        25
+      ],
+      "study": [
+        "cs336-inference",
+        "vllm-docs",
+        "python-asyncio",
+        "kueue-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience writing production-quality code in Python, PyTorch, JAX, Rust, or C++",
+      "short": "다섯 가지 중 하나로 '운영에 올려도 되는 코드'를 써 본 경험 — 필수 요건은 이것 하나다.",
+      "why": "xAI 는 처음부터 학습·추론 스택을 Kubernetes·Rust·JAX 위에 직접 지었다고 밝혔고, Rust 를 고른 이유로 '분산 시스템에서 흔한 버그 대부분을 막고, 고쳐 써도 몇 달씩 손 안 대고 돈다'를 들었습니다.[4] 공고가 Python·PyTorch 옆에 JAX·Rust 를 나란히 둔 것이 그 스택과 맞습니다.[1][4]",
+      "actually": {
+        "items": [
+          "**Python** — 평가 작업 정의·채점기·집계 대부분. 비동기(asyncio)로 요청을 보내는 코드.[20]",
+          "**PyTorch·JAX** — 모델을 직접 불러 점수(확률)를 계산하는 평가, 체크포인트 형식 다루기.[33][35]",
+          "**Rust·C++** — 오래 도는 서비스(작업 대기열·스케줄러), 성능이 중요한 부분.[4][34]",
+          "**'production-quality'** — 테스트가 있고, 실패를 기록하고, 다시 돌려도 결과가 같고, 남이 고칠 수 있는 코드. {추론}"
+        ]
+      },
+      "level": {
+        "basic": "Python 으로 HTTP API 를 동시에 여러 번 부르고, 실패를 재시도하고, 결과를 파일·DB 에 남기는 작은 프로그램을 쓴다.",
+        "work": "작업 대기열이 있는 서비스를 운영해 봤다 — 로그·지표·재시작·배포. PyTorch 나 JAX 로 모델을 불러 추론해 봤다.",
+        "team": "Rust(또는 C++)로 오래 도는 분산 서비스를 짜고, 추론 엔진·GPU 자원과 맞물리는 지점의 성능을 잰다. {추론}"
+      },
+      "how_far": "다섯 중 '하나'면 됩니다.[1] 경력 연차는 적혀 있지 않습니다.[1] 같은 회사 Evals 공고는 '코드를 3년 이상 써 온 경험'을 요구했으니 비슷한 눈높이로 보면 됩니다.[3] {추론}",
+      "refs": [
+        1,
+        3,
+        4,
+        20,
+        33,
+        34,
+        35
+      ],
+      "study": [
+        "rust-book-ko",
+        "jax-docs",
+        "python-asyncio"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+      "why": "ITAR 은 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 '수출'로 봅니다.[27] SpaceX 는 로켓 기술을 다루는 회사라 xAI 합병 뒤의 AI 자리에도 같은 문단이 붙었습니다.[1][32]",
+      "how_far": "국무부 허가를 받을 수 있으면 예외지만, 한국 국적만 있는 지원자에게는 사실상 넘기 어려운 조건입니다. {추론}",
+      "refs": [
+        1,
+        27,
+        32
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않고 능력으로만 뽑는다는 미국 법정 고지.",
+      "why": "미국 연방법은 고용에서 이런 특성에 따른 차별을 금지하고, 회사들은 공고에 이 문구를 싣습니다.[28]",
+      "how_far": "지원 요건이 아니라 고지입니다.",
+      "refs": [
+        28
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "보훈자·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 메일로 요청하라는 안내.",
+      "why": "연방 정부와 계약하는 회사는 장애인·보훈자 적극 고용 계획을 두어야 합니다.[29] SpaceX 는 정부 발사 계약이 있어 대상입니다. {추론}",
+      "how_far": "지원 요건이 아닙니다. 면접에 편의가 필요하면 적힌 주소로 요청하면 됩니다.[1]",
+      "refs": [
+        1,
+        29
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in building, debugging, and optimizing efficiency of large-scale distributed systems",
+      "short": "서버 수백 대에 걸친 시스템을 만들고, 고장을 찾고, 낭비를 줄여 본 경험.",
+      "why": "회사는 수만 장의 GPU 를 몇 달씩 맞춰 돌리면서 GPU 고장(제조 불량·접촉 불량·메모리 열화·비트 뒤집힘)을 종류별로 찾아 자동 처리하는 분산 시스템을 직접 만들었다고 밝혔습니다.[4] 평가 인프라도 그 위에서 돌아 같은 종류의 고장을 만납니다. {추론}",
+      "actually": {
+        "items": [
+          "**꼬리 지연** — 요청 수천 개 중 가장 느린 몇 개가 평가 한 판의 끝나는 시각을 정한다. 느린 요청만 다른 서버에 한 번 더 보내는 '헤지' 같은 방법.[19]",
+          "**부분 고장** — 서버 하나가 죽어도 그 서버가 맡은 문제만 다시 돌리게 작업을 잘게 나눈다(쿠버네티스 Job 의 재시도·색인 작업).[18]",
+          "**멱등성** — 같은 문제를 두 번 채점해도 결과가 한 번만 저장되게(문제 id·체크포인트·시험 판을 열쇠로). {추론}",
+          "**효율** — GPU 가 노는 시간(서버 띄우는 시간·채점 기다리는 시간)을 재서 줄인다.[24]"
+        ]
+      },
+      "how_far": "'수백 대 규모를 직접 운영해 봤다'가 가장 좋고, 아니면 작은 규모라도 **고장을 일부러 내 보고(서버 하나 죽이기) 결과가 그대로인지** 확인해 본 경험을 말할 수 있으면 됩니다. {추론}",
+      "refs": [
+        4,
+        18,
+        19,
+        24
+      ],
+      "study": [
+        "ddia",
+        "tail-at-scale",
+        "sre-book-ko",
+        "k8s-in-action"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Willingness to dive deep and solve hard problems at all levels of the stack",
+      "short": "모델 점수가 이상하면 채점 코드에서 GPU 커널까지 끝까지 내려가 원인을 찾겠다는 태도.",
+      "why": "평가 숫자가 틀리는 원인은 층마다 있습니다 — 채점기 버그, 시험지 판 차이, 엔진 설정(샘플링 온도·최대 길이), 수치 정밀도.[9][14] 회사는 작은 팀이라 인프라를 믿을 수 있어야 연구가 굶지 않는다고 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "**층을 내려가는 예** — 점수가 떨어졌다 → 실패한 답을 열어 본다 → 답이 중간에 잘렸다 → 최대 길이 설정이 바뀌었다(엔진 층). {추론}",
+          "**다른 예** — 같은 모델인데 서버마다 점수가 다르다 → 한쪽만 다른 정밀도(FP8 등)로 떠 있었다. {추론}",
+          "**실행 기록 읽기** — 평균 점수보다 실패 사례를 직접 읽는 것이 원인을 빨리 찾는 방법이라는 실무 글이 많다.[14][39]"
+        ]
+      },
+      "how_far": "면접에서 '끝까지 파 본 버그 하나'를 층을 따라 설명할 수 있으면 됩니다. {추론}",
+      "refs": [
+        4,
+        9,
+        14,
+        39
+      ],
+      "study": [
+        "hamel-evals",
+        "anth-evals"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in LLM inference",
+      "short": "LLM 을 서버로 띄워 답을 받아 본 경험 — 엔진 설정·속도·메모리를 아는 것.",
+      "why": "평가 시간의 대부분이 추론이고(업무 ③), 회사의 Grok 은 SGLang 으로 서빙된다는 공개 글이 있습니다.[7] 같은 회사의 추론 팀 공고는 연속 배치·KV 캐시·양자화 같은 말을 직접 들었습니다.[2]",
+      "actually": {
+        "items": [
+          "**연속 배치** — 요청 하나가 끝나면 그 자리에 다음 요청을 바로 끼워 GPU 를 쉬지 않게 한다.[16]",
+          "**KV 캐시 메모리** — 동시에 처리할 수 있는 요청 수를 정한다. vLLM 은 이를 블록으로 나눠 낭비를 줄였다.[15][36]",
+          "**샘플링 설정** — 온도·최대 길이·답 개수가 점수를 바꾼다. 여러 답을 내 하나라도 맞으면 맞힌 것으로 치는 pass@k 를 쓰기도 한다.[22]",
+          "**지표** — 첫 토큰까지 시간·초당 토큰·대기 요청 수.[25]"
+        ]
+      },
+      "how_far": "추론 엔진을 직접 만드는 자리는 아닙니다(그건 같은 회사 추론 팀 공고다).[2] 엔진을 **띄우고, 설정을 바꿔 처리량을 재고, 평가에 맞게 쓸 줄** 알면 됩니다. {추론}",
+      "refs": [
+        2,
+        7,
+        15,
+        16,
+        22,
+        25,
+        36
+      ],
+      "study": [
+        "cs336-inference",
+        "paged-attention",
+        "sglang-docs",
+        "vllm-docs"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in GPU compute management, workload scheduling, and dynamic resource optimization",
+      "short": "한정된 GPU 를 급한 평가부터 나눠 주고, 남는 자리는 다른 일에 빌려주는 배분을 해 본 경험.",
+      "why": "회사는 Colossus 를 GPU 20만 장 클러스터로 소개했지만[5][26], 학습이 대부분을 쓰는 동안 평가가 받을 자리는 늘 모자랄 수 있습니다. {추론} 업무 ③이 '용량·장비 관리'를 병목으로 들었습니다.[1]",
+      "actually": {
+        "items": [
+          "**대기열과 할당량** — 팀·작업 종류마다 보장된 GPU 수를 두고, 남으면 빌려 쓰게 한다(쿠버네티스 Kueue 의 방식).[17]",
+          "**우선순위·선점** — 학습 중 감시용 평가는 급하고, 야간 전체 평가는 기다려도 된다. 급한 작업이 오면 덜 급한 작업을 내보낸다.[17]",
+          "**통째로 들어가기** — 8장이 필요한 작업에 4장만 주면 못 돈다. 전부 들어갈 때만 입장시킨다.[17]",
+          "**동적 조정** — 대기 요청이 쌓이면 추론 서버를 늘리고 비면 줄인다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "급한 것부터, 다 들어갈 때만",
+          "body": "8장짜리 서버 4대에 평가 작업 여섯 개(가상)를 우선순위 순으로 넣었습니다. 학습 감시용 셋(P1)이 서버 0~2 를 쓰고, 새 시험(P2)이 서버 3 의 4장을 쓴 뒤, 16장이 필요한 야간 전체 평가는 남은 4장에 못 들어가 기다리고, 4장짜리 재채점이 그 자리를 씁니다(직접 돌린 출력). 실제 스케줄러는 여기에 선점·공정 분배가 더해집니다.[17]",
+          "lang": "python",
+          "code": "# GPU 서버 4대(각 8장)에 학습 체크포인트 평가 작업을 넣는다. 급한 것(학습 중 감시)부터.\njobs = [(\"ckpt-1200 수학\", 8, 1), (\"ckpt-1200 코딩\", 8, 1), (\"야간 전체 평가\", 16, 3),\n        (\"새 eval 시험\", 4, 2), (\"ckpt-1100 재채점\", 4, 3), (\"ckpt-1200 안전\", 8, 1)]\nfree = [8, 8, 8, 8]\nfor name, need, prio in sorted(jobs, key=lambda j: j[2]):\n    placed = []\n    for i, f in enumerate(free):            # 앞 서버부터 빈 GPU 를 채운다\n        take = min(f, need - sum(n for _, n in placed))\n        if take > 0:\n            placed.append((i, take))\n        if sum(n for _, n in placed) == need:\n            break\n    if sum(n for _, n in placed) == need:\n        for i, n in placed:\n            free[i] -= n\n        print(f\"P{prio} {name:12} {need:2}장 → 서버 {[i for i, _ in placed]}\")\n    else:\n        print(f\"P{prio} {name:12} {need:2}장 → 대기 (남은 GPU {sum(free)})\")"
+        }
+      ],
+      "how_far": "슬럼(Slurm)이든 쿠버네티스든 **'누가 GPU 를 언제 얼마나 쓰나'를 정하는 규칙을 짜 본 경험**이면 됩니다. {추론} 회사가 쓰는 스케줄러는 공개되지 않았고, 스택이 쿠버네티스 위라는 것만 밝혔습니다.[4]",
+      "refs": [
+        1,
+        4,
+        5,
+        17,
+        26
+      ],
+      "study": [
+        "kueue-docs",
+        "k8s-in-action"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in developing interfaces for comparing models and evals",
+      "short": "두 모델·두 시험 결과를 나란히 놓고 어디서 갈렸는지 보는 화면을 만들어 본 경험.",
+      "why": "회사는 Grok 4.1 을 실제 이용자 요청의 블라인드 쌍대 비교(이름을 가리고 두 답 중 하나를 고르게 하는 방식) 64.78% 와 LMArena 순위로 소개했습니다.[6] 연구자가 매일 보는 것이 이런 비교라서, 비교를 빠르고 정확하게 보여 주는 화면이 평가 인프라의 출구입니다. {추론}",
+      "actually": {
+        "items": [
+          "**나란히 보기** — 같은 문제에 대한 두 모델의 답을 옆에 놓고, 한쪽만 맞힌 문제부터 보여 준다. {추론}",
+          "**오차 막대** — 점수 옆에 95% 구간을 늘 붙인다.[8]",
+          "**쌍대 비교 → 점수** — Chatbot Arena 는 많은 쌍대 투표를 Bradley-Terry 모형으로 모아 순위를 낸다.[10]",
+          "**시험 사이 비교** — 어떤 시험끼리 같이 오르내리는지(상관) 보면 중복된 시험을 줄일 수 있다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "승률 64.78% 는 Elo 로 얼마인가",
+          "body": "쌍대 비교 승률을 Elo 점수 차로 바꾸면 55% 는 +35, 64.78% 는 +106, 75% 는 +191 입니다. 같은 64.78% 라도 100판으로 쟀으면 ±9.4%p, 1만 판이면 ±0.9%p 라서 **몇 판으로 쟀는지를 같이 보여 주는 것**이 비교 화면의 기본입니다(직접 돌린 출력).[6][10]",
+          "lang": "python",
+          "code": "import math\n# 블라인드 쌍대 비교의 승률 → Elo 점수 차\ndef elo_gap(p):\n    return 400 * math.log10(p / (1 - p))\nfor p in (0.55, 0.6478, 0.75):\n    print(f\"승률 {p:.2%} → Elo 차 {elo_gap(p):+.0f}\")\n# 승률 64.78% 를 몇 판으로 쟀나에 따라 95% 구간\nfor n in (100, 1000, 10000):\n    se = math.sqrt(0.6478 * (1 - 0.6478) / n)\n    print(f\"{n}판: ±{1.96 * se:.1%}\")"
+        }
+      ],
+      "how_far": "멋진 화면보다 **'왜 B 가 이겼나'를 문제 단위로 세 번 클릭 안에 보여 주는 내부 도구**를 만들어 봤으면 충분합니다. {추론} 옛 xAI Evals 공고도 내부 도구·컴포넌트 라이브러리 경험을 우대로 들었습니다.[3]",
+      "refs": [
+        3,
+        6,
+        8,
+        10
+      ],
+      "study": [
+        "chatbot-arena",
+        "errorbars",
+        "llm-judge"
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "백엔드·분산 시스템을 해 온 개발자가 LLM 쪽으로 넘어가고 싶을 때 — 모델을 만들지 않고 모델을 '재는' 바닥을 만든다[1]",
+      "숫자가 맞는지 의심하고 끝까지 파 보는 사람 — 신호 품질이 업무에 적혀 있다[1]",
+      "연구자 옆에서 내부 도구를 빨리 만들어 주는 것이 즐거운 사람[1]",
+      "Rust·Python 을 둘 다 쓰고 싶은 사람 — 회사 스택이 Rust·JAX 다[4]"
+    ],
+    "hard": [
+      "ITAR — 미국 시민·영주권자 등만 지원 가능[1][27]",
+      "범위가 넓다 — 추론·GPU 배분·작업 흐름·화면까지 '모든 층'[1]",
+      "학습 일정에 맞춰 평가가 돌아야 해서 급한 요청이 잦을 수 있다 {추론}",
+      "시험 문제를 직접 설계하는 자리는 아니다 — 평가 연구를 원하면 평가팀 공고가 더 맞다[3] {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "체크포인트 둘의 점수 차가 1.2%p 입니다. 나아졌다고 말해도 되나요?",
+      "a": "업무 ②의 신호 품질 — 표준오차와 짝지은 비교.[8]"
+    },
+    {
+      "q": "평가 한 판이 12시간 걸립니다. 무엇부터 재겠어요?",
+      "a": "업무 ③ — 추론·GPU 대기·채점 중 어디가 느린지 단계별 시간.[24][25]"
+    },
+    {
+      "q": "추론 서버 하나가 평가 도중 죽었습니다. 점수에 어떤 일이 생기고 어떻게 막겠어요?",
+      "a": "업무 ①의 실패 처리 — 재시도·멱등 저장·못 받은 문제 따로 세기.[18]"
+    },
+    {
+      "q": "모델 채점기를 쓰는데 긴 답이 늘 이깁니다. 어떻게 확인하고 고치겠어요?",
+      "a": "LLM-as-judge 의 장황함 편향과 사람 판정과의 일치도.[9]"
+    },
+    {
+      "q": "GPU 가 학습에 거의 다 쓰일 때 평가 작업을 어떻게 배치하겠어요?",
+      "a": "우대 ④ — 할당량·우선순위·선점·통째 입장.[17]"
+    },
+    {
+      "q": "두 모델을 비교하는 화면을 만든다면 첫 화면에 무엇을 놓겠어요?",
+      "a": "우대 ⑤ — 오차 막대, 한쪽만 맞힌 문제, 쌍대 비교의 판 수.[6][10]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Software Engineer, Evaluation Infrastructure (Palo Alto, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8946075002?gh_jid=8946075002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "SpaceXSI 소개 · RL Infrastructure 팀 · 업무 3 · 자격 1 · 우대 5 · $140,000~$225,000 · 복리후생 · ITAR 문단"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX 채용 · Software Engineer, Training/Inference (C++) (Palo Alto, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8946228002?gh_jid=8946228002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "같은 회사 추론 플랫폼 자리 — 연속 배치·KV 캐시·양자화, $160,000~$250,000. 같은 회사 다른 풀이에서 가져옴"
+    },
+    {
+      "n": 3,
+      "title": "SpaceXSI(xAI) 채용 · Software Engineer, Evals (Palo Alto, CA) — 채용 게시판 사본",
+      "url": "https://jobs.dukecapitalpartners.duke.edu/companies/x-ai/jobs/87300168-software-engineer-evals",
+      "kind": "posting",
+      "date": "2026-07-23 게시 · 지금은 마감",
+      "note": "평가팀이 능력·행동 측정 도구, 실행 인프라, 데이터셋·채점 방식을 맡는다 · 코드 3년 이상 · 내부 도구·컴포넌트 라이브러리 우대 · $175,000~$275,000 + 주식"
+    },
+    {
+      "n": 4,
+      "title": "SpaceXSI(옛 xAI) · Announcing Grok — Engineering at xAI",
+      "url": "https://spacexsi.com/news/grok",
+      "kind": "company",
+      "date": "2023-11",
+      "note": "학습·추론 스택을 Kubernetes·Rust·JAX 위에 직접 지음 · Rust 를 고른 이유 · GPU 고장 종류별 자동 처리 분산 시스템"
+    },
+    {
+      "n": 5,
+      "title": "SpaceXSI(옛 xAI) · Grok 4",
+      "url": "https://spacexsi.com/news/grok-4",
+      "kind": "company",
+      "date": "2025-07",
+      "note": "사전학습 규모의 강화학습, 새 인프라·알고리즘으로 계산 효율 6배, 검증 가능한 데이터 확대, Colossus 20만 GPU · HLE·GPQA·AIME 결과"
+    },
+    {
+      "n": 6,
+      "title": "SpaceXSI(옛 xAI) · Grok 4.1",
+      "url": "https://spacexsi.com/news/grok-4-1",
+      "kind": "company",
+      "date": "2025-11",
+      "note": "2주 조용한 배포 동안 실제 요청에 블라인드 쌍대 비교 — 64.78% 선호 · LMArena Text 1위 1483 Elo · 에이전트형 추론 모델을 보상 모델로"
+    },
+    {
+      "n": 7,
+      "title": "PyTorch Blog · SGLang Joins PyTorch Ecosystem: Efficient LLM Serving Engine",
+      "url": "https://pytorch.org/blog/sglang-joins-pytorch/",
+      "kind": "reference",
+      "date": "2025",
+      "note": "SGLang 팀의 글 — xAI 가 Grok 서빙에 SGLang 을 쓴다. xAI 자신의 발표는 아니다(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 8,
+      "title": "Evan Miller · Adding Error Bars to Evals (arXiv:2411.00640)",
+      "url": "https://arxiv.org/abs/2411.00640",
+      "kind": "reference",
+      "date": "2024-11",
+      "note": "표준오차·짝지은 비교·군집 오차"
+    },
+    {
+      "n": 9,
+      "title": "Zheng 외 · Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (arXiv:2306.05685)",
+      "url": "https://arxiv.org/abs/2306.05685",
+      "kind": "reference",
+      "date": "2023",
+      "note": "위치·장황함·자기 강화 편향"
+    },
+    {
+      "n": 10,
+      "title": "Chiang 외 · Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference (arXiv:2403.04132)",
+      "url": "https://arxiv.org/abs/2403.04132",
+      "kind": "reference",
+      "date": "2024",
+      "note": "쌍대 투표를 Bradley-Terry 로 모아 순위와 신뢰구간을 낸다"
+    },
+    {
+      "n": 11,
+      "title": "EleutherAI · LM Evaluation Harness (GitHub)",
+      "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+      "kind": "reference",
+      "note": "과제 설정 파일·여러 백엔드(vLLM 등)로 같은 시험을 돌리는 공개 평가 틀"
+    },
+    {
+      "n": 12,
+      "title": "UK AI Security Institute · Inspect 문서",
+      "url": "https://inspect.aisi.org.uk/",
+      "kind": "reference",
+      "note": "과제·해결기·채점기로 나눈 평가 틀, 샌드박스·병렬 실행·로그 보기"
+    },
+    {
+      "n": 13,
+      "title": "Jimenez 외 · SWE-bench: Can Language Models Resolve Real-World GitHub Issues? (arXiv:2310.06770)",
+      "url": "https://arxiv.org/abs/2310.06770",
+      "kind": "reference",
+      "date": "2023",
+      "note": "모델이 낸 패치를 저장소에 적용하고 테스트를 실제로 돌려 채점"
+    },
+    {
+      "n": 14,
+      "title": "Anthropic Engineering · Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "kind": "reference",
+      "date": "2026-01",
+      "note": "채점기 종류·능력/회귀 평가·실행 기록 읽기 — 다른 회사의 공개 글"
+    },
+    {
+      "n": 15,
+      "title": "Kwon 외 · Efficient Memory Management for Large Language Model Serving with PagedAttention",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "kind": "reference",
+      "date": "2023"
+    },
+    {
+      "n": 16,
+      "title": "Yu 외 · Orca: A Distributed Serving System for Transformer-Based Generative Models (OSDI 22)",
+      "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+      "kind": "reference",
+      "date": "2022",
+      "note": "반복 단위 스케줄링 — 연속 배치의 출발점"
+    },
+    {
+      "n": 17,
+      "title": "Kueue 문서 · Overview",
+      "url": "https://kueue.sigs.k8s.io/docs/overview/",
+      "kind": "reference",
+      "note": "쿠버네티스 작업 대기열·할당량·전부 들어갈 때 입장, 빌려 쓰기·선점 — SpaceXSI 가 쓴다는 근거는 없음"
+    },
+    {
+      "n": 18,
+      "title": "Kubernetes 문서 · Jobs",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+      "kind": "reference",
+      "note": "재시도 한도(backoffLimit)·색인 작업"
+    },
+    {
+      "n": 19,
+      "title": "Dean · Barroso · The Tail at Scale (CACM)",
+      "url": "https://cacm.acm.org/research/the-tail-at-scale/",
+      "kind": "reference",
+      "date": "2013",
+      "note": "꼬리 지연과 헤지 요청"
+    },
+    {
+      "n": 20,
+      "title": "Python 문서 · asyncio Synchronization Primitives (Semaphore)",
+      "url": "https://docs.python.org/3/library/asyncio-sync.html",
+      "kind": "reference"
+    },
+    {
+      "n": 21,
+      "title": "TechCrunch · Elon Musk's xAI launches Grok 4 alongside a $300 monthly subscription",
+      "url": "https://techcrunch.com/2025/07/09/elon-musks-xai-launches-grok-4-alongside-a-300-monthly-subscription",
+      "kind": "news",
+      "date": "2025-07",
+      "note": "xAI 발표 수치 보도 — 같은 회사 다른 풀이에서 가져옴"
+    },
+    {
+      "n": 22,
+      "title": "Chen 외 · Evaluating Large Language Models Trained on Code (arXiv:2107.03374)",
+      "url": "https://arxiv.org/abs/2107.03374",
+      "kind": "reference",
+      "date": "2021",
+      "note": "HumanEval · pass@k 와 치우침 없는 추정식"
+    },
+    {
+      "n": 23,
+      "title": "California Labor Code § 432.3",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+    },
+    {
+      "n": 24,
+      "title": "NVIDIA Nsight Systems 사용자 안내서",
+      "url": "https://docs.nvidia.com/nsight-systems/UserGuide/index.html",
+      "kind": "reference"
+    },
+    {
+      "n": 25,
+      "title": "vLLM 문서 · Metrics",
+      "url": "https://docs.vllm.ai/en/latest/design/metrics.html",
+      "kind": "reference",
+      "note": "TTFT·토큰 사이 지연·KV 캐시 사용률·대기 요청 수"
+    },
+    {
+      "n": 26,
+      "title": "SpaceXSI(옛 xAI) · Colossus",
+      "url": "https://x.ai/colossus",
+      "kind": "company",
+      "note": "멤피스 슈퍼컴퓨터 — 같은 회사 다른 풀이에서 쓴 출처"
+    },
+    {
+      "n": 27,
+      "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+      "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+      "kind": "reference",
+      "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+    },
+    {
+      "n": 28,
+      "title": "EEOC · Prohibited Employment Policies/Practices",
+      "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "U.S. DOL OFCCP · Section 503",
+      "url": "https://www.dol.gov/agencies/ofccp/section-503",
+      "kind": "reference",
+      "note": "연방 계약 회사의 장애인 고용 적극 조치"
+    },
+    {
+      "n": 30,
+      "title": "CB Insights · xAI 회사 정보",
+      "url": "https://www.cbinsights.com/company/xai",
+      "kind": "reference",
+      "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+    },
+    {
+      "n": 31,
+      "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+      "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+      "kind": "news",
+      "date": "2025-10",
+      "note": "1510 Page Mill Road 임차"
+    },
+    {
+      "n": 32,
+      "title": "TechCrunch · The SpaceX IPO filing has arrived",
+      "url": "https://techcrunch.com/2026/05/20/the-spacex-ipo-filing-has-arrived/",
+      "kind": "news",
+      "date": "2026-05",
+      "note": "2026년 2월 xAI 합병"
+    },
+    {
+      "n": 33,
+      "title": "JAX 문서",
+      "url": "https://docs.jax.dev/",
+      "kind": "reference"
+    },
+    {
+      "n": 34,
+      "title": "The Rust Programming Language (한국어 번역)",
+      "url": "https://doc.rust-kr.org/",
+      "kind": "reference"
+    },
+    {
+      "n": 35,
+      "title": "PyTorch 문서",
+      "url": "https://docs.pytorch.org/docs/stable/index.html",
+      "kind": "reference"
+    },
+    {
+      "n": 36,
+      "title": "Stanford CS336 · Lecture 10: Inference (우리 사이트 강의 노트)",
+      "url": "/lectures/EfM546A79aM",
+      "kind": "reference",
+      "note": "생성 단계의 메모리 병목·KV 캐시·추측 디코딩"
+    },
+    {
+      "n": 37,
+      "title": "Stanford CS329Z 초청 강의 · Terminal-Bench 로 배우는 에이전트 평가 (우리 사이트 강의 노트)",
+      "url": "/lectures/7GW-9ug2nvw",
+      "kind": "reference",
+      "note": "과제·검증기·보상 해킹·평가 판 관리"
+    },
+    {
+      "n": 38,
+      "title": "xAI · Grok 4 Model Card",
+      "url": "https://data.x.ai/2025-08-20-grok-4-model-card.pdf",
+      "kind": "company",
+      "date": "2025-08",
+      "note": "안전 평가 묶음 — 같은 회사 다른 풀이에서 쓴 출처"
+    },
+    {
+      "n": 39,
+      "title": "Hamel Husain · Your AI Product Needs Evals",
+      "url": "https://hamel.dev/blog/posts/evals/",
+      "kind": "reference",
+      "date": "2024",
+      "note": "평가 단계·실행 기록 읽기·오류 분석"
+    }
+  ],
+  "caveat": "SpaceXSI(옛 xAI)가 평가 인프라의 구조를 직접 공개한 자료는 찾지 못했습니다. 회사 쪽 근거는 이 공고, 옛 xAI 의 Evals 공고(지금은 마감), 2023년 Grok 발표의 엔지니어링 절(Kubernetes·Rust·JAX), Grok 4·4.1 발표뿐입니다. 나머지 '실제로는' 은 공개 평가 틀(LM Evaluation Harness·Inspect)·논문으로 보인 '보통 이런 것' 이고, 예제 숫자는 가정 값입니다.",
+  "resources": [
+    {
+      "id": "lm-eval-harness",
+      "title": "LM Evaluation Harness",
+      "by": "EleutherAI",
+      "kind": "doc",
+      "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "업무 ①의 '평가 공장'을 공개 코드로 — 과제 설정·vLLM 백엔드·결과 저장을 직접 돌려 본다."
+    },
+    {
+      "id": "inspect-ai",
+      "title": "Inspect",
+      "by": "UK AI Security Institute",
+      "kind": "doc",
+      "url": "https://inspect.aisi.org.uk/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "과제·해결기·채점기·샌드박스로 나눈 설계와 병렬 실행·로그 보기 — 업무 ①②를 어떻게 나눌지 본보기."
+    },
+    {
+      "id": "errorbars",
+      "title": "Adding Error Bars to Evals",
+      "by": "Evan Miller · 2024",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2411.00640",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "업무 ②의 '신호 품질' — 표준오차·짝지은 비교로 점수 차이가 진짜인지 가른다."
+    },
+    {
+      "id": "llm-judge",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "by": "Zheng 외 · 2023",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2306.05685",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "모델 채점기의 편향과 사람 판정과의 일치도 — 업무 ②·우대 ⑤."
+    },
+    {
+      "id": "chatbot-arena",
+      "title": "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference",
+      "by": "Chiang 외 · 2024",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2403.04132",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "우대 ⑤의 모델 비교 — 쌍대 투표를 점수·신뢰구간으로 바꾸는 방법."
+    },
+    {
+      "id": "anth-evals",
+      "title": "Demystifying evals for AI agents",
+      "by": "Anthropic Engineering · 2026",
+      "kind": "doc",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "채점기 종류와 능력·회귀 평가 용어 — 평가팀과 같은 말로 이야기하기 위해."
+    },
+    {
+      "id": "hamel-evals",
+      "title": "Your AI Product Needs Evals",
+      "by": "Hamel Husain · 2024",
+      "kind": "doc",
+      "url": "https://hamel.dev/blog/posts/evals/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "실패 사례를 직접 읽어 원인을 찾는 습관 — 우대 ②의 '끝까지 파기'."
+    },
+    {
+      "id": "cs329z-tbench",
+      "title": "Stanford CS329Z 초청 강의: Terminal-Bench 로 배우는 에이전트 평가 — 강의 노트",
+      "by": "우리 사이트의 강의 노트",
+      "kind": "internal",
+      "url": "/lectures/7GW-9ug2nvw",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "why": "샌드박스에서 과제를 돌리고 검증기로 채점하는 평가 — 업무 ①③의 비동기 실행·채점 병목."
+    },
+    {
+      "id": "cs336-inference",
+      "title": "Stanford CS336 · Lecture 10: Inference (강의 노트)",
+      "by": "우리 사이트 강의 노트",
+      "kind": "internal",
+      "url": "/lectures/EfM546A79aM",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "why": "추론이 왜 느린지(메모리 병목·KV 캐시) — 업무 ③·우대 ③의 바탕."
+    },
+    {
+      "id": "paged-attention",
+      "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+      "by": "Kwon 외 · SOSP 2023",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "vLLM 의 원리 — 동시 요청 수가 KV 캐시 메모리로 정해지는 이유(우대 ③)."
+    },
+    {
+      "id": "sglang-docs",
+      "title": "SGLang 문서",
+      "by": "SGLang 프로젝트",
+      "kind": "doc",
+      "url": "https://docs.sglang.io/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "Grok 서빙에 쓰인다고 알려진 엔진 — 띄우고 처리량을 재 보기(우대 ③)."
+    },
+    {
+      "id": "vllm-docs",
+      "title": "vLLM 문서",
+      "by": "vLLM 프로젝트",
+      "kind": "doc",
+      "url": "https://docs.vllm.ai/en/latest/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "오프라인 배치 추론·/metrics 지표 — 평가 추론 병목을 재는 연습(업무 ③)."
+    },
+    {
+      "id": "python-asyncio",
+      "title": "Python 문서 · asyncio",
+      "by": "Python Software Foundation",
+      "kind": "doc",
+      "url": "https://docs.python.org/3/library/asyncio.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "업무 ③의 비동기 실행 — 세마포어로 동시 요청 수를 묶는 기본기."
+    },
+    {
+      "id": "kueue-docs",
+      "title": "Kueue 문서",
+      "by": "Kubernetes SIG Scheduling",
+      "kind": "doc",
+      "url": "https://kueue.sigs.k8s.io/docs/overview/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "우대 ④의 GPU 작업 대기열 — 할당량·빌려 쓰기·선점·통째 입장."
+    },
+    {
+      "id": "k8s-in-action",
+      "title": "쿠버네티스 인 액션",
+      "by": "마르코 룩샤 · 강인호 외 옮김 · 에이콘출판 · 2020",
+      "kind": "book",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=235962702",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "회사 스택이 쿠버네티스 위다 — Job·자원 요청·스케줄링의 바탕(우대 ①④)."
+    },
+    {
+      "id": "ddia",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "부분 고장·재시도·정확히 한 번 저장 — 우대 ①의 분산 시스템."
+    },
+    {
+      "id": "tail-at-scale",
+      "title": "The Tail at Scale",
+      "by": "Jeffrey Dean · Luiz André Barroso · CACM · 2013",
+      "kind": "doc",
+      "url": "https://cacm.acm.org/research/the-tail-at-scale/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "가장 느린 요청이 전체 끝나는 시각을 정하는 이유 — 업무 ③·우대 ①."
+    },
+    {
+      "id": "sre-book-ko",
+      "title": "사이트 신뢰성 엔지니어링",
+      "by": "벳시 베이어 외 · 제이펍 · 2018",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "모니터링·과부하·연쇄 장애 — 업무 ①의 '믿을 수 있는' 인프라를 한국어로."
+    },
+    {
+      "id": "rust-book-ko",
+      "title": "The Rust Programming Language (한국어 번역)",
+      "by": "Rust 공식 책 한국어 번역",
+      "kind": "doc",
+      "url": "https://doc.rust-kr.org/",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "회사 스택의 Rust — 자격 요건을 Rust 로 채운다면 소유권·동시성 장까지."
+    },
+    {
+      "id": "jax-docs",
+      "title": "JAX 문서",
+      "by": "Google · JAX 프로젝트",
+      "kind": "doc",
+      "url": "https://docs.jax.dev/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사가 학습 스택에 쓴다고 밝힌 프레임워크 — jit·pmap 으로 모델 점수를 계산해 보기."
+    },
+    {
+      "id": "ai-eng",
+      "title": "AI 엔지니어링",
+      "by": "칩 후옌",
+      "kind": "book",
+      "url": "https://ridibooks.com/books/6071000005",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "평가 방법론 장 — 정확도·모델 채점·비교 평가를 한국어로 한 권에."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "평가가 무엇을 재나",
+      "time": "1~2주",
+      "goal": "정답 비교·코드 실행·모델 채점 세 가지 채점과 pass@k·표준오차를 숫자 예로 설명할 수 있다.",
+      "resources": [
+        "anth-evals",
+        "errorbars",
+        "llm-judge",
+        "cs329z-tbench"
+      ],
+      "task": "가상의 두 모델 답(문제 300개, 문제별 맞음/틀림)을 만들어 따로 잰 오차와 짝지은 오차를 계산하고 한 장의 표로 만든다."
+    },
+    {
+      "title": "공개 평가 틀 하나를 끝까지 돌리기",
+      "time": "2주",
+      "goal": "작은 모델을 vLLM 으로 띄우고 LM Evaluation Harness(또는 Inspect)로 시험 두 개를 돌려 결과 파일을 읽는다.",
+      "resources": [
+        "lm-eval-harness",
+        "inspect-ai",
+        "vllm-docs"
+      ],
+      "task": "같은 모델·같은 시험을 두 번 돌려 숫자가 같은지 보고, 샘플링 온도만 바꿔 점수가 얼마나 흔들리는지 기록한다."
+    },
+    {
+      "title": "나만의 작은 평가 공장",
+      "time": "3~4주",
+      "goal": "비동기로 추론을 부르고, 실패를 재시도하고, 결과를 문제 단위로 저장하는 서비스를 짠다.",
+      "resources": [
+        "python-asyncio",
+        "ddia",
+        "rust-book-ko",
+        "sre-book-ko"
+      ],
+      "task": "가상 시험(문제 1,000개)을 동시 상한·재시도·멱등 저장(문제 id·모델·시험 판 열쇠)으로 돌리는 Python(또는 Rust) 서비스 — 서버를 일부러 죽여도 점수가 그대로인지 확인한다."
+    },
+    {
+      "title": "병목 재기와 GPU 배분",
+      "time": "2~3주",
+      "goal": "추론 대기·생성·채점 시간을 나눠 재고, GPU 작업을 우선순위로 배치한다.",
+      "resources": [
+        "cs336-inference",
+        "paged-attention",
+        "kueue-docs",
+        "k8s-in-action",
+        "tail-at-scale"
+      ],
+      "task": "앞 단계 서비스에 단계별 시간 기록을 붙이고, 동시 개수 1·16·64 에서 처리량과 p99 를 표로 만든다. 로컬 kind 클러스터에 Kueue 를 깔아 '급한 평가 vs 야간 평가' 대기열을 만들어 본다."
+    },
+    {
+      "title": "비교 화면",
+      "time": "1~2주",
+      "goal": "두 모델 결과를 오차 막대와 함께 나란히 보고, 한쪽만 맞힌 문제로 바로 들어가는 화면을 만든다.",
+      "resources": [
+        "chatbot-arena",
+        "errorbars"
+      ],
+      "task": "가상 쌍대 비교 기록(1,000판)으로 승률·Elo 차·95% 구간을 계산해 보여 주는 작은 웹 화면."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 기본급 **연 $140,000~$225,000** 이 적혀 있다 — 주식·보너스는 따로, 수준과 금액은 사람마다 정한다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급",
+        "value": "연 $140,000 ~ $225,000",
+        "amount": 19250,
+        "basis": "공고 · 2026년",
+        "note": "팰로앨토 공고 원문. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+      },
+      {
+        "label": "같은 회사 Software Engineer, Training/Inference (C++)",
+        "value": "연 $160,000 ~ $250,000",
+        "amount": 22000,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 사무실의 추론 플랫폼 자리. 막대는 하한 [2]"
+      },
+      {
+        "label": "옛 xAI Software Engineer, Evals (마감)",
+        "value": "연 $175,000 ~ $275,000 + 주식",
+        "amount": 24063,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "2026-07 게시, 지금은 마감된 평가팀 자리의 채용 게시판 사본. 막대는 하한 [3]"
+      }
+    ],
+    "how": "공고는 실제 수준과 기본급을 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]. 캘리포니아는 공고에 급여 범위를 적게 해서 범위가 공개된다 [23]. 기본급 밖에 회사 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "주식·장기 보상",
+        "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "회사 주식을 할인된 값에 살 수 있다"
+      },
+      {
+        "name": "건강보험",
+        "detail": "의료·안과·치과 보장"
+      },
+      {
+        "name": "퇴직연금",
+        "detail": "401(k) 제도"
+      },
+      {
+        "name": "보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+      },
+      {
+        "name": "병가",
+        "detail": "회사 방침에 따라 적립 — 법의 적립·이월·사용 기준을 충족하거나 넘는다"
+      },
+      {
+        "name": "그 밖",
+        "detail": "여러 할인과 혜택"
+      }
+    ],
+    "note": "이 공고의 'Compensation and Benefits' 문단을 옮겼다(2026-12 조회) [1]. 금액·회사 부담률은 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceXSI 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+    "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+    "postal": "94304",
+    "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+    "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 집계 사이트의 옛 xAI 본사 주소이고 [30], 같은 길 1510 Page Mill Road 도 xAI 가 크게 임차했다 [31]. 2026년 2월 합병 뒤라 [32] 이 팀이 어느 건물에 앉는지는 확인되지 않았다 {추론}."
+  }
+}
