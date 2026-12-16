@@ -1,0 +1,735 @@
+{
+ "id": "spacex-raptor-propulsion-fluids-analyst",
+ "company": "SpaceX",
+ "role": "추진 유체 해석가",
+ "team": "Raptor Systems Engineering",
+ "jobs": [
+  "ats-greenhouse:spacex:8605143002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Raptor 엔진의 밸브·연소기·배관 같은 부품과 엔진 전체를 **유체·CFD(전산유체역학 — 흐름을 격자로 나눠 컴퓨터로 푸는 것)·열 해석**으로 계산해, 설계를 정하고 '시동부터 정지까지, 비행의 모든 단계에서 버틴다'를 숫자로 보이는 자리입니다.[1] 도구는 공고가 SINDA/FLUINT(열·유체 망 해석기)·STAR-CCM+(CFD)·자체 코드를 꼽았고, 예측은 엔진 시험·비행 데이터로 검증합니다.[1]",
+  "env": "호손(캘리포니아)의 Raptor 시스템 엔지니어링입니다.[1] 같은 Raptor 조직에는 빠르게 도는 엔진 전체 모델을 맡는 시뮬레이션·데이터 분석 팀,[2] 구조(응력·피로) 해석가,[3] 해석 프로그램이 도는 HPC(고성능 계산) 서버를 맡는 SRE[5]가 따로 있습니다. 이 자리는 그 가운데 **흐름과 열**을 맡습니다 {추론}.",
+  "oneline": "**소프트웨어 개발자 자리가 아니라 해석 엔지니어 자리입니다.** 다만 우대사항에 MATLAB·Python 자동화가 있고 업무 넷째 줄이 '해석 흐름을 더 많이, 더 효율적으로'라서,[1] 코드를 짤 줄 아는 해석가가 유리합니다 {추론}. 기본급은 Level I $100,000~$117,500 입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Perform fluids, CFD, and thermal analysis to drive design decisions for flight engine hardware and provide verification that reliability and performance requirements are met for all phases of flight of the mission",
+   "short": "흐름·열을 계산해 엔진 부품 설계를 정하고, 비행 전 구간에서 요구 성능·신뢰도를 지키는지 숫자로 증명하는 일.",
+   "why": "공고 소개는 이 자리가 시동 → 주 연소(mainstage) → 정지의 모든 운전 상태와 비행의 모든 단계를 해석한다고 적었습니다.[1] Raptor 는 산소와 메탄을 각각 예연소기에서 태워 두 터보펌프를 돌리는 '전유량 다단 연소(full-flow staged combustion)' 엔진이라,[7] 뜨겁고 압력이 높은 가스가 지나는 길이 많습니다. 엔진 안은 센서를 다 달 수 없어 계산으로 봐야 한다는 말을 SpaceX 연구 책임자가 2015년 발표에서 했습니다.[6]",
+   "actually": {
+    "intro": "해석은 보통 세 가지 정밀도를 섞어 씁니다 {추론}.",
+    "items": [
+     "**손 계산** — 오리피스(구멍) 유량, 배관 압력 손실, 벽 온도처럼 식 한두 개로 끝나는 계산.[11][18]",
+     "**망(네트워크) 해석** — 배관·밸브·탱크를 몇십 개 덩어리와 연결로 나눠 압력·유량·온도를 시간에 따라 푼다. SINDA/FLUINT 가 이런 도구다.[13][10]",
+     "**CFD** — 연소기·밸브 내부처럼 흐름 모양 자체가 중요할 때 공간을 격자로 잘게 나눠 푼다.[21]",
+     "**열 해석** — 뜨거운 가스가 벽을 얼마나 데우는지, 냉각 통로가 그 열을 얼마나 빼는지. 노즐 쪽 열 전달 계산은 고전 교재에 정리돼 있다.[18][22]",
+     "**검증** — 요구 조건(최대 벽 온도, 밸브 앞 최저 압력 등)을 모든 비행 단계에서 만족하는지 표로 낸다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "벽 온도 손 계산 — 가스 쪽 · 벽 · 냉각제 쪽 열저항 직렬 (설명용 숫자)",
+     "body": "연소 가스 3,500K, 냉각제 150K, 가스 쪽 열전달계수 20,000W/m²K, 냉각 쪽 60,000W/m²K, 구리 합금 벽 1mm(열전도율 300W/mK)로 놓고 전기 회로처럼 저항을 더했습니다. 실제 Raptor 값이 아닙니다. 이런 손 계산이 CFD 결과가 말이 되는지 보는 첫 잣대입니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "h_g, h_c = 20000.0, 60000.0\nt, k = 0.001, 300.0\nT_aw, T_c = 3500.0, 150.0\nq = (T_aw - T_c) / (1 / h_g + t / k + 1 / h_c)\nprint(f\"heat flux {q/1e6:.1f} MW/m2, hot wall {T_aw - q/h_g:.0f} K, cold wall {T_c + q/h_c:.0f} K\")\n# heat flux 47.9 MW/m2, hot wall 1107 K, cold wall 948 K"
+    }
+   ],
+   "how_far": "요구 조건 자체는 엔진·부품 책임 엔지니어와 함께 정하고, 이 자리는 **그 조건을 지키는지 계산으로 답하고, 못 지키면 무엇을 바꿀지 제안**하는 데까지입니다 {추론}. 최소선은 위 같은 손 계산과 CFD 결과를 나란히 놓고 차이를 설명하는 것입니다 {추론}.",
+   "refs": [1, 6, 7, 10, 11, 13, 18, 21, 22],
+   "study": ["sutton-rpe", "incropera", "versteeg-cfd", "huzel-sp125"]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with propulsion engineers on various engine teams to proactively anticipate and drive analyses throughout engine component design cycles.",
+   "short": "여러 엔진 부품 팀과 붙어 일하며, 요청이 오기 전에 필요한 해석을 먼저 짚어 설계 단계마다 끌고 가는 일.",
+   "why": "같은 Raptor 조직의 구조 해석가 공고도 '부품 설계 주기 내내 필요한 해석을 함께 이끈다'를 똑같이 적었습니다.[3] 해석이 설계가 끝난 뒤에 오면 고칠 수 있는 게 적어서, 앞에서 먼저 움직이라는 요구로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계 검토마다 질문하기** — '이 밸브가 닫힐 때 배관에 압력 파동이 생기나?', '이 연소기 벽은 정지 직후 온도가 다시 오르나?' 같은 것을 먼저 꺼낸다 {추론}.",
+     "**해석 순서 정하기** — 손 계산으로 위험한 곳을 고르고, 거기만 CFD 로 깊게 본다 {추론}.",
+     "**부품 팀 간 경계** — 한 부품의 출구 조건이 다음 부품의 입구 조건이라, 팀 사이 숫자를 맞춘다 {추론}.",
+     "**구조 해석과 넘겨주기** — 열 해석의 온도 분포는 구조 해석가의 열응력 계산 입력이 된다. 구조 해석가 공고가 열 해석을 업무에 적었다.[3]"
+    ]
+   },
+   "how_far": "설계 결정권은 부품 담당 엔지니어에게 있고, 이 자리는 **결정 전에 근거를 갖다 놓는 쪽**입니다 {추론}.",
+   "refs": [3],
+   "study": ["huzel-sp125", "sutton-rpe"]
+  },
+  {
+   "section": "task",
+   "quote": "Ground model predictions in reality through hands-on validation of testing development and flight hardware",
+   "short": "계산 결과를 실제 엔진 시험·비행 데이터와 직접 맞대어, 모델이 현실과 맞는지 확인하는 일.",
+   "why": "공고 소개는 예측을 엔진 시험·비행 데이터로 검증한다고 적었고,[1] 구조 해석가 공고도 '실제와 맞는 예측'을 손으로 직접 확인하라고 적었습니다.[3] 실제 비행 이상도 이런 비교로 원인을 좁혔습니다 — 2차 비행 부스터는 액체산소 필터 막힘으로 터보펌프 입구 압력이 떨어진 것이 원인으로 꼽혔고,[8] 8차 비행은 엔진 하드웨어 고장을 McGregor 시험장의 긴 연소 시험 100번 이상으로 재현했습니다.[9]",
+   "actually": {
+    "items": [
+     "**시험 전 예측 내기** — 시험 조건으로 계산을 먼저 돌려 예상 압력·온도를 적어 둔다 {추론}.",
+     "**시험 뒤 비교** — 센서 위치의 계산값과 측정값을 겹쳐 그리고 차이를 잰다 {추론}.",
+     "**모델 고치기** — 차이가 크면 경계 조건·물성·격자·난류 모델 중 무엇이 틀렸는지 찾는다. CFD 오차의 종류와 검증 방법은 NASA NPARC 지침이 다룬다.[17]",
+     "**시험 현장 참여** — 'hands-on'은 센서 위치·계측 오차를 직접 보라는 뜻으로 읽힌다 {추론}."
+    ]
+   },
+   "how_far": "시험 장비를 운용하는 것은 시험 엔지니어이고, 이 자리는 **어떤 계측이 필요한지 요청하고 결과를 모델과 맞대는 쪽**입니다 {추론}.",
+   "refs": [1, 3, 8, 9, 17],
+   "study": ["nparc-gci", "huzel-sp125"]
+  },
+  {
+   "section": "task",
+   "quote": "Organize and improve integrated system models and analysis workflow for greater output and efficiency",
+   "short": "엔진 전체를 엮은 시스템 모델과 해석 절차를 정리·자동화해, 같은 시간에 더 많은 해석을 내게 하는 일.",
+   "why": "같은 Raptor 조직의 시뮬레이션 팀은 수백 대 엔진·수백 번 시험에 쓰는 엔진 모델을 맡고 있고,[2] 스타십의 열·유체 해석 팀은 해석 흐름 자동화만 맡는 소프트웨어 엔지니어를 따로 뽑습니다.[4] 해석 한 건을 손으로 준비하면 설계 주기를 못 따라가서입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**부품 모델 잇기** — 밸브·배관·연소기 모델을 한 시스템 모델로 엮고, 입출력 이름·단위를 맞춘다 {추론}.",
+     "**매개변수 훑기** — 운전 조건 수십 개를 스크립트로 자동 실행하고 결과를 표로 모은다 {추론}.",
+     "**후처리 자동화** — CFD 결과에서 최대 벽 온도·압력 손실을 뽑아 보고서 그림까지 만든다. 우대사항 MATLAB·Python 줄이 이 일이다.[1]",
+     "**계산 자원** — 큰 CFD 는 HPC 서버에서 돈다. Raptor 조직에 ANSYS·STAR-CCM+ 배포와 HPC 를 맡는 SRE 가 있다.[5]"
+    ]
+   },
+   "how_far": "새 해석 프로그램을 만드는 게 아니라 **있는 도구를 엮고 반복 작업을 없애는 것**이 중심입니다 {추론}. 스크립트로 해석 10건을 한 번에 돌리고 결과를 한 표로 모아 본 경험이면 이야기할 수 있습니다 {추론}.",
+   "refs": [1, 2, 4, 5],
+   "study": ["scipy-ivp", "matlab-onramp", "gfssp"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in an engineering discipline",
+   "short": "공학 계열 학사 — 기계·항공이 보통이지만 공학이면 된다.",
+   "why": "같은 조직 구조 해석가 공고도 공학 학사가 기본입니다.[3] 같은 Raptor 의 소프트웨어 자리는 컴퓨터공학·이공계로 더 넓게 열어 두었는데,[2] 이 자리는 '공학'으로 좁혔습니다.[1]",
+   "how_far": "유체역학·열역학·열전달 과목을 들었고 그걸로 무언가 계산해 본 흔적(과제·프로젝트)이 있으면 됩니다 {추론}.",
+   "refs": [1, 2, 3],
+   "study": ["mitx-thermofluids", "incropera"]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in fluids, CFD, and thermal analysis",
+   "short": "유체·CFD·열 해석을 1년 이상 해 본 경험 — 연구실·인턴·학생 로켓 팀도 셀 수 있다.",
+   "why": "업무 전부가 이 세 가지 해석입니다.[1] 같은 조직 구조 해석가 공고는 1년 경험에 '동아리·인턴·정규직'을 다 넣는다고 밝혔습니다.[3]",
+   "actually": {
+    "items": [
+     "**유체** — 배관·밸브 압력 손실, 유량 분배 {추론}.",
+     "**CFD** — 격자 만들기 → 모델 고르기 → 풀기 → 수렴 확인 → 결과 뽑기 한 바퀴.[21]",
+     "**열** — 전도·대류·복사로 온도 분포 구하기.[22]"
+    ]
+   },
+   "how_far": "세 가지 중 하나라도 **실제 측정과 비교해 본** 프로젝트가 있으면 이야기하기 좋습니다 {추론}. 경험이 없다면 공개 노트북 과정(CFD Python 12단계)으로 CFD 풀이를 직접 짜 보는 것부터 시작할 수 있습니다.[23]",
+   "refs": [1, 3, 21, 22, 23],
+   "study": ["versteeg-cfd", "incropera", "barba-cfdpython"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work extended hours and weekends as needed",
+   "short": "필요하면 야근·주말 근무를 할 수 있어야 한다 — 시험·비행 일정에 맞추기 때문.",
+   "why": "공고는 이 줄을 '추가 요건'으로 따로 적었습니다.[1] 같은 회사 다른 해석·소프트웨어 공고에도 같은 줄이 있습니다.[4] 엔진 시험과 비행 일정이 해석 결과를 기다리는 구조라서로 보입니다 {추론}.",
+   "how_far": "면접에서 근무 방식을 물어볼 수 있는 줄입니다. 공고에 시간·수당 기준은 없습니다.[1]",
+   "refs": [1, 4]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national",
+   "short": "미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다 — 로켓 기술이 수출 통제 대상이라서.",
+   "why": "미국 무기 수출 규정(ITAR)은 통제 기술 자료를 미국 안에 있는 외국인에게 보여 주는 것도 수출로 봅니다.[24] 로켓 엔진 해석 자료가 그 대상이라 지원 자격을 막습니다 {추론}.",
+   "how_far": "한국 국적만 있다면 현실적으로 지원이 어렵습니다. 허가 신청 가능성은 공고가 열어 두었지만 회사가 신청할지는 공고에 없습니다.[1]",
+   "refs": [1, 24]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지합니다.[25]",
+   "refs": [25]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities",
+   "short": "참전 군인·장애인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 — 요건이 아니다.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[26]",
+   "how_far": "면접에 편의가 필요하면 공고에 적힌 주소로 요청합니다.[1]",
+   "refs": [1, 26]
+  },
+  {
+   "section": "preference",
+   "quote": "Master’s degree in an engineering discipline",
+   "short": "공학 석사면 우대 — CFD·열전달은 대학원에서 깊게 배우는 경우가 많아서.",
+   "why": "CFD 의 이산화(식을 격자 위 계산으로 바꾸는 것)·난류 모델은 입문 교재도 대학원 수업 수준을 겨냥합니다.[21] 기본급이 Level I·II 로 나뉘어 있고 학력·경력으로 단계를 정한다고 공고가 적었습니다.[1]",
+   "how_far": "석사가 없어도 지원은 됩니다(우대사항). 석사 연구가 CFD·열 해석이었다면 그 검증 과정을 설명할 수 있게 준비합니다 {추론}.",
+   "refs": [1, 21],
+   "study": ["versteeg-cfd"]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrable proficiency in the basic principles of compressible and incompressible fluid mechanics and thermodynamics",
+   "short": "압축성(기체)·비압축성(액체) 유체역학과 열역학 기초를 실제로 계산에 쓸 줄 아는 것.",
+   "why": "Raptor 안에는 액체 추진제(비압축성에 가까움)와 예연소기·터빈의 뜨거운 가스(압축성)가 같이 흐릅니다.[7] 같은 조직 시뮬레이션 소프트웨어 공고도 같은 문장을 우대사항에 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**비압축성** — 액체산소·메탄 배관의 압력 손실, 분사기 구멍 유량(베르누이).[11][19]",
+     "**압축성** — 노즐 목에서 음속이 되는 흐름(초크), 가스 탱크 배출.[11]",
+     "**열역학** — 엔탈피·엔트로피로 펌프·터빈의 일을 계산.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "분사기 구멍 유량 손 계산 (설명용 숫자)",
+     "body": "구멍 200개(지름 1.5mm, 유량계수 0.7), 액체산소 밀도 1,140kg/m³, 압력 차 5MPa 로 놓았습니다. 유량은 압력 차의 제곱근에 비례해서 압력 차를 21% 올려도 유량은 10%만 오릅니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\nCd, d, n = 0.7, 1.5e-3, 200\nrho, dP = 1140.0, 5e6\nA = n * math.pi * d**2 / 4\nmdot = Cd * A * math.sqrt(2 * rho * dP)\nprint(f\"mdot {mdot:.2f} kg/s, jet velocity {mdot/(rho*A):.1f} m/s\")\nmdot2 = Cd * A * math.sqrt(2 * rho * dP * 1.21)\nprint(f\"dP +21% -> mdot {mdot2:.2f} kg/s (+{(mdot2/mdot-1)*100:.0f}%)\")\n# mdot 26.42 kg/s, jet velocity 65.6 m/s\n# dP +21% -> mdot 29.06 kg/s (+10%)"
+    }
+   ],
+   "how_far": "'Demonstrable'(보여 줄 수 있는)이라고 적었습니다 — 면접에서 **식을 세워 손으로 답을 내는 것**을 보는 줄로 읽힙니다 {추론}.",
+   "refs": [2, 7, 11, 19],
+   "study": ["mitx-thermofluids", "sutton-rpe", "kr-liquid-rocket"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with setup, execution, de-bugging, and post-processing (geometry, mesh generation, and model selection) of steady-state and transient CFD simulations using ideal and real-fluid equations of state",
+   "short": "정상·비정상 CFD 를 형상·격자·모델 선택부터 디버깅·결과 정리까지, 이상기체와 실제 유체 물성으로 다 돌려 본 경험.",
+   "why": "엔진 안의 메탄·산소는 아주 높은 압력과 낮은 온도에 있어 이상기체 식이 크게 틀립니다 {추론}. Ansys 문서는 실제 기체 모델이 고압·저온의 초임계 조건, 예컨대 액체 로켓 엔진에 쓰인다고 적었습니다.[15] 공고는 STAR-CCM+ 나 ANSYS CFX 를 예로 들었습니다.[1]",
+   "actually": {
+    "items": [
+     "**형상** — CAD 에서 흐름이 지나는 빈 공간(유체 영역)을 뽑는다.[16]",
+     "**격자** — 벽 가까이는 촘촘히, 멀리는 성기게. 격자를 바꿔도 답이 안 변하는지(격자 수렴) 본다.[17]",
+     "**모델 고르기** — 난류 모델, 상태 방정식(이상기체/실제 유체), 정상(시간 무관)/비정상(시간 따라).[21][15]",
+     "**디버깅** — 발산하면 시간 간격·초기값·경계 조건·격자 품질 순으로 의심한다 {추론}.",
+     "**도구** — STAR-CCM+ 는 Siemens, CFX 는 Ansys 의 CFD 프로그램이다(CFX 는 터보기계 쪽에 강하다고 소개한다).[14][33]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "메탄 밀도 — 이상기체 vs 실제 유체(Peng-Robinson) (설명용)",
+     "body": "대기압에서는 둘이 같지만, 30MPa 에서는 300K 에서 13%, 150K 에서 16% 넘게 벌어집니다. 실제 해석은 이보다 정밀한 상태식(예: CoolProp·REFPROP 의 다변수 헬름홀츠 식)을 쓰고,[20] 이 짧은 식도 근사입니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math, numpy as np\nR, M = 8.314462618, 0.01604\nTc, Pc, w = 190.56, 4.599e6, 0.011\ndef pr_density(T, P):\n    a = 0.45724 * R**2 * Tc**2 / Pc; b = 0.07780 * R * Tc / Pc\n    k = 0.37464 + 1.54226 * w - 0.26992 * w**2\n    A = a * (1 + k * (1 - math.sqrt(T / Tc)))**2 * P / (R * T)**2; B = b * P / (R * T)\n    Z = min(r.real for r in np.roots([1, -(1 - B), A - 3*B**2 - 2*B, -(A*B - B**2 - B**3)])\n            if abs(r.imag) < 1e-9 and r.real > B)\n    return P * M / (Z * R * T)\nfor T, P in [(300, 1e5), (300, 30e6), (150, 30e6)]:\n    print(f\"{T}K {P/1e6:5.1f}MPa ideal {P*M/(R*T):6.1f} PR {pr_density(T, P):6.1f} kg/m3\")\n# 300K   0.1MPa ideal    0.6 PR    0.6 kg/m3\n# 300K  30.0MPa ideal  192.9 PR  218.4 kg/m3\n# 150K  30.0MPa ideal  385.8 PR  449.3 kg/m3"
+    }
+   ],
+   "how_far": "상용 프로그램 이름보다 **한 바퀴를 끝까지 돌리고, 왜 그 격자·모델을 골랐는지 설명**하는 것이 중요합니다 {추론}. OpenFOAM 같은 공개 도구로 한 경험도 같은 흐름입니다 {추론}.",
+   "refs": [1, 14, 15, 16, 17, 20, 21, 33],
+   "study": ["versteeg-cfd", "barba-cfdpython", "nparc-gci", "coolprop"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with creating watertight parasolids for CFD using Siemens NX",
+   "short": "Siemens NX 로 빈틈없이 닫힌 솔리드(Parasolid) 형상을 만들어 CFD 에 넘겨 본 경험.",
+   "why": "Parasolid 는 Siemens 의 형상 커널(3D 모델을 표현하는 엔진)로 NX 밑에서 돌고, 경계 표현(B-rep — 면·모서리·꼭짓점으로 입체를 표현) 방식입니다.[16] CFD 는 유체 영역이 틈 없이 닫혀야 격자를 만들 수 있어서, 설계용 CAD 를 해석용으로 손질하는 일이 따로 생깁니다 {추론}.",
+   "actually": {
+    "items": [
+     "**유체 영역 뽑기** — 부품 속을 채운 형상이 아니라 흐름이 지나는 '빈 곳'을 솔리드로 만든다 {추론}.",
+     "**틈·겹침 없애기** — 맞닿은 면 사이 미세한 틈, 겹친 면을 고쳐 닫힌 입체로 만든다 {추론}.",
+     "**단순화** — 흐름에 영향 없는 작은 모따기·나사 구멍을 지워 격자 수를 줄인다 {추론}.",
+     "**넘기기** — Parasolid XT 형식으로 CFD 프로그램에 넘긴다 — 여러 프로그램이 이 형식을 읽는다.[16]"
+    ]
+   },
+   "how_far": "NX 가 아니어도 CAD 에서 유체 영역을 뽑고 틈을 고쳐 본 경험이면 같은 이야기를 할 수 있습니다 {추론}.",
+   "refs": [16],
+   "study": ["versteeg-cfd"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with conjugate heat transfer simulations",
+   "short": "유체의 열과 고체 벽의 열을 한 번에 같이 푸는 해석(CHT) 경험.",
+   "why": "연소기·노즐 벽은 안쪽은 뜨거운 가스, 바깥쪽은 차가운 냉각제가 흐릅니다 {추론}. 벽 온도는 양쪽 흐름과 벽 전도가 서로 영향을 주며 정해져서, 따로 풀면 경계 조건을 가정해야 합니다 {추론}. 노즐 열전달 계산은 고전 설계 교재의 주요 주제입니다.[18]",
+   "actually": {
+    "items": [
+     "**두 영역** — 유체 영역(흐름 + 에너지)과 고체 영역(전도만)을 한 모델에 넣는다.[21][22]",
+     "**경계면 맞추기** — 맞닿은 면에서 온도와 열 흐름이 같아야 한다 {추론}.",
+     "**시간 규모 차이** — 유체는 빨리, 고체는 천천히 변해서 비정상 CHT 는 계산이 길다 {추론}.",
+     "**손 계산 대조** — 위 업무 첫 줄의 직렬 열저항 계산으로 크기를 먼저 본다 {추론}."
+    ]
+   },
+   "how_far": "열교환기·전자 냉각·엔진 냉각 같은 CHT 를 한 건 끝까지 돌려 보고, 손 계산과 비교해 본 경험이면 됩니다 {추론}.",
+   "refs": [18, 21, 22],
+   "study": ["incropera", "versteeg-cfd"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with transient fluids modeling (using SINDA/FLUINT or other)",
+   "short": "시간에 따라 바뀌는 유체 계통(시동·정지·밸브 개폐)을 망 해석기로 풀어 본 경험.",
+   "why": "공고 소개는 시동부터 정지까지 모든 운전을 해석한다고 적었습니다.[1] SINDA/FLUINT 는 NASA 존슨우주센터용으로 만들어져 C&R 이 상용화한 열·유체 망 해석기로, 항공우주에서 표준처럼 쓰여 왔습니다.[13]",
+   "actually": {
+    "items": [
+     "**망으로 그리기** — 탱크·배관·밸브·펌프를 덩어리(lump)와 연결(path)로 그린다.[13][10]",
+     "**시간 적분** — 밸브 열림 순서를 입력으로 넣고 압력·유량·온도를 시간에 따라 푼다.[10]",
+     "**볼 것** — 시동 때 압력 출렁임, 밸브가 빨리 닫힐 때의 압력 파동(수격), 정지 뒤 남은 추진제 {추론}.",
+     "**비슷한 공개 도구** — NASA 마셜의 GFSSP 가 같은 짜임(노드·가지)을 공개 문서로 보인다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가장 작은 비정상 모델 — 질소 탱크 배출 (설명용 숫자)",
+     "body": "50L 탱크의 질소 30MPa 가 지름 2mm 구멍(초크 유동)으로 빠질 때 1MPa 까지 걸리는 시간을 0.01초 간격으로 적분했습니다. 온도는 일정하다고 놓은 단순화입니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\nV, T, Rg, g = 0.05, 300.0, 296.8, 1.4\nP, dt, t = 30e6, 0.01, 0.0\nCdA = 0.8 * math.pi * (2e-3)**2 / 4\nwhile P > 1e6:\n    mdot = CdA * P * math.sqrt(g / (Rg * T)) * (2 / (g + 1))**((g + 1) / (2 * (g - 1)))\n    P = (P * V / (Rg * T) - mdot * dt) * Rg * T / V\n    t += dt\nprint(f\"30 MPa -> 1 MPa in {t:.1f} s\")\n# 30 MPa -> 1 MPa in 331.2 s"
+    }
+   ],
+   "how_far": "상용 도구가 없어도 위처럼 직접 적분한 망 모델, 또는 GFSSP·Modelica 같은 도구 경험으로 설명할 수 있습니다 {추론}.",
+   "refs": [1, 10, 13],
+   "study": ["gfssp", "sinda-fluint", "scipy-ivp"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with thermal and heat transfer modeling (using ANSYS or other",
+   "short": "ANSYS 같은 도구로 부품의 온도 분포·열전달을 모델링해 본 경험.",
+   "why": "부품이 견디는 온도와 열팽창이 설계를 정합니다 {추론}. Raptor 조직의 SRE 공고는 ANSYS·StarCCM+ 같은 해석 프로그램을 HPC 에 배포하는 것을 업무로 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**정상 열 해석** — 계속 타는 동안의 벽 온도 분포.[22]",
+     "**비정상 열 해석** — 시동 때 급히 데워지고 정지 뒤 남은 열로 다시 오르는 현상(heat soak) {추론}.",
+     "**복사** — 뜨거운 노즐이 주변 부품을 데우는 것.[22]",
+     "**구조로 넘기기** — 온도 분포를 구조 해석의 열응력 입력으로 넘긴다.[3]"
+    ]
+   },
+   "how_far": "도구보다 **경계 조건(열전달계수·복사율)을 어디서 가져왔는지** 설명할 수 있는 것이 중요합니다 {추론}.",
+   "refs": [3, 5, 22],
+   "study": ["incropera"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in using thermal and fluids hand-calcs to validate or improve confidence in higher fidelity models",
+   "short": "손 계산으로 CFD 같은 정밀 모델의 결과가 맞는지 확인하고 믿음을 높여 본 경험.",
+   "why": "같은 조직 구조 해석가 공고도 '손 계산으로 모델을 검증·개선'을 같은 말로 요구하고,[3] 스타십 생산 유체 공고는 '손 계산으로 크기를 정하고 시험으로 증명'을 적었습니다.[34] 정밀 모델은 입력 하나가 틀려도 그럴듯한 그림을 내서, 크기를 먼저 아는 사람이 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**크기 확인** — CFD 의 압력 손실·벽 온도가 손 계산과 같은 자릿수인가 {추론}.",
+     "**보존 확인** — 들어간 질량·에너지와 나온 것이 맞는가 {추론}.",
+     "**격자 수렴** — 격자 세 벌로 돌려 리처드슨 외삽(격자를 무한히 촘촘히 했을 때의 값 추정)과 GCI(격자 오차 범위)를 낸다.[17]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "격자 세 벌로 수렴 확인 — 리처드슨 외삽·GCI (설명용 숫자)",
+     "body": "격자를 두 배씩 촘촘히 해 최대 벽 온도가 781.0 → 806.1 → 812.4K 로 나왔다고 놓았습니다. 관측 차수 p 가 약 2(2차 정확도 방식과 맞음), 가장 촘촘한 격자의 오차 범위는 0.32% 입니다. 식은 NASA NPARC 지침의 것입니다.[17] 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\nf1, f2, f3, r = 812.4, 806.1, 781.0, 2.0\np = math.log((f3 - f2) / (f2 - f1)) / math.log(r)\nf_ext = f1 + (f1 - f2) / (r**p - 1)\ngci = 1.25 * abs((f1 - f2) / f1) / (r**p - 1) * 100\nprint(f\"order p={p:.2f}, extrapolated {f_ext:.1f} K, GCI_fine={gci:.2f}%\")\n# order p=1.99, extrapolated 814.5 K, GCI_fine=0.32%"
+    }
+   ],
+   "how_far": "해석 결과마다 '손 계산으로는 이만큼, CFD 는 이만큼, 차이는 이 때문'을 한 줄로 붙일 수 있으면 됩니다 {추론}.",
+   "refs": [3, 17, 34],
+   "study": ["nparc-gci", "huzel-sp125", "incropera"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong fundamental understanding of engine cycles and injector types used in liquid bipropellant rocket engines",
+   "short": "액체 이원추진제 엔진의 사이클(펌프를 어떻게 돌리나)과 분사기 종류를 기초부터 아는 것.",
+   "why": "Raptor 는 산소가 많은 예연소기와 연료가 많은 예연소기가 각각 터빈을 돌리고, 두 가스가 모두 주 연소실로 들어가는 전유량 다단 연소 사이클입니다.[7] 공고 소개도 이 엔진을 그렇게 불렀습니다.[1] 연소실에는 기체-기체에 가까운 상태로 들어가서, 액체를 뿌리는 엔진과 분사기 조건이 다릅니다 {추론}.",
+   "actually": {
+    "items": [
+     "**사이클 종류** — 가스 발생기, 다단 연소(산화제 과잉/연료 과잉), 전유량 다단 연소, 팽창 사이클. 펌프를 돌린 가스를 버리는지, 연소실로 다시 넣는지가 갈린다.[11][18]",
+     "**분사기 종류** — 충돌형(구멍끼리 부딪히게), 동축형(가운데·바깥 겹관), 핀틀형 등. NASA SP-8089 가 이원추진제 분사기 설계를 다룬다.[19]",
+     "**해석과의 연결** — 사이클이 정하는 압력·온도가 각 부품 해석의 경계 조건이 된다 {추론}. 예연소기·연소실 가스의 온도·성분은 NASA CEA 같은 화학 평형 계산으로 얻는다.[12]"
+    ]
+   },
+   "how_far": "Raptor 사이클을 그림으로 그려 각 흐름의 압력 순서(펌프 출구 > 예연소기 > 주 연소실)를 설명할 수 있으면 좋습니다 {추론}.",
+   "refs": [1, 7, 11, 12, 18, 19],
+   "study": ["sutton-rpe", "huzel-sp125", "sp8089", "kr-liquid-rocket"]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency in MATLAB, Python, etc. to automate/script tasks and post-process data",
+   "short": "MATLAB·Python 으로 반복 해석을 자동화하고 결과·시험 데이터를 정리할 줄 아는 것.",
+   "why": "업무 넷째 줄이 해석 흐름의 효율입니다.[1] 스타십 열·유체 해석 팀은 같은 일을 위해 Python·MATLAB·STAR-CCM+ 를 아는 소프트웨어 엔지니어를 따로 뽑습니다.[4]",
+   "level": {
+    "basic": "CSV·시험 데이터 읽기, 그래프, 반복문으로 파일 여러 개 처리",
+    "work": "매개변수 훑기 자동 실행, 결과 표·보고서 그림 자동 생성, 미분방정식 적분(solve_ivp 등)",
+    "team": "CFD·망 해석 프로그램을 스크립트로 몰고, 시험 데이터와 겹쳐 비교까지 사람 손 없이 {추론}"
+   },
+   "how_far": "개발자 수준의 설계보다 **해석 반복을 없애는 실용 스크립트**를 보는 줄입니다 {추론}. 개발자가 이 공고를 본다면 이 줄이 가장 쉽게 앞서는 지점입니다 {추론}.",
+   "refs": [1, 4],
+   "study": ["matlab-onramp", "scipy-ivp", "barba-cfdpython"]
+  },
+  {
+   "section": "preference",
+   "quote": "Previous experience in the aerospace industry",
+   "short": "항공우주 업계에서 일해 본 경험이 있으면 우대.",
+   "why": "SINDA/FLUINT 같은 도구는 항공우주에서 오래 써 온 표준이라 업계 경험자가 바로 쓸 수 있습니다.[13] 우대사항이라 없어도 됩니다.[1]",
+   "how_far": "학생 로켓 팀·항공 동아리·연구소 인턴도 이야기할 거리가 됩니다 {추론}.",
+   "refs": [1, 13]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to execute high quality work in a technical environment on tight timelines and aggressive schedule",
+   "short": "빡빡한 일정 안에서도 품질 높은 기술 결과를 낸 적이 있다는 것을 보여 주기.",
+   "why": "해석이 설계·시험 일정의 앞에 놓여서, 늦으면 엔진 일정이 같이 밀립니다 {추론}. SpaceX 의 2021년 인터뷰는 사내 시험 자동화로 빠르게 바꾸면서도 품질을 지키는 방식을 설명했습니다 — 소프트웨어 팀 이야기입니다.[32]",
+   "how_far": "마감이 짧았던 해석·프로젝트에서 **무엇을 줄이고 무엇은 끝까지 지켰는지**를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [32]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to provide and concisely communicate (oral and written) highly technical information to a broad audience",
+   "short": "어려운 해석 결과를 여러 사람에게 말·글로 짧고 분명하게 전할 수 있는 능력.",
+   "why": "해석 결과는 부품 엔지니어·시험 엔지니어·관리자가 함께 보고 결정합니다 {추론}. 구조 해석가 공고도 해석을 '문서로 남기고 발표'하는 것을 업무로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**결론 먼저** — '이 밸브는 정지 때 허용 압력을 넘지 않는다, 여유 15%' 같은 한 줄 {추론}.",
+     "**가정 밝히기** — 무엇을 단순화했고 그게 결론을 바꿀 수 있는지 {추론}."
+    ]
+   },
+   "how_far": "해석 한 건을 그림 한 장과 세 줄 요약으로 정리해 본 경험이면 됩니다 {추론}.",
+   "refs": [3]
+  },
+  {
+   "section": "preference",
+   "quote": "Self-motivated to solve complex problems",
+   "short": "누가 시키지 않아도 복잡한 문제를 스스로 붙잡고 푸는 사람.",
+   "why": "업무 둘째 줄이 요청이 오기 전에 해석을 먼저 내다보고 이끌라는 것입니다.[1]",
+   "how_far": "스스로 찾은 문제를 끝까지 풀어 본 사례 하나를 준비합니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Eager to participate in the extremely challenging but high impact environment that is SpaceX",
+   "short": "힘들지만 영향이 큰 SpaceX 환경에 기꺼이 뛰어들 마음 — 회사 공고의 공통 문구.",
+   "why": "같은 회사의 다른 공고에도 비슷한 문장이 반복됩니다.[2][3] 야근·주말 근무 요건과 같이 읽으면 근무 강도를 미리 알리는 줄입니다.[1]",
+   "how_far": "왜 이 엔진·이 일을 하고 싶은지 자기 말로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [1, 2, 3]
+  }
+ ],
+ "fit": {
+  "good": [
+   "기계·항공을 전공하고 CFD·열 해석을 연구실이나 인턴에서 한 바퀴 이상 돌려 본 사람[1]",
+   "학생 로켓 팀에서 분사기·냉각 통로를 손 계산과 시뮬레이션으로 설계하고 시험해 본 사람[1][3]",
+   "해석 결과를 그대로 믿지 않고 손 계산·시험 데이터로 대조하는 습관이 있는 사람[1][3]",
+   "반복 해석을 Python·MATLAB 으로 자동화해 본 사람[1][4]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][24]",
+   "호손 근무이고 야근·주말 근무를 요건으로 적었다[1]",
+   "유체·열 공부 없이 소프트웨어만 해 온 개발자에게는 맞지 않는 자리다 — 그런 사람은 같은 조직의 시뮬레이션 소프트웨어 자리를 보는 편이 낫다[2] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "연소기 벽 온도를 CFD 로 구했더니 1,800K 가 나왔습니다. 결과를 믿기 전에 무엇을 확인하겠어요?",
+   "a": "손 계산 대조·격자 수렴 우대 줄.[3][17]"
+  },
+  {
+   "q": "같은 분사기에서 압력 차를 두 배로 올리면 유량은 얼마나 바뀌나요? 왜 그런가요?",
+   "a": "비압축성 유동 기초와 분사기 우대 줄.[11][19]"
+  },
+  {
+   "q": "고압 저온 메탄을 이상기체로 놓고 풀면 무엇이 틀어지나요?",
+   "a": "실제 유체 상태 방정식 우대 줄.[15][20]"
+  },
+  {
+   "q": "엔진 정지 직후 부품 온도가 오히려 오르는 경우를 어떻게 해석하겠어요?",
+   "a": "비정상 열·CHT 와 '정지까지 모든 운전' 업무.[1][22]"
+  },
+  {
+   "q": "전유량 다단 연소 사이클을 그려 보고, 가스 발생기 사이클과 무엇이 다른지 설명해 주세요.",
+   "a": "엔진 사이클 우대 줄과 Raptor 사이클.[7][11]"
+  },
+  {
+   "q": "시험 데이터와 모델 예측이 5% 차이 납니다. 어떤 순서로 원인을 좁히겠어요?",
+   "a": "모델을 현실에 맞대는 업무 셋째 줄.[1][8]"
+  }
+ ],
+ "resources": [
+  {
+   "id": "gtc2015",
+   "title": "GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)",
+   "by": "SpaceX Adam Lichtl · Stephen Jones",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI",
+   "why": "회사 사람이 직접 말한 '왜 엔진을 계산으로 보나'와 연소 CFD 가 어려운 이유. 업무 첫 줄의 배경."
+  },
+  {
+   "id": "sutton-rpe",
+   "title": "Rocket Propulsion Elements (9판)",
+   "by": "George P. Sutton · Oscar Biblarz · Wiley · 2017",
+   "kind": "book",
+   "lang": "en",
+   "level": "입문",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/rocket-propulsion-elements-978-1-118-75365-1",
+   "why": "엔진 사이클·분사기·노즐 유동·열전달의 표준 교과서. 우대 '엔진 사이클과 분사기'·'유체역학·열역학' 줄."
+  },
+  {
+   "id": "huzel-sp125",
+   "title": "Design of Liquid Propellant Rocket Engines (NASA SP-125, 2판)",
+   "by": "Dieter K. Huzel · David H. Huang · NASA · 1971",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/19710019929",
+   "why": "설계 실무 쪽 고전 — 연소실 냉각·분사기·배관 계통의 손 계산이 많다. 우대 '손 계산으로 정밀 모델 검증' 줄."
+  },
+  {
+   "id": "sp8089",
+   "title": "Liquid Rocket Engine Injectors (NASA SP-8089)",
+   "by": "G. S. Gill · W. H. Nurick · NASA · 1976",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://ntrs.nasa.gov/citations/19760023196",
+   "why": "이원추진제 분사기(액체-액체·액체-기체) 설계 지침. 우대 '분사기 종류' 줄."
+  },
+  {
+   "id": "kr-liquid-rocket",
+   "title": "액체로켓엔진",
+   "by": "김철웅 · 경문사 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%95%A1%EC%B2%B4%EB%A1%9C%EC%BC%93%EC%97%94%EC%A7%84%20%EA%B9%80%EC%B2%A0%EC%9B%85",
+   "why": "액체 로켓 엔진 용어를 우리말로 먼저 잡는다. 존재는 출판사 정오표로 확인했고[30] 목차는 보지 못했다."
+  },
+  {
+   "id": "mitx-thermofluids",
+   "title": "Thermal-Fluids Engineering 1: Basics of Thermodynamics and Hydrostatics",
+   "by": "MITx",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openlearning.mit.edu/courses-programs/mitx-courses/thermal-fluids-engineering-1-basics-thermodynamics-and-hydrostatics",
+   "why": "열역학 기초를 무료로 다시 잡는다[31]. 자격 '공학 학사'와 우대 '열역학' 줄."
+  },
+  {
+   "id": "incropera",
+   "title": "Fundamentals of Heat and Mass Transfer (8판)",
+   "by": "Bergman · Lavine · Incropera · DeWitt · Wiley · 2018",
+   "kind": "book",
+   "lang": "en",
+   "level": "입문",
+   "url": "https://www.wileyplus.com/incropera-fundamentals-heat-mass-transfer-8e/",
+   "why": "전도·대류·복사·열저항 회로의 표준 교재. 우대 '열·열전달 모델링'·'CHT' 줄과 업무 첫 줄의 벽 온도 손 계산."
+  },
+  {
+   "id": "versteeg-cfd",
+   "title": "An Introduction to Computational Fluid Dynamics: The Finite Volume Method (2판)",
+   "by": "H. K. Versteeg · W. Malalasekera · Pearson · 2007",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://www.pearson.com/store/en-gb/p/introduction-to-computational-fluid-dynamics-an-the-finite-volume-method/P200000005670/9780131274983",
+   "why": "유한체적법·난류 모델·압력-속도 결합·비정상 유동·경계 조건·연소까지. 우대 'CFD 설정·디버깅' 줄에서 상용 프로그램 속을 이해하려면."
+  },
+  {
+   "id": "barba-cfdpython",
+   "title": "CFD Python: 12 steps to Navier-Stokes",
+   "by": "Lorena A. Barba · Gilbert F. Forsyth (JOSE 2018)",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://github.com/barbagroup/CFDPython",
+   "why": "주피터 노트북으로 1차원 대류부터 2차원 나비에-스토크스까지 직접 짜 본다. CFD 를 상용 도구 없이 손으로 이해하는 첫걸음."
+  },
+  {
+   "id": "nparc-gci",
+   "title": "Examining Spatial (Grid) Convergence",
+   "by": "NASA Glenn · NPARC Alliance CFD V&V",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html",
+   "why": "격자 세 벌·리처드슨 외삽·GCI 로 CFD 오차를 재는 법. 우대 '손 계산으로 정밀 모델 검증'과 업무 셋째 줄."
+  },
+  {
+   "id": "gfssp",
+   "title": "Generalized Fluid System Simulation Program (GFSSP) 문서",
+   "by": "NASA Marshall Space Flight Center",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/20150016531",
+   "why": "공개된 유체 망 해석 프로그램의 짜임 — 노드·가지, 비정상 풀이. 우대 '비정상 유체 모델링' 줄을 SINDA/FLUINT 없이 이해하려면."
+  },
+  {
+   "id": "sinda-fluint",
+   "title": "NASA Spinoff · SINDA/FLUINT",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://spinoff.nasa.gov/node/10264",
+   "why": "공고가 이름을 댄 열·유체 망 해석기가 어디서 왔고 무엇을 푸는지. 우대 '비정상 유체 모델링' 줄."
+  },
+  {
+   "id": "coolprop",
+   "title": "CoolProp — 열물성 공개 라이브러리 (Bell 외, Ind. Eng. Chem. Res. 2014)",
+   "by": "Ian H. Bell 외",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3944605",
+   "why": "메탄·산소의 실제 유체 물성(헬름홀츠 상태식)을 파이썬에서 바로 구한다. 우대 '이상기체와 실제 유체 상태 방정식' 줄."
+  },
+  {
+   "id": "nasa-cea",
+   "title": "Chemical Equilibrium with Applications (CEA)",
+   "by": "NASA Glenn Research Center",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www1.grc.nasa.gov/research-and-engineering/ceaweb/",
+   "why": "혼합비·압력으로 연소 온도·가스 성분을 구한다 — 열 해석의 가스 쪽 경계 조건. 우대 '엔진 사이클' 줄."
+  },
+  {
+   "id": "scipy-ivp",
+   "title": "SciPy · scipy.integrate.solve_ivp",
+   "by": "SciPy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html",
+   "why": "탱크 배출·밸브 개폐 같은 비정상 망 모델을 파이썬으로 적분한다. 우대 'MATLAB·Python 자동화' 줄."
+  },
+  {
+   "id": "matlab-onramp",
+   "title": "MATLAB Onramp",
+   "by": "MathWorks",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mathworks.com/learn/tutorials/matlab-onramp.html",
+   "why": "약 2시간짜리 무료 입문(MathWorks 계정 필요). 우대 'MATLAB 자동화·후처리' 줄의 출발점."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "1. 열·유체 기초를 손 계산으로",
+   "time": "3~4주",
+   "goal": "배관 압력 손실, 오리피스 유량, 초크 유동, 직렬 열저항 벽 온도를 식 하나로 낼 수 있다.",
+   "task": "가상 엔진 냉각 통로(지름·길이·유량을 직접 정함)의 압력 손실과 벽 온도를 손 계산 노트(파이썬 노트북)로 만든다.",
+   "resources": ["mitx-thermofluids", "incropera", "kr-liquid-rocket"]
+  },
+  {
+   "title": "2. 엔진 사이클·분사기 이해",
+   "time": "2~3주",
+   "goal": "가스 발생기·다단 연소·전유량 다단 연소를 그리고, 분사기 종류별 특징을 설명할 수 있다.",
+   "task": "CEA 로 액체산소·메탄 혼합비별 연소 온도를 구하고, 전유량 다단 연소 사이클 그림에 각 흐름의 압력·온도를 가상 값으로 적는다.",
+   "resources": ["sutton-rpe", "huzel-sp125", "sp8089", "nasa-cea", "gtc2015"]
+  },
+  {
+   "title": "3. 비정상 망 모델 직접 짜기",
+   "time": "2~3주",
+   "goal": "탱크·배관·밸브 망을 시간 적분으로 풀고, 실제 유체 물성을 넣을 수 있다.",
+   "task": "질소 탱크 → 배관 → 밸브 → 출구 망을 solve_ivp 로 풀고, 밸브를 0.1초에 닫을 때 압력 곡선을 그린다. 물성은 CoolProp 으로 바꿔 이상기체와 비교한다.",
+   "resources": ["gfssp", "sinda-fluint", "scipy-ivp", "coolprop"]
+  },
+  {
+   "title": "4. CFD 한 바퀴와 검증",
+   "time": "4주",
+   "goal": "형상 → 격자 → 모델 → 풀이 → 격자 수렴 → 손 계산 대조를 끝까지 한 번 한다.",
+   "task": "CFD Python 의 2차원 채널 흐름을 돌린 뒤, 공개 도구(OpenFOAM 등)로 가열된 관 속 흐름(고체 벽 포함 CHT)을 격자 세 벌로 풀어 GCI 와 1단계 손 계산을 한 표로 비교한다.",
+   "resources": ["barba-cfdpython", "versteeg-cfd", "nparc-gci", "incropera"]
+  },
+  {
+   "title": "5. 해석 흐름 자동화와 보고",
+   "time": "1~2주",
+   "goal": "운전 조건 여러 개를 자동으로 돌리고 결과를 한 장으로 정리해 설명할 수 있다.",
+   "task": "3단계 모델을 조건 20개로 자동 실행해 최대 압력·최저 온도 표와 그림을 만들고, 결론 세 줄 요약을 붙인 한 쪽 보고서를 쓴다.",
+   "resources": ["matlab-onramp", "scipy-ivp"]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **Level I $100,000~$117,500 · Level II $115,000~$140,000** — 같은 Raptor 의 구조 해석가보다 상한이 낮고, 시뮬레이션 소프트웨어 자리보다 하한이 $25,000 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level I(하한~상한)",
+    "value": "$100,000 ~ $117,500",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "note": "직함은 'Propulsion Engineer'. 단계와 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level II(하한~상한)",
+    "value": "$115,000 ~ $140,000",
+    "amount": 15813,
+    "basis": "공고 · 2026년",
+    "note": "다음 단계. 막대는 하한 [1]"
+   },
+   {
+    "label": "같은 Raptor · Propulsion Analyst, Structures · L1",
+    "value": "L1 $100,000 ~ $130,000 · L2 $115,000 ~ $160,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "구조(응력·피로) 해석가 자리 — 하한은 같고 상한이 높다. 막대는 L1 하한 [3]"
+   },
+   {
+    "label": "같은 Raptor · Software Engineer, Propulsion Simulation & Data Analysis · L1",
+    "value": "L1 $125,000 ~ $150,000 · L2 $145,000 ~ $175,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "엔진 시스템 모델을 맡는 소프트웨어 자리. 막대는 L1 하한 [2]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식·스톡옵션·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"
+   }
+  ],
+  "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 범위가 공개돼 있습니다 [27]. 같은 Raptor 조직 안에서도 소프트웨어 직군의 하한이 엔지니어 직군보다 $25,000 높습니다.[2][3] 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식·장기 보상", "detail": "회사 주식·스톡옵션 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+   {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+   {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+   {"name": "퇴직연금", "detail": "401(k) 제도"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 회사 정책에 따른 유급 병가(법 기준 이상)"},
+   {"name": "그 밖", "detail": "여러 할인과 혜택"}
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [29]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [28]. 공고 근무지는 'Hawthorne, CA'다 [1]."
+ },
+ "sources": [
+  {"n": 1, "title": "SpaceX 채용 · Propulsion Fluids Analyst (Raptor Systems Engineering) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8605143002?gh_jid=8605143002", "kind": "posting", "date": "2026-12 수집", "note": "우리 수집본으로 읽음 — 소개(Sinda/Fluint·STAR-CCM+·자체 코드, 시동~정지·비행 모든 단계, 시험·비행 데이터 검증, 전유량 다단 연소)·업무 4·자격 2·우대 15·추가 요건, Propulsion Engineer Level I·II 기본급, 복리후생, ITAR"},
+  {"n": 2, "title": "SpaceX 채용 · Software Engineer, Propulsion Simulation & Data Analysis (Raptor) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8581299002?gh_jid=8581299002", "kind": "posting", "date": "2026-12 수집", "note": "Raptor 엔진 시스템 모델 팀 — 수백 대 엔진·수백 번 시험, 압축성·비압축성 유동 우대. Level I $125k~150k, Level II $145k~175k(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 3, "title": "SpaceX 채용 · Propulsion Analyst, Structures (Raptor) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8961622002", "kind": "posting", "date": "2026-12 수집", "note": "정적·열·동적·피로 해석, 모든 비행 단계 경계 조건, 설계 주기 내내 해석, 손으로 확인하는 실제와 맞는 예측, 1년 경험(동아리·인턴 포함), 손 계산 우대, 문서·발표. Level 1 $100k~130k, Level 2 $115k~160k"},
+  {"n": 4, "title": "SpaceX 채용 · Software Engineer (Thermal & Fluid Analysis) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8976476002", "kind": "posting", "date": "2026-12 수집", "note": "스타십 열·유체 해석 팀 — 해석 처리량을 늘리는 소프트웨어·흐름 자동화, 시험·비행 데이터 검증, Python·MATLAB·Thermal Desktop·ANSYS Workbench·STAR-CCM+, 0·1차원 열·유체 망, 야근·주말 요건"},
+  {"n": 5, "title": "SpaceX 채용 · Site Reliability Engineer (Raptor) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8633999002", "kind": "posting", "date": "2026-12-12 수집", "note": "Raptor 조직의 HPC·저장소, ANSYS·StarCCM+ 배포(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 6, "title": "insideHPC · GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)", "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI", "kind": "company", "date": "2015", "note": "SpaceX 연구 책임자·시뮬레이션 그룹 리드의 발표 — 엔진 안은 바깥 계측으로만 본다, 연소 CFD 의 어려움. 자막은 같은 회사 다른 풀이(spacex-raptor-propulsion-simulation-software)에서 전부 읽은 것을 가져옴. 11년 전 말이라 지금 방식과 다를 수 있다"},
+  {"n": 7, "title": "Wikipedia · SpaceX Raptor", "url": "https://en.wikipedia.org/wiki/SpaceX_Raptor", "kind": "reference", "date": "2026-12 조회", "note": "전유량 다단 연소, 액체산소·메탄, 산화제 과잉·연료 과잉 예연소기와 터보펌프 2개(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 8, "title": "TechCrunch · FAA completes investigation into SpaceX's second fiery Starship test", "url": "https://techcrunch.com/2024/02/26/faa-completes-investigation-into-spacexs-second-fiery-starship-test", "kind": "news", "date": "2024-02-26", "note": "2차 비행 부스터 — 액체산소 필터 막힘으로 산화제 터보펌프 입구 압력 저하(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 9, "title": "Space.com · SpaceX reveals why its Starship Flight 8 Ship exploded, failure traced to 'flash' in rocket's engines", "url": "https://www.space.com/space-exploration/private-spaceflight/spacex-knows-why-its-starship-flight-8-ship-exploded-traced-to-flash-in-rocket-engines", "kind": "news", "date": "2025-05", "note": "상단 Raptor 한 대의 하드웨어 고장, McGregor 에서 100번 넘는 긴 연소 시험으로 재현(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 10, "title": "NASA NTRS · Generalized Fluid System Simulation Program (GFSSP) Version 6", "url": "https://ntrs.nasa.gov/citations/20150016531", "kind": "reference", "date": "2015", "note": "NASA MSFC 의 유체 망 프로그램 — 노드·가지, 정상·비정상 풀이, 실제 유체(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 11, "title": "Sutton · Biblarz · Rocket Propulsion Elements (9판, Wiley)", "url": "https://www.wiley-vch.de/en/areas-interest/engineering/rocket-propulsion-elements-978-1-118-75365-1", "kind": "reference", "date": "2017", "note": "엔진 사이클, 노즐 유동, 분사기, 열전달"},
+  {"n": 12, "title": "NASA Glenn · Chemical Equilibrium with Applications (CEA)", "url": "https://www1.grc.nasa.gov/research-and-engineering/ceaweb/", "kind": "reference", "note": "화학 평형 연소 계산"},
+  {"n": 13, "title": "NASA Spinoff · SINDA/FLUINT", "url": "https://spinoff.nasa.gov/node/10264", "kind": "reference", "date": "2002", "note": "NASA 존슨우주센터용으로 만들어져 C&R Technologies 가 상용화, 열·유체 망(집중 매개변수·유한 차분) 해석기, 항공우주 열 제어 표준(검색 결과 요약으로 확인)"},
+  {"n": 14, "title": "Siemens 지원 · Simcenter STAR-CCM+ Convective heat transfer", "url": "https://support.sw.siemens.com/en-US/okba/KB000032017_EN_US/Convective-heat-transfer/index.html", "kind": "reference", "note": "Siemens 의 CFD 프로그램 STAR-CCM+ 문서(검색 결과로 존재 확인)"},
+  {"n": 15, "title": "Ansys Fluent User's Guide · 8.16 Real Gas Models", "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_sec_real_gas.html", "kind": "reference", "note": "실제 기체 상태식 — 고압·저온 초임계 조건(액체 로켓 엔진 등)에 쓴다(검색 결과 요약으로 확인)"},
+  {"n": 16, "title": "Siemens · Parasolid", "url": "https://plm.sw.siemens.com/en-US/plm-components/parasolid", "kind": "reference", "note": "B-rep 형상 커널, NX 등 Siemens 제품 밑에서 돈다, XT 형식을 여러 프로그램이 읽는다"},
+  {"n": 17, "title": "NASA Glenn · NPARC Alliance CFD V&V · Examining Spatial (Grid) Convergence", "url": "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html", "kind": "reference", "note": "격자 여러 벌·리처드슨 외삽·관측 차수·GCI(안전 계수 1.25 — 격자 세 벌일 때)"},
+  {"n": 18, "title": "Huzel · Huang · Design of Liquid Propellant Rocket Engines (NASA SP-125, 2판)", "url": "https://ntrs.nasa.gov/citations/19710019929", "kind": "reference", "date": "1971", "note": "North American Aviation 저자, 로켓 추진 기초와 실제 엔진 설계(연소실 냉각·열전달·분사기·계통)를 잇는 책"},
+  {"n": 19, "title": "Gill · Nurick · Liquid Rocket Engine Injectors (NASA SP-8089)", "url": "https://ntrs.nasa.gov/citations/19760023196", "kind": "reference", "date": "1976-03", "note": "이원추진제 분사기 설계 — 액체-액체·액체-기체 분사기 중심"},
+  {"n": 20, "title": "Bell 외 · Pure and Pseudo-pure Fluid Thermophysical Property Evaluation and the Open-Source Thermophysical Property Library CoolProp (Ind. Eng. Chem. Res. 2014)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3944605", "kind": "reference", "date": "2014", "note": "다변수 헬름홀츠 에너지 상태식이 가장 정확, CoolProp 이 이를 구현(메탄·산소 포함)"},
+  {"n": 21, "title": "Versteeg · Malalasekera · An Introduction to Computational Fluid Dynamics: The Finite Volume Method (2판, Pearson)", "url": "https://www.pearson.com/store/en-gb/p/introduction-to-computational-fluid-dynamics-an-the-finite-volume-method/P200000005670/9780131274983", "kind": "reference", "date": "2007", "note": "보존 법칙·난류·이산화·압력-속도 결합·비정상·경계 조건·불확실성·연소·복사"},
+  {"n": 22, "title": "Bergman · Lavine · Incropera · DeWitt · Fundamentals of Heat and Mass Transfer (8판, Wiley)", "url": "https://www.wileyplus.com/incropera-fundamentals-heat-mass-transfer-8e/", "kind": "reference", "date": "2018", "note": "전도·대류·복사·열교환기"},
+  {"n": 23, "title": "Barba · Forsyth · CFD Python: the 12 steps to Navier-Stokes equations (JOSE 2018)", "url": "https://github.com/barbagroup/CFDPython", "kind": "reference", "date": "2018", "note": "주피터 노트북 12단계 + 보너스, CC-BY 4.0·BSD-3"},
+  {"n": 24, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"},
+  {"n": 25, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+  {"n": 26, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치"},
+  {"n": 27, "title": "California Labor Code § 432.3", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 28, "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D", "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html", "kind": "company", "date": "2022", "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 29, "title": "The Center for Land Use Interpretation · Space X Headquarters, California", "url": "https://clui.org/ludb/site/space-x-headquarters", "kind": "reference", "note": "호손 공항 동쪽 끝 건물 무리(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 30, "title": "경문사 · 『액체로켓엔진』 정오표 (김철웅, 2020-11-20 펴냄)", "url": "https://www.kyungmoon.com/data/item/1652669751/file/982985700_n4EUQC0c_2aa2f5795805237acf21d03c3351cdb1824a527b.pdf", "kind": "reference", "note": "출판사 정오표로 책 이름·지은이·펴낸날 확인(같은 회사 다른 풀이에서 가져옴)"},
+  {"n": 31, "title": "MITx · Thermal-Fluids Engineering 1: Basics of Thermodynamics and Hydrostatics", "url": "https://openlearning.mit.edu/courses-programs/mitx-courses/thermal-fluids-engineering-1-basics-thermodynamics-and-hydrostatics", "kind": "reference"},
+  {"n": 32, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05-11", "note": "SpaceX Software Delivery Engineering 인터뷰 — 자체 CI·시험 자동화(같은 회사 다른 풀이에서 가져옴, 소프트웨어 팀 이야기)"},
+  {"n": 33, "title": "Ansys · Ansys CFX", "url": "https://www.ansys.com/products/fluids/ansys-cfx", "kind": "reference", "note": "Ansys 의 CFD 프로그램 — 터보기계 쪽에 강하다고 소개(제품 페이지의 자기 소개)"},
+  {"n": 34, "title": "SpaceX 채용 · Sr. Fluids Systems Engineer, Production (Starship) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8918369002", "kind": "posting", "date": "2026-12 수집", "note": "스타십 생산 유체 계통 — 손 계산으로 크기를 정하고 시험으로 증명"}
+ ],
+ "caveat": "Raptor 유체·열 해석 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고, 같은 Raptor 조직의 구조 해석가·시뮬레이션 소프트웨어·SRE 공고, 스타십 열·유체 해석 소프트웨어·생산 유체 공고, 2015년 GTC 연소 시뮬레이션 발표(같은 회사 다른 풀이에서 자막을 전부 읽은 것을 가져옴, 11년 전)입니다. 이번 회차에 받은 영상은 없습니다. CFD·CHT·망 해석·격자 수렴·분사기의 '보통 이런 것'은 NASA 공개 문서(GFSSP·NPARC·SP-125·SP-8089)와 교재로 보였고, 이 팀이 그대로 하는지는 공개되지 않았습니다. SINDA/FLUINT·실제 기체 모델·STAR-CCM+ 문서는 검색 결과 요약으로 확인했습니다. 예시 숫자(벽 온도·분사기·메탄 밀도·격자·탱크 배출)는 모두 설명용 가정이고 코드는 직접 돌렸습니다."
+}
