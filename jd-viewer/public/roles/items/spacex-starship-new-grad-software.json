@@ -1,0 +1,1075 @@
+{
+ "id": "spacex-starship-new-grad-software",
+ "company": "SpaceX",
+ "role": "New Graduate Engineer, Software",
+ "team": "Starship 소프트웨어 팀 — 스타십·슈퍼헤비·발사대를 제어하고 흉내 내는(시뮬레이션) 소프트웨어(스타베이스)",
+ "jobs": [
+  "ats-greenhouse:spacex:8729121002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십(상단)·슈퍼헤비(부스터)·발사대를 **스스로 판단해 움직이는 소프트웨어와, 그게 맞는지 증명하는 시뮬레이션**을 만드는 신입 자리입니다.[1] 응용·운영체제·네트워크·펌웨어·시뮬레이션 어느 층에 배치될지는 강점에 따라 정해집니다.[1]",
+  "env": "근무지는 텍사스 남쪽 끝 스타베이스입니다.[1] 회사는 비행 코드를 주로 C++ 로 쓰고[6], 단위 시험 → 물리 시뮬레이션 통합 시험 → 실물 비행 컴퓨터 시험대(HITL) 순으로 검증합니다.[7][9] ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][13]",
+  "oneline": "자격은 '공학 학사 + 2027년 졸업'뿐이고[1], 실제 문턱은 우대 11줄 — **C++/Rust·실시간 임베디드 경험과 GPA 3.5 이상 같은 성과 숫자**입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Expect a dynamic role doing what you’re best at. Our team is building high-performance flight hardware. Whatever your skill set, you’ll be aligned to the part of the program you’re most effectively able to contribute to.",
+   "short": "처음부터 자리를 정하지 않고, 면접·입사 뒤 내가 가장 잘하는 칸(비행·발사대·시뮬레이션·도구)에 배치된다는 뜻.",
+   "why": "스타십 소프트웨어 팀은 응용·운영체제·네트워크·펌웨어·시뮬레이션까지 모든 층을 다룬다고 공고 머리말에 적었습니다.[1] 신입 한 명이 그 전부를 할 수는 없으니 강점에 맞춰 붙인다는 말입니다 {추론}. 같은 팀 경력 공고는 발사대·배·부스터 제어를 모든 소프트웨어 영역에 걸쳐 구현·검증한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**배치 후보** — 비행 소프트웨어(배·부스터 제어), 발사대 제어, 시뮬레이션, CI·빌드 도구 같은 칸이 같은 스타십 소프트웨어 조직의 공고로 올라와 있습니다.[3][4]",
+     "**'고성능 비행 하드웨어'** — 소프트웨어 팀이라도 결국 실물 기체를 움직이는 코드라는 뜻입니다.[1]",
+     "**정하는 방식** — 면접에서 보인 강점(임베디드·분산·도구·시뮬레이션)이 배치를 가릅니다 {추론}."
+    ]
+   },
+   "how_far": "지원서에 '나는 어느 층이 강한가'를 한 줄로 분명히 적어 두면 됩니다 {추론}. 모든 층을 다 할 필요는 없습니다.[1]",
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": [
+    "so-dragon"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop highly reliable autonomous software systems and the simulations required to validate them.",
+   "short": "사람 없이 스스로 판단해 기체를 움직이는 소프트웨어를 만들고, 그게 맞는지 시뮬레이션으로 먼저 증명하는 일.",
+   "why": "로켓은 비행 중에 사람이 버튼을 누를 틈이 없어 소프트웨어가 스스로 판단합니다. 드래곤 소프트웨어 리드는 비행 코드가 정해진 주기로 센서를 읽고 판단해 명령을 쓰는 반복이며, 컴퓨터 세 벌로 고장을 견딘다고 설명했습니다.[6] 회사는 실제 비행 전에 단위 시험 → 물리 시뮬레이션을 붙인 통합 시험 → 실물 장비 시험(HITL)으로 검증하고, 시뮬레이터를 가장 강력한 도구로 꼽았습니다.[9]",
+   "actually": {
+    "items": [
+     "**자율 판단** — 부스터 착륙 연소에서 엔진 하나를 일부러 끄고 예비 엔진으로 대체하는 시험을 했습니다(10번째 비행).[11] 이런 대체 판단이 코드에 들어갑니다 {추론}.",
+     "**시뮬레이션** — 센서 잡음·추력 오차를 넣고 같은 상황을 수천 번 돌려 실패가 몇 번 나는지 셉니다(몬테카를로) {추론}. 제어 코드가 무엇을 계산하는지는 피드백 제어 교과서가 기본을 다룹니다.[29]",
+     "**HITL** — 비행 컴퓨터·센서를 붙인 시험대에서 실물 하드웨어로 코드를 돌립니다(연료 탱크·엔진은 없음).[7] NASA 도 비행 인증 전 항전 장비를 HITL 로 시험합니다.[12]",
+     "**고장 시나리오** — 정상 비행만이 아니라 센서·밸브 고장을 일부러 넣어 봅니다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "착륙 제어를 1,000번 돌려 보기",
+     "body": "가상 기체를 고도 500m·하강 80m/s 에서 50Hz 로 제어하면서 고도계 잡음(2m)과 추력 오차(±3%)를 무작위로 넣어 1,000번 돌렸습니다. 한 번 잘 되는 것이 아니라 '99%가 몇 m/s 안에 닿나'를 숫자로 내는 것이 검증입니다. 숫자·제어식은 설명용 가정입니다.",
+     "lang": "python",
+     "code": "import random\ndef land(seed):\n    r = random.Random(seed)\n    h, v, dt = 500.0, -80.0, 0.02          # 고도 m, 속도 m/s, 50Hz\n    bias = r.gauss(0, 0.03)                 # 추력 오차 ±3%\n    while h > 0:\n        h_meas = h + r.gauss(0, 2.0)        # 고도계 잡음 2m\n        v_ref = -max(2.0, 0.3 * h_meas)     # 낮을수록 천천히\n        a_cmd = 9.81 + 1.5 * (v_ref - v)    # 단순 비례 제어\n        a = min(max(a_cmd, 0), 30) * (1 + bias) - 9.81\n        v += a * dt; h += v * dt\n    return -v\nres = sorted(land(s) for s in range(1000))\nbad = sum(x > 3.0 for x in res)\nprint(f\"중앙 {res[500]:.2f} m/s, 99% {res[990]:.2f} m/s, 최악 {res[-1]:.2f} m/s\")\nprint(f\"3 m/s 넘게 닿은 경우 {bad}/1000\")\n# 중앙 2.01 m/s, 99% 2.53 m/s, 최악 2.83 m/s\n# 3 m/s 넘게 닿은 경우 0/1000"
+    }
+   ],
+   "level": {
+    "basic": "피드백 제어(목표와 현재 값의 차이로 명령 내기)를 코드로 짜 본다",
+    "work": "잡음·오차를 넣은 몬테카를로로 분포·최악값을 낸다",
+    "team": "같은 비행 코드를 시뮬레이션·HITL·실기체에서 돌린다[7][9]"
+   },
+   "how_far": "신입은 제어 이론 전문가일 필요는 없습니다 — 공고는 항공 경험이 필요 없다고 적었습니다.[1] 대신 '내 코드가 맞다는 것을 어떻게 증명했나'를 시험·시뮬레이션 숫자로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    9,
+    11,
+    12,
+    29
+   ],
+   "study": [
+    "feedback-systems",
+    "so-dragon",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own all aspects of software development, including design, testing, and integration to the mission.",
+   "short": "설계부터 시험, 실제 기체에 올리기까지 내 코드의 처음과 끝을 한 사람이 책임진다는 뜻.",
+   "why": "SpaceX 소프트웨어 관리자는 엔지니어가 문제 정의부터 끝까지 맡는다고 말했습니다.[24] 시험 조직 인터뷰는 고장이 나면 담당 '책임 엔지니어'가 재현 → 수정 → 리뷰 → 병합 뒤 시험까지 끌고 간다고 설명했습니다.[7]",
+   "actually": {
+    "items": [
+     "**설계** — 요구를 받아 구조를 정하고, 다른 팀과 인터페이스(주고받는 값)를 맞춥니다 {추론}.",
+     "**시험** — 단위 시험부터 시뮬레이션·HITL 까지 내 변경을 직접 통과시킵니다.[7][9] 자주 합치고 매번 자동으로 빌드·시험하는 것이 CI 의 원칙입니다.[25]",
+     "**통합** — 스타십 CI 팀은 수백 명의 변경을 합쳐 모든 기체·발사대에 계속 내보내는 도구를 만든다고 적었습니다.[4] 내 변경도 그 길을 탑니다 {추론}.",
+     "**'미션에 통합'** — 결국 실제 비행·시험에 그 코드가 실리는 것까지가 일입니다.[1]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "변경 하나가 기체에 오르기까지(공개 인터뷰로 본 일반 흐름)",
+     "steps": [
+      "요구 · 무엇을 바꿔야 하나 정하기",
+      "설계 · 인터페이스·구조",
+      "구현 · C++/Rust 코드",
+      "단위 시험 · 개발자 PC",
+      "통합 시험 · 물리 시뮬레이션 붙여서[9]",
+      "HITL · 실물 비행 컴퓨터 시험대[7]",
+      "리뷰·병합 · CI 통과[4][7]",
+      "비행·시험 · 결과 데이터 확인"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "신입이라도 '받아서 짜고 넘기기'가 아니라 시험 결과까지 내가 들고 다닙니다.[7][24] 학교 과제에서도 시험을 먼저 붙여 본 경험을 보여 주면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    7,
+    9,
+    24,
+    25
+   ],
+   "study": [
+    "so-testing",
+    "googletest",
+    "fowler-ci"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with counterpart engineering teams to develop and maintain launch and vehicle software.",
+   "short": "추진·전기·발사대 같은 하드웨어 팀과 붙어서 발사대 소프트웨어와 기체 소프트웨어를 만들고 고쳐 나가는 일.",
+   "why": "스타십 소프트웨어는 배(상단)·부스터·발사대를 모두 제어합니다. 같은 팀 경력 공고는 이 줄 뒤에 '발사대·배·부스터 제어를 구현·검증하는 모든 소프트웨어 영역을 가로질러'를 덧붙였고, 전자·제어·유체·모터·물리 기초 지식을 우대로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**발사 소프트웨어** — 추진제 충전·가압·카운트다운 순서를 발사대 장비가 자동으로 하게 합니다 {추론}.",
+     "**기체 소프트웨어** — 엔진·밸브·플랩을 움직이고 텔레메트리(기체 상태 값)를 내려보냅니다. 드래곤은 텔레메트리를 20~100ms 마다 키·값으로 보낸다고 했습니다.[6]",
+     "**상대 팀** — 하드웨어 엔지니어가 원하는 동작을 말하면 소프트웨어가 그걸 안전한 순서로 옮깁니다 {추론}.",
+     "**유지** — 기체 판이 바뀔 때마다(예: V3) 코드도 바뀝니다.[10]"
+    ]
+   },
+   "how_far": "하드웨어 지식은 입사 뒤 배워도 되지만[1], 밸브·센서·모터가 무엇인지 하드웨어 엔지니어의 말을 알아듣는 기초는 있어야 일이 빨라집니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    6,
+    10
+   ],
+   "study": [
+    "making-embedded",
+    "so-dragon"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Get a front row seat to witness an impossible idea manifest in real life.",
+   "short": "불가능해 보이던 일이 실제로 날아가는 것을 가까이서 보게 된다는 회사 소개 문구 — 일정이 계속 바뀐다는 뜻도 담겼다.",
+   "why": "스타십은 아직 개발 비행 중입니다. 13번째 비행(2026-07-24)은 V3 기체로 스타링크 위성 모형 20기를 내놓고 궤도에서 엔진을 다시 켠 뒤 인도양에 내렸습니다.[10] 공고는 하드웨어를 만드는 단계에서 재사용 로켓을 실제로 궤도에 올리고 위성을 배치하는 단계로 넘어간다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**뜻** — 비행마다 목표가 바뀌어 소프트웨어 요구도 자주 바뀝니다 {추론}.",
+     "**신입에게** — 내가 쓴 코드가 몇 달 안에 실제 비행에 실릴 수 있는 자리입니다 {추론}.",
+     "**대가** — 아래 '연장·주말 근무' 줄과 짝을 이룹니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없는 줄입니다 {추론}. 지원 동기에 스타십 비행 중 무엇이 소프트웨어 문제였는지 하나 짚어 두면 면접 대화가 쉬워집니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    11
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, software engineering, computer engineering, electrical engineering or other engineering discipline.",
+   "short": "컴퓨터공학·소프트웨어·컴퓨터·전기공학 또는 그 밖의 공학 학사 학위가 필요하다는 조건.",
+   "why": "같은 팀 경력 공고는 학위 대신 2년 이상 실무 경력도 받지만[3], 신입 공고는 학위가 유일한 길입니다.[1] 전기공학·기타 공학까지 열어 둔 것은 펌웨어·제어 쪽 사람도 뽑기 때문으로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**전공** — 컴퓨터공학 말고도 전기·기계·항공 전공자가 소프트웨어로 지원할 수 있습니다.[1]",
+     "**실제 문턱** — 전공보다 우대 줄의 C++/Rust·임베디드 경험과 성적이 더 크게 봅니다 {추론}."
+    ]
+   },
+   "how_far": "공학 학사면 충족입니다.[1]",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Graduating with a bachelor's degree, master's degree, or PhD in 2027.",
+   "short": "2027년에 학사·석사·박사를 마치는 사람만 뽑는 신입 공고라는 뜻.",
+   "why": "SpaceX 는 졸업 1년쯤 전에 신입을 미리 뽑습니다. 이 공고는 2026-08-19 에 처음 올라왔습니다.[1] 스타링크 신입 공고는 '26/'27 두 해를 같이 받습니다.[5]",
+   "actually": {
+    "items": [
+     "**졸업 연도** — 2027년 졸업 예정자가 대상입니다.[1]",
+     "**학위 단계** — 학사·석사·박사 모두 같은 공고로 지원합니다.[1]",
+     "**같은 자리 둘** — 같은 제목 공고가 캘리포니아 호손에도 있습니다.[2]"
+    ]
+   },
+   "how_far": "졸업 예정 증빙이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "일정이 몰리면 밤늦게·주말에도 일해야 한다는 조건.",
+   "why": "비행·시험 일정은 기체 준비에 맞춰 움직여 소프트웨어도 그 시간에 맞춰야 합니다 {추론}. 공고는 이 줄을 '추가 요건'으로 따로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**시험 날** — 시험대·발사대 준비가 밀리면 그날 밤까지 갑니다 {추론}.",
+     "**미국 기준** — 신입 엔지니어는 보통 초과 근무 수당 면제(exempt) 직군입니다. 같은 제목 호손 공고도 'exempt 직원'의 병가를 따로 적었습니다.[2]"
+    ]
+   },
+   "how_far": "면접에서 받아들일 수 있는지 분명히 묻습니다 {추론}. 지원 전에 스스로 정해 둡니다.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+   "why": "로켓 기술은 미국 국제무기거래규정(ITAR)이 통제해서, 외국인에게 기술 자료를 보여 주는 것 자체가 수출로 칩니다. ITAR 의 '미국인' 정의에 시민·영주권자·보호 대상자가 들어갑니다.[13]",
+   "actually": {
+    "items": [
+     "**되는 사람** — 미국 시민·국적자, 영주권자, 난민, 망명자.[1]",
+     "**그 밖** — 미국 국무부 허가를 받을 수 있으면 된다고 적었지만, 개인 지원자가 받기는 사실상 어렵습니다 {추론}.",
+     "**한국 지원자** — 한국 국적만으로는 지원이 막힌다고 보는 편이 맞습니다 {추론}."
+    ]
+   },
+   "how_far": "해당하지 않으면 이 공고는 지원이 어렵습니다 {추론}. 비슷한 일은 국내 발사체·위성 회사의 비행 소프트웨어 자리에서 찾는 편이 현실적입니다 {추론}.",
+   "refs": [
+    1,
+    13
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 등으로 차별하지 않고 능력으로 뽑는다는 평등 고용 선언.",
+   "why": "미국 법은 인종·피부색·종교·성별·출신국·나이·장애 등에 따른 고용 차별을 금지합니다.[15] 공고 끝에 붙는 표준 문구입니다.[1]",
+   "actually": {
+    "items": [
+     "**뜻** — 채용 판단은 능력·자격으로만 한다는 약속입니다.[1]",
+     "**지원자가 할 일** — 없습니다. 지원서의 인구 통계 질문은 보통 선택 응답입니다 {추론}."
+    ]
+   },
+   "how_far": "지원 준비와 상관없는 줄입니다 {추론}.",
+   "refs": [
+    1,
+    15
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의를 요청하려면 메일로 연락하라는 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인 차별 금지·적극 고용 의무를 집니다.[14] 그래서 계획서 열람과 '합리적 편의' 요청 창구를 공고에 적습니다.[1]",
+   "actually": {
+    "items": [
+     "**쓸 때** — 면접 일정·장소·방식에 도움이 필요할 때.[1]",
+     "**누구나** — 필요한 사람만 쓰면 됩니다 {추론}."
+    ]
+   },
+   "how_far": "필요한 사람만 쓰면 됩니다.[1]",
+   "refs": [
+    1,
+    14
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven skills and knowledge of C++, Rust, or other systems programming language.",
+   "short": "C++ 나 Rust 같은 시스템 언어(메모리를 직접 다루는 언어)를 실제로 써 봤다는 증거가 있으면 좋다는 뜻.",
+   "why": "SpaceX 비행 코드는 주로 C++ 입니다.[6] 스타십 CI 팀은 Python·C++·Rust·Go 를 적었고[4], 같은 팀 경력 공고도 'C++, Rust 또는 다른 시스템 언어'를 적었습니다.[3] 미국 정부(NSA)는 C/C++ 메모리 오류가 취약점의 큰 몫이라며 Rust 같은 메모리 안전 언어를 권합니다.[19]",
+   "actually": {
+    "items": [
+     "**고정 폭 정수** — 16비트 카운터는 65535 다음에 0 이 됩니다. 순번을 '크다/작다'로 비교하면 넘어가는 순간 틀립니다(아래 예).[20]",
+     "**메모리** — 비행 코드는 시작 때 메모리를 다 잡고 실행 중 새로 할당하지 않는 식으로 씁니다.[8] 항공 C++ 규칙의 공개 예가 JSF 표준입니다.[21]",
+     "**Rust** — 소유권 규칙으로 메모리 실수를 컴파일 때 막고, 운영체제 없는 칩에서도 씁니다.[27]",
+     "**'Proven'** — 수업 과제보다 직접 만든 프로젝트·인턴·오픈소스 기여 코드로 보여 주는 것을 말합니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "순번이 0 으로 돌아가는 순간",
+     "body": "16비트 순번은 65535 다음에 0 입니다. '1 > 65535' 로 비교하면 새 패킷을 옛 것으로 버립니다. 차이를 16비트로 잘라 보는 순번 산술(RFC 1982 방식)로 고치면 맞게 나옵니다. 파이썬 ctypes 로 C 의 고정 폭 정수를 흉내 냈습니다.",
+     "lang": "python",
+     "code": "import ctypes\nseq = ctypes.c_uint16(65534)\nfor _ in range(3):\n    print(seq.value, end=\" \"); seq.value += 1\nprint()\ndef newer_naive(a, b): return a > b\ndef newer_serial(a, b): return 0 < ((a - b) & 0xFFFF) < 0x8000   # RFC 1982 방식\nprint(\"naive :\", newer_naive(1, 65535))\nprint(\"serial:\", newer_serial(1, 65535))\n# 65534 65535 0\n# naive : False\n# serial: True"
+    }
+   ],
+   "level": {
+    "basic": "포인터·참조·클래스·STL, Rust 라면 소유권·빌림",
+    "work": "RAII, 동적 할당 없는 설계, 고정 폭 정수·엔디언을 의식한 코드, 정적 분석 경고 0",
+    "team": "실시간 비행 코드 — 실행 중 할당 금지·반환값 확인[6][8]"
+   },
+   "how_far": "두 언어를 다 할 필요는 없고 하나를 깊게 하면 됩니다.[1] 리눅스에서 C++ 또는 Rust 로 수천 줄짜리 프로젝트를 만들고 디버거로 고쳐 본 경험이 최소선으로 보입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    6,
+    8,
+    19,
+    20,
+    21,
+    27
+   ],
+   "study": [
+    "learncpp",
+    "modoocode",
+    "rust-book-ko",
+    "jsf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building or working with real-time embedded systems or distributed computing systems.",
+   "short": "정해진 시간 안에 반드시 답해야 하는 임베디드 시스템이나, 여러 컴퓨터가 나눠 일하는 분산 시스템을 다뤄 봤으면 좋다는 뜻.",
+   "why": "드래곤 비행 코드는 일정 주기(주 컴퓨터 10Hz, 일부 50Hz)로 읽고-판단하고-쓰는 반복을 돕니다.[6] 2013년 발표에서 회사는 하드 실시간(마감을 한 번도 어기면 안 됨)은 아니지만 깨어나는 지연을 시험한다고 했고, 컴퓨터 세 벌이 서로 다른 답을 낼 때의 합의 문제(비잔틴 장군)를 다룬다고 했습니다.[8]",
+   "actually": {
+    "items": [
+     "**실시간** — 평균이 아니라 최악의 실행 시간이 주기 안에 드는지를 봅니다(아래 예) {추론}.",
+     "**임베디드** — 메모리·CPU 가 적은 비행 컴퓨터·마이크로컨트롤러 위의 코드입니다.[8]",
+     "**분산** — 비행 컴퓨터 세 벌, 기체 곳곳의 제어기, 지상 장비가 네트워크로 값을 주고받습니다.[6][8]",
+     "**다수결** — 세 컴퓨터 중 둘이 맞는 값을 쓰고 틀린 하나를 떼어 냅니다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균이 아니라 꼬리를 본다",
+     "body": "10Hz(100ms 주기) 작업이 평소 60ms 걸리지만 가끔 길어지는 꼬리가 있다고 가정하고 1만 번 뽑았습니다. 중앙값은 여유 있어 보여도 1만 번 중 67번 마감을 넘깁니다. 실시간 일은 이 꼬리를 줄이는 일입니다. 숫자는 가정입니다.",
+     "lang": "python",
+     "code": "import random\nr = random.Random(1)\nperiod = 100.0                          # 10Hz 주기 = 100ms\nworks = [60 + r.expovariate(1/8) for _ in range(10000)]  # 평소 60ms + 가끔 길어지는 꼬리\nworks.sort()\nmiss = sum(w > period for w in works)\nprint(f\"중앙 {works[5000]:.1f}ms, 99.9% {works[9990]:.1f}ms, 최악 {works[-1]:.1f}ms\")\nprint(f\"마감(100ms) 넘김 {miss}/10000\")\n# 중앙 65.5ms, 99.9% 113.9ms, 최악 137.2ms\n# 마감(100ms) 넘김 67/10000"
+    },
+    {
+     "title": "컴퓨터 세 벌의 다수결",
+     "body": "세 값 중 둘 이상이 허용 오차 안에서 맞으면 가운데 값을 쓰고, 셋이 모두 다르면 '판단 불가'를 돌려줍니다. 한 컴퓨터가 99 나 -50 같은 엉뚱한 값을 내도 결과가 흔들리지 않습니다. 시험 네 개를 같이 붙였습니다.",
+     "lang": "python",
+     "code": "def vote(a, b, c, tol=0.5):\n    \"\"\"세 컴퓨터 값 중 둘 이상이 tol 안에서 맞으면 가운데 값, 아니면 None\"\"\"\n    lo, mid, hi = sorted([a, b, c])\n    if mid - lo <= tol or hi - mid <= tol:\n        return mid\n    return None\ncases = [((10.0, 10.1, 10.2), 10.1), ((10.0, 10.1, 99.0), 10.1),\n         ((-50.0, 10.0, 10.3), 10.0), ((1.0, 5.0, 9.0), None)]\nfor args, want in cases:\n    got = vote(*args)\n    print(args, \"->\", got, \"OK\" if got == want else \"FAIL\")\n# (10.0, 10.1, 10.2) -> 10.1 OK\n# (10.0, 10.1, 99.0) -> 10.1 OK\n# (-50.0, 10.0, 10.3) -> 10.0 OK\n# (1.0, 5.0, 9.0) -> None OK"
+    }
+   ],
+   "level": {
+    "basic": "주기 루프·타이머·인터럽트 개념, 스레드와 락",
+    "work": "최악 실행 시간 측정, 메시지 손실·지연이 있는 통신 설계",
+    "team": "중복 컴퓨터 간 합의와 고장 격리[6][8]"
+   },
+   "how_far": "둘 중 하나면 됩니다.[1] 아두이노·STM32 같은 보드로 일정 주기 제어를 해 봤거나, 여러 프로세스가 메시지로 일하는 시스템을 만들어 본 경험이면 이야기할 거리가 됩니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    8
+   ],
+   "study": [
+    "making-embedded",
+    "realtime-cpp",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong focus and interest in designing, architecting, and implementing excellent, bug-free software.",
+   "short": "버그 없는 소프트웨어를 설계·구조·구현 모두에서 진지하게 추구하는 사람을 원한다는 뜻.",
+   "why": "비행 소프트웨어 버그는 기체를 잃는 일이 됩니다. 회사는 월 약 100만 번의 CI 빌드와 HITL 시험으로 변경을 거르고[7], 고장 하나가 다른 계통으로 번지지 않게 격리하고 반환값을 모두 확인한다고 말했습니다.[6] 같은 팀 경력 공고는 '높은 소프트웨어 표준과 모범 사례를 따르고 유지'를 업무로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**설계** — 실패할 수 있는 곳을 먼저 정하고 그때의 동작을 정합니다(안전한 상태로) {추론}.",
+     "**구현** — 반환값 확인, 프로세스를 죽이지 않고 버티기.[6]",
+     "**시험** — 단위 시험을 많이, 큰 시험을 적게 쌓고[22], 통과·실패가 오락가락하는 시험(flaky)을 잡습니다.[23]",
+     "**지표** — 2013년 발표는 실패가 날 때마다 새 지표를 더하고 코드 판과 함께 저장한다고 했습니다.[8]"
+    ]
+   },
+   "how_far": "'버그 없음'은 약속이 아니라 습관입니다 — 내 프로젝트에 시험·정적 분석·CI 를 붙여 두고 그 숫자를 보여 주면 충분합니다 {추론}.",
+   "refs": [
+    3,
+    6,
+    7,
+    8,
+    22,
+    23
+   ],
+   "study": [
+    "googletest",
+    "fowler-ci",
+    "jsf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong critical thinking and first-principles problem-solving skills.",
+   "short": "남이 하던 방식을 따르지 않고 물리·논리의 바닥부터 다시 따져 답을 내는 힘을 본다는 뜻.",
+   "why": "CEO 는 2021년 스타베이스를 돌며 일하는 다섯 단계 — 요건을 의심하기, 지우기, 단순화, 빠르게 하기, 자동화 — 를 말했고, 요건마다 낸 사람 이름을 붙이라고 했습니다.[26] 같은 줄이 같은 팀 경력 공고에도 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**요건 의심** — '왜 이 검사가 필요하지?'를 묻고 낸 사람에게 이유를 확인합니다.[26]",
+     "**바닥부터** — 속도가 느리면 '이론상 최소 시간'을 먼저 계산해 지금과 비교합니다 {추론}.",
+     "**면접** — 처음 보는 문제를 주고 가정을 세워 숫자로 답하게 하는 형식이 많습니다 {추론}."
+    ]
+   },
+   "how_far": "답을 외우기보다 가정 → 계산 → 검증을 소리 내어 하는 연습이면 됩니다 {추론}.",
+   "refs": [
+    3,
+    26
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication skills.",
+   "short": "글과 말로 내 설계·문제를 다른 팀이 알아듣게 전하는 능력.",
+   "why": "하드웨어 팀과 같이 발사·기체 소프트웨어를 만들기 때문에[1], 소프트웨어를 모르는 엔지니어에게 동작·위험을 설명해야 합니다 {추론}. 드래곤 팀은 비개발자가 설정을 쓸 수 있게 작은 언어를 따로 둔다고 했습니다.[6]",
+   "actually": {
+    "items": [
+     "**글** — 설계 문서, 코드 리뷰 설명, 시험 실패 보고.[7]",
+     "**말** — 시험·비행 전 회의에서 내 변경의 위험을 짧게 설명 {추론}."
+    ]
+   },
+   "how_far": "프로젝트 README·설계 문서를 남에게 읽혀 이해되는지 확인해 보면 됩니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to work effectively in a dynamic environment while assuming high levels of responsibility and demonstrating accountability for software outcomes.",
+   "short": "바뀌는 환경에서 큰 책임을 맡고, 내 소프트웨어 결과를 끝까지 책임지는 사람을 원한다는 뜻.",
+   "why": "시험 조직 인터뷰는 고장마다 책임 엔지니어가 정해져 끝까지 끌고 간다고 했습니다.[7] 같은 줄이 같은 팀 경력 공고에도 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**책임** — 내 코드가 시험에서 문제를 내면 내가 원인을 찾아 닫습니다.[7]",
+     "**변화** — 기체 판·비행 목표가 바뀌면 우선순위도 바뀝니다.[10][11]"
+    ]
+   },
+   "how_far": "'내가 맡아 끝까지 고친 문제' 하나를 구체 숫자와 함께 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    7,
+    10,
+    11
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working at a nimble engineering organization or in a highly technical position that required a scrappy, entrepreneurial manner to accomplish tasks with tight time or budget constraints.",
+   "short": "적은 시간·돈으로 몸으로 부딪쳐 일을 해낸 경험(스타트업·학생 팀 등)이 있으면 좋다는 뜻.",
+   "why": "CEO 는 공장 투어에서 모두가 수석 엔지니어처럼 생각해야 한다고 말했습니다.[26] 신입 공고가 '날렵한 조직'·'scrappy(어떻게든 해내는)' 경험을 찾는 이유로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**예** — 학생 로켓·드론·자동차 팀, 스타트업 인턴, 짧은 해커톤에서 실물을 돌린 경험 {추론}.",
+     "**보는 것** — 자원이 없을 때 무엇을 빼고 무엇을 먼저 했나 {추론}."
+    ]
+   },
+   "how_far": "이력서에 '주어진 기간·예산·결과'를 숫자로 적으면 됩니다 {추론}.",
+   "refs": [
+    26
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excelled in ultra-competitive environments. You’ve nailed a podium finish in engineering, math, or science competitions, achieved scores in the top percentile of scholastic or standardized tests, or demonstrated other incredible feats of intellectual achievement.",
+   "short": "경시대회 입상, 시험 상위 백분위처럼 경쟁에서 두드러진 기록이 있으면 좋다는 뜻.",
+   "why": "신입은 실무 기록이 적어 SpaceX 는 학업·대회 성과로 문제 해결력을 가늠합니다 {추론}. 공고가 예로 든 것은 공학·수학·과학 대회 입상, 시험 상위 백분위입니다.[1]",
+   "actually": {
+    "items": [
+     "**예** — ICPC 같은 프로그래밍 대회, 수학·물리 올림피아드, 로봇·로켓 대회 입상 {추론}.",
+     "**적는 법** — 참가 규모와 등수를 같이 적습니다 {추론}."
+    ]
+   },
+   "how_far": "필수가 아닌 우대입니다.[1] 없다면 다른 줄(프로젝트·빠른 성장)로 채웁니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Succeeded in multiple endeavors at once. Maybe you worked through college, were a student athlete, or demonstrated strong work or academic performance in multiple fields.",
+   "short": "학업과 일·운동처럼 여러 일을 동시에 잘 해낸 경험이 있으면 좋다는 뜻.",
+   "why": "공고 예시는 일하며 학교 다니기, 학생 운동선수, 여러 분야에서 좋은 성적입니다.[1] 연장 근무·빠른 일정을 버틸 사람인지 보는 줄로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**적는 법** — 동시에 한 일의 시간·결과를 숫자로 적습니다 {추론}."
+    ]
+   },
+   "how_far": "우대 줄입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated rapid growth. You’ve held successive positions of increasing responsibility within an organization, were able to get yourself up to speed at a heroic pace, and accomplished something meaningfully difficult early in your career.",
+   "short": "짧은 기간에 책임이 점점 커진 기록 — 빨리 배우고 어려운 일을 일찍 해낸 경험이 있으면 좋다는 뜻.",
+   "why": "공고는 조직 안에서 연달아 더 큰 역할을 맡은 경험, 빠르게 따라잡은 경험을 예로 들었습니다.[1] 업무 첫 줄처럼 들어와서 맡을 칸이 정해지는 자리라 빨리 배우는 힘이 중요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**예** — 학생 팀에서 팀원 → 서브팀 리드, 인턴에서 정규 과제 맡기 {추론}."
+    ]
+   },
+   "how_far": "우대 줄입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Success in academics at a rigorous and highly regarded university: minimum GPA 3.5/4.0 or higher, standardized test scores minimum 95th percentile, merit-based scholarship recipient.",
+   "short": "평점 3.5/4.0 이상, 표준 시험 상위 5%, 성적 장학금 같은 학업 성과를 본다는 뜻.",
+   "why": "공고가 숫자로 기준을 적었습니다 — GPA 3.5/4.0 이상, 표준 시험 95백분위 이상, 성적 기반 장학금.[1] 이력서 첫 거르기에 쓰일 수 있는 숫자입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**GPA** — 4.0 만점 3.5 이상.[1] 한국 4.5 만점 성적은 학교 환산표를 따릅니다 {추론}.",
+     "**시험** — SAT·GRE 같은 표준 시험 상위 5%.[1]"
+    ]
+   },
+   "how_far": "우대 줄이지만 숫자가 분명해 이력서에 해당하면 꼭 적습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "so-dragon",
+   "title": "Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "by": "Stack Overflow Blog · 2021 (드래곤 소프트웨어 리드 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사 사람이 직접 말한 비행 코드의 모양 — 제어 주기·텔레메트리·컴퓨터 세 벌·고장 격리. 업무 '자율 소프트웨어'와 우대 '실시간 임베디드' 줄의 배경."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021 (SpaceX 시험 조직 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "HITL 시험대·CI·책임 엔지니어 방식. 업무 '설계·시험·통합을 다 맡는다' 줄을 위해."
+  },
+  {
+   "id": "learncpp",
+   "title": "Learn C++",
+   "by": "learncpp.com",
+   "kind": "doc",
+   "url": "https://www.learncpp.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "C++ 기초부터 RAII·스마트 포인터까지 무료로. 우대 'C++·Rust·시스템 언어' 줄을 위해."
+  },
+  {
+   "id": "modoocode",
+   "title": "씹어먹는 C++",
+   "by": "모두의 코드",
+   "kind": "doc",
+   "url": "https://modoocode.com/135",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "한국어로 C++ 를 처음부터 끝까지 읽는 무료 강좌. 위 Learn C++ 와 같은 목적의 한국어판 길."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language (한국어 번역)",
+   "by": "Steve Klabnik · Carol Nichols",
+   "kind": "book",
+   "url": "https://doc.rust-kr.org/",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "우대 줄의 Rust. 소유권·빌림이 어떤 메모리 실수를 컴파일 때 막는지 직접 겪어 본다."
+  },
+  {
+   "id": "making-embedded",
+   "title": "Making Embedded Systems, 2nd Edition",
+   "by": "Elecia White · O'Reilly · 2024",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "lang": "en",
+   "level": "실무",
+   "why": "회로도·데이터시트 읽기, 인터럽트·주기 작업, 모터·센서 다루기. 우대 '실시간 임베디드'와 업무 '하드웨어 팀과 협업' 줄을 위해."
+  },
+  {
+   "id": "realtime-cpp",
+   "title": "Real-Time C++, 4th Edition",
+   "by": "Christopher Kormanyos · Springer",
+   "kind": "book",
+   "url": "https://www.springer.com/978-3-662-62995-6",
+   "lang": "en",
+   "level": "심화",
+   "why": "마이크로컨트롤러 위의 C++ — 동적 할당 없이, 레지스터 다루기. 우대 'C++'와 '실시간 임베디드'를 한 번에."
+  },
+  {
+   "id": "jsf",
+   "title": "Joint Strike Fighter Air Vehicle C++ Coding Standards",
+   "by": "Lockheed Martin · 2005",
+   "kind": "doc",
+   "url": "https://www.stroustrup.com/JSF-AV-rules.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "비행체 C++ 에서 무엇을 금지하나의 공개 예. 우대 '버그 없는 소프트웨어' 줄의 감을 잡기에."
+  },
+  {
+   "id": "googletest",
+   "title": "GoogleTest Primer",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://google.github.io/googletest/primer.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "C++ 단위 시험의 사실상 표준 틀. 업무 '시험까지 맡는다'와 '버그 없는 소프트웨어' 줄을 위해."
+  },
+  {
+   "id": "fowler-ci",
+   "title": "Continuous Integration",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자주 합치고 매번 자동 빌드·시험하는 원칙. 내 변경이 기체까지 가는 길(통합)을 이해하기."
+  },
+  {
+   "id": "feedback-systems",
+   "title": "Feedback Systems: An Introduction for Scientists and Engineers, 2nd Edition",
+   "by": "Karl Johan Åström · Richard M. Murray · Princeton University Press · 2021",
+   "kind": "book",
+   "url": "https://fbsbook.org",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "피드백 제어의 기본 — 업무 '자율 소프트웨어와 그 검증 시뮬레이션' 줄에서 제어 코드가 무엇을 계산하는지 알기 위해."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "lang": "ko",
+   "level": "실무",
+   "why": "복제·합의·장애를 다루는 분산 시스템의 기본 말. 우대 '분산 컴퓨팅' 줄을 위해. 서점 검색 링크입니다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터",
+   "time": "하루",
+   "goal": "ITAR 신분·졸업 연도·근무지 조건이 나에게 맞는지 판단한다.",
+   "task": "공고 자격 줄을 '신분·졸업 연도·근무지·근무 시간' 네 칸으로 나눠 내 상황을 적고, 같은 제목 호손 공고·스타링크 신입 공고와 문턱·급여를 표로 견준다.",
+   "resources": [
+    "so-dragon"
+   ]
+  },
+  {
+   "title": "시스템 언어 하나 깊게",
+   "time": "6~8주",
+   "goal": "C++ 또는 Rust 로 할당 없는 주기 루프와 고정 폭 통신 형식을 짜고 시험을 붙인다.",
+   "task": "가상 텔레메트리(순번 16비트·온도·압력 + CRC)를 직렬화·역직렬화하는 라이브러리를 만들고, 순번이 65535→0 으로 넘어가는 경우·바이트 순서 실수를 잡는 단위 시험을 GoogleTest(또는 cargo test)로 붙인다.",
+   "resources": [
+    "learncpp",
+    "modoocode",
+    "rust-book-ko",
+    "googletest",
+    "jsf"
+   ]
+  },
+  {
+   "title": "주기 제어와 시뮬레이션",
+   "time": "4주",
+   "goal": "가상 기체를 50Hz 로 제어하고, 잡음을 넣은 몬테카를로로 성공률과 최악값을 숫자로 낸다.",
+   "task": "1차원 착륙(고도·속도)을 흉내 내는 시뮬레이터를 만들고 제어기를 붙여 1,000번 돌린 뒤, 착지 속도 분포와 실패 건수를 그래프로 남긴다. 센서 고장(값 고정)을 넣으면 어떻게 되는지도 본다.",
+   "resources": [
+    "feedback-systems",
+    "so-dragon"
+   ]
+  },
+  {
+   "title": "임베디드 보드와 다수결",
+   "time": "4주",
+   "goal": "실물 보드에서 일정 주기 작업을 돌리고, 세 입력 다수결로 고장 하나를 견딘다.",
+   "task": "STM32·아두이노 같은 보드에 같은 센서 셋을 읽는 100Hz 루프를 올려 주기 지터(흔들림)를 재고, 한 센서를 뽑았을 때 다수결이 값을 지키는지 확인한다. 결과를 README 에 표로 적는다.",
+   "resources": [
+    "making-embedded",
+    "realtime-cpp"
+   ]
+  },
+  {
+   "title": "끝까지 맡아 보기",
+   "time": "2주",
+   "goal": "내 변경이 시험을 통과해 합쳐지는 길을 자동화한다.",
+   "task": "2~4단계 저장소에 CI 를 붙여 단위 시험 + 시뮬레이션 1,000회 회귀 시험을 매 커밋마다 돌리고, 성공률이 떨어지면 병합을 막게 한다.",
+   "resources": [
+    "fowler-ci",
+    "so-testing"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "이 텍사스 공고에는 금액이 없다 — 같은 제목의 호손 공고는 기본급 **Level I 연 $125,000~$150,000**, Level II $145,000~$175,000 이다",
+  "rows": [
+   {
+    "label": "이 공고 (Starbase, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문·공개 API 에 급여·복리후생 문단이 없다 [1]"
+   },
+   {
+    "label": "같은 제목 호손 공고 · Level I",
+    "value": "연 $125,000 ~ $150,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "같은 본문의 캘리포니아 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [2]"
+   },
+   {
+    "label": "같은 제목 호손 공고 · Level II",
+    "value": "연 $145,000 ~ $175,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급. 막대는 하한 [2]"
+   },
+   {
+    "label": "Software Engineer, Flight Software (Starship) · 호손",
+    "value": "L1 연 $125,000 ~ $160,000 · L2 연 $145,000 ~ $195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 팀 경력 자리(학사 또는 경력 2년). 막대는 L1 하한 [3]"
+   },
+   {
+    "label": "스타링크 New Graduate Engineer, Software '26/'27 · 팰로앨토",
+    "value": "L1 연 $135,000 ~ $175,000 · L2 연 $155,000 ~ $210,000",
+    "amount": 18563,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사 다른 사업의 신입 소프트웨어. 막대는 L1 하한 [5]"
+   },
+   {
+    "label": "미국 소프트웨어 개발자 중앙값",
+    "value": "연 $133,080",
+    "amount": 18298,
+    "peer": true,
+    "basis": "미국 노동통계국(BLS) · 2024년 5월",
+    "note": "회사·지역·경력이 섞인 전국 값. 신입 초봉이 아니다. 막대는 1달러 1,375원 가정 [18]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식·스톡옵션·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [2]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서(2023년부터) 호손 공고에는 숫자가 있습니다 [28]. 실제 단계와 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었습니다 [2]. 이 스타베이스 공고에는 금액이 없어 같은 본문의 호손 공고를 실었고, 텍사스의 실제 범위가 같은지는 모릅니다 — 물가·세금이 달라 다를 수 있습니다 {추론}. 비상장사라 회사 평균 급여 공시는 찾지 못했고, BLS 중앙값은 경력이 섞인 전국 값입니다 [18]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "초과 근무 수당 면제(exempt) 직원은 연 5일"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(주식·스톡옵션·장기 현금) 대상 가능, 직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 스타베이스 공고에는 복리후생 문단이 없어 [1], 같은 제목·같은 본문의 호손 공고(2026-09 게시)의 '보상과 복리후생' 문단을 옮겼다 [2]. 텍사스 근무자에게 같은 조건인지는 공고에 없다. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 스타베이스 (Starbase, 텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "공고 근무지는 'Starbase, TX' [1]. 주소는 SEC 에 낸 증권 신고서의 회사 주소다 [16]. 스타베이스는 2025년 5월 주민 투표로 시가 됐다 [17]. 이 팀이 단지 안 어느 건물인지는 확인하지 않았다 {추론}."
+ },
+ "fit": {
+  "good": [
+   "C++ 나 Rust 로 수천 줄짜리 프로젝트를 만들고 디버거로 고쳐 본 사람[1]",
+   "학생 로켓·드론·로봇 팀에서 실물 보드의 제어 루프를 짜 본 사람[1][6]",
+   "시뮬레이션과 시험으로 '내 코드가 맞다'를 숫자로 보여 주는 습관이 있는 사람[7][9]",
+   "GPA·대회 성과 같은 숫자 기록이 있는 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][13]",
+   "2027년 졸업자만 받는다[1]",
+   "텍사스 스타베이스 근무이고 연장·주말 근무가 조건이다[1]",
+   "텍사스 공고라 급여 범위가 공고에 없다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "50Hz 제어 루프가 가끔 주기를 넘깁니다. 무엇을 재고 어떻게 줄이겠어요?",
+   "a": "우대 '실시간 임베디드' — 평균이 아니라 최악 실행 시간, 실행 중 할당·락·입출력 찾기.[6][8]"
+  },
+  {
+   "q": "비행 컴퓨터 세 대가 같은 센서 값을 다르게 보고합니다. 어떻게 하나를 고르나요?",
+   "a": "회사가 밝힌 컴퓨터 세 벌·다수결·고장 격리.[6][8]"
+  },
+  {
+   "q": "당신의 착륙 알고리즘이 맞다는 것을 비행 전에 어떻게 증명하겠어요?",
+   "a": "업무 '자율 소프트웨어와 검증 시뮬레이션' — 몬테카를로·고장 주입·HITL.[7][9]"
+  },
+  {
+   "q": "16비트 순번을 쓰는 텔레메트리에서 어떤 버그가 날 수 있나요?",
+   "a": "우대 '시스템 언어' — 고정 폭 정수가 한 바퀴 도는 경우의 비교.[20]"
+  },
+  {
+   "q": "이 요구 사항, 빼면 안 되나요? 누가 왜 냈는지 어떻게 확인하겠어요?",
+   "a": "우대 '제1원리 문제 해결' — CEO 가 말한 요건 의심하기.[26]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · New Graduate Engineer, Software (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8729121002?gh_jid=8729121002",
+   "kind": "posting",
+   "date": "2026-08-19 첫 게시 · Greenhouse 공개 API 로 원문 확인(12-16)",
+   "note": "스타십 소프트웨어 팀 — 제어·시뮬레이션 소프트웨어, 응용·OS·네트워크·펌웨어·시뮬레이션 모든 층, 항공 경험 불필요. 업무 5·자격 2·우대 11·추가 요건·ITAR. 급여·복리후생 문단 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · New Graduate Engineer, Software (Starship) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8743362002",
+   "kind": "posting",
+   "date": "2026-09-08 게시 · API 로 확인(12-16)",
+   "note": "같은 제목·같은 본문의 호손 공고. 기본급 Level I $125,000~$150,000, Level II $145,000~$175,000, 보상·복리후생 문단(exempt 직원 병가 연 5일)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Software Engineer, Flight Software (Starship) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8963078002",
+   "kind": "posting",
+   "date": "2026-11-25 게시",
+   "note": "같은 팀 경력 자리 — 발사대·배·부스터 제어를 모든 소프트웨어 영역에 걸쳐 구현·검증, 높은 소프트웨어 표준, 학사 또는 경력 2년, 전자·제어·유체·모터 기초 우대. Level 1 $125k~160k, Level 2 $145k~195k"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Principal Software Engineer, Continuous Integration (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8533847002",
+   "kind": "posting",
+   "date": "2026-05-01 게시",
+   "note": "스타십 CI 팀 — 수백 명 엔지니어의 변경을 합쳐 모든 스타십 기체·발사대에 계속 내보내는 도구, 사내 전용 계산 자원, Bazel, Python·C++·Rust·Go"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · New Graduate Engineer, Software - '26/'27 (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8696080002",
+   "kind": "posting",
+   "date": "2026",
+   "note": "스타링크 신입 소프트웨어 — Level 1 $135k~175k, Level 2 $155k~210k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 6,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05-10",
+   "note": "드래곤 소프트웨어 리드 인터뷰 — C++ 주력, 읽기-처리-쓰기 주기(주 컴퓨터 10Hz·일부 50Hz), 텔레메트리 20~100ms 키·값, 두 고장 견디는 컴퓨터 세 벌, 고장 격리·반환값 확인, 비개발자용 설정 언어(같은 회사 다른 풀이들이 12-16 다시 읽은 것)"
+  },
+  {
+   "n": 7,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Software Delivery Engineering 인터뷰 — 비행 컴퓨터·센서를 붙인 HITL 시험대(탱크·엔진 없음), 사내 CI 월 약 100만 빌드, 책임 엔지니어(재현→수정→리뷰→병합 뒤 시험)"
+  },
+  {
+   "n": 8,
+   "title": "LWN.net · ELC: SpaceX lessons learned",
+   "url": "https://lwn.net/Articles/540368/",
+   "kind": "news",
+   "date": "2013",
+   "note": "항전 비행 소프트웨어 리드의 임베디드 리눅스 컨퍼런스 발표 보도 — 비행 제어에 리눅스, 하드 실시간은 아니지만 깨어나는 지연 시험, 실행 중 할당 피하기, 실패마다 새 지표, 컴퓨터 세 벌·비잔틴 장군 문제"
+  },
+  {
+   "n": 9,
+   "title": "InfoQ · JavaScript Reaches the Final Frontier: Space",
+   "url": "https://www.infoq.com/news/2020/06/javascript-spacex-dragon/",
+   "kind": "news",
+   "date": "2020-06",
+   "note": "SpaceX 소프트웨어 팀 공개 질의응답을 옮긴 기사 — 단위 시험 → 개발자 PC 의 물리 시뮬레이션 통합 시험 → 실물 하드웨어 HITL, 시뮬레이터가 가장 강력한 도구, 고장 시나리오"
+  },
+  {
+   "n": 10,
+   "title": "Astronomy · SpaceX launches Starship test flight 'lucky number 13'",
+   "url": "https://www.astronomy.com/space-exploration/spacex-launches-starship-test-flight-lucky-number-13/",
+   "kind": "news",
+   "date": "2026-07",
+   "note": "13번째 비행(2026-07-24, V3) — 스타링크 V3 모형 20기 배치, 궤도 랩터 재점화, 인도양 착수(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "TechCrunch · With Starship Flight 10, SpaceX prioritized resilience over perfection",
+   "url": "https://techcrunch.com/2025/08/27/with-starship-flight-10-spacex-prioritized-resilience-over-perfection",
+   "kind": "news",
+   "date": "2025-08-27",
+   "note": "부스터 착륙 연소에서 엔진 하나를 일부러 끄고 예비로 대체, Block 3 는 항전·GNC 갱신(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 12,
+   "title": "NASA NTRS · Ares I avionics Integration Laboratory hardware-in-the-loop testing",
+   "url": "https://ntrs.nasa.gov/api/citations/20090034247/downloads/20090034247.pdf",
+   "kind": "reference",
+   "date": "2009",
+   "note": "다른 기관 — 비행 인증 전 항전 하드웨어·소프트웨어를 HITL 로 시험, 나머지 기체는 모델로 흉내"
+  },
+  {
+   "n": 13,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의 — 시민·영주권자·보호 대상자"
+  },
+  {
+   "n": 14,
+   "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 업체의 장애인 차별 금지·적극 고용 의무"
+  },
+  {
+   "n": 15,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference",
+   "note": "인종·피부색·종교·성별·출신국·나이·장애 등에 따른 고용 차별 금지"
+  },
+  {
+   "n": 16,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 17,
+   "title": "Texas Tribune · SpaceX Starbase city vote",
+   "url": "https://www.texastribune.org/2025/05/03/spacex-starbase-texas-vote-elon-musk",
+   "kind": "news",
+   "date": "2025-05-03",
+   "note": "주민 투표로 스타베이스가 시가 됨(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 18,
+   "title": "미국 노동통계국 · Occupational Outlook Handbook — Software Developers",
+   "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+   "kind": "reference",
+   "date": "2024년 5월 기준",
+   "note": "소프트웨어 개발자 연봉 중앙값 $133,080 — 회사·지역·경력이 섞인 전국 값"
+  },
+  {
+   "n": 19,
+   "title": "NSA · Software Memory Safety (Cybersecurity Information Sheet)",
+   "url": "https://media.defense.gov/2022/Nov/10/2003112742/-1/-1/0/CSI_SOFTWARE_MEMORY_SAFETY.PDF",
+   "kind": "reference",
+   "date": "2022-11",
+   "note": "C/C++ 메모리 오류가 취약점의 큰 몫 — Rust 같은 메모리 안전 언어로 옮기기를 권함"
+  },
+  {
+   "n": 20,
+   "title": "IETF · RFC 1982 Serial Number Arithmetic",
+   "url": "https://www.rfc-editor.org/rfc/rfc1982",
+   "kind": "reference",
+   "date": "1996",
+   "note": "고정 폭 순번이 한 바퀴 돌 때의 비교 규칙"
+  },
+  {
+   "n": 21,
+   "title": "Lockheed Martin · Joint Strike Fighter Air Vehicle C++ Coding Standards",
+   "url": "https://www.stroustrup.com/JSF-AV-rules.pdf",
+   "kind": "reference",
+   "date": "2005",
+   "note": "다른 곳 — 비행체 C++ 에서 예외·동적 할당 등을 제한하는 공개 규칙"
+  },
+  {
+   "n": 22,
+   "title": "Martin Fowler (Ham Vocke) · The Practical Test Pyramid",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "kind": "reference",
+   "date": "2018",
+   "note": "단위 시험을 많이, 큰 시험을 적게"
+  },
+  {
+   "n": 23,
+   "title": "Google Testing Blog · Flaky Tests at Google and How We Mitigate Them",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "kind": "reference",
+   "date": "2016",
+   "note": "같은 코드에서 통과·실패가 섞이는 시험"
+  },
+  {
+   "n": 24,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX 소프트웨어 관리자 인터뷰 — 엔지니어가 문제 정의부터 끝까지 맡음"
+  },
+  {
+   "n": 25,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference",
+   "note": "자주 합치고 매번 자동 빌드·시험, 깨진 빌드는 즉시 고치기"
+  },
+  {
+   "n": 26,
+   "title": "Everyday Astronaut · Starbase Tour with Elon Musk [Part 1, Summer 2021]",
+   "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+   "kind": "company",
+   "date": "2021",
+   "note": "CEO 가 공장을 돌며 직접 말한 것 — 다섯 단계(요건 의심·지우기·단순화·빠르게·자동화), 요건에는 사람 이름, 모두가 수석 엔지니어. 자막은 같은 회사 다른 풀이(spacex-starship-new-grad-propulsion)에서 전부 읽은 것을 가져옴, 5년 전 말"
+  },
+  {
+   "n": 27,
+   "title": "Rust · Embedded devices",
+   "url": "https://www.rust-lang.org/what/embedded",
+   "kind": "reference",
+   "note": "운영체제 없는 마이크로컨트롤러에서도 Rust 를 쓰는 길 — 공식 소개"
+  },
+  {
+   "n": 28,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "date": "2023-01-01 시행",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 29,
+   "title": "Åström · Murray · Feedback Systems (2판, Princeton University Press)",
+   "url": "https://fbsbook.org",
+   "kind": "reference",
+   "date": "2021",
+   "note": "피드백 제어 입문 교과서, 저자 사이트에서 읽을 수 있음"
+  }
+ ],
+ "caveat": "SpaceX 스타십 소프트웨어 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 본문의 호손 공고, 같은 스타십 소프트웨어 조직의 비행 소프트웨어·CI 공고, 2021년 Stack Overflow 블로그의 드래곤·시험 조직·소프트웨어 관리자 인터뷰, 2013년 비행 소프트웨어 리드 발표 보도, 2020년 공개 질의응답 기사, 2021년 CEO 의 스타베이스 투어 영상(같은 회사 다른 풀이가 자막을 전부 읽은 것을 가져옴)입니다 — 드래곤 쪽 설명을 스타십에 옮겼고, 스타십 팀이 똑같이 하는지는 확인할 수 없습니다. 이번 회차에 받은 영상은 없습니다. 비행 내용은 회사 사이트가 스크립트로만 열려 보도로 확인했습니다. 예제 코드의 기체·잡음·주기·실행 시간 숫자는 모두 설명용 가정이고, 컴파일러가 없어 C++ 대신 파이썬으로 돌렸습니다. 텍사스 공고라 급여는 같은 본문의 호손 공고로 대신했습니다."
+}
