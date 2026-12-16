@@ -4,7 +4,8 @@
  "role": "Software Engineer, CDN",
  "team": "Starlink Network Engineering · 호손(CA)",
  "jobs": [
-  "ats-greenhouse:spacex:8756159002"
+  "ats-greenhouse:spacex:8756159002",
+  "ats-greenhouse:spacex:8940266002"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -237,6 +238,25 @@
   },
   {
    "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering or other STEM discipline AND 10+ years of professional experience in software development; Or 12+ years of software development experience in lieu of a degree.",
+   "short": "이공계 학사에 소프트웨어 개발 경력 10년 이상, 학위가 없으면 경력 12년 이상이어야 하는 자리.",
+   "why": "같은 팀 일반 공고(Level 1·2)는 학사 또는 경력 2년이면 되지만, 이 공고는 연봉 범위를 Level 5로 적은 선임(Principal) 자리라 문턱이 훨씬 높습니다.[1][2] 업무 줄은 두 공고가 같아서, 같은 일을 하되 **설계·리뷰를 이끄는 쪽**에 서는 자리입니다.[1][2]",
+   "actually": {
+    "items": [
+     "**학위 + 10년** 또는 **학위 없이 12년** — 학위의 몫을 경력 2년으로 쳐 준다.[2]",
+     "같은 공고의 다른 기본 자격이 분산 시스템 또는 CDN 5년, 네트워크 7년이다 — 10년 경력의 상당 부분이 이쪽 일이어야 한다는 뜻이다.[2]{추론}",
+     "근무지는 팰로앨토, 기본급은 Level 5 연 $270,000~$355,000으로 적혀 있다.[2]"
+    ]
+   },
+   "how_far": "연차는 서류의 첫 거름망이고, 면접에서는 그 기간에 **무엇을 설계하고 이끌었는지**를 볼 것입니다.{추론} 공고 업무에 '아키텍처·설계·코드 리뷰에 참여하고 이끈다'가 있으니[2] 남의 설계를 검토해 방향을 바꾼 경험을 이야기할 수 있어야 합니다.{추론} 10년이 안 되면 같은 팀 일반 공고가 맞는 자리입니다.[1]",
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
    "quote": "Software development experience in C, C++, or Rust.",
    "short": "C·C++·Rust 중 하나로 개발해 본 경험 — 메모리를 직접 다루는 시스템 언어.",
    "why": "Starlink 소프트웨어는 위성과 지상 모두 거의 C++로 쓴다고 소개됐습니다.[4] 이 공고는 Rust도 함께 적었습니다.[1] CDN 프록시는 요청이 아주 많아 언어 효율이 비용이 됩니다 — Cloudflare는 C·Lua 프록시를 Rust로 다시 만들며 메모리 안전성과 효율을 이유로 들었습니다.[14]",
@@ -262,6 +282,45 @@
     "rust-book-ko",
     "tokio-tutorial",
     "effective-modern-cpp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of professional distributed systems experience or experience designing, building, and/ scaling a CDN system.",
+   "short": "분산 시스템 실무 5년 이상, 또는 CDN을 설계·구축·확장해 본 경험 — 둘 중 하나는 있어야 해서.",
+   "why": "업무 첫 줄이 새 CDN 설계, 둘째 줄이 분산 시스템 구축입니다.[2] 같은 팀 일반 공고에서는 두 경험 모두 우대사항(인턴 경험도 인정)인데, 선임 공고에서는 기본 자격으로 올라갔습니다.[1][2] Starlink는 2025년 7월 핵심망을 돌리는 내부 소프트웨어 서비스가 실패해 약 2.5시간 멈춘 적이 있습니다.[9]",
+   "actually": {
+    "intro": "공고가 5년 동안 무엇을 겪었어야 하는지 적지는 않았습니다. 분산 시스템에서 보통 겪는 일의 예입니다.{추론}",
+    "items": [
+     "**연쇄 장애(cascading failure)** — 서버 한 대가 느려지면 요청이 나머지로 몰려 같이 쓰러진다. 부하 덜어내기·재시도 제한으로 막는다.[24]",
+     "**일관 해싱** — 서버가 늘거나 빠져도 요청·연결이 크게 흔들리지 않게 나누는 방법.[16]",
+     "**증상 경보** — 원인 하나하나가 아니라 사용자가 겪는 지연·오류율로 경보를 건다.[23]",
+     "CDN 갈래라면 **캐시 채우기·요청 보내기(steering)**를 운영해 본 경험이 그대로 맞는다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "재시도가 층마다 붙으면 맨 아래가 맞는다",
+     "body": "층마다 실패 시 최대 3번 시도하면 맨 아래 서버가 받는 요청은 층 수만큼 곱해집니다(직접 돌린 출력). SRE 책이 연쇄 장애를 키우는 모양으로 드는 것입니다.[24]",
+     "lang": "python",
+     "code": "for layers in (1, 2, 3):\n    print(f\"{layers} layer(s) x 3 tries -> up to {3 ** layers} requests to the bottom server\")\n# 1 layer(s) x 3 tries -> up to 3 requests to the bottom server\n# 2 layer(s) x 3 tries -> up to 9 requests to the bottom server\n# 3 layer(s) x 3 tries -> up to 27 requests to the bottom server"
+    }
+   ],
+   "how_far": "'또는'이라 둘 중 하나면 됩니다.[2] 선임 자리라 기능을 만든 경험보다 **장애를 겪고 구조를 바꾼 이야기**(무엇이 무너졌고, 무엇을 바꿨고, 숫자가 어떻게 달라졌나)가 중요할 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    9,
+    13,
+    16,
+    23,
+    24
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-book",
+    "netflix-oc",
+    "maglev"
    ]
   },
   {
@@ -1197,5 +1256,6 @@
   "postal": "90250",
   "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
   "note": "공고 근무지는 'Hawthorne, CA'다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [30]. 호손 안에서 이 팀 자리가 어느 건물인지는 확인하지 않았다 {추론}."
- }
+ },
+ "updated_at": "2026-12-16"
 }
