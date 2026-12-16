@@ -17,7 +17,10 @@
   "ats-greenhouse:spacex:8943586002",
   "ats-greenhouse:spacex:8763487002",
   "ats-greenhouse:spacex:8637755002",
-  "ats-greenhouse:spacex:8637756002"
+  "ats-greenhouse:spacex:8637756002",
+  "ats-greenhouse:spacex:8943684002",
+  "ats-greenhouse:spacex:8637712002",
+  "ats-greenhouse:spacex:8927257002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -184,6 +187,34 @@
   },
   {
    "section": "task",
+   "quote": "Engineer well-architected, responsive, performant, and reliable software for Starlink customers and internal users",
+   "short": "Starlink 큰 기업 고객과 사내 영업·운영팀이 쓰는 소프트웨어를 구조 좋고·빠르고·안 멈추게 만든다.",
+   "why": "이 팀(Starlink Enterprise Software)은 Starlink 의 가장 큰 고객 — 재난 대응·교육·운송·통신·건설 같은 수백 개 업종 — 을 위한 화면과 시스템을 만든다고 적었습니다.[65] 사용자가 둘입니다: 단말 수천 대를 관리하는 **고객**, 그리고 영업·운영팀 같은 **사내 사용자**.[65] 같은 묶음의 웹앱 줄과 달리 이 줄은 'web applications' 대신 'software' 라고 쓰고 'reliable(믿을 만한)'을 더했습니다.[42][65]",
+   "actually": {
+    "items": [
+     "**구조(well-architected)** — 화면·API·데이터 층을 나누고, 서비스마다 맡은 일을 하나로 둔다.[48]",
+     "**반응(responsive)·성능(performant)** — 화면 크기 대응과 첫 화면·입력 반응 속도를 숫자(Web Vitals)로 잰다.[33][53]",
+     "**믿을 만함(reliable)** — 재난 대응처럼 끊기면 안 되는 고객이 쓰므로, 장애를 지연·오류율 같은 신호로 빨리 알아챈다.[16][65]{추론}",
+     "**두 사용자** — 고객 화면은 자기 계정 단말만 보이고, 사내 화면은 여러 고객을 가로질러 본다. 권한이 갈린다.[43][65]{추론}"
+    ]
+   },
+   "how_far": "앞의 웹앱 줄(구조·반응형·성능)에 '안 멈추는가'가 더해진 줄로 읽으면 됩니다.{추론} 최소선은 만든 서비스에 지연·오류율 지표와 알림을 붙여 본 경험 하나입니다.[16]",
+   "refs": [
+    16,
+    33,
+    42,
+    43,
+    48,
+    53,
+    65
+   ],
+   "study": [
+    "sre-book",
+    "mdn-responsive"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Develop highly reliable and available software systems for Starlink",
    "short": "고객이 단말 상태를 볼 때 멈추지 않는 시스템 — 일부가 고장 나도 서비스는 이어지게 만든다.",
    "why": "공고는 Starlink 가 수백만 사용자에게 인터넷을 주고, 회사가 위성·단말·그걸 묶는 소프트웨어를 다 만들고 운영한다고 적었습니다.[42] 팀은 위성과 네트워크가 끊임없이 데이터를 흘려보내서 Starlink 용 텔레메트리 저장소를 .NET 5·Kafka·HBase·Docker·Kubernetes 로 새로 만들었다고 말했습니다.[2] 항공·해운 고객은 운항 중에도 단말을 보므로 이 도구가 멈추면 고객 운영이 눈을 잃습니다.{추론}",
@@ -301,6 +332,35 @@
   },
   {
    "section": "task",
+   "quote": "Build excellent frontends for modern browsers",
+   "short": "최신 브라우저에서 도는 화면(프런트엔드)을 잘 만든다 — 고객용 단말 관리 화면과 사내 영업·운영 화면.",
+   "why": "이 팀이 만드는 것 셋 중 둘이 화면입니다 — 고객이 전 세계 수천 대 단말을 관리하는 도구, 그리고 영업·운영팀이 쓰는 사내 화면.[65] 같은 묶음의 다른 공고들은 이 자리에 'TypeScript·React' 같은 기술 이름을 적었는데, 이 공고는 기술을 우대사항('JavaScript 또는 TypeScript 프레임워크')으로 넘기고 '잘 만든다'만 적었습니다.[42][58][65]",
+   "actually": {
+    "items": [
+     "**단말 목록 화면** — 수천 대를 한 표에 그리고, 상태·위치·경보로 거르고 정렬한다. 보이는 줄만 그려야 느려지지 않는다.[65]{추론}",
+     "**상태 표시** — 단말 경보는 직전 15초 안에 한 번이라도 조건이 맞으면 켜진다고 API 문서가 적었다. 화면은 그 정의대로 보여 줘야 한다.[46]",
+     "**불러오는 중·실패·빈 목록** — 화면마다 세 상태를 따로 그린다.{추론}",
+     "**최신 브라우저** — 옛 브라우저용 우회 코드 없이 표준 기능을 쓴다는 뜻으로 읽힌다.{추론}"
+    ]
+   },
+   "how_far": "기본선은 TypeScript 로 표·필터·상세가 있는 화면 하나를 만들고, 로딩·실패 상태와 화면 크기 대응까지 해 본 것입니다.[52][53]{추론} 'excellent' 는 느린 렌더를 측정으로 찾아 고친 사례를 보일 때 가까워집니다.[33]",
+   "refs": [
+    33,
+    42,
+    46,
+    52,
+    53,
+    58,
+    65
+   ],
+   "study": [
+    "react-docs",
+    "ts-handbook",
+    "mdn-responsive"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Full stack application development (our system is a .NET Core micro-service architecture running in Kubernetes with a React and Angular frontend)",
    "short": "Kubernetes 위 .NET Core 마이크로서비스와 React·Angular 화면을 오가며 기능을 끝까지 만든다.",
    "why": "공고가 스택을 직접 적었습니다.[42] 팀은 예전 AngularJS·C#·MSSQL 단일 앱에서 출발해 컨테이너·마이크로서비스로 옮기고 새 앱은 Angular 로 만든다고 말했습니다.[2] React 와 Angular 가 같이 적힌 것은 앱마다 프레임워크가 다르거나 옛 앱과 새 앱이 섞여 있다는 뜻일 수 있습니다.{추론}",
@@ -354,6 +414,37 @@
   },
   {
    "section": "task",
+   "quote": "Design, build, maintain, and debug complex backend systems",
+   "short": "단말 수천 대의 데이터를 고객·사내 화면에 내주는 백엔드를 설계부터 운영·디버깅까지 맡는다.",
+   "why": "팀 소개가 '그 데이터를 내주는 핵심 백엔드 시스템'을 만드는 일을 따로 적었고, 일의 폭을 UI/UX 부터 분산 시스템, 임베디드 소프트웨어와 맞물리는 일까지라고 했습니다.[65] Starlink 가 기업 계정에 주는 공개 API 는 계정·단말·서비스 관리와 텔레메트리(단말이 보내는 상태 숫자) 스트림을 제공합니다.[43][44] 같은 묶음의 Starlink 풀스택 공고는 이 시스템을 'Kubernetes 위 .NET 마이크로서비스'로 적었습니다.[42]",
+   "actually": {
+    "items": [
+     "**설계** — 계정·단말·텔레메트리처럼 일을 나눠 서비스를 만들고, 서비스 사이 약속(API 모양)을 정한다.[48]",
+     "**데이터 흐름** — 텔레메트리 API 는 작은 묶음(최대 1000건, 최대 15초 대기)을 반복해 받는 방식이다. 묶음 단위로 받고 저장하는 쪽을 만든다.[44]",
+     "**한도 지키기** — 공개 API 는 계정당 분당 250건 한도를 넘으면 429 를 돌려준다. 내부 서비스도 몰리는 요청을 비슷하게 막는다.[45]{추론}",
+     "**유지·디버깅** — 운영 중 느려지거나 틀린 값이 나오면 로그·지표·추적(trace)으로 어느 서비스인지 좁힌다.[63]",
+     "**연쇄 장애 막기** — 느린 서비스 하나가 전체를 멈추지 않게 시간 제한·재시도 제한을 건다.[51]"
+    ]
+   },
+   "how_far": "'complex' 라고 겁먹기보다, 서비스 둘 이상이 서로 부르는 백엔드를 만들어 하나를 일부러 느리게 했을 때 나머지가 어떻게 버티는지 확인해 본 경험이 좋은 최소선입니다.[51]{추론} 언어는 우대 줄이 '객체지향 언어' 하나면 된다고 적었습니다.[65]",
+   "refs": [
+    42,
+    43,
+    44,
+    45,
+    48,
+    51,
+    63,
+    65
+   ],
+   "study": [
+    "ms-dotnet-micro",
+    "ddia",
+    "otel-docs"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Focus on continuous monitoring and alerting to foster data-driven business decisions and improve the quality and observability of our systems.",
    "short": "서비스가 잘 도는지 늘 숫자로 지켜보고, 이상하면 알림이 오게 만들어 그 숫자로 결정한다.",
    "why": "이 팀이 만드는 앱 자체가 고객에게 속도·가동 시간·장애·경보를 보여 주는 도구입니다.[58][59] 고객에게 '장애'를 알려 주는 앱이 정작 자기 장애를 모르면 안 되니, 우리 서비스도 같은 수준으로 지켜봐야 합니다.{추론} 'data-driven business decisions' 는 기능을 넣을지 말지를 이용 숫자로 정한다는 뜻으로 읽힙니다.{추론}",
@@ -403,6 +494,28 @@
     58,
     59,
     60
+   ],
+   "study": [
+    "swe-google"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with technical and non-technical partners to drive successful outcomes for the business",
+   "short": "개발자와 영업·운영 같은 비개발 부서 양쪽과 붙어 일하며, 사업에 필요한 결과가 나올 때까지 만든다.",
+   "why": "이 팀은 영업·운영팀이 쓰는 사내 화면을 만들고, 일하는 범위에 임베디드 소프트웨어(단말 안의 프로그램) 쪽과 맞물리는 일이 들어 있습니다.[65] 앞쪽이 비개발(non-technical) 파트너, 뒤쪽이 개발(technical) 파트너로 읽힙니다.{추론} 팀에 프로젝트 매니저가 없어 요구를 듣고 정리하는 일도 개발자 몫입니다.[65]",
+   "actually": {
+    "items": [
+     "**영업** — 큰 고객에게 무엇을 보여 줄 수 있어야 계약이 되는지 듣고 화면·기능으로 옮긴다.[65]{추론}",
+     "**운영** — 고객 단말 문제를 처리하는 사람들이 한 화면에서 상태·경보 기록을 보게 만든다.[46][65]{추론}",
+     "**임베디드·네트워크 팀** — 단말이 보내는 값의 뜻·주기를 맞춘다. 경보 번호→이름 표는 응답 메타데이터가 정답이라고 API 문서가 적었다.[46]",
+     "**요구 정리** — 들은 불편을 화면·API 변경 몇 개로 쪼개고, 끝나면 숫자로 됐는지 확인한다.{추론}"
+    ]
+   },
+   "how_far": "비개발 파트너에게는 기술 용어 대신 '이 화면에서 무엇을 몇 번 누르면 되나'로 말하는 연습이 먼저입니다.{추론} 처음에는 사용자를 직접 만나 지금 방식을 보고, 작은 개선을 빨리 내놓은 뒤 반응을 듣는 것부터입니다.{추론}",
+   "refs": [
+    46,
+    65
    ],
    "study": [
     "swe-google"
@@ -474,6 +587,33 @@
     58,
     59,
     60
+   ],
+   "study": [
+    "swe-google",
+    "eng-review"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with other engineering teams across Starlink to advance our engineering process and culture",
+   "short": "Starlink 안의 다른 개발팀들과 일하는 방식(절차)과 문화를 같이 다듬는다.",
+   "why": "같은 묶음의 다른 공고는 이 자리에 '구조·설계·코드 리뷰' 를 적었는데, 이 공고는 '절차와 문화(process and culture)' 로 넓혔습니다.[58][65] 이 팀의 일은 UI 부터 분산 시스템·임베디드까지 걸쳐 있어 다른 팀과 맞물리는 지점이 많습니다.[65]",
+   "actually": {
+    "items": [
+     "**설계 문서 먼저** — 여러 팀에 걸친 변경은 코드보다 짧은 설계 문서로 먼저 맞춘다.[32]",
+     "**API 약속** — 다른 팀이 주는 데이터의 모양과 바뀔 때 알리는 방식을 정한다. Starlink 공개 API 는 폐기 60일 전에 알린다.[47]",
+     "**리뷰 기준** — 무엇을 보면 승인하는지 팀끼리 기준을 같게 한다.[55]",
+     "**문화** — 장애가 나면 사람 탓보다 무엇이 막혔는지를 적는 회고, 공통 CI 설정 같은 것을 나눈다.[15][32]{추론}"
+    ]
+   },
+   "how_far": "입사 초기에는 다른 팀 설계 문서를 읽고 질문을 남기고, 내 변경이 다른 팀 데이터에 닿으면 그 팀 리뷰를 먼저 받는 습관이면 충분합니다.[55]{추론} '문화'까지 바꾸는 일은 경력이 쌓인 뒤의 몫으로 보입니다.{추론}",
+   "refs": [
+    15,
+    32,
+    47,
+    55,
+    58,
+    65
    ],
    "study": [
     "swe-google",
@@ -744,6 +884,34 @@
   },
   {
    "section": "preference",
+   "quote": "Programming experience in an object-oriented language",
+   "short": "객체지향 언어(C#·Java·Python 등) 하나는 제대로 써 봤으면 좋다 — 언어 이름은 정하지 않았다.",
+   "why": "같은 묶음의 다른 공고는 'Python, C#.NET, Go, Scala, Java' 처럼 이름을 늘어놓았는데 이 공고는 '객체지향 언어' 로만 적었습니다.[1][65] 같은 Starlink 시스템은 .NET 마이크로서비스라고 적혀 있어[42], 실제로 자주 만날 언어는 C# 으로 보입니다.{추론}",
+   "actually": {
+    "items": [
+     "**클래스·인터페이스** — 단말·계정 같은 개념을 클래스로, 바꿔 끼울 부분(저장소·외부 API)은 인터페이스로 둔다.{추론}",
+     "**웹 API 프레임워크** — ASP.NET Core 같은 프레임워크로 요청 검증·인증·DB 접근을 짠다.[48]",
+     "**테스트** — 인터페이스 덕분에 외부 API 를 가짜로 바꿔 끼워 단위 테스트를 쓴다.{추론}"
+    ]
+   },
+   "level": {
+    "basic": "클래스·인터페이스·예외·컬렉션, 단위 테스트 쓰기",
+    "work": "웹 API 프레임워크로 인증·검증·DB 접근, 의존성 주입",
+    "team": "C#(.NET) 서비스 코드를 읽고 고치기"
+   },
+   "how_far": "목록 없이 '하나'만 요구하므로 아는 언어 하나를 깊게 보이면 됩니다.[65] 다른 언어 경력자는 C# 코드를 읽을 줄 알면 첫 몇 달이 편합니다.[42]{추론}",
+   "refs": [
+    1,
+    42,
+    48,
+    65
+   ],
+   "study": [
+    "ms-dotnet-micro"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "1+ years of rigorous experience building single page web applications",
    "short": "페이지를 새로 불러오지 않고 화면 안에서 바뀌는 웹앱(SPA)을 1년 넘게 제대로 만들어 본 경험.",
    "why": "SPA(단일 페이지 애플리케이션)는 HTML 한 장을 받은 뒤 필요한 데이터만 받아 화면을 바꾸는 웹앱입니다.[14] 셔틀 시간표·숙소 요청처럼 자주 바뀌는 화면을 휴대폰에서 빠르게 보이기에 맞습니다.{추론}",
@@ -869,6 +1037,42 @@
    "study": [
     "sys-perf",
     "py-profile"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with large-scale and/or performance-critical application development",
+   "short": "규모가 크거나(단말 수천 대 이상) 속도가 중요한 앱을 만들어 본 경험.",
+   "why": "이 팀은 전 세계 수천 대 Starlink 단말을 관리하는 도구와 그 데이터를 내주는 백엔드를 만든다고 적었습니다.[65] Starlink 공개 API 는 계정당 분당 250건 한도를 두고, 텔레메트리는 단말마다 따로 묻지 않고 최대 1000건씩 묶어 흘려보내는 방식을 씁니다.[44][45]",
+   "actually": {
+    "items": [
+     "**묶어서 받기** — 아래 예시처럼 단말 5,000대를 한 대씩 물으면 한도 때문에 20분이 걸리지만, 1000대씩 묶으면 요청 5건이다.[44][45]",
+     "**느린 쪽을 본다** — 응답 시간은 평균이 아니라 95·99번째 백분위로 잰다.[16]",
+     "**과부하가 번지지 않게** — 시간 제한·재시도 제한·지수 백오프로 연쇄 장애를 막는다.[51]",
+     "**화면 쪽** — 긴 목록은 보이는 줄만 그리고, 첫 화면 속도를 Web Vitals 로 잰다.[33]{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "단말 5,000대 상태 받기: 한 대씩 대 묶음 (파이썬, 계산)",
+     "body": "공개 API 의 계정당 분당 250건 한도[45]와 텔레메트리 묶음 크기 1000[44]으로 계산했습니다. 직접 돌린 출력은 `단말마다 1건: 요청 5000건 → 최소 20분`, `1000대씩 묶음: 요청 5건 → 한도의 2%` 입니다.",
+     "lang": "python",
+     "code": "import math\ndevices = 5000\nper_min = 250            # 계정당 분당 요청 한도\none_by_one = math.ceil(devices / per_min)\nbatch = 1000\nbatched_calls = math.ceil(devices / batch)\nprint(f'단말마다 1건: 요청 {devices}건 → 최소 {one_by_one}분')\nprint(f'1000대씩 묶음: 요청 {batched_calls}건 → 한도의 {batched_calls/per_min:.0%}')"
+    }
+   ],
+   "how_far": "'large-scale **and/or** performance-critical' 이라 둘 중 하나면 됩니다.[65] 큰 서비스 경력이 없으면, 가상 데이터로 부하를 걸어 병목 하나를 측정 → 고침 → 다시 측정한 사례를 숫자와 함께 보이면 됩니다.{추론}",
+   "refs": [
+    16,
+    33,
+    44,
+    45,
+    51,
+    65
+   ],
+   "study": [
+    "sre-book",
+    "ddia",
+    "sys-perf"
    ]
   },
   {
@@ -1080,6 +1284,38 @@
   },
   {
    "section": "preference",
+   "quote": "Front-end experience in a Javascript or Typescript framework",
+   "short": "JavaScript·TypeScript 프레임워크(React·Angular 등)로 화면을 만든 경험 — 이름은 열어 뒀다.",
+   "why": "같은 Starlink 풀스택 공고는 이 줄에 React·Angular 를 적었고 시스템 화면도 둘 다라고 했습니다.[42] 이 공고는 프레임워크 이름을 빼고 'JavaScript 또는 TypeScript 프레임워크' 로만 적었습니다.[65]",
+   "actually": {
+    "items": [
+     "**고객 화면** — 기업 고객이 수천 대 단말의 목록·상태·경보를 보는 화면.[43][65]",
+     "**사내 화면** — 영업·운영팀용 화면.[65]",
+     "**TypeScript** — API 응답 모양을 타입으로 적어 두면, 서버가 바뀌었을 때 화면 코드 어디가 깨지는지 편집기가 알려 준다.[52]"
+    ]
+   },
+   "level": {
+    "basic": "컴포넌트·props·상태, 목록 그리기와 이벤트",
+    "work": "서버 응답 타입, 라우팅·폼·로딩/오류 상태, 컴포넌트 테스트",
+    "team": "수천 줄 단말 표를 느려지지 않게, React·Angular 둘 다 읽기"
+   },
+   "how_far": "하나를 깊게 하고, React·Angular 중 안 써 본 쪽으로 작은 화면 하나를 만들어 보면 충분합니다.{추론} 컴포넌트·상태·타입이 먼저입니다.[26][27][52]",
+   "refs": [
+    26,
+    27,
+    42,
+    43,
+    52,
+    65
+   ],
+   "study": [
+    "react-docs",
+    "angular-docs",
+    "ts-handbook"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Database experience with PostgreSQL, SQL Server, or similar database technologies",
    "short": "PostgreSQL·SQL Server 같은 관계형 DB 로 표를 설계하고 쿼리·트랜잭션을 다뤄 본 경험.",
    "why": "팀의 사내 앱은 MSSQL(SQL Server)에서 출발했고 지금 공고는 PostgreSQL 을 같이 적습니다.[1][2] 예약·출입처럼 숫자가 맞아야 하는 데이터는 트랜잭션으로 지킵니다.[28]",
@@ -1101,6 +1337,44 @@
     2,
     28,
     34
+   ],
+   "study": [
+    "pg-docs",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with relational databases",
+   "short": "관계형 DB(PostgreSQL·SQL Server 등)로 표를 설계하고 쿼리를 짜 본 경험.",
+   "why": "같은 묶음 공고들은 'PostgreSQL, SQL Server' 처럼 이름을 적었고 이 공고는 '관계형 DB' 로만 적었습니다.[1][65] 고객 계정·단말·서비스 같은 관리 데이터는 서로 이어진 표로 다루기 좋은 모양입니다 — 공개 API 도 계정 아래 단말·서비스를 두는 구조입니다.[43]{추론}",
+   "actually": {
+    "items": [
+     "**계정별로 가르기** — 고객은 자기 계정 단말만 봐야 한다. 모든 쿼리에 계정 조건이 붙고, 그 열에 인덱스를 둔다.{추론}",
+     "**인덱스** — 아래 예시처럼 인덱스가 없으면 표 전체를 훑고(SCAN), 있으면 바로 찾는다(SEARCH).[34]",
+     "**트랜잭션** — 요금제 변경·단말 이전처럼 여러 표를 같이 바꾸는 일은 한 트랜잭션으로 묶는다.[28]"
+    ]
+   },
+   "level": {
+    "basic": "표·기본키·외래키, JOIN·GROUP BY, 인덱스가 왜 빠른지",
+    "work": "트랜잭션, 실행 계획 읽기, 마이그레이션",
+    "team": "계정마다 수천 대 단말 — 계정 조건이 붙은 쿼리를 빠르게"
+   },
+   "examples": [
+    {
+     "title": "계정별 꺼진 단말 세기: 인덱스 전후 실행 계획 (SQLite, 가상 데이터)",
+     "body": "가상 단말 10만 대를 500개 계정에 나눠 넣고, 한 계정의 꺼진 단말 수를 셌습니다. 직접 돌린 출력은 인덱스 전 `SCAN terminal`(표 전체 훑기), 인덱스 뒤 `SEARCH terminal USING COVERING INDEX ix_terminal_account (account=? AND online=?)`, 결과 `꺼진 단말 6 대` 였습니다. PostgreSQL 이면 EXPLAIN 으로 같은 것을 봅니다.",
+     "lang": "python",
+     "code": "import sqlite3, random\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE terminal(id INTEGER PRIMARY KEY, account TEXT, online INTEGER)')\nrandom.seed(1)\ndb.executemany('INSERT INTO terminal(account, online) VALUES (?, ?)',\n               [(f'ACC-{random.randint(1,500):03d}', random.random() > 0.05) for _ in range(100000)])\nq = \"SELECT count(*) FROM terminal WHERE account = 'ACC-042' AND online = 0\"\nprint(db.execute('EXPLAIN QUERY PLAN ' + q).fetchall()[0][3])\ndb.execute('CREATE INDEX ix_terminal_account ON terminal(account, online)')\nprint(db.execute('EXPLAIN QUERY PLAN ' + q).fetchall()[0][3])\nprint('꺼진 단말', db.execute(q).fetchone()[0], '대')"
+    }
+   ],
+   "how_far": "DB 관리자 수준은 아니고 **자기 기능의 표를 설계하고, 느린 쿼리를 실행 계획으로 고칠 수 있는** 수준이면 됩니다.{추론}",
+   "refs": [
+    1,
+    28,
+    34,
+    43,
+    65
    ],
    "study": [
     "pg-docs",
@@ -1632,6 +1906,13 @@
    "url": "https://boards.greenhouse.io/spacex/jobs/8943684002?gh_jid=8943684002",
    "kind": "posting",
    "note": "Starlink 풀스택 시니어 공고 — 업무 9줄은 비시니어 공고와 같고, 학사+실무 5년 또는 실무 7년, Level 3 기본급 $200,000~$280,000"
+  },
+  {
+   "n": 65,
+   "title": "SpaceX 채용 · Software Engineer (Starlink Enterprise) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8927257002?gh_jid=8927257002",
+   "kind": "posting",
+   "note": "2026-12-16 크롤 원문 확인. Starlink Enterprise Software 팀 — 가장 큰 고객(재난 대응·교육·운송·통신·건설 등)을 위한 화면과 시스템, 전 세계 수천 대 단말 관리 도구·그 데이터를 내주는 핵심 백엔드·영업/운영팀용 사내 화면, UI/UX 부터 분산 시스템·임베디드까지, 프로젝트 매니저 없음. 업무 7·자격 1·우대 8, Level 1 $135,000~$175,000 · Level 2 $155,000~$210,000"
   }
  ],
  "caveat": "공고 본문은 Application Software 팀 공통 문구라 'Spaceport Experience' 팀이 맡는 앱은 적혀 있지 않습니다. 같은 회사 Spaceport 운영·교통·식음 공고(2026-11~12)와 스타베이스 시 출입 안내문으로 '이 조직이 무엇을 운영하나'를 보였고, 거기서 앱이 필요한 자리는 {추론} 으로 표시했습니다. 팀이 직접 말한 자료는 2021년 Stack Overflow Blog 인터뷰 두 편이 거의 전부입니다(발표 영상은 찾지 못해 받은 영상 없음). 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다. 급여·복리후생은 같은 조직의 캘리포니아 공고에서 옮긴 것입니다. 2026-12-11 에 Starlink 풀스택 공고(팰로앨토)를 묶으면서 그 공고에만 있는 업무 7줄·자격 1줄·우대 3줄을 더했습니다 — Starlink 쪽 근거는 공고 본문과 Starlink 공개 API 문서이고, 팀이 직접 말한 자료는 같은 2021년 인터뷰뿐입니다.",
