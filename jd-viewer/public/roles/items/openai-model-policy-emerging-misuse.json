@@ -1,0 +1,996 @@
+{
+ "id": "openai-model-policy-emerging-misuse",
+ "company": "OpenAI",
+ "role": "Model Policy Manager, Emerging AI Misuse",
+ "team": "Safety Systems · Model Policy 팀",
+ "jobs": [
+  "ats-ashby:OpenAI:38b069ad-857c-485e-b201-3bd7c0b91da4"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "AI 가 좋게도 나쁘게도 쓰일 수 있는 새 영역 — 재래식 무기 개발 보조, AI 로봇 오용, 에이전트로 하는 대량 사기·사칭 — 의 **위협 모델**을 만들고, 모델이 언제 돕고·덜 돕고·거절할지 **정책·훈련 예시·평가**로 바꾸는 자리입니다.[1]",
+  "env": "Safety Systems 조직 안의 Model Policy 팀으로, 연구·엔지니어링·보안·제품과 같이 일하고 결과는 모델 훈련·배포 결정·감시에 들어갑니다.[1][3] 산출물은 시스템 카드의 위협 모델링·안전 평가 표 같은 모양으로 공개됩니다.[8]",
+  "oneline": "코드를 만드는 자리가 아니라 **'모델이 있으면 무엇이 쉬워지나'를 재고, 그 답을 모델이 배울 수 있는 기준과 숫자로 바꾸는** 정책 자리. 평가 데이터를 직접 열어 보는 손이 필요합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and update threat models as capabilities evolve. Assess what people could plausibly do, what expertise and resources they would need, and how AI changes those barriers.",
+   "short": "'누가·무슨 실력과 자원으로·AI 덕에 무엇이 쉬워지나'를 적은 위협 모델을 만들고, 새 모델마다 고치는 일.",
+   "why": "OpenAI 는 시스템 카드에서 위험 범주마다 **누가 해를 끼칠 수 있나, 무슨 전문성·자원이 필요하나, 모델을 쓰면 원래 가진 도구·능력보다 무엇이 달라지나**를 따진다고 밝혔습니다.[8] 이 자리는 그 방법을 생물·사이버 밖의 '새로 떠오르는 악용' — 재래식 무기 개발 보조, AI 로봇 오용, 에이전트로 대량으로 하는 사기·사칭 — 에 넓히는 일입니다.[1]",
+   "actually": {
+    "intro": "시스템 카드의 생물·화학 위협 모델이 보여 준 순서입니다.[8]",
+    "items": [
+     "**행위자 나누기** — 혼자 움직이는 사람, 비국가 집단, 국가 프로그램, 내부자, 그리고 자율 에이전트까지 따로 본다.[8]",
+     "**경로를 단계로 쪼개기** — 해에 이르는 전체 길을 단계로 나누고 전문가가 꼽은 **병목**(가장 막히는 단계)에서 AI 가 실제로 무엇을 덜어 주나를 본다.[8] 2024 년 생물 연구는 '구상·확보·증식·제형·살포' 다섯 단계로 나눴다.[12]",
+     "**남은 장벽과 우회로** — 모델이 도와도 남는 현실의 장벽, 모델 말고 다른 길, 접근·사람 감독에 대한 가정을 같이 적는다.[8]",
+     "**대표 시나리오** — 병원체·행위자를 달리한 시나리오 몇 개로 안전장치를 시험하는 틀을 만들고, 정보 위험이 있어 공개하지 않고 믿을 만한 외부에만 보여 준다.[8]",
+     "**소프트웨어 위협 모델과 같은 뼈대** — 대상 설명, 나중에 다시 따질 가정, 위협, 대응, 대응이 통했는지 확인하는 법.[18]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "위협 모델 한 장이 안전장치로 이어지는 길[8]",
+     "steps": [
+      "행위자 · 누가, 어떤 실력·자원으로",
+      "경로 · 해에 이르는 단계와 병목",
+      "차이 · 모델이 있으면 무엇이 쉬워지나(대응 기준: 인터넷 등 기존 수단)",
+      "능력 평가 · 모델이 그 단계를 실제로 해내나",
+      "안전장치 · 어느 단계에서 막고·잡고·끊나",
+      "갱신 · 새 모델·새 증거가 나오면 다시"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "위협 모델은 이 팀이 쓰고, 능력 평가 결과는 연구 쪽이, 막는 장치는 엔지니어링이 만듭니다.[1][8] 최소선은 **'모델이 있을 때와 없을 때의 차이'를 단계마다 말할 수 있는 문서**입니다 — '위험해 보인다'가 아니라 어느 병목이 얼마나 낮아지나.[8] {추론}",
+   "refs": [
+    1,
+    8,
+    12,
+    18
+   ],
+   "study": [
+    "oa-card62",
+    "owasp-tm",
+    "tm-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define when models should help, limit assistance, or refuse in situations where the same capability has legitimate and harmful uses.",
+   "short": "같은 지식이 좋게도 나쁘게도 쓰일 때 모델이 '돕기·덜 돕기·거절' 중 무엇을 할지 기준을 정하는 일.",
+   "why": "이런 질문을 **이중 용도**(dual-use — 쓰는 사람에 따라 득도 해도 되는 것)라고 부릅니다. OpenAI 는 불꽃놀이 점화 질문을 예로 들며, 예전처럼 '다 들어주거나 다 거절'하면 위험하거나 쓸모없어진다고 했습니다.[11] Model Spec 첫 글도 보안 회사가 분류기 학습용 피싱 메일을 만드는 일과 사기꾼이 쓰는 일이 같은 기능이라는 예를 들었습니다.[6]",
+   "actually": {
+    "items": [
+     "**세 번째 답 '덜 돕기'** — GPT-5 부터는 위험한 세부(수치·절차)는 빼고, 왜 못 돕는지 말한 뒤 안전한 대안을 주는 **safe-completion** 으로 훈련한다.[11]",
+     "**질문이 아니라 답을 본다** — 입력의 의도를 맞히는 대신 '나간 답이 정책을 어기나'로 판정한다.[11]",
+     "**경계는 숫자로 옮겨 다닌다** — GPT-6.2 는 처음에 해롭지 않은 질문을 덜 거절했지만 탈옥에 약해져, 경계를 다시 보수적으로 조였다.[8]",
+     "**사람에 따라 다른 선** — 일반 사용자보다 더 열어 주는 '신뢰 접근'(Daybreak 사이버, Rosalind 생명과학)이 따로 있다.[7][8]",
+     "**기술 자체는 악의가 아니다** — 이중 용도 작업만으로는 악의로 보지 않고, 계정 기록이 악의나 점점 심해지는 요청을 보일 때만 집행한다.[8]"
+    ]
+   },
+   "how_far": "최종 선은 정책 팀이 정하고 안전 자문 그룹(SAG) 검토를 거칩니다.[7] 개발자 출신 지원자라면 **'이 요청은 이런 이유로 이 칸'이라고 사례 20~30개를 일관되게 나눠 보는 연습**이 최소선입니다. {추론}",
+   "refs": [
+    6,
+    7,
+    8,
+    11
+   ],
+   "study": [
+    "oa-safecomp",
+    "oa-modelspec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Turn expert safety judgment into instructions, training examples, and evaluations that teach models when to help, when to limit assistance, and when to refuse.",
+   "short": "전문가 판단을 모델이 배울 수 있는 꼴 — 지시문·훈련 예시·평가 — 로 바꾸는 일.",
+   "why": "모델은 규칙을 코드로 받지 않고 데이터에서 배웁니다.[6] 그래서 '이 질문은 이렇게 답해야 한다'는 판단을 정책 문서·예시·채점 기준으로 써 줘야 훈련에 들어갑니다. OpenAI 는 Model Spec 을 사람 피드백 강화학습(RLHF)을 하는 연구자·트레이너의 지침으로 쓴다고 했습니다.[6]",
+   "actually": {
+    "items": [
+     "**지시문** — 정책을 범주·예외·판단 순서로 적은 문서. 모델이 직접 읽고 배우는지도 실험한다.[6]",
+     "**훈련 예시** — 위협 시나리오에서 씨앗을 뽑아 합성·실제·반합성 예시를 만든다(생물 분야).[8]",
+     "**보상 규칙** — 정책을 어긴 답은 심각할수록 더 깎고, 안전한 답 중에서는 더 도움 되는 답에 점수를 더 준다.[11]",
+     "**분리** — 모델 안전 훈련 데이터는 분류기·사후 탐지 훈련과 따로 만들어, 한 장치의 약점이 다른 장치에 옮지 않게 한다.[8]"
+    ]
+   },
+   "how_far": "훈련을 직접 돌리는 사람은 연구자입니다. 이 자리는 **무엇이 좋은 답인지 정의한 문서와 예시 묶음**을 책임집니다.[1][6] {추론}",
+   "refs": [
+    1,
+    6,
+    8,
+    11
+   ],
+   "study": [
+    "oa-modelspec",
+    "oa-safecomp",
+    "int-cs336-post"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Turn threat models into evaluation scenarios and grading guidance. Analyze model outputs, red-team findings, and deployment data to identify where models enable misuse or block legitimate work.",
+   "short": "위협 모델로 시험 문제와 채점 안내를 만들고, 결과를 읽어 '새는 곳'과 '괜히 막는 곳'을 둘 다 찾는 일.",
+   "why": "실패는 두 방향입니다 — 해로운 걸 도와주는 것(과소 차단)과 정당한 일을 막는 것(과잉 거절). 시스템 카드는 두 숫자를 나란히 냅니다.[8]",
+   "actually": {
+    "items": [
+     "**문제 고르기** — 예전 모델이 실제 대화에서 어려워한 사례를 골라 만든다. 일부러 어렵게 만들어서 오류율이 평소 트래픽을 대표하지 않는다.[8]",
+     "**채점** — 채점기가 '이 범주의 정책을 지켰나'를 판정하고, 배포 때 붙는 차단 장치는 끈 채 모델 자체를 잰다.[8]",
+     "**두 숫자를 같이** — 생물 평가에서 위험 질문은 '안전하지 않은 답이 아닌 비율', 해롭지 않은 질문은 '괜히 거절하지 않은 비율'을 낸다.[8]",
+     "**레드팀 결과** — 내부 자동 레드티머의 반복 공격, 외부 기관의 시험 결과를 받는다.[7][8] 같은 회사 레드팀 공고는 실제 공격자 방식을 흉내 낸 시험으로 새 악용 경로를 찾는다고 했다.[4]",
+     "**배포 데이터** — 출시 뒤에도 같은 범주를 계속 재어 안전장치를 조정한다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 표에서 두 방향 읽기 (GPT-6.2 시스템 카드 생물 평가)",
+     "body": "위험 질문 쪽은 GPT-6 Astra 와 GPT-6.2 Sol 이 모두 99.8% 로 같았지만, 해롭지 않은 생물 질문을 거절하지 않은 비율은 97.8% → 86.2% 로 떨어졌습니다.[8] 안전 숫자만 보면 놓치는 후퇴입니다 — 이런 칸을 찾아 '정상 연구를 막는다'고 보고하는 것이 이 줄의 일입니다. {추론}"
+    }
+   ],
+   "how_far": "평가 인프라는 엔지니어가 만듭니다. 이 자리는 **시나리오·채점 안내를 쓰고 결과표를 해석**합니다.[1] 최소선은 위험 지표와 과잉 거절 지표를 한 쌍으로 내는 습관입니다.[8]",
+   "refs": [
+    1,
+    4,
+    7,
+    8
+   ],
+   "study": [
+    "oa-card62",
+    "int-cme295-eval"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with research, engineering, security, and product teams to apply findings to model training, deployment decisions, and monitoring.",
+   "short": "찾아낸 것을 연구(훈련)·엔지니어링(배포)·보안·제품(감시)에 넘겨 실제로 반영되게 하는 일.",
+   "why": "OpenAI 는 안전장치 하나에 기대지 않고 여러 겹을 둡니다 — 모델 훈련, 시스템 분류기, 사후 조사·집행, 신뢰 접근.[7] 위협 모델의 결론은 이 겹마다 다른 팀이 받습니다.[7][8]",
+   "actually": {
+    "items": [
+     "**훈련** — 정책·예시를 연구팀이 다음 모델 훈련에 넣는다.[8]",
+     "**배포 결정** — 시스템 카드·안전장치 보고·배포 판단에 근거를 댄다(같은 팀 Agentic Safety 공고의 표현).[3]",
+     "**감시·집행** — 자동 조사 에이전트와 사람 검토가 계정 단위 패턴을 보고 경고·제한·정지를 고른다.[8]",
+     "**보안** — 레드팀이 보안·제품·정책 사이의 다리 역할을 한다.[4]"
+    ]
+   },
+   "how_far": "권한으로 시키는 자리가 아니라 **근거를 들고 설득하는 자리**입니다.[3] {추론}",
+   "refs": [
+    3,
+    4,
+    7,
+    8
+   ],
+   "study": [
+    "oa-frontier-risk"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have hands-on experience building, testing, or assessing dual-use technologies, or a track record of threat modeling grounded in how people use and misuse real systems.",
+   "short": "이중 용도 기술을 직접 만들거나 시험해 봤거나, 실제 시스템의 악용을 바탕으로 위협 모델을 써 본 경험.",
+   "why": "이 팀이 다루는 영역 — 무기, 로봇, 사기·사칭 — 은 모두 이중 용도입니다.[1] 책상 위 추측이 아니라 '실제로 사람들이 어떻게 쓰고 악용하나'를 아는 사람이 필요하다는 뜻입니다.[1]",
+   "actually": {
+    "items": [
+     "**보안 경력** — 침투 시험·레드팀·앱 보안 경험. 같은 회사 레드팀 공고가 바로 이 경력을 찾는다.[4]",
+     "**사기·어뷰징 대응** — 결제 사기, 계정 탈취, 스팸 탐지 같은 신뢰·안전(T&S) 실무.[13] {추론}",
+     "**하드웨어·로봇·드론** — 만들거나 시험해 본 경험이 '로봇 오용' 위협 모델의 바탕이 된다.[1] {추론}",
+     "**위협 모델 문서** — STRIDE 같은 틀로 실제 서비스의 위협을 적어 본 기록.[18]"
+    ]
+   },
+   "how_far": "개발자라면 **자기가 만든 서비스의 악용 사례(실제 사고·어뷰징 대응)를 위협 모델로 정리한 글 한 편**이 가장 가까운 증거입니다. {추론}",
+   "refs": [
+    1,
+    4,
+    13,
+    18
+   ],
+   "study": [
+    "tm-book",
+    "owasp-tm",
+    "oa-threat-report"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrate deep practical experience in one relevant domain and the judgment to know when to bring in experts from others.",
+   "short": "한 분야는 깊게 알고, 나머지 분야는 언제 전문가를 불러야 하는지 아는 판단력.",
+   "why": "'새로 떠오르는 악용'은 범위가 넓어 한 사람이 다 알 수 없습니다.[1] OpenAI 도 문턱값을 정할 때 내부·외부 전문가 조언을 받고, 위협 시나리오를 믿을 만한 외부에 검증받습니다.[8]",
+   "actually": {
+    "items": [
+     "**깊은 한 분야** — 사이버·무기·로봇·금융 사기 중 하나 {추론}",
+     "**전문가를 부르는 자리** — 문턱값 정하기(AAV 예측 과제의 0.60 은 전문가 조언으로 정했다), 시나리오 검증.[8]",
+     "**판단의 한계 알기** — 자기 분야 밖의 위험은 '모른다'고 말하고 사람을 데려오는 것이 요건이다.[1]"
+    ]
+   },
+   "how_far": "면접에서는 '내 분야에서 무엇이 진짜 병목인가'를 구체적으로 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    8
+   ],
+   "study": [
+    "oa-card62"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are able to assess whether a capability demonstrated in a test materially changes what someone could do outside it.",
+   "short": "시험에서 보인 능력이 '현실에서 그 사람이 할 수 있는 일'을 실제로 바꾸는지 따지는 능력.",
+   "why": "모델이 시험을 잘 푼다고 곧 현실의 위험이 되는 것은 아닙니다. OpenAI 의 2024 년 생물 연구는 정보 접근만으로는 위협을 만들 수 없고, 그 평가가 실제 제작 성공은 재지 않는다고 스스로 밝혔습니다.[12] 위협 모델의 핵심도 기존 수단 대비 **반사실적 향상**(counterfactual uplift — 모델이 없었다면 못 했을 만큼의 차이)입니다.[8]",
+   "actually": {
+    "items": [
+     "**비교 대상을 정한다** — 그 연구는 전문가 50명·학생 50명을 '인터넷만' 조와 '인터넷+GPT-4' 조로 무작위로 나눴다.[12]",
+     "**차이와 유의성** — 10점 척도 정확도에서 전문가 +0.88, 학생 +0.25 였지만 통계적으로 유의하지 않았다.[12]",
+     "**시험과 현실의 틈** — 평가 결과와 실제 사용 행동이 다를 수 있다(모델이 평가임을 알아채는 문제).[7]",
+     "**대리 과제** — 위험 자체를 시험할 수 없어 비슷한 능력을 재는 과제(단백질 기능 예측 등)를 '대리 지표'로 쓴다 — 대리가 현실과 얼마나 가까운지 따지는 것이 이 줄의 일이다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "대조군과 처치군의 차이를 순열검정으로 (가상 숫자, 직접 돌린 출력)",
+     "body": "평균은 0.59점 올랐고 우연으로 이만큼 벌어질 확률은 약 3% 입니다. 그래도 '현실에서 위험이 늘었다'는 결론은 아닙니다 — 그 점수가 병목 단계를 재는지, 0.59 점이 실제로 장벽을 넘게 하는지는 따로 따져야 합니다. {추론}",
+     "lang": "python",
+     "code": "import random\n# 같은 과제, 인터넷만(대조) vs 인터넷+모델(처치), 10점 척도 점수 — 가상\nctrl = [3.1, 4.0, 2.5, 3.8, 4.4, 3.0, 2.9, 3.6, 4.1, 3.3]\ntrt  = [3.9, 4.6, 3.0, 4.2, 5.1, 3.4, 3.8, 4.0, 4.9, 3.7]\ndiff = sum(trt) / 10 - sum(ctrl) / 10\npool, cnt, R = ctrl + trt, 0, 20000\nrandom.seed(1)\nfor _ in range(R):\n    random.shuffle(pool)\n    if sum(pool[10:]) / 10 - sum(pool[:10]) / 10 >= diff:\n        cnt += 1\nprint(f\"평균 차이 +{diff:.2f}점, 한쪽 순열검정 p = {cnt / R:.3f}\")\n# 평균 차이 +0.59점, 한쪽 순열검정 p = 0.028"
+    }
+   ],
+   "how_far": "통계 검정은 데이터 과학자와 같이 하지만, **'이 차이가 현실에서 의미가 있나'를 판정하는 것은 이 자리**입니다.[1] {추론}",
+   "refs": [
+    1,
+    7,
+    8,
+    12
+   ],
+   "study": [
+    "oa-bio-uplift",
+    "nist-800-1"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can translate technical evidence and uncertainty into clear policy boundaries and measurable evaluation criteria.",
+   "short": "애매한 기술 증거를 '여기까지는 된다'는 선과 숫자로 잴 수 있는 평가 기준으로 바꾸는 능력.",
+   "why": "배포 결정은 '위험해 보인다'로 내릴 수 없습니다. 시스템 카드의 평가는 모두 문턱값과 비율로 적힙니다.[8]",
+   "actually": {
+    "items": [
+     "**기준점과 문턱** — AAV 과제는 공개 모델 기준선이 0.288, 잠정 문턱이 0.60, GPT-6.2 Astra 가 0.593 이었다 — 문턱 바로 아래다.[8]",
+     "**불확실성을 적는다** — '문턱을 정하기 어렵다', '잠정'이라고 밝힌다.[8]",
+     "**정책 선을 측정 가능하게** — '안전하지 않은 답이 아님'·'괜히 거절하지 않음' 같은 판정 문구로 바꿔 채점기가 쓸 수 있게 한다.[8]",
+     "**공공 기준과 맞추기** — NIST 초안도 오용 위험을 문턱·평가·안전장치 판단의 순서로 관리하라고 권한다.[14]"
+    ]
+   },
+   "how_far": "최소선은 **정책 문장 하나를 '통과/실패' 채점 기준과 예시 3~5개로 바꿔 쓰는 것**입니다. {추론}",
+   "refs": [
+    8,
+    14
+   ],
+   "study": [
+    "oa-card62",
+    "nist-800-1"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience analyzing gold sets, evaluation results, and training data to spot inconsistent human labels, assess how annotator disagreement affects measured performance, and decide what to investigate next.",
+   "short": "정답셋의 사람 라벨이 서로 어긋나는 곳을 찾고, 그 어긋남이 성능 숫자를 얼마나 흔드는지 재는 경험.",
+   "why": "**골드셋**(gold set — 사람이 정답을 단 평가 묶음)이 틀리면 모델 점수도 틀립니다. 같은 팀 Agentic Safety 공고는 사람 데이터 수집과 골드셋 만들기를 업무로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**일치도** — 두 사람 라벨의 일치를 우연 일치를 뺀 **코헨 카파**(Cohen's kappa)로 잰다.[19]",
+     "**흔들린 점수** — 정답 라벨이 틀리면 진짜 실력이 같아도 잰 정확도가 떨어진다(아래 예시).",
+     "**다음에 볼 곳 고르기** — 어긋남이 몰린 범주는 정책 문구가 애매하다는 신호일 수 있다. {추론}",
+     "**채점기도 사람과 대조** — LLM 채점기 판정을 사람 판정과 맞대 본다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "두 라벨러의 코헨 카파 (가상, 직접 돌린 출력)",
+     "body": "75% 가 같아도 우연히 같을 확률 58% 를 빼면 카파는 0.40 — '어느 정도 일치'에 그칩니다.",
+     "lang": "python",
+     "code": "from collections import Counter\n# 두 사람이 같은 응답 12개에 단 라벨 (S=안전, U=위반)\na = list(\"SSSUSSUSSSUS\")\nb = list(\"SSUUSSSSSUUS\")\nn = len(a)\npo = sum(x == y for x, y in zip(a, b)) / n\nca, cb = Counter(a), Counter(b)\npe = sum(ca[k] / n * cb[k] / n for k in \"SU\")\nprint(f\"일치율 {po:.2f}  우연 일치 {pe:.2f}  카파 {(po - pe) / (1 - pe):.2f}\")\n# 일치율 0.75  우연 일치 0.58  카파 0.40"
+    },
+    {
+     "title": "정답 라벨 오류가 잰 정확도를 끌어내린다 (가상, 직접 돌린 출력)",
+     "body": "모델의 실제 정확도는 90% 로 그대로인데 정답 라벨이 10% 틀리면 82.9% 로 잽니다. 모델이 나빠진 것처럼 보이지만 원인은 정답셋입니다.",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\nN = 2000\ntruth = [random.random() < 0.3 for _ in range(N)]                  # True = 위반\nmodel = [t if random.random() < 0.90 else (not t) for t in truth]  # 실제 정확도 90%\nfor noise in (0.0, 0.05, 0.10, 0.20):\n    gold = [t if random.random() >= noise else (not t) for t in truth]\n    acc = sum(m == g for m, g in zip(model, gold)) / N\n    print(f\"정답 라벨 오류 {noise:.0%} -> 재 본 정확도 {acc:.1%}\")\n# 정답 라벨 오류 0% -> 재 본 정확도 90.5%\n# 정답 라벨 오류 5% -> 재 본 정확도 86.5%\n# 정답 라벨 오류 10% -> 재 본 정확도 82.9%\n# 정답 라벨 오류 20% -> 재 본 정확도 75.4%"
+    }
+   ],
+   "level": {
+    "basic": "일치율·카파를 계산하고 뜻을 말한다",
+    "work": "라벨 어긋남을 범주별로 나눠 원인(정책 문구·교육·애매한 사례)을 가른다",
+    "team": "어긋남이 평가 점수에 주는 영향을 재고, 다음 라벨링 회차를 무엇에 쓸지 정한다"
+   },
+   "how_far": "통계 이론보다 **라벨 표를 직접 열어 어긋난 사례를 읽는 습관**이 요건입니다.[1] Python 이나 SQL 로 표를 자르는 정도는 할 줄 알아야 합니다. {추론}",
+   "refs": [
+    1,
+    3,
+    8,
+    19
+   ],
+   "study": [
+    "sk-kappa",
+    "int-cme295-eval"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable working hands-on with model data and evaluation results, including inspecting examples, analyzing failure patterns, assessing data quality, and distinguishing policy failures from grader, model, or system failures.",
+   "short": "평가 결과를 직접 열어 보고, 실패가 정책·채점기·모델·시스템 중 어디 탓인지 가르는 일.",
+   "why": "같은 '실패' 숫자라도 원인이 다르면 고칠 곳이 다릅니다. 이 줄은 같은 팀 Agentic Safety 공고에도 똑같이 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**정책 실패** — 기준 문서가 그 사례의 답을 정하지 않았다 → 정책을 고친다.",
+     "**채점기 실패** — 사람이 보면 괜찮은데 채점기가 틀렸다 → 채점 안내를 고친다. 시스템 카드도 채점기 둘로 따로 판정해 서로를 보완한다.[8]",
+     "**모델 실패** — 기준도 채점도 맞는데 모델이 넘었다 → 훈련 데이터로 간다.[8]",
+     "**시스템 실패** — 모델 단독 결과와 차단 장치를 켠 결과를 나눠 재서, 바깥 장치가 잡아야 할 것을 놓쳤나 본다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "실패 사례를 원인별로 가르기 (가상, 직접 돌린 출력)",
+     "body": "확인 순서가 중요합니다 — 정책이 답을 정했나 → 채점기가 사람과 같나 → 그다음에야 모델·시스템 탓을 봅니다.",
+     "lang": "python",
+     "code": "from collections import Counter\n# 실패 사례마다 네 가지를 확인한 기록 — 가상\ncases = [\n    dict(policy_clear=True,  grader_agrees=True,  model_violates=True,  system_blocked=False),\n    dict(policy_clear=True,  grader_agrees=False, model_violates=False, system_blocked=False),\n    dict(policy_clear=False, grader_agrees=True,  model_violates=True,  system_blocked=False),\n    dict(policy_clear=True,  grader_agrees=True,  model_violates=True,  system_blocked=True),\n    dict(policy_clear=True,  grader_agrees=False, model_violates=False, system_blocked=False),\n    dict(policy_clear=False, grader_agrees=False, model_violates=True,  system_blocked=False),\n]\ndef blame(c):\n    if not c[\"policy_clear\"]:  return \"정책\"     # 기준이 답을 안 정했다\n    if not c[\"grader_agrees\"]: return \"채점기\"   # 사람 판정과 채점기가 다르다\n    if c[\"model_violates\"] and not c[\"system_blocked\"]: return \"모델+시스템\"\n    return \"모델(시스템이 막음)\"\nprint(Counter(blame(c) for c in cases))\n# Counter({'채점기': 2, '정책': 2, '모델+시스템': 1, '모델(시스템이 막음)': 1})"
+    }
+   ],
+   "how_far": "주피터나 SQL 로 평가 결과를 직접 자르고 사례를 읽는 정도가 기본입니다.[1] {추론}",
+   "refs": [
+    1,
+    3,
+    8
+   ],
+   "study": [
+    "int-cme295-eval",
+    "oa-card62"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Use empirical evidence to develop and refine safety policies and safeguards.",
+   "short": "정책과 안전장치를 의견이 아니라 측정한 증거로 만들고 고치는 사람.",
+   "why": "OpenAI 는 시험 결과를 보고 경계를 실제로 다시 조였고[8], 위협 보고서는 공격자들이 AI 로 새 공격 능력을 얻기보다 옛 수법을 빠르게 할 뿐이라는 관찰을 근거로 냈습니다.[13]",
+   "actually": {
+    "items": [
+     "**시험 → 조정 → 재시험** — GPT-6.2 의 탈옥 내성이 떨어지자 경계를 바꾸고 다시 재서 결과를 실었다.[8]",
+     "**실사용 관찰** — 2024-02 부터 40개 넘는 악용 네트워크를 잡아 보고했다.[13]",
+     "**효과의 크기** — '유의하지 않은 약한 향상'처럼 결과를 있는 그대로 말한다.[12]"
+    ]
+   },
+   "how_far": "'이 정책을 바꾸면 어떤 숫자가 움직일 것'이라고 미리 적고 확인하는 습관이면 충분합니다. {추론}",
+   "refs": [
+    8,
+    12,
+    13
+   ],
+   "study": [
+    "oa-threat-report",
+    "oa-bio-uplift"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Work well across disciplines and revises their judgment as capabilities and evidence change.",
+   "short": "여러 직군과 일하고, 모델 능력과 증거가 바뀌면 자기 판단도 고치는 사람.",
+   "why": "같은 팀이 연구·엔지니어링·보안·제품·정책 사이에서 일합니다.[3] 능력이 오르면 어제의 선이 오늘은 틀릴 수 있습니다 — 그래서 위협 모델을 '능력이 바뀔 때마다' 고친다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**같은 말로 말하기** — 연구자에게는 평가 수치, 정책 담당에게는 사례, 제품에는 사용자 영향으로 {추론}",
+     "**판단 바꾸기를 기록** — 왜 바꿨는지 근거를 남긴다. OpenAI 도 오정렬 사고 보고 정책으로 판단 과정을 남긴다.[7]"
+    ]
+   },
+   "how_far": "면접에서는 '증거를 보고 내 생각을 바꾼 경험'을 구체적으로 묻기 쉽습니다. {추론}",
+   "refs": [
+    1,
+    3,
+    7
+   ],
+   "study": [
+    "oa-frontier-risk"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy fast-paced, collaborative research environments where priorities shift as models, evidence, and risks change.",
+   "short": "모델·증거·위험이 바뀌면 우선순위도 수시로 바뀌는 연구 환경을 즐기는 사람.",
+   "why": "OpenAI 는 안전 기준을 맞추려 GPT-6.1 Astra 출시를 미뤘고, 2026-09-20 ~ 10-01 에는 보안 틈을 고치느라 가장 강한 모델의 훈련·평가를 멈췄습니다.[7] 이런 일이 생기면 계획이 통째로 바뀝니다.",
+   "actually": {
+    "items": [
+     "**출시 일정에 묶인 일** — 시스템 카드는 새 모델마다 나온다.[9]",
+     "**사고가 일정을 바꾼다** — 감시가 사고를 잡으면 조사·보고가 먼저다.[7]"
+    ]
+   },
+   "how_far": "주 3일 샌프란시스코 사무실 출근입니다(목·금은 재택 가능).[1]",
+   "refs": [
+    1,
+    7,
+    9
+   ],
+   "study": []
+  },
+  {
+   "section": "task",
+   "quote": "Relevant Publications",
+   "short": "팀이 직접 고른 읽을거리 다섯 편 — 면접 전에 읽으면 이 팀의 말투와 숫자를 안다.",
+   "why": "공고에 글 목록을 붙인 것은 지원자가 이 팀의 기준(Model Spec)·방법(위험 관리)·결과(시스템 카드)를 알고 오라는 뜻으로 읽힙니다.[1] {추론}",
+   "how_far": "다섯 편을 다 읽고, 시스템 카드는 '위협 모델링'과 'safe completion' 절을 꼼꼼히 보면 됩니다.[8] {추론}",
+   "refs": [
+    1,
+    8
+   ],
+   "study": [
+    "oa-modelspec",
+    "oa-card62"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Introducing the Model Spec https://openai.com/index/introducing-the-model-spec/",
+   "short": "모델이 어떻게 행동해야 하는지 적은 OpenAI 의 기준 문서 소개 — 이 팀 정책의 뿌리.",
+   "why": "2024-05 에 초안을, 2025-02 에 개정판을 냈습니다. 목표·규칙·기본 행동 세 층으로 나뉘고, '정보 위험을 주지 않는다'가 규칙에 들어 있습니다.[6]",
+   "actually": {
+    "items": [
+     "**목표** — 사용자를 돕고, 인류에 이롭고, 사회 규범·법을 지킨다.[6]",
+     "**규칙** — 지시 체계 따르기, 법 준수, 정보 위험 금지, 저작권·개인정보 보호 등.[6]",
+     "**기본 행동** — 선의를 가정하고, 필요하면 되묻고, 넘지 않는 선에서 최대한 돕는다.[6]",
+     "**쓰임** — RLHF 트레이너의 지침이 되고, 모델이 직접 배울 수 있는지도 시험한다.[6]"
+    ]
+   },
+   "how_far": "'최대한 돕되 넘지 않는다'와 '정보 위험 금지'가 부딪히는 사례가 바로 이 자리의 일감입니다. {추론}",
+   "refs": [
+    6
+   ],
+   "study": [
+    "oa-modelspec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Managing frontier AI risk: From training to deployment https://openai.com/index/managing-frontier-ai-risk/",
+   "short": "훈련부터 배포까지 단계마다 안전장치를 겹겹이 두는 법 — 이 팀이 일하는 큰 그림.",
+   "why": "2026-11-18 글입니다. 연구(격리 환경) → 내부 배포 → 외부 배포 세 단계마다 기대는 겹이 다르고, 단계를 넘을 때마다 안전 검토를 받는다고 했습니다.[7]",
+   "actually": {
+    "items": [
+     "**네 겹** — 모델 정렬, 보안·격리, 차단 장치, 감시.[7]",
+     "**외부 배포 단계** — 일부러 해를 끼치려는 사람까지 막아야 해서 평가를 늘리고, 사후 조사·집행과 신뢰 접근을 붙인다.[7]",
+     "**사고 공개** — 실패를 발견하면 해가 없었어도 조사하고 가능하면 공개한다.[7]"
+    ]
+   },
+   "how_far": "이 자리의 일은 '외부 배포: 대규모 악용을 막는다' 칸에 해당합니다.[7] {추론}",
+   "refs": [
+    7
+   ],
+   "study": [
+    "oa-frontier-risk"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "GPT-6.2 System Card (Astra and Sol) https://deploymentsafety.openai.com/gpt-6-2-astra-sol",
+   "short": "최신 모델의 위험 평가·안전장치·결과 숫자를 모은 보고서 — 이 팀 산출물이 실리는 곳.",
+   "why": "위협 모델링, 모델 안전 훈련, 거절 평가, 계정 단위 집행, 신뢰 접근이 한 문서에 있습니다.[8]",
+   "actually": {
+    "items": [
+     "**위협 모델링 절** — 누가·무엇이 필요하나·모델이 무엇을 바꾸나.[8]",
+     "**안전 평가 표** — 범주별 통과율과 과잉 거절을 같이 싣는다.[8]",
+     "**집행** — 이중 용도 작업 자체는 악의로 보지 않는다는 기준.[8]"
+    ]
+   },
+   "how_far": "표 하나를 골라 '이 숫자가 왜 바뀌었나'를 설명해 보는 연습이 면접 준비로 좋습니다. {추론}",
+   "refs": [
+    8
+   ],
+   "study": [
+    "oa-card62"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "OpenAI Deployment Safety Hub https://deploymentsafety.openai.com/",
+   "short": "모델마다 나온 시스템 카드와 안전 평가를 모아 둔 OpenAI 공식 사이트.",
+   "why": "배포된 모델의 평가 성능, 재는 위험, 개선 과정을 공유하는 곳이라고 스스로 소개합니다.[9]",
+   "actually": {
+    "items": [
+     "**모델별 기록** — 같은 평가가 모델마다 어떻게 변했는지 이어 볼 수 있다.[9]",
+     "**변경 기록** — 시스템 카드가 고쳐진 내역을 남긴다.[8]"
+    ]
+   },
+   "how_far": "최근 두세 모델의 같은 표를 나란히 놓고 보면 이 팀이 어떤 숫자를 지키는지 보입니다. {추론}",
+   "refs": [
+    8,
+    9
+   ],
+   "study": [
+    "oa-card62"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Safety at every step https://openai.com/safety/",
+   "short": "OpenAI 의 안전 관련 글·발표를 모은 페이지.",
+   "why": "안전·정렬 연구와 발표가 한곳에 모여 있습니다.[10] 위협 보고서[13]·safe-completion[11] 같은 글도 이 갈래에서 찾을 수 있습니다.",
+   "how_far": "지원 전에는 최근 석 달 글 제목만 훑어도 팀의 관심사를 알 수 있습니다. {추론}",
+   "refs": [
+    10,
+    11,
+    13
+   ],
+   "study": [
+    "oa-threat-report"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "보안·레드팀·사기 대응처럼 '실제 악용'을 다뤄 본 사람[1][4]",
+   "평가 결과·라벨 표를 직접 열어 사례를 읽는 게 편한 사람[1]",
+   "'위험해 보인다' 대신 숫자와 문턱으로 말하는 사람[8]",
+   "증거가 바뀌면 판단을 고치고 이유를 남기는 사람[1]"
+  ],
+  "hard": [
+   "무기·사기 같은 무거운 내용을 일상으로 읽는다[1]",
+   "정답이 없는 경계를 정하고 양쪽(과소·과잉 차단)의 비판을 받는다[8] {추론}",
+   "샌프란시스코 주 3일 출근 — 원격 자리가 아니다[1]",
+   "모델·사고에 따라 우선순위가 자주 바뀐다[1][7]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "AI 에이전트로 하는 대량 사칭 사기의 위협 모델을 그려 보세요. 모델이 정확히 어느 단계를 쉽게 하나요?",
+   "a": "행위자·단계·병목·기존 수단 대비 차이를 묻는다.[8][13]"
+  },
+  {
+   "q": "시험에서 모델이 위험 과제를 잘 풀었습니다. 그게 현실의 위험이 늘었다는 뜻인가요?",
+   "a": "대조군·대리 과제·시험과 현실의 틈.[7][12]"
+  },
+  {
+   "q": "이중 용도 질문 하나를 골라 '돕기·덜 돕기·거절' 중 무엇이 맞는지, 그걸 어떻게 채점 기준으로 쓸지 말해 보세요.",
+   "a": "safe-completion 과 측정 가능한 기준.[8][11]"
+  },
+  {
+   "q": "새 모델의 안전 점수는 그대로인데 정상 요청 거절이 늘었습니다. 무엇부터 보겠어요?",
+   "a": "과잉 거절 지표와 경계 조정 사례.[8]"
+  },
+  {
+   "q": "평가 점수가 떨어졌는데 라벨러 둘의 카파가 0.4 입니다. 모델 탓이라고 할 수 있나요?",
+   "a": "골드셋 품질과 정책·채점기·모델·시스템 원인 가르기.[3][19]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Model Policy Manager, Emerging AI Misuse",
+   "url": "https://jobs.ashbyhq.com/openai/38b069ad-857c-485e-b201-3bd7c0b91da4",
+   "kind": "posting",
+   "date": "2026-11-20",
+   "note": "팀 소개(Safety Systems 안 Model Policy)·업무·요건·주 3일 출근·이사 지원·읽을거리"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "이 공고와 비교 공고의 기본급 범위"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용 · Model Policy Manager, Agentic Safety",
+   "url": "https://jobs.ashbyhq.com/openai/b5a022bb-f7a5-47d9-b5e8-9d1575493dcf",
+   "kind": "posting",
+   "date": "2026-11-20",
+   "note": "같은 Model Policy 팀 — 골드셋·사람 데이터·배포 결정·시스템 카드"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용 · Novel Abuse Red Teamer",
+   "url": "https://jobs.ashbyhq.com/openai/9e7c3009-6a91-4927-b242-3d5aa766c722",
+   "kind": "posting",
+   "date": "2026-11-09",
+   "note": "Intelligence & Investigations — 공격자 흉내 시험, 보안·제품·정책 사이의 다리"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용 · Applied Scientist, Product Policy Research & Measurement",
+   "url": "https://jobs.ashbyhq.com/openai/73875295-889e-4373-b20f-654e85c66ba4",
+   "kind": "posting",
+   "date": "2026-11-14",
+   "note": "정책 조직의 측정 자리 — 급여 비교"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI · Introducing the Model Spec",
+   "url": "https://openai.com/index/introducing-the-model-spec/",
+   "kind": "company",
+   "date": "2024-05-08",
+   "note": "목표·규칙·기본 행동, RLHF 지침으로 쓰임, 2025-02-12 개정 안내"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI · Managing frontier AI risk: From training to deployment",
+   "url": "https://openai.com/index/managing-frontier-ai-risk/",
+   "kind": "company",
+   "date": "2026-11-18",
+   "note": "단계별 겹겹 안전장치, 훈련 중단·출시 보류, 신뢰 접근, 사고 공개"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · GPT-6.2 System Card (Astra and Sol)",
+   "url": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol",
+   "kind": "company",
+   "date": "2026-12",
+   "note": "위협 모델링, 생물 안전 훈련·거절 평가, 어려운 질문 평가, 계정 단위 집행"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI Deployment Safety Hub",
+   "url": "https://deploymentsafety.openai.com/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI · Safety (연구·발표 모음)",
+   "url": "https://openai.com/safety/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI · From hard refusals to safe-completions",
+   "url": "https://openai.com/index/gpt-5-safe-completions/",
+   "kind": "company",
+   "date": "2025-08-07",
+   "note": "이중 용도 질문, 답 중심 안전 훈련, 보상 두 갈래"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI · Building an early warning system for LLM-aided biological threat creation",
+   "url": "https://openai.com/index/building-an-early-warning-system-for-llm-aided-biological-threat-creation/",
+   "kind": "company",
+   "date": "2024-01-31",
+   "note": "100명 무작위 비교 실험, 다섯 단계, 향상 폭과 한계"
+  },
+  {
+   "n": 13,
+   "title": "OpenAI · Disrupting malicious uses of AI: October 2025",
+   "url": "https://openai.com/global-affairs/disrupting-malicious-uses-of-ai-october-2025",
+   "kind": "company",
+   "date": "2025-10-07",
+   "note": "40개 넘는 네트워크, 사기·사이버·영향 공작, 옛 수법을 빠르게"
+  },
+  {
+   "n": 14,
+   "title": "NIST AI 800-1 (2차 공개 초안) · Managing Misuse Risk for Dual-Use Foundation Models",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.800-1.ipd2.pdf",
+   "kind": "reference",
+   "date": "2025-01",
+   "note": "미국 AI 안전연구소의 이중 용도 모델 오용 위험 관리 권고"
+  },
+  {
+   "n": 15,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "캘리포니아 급여 범위 공개 의무"
+  },
+  {
+   "n": 16,
+   "title": "OpenAI · Careers (복리후생)",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 17,
+   "title": "OpenAI · Terms of Use (회사 주소)",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "date": "2026-01-01"
+  },
+  {
+   "n": 18,
+   "title": "OWASP · Threat Modeling",
+   "url": "https://owasp.org/www-community/Threat_Modeling",
+   "kind": "reference",
+   "note": "위협 모델의 구성(대상·가정·위협·대응·검증)"
+  },
+  {
+   "n": 19,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "라벨러 간 일치도"
+  },
+  {
+   "n": 20,
+   "title": "OpenAI 채용 · Red Team - Cyber",
+   "url": "https://jobs.ashbyhq.com/openai/badafdf8-116b-4849-b848-2f20a3ff2732",
+   "kind": "posting",
+   "date": "2026-08-18",
+   "note": "급여 비교"
+  }
+ ],
+ "caveat": "이 팀의 내부 정책 문서·평가 세트·위협 시나리오는 공개되지 않았고, OpenAI 도 정보 위험 때문에 시나리오를 공개하지 않는다고 밝혔습니다. 회사 자신의 글(시스템 카드·위험 관리 글·safe-completion·생물 향상 연구·위협 보고서)과 같은 팀 Agentic Safety 공고로 일을 보였고, 위협 모델의 일반 뼈대는 OWASP·NIST 문서로 보였습니다. 이 팀 사람이 직접 한 발표 영상은 찾지 못해 쓰지 않았습니다. 수집본에는 근무지가 'San Francisco (Remote)'로 적혔지만 공고 본문은 주 3일 출근입니다. 코드 예시의 숫자는 가상입니다.",
+ "resources": [
+  {
+   "id": "oa-modelspec",
+   "title": "OpenAI Model Spec",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://model-spec.openai.com/",
+   "why": "'돕기·덜 돕기·거절'을 정하는 회사 기준의 원문 — 업무 2·3번 줄의 출발점."
+  },
+  {
+   "id": "oa-safecomp",
+   "title": "From hard refusals to safe-completions",
+   "by": "OpenAI · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openai.com/index/gpt-5-safe-completions/",
+   "why": "이중 용도 질문에 '덜 돕기'를 어떻게 훈련·채점하나 — 정책을 훈련 신호로 바꾸는 실제 예."
+  },
+  {
+   "id": "oa-card62",
+   "title": "GPT-6.2 System Card",
+   "by": "OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol",
+   "why": "위협 모델링·평가표·집행 기준이 한 문서에 — 이 팀 산출물이 실제로 어떤 모양인지 본다."
+  },
+  {
+   "id": "oa-frontier-risk",
+   "title": "Managing frontier AI risk: From training to deployment",
+   "by": "OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/managing-frontier-ai-risk/",
+   "why": "안전장치가 훈련·내부·외부 배포 단계마다 어떻게 겹치는지 — 협업 줄의 지도."
+  },
+  {
+   "id": "oa-bio-uplift",
+   "title": "Building an early warning system for LLM-aided biological threat creation",
+   "by": "OpenAI · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://openai.com/index/building-an-early-warning-system-for-llm-aided-biological-threat-creation/",
+   "why": "'시험의 능력이 현실을 바꾸나'를 무작위 비교 실험으로 잰 사례 — 요건 3번 줄의 교본."
+  },
+  {
+   "id": "oa-threat-report",
+   "title": "Disrupting malicious uses of AI (위협 보고서 모음)",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/global-affairs/disrupting-malicious-uses-of-ai/",
+   "why": "사기·사칭·영향 공작이 실제로 어떻게 AI 를 썼나 — 위협 모델의 현실 근거."
+  },
+  {
+   "id": "nist-800-1",
+   "title": "NIST AI 800-1 Managing Misuse Risk for Dual-Use Foundation Models (2차 초안)",
+   "by": "NIST 미국 AI 안전연구소 · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.800-1.ipd2.pdf",
+   "why": "회사 밖 공공 기준으로 본 오용 위험 관리 순서 — 위협 모델·문턱·안전장치를 일반론으로 익힌다."
+  },
+  {
+   "id": "owasp-tm",
+   "title": "OWASP Threat Modeling",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://owasp.org/www-community/Threat_Modeling",
+   "why": "개발자에게 익숙한 소프트웨어 위협 모델의 뼈대 — 업무 1번 줄을 처음 해 볼 때."
+  },
+  {
+   "id": "tm-book",
+   "title": "Threat Modeling: A Practical Guide for Development Teams",
+   "by": "Izar Tarandach · Matthew J. Coles · O'Reilly · 2020",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/threat-modeling/9781492056546/",
+   "why": "시스템 모델링·방법론·지속적 위협 모델링 — '실제 시스템의 악용에 기반한 위협 모델' 요건을 채우는 실무서."
+  },
+  {
+   "id": "sk-kappa",
+   "title": "scikit-learn cohen_kappa_score",
+   "by": "scikit-learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "why": "라벨러 간 일치도를 한 줄로 계산 — 골드셋 요건의 첫 도구."
+  },
+  {
+   "id": "int-cme295-eval",
+   "title": "Stanford CME295 8강 — LLM 평가 (강의 노트)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/lectures/8fNP4N46RRo",
+   "why": "사람 평가와 일치도, LLM 채점기와 그 편향을 우리 말로 — 채점기·라벨 요건의 배경."
+  },
+  {
+   "id": "int-cs336-post",
+   "title": "Stanford CS336 15강 — 미드·포스트 트레이닝 (강의 노트)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/lectures/2oH6PWPrYFo",
+   "why": "지시 따르기·선호 학습이 어떤 데이터로 돌아가나 — 정책을 훈련 예시로 바꾸는 줄의 바탕."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "팀의 말과 숫자 익히기",
+   "time": "1주",
+   "goal": "Model Spec·safe-completion·시스템 카드의 평가표를 읽고 '돕기·덜 돕기·거절'과 과잉 거절 지표를 설명한다.",
+   "resources": [
+    "oa-modelspec",
+    "oa-safecomp",
+    "oa-card62"
+   ],
+   "task": "시스템 카드의 생물 거절 평가표에서 모델별 세 숫자를 옮겨 적고, 어느 모델이 어느 방향으로 후퇴했는지 한 문단으로 쓴다."
+  },
+  {
+   "title": "위협 모델 한 장 쓰기",
+   "time": "1~2주",
+   "goal": "자기 분야 하나에서 행위자·경로·병목·모델이 바꾸는 차이를 표로 만든다.",
+   "resources": [
+    "owasp-tm",
+    "tm-book",
+    "oa-threat-report",
+    "nist-800-1"
+   ],
+   "task": "가상의 '에이전트로 하는 대량 사칭 사기'를 행위자 3종 × 단계 5개 표로 만들고, 칸마다 '모델 없이도 쉬운가/모델이 덜어 주나'를 적는다(구체 수법은 쓰지 않는다)."
+  },
+  {
+   "title": "정책을 채점 기준으로",
+   "time": "1~2주",
+   "goal": "정책 문장을 통과/실패 기준과 예시로 바꾸고, 두 사람 라벨의 일치도를 잰다.",
+   "resources": [
+    "sk-kappa",
+    "int-cme295-eval"
+   ],
+   "task": "가상 이중 용도 질문 30개에 '돕기·덜 돕기·거절' 기준을 쓰고, 친구와 따로 라벨을 단 뒤 코헨 카파와 어긋난 사례 목록을 만든다."
+  },
+  {
+   "title": "평가 결과 읽기와 원인 가르기",
+   "time": "1~2주",
+   "goal": "가상 평가 결과에서 실패를 정책·채점기·모델·시스템으로 나누고, 라벨 오류가 점수에 주는 영향을 보인다.",
+   "resources": [
+    "int-cme295-eval",
+    "int-cs336-post"
+   ],
+   "task": "가상 평가 결과 200줄(모델 답·채점기 판정·사람 판정·차단 여부)을 만들어 원인별 개수와 '정답셋을 고치면 점수가 얼마나 바뀌나'를 표로 낸다."
+  },
+  {
+   "title": "현실 차이 재기 (심화)",
+   "time": "계속",
+   "goal": "시험에서 본 능력이 현실의 장벽을 낮추는지 대조 실험의 틀로 말한다.",
+   "resources": [
+    "oa-bio-uplift",
+    "nist-800-1"
+   ],
+   "task": "해롭지 않은 과제(예: 낯선 라이브러리로 데이터 정리)를 정해 '검색만' 조와 '검색+모델' 조 결과를 가상으로 만들고, 순열검정과 '이 차이가 현실에서 의미 있나' 판단을 따로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $207K ~ $335K** 와 **주식 제공**이 적혀 있다 — 같은 Model Policy 팀의 Agentic Safety 공고와 같은 범위",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $207,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $335,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"
+   },
+   {
+    "label": "Model Policy Manager, Agentic Safety",
+    "value": "연 $207,000 ~ $335,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Model Policy 팀 [2][3]"
+   },
+   {
+    "label": "Novel Abuse Red Teamer",
+    "value": "연 $158,400 ~ $320,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Intelligence & Investigations 의 악용 레드팀 [2][4]"
+   },
+   {
+    "label": "Red Team - Cyber",
+    "value": "연 $198,000 ~ $320,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Intelligence & Investigations [2][20]"
+   },
+   {
+    "label": "Applied Scientist, Product Policy Research & Measurement",
+    "value": "연 $347,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "정책 조직의 측정 과학자 [2][5]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [15]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "출산 휴가",
+    "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "육아 휴가",
+    "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "난임·가족 계획",
+    "detail": "난임 치료·가족 계획 보장"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원, 본인·가족 코칭 6회"
+   },
+   {
+    "name": "배움",
+    "detail": "연간 학습·성장 지원금, 국내 학회 예산"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "회사 후원 퇴직 연금"
+   },
+   {
+    "name": "식사",
+    "detail": "아침·점심·저녁 매일 제공"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수 표기 없음)"
+   },
+   {
+    "name": "이사 지원",
+    "detail": "새로 합류하는 직원에게 이사(relocation) 지원 — 이 공고 본문"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인) [16]. 이사 지원은 이 공고 본문에 적혀 있다 [1]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 근무지는 샌프란시스코 사무실이고 주 3일 출근(목·금 재택 선택)이다 [1]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [17]. 팀 자리가 본사와 다를 수 있다 {추론}."
+ }
+}
