@@ -1,0 +1,1028 @@
+{
+ "id": "spacex-it-network-infrastructure-osp",
+ "company": "SpaceX",
+ "role": "IT 네트워크 인프라 엔지니어 (건물 밖 광케이블)",
+ "team": "IT Network Infrastructure Engineering 팀 — 데이터센터·공장·물류창고·추진제 생산 시설·발사대의 망 기반 시설",
+ "jobs": [
+  "ats-greenhouse:spacex:8932628002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "건물과 건물 사이 땅속·전봇대 위로 지나는 **광케이블(OSP)의 설계도·관로도·접속도·인허가 도면을 AutoCAD 로, 경로와 지하 함 목록을 GIS 로** 만들고 현장 변경을 준공도에 반영합니다.[1]",
+  "env": "칼리지 스테이션 권역 — 같은 지역에 Terafab 반도체 공장과 AI 연산 시설 부지 개발이 진행 중입니다.[7][8][9] 팀 소개는 스타베이스 우주 기지 망을 말합니다.[1]",
+  "oneline": "코드보다 **도면과 지도**가 결과물인 자리. 꼼꼼한 제도·GIS·광섬유 기초·현장 감각이 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Prepare and revise OSP fiber design drawings, conduit layouts, splice diagrams, and permitting packages in AutoCAD.",
+   "short": "건물 밖 광케이블의 설계도·관로 배치도·접속도·인허가 서류를 AutoCAD로 그리고 고치는 일.",
+   "why": "이 팀은 데이터센터·공장·물류창고·추진제 생산 시설·발사대를 새로 짓고, 그 사이를 잇는 망을 설계합니다.[1] 건물 밖(OSP, Outside Plant — 건물과 건물 사이 땅속·전봇대 위 구간)의 광케이블은 공사 업체가 도면만 보고 묻기 때문에 도면이 곧 시공 지시서입니다 {추론}. FOA(광섬유 협회)도 OSP 설계를 경로 선정 → 인허가·외부 기관 협의 → 문서화 순서로 설명합니다.[13]",
+   "actually": {
+    "items": [
+     "**설계도(경로도)** — 어느 길로, 땅속(관로)인지 전봇대 위(가공)인지, 케이블 심수(광섬유 가닥 수)는 몇인지 그린 평면도입니다.[13]",
+     "**관로 배치도** — 관(conduit) 몇 줄을 얼마 깊이로 묻고, 핸드홀(손이 들어가는 작은 지하 함)·볼트(사람이 들어가는 큰 지하 함)를 어디 둘지 그립니다.[13]",
+     "**접속도(splice diagram)** — 접속함 안에서 몇 번 가닥이 저쪽 몇 번 가닥과 이어지는지 표로 그린 것입니다. 틀리면 엉뚱한 건물과 이어집니다 {추론}.",
+     "**인허가 서류** — 도로·하천을 건너거나 남의 땅을 지날 때 관청·전력회사·도로 관리자에게 내는 도면 묶음입니다. FOA 는 케이블 설비에 지자체 허가가 필요할 수 있다고 적었습니다.[13]",
+     "**고치기(revise)** — 현장에서 바위·기존 매설물을 만나 경로가 바뀌면 도면 판(revision)을 올리고 무엇이 바뀌었는지 표시합니다 {추론}."
+    ]
+   },
+   "how_far": "이 자리는 '설계를 돕는' 자리라 경로 결정은 선임 엔지니어가 하고, **정해진 경로를 회사 도면 표준(층 이름·기호·판 번호)에 맞게 빠짐없이 그리고 고치는 것**이 몫입니다.[1] 최소선은 AutoCAD 에서 층(layer)·블록·축척·배치(layout) 시트를 다뤄 한 장짜리 경로도와 접속도를 혼자 완성하는 수준입니다 {추론}.",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "foa-osp",
+    "bicsi-ospdrm",
+    "autocad-map3d"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create and maintain GIS-based route maps, asset inventories, and spatial data for fiber pathways, vaults, and handholes.",
+   "short": "광케이블 경로·지하 함(볼트·핸드홀)의 위치와 목록을 지도 위 데이터(GIS)로 만들고 늘 최신으로 두는 일.",
+   "why": "CAD 도면은 한 장씩 흩어지지만 GIS(지리정보시스템 — 좌표가 붙은 데이터를 지도 층으로 다루는 도구)는 부지 전체의 선과 함을 한 지도에서 검색합니다 {추론}. FOA 는 OSP 문서에 매설 케이블과 접속함이 어디에 얼마나 깊이 있는지까지 남기라고 적었습니다.[13] 같은 회사 현장 공고들도 준공 기록과 설계 표시를 유지하는 일을 적었습니다.[5][6]",
+   "actually": {
+    "items": [
+     "**선(line) 층** — 경로 구간마다 관 줄 수·케이블 심수·설치 방식(매설/가공)·준공 날짜를 속성으로 답니다.[13]",
+     "**점(point) 층** — 볼트·핸드홀·전봇대·접속함마다 번호·크기·좌표·사진 링크를 답니다 {추론}.",
+     "**자산 목록(asset inventory)** — 위 속성을 표로 뽑아 '이 함에 접속함이 몇 개, 남은 관이 몇 줄'을 바로 셉니다 {추론}.",
+     "**좌표계 맞추기** — 측량 좌표(주 평면 좌표계)와 GPS 위경도를 섞으면 선이 수십 m 어긋나므로, 층마다 좌표계를 정해 둡니다 {추론}.",
+     "**도구** — QGIS 는 Shapefile·GeoPackage·KML·AutoCAD DWG/DXF 를 모두 층으로 열 수 있습니다.[18]"
+    ]
+   },
+   "how_far": "지도 플랫폼을 새로 만드는 자리가 아니라 **회사가 정한 층 구조에 맞게 데이터를 넣고, 함·구간 번호가 도면과 1:1 로 맞게 유지하는 것**이 몫입니다 {추론}. 최소선: QGIS 나 ArcGIS 에서 층을 만들고 속성 표를 편집하고, 좌표계가 다른 두 층을 겹쳐 맞출 수 있다.",
+   "refs": [
+    5,
+    6,
+    13,
+    18
+   ],
+   "study": [
+    "qgis-training-ko",
+    "qgis-gentle-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assist with field surveys, redline markups, and conversion of field data into final drawings and GIS layers.",
+   "short": "현장 답사를 돕고, 현장에서 빨간 펜으로 고친 도면(레드라인)을 최종 도면과 GIS 층에 옮기는 일.",
+   "why": "지어 보면 도면과 다르게 깔리는 일이 흔해서, 현장 수정을 최종 기록에 반영해야 다음 공사·장애 때 믿을 수 있습니다 {추론}. 같은 회사 광 현장 공고는 경로 계획과 현장 조사, 준공도·설계 표시 관리를 반복해서 적었습니다.[5][6] FOA 는 설치 뒤 시험 자료와 현장 사진으로 문서를 갱신하라고 적었습니다.[13]",
+   "actually": {
+    "items": [
+     "**현장 답사(survey)** — 경로를 걸으며 기존 매설물 표시·전봇대 번호·도로 폭을 사진과 GPS 점으로 남깁니다 {추론}.",
+     "**레드라인(redline)** — 시공 업체·기사가 인쇄 도면 위에 빨간색으로 '여기 20m 돌아감'처럼 고친 표시입니다 {추론}.",
+     "**옮기기** — 레드라인을 CAD 도면에 반영해 판을 올리고, 같은 변경을 GIS 선·점에도 넣습니다. 두 곳이 어긋나면 안 됩니다 {추론}.",
+     "**준공도(as-built)** — 설계가 아니라 실제로 깐 그대로의 최종 도면입니다.[5][6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "설계와 현장 기록의 차이 찾기",
+     "body": "가상 구간 표입니다. 설계에 없던 핸드홀 HH-04 가 현장에서 생겨 구간이 둘로 나뉘었고, 첫 구간은 6m 길어졌습니다(직접 돌린 출력).\n\n출력:\nHH-01>HH-02  설계 180 -> 현장 186\nHH-03>HH-04  설계 None -> 현장 60\nHH-03>P-17   설계 95 -> 현장 None\nHH-04>P-17   설계 None -> 현장 52",
+     "lang": "python",
+     "code": "design  = {\"HH-01>HH-02\": 180, \"HH-02>HH-03\": 240, \"HH-03>P-17\": 95}\nasbuilt = {\"HH-01>HH-02\": 186, \"HH-02>HH-03\": 240, \"HH-03>HH-04\": 60, \"HH-04>P-17\": 52}\nfor k in sorted(design.keys() | asbuilt.keys()):\n    d, a = design.get(k), asbuilt.get(k)\n    if d != a:\n        print(f\"{k:12} 설계 {d} -> 현장 {a}\")"
+    }
+   ],
+   "how_far": "최소선은 **설계와 현장 기록의 차이를 빠짐없이 찾아 도면·GIS 둘 다에 반영하는 것**입니다 {추론}. 아래처럼 구간 표를 비교하면 놓친 변경이 바로 보입니다.",
+   "refs": [
+    5,
+    6,
+    13
+   ],
+   "study": [
+    "foa-osp",
+    "qgis-training-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support BOM development, quantity take-offs, and basic loss-budget calculations.",
+   "short": "도면에서 자재 수량을 세 자재 목록(BOM)을 만들고, 광 신호가 끝까지 가는지 손실을 계산하는 일.",
+   "why": "공사 전에 케이블·관·함을 얼마나 사야 하는지 정해야 발주가 됩니다 {추론}. 같은 회사 광 엔지니어 공고는 대규모 공사의 자재 조달 조율을 업무로 적었습니다.[4] 손실 예산은 링크가 광모듈이 견디는 손실 안에 드는지 미리 보는 계산입니다.[12]",
+   "actually": {
+    "items": [
+     "**물량 산출(quantity take-off)** — 도면의 구간 길이를 더해 관 길이·케이블 길이·함 개수·접속함 개수를 셉니다 {추론}.",
+     "**여유 길이** — 접속하려면 함 안에 케이블을 감아 둘 여유가 필요합니다. FOA 는 접속·서비스 루프용으로 10~20m 정도를 더 두라고 적었습니다.[13]",
+     "**BOM(자재 목록)** — 품목·규격·수량·단위를 한 표로. 업체 견적과 맞춰 봅니다 {추론}.",
+     "**손실 예산** — 광섬유 길이 × km 당 손실 + 접속점 수 × 접속 손실 + 커넥터 수 × 커넥터 손실. FOA 는 단일모드 1310nm 0.4dB/km, 융착 접속 0.3dB, 커넥터 최대 0.75dB 를 예로 듭니다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "4.2km 링크 손실 예산",
+     "body": "숫자는 FOA 예시값과 가정(광모듈 허용 6dB)입니다. 여유가 1dB 를 넘는지 봅니다(직접 돌린 출력).\n\n출력:\n광섬유 1.68 + 접속 1.20 + 커넥터 1.50 = 4.38 dB\n여유 1.62 dB -> OK",
+     "lang": "python",
+     "code": "km, fib_db = 4.2, 0.4          # 경로 길이(km), 1310nm 단일모드 dB/km (TIA-568 최댓값)\nsplices, splice_db = 4, 0.3    # 접속점 개수와 개당 손실\nconns, conn_db = 2, 0.75       # 양 끝 커넥터 쌍, 개당 최대\nbudget = km*fib_db + splices*splice_db + conns*conn_db\nprint(f\"광섬유 {km*fib_db:.2f} + 접속 {splices*splice_db:.2f} + 커넥터 {conns*conn_db:.2f} = {budget:.2f} dB\")\nallow = 6.0                    # 광모듈이 견디는 손실(가정)\nprint(f\"여유 {allow - budget:.2f} dB ->\", \"OK\" if allow - budget >= 1 else \"부족\")"
+    },
+    {
+     "title": "구간 표에서 물량 세기",
+     "body": "가상 경로 네 구간입니다. 처짐·굴곡 가산 5%·여유 15m×2 는 가정이고, 주문은 50m 단위로 올렸습니다(직접 돌린 출력).\n\n출력:\n관로 420 m · 가공 405 m\n케이블 주문 900 m (계산 896 m, 50 m 단위 올림)\n핸드홀 3개",
+     "lang": "python",
+     "code": "segs = [(\"HH-01\",\"HH-02\",180,\"매설\"),(\"HH-02\",\"HH-03\",240,\"매설\"),(\"HH-03\",\"P-17\",95,\"가공\"),(\"P-17\",\"DC-A\",310,\"가공\")]\nslack, n_splice = 15, 2        # 접속 자리마다 여유 길이(m), 접속 자리 수\nduct = sum(s[2] for s in segs if s[3] == \"매설\")\naerial = sum(s[2] for s in segs if s[3] == \"가공\")\ncable = (duct + aerial) * 1.05 + slack * n_splice   # 처짐·굴곡 5% 가산(가정)\nprint(f\"관로 {duct} m · 가공 {aerial} m\")\nprint(f\"케이블 주문 {math.ceil(cable/50)*50} m (계산 {cable:.0f} m, 50 m 단위 올림)\")\nprint(f\"핸드홀 {len({p for s in segs for p in s[:2] if p.startswith('HH')})}개\")"
+    }
+   ],
+   "how_far": "공고가 '기초적인(basic)' 손실 계산이라고 적었습니다.[1] 광모듈 선택·장비 사양은 선임·네트워크 쪽이 정하고, 이 자리는 **도면 숫자로 물량과 손실을 빠르고 틀림없이 세는 것**이 몫입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    12,
+    13
+   ],
+   "study": [
+    "foa-loss",
+    "foa-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate with senior engineers, construction teams, and utilities on design changes and as-built updates.",
+   "short": "설계가 바뀌거나 준공도를 고칠 때 선임 엔지니어·시공팀·전력·가스 같은 공공설비 회사와 맞추는 일.",
+   "why": "땅을 파는 공사는 전기·가스·수도 같은 다른 매설물과 부딪힐 수 있어 혼자 정할 수 없습니다 {추론}. 텍사스 법은 굴착 전 48시간(주말·공휴일 제외) 안에 알림 센터에 신고하라고 정합니다.[17] 같은 회사 광 현장 공고도 현장 관리자·공정 관리자·다른 공종과 일정을 맞추라고 적었습니다.[5][6]",
+   "actually": {
+    "items": [
+     "**설계 변경 요청** — 시공팀이 '여기 못 판다'고 하면 대안 경로를 선임과 정하고 도면 판을 올립니다 {추론}.",
+     "**공공설비 회사(utilities)** — 전봇대에 광케이블을 걸려면 전봇대 주인의 허락이 필요합니다.[13]",
+     "**굴착 신고(811)** — 텍사스는 굴착 14일 전~48시간 전 사이에 알림 센터에 신고해야 하고, 그 사이 각 설비 회사가 땅 위에 자기 매설물을 표시합니다.[17]",
+     "**준공 반영** — 회의에서 정한 변경을 도면·GIS·BOM 에 같이 반영하고 누가 언제 정했는지 남깁니다 {추론}."
+    ]
+   },
+   "how_far": "결정은 선임이 하고, 이 자리는 **변경을 빠짐없이 모으고 세 기록(도면·GIS·자재)에 같은 날 반영하는 연락 창구**입니다 {추론}.",
+   "refs": [
+    5,
+    6,
+    13,
+    17
+   ],
+   "study": [
+    "texas811",
+    "foa-osp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure drawings and GIS data comply with company standards, TIA/BICSI guidelines, and local permitting requirements.",
+   "short": "도면과 GIS 데이터가 회사 표준, TIA·BICSI 배선 지침, 지역 인허가 요건에 맞는지 확인하는 일.",
+   "why": "TIA-758 은 고객이 소유한 캠퍼스 안 건물 사이 배선·관로·공간의 설계를 다루는 표준입니다.[14] BICSI 는 OSP 설계 참고서(OSPDRM)와 OSP 설계자 자격을 운영합니다.[15][16] 회사 부지 안이라도 도로·하천을 건너면 지역 허가가 붙습니다.[13]",
+   "actually": {
+    "items": [
+     "**TIA-758** — 캠퍼스 OSP 표준. 관로·공간은 40년, 케이블은 30년을 넘게 쓰도록 설계하라는 목표를 둡니다.[14]",
+     "**BICSI OSPDRM** — 가공·매설 설계, 관로·함 크기 고르기 등 실무 참고서입니다(6판).[15]",
+     "**회사 표준** — 층 이름·기호·번호 붙이는 규칙·제목란. 부지가 여럿이라 같은 규칙이어야 합쳐 볼 수 있습니다 {추론}.",
+     "**인허가 요건** — 관청마다 요구하는 도면 축척·단면도·교통 통제 계획이 다릅니다 {추론}.",
+     "**점검표** — 제출 전 '함 번호 중복 없음, 모든 구간에 길이·관 수, 좌표계 표기'처럼 기계적으로 확인할 수 있는 것은 표로 만들어 둡니다 {추론}."
+    ]
+   },
+   "how_far": "표준 원문(유료)을 다 외울 필요는 없고, **회사 표준과 점검표를 지켜 도면을 내고, 표준이 무엇을 정하는지(수명·관로·함·공간) 말할 수 있으면** 출발선입니다 {추론}.",
+   "refs": [
+    13,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "bicsi-ospdrm",
+    "foa-osp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in mechanical engineering, telecommunications engineering, or other STEM discipline with 2+ years experience; OR 6+ years experience in lieu of a degree.",
+   "short": "기계·통신공학 등 이공계 학사 + 경력 2년 이상, 또는 학위 없이 경력 6년 이상.",
+   "why": "학위가 없어도 현장 경력으로 대신할 수 있게 열어 두었습니다.[1] 같은 OSP 공고가 스타베이스에도 같은 문구로 올라와 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**학위 길** — 이공계 학사면 2년 경력. 전공보다 도면·측량·통신 실무가 중요합니다 {추론}.",
+     "**경력 길** — 통신사·케이블 공사 업체의 OSP 설계사·제도사로 6년이면 같은 문턱입니다 {추론}."
+    ]
+   },
+   "how_far": "국내라면 통신 공사 업체의 설계 실무(전송 선로·관로 설계 도면)나 통신사 선로 설계 경험이 같은 결입니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience using CAD (preferably AutoCAD) for utility/telecom drawings.",
+   "short": "전력·통신 같은 설비 도면을 CAD(가능하면 AutoCAD)로 그려 본 경험.",
+   "why": "업무 첫 줄의 설계도·관로 배치도·접속도를 모두 AutoCAD 로 만듭니다.[1] AutoCAD 에는 GIS 데이터를 다루는 Map 3D 도구가 들어 있어 SHP 같은 GIS 자료를 불러오고 내보낼 수 있습니다.[20]",
+   "actually": {
+    "items": [
+     "**설비 도면의 특징** — 건축 도면보다 길고 가늘다. 수 km 경로를 여러 장으로 나눠 잇는 연결선(match line)이 핵심입니다 {추론}.",
+     "**블록·속성** — 핸드홀·전봇대를 블록으로 만들고 번호를 속성으로 넣어 표로 뽑습니다 {추론}.",
+     "**외부 참조(xref)** — 측량 도면을 밑그림으로 걸고 위에 설계를 그립니다 {추론}."
+    ]
+   },
+   "level": {
+    "basic": "선·층·블록으로 한 장짜리 평면도를 그린다 {추론}",
+    "work": "외부 참조·배치 시트·속성 추출로 수 km 경로를 여러 장 도면 묶음으로 낸다 {추론}",
+    "team": "회사 도면 표준에 맞춘 OSP 경로도·접속도·인허가 도면, CAD↔GIS 주고받기[1]"
+   },
+   "how_far": "최소선은 남이 준 측량 도면 위에 경로·함을 그리고, 블록 속성을 표로 뽑고, 여러 장 시트로 인쇄하는 것입니다 {추론}.",
+   "refs": [
+    1,
+    20
+   ],
+   "study": [
+    "autocad-map3d"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with GIS software (ArcGIS, QGIS, or equivalent) for mapping and spatial analysis.",
+   "short": "ArcGIS·QGIS 같은 GIS 도구로 지도를 만들고 공간 분석을 해 본 경험.",
+   "why": "업무 둘째 줄의 경로 지도·자산 목록이 GIS 위에 있습니다.[1] QGIS 는 무료이고 KML·DWG/DXF·Shapefile 을 모두 층으로 엽니다.[18]",
+   "actually": {
+    "items": [
+     "**지도 만들기** — 경로·함 층에 색·기호·라벨을 달아 인쇄용 지도를 냅니다 {추론}.",
+     "**공간 분석** — '도로에서 3m 안에 있는 핸드홀', '이 구간이 지나는 필지' 같은 겹침·거리 질문을 버퍼·교차로 답합니다 {추론}.",
+     "**길이 계산** — 위경도 좌표에서 실제 거리를 계산합니다(아래 KML 줄 예시)."
+    ]
+   },
+   "how_far": "최소선: 층 만들기·속성 편집·좌표계 바꾸기·버퍼/교차 분석·지도 출력. 이 정도면 QGIS 한국어 교육 자료로 혼자 닿을 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "qgis-training-ko",
+    "qgis-gentle-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in fiber optic OSP concepts such as conduit systems, aerial/buried placement, splicing, and terminations.",
+   "short": "관로, 가공·매설 포설, 접속, 종단 같은 건물 밖 광케이블 기본 개념을 다뤄 본 경험.",
+   "why": "도면을 그리는 사람이 현장을 모르면 시공이 불가능한 도면이 나옵니다 {추론}. FOA 는 가공 설치는 전봇대 작업과 주인 허락이, 매설은 깊이 기록이 필요하다고 적었습니다.[13]",
+   "actually": {
+    "items": [
+     "**관로(conduit)** — 땅에 관을 먼저 묻고 그 안에 케이블을 당겨 넣습니다. 나중에 케이블을 더 넣거나 바꾸기 쉽습니다 {추론}.",
+     "**가공(aerial) vs 매설(buried)** — 가공은 싸고 빠르지만 바람·차량에 약하고, 매설은 비싸지만 오래 갑니다 {추론}.",
+     "**접속(splicing)** — 광섬유 끝을 녹여 붙이는 융착 접속이 보통이고, 접속마다 OTDR(빛을 쏘아 되돌아오는 신호로 손실·위치를 재는 장비)로 확인합니다.[13][25]",
+     "**종단(termination)** — 건물 안에서 광섬유 끝에 커넥터를 붙여 장비에 꽂을 수 있게 하는 것입니다 {추론}."
+    ]
+   },
+   "how_far": "손으로 접속할 줄 알 필요는 없지만, **접속함·여유 길이·관 줄 수를 도면에 왜 그렇게 그리는지** 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    13,
+    25
+   ],
+   "study": [
+    "foa-guide",
+    "fiberu",
+    "foa-osp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to be in the field working alongside technicians, overseeing contractors, and preparing construction updates.",
+   "short": "사무실이 아니라 현장에 나가 기사들과 일하고, 시공 업체를 감독하고, 공사 진행을 보고할 수 있어야 한다.",
+   "why": "같은 회사 광 현장 공고들은 현장 관리자·공정 관리자와 붙어 일하고 매일 진행을 챙긴다고 적었습니다.[5][6] 도면 담당도 현장을 봐야 레드라인을 이해합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**업체 감독** — 도면대로 깊이·위치를 지키는지 보고, 다르면 사진을 남깁니다 {추론}.",
+     "**진행 보고** — 오늘 몇 m 묻었나·어느 함까지 당겼나를 도면 위에 색으로 칠해 공유합니다 {추론}."
+    ]
+   },
+   "how_far": "더위·흙·공사장 안전 수칙(보호구)을 감수하는 것이 조건입니다.[5]",
+   "refs": [
+    5,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to participate in an after-hours on-call rotation and work extended hours or weekends as necessary.",
+   "short": "근무 시간 밖 당번을 돌고, 필요하면 연장·주말 근무도 할 수 있어야 한다.",
+   "why": "같은 팀 발사 쪽 공고는 발사 창(launch window) 동안 IT 시스템이 멈추지 않게 운영에 참여한다고 적었습니다.[3] 광케이블이 공사 중 끊기면 시간과 상관없이 위치를 찾아야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**당번 때 이 자리의 몫** — 끊긴 구간이 도면·GIS 상 어디인지, 그 사이 함이 몇 번인지 바로 알려 주는 것 {추론}.",
+     "**연장 근무** — 공사 일정·발사 일정에 맞춰 도면이 급히 필요할 때 {추론}."
+    ]
+   },
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to travel (up to 20%, including flying to other sites worldwide) and potential time at sea supporting marine systems.",
+   "short": "다른 사업장(해외 포함)으로 최대 20% 출장, 바다 위 설비 지원으로 배에서 지낼 수도 있다.",
+   "why": "공고 근무지는 칼리지 스테이션이지만 팀 소개는 스타베이스 망을 말하고[1], 같은 문구의 공고가 스타베이스에도 있습니다.[2] 회사가 여러 부지에 데이터센터·공장을 짓고 있어 출장이 생깁니다.[7][9] '바다(marine systems)'는 회사가 해상에서 쓰는 배·플랫폼 설비로 보이지만 공고에 설명이 없습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**출장 20%** — 대략 주 5일 중 하루, 또는 달에 한 주 꼴입니다 {추론}.",
+     "**해상** — 배 위 통신 설비 지원이 가끔 있을 수 있다는 뜻으로 읽힙니다 {추론}."
+    ]
+   },
+   "how_far": "면접 때 '해상 근무가 실제로 얼마나 있나'를 물어보는 것이 좋습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    7,
+    9
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift 30 lbs.",
+   "short": "약 14kg(30파운드)을 들 수 있어야 한다.",
+   "why": "현장에서 측량 장비·케이블 드럼 일부·공구 상자를 옮기는 일이 있습니다 {추론}. 같은 회사 데이터센터 광 공고는 25파운드를 조건으로 적었습니다.[26]",
+   "refs": [
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work at heights.",
+   "short": "높은 곳에서 일할 수 있어야 한다.",
+   "why": "가공 구간은 전봇대에 케이블을 걸어서 현장 확인이 높은 곳에서 이뤄집니다.[13] 미국 건설 현장 안전 규정은 1.8m(6피트) 이상 높이 작업에 추락 방지를 요구합니다.[21]",
+   "actually": {
+    "items": [
+     "**버킷 트럭·사다리** — 전봇대 위 접속함·케이블 처짐을 확인합니다 {추론}.",
+     "**추락 방지 장비** — 안전대·하네스 착용 교육을 받습니다.[21]"
+    ]
+   },
+   "refs": [
+    13,
+    21
+   ],
+   "study": [
+    "osha-fall"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to drive (active valid driver's license).",
+   "short": "유효한 미국 운전면허로 운전할 수 있어야 한다.",
+   "why": "넓은 부지와 여러 사업장 사이를 차로 다녀야 합니다 {추론}. 같은 회사 광 공고들도 운전면허를 조건으로 적었습니다.[26]",
+   "refs": [
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "ITAR(국제 무기 거래 규정)은 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 봅니다.[22] 발사대·로켓 시설 도면이 여기에 걸리므로 회사는 지원 자격을 이렇게 정합니다.[1]",
+   "actually": {
+    "items": [
+     "**해당하는 사람** — 미국 시민·국적자, 영주권자, 난민, 망명자.[1]",
+     "**그 밖** — 국무부 수출 허가를 받을 수 있는 경우만 가능합니다.[1]"
+    ]
+   },
+   "how_far": "한국 국적만 있으면 사실상 지원이 어렵습니다 {추론}.",
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는 '기회 균등 고용주'라는 법적 고지.",
+   "why": "미국 연방법은 이런 특성을 이유로 한 채용 차별을 금지합니다.[23] 지원자가 따로 준비할 것은 없는 고지 문구입니다 {추론}.",
+   "refs": [
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보고 싶거나 면접 편의가 필요하면 회사 메일로 요청하라는 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인 고용 적극 조치 계획을 둬야 합니다.[24] 면접에서 편의(예: 자막·시간 연장)가 필요하면 이 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong attention to detail and ability to produce clear, accurate technical drawings.",
+   "short": "꼼꼼해서 틀린 곳 없이 알아보기 쉬운 기술 도면을 그리는 능력.",
+   "why": "OSP 도면은 공사 업체가 그대로 파고 묻는 지시서라, 가닥 번호 하나만 틀려도 엉뚱한 건물이 이어집니다 {추론}. FOA 는 케이블마다 제조사·심수·길이·설치 방식까지 기록하라고 적었습니다.[13]",
+   "actually": {
+    "items": [
+     "**정확함** — 함 번호·구간 길이·가닥 번호가 도면·GIS·BOM 세 곳에서 같다 {추론}.",
+     "**알아보기 쉬움** — 기호 범례·축척·북쪽 표시·판 번호가 늘 같은 자리에 있다 {추론}.",
+     "**스스로 검사** — 위 '설계와 현장 차이' 예시처럼 숫자로 확인할 수 있는 것은 코드나 표로 대조한다 {추론}."
+    ]
+   },
+   "how_far": "포트폴리오에 **한 경로의 설계도 → 레드라인 → 준공도** 세 판을 나란히 보이면 이 줄을 증명하기 쉽습니다 {추론}.",
+   "refs": [
+    13
+   ],
+   "study": [
+    "foa-osp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior experience in telecommunications/ISP/IT network infrastructure.",
+   "short": "통신사·인터넷 서비스 회사(ISP)·IT 네트워크 기반 시설에서 일해 본 경험.",
+   "why": "이 팀은 망 전체를 받치는 기반 시설을 설계합니다.[1] 통신사·ISP 의 선로 설계는 같은 일을 더 큰 규모로 하는 곳입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**통신사 선로 설계** — 관로·함·광케이블 경로 도면이 매일의 일입니다 {추론}.",
+     "**IT 망 이해** — 광이 결국 스위치·라우터에 꽂힌다는 것, 손실 한도가 광모듈에서 온다는 것을 압니다.[12]"
+    ]
+   },
+   "refs": [
+    1,
+    12
+   ],
+   "study": [
+    "net-intro"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Google Earth, KML/KMZ files, or CAD-to-GIS data exchange.",
+   "short": "구글 어스, KML/KMZ 파일, CAD 도면과 GIS 데이터를 서로 옮겨 본 경험.",
+   "why": "KML 은 지리 데이터를 구글 어스 같은 지구본 프로그램에 보여 주는 XML 형식입니다.[19] 현장 사람·업체·관청과 경로를 나눌 때 가장 쉬운 공통 형식입니다 {추론}. AutoCAD Map 3D 는 MapImport/MapExport 로 GIS 자료를 주고받습니다.[20]",
+   "actually": {
+    "items": [
+     "**KML** — 점·선·면을 태그로 적습니다. 좌표 순서가 **경도, 위도, 높이** 라서 위도부터 쓰면 지구 반대편에 찍힙니다.[19]",
+     "**KMZ** — KML 과 그림 등을 한 파일로 묶은 것으로 구글 어스가 함께 엽니다.[19]",
+     "**CAD → GIS** — 도면은 대개 측량 좌표(피트 단위 평면 좌표)라서 GIS 로 옮길 때 좌표계를 지정해야 제자리에 앉습니다 {추론}.",
+     "**GIS → CAD** — QGIS 는 DWG/DXF 를 층으로 읽어 들입니다.[18]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "위경도로 경로 길이 재고 KML 선 만들기",
+     "body": "가상 좌표 세 점입니다. 하버사인 공식으로 지구 곡률을 넣어 길이를 재고, KML 좌표를 '경도,위도,높이' 순서로 씁니다(직접 돌린 출력).\n\n출력:\n경로 길이 822 m\n<Placemark><name>OSP-R1</name><LineString><coordinates>-96.231,30.593,0 -96.229,30.5955,0 -96.224,30.5962,0</coordinates></LineString></Placemark>",
+     "lang": "python",
+     "code": "route = [(-96.2310, 30.5930), (-96.2290, 30.5955), (-96.2240, 30.5962)]  # (경도, 위도) 가상 좌표\ndef hav(a, b):\n    R = 6371000\n    lo1, la1, lo2, la2 = map(math.radians, (*a, *b))\n    d = math.sin((la2-la1)/2)**2 + math.cos(la1)*math.cos(la2)*math.sin((lo2-lo1)/2)**2\n    return 2*R*math.asin(math.sqrt(d))\nprint(f\"경로 길이 {sum(hav(route[i], route[i+1]) for i in range(len(route)-1)):.0f} m\")\ncoords = \" \".join(f\"{x},{y},0\" for x, y in route)\nprint(f\"<Placemark><name>OSP-R1</name><LineString><coordinates>{coords}</coordinates></LineString></Placemark>\")"
+    }
+   ],
+   "how_far": "최소선: 경로를 KML 로 내보내 구글 어스에서 위치가 맞는지 확인하고, 좌표계가 어긋난 도면을 다시 맞출 줄 안다 {추론}.",
+   "refs": [
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "kml-tut",
+    "qgis-training-ko",
+    "autocad-map3d"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing and building OSP fiber infrastructure for hyperscale AI data centers.",
+   "short": "초대형 AI 데이터센터용 건물 밖 광케이블 기반 시설을 설계·시공해 본 경험.",
+   "why": "칼리지 스테이션의 같은 회사 광 엔지니어 공고는 AI 학습·추론용 데이터센터의 대형 배선 설비를 설계한다고 적었습니다.[4] 회사의 멤피스 Colossus 는 데이터홀 4개에 GPU 20만 장을 넣은 클러스터입니다.[27]",
+   "actually": {
+    "items": [
+     "**건물 사이 대용량** — 데이터홀·건물 사이를 수천 심 광케이블로 잇고, 경로를 둘 이상으로 나눠 한쪽이 끊겨도 살게 합니다 {추론}.",
+     "**빠른 공정** — 같은 회사 광 현장 공고는 빠른 일정의 신축·증설 현장을 오가며 일한다고 적었습니다.[6]",
+     "**미래 대비** — 관로를 넉넉히 묻어 나중에 케이블을 더 당길 수 있게 합니다. TIA-758 이 관로 40년 수명을 목표로 두는 이유입니다.[14]"
+    ]
+   },
+   "how_far": "우대라 없어도 됩니다. 있다면 '몇 심을 몇 km, 경로 몇 갈래로'처럼 숫자로 말하는 것이 좋습니다 {추론}.",
+   "refs": [
+    4,
+    6,
+    14,
+    27
+   ],
+   "study": [
+    "foa-dc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing and building OSP fiber infrastructure for industrial facilities such as oil & gas.",
+   "short": "석유·가스 같은 산업 시설용 건물 밖 광케이블을 설계·시공해 본 경험.",
+   "why": "이 팀은 추진제(로켓 연료) 생산 시설과 발사대도 잇습니다.[1] 연료 설비가 있는 부지는 석유·가스 시설처럼 위험 구역·넓은 부지·거친 환경이 비슷합니다 {추론}. 같은 팀 발사 쪽 공고는 배선이 극한의 발사 환경을 견뎌야 한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**넓은 부지** — 시설이 수 km 흩어져 있어 OSP 가 망의 뼈대가 됩니다 {추론}.",
+     "**거친 환경** — 열·진동·부식·염분을 견디는 케이블·함을 고릅니다 {추론}.",
+     "**안전 구역** — 폭발 위험 구역 근처의 경로·장비 배치 규칙을 따릅니다 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    3
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "도면 한 장의 번호·길이가 맞아야 마음이 놓이는 사람[1]",
+   "지도·좌표·공간 데이터를 다루는 것이 즐거운 사람[18]",
+   "사무실과 공사 현장을 오가며 업체·기사와 말이 통하는 사람[5][6]",
+   "AI 데이터센터·반도체 공장이 지어지는 부지를 처음부터 보고 싶은 사람[8][9]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][22]",
+   "현장·고소·당번·주말 근무·출장 20%·해상 근무 가능성이 조건이다[1]",
+   "소프트웨어 개발 경력만으로는 CAD·GIS·OSP 요건을 채우기 어렵다[1]",
+   "텍사스 공고라 급여가 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "4km 단일모드 링크에 접속 4곳, 커넥터 2쌍이면 손실 예산은 얼마인가요?",
+   "a": "업무의 '기초 손실 예산' 줄 — FOA 값으로 약 4.4dB.[1][12]"
+  },
+  {
+   "q": "관로 매설과 가공 중 어느 쪽으로 설계하겠어요? 무엇을 보고 정하나요?",
+   "a": "자격의 'aerial/buried' 줄 — 비용·수명·허가·환경.[1][13][14]"
+  },
+  {
+   "q": "현장에서 경로가 바뀌어 핸드홀이 하나 늘었습니다. 무엇을 어디에 고치나요?",
+   "a": "레드라인 → 도면 판 → GIS → BOM 을 같이 맞추는 업무 줄.[1][13]"
+  },
+  {
+   "q": "CAD 도면을 GIS 로 옮겼더니 수십 m 어긋납니다. 왜일까요?",
+   "a": "좌표계·단위 — 우대의 CAD-to-GIS 줄.[18][19][20]"
+  },
+  {
+   "q": "굴착 전에 무엇을 해야 하나요?",
+   "a": "텍사스 811 신고(48시간 전) — 공공설비 회사 조율 줄.[17]"
+  },
+  {
+   "q": "TIA-758 이 무엇을 정하는지 아는 만큼 말해 보세요.",
+   "a": "업무 마지막 줄의 TIA/BICSI 지침.[14][15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · IT Network Infrastructure Engineer, Outside Plant (College Station, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8932628002",
+   "kind": "posting",
+   "date": "2026-11-05 게시 · 12-12 갱신",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 업무 6줄·자격 4줄·우대 5줄·추가 요건 6줄. 급여·복리후생 문단 없음. 팀 소개는 스타베이스 문구 그대로"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · IT Network Infrastructure Engineer, Outside Plant (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8869044002",
+   "kind": "posting",
+   "date": "2026-10-05 게시",
+   "note": "같은 문구의 스타베이스 공고"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · IT Network Infrastructure Engineer, Launch (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8933928002",
+   "kind": "posting",
+   "date": "2026-11-06 게시",
+   "note": "같은 팀 발사대 쪽 — 극한 발사 환경을 견디는 광·구리 배선, 현장 답사, 발사 창 운영"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Telecommunications Engineer, Fiber (College Station, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8934055002",
+   "kind": "posting",
+   "date": "2026-11-08 게시",
+   "note": "같은 IT Network Infrastructure Engineering 팀 — AI 학습·추론 데이터센터 대형 배선, 800G 너머, 자재 조달·하도급 계약"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Fiber Supervisor (College Station, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8932644002",
+   "kind": "posting",
+   "date": "2026-11-05 게시",
+   "note": "데이터센터 광 시공 감독 — 공정 관리자·현장 관리자와 협업, 보호구·고소·밀폐 공간, 준공도·설계 표시 유지"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Fiber Foreman (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8974916002",
+   "kind": "posting",
+   "date": "2026-12-07 게시",
+   "note": "여러 데이터센터 신축 현장을 도는 광 시공반 — 현장 조사·경로 계획, OSP·ISP, 준공도, 빠른 일정"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Civil Engineer, Site Development (College Station, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8938191002",
+   "kind": "posting",
+   "date": "2026-11-11 게시",
+   "note": "SpaceXSI 슈퍼컴퓨터 시설 부지 개발 — 부지 조사·인허가·도면 검토"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Operations Engineer, Environmental Health & Safety (Terafab) (College Station, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8843439002",
+   "kind": "posting",
+   "date": "2026-09-28 게시",
+   "note": "Terafab — 로직·메모리·패키징·시험·마스크를 한 지붕 아래 만드는 반도체 공장, 발전·연산 시험 시설 포함"
+  },
+  {
+   "n": 9,
+   "title": "Office of the Texas Governor · Governor Abbott Announces SpaceX Expansion In Grimes County",
+   "url": "https://gov.texas.gov/news/post/governor-abbott-announces-spacex-expansion-in-grimes-county",
+   "kind": "news",
+   "date": "2026-08-06",
+   "note": "Terafab 1단계 168억 달러 이상, 그라임스 카운티, 일자리 3,000개"
+  },
+  {
+   "n": 10,
+   "title": "KBTX · Terafab site takes shape as Elon Musk's companies face growing transparency questions",
+   "url": "https://www.kbtx.com/2026/09/30/terafab-site-takes-shape-elon-musks-companies-face-growing-transparency-questions/",
+   "kind": "news",
+   "date": "2026-09-29",
+   "note": "부지 주소가 Highway 30 옆 Timberwolf Trail 로 지도에 올라옴(번지 없음)"
+  },
+  {
+   "n": 11,
+   "title": "SpaceX 채용 · Network Engineer, AI Infrastructure (Starshield) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808184002",
+   "kind": "posting",
+   "date": "2026-09-14 게시",
+   "note": "레벨 1 $125,000~$165,000 · 레벨 2 $145,000~$200,000 · 보상과 복리후생 문단 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 12,
+   "title": "The Fiber Optic Association · Calculating Fiber Optic Loss Budgets",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "kind": "reference",
+   "note": "단일모드 1310nm 0.4dB/km, 커넥터 최대 0.75dB, 융착 0.3dB"
+  },
+  {
+   "n": 13,
+   "title": "The Fiber Optic Association · Outside Plant (OSP) Fiber Optic Network Design",
+   "url": "https://www.thefoa.org/tech/ref/OSP/design.html",
+   "kind": "reference",
+   "note": "경로 선정·지자체 허가·전봇대 주인 허락·매설 깊이와 접속함 위치 기록·접속 여유 10~20m·OTDR 로 접속 확인"
+  },
+  {
+   "n": 14,
+   "title": "TIA · Recirculation ballot and public review notification for TIA-758-C Customer-Owned Outside Plant Telecommunications Infrastructure Standard",
+   "url": "https://tiaonline.org/standardannouncement/tia-issues-a-recirculation-ballot-and-public-review-notification-for-tia-758-c-customer-owned-outside-plant-telecommunications-infrastructure-standard",
+   "kind": "reference",
+   "note": "캠퍼스 건물 사이 배선·관로·공간 설계 표준, 관로·공간 40년·케이블 30년 수명 목표"
+  },
+  {
+   "n": 15,
+   "title": "BICSI · Outside Plant Design Reference Manual (OSPDRM), 6th Edition",
+   "url": "https://www.bicsi.org/trainings-career-advancement/technical-manuals-and-publications/outside-plant-design-reference-manual-ospdrm-6th-edition/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "BICSI · Certification",
+   "url": "https://www.bicsi.org/education-certification/certification/",
+   "kind": "reference",
+   "note": "OSP 자격 — 가공·매설 설비 설계 능력 증명"
+  },
+  {
+   "n": 17,
+   "title": "Texas Utilities Code § 251.151 · Duty of an Excavator",
+   "url": "https://texas.public.law/statutes/tex._util._code_section_251.151",
+   "kind": "reference",
+   "note": "굴착 14일 전~48시간 전(주말·공휴일 제외) 알림 센터 신고"
+  },
+  {
+   "n": 18,
+   "title": "QGIS 사용자 지침서 · Opening Data",
+   "url": "https://docs.qgis.org/latest/en/docs/user_manual/managing_data_source/opening_data.html",
+   "kind": "reference",
+   "note": "KML·Shapefile·GeoPackage·AutoCAD DWG/DXF 등"
+  },
+  {
+   "n": 19,
+   "title": "Google for Developers · KML Tutorial",
+   "url": "https://developers.google.com/kml/documentation/kml_tut",
+   "kind": "reference",
+   "note": "Earth 브라우저용 XML 형식, .kml·.kmz, 좌표는 경도·위도·높이 순"
+  },
+  {
+   "n": 20,
+   "title": "Autodesk · AutoCAD Map 3D toolset",
+   "url": "https://www.autodesk.com/map",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "AutoCAD 에 포함, MapImport/MapExport 로 변환, ESRI SHP 같은 GIS 자료 편집, 2027 판 KML 내보내기"
+  },
+  {
+   "n": 21,
+   "title": "OSHA · 29 CFR 1926.501 Duty to have fall protection",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.501",
+   "kind": "reference",
+   "note": "6피트(1.8m) 이상 높이 작업 추락 방지"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 23,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 25,
+   "title": "The Fiber Optic Association · OTDRs",
+   "url": "https://www.thefoa.org/tech/ref/testing/OTDR/OTDR.html",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "SpaceX 채용 · Network Connectivity Engineer, Fiber Optic Layout (Starmind) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8932728002",
+   "kind": "posting",
+   "date": "2026-11-05 게시",
+   "note": "데이터센터 광 배선 — 25파운드·운전면허·출장 40% 조건"
+  },
+  {
+   "n": 27,
+   "title": "SpaceXSI · Colossus",
+   "url": "https://x.ai/colossus",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "멤피스, 데이터홀 4개, GPU 20만 장 (같은 회사 다른 풀이에서 쓴 출처)"
+  }
+ ],
+ "caveat": "스페이스X 의 OSP 설계 팀이 직접 발표한 자료는 찾지 못했습니다. 회사 근거는 이 공고, 같은 문구의 스타베이스 공고, 같은 팀의 발사대·광 엔지니어 공고, 칼리지 스테이션·스타베이스의 광 현장 공고와 부지 개발·Terafab 공고, 텍사스 주지사 발표와 지역 방송입니다. OSP 설계 순서·손실 예산·표준은 FOA·TIA·BICSI·텍사스 법·OSHA·QGIS·Google·Autodesk 공개 문서로 '보통 이런 것'을 보였고, 예제 숫자(경로·좌표·허용 손실 6dB·가산 5%)는 모두 가정입니다. 공고 근무지(College Station)와 팀 소개(Starbase)가 다르고, 실제 근무 건물·급여·복리후생은 이 공고에 없습니다.",
+ "resources": [
+  {
+   "id": "foa-osp",
+   "title": "Outside Plant (OSP) Fiber Optic Network Design",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.thefoa.org/tech/ref/OSP/design.html",
+   "why": "경로 선정 → 허가 → 문서화 → 접속 시험의 OSP 설계 순서를 무료로 — 업무 1·3·5·6 줄의 뼈대."
+  },
+  {
+   "id": "foa-guide",
+   "title": "FOA Reference Guide to Fiber Optics",
+   "by": "Jim Hayes · The Fiber Optic Association",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.thefoa.org/FOArgfo.html",
+   "why": "광섬유·접속·종단·시험·OSP 설치를 한 권으로 — 자격의 'OSP 개념' 줄 전체."
+  },
+  {
+   "id": "fiberu",
+   "title": "Fiber U (FOA 무료 온라인 과정)",
+   "by": "The Fiber Optic Association",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://fiberu.org/",
+   "why": "기초 광통신·OSP·OTDR 읽기를 무료 강의로 — 접속·종단 개념을 현장 말로 익힌다."
+  },
+  {
+   "id": "foa-loss",
+   "title": "Calculating Fiber Optic Loss Budgets",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "why": "업무 4번째 줄의 '기초 손실 예산' 그대로 — 계산 순서와 TIA 최댓값."
+  },
+  {
+   "id": "foa-dc",
+   "title": "FOA Guide · Data Centers",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.thefoa.org/tech/ref/appln/datacenters.html",
+   "why": "데이터센터 광 배선이 어떻게 다른지 — 우대 'AI 데이터센터 OSP' 줄의 배경."
+  },
+  {
+   "id": "bicsi-ospdrm",
+   "title": "Outside Plant Design Reference Manual (OSPDRM), 6th Edition",
+   "by": "BICSI",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.bicsi.org/trainings-career-advancement/technical-manuals-and-publications/outside-plant-design-reference-manual-ospdrm-6th-edition/",
+   "why": "업무 마지막 줄의 'BICSI 지침' 원전 — 가공·매설 설계와 관로·함 고르기. 유료라 회사에 있는지 먼저 본다."
+  },
+  {
+   "id": "qgis-training-ko",
+   "title": "QGIS 교육 매뉴얼 (QGIS 3.40, 한국어)",
+   "by": "QGIS 프로젝트",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.qgis.org/3.40/pdf/ko/QGIS-3.40-TrainingManual-ko.pdf",
+   "why": "층 만들기·속성 편집·좌표계·버퍼/교차 분석을 따라 하는 공식 실습서 — 자격의 GIS 줄과 업무 2·3 줄."
+  },
+  {
+   "id": "qgis-gentle-ko",
+   "title": "GIS 입문 (Gentle GIS Introduction, QGIS 3.44, 한국어)",
+   "by": "QGIS 프로젝트",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.qgis.org/3.44/pdf/ko/QGIS-3.44-GentleGISIntroduction-ko.pdf",
+   "why": "벡터·속성·좌표계가 무엇인지 처음부터 — GIS 를 한 번도 안 써 본 사람의 첫 문서."
+  },
+  {
+   "id": "kml-tut",
+   "title": "KML Tutorial",
+   "by": "Google for Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/kml/documentation/kml_tut",
+   "why": "점·선·면을 KML 로 쓰는 법과 좌표 순서 — 우대 'Google Earth·KML' 줄."
+  },
+  {
+   "id": "autocad-map3d",
+   "title": "AutoCAD Map 3D toolset",
+   "by": "Autodesk",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.autodesk.com/map",
+   "why": "AutoCAD 에 포함된 GIS 도구 — CAD 도면과 SHP·KML 을 주고받는 우대 'CAD-to-GIS' 줄과 자격의 AutoCAD 줄."
+  },
+  {
+   "id": "texas811",
+   "title": "Texas Utilities Code Chapter 251 (Underground Facility Damage Prevention and Safety)",
+   "by": "Texas Legislature",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://statutes.capitol.texas.gov/Docs/UT/htm/UT.251.htm",
+   "why": "굴착 신고·매설물 표시 규칙 — 업무의 '공공설비 회사와 조율'·'지역 인허가' 줄."
+  },
+  {
+   "id": "osha-fall",
+   "title": "29 CFR 1926.501 Duty to have fall protection",
+   "by": "OSHA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.501",
+   "why": "'높은 곳 작업' 줄이 실제로 무엇을 뜻하는지 — 추락 방지 의무의 기준 높이."
+  },
+  {
+   "id": "net-intro",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "광이 꽂히는 스위치·라우터와 데이터센터 망을 한국어로 — 우대 'IT 네트워크 기반 시설' 줄."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "물량·손실 계산과 도면-현장 대조를 스크립트로 돌릴 만큼의 파이썬 기초."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "광섬유와 OSP 말 익히기",
+   "time": "2주",
+   "goal": "관로·가공/매설·접속·종단·손실 예산을 설명하고 계산할 수 있다.",
+   "task": "가상 캠퍼스(건물 3동, 4km 경로)를 정해 링크마다 손실 예산을 계산하고, 접속 위치와 여유 길이를 정한 표를 만든다.",
+   "resources": [
+    "fiberu",
+    "foa-osp",
+    "foa-loss",
+    "foa-guide"
+   ]
+  },
+  {
+   "title": "GIS 로 경로 지도 만들기",
+   "time": "2~3주",
+   "goal": "QGIS 에서 경로 선·함 점 층을 만들고 속성·좌표계를 다룬다.",
+   "task": "무료 지도 위에 가상 경로·핸드홀 10개를 그리고 구간 길이·관 줄 수 속성을 채워, 함 목록 표와 인쇄용 지도를 낸다. KML 로 내보내 구글 어스에서 위치를 확인한다.",
+   "resources": [
+    "qgis-gentle-ko",
+    "qgis-training-ko",
+    "kml-tut"
+   ]
+  },
+  {
+   "title": "CAD 도면 묶음",
+   "time": "3주",
+   "goal": "AutoCAD 로 경로도·접속도를 여러 장 시트로 만든다.",
+   "task": "2단계 경로를 DXF 로 옮겨 블록(함·전봇대)과 속성을 붙이고, 경로도 2장·접속도 1장·BOM 표를 만든다. GIS 와 도면의 함 번호가 1:1 인지 대조한다.",
+   "resources": [
+    "autocad-map3d",
+    "bicsi-ospdrm"
+   ]
+  },
+  {
+   "title": "현장 변경과 준공",
+   "time": "1~2주",
+   "goal": "레드라인을 반영해 판을 올리고, 설계와 준공의 차이를 자동으로 찾는다.",
+   "task": "3단계 도면에 가상 레드라인(경로 우회·함 추가)을 넣고 준공도로 판을 올린 뒤, 구간 표를 비교하는 스크립트로 빠진 변경이 없는지 확인한다. 굴착 신고 일정(48시간 전)도 공정표에 넣는다.",
+   "resources": [
+    "jump2py",
+    "texas811",
+    "foa-osp"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "이 공고(텍사스)에는 급여가 없다 — 같은 회사 **AI 인프라 네트워크 엔지니어(워싱턴주) 레벨 1 기본급 $125,000~$165,000** 이 참고선이다",
+  "rows": [
+   {
+    "label": "이 공고 (College Station, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여 문단이 없다 [1]"
+   },
+   {
+    "label": "같은 회사 Network Engineer, AI Infrastructure (Starshield) · 레벨 1",
+    "value": "$125,000~$165,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "워싱턴주 Redmond 공고 — 네트워크 엔지니어 자리라 도면·GIS 중심인 이 자리와 하는 일이 다르다. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [11]"
+   },
+   {
+    "label": "같은 회사 Network Engineer, AI Infrastructure (Starshield) · 레벨 2",
+    "value": "$145,000~$200,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 둘째 레벨. 막대는 하한 [11]"
+   }
+  ],
+  "how": "텍사스 공고에는 급여 칸이 없고 [1], 비교 줄은 급여 공개 의무가 있는 워싱턴주의 같은 회사 공고다 [11]. 레벨과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [11]. 이 자리는 경력 2년 요건의 설계 지원 자리라 그 공고와 같은 숫자로 읽지 않는다 {추론}. SpaceX 는 직원 평균 급여를 공시하지 않아 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고에는 복리후생 문단이 없다 [1]. 위 목록은 같은 회사 Redmond AI 인프라 네트워크 공고의 '보상과 복리후생' 문단(2026-09 게시)이고 [11], 지역에만 붙는 줄은 뺐다. 텍사스 근무에도 같게 적용되는지는 공고에 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 칼리지 스테이션 권역 · Terafab 부지(그라임스 카운티)",
+  "address": "Timberwolf Trail (State Highway 30 인근), Grimes County, TX, USA",
+  "map_url": "https://map.naver.com/p/search/Timberwolf%20Trail%20Grimes%20County%20TX",
+  "near": "텍사스 A&M 대학이 있는 칼리지 스테이션 동쪽 {추론}",
+  "note": "공고 근무지는 'College Station, TX' 뿐이다 [1]. 같은 지역 공고들은 Terafab 반도체 공장과 SpaceXSI 연산 시설 부지 개발을 적었고 [7][8], 주정부는 Terafab 을 그라임스 카운티에 짓는다고 발표했으며 [9], 지역 방송은 부지 주소가 Highway 30 옆 Timberwolf Trail 로 지도에 올라왔다고 전했다(번지 없음) [10]. 이 자리가 실제로 이 부지에서 일하는지는 공고에 없다 — 면접 때 확인한다 {추론}."
+ }
+}
