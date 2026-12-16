@@ -1,0 +1,1046 @@
+{
+ "id": "spacex-x-chat-lead-software-engineer",
+ "company": "SpaceX",
+ "role": "Lead Software Engineer, X Chat",
+ "team": "SpaceXSI · X Chat(암호화 메시징·협업)",
+ "jobs": [
+  "ats-greenhouse:spacex:8966454002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "X 의 암호화 메시지 **X Chat** 을 채널·스레드·접속 상태·검색이 있는 **슬랙·디스코드급 협업 도구**로 키우면서, 종단 간 암호화(E2EE)를 전방 비밀성·여러 기기·보낸이 숨김까지 갖춘 수준으로 끌어올리는 설계 책임자 자리입니다.[1]",
+  "env": "SpaceX 가 인수한 xAI 쪽(SpaceXSI) 제품입니다.[1][26] 지금 X Chat 은 P-256 키로 대화 키를 감싸고 Juicebox 로 키를 백업하며, 회사 문서 스스로 전방 비밀성이 없다고 적었습니다.[5] 2025년 5월 유료 구독자 베타로 시작해[11] 암호학자들의 비판을 받았고[8][9], 2026년 3월 독립 iOS 앱 베타가 나왔습니다.[10]",
+  "oneline": "**'수억 명 채팅 서버'와 '시그널급 암호'를 한 사람이 같이 설계하는 자리** — 통화·AI 요약까지 E2EE 안에 넣어야 합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Architect X Chat as a real-time collaboration system (channels, threads, DMs, presence, search, notifications, integrations)",
+   "short": "1:1 쪽지 수준의 X Chat 을 채널·스레드·접속 표시·검색·알림·연동이 있는 협업 도구로 키우는 설계.",
+   "why": "공고는 X Chat 을 '수억 명이 쓰는 안전한 실시간 협업 플랫폼'으로 만들겠다고 적었고, 목록에 채널·스레드·DM·접속 상태(presence)·검색·연동을 넣었습니다.[1] 2026년 3월 독립 앱 베타가 나왔을 때도 메시지 요청·통화 같은 기능이 아직 만드는 중이었습니다.[10] 지금 있는 것은 암호화 1:1·그룹 대화이고[5], 슬랙·디스코드 같은 '채널' 제품의 뼈대는 이 자리가 새로 그립니다. {추론}",
+   "flows": [
+    {
+     "caption": "메시지 하나가 상대 화면에 뜨기까지 — 슬랙이 공개한 구조를 단순화(이름은 슬랙 것)[19]",
+     "steps": [
+      "보내기 · 클라이언트가 API 로 메시지를 올린다(E2EE 면 이미 암호문)",
+      "저장 · 대화별 번호를 붙여 기록한다",
+      "채널 서버 · 그 채널을 맡은 서버가 받는다(채널 → 서버는 일관 해시)",
+      "게이트웨이 · 그 채널을 구독한 지역 게이트웨이들로 퍼뜨린다",
+      "웹소켓 · 게이트웨이가 접속한 기기마다 밀어 준다",
+      "푸시·알림 · 접속 안 한 기기에는 모바일 푸시"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "intro": "목록의 낱말은 각각 따로 설계할 시스템입니다.",
+    "items": [
+     "**채널·스레드** — 대화를 '방' 하나로 두지 않고 방 안에 주제별 줄기를 둡니다. 디스코드는 메시지를 채널 + 시간 구간으로 나눠 저장합니다.[18]",
+     "**접속 상태(presence)** — 누가 지금 온라인인지. 값은 작지만 바뀌는 횟수가 메시지보다 많아서 따로 다룹니다. {추론}",
+     "**실시간 전달** — 슬랙은 채널을 맡는 서버와 기기 연결을 쥔 게이트웨이를 나눠, 전 세계 전달에 약 500ms 를 잡습니다.[19]",
+     "**검색** — 서버가 본문을 못 읽는 E2EE 에서는 서버 쪽 전문 검색 색인을 만들 수 없어서, 기기 안 검색으로 가야 합니다. {추론}",
+     "**알림·연동** — 푸시 알림 본문도 서버가 못 읽으므로, 암호문을 받아 기기에서 풀어 보여 주는 식이 됩니다. {추론}"
+    ]
+   },
+   "how_far": "이 자리는 이 구조를 정하고 문서·리뷰로 팀이 따라오게 하는 사람입니다.[1] 기능 하나하나를 만드는 일은 같은 팀 Principal 공고가 맡는 일로 적혀 있습니다.[2] 최소선은 채널·스레드·접속 상태가 있는 채팅 서비스를 '구성 요소 그림 + 데이터 모델 + 장애 시나리오'로 혼자 설명할 수 있는 것입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    10,
+    18,
+    19
+   ],
+   "study": [
+    "system-design-ko",
+    "slack-rtm",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own end-to-end encryption design and implementation (key management, forward secrecy, multi-device, sealed sender)",
+   "short": "지금 X Chat 에 없는 전방 비밀성·보낸이 숨김을 더하고 키 관리·여러 기기를 책임지는 일.",
+   "why": "X 의 공식 개발 문서는 지금 X Chat 이 P-256 타원곡선 키로 대화 키를 감싸 보내고, 개인 키는 비밀번호로 잠가 세 영역(realm) 중 두 곳이 모이면 복구되는 Juicebox 백업에 둔다고 설명합니다.[5] 같은 문서가 **'전방 비밀성(forward secrecy — 오늘 키를 빼앗겨도 어제 메시지는 못 푸는 성질) 없음'**이라고 스스로 적었습니다.[5] 암호학자 매슈 그린은 2025년 6월 이 구조를 분석하며 감사 전까지는 믿지 말라고 했고[8], 테크크런치도 X 도움말이 전방 비밀성 부재와 내부자 중간자 공격 가능성을 인정했다고 보도했습니다.[9] 공고가 괄호 안에 넣은 네 낱말은 바로 이 빈칸입니다.[1]",
+   "actually": {
+    "intro": "괄호 속 네 낱말을 풀면 이렇습니다.",
+    "items": [
+     "**키 관리** — 기기에서 신원 키·서명 키를 만들고 공개 키만 서버에 올립니다. X 는 개인 키 백업을 Juicebox(비밀 나눔 + 비밀번호, 영역당 20번 틀리면 조각 삭제)로 합니다.[5] 그린은 X 가 쓰는 영역들이 실제 하드웨어 보안 모듈인지 확인되지 않았다고 지적했습니다.[8]",
+     "**전방 비밀성** — 시그널의 더블 래칫은 메시지마다 새 키를 만들고 쓴 키는 버려서, 지금 키를 훔쳐도 지난 메시지 키로 거꾸로 갈 수 없습니다.[14] X 의 지금 방식은 오래 쓰는 신원 키로 대화 키를 감싸므로 그 키 하나면 과거 봉투를 다 엽니다.[5]",
+     "**여러 기기** — 왓츠앱은 휴대폰 하나 + 보조 기기 4대에 기기마다 신원 키를 주고, 보내는 쪽이 기기마다 따로 암호화합니다.[22] 시그널은 기기 사이 세션 관리를 Sesame 문서로 공개했습니다.[13]",
+     "**보낸이 숨김(sealed sender)** — 서버가 '누가 보냈는지'도 모르게 봉투 바깥에서 보낸이를 지웁니다. 시그널은 2018년 짧게 쓰는 보낸이 인증서와 96비트 전달 토큰으로 이를 공개했습니다.[12] X 문서는 지금 누가 누구에게 언제 보냈는지는 X 가 안다고 적었습니다.[5]",
+     "**키 바꿔치기 막기** — 서버가 공개 키를 나눠 주므로 서버가 가짜 키를 줄 수 있다는 지적이 있었습니다.[9] 왓츠앱은 공개 키 변경을 덧붙이기만 되는 기록(키 투명성)에 남겨 바깥에서 검증하게 했습니다.[21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "전방 비밀성이 왜 생기나 — 해시 체인으로 메시지 키 만들기(래칫의 대칭 절반만)",
+     "body": "체인 키를 HMAC 으로 한 칸씩 앞으로 밀며 메시지 키를 뽑고, 쓴 키는 버립니다. 지금 체인 키를 훔치면 앞으로의 키는 만들 수 있지만 지난 키로는 돌아가지 못합니다. 앞으로의 키까지 끊는 것은 래칫의 DH 절반이 하는 일입니다.[14] 실제 구현은 직접 짜지 않고 검증된 라이브러리를 씁니다. {추론}",
+     "lang": "python",
+     "code": "import hmac, hashlib\ndef kdf(ck):  # 체인 키 하나로 (이번 메시지 키, 다음 체인 키)를 만든다\n    mk = hmac.new(ck, b\"\\x01\", hashlib.sha256).digest()\n    nk = hmac.new(ck, b\"\\x02\", hashlib.sha256).digest()\n    return mk, nk\nck = hashlib.sha256(b\"shared secret from handshake\").digest()\nfor i in range(4):\n    mk, ck = kdf(ck)          # 쓴 키는 버리고 체인만 앞으로\n    print(f\"msg{i} key {mk.hex()[:12]}\")\nprint(\"stolen chain key\", ck.hex()[:12])\nmk4, _ = kdf(ck)\nprint(\"attacker can derive msg4 key:\", mk4.hex()[:12])\nprint(\"attacker can go back to msg0..3?  no - HMAC is one-way\")\n# msg0 key 2aa36e4b189f\n# msg1 key 341e3c3cf29c\n# msg2 key 979fc335caf7\n# msg3 key 7ddb3ec5349c\n# stolen chain key 018dcb3894b8\n# attacker can derive msg4 key: 3f30c3b1a99d\n# attacker can go back to msg0..3?  no - HMAC is one-way"
+    }
+   ],
+   "how_far": "공고는 설계와 **구현**을 함께 맡긴다고 적었습니다.[1] 암호 알고리즘을 새로 만드는 자리가 아니라, 시그널 프로토콜·MLS 같은 공개 규약을 골라 X 의 기기·백업·서버 구조에 맞춰 끼우고 그 결정을 문서로 남기는 자리입니다. {추론} 최소선은 X3DH/PQXDH·더블 래칫·Sesame 이 각각 무엇을 지키는지 그림으로 설명하고, 지금 X 구조에서 무엇이 깨지는지 짚는 것입니다.[5][14][15] {추론}",
+   "refs": [
+    1,
+    5,
+    8,
+    9,
+    12,
+    13,
+    14,
+    15,
+    21,
+    22
+   ],
+   "study": [
+    "signal-specs",
+    "xchat-docs",
+    "real-world-crypto",
+    "libsignal"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Set technical direction for messaging delivery, storage, client sync, and protocol trade-offs between security, latency, and scale",
+   "short": "전달·저장·기기 동기화 방식을 정하고 보안·지연·규모 중 무엇을 양보할지 고르는 일.",
+   "why": "E2EE 는 공짜가 아닙니다. 그룹에서 보낼 때마다 기기 수만큼 암호화하면 느리고, 한 번만 암호화하면(센더 키) 한 명이 빠질 때 다시 나눠야 합니다.[16][22] X 문서도 그룹 대화 키를 멤버마다 따로 감싸 서버에 저장한다고 설명합니다.[5] 이런 맞바꿈을 회사 차원에서 하나로 정해 두지 않으면 iOS·안드로이드·웹이 서로 다르게 만듭니다. {추론}",
+   "actually": {
+    "items": [
+     "**전달** — 웹소켓으로 밀어 주기 + 놓친 기기는 다시 접속할 때 당겨 오기. 슬랙은 채널 서버와 게이트웨이를 나눴습니다.[19]",
+     "**저장** — 디스코드는 메시지를 채널+시간 구간으로 쪼개 ScyllaDB 에 두고, 같은 읽기 요청을 한데 모으는 러스트 서비스를 앞에 둬 과거 메시지 읽기 p99 를 40~125ms 에서 15ms 로 줄였다고 밝혔습니다.[18]",
+     "**기기 동기화** — 대화마다 늘어나는 번호를 붙이고 기기는 '마지막으로 본 번호'만 기억하면, 새 기기·오래 꺼진 기기도 같은 방법으로 따라잡습니다. {추론}",
+     "**E2EE 와 저장의 충돌** — 왓츠앱은 1:1 메시지를 기기마다 암호화해 보내고 전달 뒤 서버에 남기지 않는다고 밝혔습니다.[22] 그러면 새 기기에 과거 대화를 어떻게 줄지가 따로 풀어야 할 문제가 됩니다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "번호로 따라잡기 — 휴대폰은 최신, 노트북은 1번까지만 봤을 때(가상 데이터)",
+     "body": "서버는 본문을 못 읽어도 번호는 압니다. 기기는 번호만 들고 와서 그 뒤를 쪽수 단위로 받고, 빠진 번호가 보이면 다시 달라고 합니다. {추론}",
+     "lang": "python",
+     "code": "log = {\"conv1\": [(1, \"hi\"), (2, \"meet 3pm\"), (3, \"edit: 4pm\"), (4, \"ok\")]}\ndef sync(conv, last_seen, limit=2):            # 기기는 '마지막 번호'만 기억한다\n    newer = [r for r in log[conv] if r[0] > last_seen]\n    return newer[:limit], len(newer) > limit\nfor name, seen in [(\"phone\", 4), (\"laptop\", 1)]:\n    got, more = sync(\"conv1\", seen)\n    print(name, \"last_seen\", seen, \"->\", got, \"more\" if more else \"done\")\nreceived = [1, 2, 4]                            # 3번이 빠졌다 → 다시 달라고 한다\nprint(\"gap:\", [s for s in range(received[0], received[-1] + 1) if s not in received])\n# phone last_seen 4 -> [] done\n# laptop last_seen 1 -> [(2, 'meet 3pm'), (3, 'edit: 4pm')] more\n# gap: [3]"
+    }
+   ],
+   "how_far": "'기술 방향을 정한다'는 말은 결정을 내리고 그 이유를 남긴다는 뜻입니다.[1] 맞바꿈을 숫자(기기 수별 암호화 횟수, 지연 목표, 저장 비용)로 보여 줄 수 있으면 충분하고, 어느 한 쪽이 '정답'인 문제는 아닙니다. {추론}",
+   "refs": [
+    1,
+    5,
+    16,
+    18,
+    19,
+    22
+   ],
+   "study": [
+    "ddia-ko",
+    "discord-storage",
+    "slack-rtm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive integration points with Voice & Media systems for calls and live media inside chat",
+   "short": "다른 팀이 만드는 통화·라이브 영상을 대화방 안에 붙이는 접점을 정하고 끌고 가는 일.",
+   "why": "공고는 '대화 안의 통화와 라이브 미디어'를 Voice & Media 시스템과 엮는다고 적었고, 같은 팀 Principal 공고도 통화를 Voice & Media 스택에서 가져온다고 썼습니다.[1][2] 2026년 3월 독립 앱 베타에서 통화는 아직 만드는 중이었습니다.[10] 즉 통화 엔진은 다른 팀 것이고, 이 자리는 그 둘이 만나는 경계(누가 키를 주나, 누가 방을 여나)를 맡습니다. {추론}",
+   "actually": {
+    "items": [
+     "**통화 키를 어디서 받나** — 디스코드의 DAVE 는 MLS 로 통화 참여자끼리 키를 나누고, 누가 들어오거나 나갈 때마다 보내는 쪽 미디어 키를 바꿉니다. 음성 게이트웨이가 MLS 의 전달 서버 역할을 합니다.[17]",
+     "**미디어 프레임 암호화** — 여러 명 통화를 중계하는 서버(SFU)가 영상은 못 보고 경로만 보게 하는 표준이 SFrame(RFC 9605)이고, MLS 와 쓰면 멤버가 바뀔 때마다 키가 돕니다.[23]",
+     "**채팅 쪽에 남는 것** — 통화 시작·종료·놓친 통화 같은 기록도 대화의 일부라 같은 암호화·동기화 규칙을 따라야 합니다. {추론}"
+    ]
+   },
+   "how_far": "통화 품질(코덱·지터 버퍼)은 Voice & Media 팀의 일입니다. {추론} 이 자리는 '채팅의 키·멤버 목록이 통화의 키·멤버 목록과 어긋나지 않게' 하는 인터페이스를 정하면 됩니다. 디스코드가 공개한 DAVE 백서를 읽고 그 경계를 설명할 수 있으면 최소선입니다.[17] {추론}",
+   "refs": [
+    1,
+    2,
+    10,
+    17,
+    23
+   ],
+   "study": [
+    "discord-dave",
+    "rfc9420"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define privacy-preserving AI feature boundaries (summarization, translation, etc.) within E2EE constraints",
+   "short": "서버가 대화를 못 읽는 상태에서 요약·번역 같은 AI 를 어디까지·어떻게 허용할지 선을 긋는 일.",
+   "why": "공고 첫머리는 SpaceXSI 가 Grok 모델과 X 같은 앱을 한 바퀴로 돌린다고 적었고, 이 자리에는 'E2EE 를 해치지 않는 AI 기능'을 맡겼습니다.[1] 서버의 큰 모델은 본문을 봐야 요약할 수 있는데, E2EE 는 서버가 본문을 못 보게 하는 약속입니다. 둘을 같이 하려면 따로 설계가 필요합니다. {추론}",
+   "actually": {
+    "intro": "다른 회사가 공개한 방법은 크게 둘입니다.",
+    "items": [
+     "**기기 안에서만** — 작은 모델을 휴대폰에서 돌립니다. 본문이 기기를 떠나지 않지만 모델 크기에 한계가 있습니다. {추론}",
+     "**검증된 서버 안에서만(메타)** — 왓츠앱 Private Processing 은 요청을 신뢰 실행 환경(TEE) 안의 기밀 VM 에 암호화해 보내고, 세션이 끝나면 남기지 않으며, 제3자 OHTTP 중계로 IP 를 가리고, 대화별로 AI 사용을 막을 수 있게 했습니다.[20]",
+     "**검증된 서버 안에서만(애플)** — 애플 Private Cloud Compute 는 '서버가 계산해야 하니 완전한 E2EE 는 아니다'라고 먼저 밝히고, 원격 증명된 노드의 키로만 요청을 암호화하고 운영 소프트웨어 이미지를 연구자에게 공개하겠다고 했습니다.[24]",
+     "**경계 정하기** — 누가 켜나(본인만? 그룹 전원 동의?), 결과물이 어디 저장되나, 상대가 'AI 에 넘기지 마'를 걸 수 있나. {추론}"
+    ]
+   },
+   "how_far": "공고 동사는 '정의한다(define)'입니다.[1] 모델을 만드는 자리가 아니라, 어떤 데이터가 어디까지 가도 되는지 규칙과 구조를 정하고 법무·제품과 합의하는 자리입니다. {추론} 메타·애플 두 문서를 읽고 각 방식이 무엇을 지키고 무엇을 포기하는지 표로 만들 수 있으면 최소선입니다. {추론}",
+   "refs": [
+    1,
+    20,
+    24
+   ],
+   "study": [
+    "meta-private-processing",
+    "apple-pcc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor engineers and own critical system designs and reviews",
+   "short": "팀원을 키우고, 중요한 설계 문서와 리뷰의 최종 책임을 지는 일.",
+   "why": "공고 제목이 Lead 이고, 같은 팀에 Principal 자리가 따로 있습니다.[1][2] 암호 설계는 한 줄 실수가 전체를 무너뜨리므로 리뷰를 누가 끝까지 책임지는지가 중요합니다. {추론}",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 키·세션·백업을 바꾸는 문서는 위협 모델(누가 무엇을 훔치려 하나)과 함께 검토. {추론}",
+     "**코드 리뷰** — 구글은 리뷰의 기준을 '코드 건강을 조금이라도 낫게 하면 승인'으로 공개했습니다.[32]",
+     "**외부 감사와 연결** — 디스코드는 DAVE 설계·구현을 Trail of Bits 에 맡겨 검토받고 공개했습니다.[17] 그린도 X 에 감사 전까지는 신뢰하지 말라고 했습니다.[8]"
+    ]
+   },
+   "how_far": "사람 관리(평가·채용)가 이 자리에 있는지는 공고에 없습니다.[1] {추론} 설계 문서를 쓰고 남의 문서를 리뷰해 결정을 이끈 경험을 예로 들 수 있으면 됩니다.",
+   "refs": [
+    1,
+    2,
+    8,
+    17,
+    32
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years building large-scale distributed systems",
+   "short": "대규모 분산 시스템을 8년 이상 만든 경력 — Principal 공고(6년)보다 높다.",
+   "why": "같은 팀 Principal 공고는 6년 이상을 적었고, 이 Lead 공고는 8년 이상입니다.[1][2] 급여 상한도 Lead 가 더 높습니다($390,000 대 $350,000).[1][2]",
+   "actually": {
+    "items": [
+     "메시지 전달·저장은 대표적인 분산 문제입니다 — 서버 여러 대, 지역 여러 곳, 순서·중복·유실. {추론}",
+     "디스코드는 메시지 DB 를 177대 카산드라에서 72대 ScyllaDB 로 옮기며 초당 최대 320만 건을 옮겼다고 밝혔습니다.[18] 이 정도 이전을 계획해 본 경험이 이 '규모'의 예입니다. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "복제·분할·합의가 무엇인지 설명",
+    "work": "여러 지역에 걸친 서비스를 운영하며 장애를 고쳐 본 경험",
+    "team": "수억 명 규모 메시징의 저장·전달 구조를 정하고 이전을 이끈 경험"
+   },
+   "how_far": "8년은 '연차'보다 '규모를 다뤄 본 이야기'로 확인될 것입니다. {추론} 다룬 트래픽·데이터 크기·장애를 숫자로 말할 수 있게 정리합니다. {추론}",
+   "refs": [
+    1,
+    2,
+    18
+   ],
+   "study": [
+    "ddia-ko",
+    "system-design-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Production experience designing or operating end-to-end encrypted messaging systems",
+   "short": "실서비스 E2EE 메시징을 설계하거나 운영해 본 경험 — 필수다.",
+   "why": "우대가 아니라 기본 자격입니다.[1] X Chat 은 2025년 출시 뒤 암호학자들에게 구조를 비판받았고[8][9], 회사는 구현 공개와 백서를 약속했습니다.[9] 그 비판을 실제로 고칠 수 있는 사람이 필요합니다. {추론}",
+   "actually": {
+    "items": [
+     "운영에서만 생기는 일 — 기기를 잃고 키를 복구하는 사람, 오래 꺼진 기기가 낡은 세션으로 보낸 메시지, 키가 바뀌었다는 경고를 무시하게 되는 사용자. {추론}",
+     "시그널 Sesame 문서는 지연 도착 메시지를 위해 지운 기기·세션을 얼마 동안 붙잡아 둘지(MAXLATENCY)를 따로 다룹니다 — 운영의 문제가 규약 문서에 들어간 예입니다.[13]",
+     "왓츠앱은 공개 키 변경이 1분에 수만 건이라 키 투명성 기록을 묶음(epoch)으로 올린다고 밝혔습니다.[21]"
+    ]
+   },
+   "level": {
+    "basic": "시그널 규약 문서를 읽고 흐름을 설명",
+    "work": "libsignal·OpenMLS 같은 라이브러리로 앱에 E2EE 를 붙여 본 경험",
+    "team": "수억 명 앱에서 키 백업·여러 기기·키 투명성을 운영한 경험"
+   },
+   "how_far": "이 줄은 필수라 대체가 어렵습니다. {추론} 경험이 없다면 공개 라이브러리로 1:1·그룹 E2EE 채팅을 끝까지 만들어 본 결과물이 그나마 가까운 증거입니다. {추론}",
+   "refs": [
+    1,
+    8,
+    9,
+    13,
+    21
+   ],
+   "study": [
+    "libsignal",
+    "openmls",
+    "signal-specs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다(ITAR).",
+   "why": "SpaceX 공고 공통 문구입니다.[1] 미국 국제무기거래규정(ITAR)은 통제 기술을 미국 안의 외국인에게 보여 주는 것도 수출로 봅니다.[29]",
+   "actually": {
+    "items": [
+     "한국 국적자는 원칙적으로 국무부 허가가 있어야 지원 자격이 생깁니다.[1][29]",
+     "X Chat 자체가 로켓 기술은 아니지만 회사 전체 공고에 같은 문구가 붙습니다. {추론}"
+    ]
+   },
+   "how_far": "지원자가 노력으로 채울 수 있는 요건이 아닙니다. 국적·체류 자격부터 확인합니다. {추론}",
+   "refs": [
+    1,
+    29
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 선언.",
+   "why": "미국 연방법이 금지하는 고용 차별 항목을 회사가 공고에 밝힌 것입니다.[30]",
+   "actually": {
+    "items": [
+     "지원자에게 요구하는 것은 없습니다. 차별을 겪으면 EEOC 에 문제를 제기할 수 있습니다.[30]"
+    ]
+   },
+   "refs": [
+    30
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈자·장애인 적극 고용 계획을 보거나, 면접 편의를 요청할 때 쓰는 연락처.",
+   "why": "연방 정부와 계약하는 회사는 장애인 고용 적극 조치(재활법 503조) 의무가 있습니다.[31]",
+   "actually": {
+    "items": [
+     "화상 면접 자막, 시간 연장 같은 편의를 이 주소로 요청할 수 있습니다.[1][31]"
+    ]
+   },
+   "refs": [
+    1,
+    31
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep knowledge of Signal Protocol, MLS, or equivalent",
+   "short": "1:1 표준인 시그널 프로토콜과 그룹 표준인 MLS 를 깊이 아는 것.",
+   "why": "지금 X Chat 은 오래 쓰는 키로 대화 키를 감싸는 단순한 방식이고[5], 그린은 시그널의 더블 래칫과 대비했습니다.[8] 공고가 요구하는 전방 비밀성·여러 기기를 공개 규약으로 얻으려면 이 둘이 가장 가까운 후보입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**시그널 프로토콜** — 처음 만날 때 키 합의(PQXDH — 기존 X25519 에 양자 내성 KEM 을 섞어 '지금 훔쳐 두고 나중에 푸는' 공격을 막음)[15] + 대화 중 계속 키를 바꾸는 더블 래칫[14] + 여러 기기 세션 관리 Sesame[13].",
+     "**MLS(RFC 9420, 2023)** — 그룹 키 합의 표준. 2명부터 수천 명까지를 목표로, 멤버 변경 비용이 그룹 크기의 로그에 비례하도록 트리를 씁니다.[16]",
+     "**센더 키** — 왓츠앱 그룹은 시그널의 센더 키 방식을 씁니다.[22] 보낼 때 한 번만 암호화하지만 멤버가 빠지면 남은 모두에게 새 키를 나눠야 합니다.[16]",
+     "**같은 회사가 MLS 를 쓴 예** — 디스코드 DAVE 는 통화에 MLS 를 쓰고, 신원 키는 ECDSA P-256 입니다.[17]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "멤버 한 명이 나갈 때 몇 번 암호화하나 — 쌍별·센더 키·MLS(대략 셈)",
+     "body": "센더 키는 보낼 때 1번이지만 퇴장 때 남은 기기 전부에 새 키를 줘야 하고, MLS 는 트리의 경로 길이(log₂N)만큼만 새로 만듭니다.[16] 실제 MLS 의 비용은 트리 상태에 따라 더 늘 수 있어 이 표는 가장 좋은 경우입니다. {추론}",
+     "lang": "python",
+     "code": "import math\ndef costs(members, devices):\n    n = members * devices                      # 키를 받아야 하는 기기 수\n    return n, n - 1, 1, n - 1, math.ceil(math.log2(n))\nprint(\"members devices total pairwise_per_msg senderkey_send senderkey_remove mls_remove_path\")\nfor m, d in [(2, 3), (50, 3), (1000, 3), (10000, 2)]:\n    n, p, s, r, l = costs(m, d)\n    print(f\"{m:>7} {d:>7} {n:>5} {p:>16} {s:>14} {r:>16} {l:>15}\")\n#   members devices total pairwise_per_msg senderkey_send senderkey_remove mls_remove_path\n#       2       3     6                5              1                5               3\n#      50       3   150              149              1              149               8\n#    1000       3  3000             2999              1             2999              12\n#   10000       2 20000            19999              1            19999              15"
+    }
+   ],
+   "level": {
+    "basic": "X3DH·더블 래칫·센더 키·MLS 가 각각 무엇을 지키는지 설명",
+    "work": "libsignal 또는 OpenMLS 로 그룹 채팅을 만들어 멤버 추가·삭제를 처리",
+    "team": "수억 명 서비스에서 어느 규약을 언제 쓸지 고르고 옮겨 가는 계획"
+   },
+   "how_far": "'깊이'는 규약 문서를 읽고 '이 메시지를 서버가 버리면/순서를 바꾸면 무엇이 깨지나'에 답할 수 있는 정도입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    8,
+    13,
+    14,
+    15,
+    16,
+    17,
+    22
+   ],
+   "study": [
+    "signal-specs",
+    "rfc9420",
+    "openmls",
+    "libsignal"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Slack-scale or Discord-scale collaboration systems",
+   "short": "슬랙·디스코드 규모의 협업 채팅을 만들어 본 경험.",
+   "why": "공고가 그리는 X Chat 의 모양(채널·스레드·접속 상태·연동)이 바로 슬랙·디스코드입니다.[1] 두 회사는 구조를 꽤 자세히 공개했습니다.[18][19][25]",
+   "actually": {
+    "items": [
+     "**슬랙** — 채널 서버 한 대가 피크에 약 1,600만 채널을 맡고, 서버가 죽으면 20초 안에 대체 서버가 받습니다.[19]",
+     "**디스코드 저장** — 메시지 수조 건, ScyllaDB 72대로 옮기고 삽입 p99 를 5ms 로 고정.[18]",
+     "**디스코드 전달** — 2017년에 동시 접속 약 500만 명을 엘릭서로 처리했다고 밝혔습니다.[25]",
+     "차이 하나: 둘 다 서버가 메시지를 읽을 수 있는 구조입니다. DAVE 발표 때도 디스코드는 문자 메시지는 E2EE 가 아니라고 밝혔습니다.[17] X Chat 은 이 규모를 E2EE 로 해야 합니다.[1]"
+    ]
+   },
+   "how_far": "그 회사 출신일 필요는 없고, 비슷한 규모의 실시간 시스템을 운영해 본 이야기를 숫자로 할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    17,
+    18,
+    19,
+    25
+   ],
+   "study": [
+    "slack-rtm",
+    "discord-storage"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong background in real-time pub/sub, fan-out, and multi-client sync",
+   "short": "한 메시지를 구독자 모두와 한 사람의 여러 기기에 빠르게 퍼뜨리고 맞추는 실력.",
+   "why": "X Chat 의 목표는 수억 명 규모이고, 공고는 '낮은 지연의 암호화 채팅'을 맡긴다고 적었습니다.[1] E2EE 에서는 기기마다 암호문이 따로일 수 있어 퍼뜨리는(fan-out) 일이 더 무거워집니다.[22] {추론}",
+   "actually": {
+    "items": [
+     "**발행/구독(pub/sub)** — 채널을 구독한 게이트웨이들로만 메시지를 보냅니다.[19]",
+     "**퍼뜨리기 병목** — 디스코드는 3만 명이 접속한 서버에서 한 번 보내기가 30~70μs 라 메시지 하나에 0.9~2.1초가 걸렸고, 보낼 일을 노드별로 나누는 라이브러리(Manifold)로 풀었습니다.[25]",
+     "**여러 기기 맞추기** — 읽음 표시·지우기·사라지는 메시지 시간이 기기마다 같아야 합니다. X 문서는 이런 상태 변경을 서명된 '액션'으로 다룹니다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "3만 명에게 보내는 시간 — 한 프로세스 vs 노드 나누기(디스코드 2017 숫자로 계산)",
+     "body": "한 곳에서 다 보내면 초 단위, 노드로 나누면 수십~수백 ms 가 됩니다.[25] 실제로는 네트워크 지연이 더해집니다. {추론}",
+     "lang": "python",
+     "code": "for us in (30, 70):                 # Discord 2017 글: 한 번 보내기 30~70μs\n    print(f\"{us}us x 30000 = {30000 * us / 1e6:.1f}s single process\")\n    for nodes in (10, 30):\n        print(f\"   {nodes} nodes -> {30000 // nodes} each -> {30000 / nodes * us / 1e3:.0f}ms\")\n# 30us x 30000 = 0.9s single process\n#    10 nodes -> 3000 each -> 90ms\n#    30 nodes -> 1000 each -> 30ms\n# 70us x 30000 = 2.1s single process\n#    10 nodes -> 3000 each -> 210ms\n#    30 nodes -> 1000 each -> 70ms"
+    }
+   ],
+   "level": {
+    "basic": "웹소켓·메시지 큐·구독 모델 설명",
+    "work": "카프카·레디스 pub/sub 로 실시간 기능을 운영",
+    "team": "수천만 동시 접속의 퍼뜨리기·재접속 폭주를 설계"
+   },
+   "how_far": "직접 만든 실시간 시스템의 동시 접속 수와 지연(p99)을 말할 수 있으면 충분합니다. {추론}",
+   "refs": [
+    1,
+    5,
+    19,
+    22,
+    25
+   ],
+   "study": [
+    "discord-elixir",
+    "wiki-kafka",
+    "slack-rtm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Track record of setting architecture and leading multi-team technical initiatives",
+   "short": "여러 팀이 같이 움직이는 기술 과제를 구조부터 정해 끝까지 끌고 간 기록.",
+   "why": "X Chat 은 서버·iOS·안드로이드·웹 클라이언트, Voice & Media, AI 가 함께 맞물립니다.[1][2] E2EE 규약을 바꾸면 모든 클라이언트가 같은 날 같은 규칙을 따라야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "예: 암호화 방식 교체를 단계로 나누기 — 새 방식 병행 → 새 기기부터 → 옛 방식 끄기. {추론}",
+     "왓츠앱 여러 기기 지원은 제한된 공개 베타로 먼저 냈습니다.[22] 큰 변경을 작게 나눠 내는 예입니다. {추론}",
+     "X 는 바깥 개발자용 X Chat API 와, 러스트 핵심 하나에 여러 언어 바인딩(브라우저는 WASM)을 단 Chat XDK 를 공개했습니다.[6][7] 규약을 바꾸면 이 바인딩과 바깥 앱까지 같이 따라와야 합니다. {추론}",
+     "디스코드는 DAVE 를 내며 규약 백서와 구현(libdave)을 공개하고 외부 검토를 받았습니다.[17] 여러 팀·바깥 사람이 같은 문서를 보고 움직이게 한 예입니다. {추론}"
+    ]
+   },
+   "how_far": "'여러 팀'의 증거는 과제 이름·참여 팀 수·결과 숫자입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    7,
+    17,
+    22
+   ],
+   "study": [
+    "staff-path"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "시그널 프로토콜·MLS 로 실서비스 E2EE 메신저를 만들거나 운영해 본 사람[1]",
+   "슬랙·디스코드 같은 실시간 협업 제품의 전달·저장 구조를 맡아 본 사람[1][18][19]",
+   "암호 설계를 여러 팀(서버·iOS·안드로이드·웹·통화)에 같이 적용시켜 본 사람[1][2]"
+  ],
+  "hard": [
+   "E2EE 실서비스 경험이 기본 자격이라 일반 백엔드 경력만으로는 어렵다[1]",
+   "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][29]",
+   "출시 뒤 공개 비판을 받은 구조를 고치는 자리라 외부의 눈이 많다[8][9] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "지금 X Chat 구조에서 신원 개인 키가 새면 무엇이 풀리나요? 어떻게 고치겠어요?",
+   "a": "회사 문서가 밝힌 '전방 비밀성 없음'을 래칫·키 순환으로 푸는 법 — E2EE 줄.[5][14]"
+  },
+  {
+   "q": "1,000명 채널에 E2EE 를 하려면 센더 키와 MLS 중 무엇을 고르나요?",
+   "a": "보내기 비용과 멤버 퇴장 비용의 맞바꿈 — 우대 시그널·MLS 줄.[16][22]"
+  },
+  {
+   "q": "서버가 본문을 못 읽는데 검색·푸시 알림은 어떻게 하나요?",
+   "a": "E2EE 와 협업 기능의 충돌 — 업무 첫 줄.[1][5]"
+  },
+  {
+   "q": "사용자가 그룹 대화 요약을 켰습니다. 그룹의 다른 사람 동의는 어떻게 다루나요?",
+   "a": "AI 경계 정하기 — 메타·애플이 공개한 방식과 비교.[20][24]"
+  },
+  {
+   "q": "3만 명 채널에 메시지 하나가 2초 걸려 퍼집니다. 어디를 보겠어요?",
+   "a": "퍼뜨리기 병목과 노드 나누기 — 우대 pub/sub 줄.[25]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Lead Software Engineer, X Chat (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966454002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개·업무 6·자격 2·우대 4·급여 $180,000~$390,000·복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Principal Software Engineer, X Chat (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966456002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 팀 — 기능 구현·클라이언트(iOS·안드로이드·웹), 경력 6년, Rust/Go/C++ 우대, $240,000~$350,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. Software Engineer, X Money",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957074002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 회사 다른 풀이(spacex-x-consumer-subscriptions-engineer)에서 쓴 출처 — $180,000~$330,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Software Engineer, Network Software & Services (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946101002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "$180,000~$330,000"
+  },
+  {
+   "n": 5,
+   "title": "X Developer Platform · How X Chat keeps your messages secure (Cryptography primer)",
+   "url": "https://docs.x.com/xchat/cryptography-primer",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "P-256·ECDH·ECIES·ECDSA, 대화 키를 멤버마다 감쌈, Juicebox 3영역 중 2, 영역당 20회, 전방 비밀성 없음, 메타데이터는 X 가 앎"
+  },
+  {
+   "n": 6,
+   "title": "X Developer Platform · X Chat API Introduction",
+   "url": "https://docs.x.com/xchat/introduction",
+   "kind": "company",
+   "date": "2026-12 확인"
+  },
+  {
+   "n": 7,
+   "title": "X Developer Platform · Chat XDK overview and installation",
+   "url": "https://docs.x.com/xchat/xchat-xdk",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "Rust 핵심 크레이트 chat-xdk-core + 여러 언어 바인딩, 브라우저는 WASM"
+  },
+  {
+   "n": 8,
+   "title": "Matthew Green · A bit more on Twitter/X's new encrypted messaging",
+   "url": "https://blog.cryptographyengineering.com/2025/06/09/a-bit-more-on-twitter-xs-new-encrypted-messaging/",
+   "kind": "reference",
+   "date": "2025-06-09",
+   "note": "Juicebox 영역·HSM 미확인, 전방 비밀성 없음, 감사 전 불신"
+  },
+  {
+   "n": 9,
+   "title": "TechCrunch · X is now offering me end-to-end encrypted chat — you probably shouldn't trust it yet",
+   "url": "https://techcrunch.com/2025/09/05/x-is-now-offering-me-end-to-end-encrypted-chat-you-probably-shouldnt-trust-it-yet/",
+   "kind": "news",
+   "date": "2025-09-05",
+   "note": "도움말이 전방 비밀성 부재·내부자 중간자 가능성 인정, 오픈소스·백서 약속"
+  },
+  {
+   "n": 10,
+   "title": "TechCrunch · X begins testing standalone X Chat app on iOS",
+   "url": "https://techcrunch.com/2026/03/03/x-begins-testing-standalone-x-chat-app-on-ios/",
+   "kind": "news",
+   "date": "2026-03-03",
+   "note": "TestFlight 베타, 메시지 요청·통화는 만드는 중"
+  },
+  {
+   "n": 11,
+   "title": "TechCrunch · X's new DM feature XChat is rolling out in beta",
+   "url": "https://techcrunch.com/2025/05/30/xs-new-dm-feature-xchat-is-rolling-out-in-beta/",
+   "kind": "news",
+   "date": "2025-05-30"
+  },
+  {
+   "n": 12,
+   "title": "Signal · Technology preview: Sealed sender for Signal",
+   "url": "https://signal.org/blog/sealed-sender/",
+   "kind": "reference",
+   "date": "2018-10-29"
+  },
+  {
+   "n": 13,
+   "title": "Signal · The Sesame Algorithm",
+   "url": "https://signal.org/docs/specifications/sesame/",
+   "kind": "reference",
+   "date": "2017-04-14"
+  },
+  {
+   "n": 14,
+   "title": "Signal · The Double Ratchet Algorithm",
+   "url": "https://signal.org/docs/specifications/doubleratchet/",
+   "kind": "reference",
+   "date": "2025-11-04 개정"
+  },
+  {
+   "n": 15,
+   "title": "Signal · The PQXDH Key Agreement Protocol",
+   "url": "https://signal.org/docs/specifications/pqxdh/",
+   "kind": "reference",
+   "date": "2024-01-23"
+  },
+  {
+   "n": 16,
+   "title": "RFC 9420 · The Messaging Layer Security (MLS) Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc9420",
+   "kind": "reference",
+   "date": "2023-07"
+  },
+  {
+   "n": 17,
+   "title": "Discord · Meet DAVE: E2EE for Audio & Video",
+   "url": "https://discord.com/blog/meet-dave-e2ee-for-audio-video",
+   "kind": "reference",
+   "date": "2024-09-17",
+   "note": "MLS, 음성 게이트웨이가 전달 서버, Trail of Bits 검토, 문자는 E2EE 아님"
+  },
+  {
+   "n": 18,
+   "title": "Discord · How Discord Stores Trillions of Messages",
+   "url": "https://discord.com/blog/how-discord-stores-trillions-of-messages",
+   "kind": "reference",
+   "date": "2023-03-06"
+  },
+  {
+   "n": 19,
+   "title": "Slack Engineering · Real-time Messaging",
+   "url": "https://slack.engineering/real-time-messaging/",
+   "kind": "reference",
+   "date": "2023-04-11"
+  },
+  {
+   "n": 20,
+   "title": "Engineering at Meta · Building Private Processing for AI tools on WhatsApp",
+   "url": "https://engineering.fb.com/2025/04/29/security/whatsapp-private-processing-ai-tools/",
+   "kind": "reference",
+   "date": "2025-04-29"
+  },
+  {
+   "n": 21,
+   "title": "Engineering at Meta · Deploying key transparency at WhatsApp",
+   "url": "https://engineering.fb.com/2023/04/13/security/whatsapp-key-transparency/",
+   "kind": "reference",
+   "date": "2023-04-13"
+  },
+  {
+   "n": 22,
+   "title": "Engineering at Meta · How WhatsApp enables multi-device capability",
+   "url": "https://engineering.fb.com/2021/07/14/security/whatsapp-multi-device/",
+   "kind": "reference",
+   "date": "2021-07-14"
+  },
+  {
+   "n": 23,
+   "title": "RFC 9605 · Secure Frame (SFrame)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9605",
+   "kind": "reference",
+   "date": "2024-08"
+  },
+  {
+   "n": 24,
+   "title": "Apple Security Research · Private Cloud Compute",
+   "url": "https://security.apple.com/blog/private-cloud-compute/",
+   "kind": "reference",
+   "date": "2024-06-10"
+  },
+  {
+   "n": 25,
+   "title": "Discord · How Discord Scaled Elixir to 5,000,000 Concurrent Users",
+   "url": "https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users",
+   "kind": "reference",
+   "date": "2017-07-06"
+  },
+  {
+   "n": 26,
+   "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+   "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 27,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 28,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "note": "같은 회사 다른 풀이에서 쓴 출처 — 1450 Page Mill Road"
+  },
+  {
+   "n": 29,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Google Engineering Practices · The Standard of Code Review",
+   "url": "https://google.github.io/eng-practices/review/reviewer/standard.html",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "X Chat 팀의 발표·기술 블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 팀 Principal 공고, X 개발자 문서(암호 입문·XDK — 날짜 표시 없음, 2026-12 에 읽음)이고, 도움말 페이지는 403 으로 열리지 않아 보도로 대조했습니다. 전달·저장·AI 경계는 슬랙·디스코드·메타·애플이 공개한 자료로 '보통 이렇게 한다'를 보였습니다. 독립 앱의 현재 기능(통화·채널)은 2026년 3월 보도 이후 확인하지 못했습니다. 코드 예시는 모두 가상 숫자이고 직접 돌려 출력을 확인했습니다.",
+ "resources": [
+  {
+   "id": "xchat-docs",
+   "title": "X Chat 개발 문서 — Cryptography primer · Chat XDK",
+   "by": "X",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.x.com/xchat/cryptography-primer",
+   "why": "지금 X Chat 이 키를 어떻게 만들고 감싸고 백업하는지, 무엇을 못 지키는지(전방 비밀성·메타데이터)를 회사 문서로 먼저 안다 — 업무 E2EE 줄의 출발점."
+  },
+  {
+   "id": "signal-specs",
+   "title": "Signal Specifications — X3DH · PQXDH · Double Ratchet · Sesame",
+   "by": "Signal",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://signal.org/docs/",
+   "why": "우대 '시그널 프로토콜' 줄과 업무의 전방 비밀성·여러 기기 줄을 원문 규약으로 채운다."
+  },
+  {
+   "id": "rfc9420",
+   "title": "RFC 9420 — The Messaging Layer Security (MLS) Protocol",
+   "by": "IETF · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc9420",
+   "why": "우대 MLS 줄과 통화 연동 줄. 그룹 키 트리·멤버 변경·전달 서버의 역할을 표준 문서로."
+  },
+  {
+   "id": "openmls",
+   "title": "The OpenMLS Book",
+   "by": "OpenMLS 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://book.openmls.tech/",
+   "why": "러스트 MLS 구현으로 그룹을 만들고 멤버를 넣고 빼 본다 — 자격 'E2EE 실서비스 경험'에 가까운 결과물을 만드는 데 쓴다."
+  },
+  {
+   "id": "libsignal",
+   "title": "signalapp/libsignal",
+   "by": "Signal · AGPL-3.0",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/signalapp/libsignal",
+   "why": "시그널 프로토콜의 실제 구현(러스트 + 자바·스위프트·타입스크립트 바인딩). 규약 문서가 코드로 어떻게 바뀌는지 본다."
+  },
+  {
+   "id": "real-world-crypto",
+   "title": "Real-World Cryptography",
+   "by": "David Wong · Manning · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/real-world-cryptography",
+   "why": "키 교환·인증 암호화·종단 간 암호화 장을 한 권으로. 업무 E2EE 줄의 낱말(ECDH·AEAD·전방 비밀성)을 실무 눈높이로 익힌다."
+  },
+  {
+   "id": "system-design-ko",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "why": "채팅 시스템 설계 장에서 웹소켓·접속 상태·메시지 번호·여러 기기 동기화를 한국어로 — 업무 첫 줄과 동기화 줄의 뼈대."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "자격 '대규모 분산 시스템' 줄. 복제·분할·순서 보장이 메시지 저장·전달에서 무엇을 뜻하는지."
+  },
+  {
+   "id": "slack-rtm",
+   "title": "Real-time Messaging (Engineering at Slack)",
+   "by": "Slack · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://slack.engineering/real-time-messaging/",
+   "why": "채널 서버·게이트웨이로 나눈 실시간 전달 구조 — 업무 첫 줄과 우대 pub/sub 줄의 실제 예."
+  },
+  {
+   "id": "discord-storage",
+   "title": "How Discord Stores Trillions of Messages",
+   "by": "Discord · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://discord.com/blog/how-discord-stores-trillions-of-messages",
+   "why": "메시지 저장 분할·핫 파티션·DB 이전을 숫자로 — 업무 '저장' 줄과 우대 '디스코드 규모' 줄."
+  },
+  {
+   "id": "discord-elixir",
+   "title": "How Discord Scaled Elixir to 5,000,000 Concurrent Users",
+   "by": "Discord · 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users",
+   "why": "큰 서버에서 퍼뜨리기(fan-out)가 왜 막히고 어떻게 나눴는지 — 우대 pub/sub 줄."
+  },
+  {
+   "id": "discord-dave",
+   "title": "Meet DAVE: Discord's New End-to-End Encryption for Audio & Video",
+   "by": "Discord · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://discord.com/blog/meet-dave-e2ee-for-audio-video",
+   "why": "통화에 MLS 를 붙인 실제 사례와 공개 백서 — 업무 Voice & Media 연동 줄."
+  },
+  {
+   "id": "meta-private-processing",
+   "title": "Building Private Processing for AI tools on WhatsApp",
+   "by": "Meta · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://engineering.fb.com/2025/04/29/security/whatsapp-private-processing-ai-tools/",
+   "why": "E2EE 메신저에 AI 요약을 붙인 공개 설계 — 업무 'AI 기능 경계' 줄."
+  },
+  {
+   "id": "apple-pcc",
+   "title": "Private Cloud Compute: A new frontier for AI privacy in the cloud",
+   "by": "Apple Security Research · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://security.apple.com/blog/private-cloud-compute/",
+   "why": "서버 AI 를 쓰면서 무엇을 약속하고 무엇을 포기하는지를 밝힌 설계 — AI 경계 줄의 비교 대상."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "멘토링·설계 리뷰·여러 팀 과제 이끌기 — 업무 마지막 줄과 우대 마지막 줄."
+  },
+  {
+   "id": "wiki-kafka",
+   "title": "아파치 카프카 애플리케이션 프로그래밍",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/kafka",
+   "why": "발행/구독과 '보냈다 ≠ 처리됐다'를 실제 명령·레코드로 — 우대 pub/sub 줄의 기초."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지금 X Chat 이 어떻게 생겼나 알기",
+   "time": "1주",
+   "goal": "X Chat 의 키 생성·감싸기·백업 흐름을 그림으로 그리고, 무엇을 못 지키는지 세 가지를 짚는다.",
+   "task": "X 암호 입문 문서를 읽고 '새 기기 로그인 → 그룹 만들기 → 멤버 퇴장' 세 장면의 키 흐름을 그린 뒤, 신원 키를 빼앗긴 경우 무엇이 풀리는지 적는다.",
+   "resources": [
+    "xchat-docs",
+    "real-world-crypto"
+   ]
+  },
+  {
+   "title": "시그널 프로토콜로 1:1 E2EE 채팅 만들기",
+   "time": "3주",
+   "goal": "키 합의·더블 래칫·여러 기기 세션을 라이브러리로 붙여 전방 비밀성을 직접 확인한다.",
+   "task": "libsignal 로 가상 사용자 둘(기기 각 2대)의 채팅을 만들고, 중간에 한 기기의 세션 상태를 '훔쳐' 과거 메시지를 못 푸는지 테스트로 보인다.",
+   "resources": [
+    "signal-specs",
+    "libsignal"
+   ]
+  },
+  {
+   "title": "MLS 로 그룹과 통화 키",
+   "time": "2~3주",
+   "goal": "그룹 멤버를 넣고 뺄 때 키가 어떻게 바뀌는지, 통화 키를 어디서 꺼내는지 설명한다.",
+   "task": "OpenMLS 로 10명 그룹을 만들고 한 명을 내보낸 뒤 그 사람이 새 메시지를 못 푸는지 확인한다. 같은 그룹에서 exporter 로 통화용 키를 꺼내 DAVE 설명과 견준다.",
+   "resources": [
+    "openmls",
+    "rfc9420",
+    "discord-dave"
+   ]
+  },
+  {
+   "title": "실시간 전달·동기화 서버",
+   "time": "3주",
+   "goal": "암호문만 다루는 서버로 채널·여러 기기 동기화를 만든다.",
+   "task": "웹소켓 게이트웨이 + 채널 서버 + 대화별 번호 저장소를 만들고, 가상 사용자 1만·채널 100개로 퍼뜨리기 지연(p99)을 잰다. 오래 꺼진 기기가 번호로 따라잡는 경로를 넣는다.",
+   "resources": [
+    "system-design-ko",
+    "slack-rtm",
+    "discord-elixir",
+    "wiki-kafka",
+    "ddia-ko"
+   ]
+  },
+  {
+   "title": "AI 경계 문서 쓰기",
+   "time": "1주",
+   "goal": "E2EE 대화에 요약 기능을 넣는 설계 문서를 위협 모델과 함께 쓴다.",
+   "task": "메타 Private Processing 과 애플 PCC 를 표로 견주고, '기기 안 요약'과 '검증된 서버 요약' 두 안의 데이터 흐름·동의 방식·남는 기록을 한 쪽 설계 문서로 써서 남에게 리뷰받는다.",
+   "resources": [
+    "meta-private-processing",
+    "apple-pcc",
+    "staff-path"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **기본급 $180,000~$390,000** — 같은 팀 Principal($240,000~$350,000)보다 폭이 넓고 상한이 높다, 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$180,000",
+    "amount": 24750,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$390,000",
+    "amount": 53625,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 X Chat 팀의 Principal Software Engineer",
+    "value": "$240,000~$350,000",
+    "amount": 33000,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 6년 이상 자리, 팰로앨토. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Sr. Software Engineer, X Money",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [3]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Software Engineer, Network Software & Services",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토. 막대는 하한 [4]"
+   }
+  ],
+  "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다. Lead 의 하한이 Principal 보다 낮은 것은 수준을 넓게 열어 둔 것으로 보인다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [28], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [27]. X Chat 팀이 어느 건물인지는 확인되지 않았다 {추론}."
+ }
+}
