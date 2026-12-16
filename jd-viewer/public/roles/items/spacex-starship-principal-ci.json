@@ -1,0 +1,1111 @@
+{
+ "id": "spacex-starship-principal-ci",
+ "company": "SpaceX",
+ "role": "Principal Software Engineer, Continuous Integration",
+ "team": "Starship Continuous Integration 팀 — 스타십 소프트웨어 개발 도구·빌드·시험·사내 계산 자원(스타베이스·호손)",
+ "jobs": [
+  "ats-greenhouse:spacex:8533847002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십 소프트웨어 엔지니어 수백 명이 매일 변경을 합치고, 그 코드를 모든 기체·발사대로 계속 내보내게 하는 **빌드·CI 도구와 사내 계산 자원**을 맡는 최고참 자리입니다.[1]",
+  "env": "근무지는 텍사스 스타베이스이고 같은 공고가 캘리포니아 호손에도 있습니다.[1][2] SpaceX 는 CI 를 직접 만들어 쓰며, 2021년엔 일꾼 약 550대로 월 100만 번쯤 빌드했고 HITL 시험대까지 CI 에 물려 있었습니다.[5] 공고가 집은 도구는 Bazel, 언어는 Python·C++·Rust·Go 입니다.[1] ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][25]",
+  "oneline": "자격은 경력 7년(학위 없으면 9년)뿐이고[1], 실제 문턱은 **'수백 명이 매일 쓰는 빌드·CI 를 만들어 숫자로 빠르게 한' 기록**입니다 {추론}. 호손판 기본급은 연 $200,000~$285,000 입니다.[2]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Invent tools and processes which enable fast and correct software development.",
+   "short": "수백 명이 매일 코드를 합치고 시험할 때 쓰는 빌드·CI 도구와 규칙을 직접 만들어, 빠르면서도 틀리지 않게 하는 일.",
+   "why": "이 팀은 스타십 소프트웨어 개발을 굴리는 도구를 맡고, 수백 명 엔지니어의 변경을 합쳐 모든 스타십 기체와 발사대에 계속 내보내는 시스템을 설계·운영한다고 공고에 적었습니다.[1] 로켓 코드는 '빠르게'만으로 안 됩니다. SpaceX 시험 조직은 병합 전 리뷰 조건을 채워야 하고, 병합 뒤에도 그 사이 들어온 다른 변경과 부딪치지 않는지 다시 시험한다고 했습니다.[5] '빠르고 정확한'이 한 문장에 같이 있는 이유입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**빠르게 = 안 바뀐 것은 다시 안 만들기** — 빌드 도구가 각 단계의 입력(파일 내용·명령)으로 지문을 만들고, 같은 지문의 결과가 캐시에 있으면 꺼내 씁니다.[9][10] 구글은 이렇게 캐시 적중률 99% 넘게 쓴다고 밝혔습니다.[9]",
+     "**정확하게 = 같은 소스면 같은 결과** — 빌드 단계마다 격리된 칸(샌드박스)에서 선언한 입력만 보게 해, '내 PC 에선 됐는데'를 없앱니다(밀폐성, hermeticity).[12]",
+     "**과정(process)** — 병합 전 조건, 병합 뒤 시험, 책임 엔지니어가 병합 뒤 다음 master 시험까지 확인하는 흐름 같은 규칙도 이 팀이 만드는 것에 들어갑니다.[5]",
+     "**'발명'** — SpaceX 는 CI 시스템을 사서 쓰지 않고 직접 만들어 운영한다고 했습니다(2021년, 드래곤 쪽 소프트웨어 전달 조직).[5] 스타십 CI 팀이 같은 시스템을 쓰는지는 공개되지 않았습니다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "입력 지문으로 '다시 만들 것'만 고르기",
+     "body": "빌드 캐시가 하는 일을 20줄로 흉내 냈습니다. 아무것도 안 바꾸면 하나도 다시 안 만들고, 헤더(nav.h)를 고치면 그 헤더를 쓰는 두 개만 다시 만듭니다. 실제 Bazel 은 명령줄·환경·도구 판까지 지문에 넣습니다.[10] 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import hashlib\nfiles = {\"nav.cc\": \"v1\", \"nav.h\": \"v1\", \"valve.cc\": \"v1\", \"tool.cc\": \"v1\"}\nactions = {\"nav.o\": [\"nav.cc\", \"nav.h\"], \"valve.o\": [\"valve.cc\", \"nav.h\"], \"tool.o\": [\"tool.cc\"]}\ncache = {}\ndef key(inputs):                      # 입력 파일 이름·내용으로 만든 지문\n    h = hashlib.sha256()\n    for f in sorted(inputs):\n        h.update(f.encode()); h.update(files[f].encode())\n    return h.hexdigest()[:8]\ndef build(label):\n    ran = []\n    for out, ins in actions.items():\n        k = key(ins)\n        if k not in cache:\n            cache[k] = out; ran.append(out)\n    print(f\"{label}: 다시 만든 것 {ran or '없음'}\")\nbuild(\"1회차(빈 캐시)\")\nbuild(\"2회차(안 바꿈)\")\nfiles[\"tool.cc\"] = \"v2\"; build(\"3회차(tool.cc 수정)\")\nfiles[\"nav.h\"] = \"v2\";   build(\"4회차(nav.h 수정)\")\n# 1회차(빈 캐시): 다시 만든 것 ['nav.o', 'valve.o', 'tool.o']\n# 2회차(안 바꿈): 다시 만든 것 없음\n# 3회차(tool.cc 수정): 다시 만든 것 ['tool.o']\n# 4회차(nav.h 수정): 다시 만든 것 ['nav.o', 'valve.o']"
+    }
+   ],
+   "how_far": "Principal 자리라 남이 정한 도구를 고치는 수준이 아니라, '무엇이 개발을 느리게 하나'를 스스로 찾아 도구와 규칙을 새로 내는 수준을 봅니다.[1] 면접에서는 '빌드 시간을 몇 분에서 몇 분으로, 실패율을 몇 %에서 몇 %로' 같은 숫자가 있는 사례가 필요합니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    9,
+    10,
+    12
+   ],
+   "study": [
+    "swe-google-ko",
+    "bazel-why",
+    "bazel-caching",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Hands-on integration and troubleshooting across the entire Starship software stack.",
+   "short": "빌드·시험이 깨지면 비행·발사대·시뮬레이션 어느 코드든 직접 들어가 원인을 찾아 고치는 일.",
+   "why": "스타십 소프트웨어 조직은 응용·운영체제·네트워크·펌웨어·시뮬레이션까지 모든 층을 다룹니다.[4] CI 가 그 전부를 한 길로 합치니, 깨지면 어느 층이든 CI 팀이 먼저 마주칩니다 {추론}. SpaceX 비행 코드는 주로 C++ 이고[6], 시험 결과는 소프트웨어·하드웨어 시험의 텔레메트리를 받아 그래프와 자동 판정으로 보고하는 자체 서비스가 냅니다.[5]",
+   "actually": {
+    "items": [
+     "**누가 깨뜨렸나 찾기** — 어제 통과 뒤 들어온 변경 수백 개 가운데 범인을 반씩 잘라 찾습니다(이분 탐색, `git bisect` 와 같은 원리).[20] 아래 예.",
+     "**코드 문제냐 환경 문제냐** — 같은 코드인데 통과·실패가 섞이면 시험이 불안정(flaky)한 것입니다. 구글은 시험 실행의 약 1.5% 가 이런 결과를 낸다고 했습니다.[18]",
+     "**하드웨어 시험대까지** — CI 에는 비행 컴퓨터·센서를 책상 위에 펼친 HITL 시험대가 줄줄이 붙어 있습니다(탱크·엔진 없음).[5] 시험대 고장인지 코드 고장인지 가려야 합니다 {추론}.",
+     "**여러 언어** — C++ 비행 코드, 파이썬 시험·도구[5], 공고가 적은 Rust·Go[1]가 한 빌드에 섞입니다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "변경 200개 중 범인을 CI 8번으로 찾기",
+     "body": "앞에서 n개까지 넣고 CI 를 돌려 통과/실패만 보며 반씩 좁힙니다. 하나씩 돌리면 최대 200번이지만 이분 탐색은 log2(200) ≈ 8번입니다. 실제로는 시험 한 번이 수십 분이라 이 차이가 하루를 가릅니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\ncommits = [f\"c{i:03d}\" for i in range(1, 201)]   # 어제 통과 뒤 들어온 변경 200개\nbad_from = 137                                     # 실제로 깨뜨린 변경(모른다고 치고 찾는다)\ndef ci_passes(n): return n < bad_from              # 앞에서 n개까지 넣고 돌린 CI 결과\nlo, hi, runs = 0, len(commits), 0                  # 0개는 통과, 200개는 실패를 안다\nwhile hi - lo > 1:\n    mid = (lo + hi) // 2; runs += 1\n    if ci_passes(mid): lo = mid\n    else: hi = mid\nprint(f\"범인 {commits[hi-1]} — CI {runs}번으로 찾음 (하나씩이면 최대 {len(commits)}번, log2(200) ≈ {math.ceil(math.log2(len(commits)))})\")\n# 범인 c137 — CI 8번으로 찾음 (하나씩이면 최대 200번, log2(200) ≈ 8)"
+    }
+   ],
+   "level": {
+    "basic": "빌드 로그·스택 트레이스 읽기, git log·bisect",
+    "work": "C++ 링크 오류·의존성 충돌, 불안정 시험을 재현해 원인 분류",
+    "team": "비행·발사대·시뮬레이션·HITL 시험대 전부를 가로지르는 고장 추적[4][5]"
+   },
+   "how_far": "모든 코드를 짤 줄 알 필요는 없지만, 남의 C++·파이썬 코드에서 빌드·시험이 왜 깨졌는지 1차로 가려 담당자에게 정확히 넘길 수 있어야 합니다 {추론}. '전체 스택'이라 C++ 를 못 읽으면 일이 안 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    18,
+    20
+   ],
+   "study": [
+    "so-testing",
+    "flaky-google",
+    "git-bisect",
+    "learncpp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with counterpart teams to design, maintain, and continuously improve a dedicated pool of on-premises compute.",
+   "short": "빌드·시험을 돌리는 사내 전용 컴퓨터 무리(클라우드가 아닌 자체 장비)를 옆 팀과 같이 설계하고 늘려 가는 일.",
+   "why": "ITAR 로 묶인 로켓 코드는 바깥 클라우드보다 사내 장비에서 돌리는 쪽이 다루기 쉽습니다 {추론}. SpaceX 소프트웨어 전달 조직은 2021년에 작은 일꾼(2코어)부터 큰 일꾼(28코어·32GB)까지 약 550대로 월 100만 번쯤 CI 빌드를 돌렸고, 일꾼을 다시 깔고 하드웨어를 늘리는 일을 늘 한다고 했습니다.[5] 작업 줄 세우기·우선순위·자원 배분은 HTCondor(대학에서 나온 대량 계산 작업 관리기)로 하고, 특히 HITL 시험대 배분에 쓴다고 했습니다.[5][19]",
+   "actually": {
+    "items": [
+     "**용량 정하기** — 작업이 몰리는 시간의 대기 시간이 몇 대에서 터지는지 계산합니다(아래 예) {추론}.",
+     "**깨끗한 빌드** — 빌드마다 일회용 Docker 컨테이너를 써서 앞 작업의 흔적을 버립니다.[5]",
+     "**원격 실행·캐시** — Bazel 은 빌드 단계를 원격 일꾼들에 나눠 돌리고 결과를 공유 캐시에 둘 수 있습니다.[11][10] 사내 무리를 이런 원격 실행 농장으로 쓰는 것이 흔한 구성입니다 {추론}.",
+     "**'counterpart teams'** — 장비·네트워크·데이터센터를 맡는 팀과 나눠 맡는다는 뜻으로 읽힙니다 {추론}. 2021년 조직에는 따로 SRE 팀이 있었습니다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "일꾼 몇 대부터 대기가 무너지나",
+     "body": "평균 30초마다 작업 하나(평균 12분)가 오는 8시간을 흉내 냈습니다. 평균 부하가 24대분이라 24대에선 95% 대기가 45분인데, 30대면 6분 아래로 떨어집니다. 평균만 맞추면 꼬리가 길어진다는 것이 용량 계획의 요점입니다. 숫자는 가정이고, 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import heapq, random\ndef sim(workers, seed=7, hours=8):\n    r = random.Random(seed); t, jobs = 0.0, []\n    while t < hours * 60:                     # 분 단위\n        t += r.expovariate(1 / 0.5)           # 평균 30초마다 작업 하나 도착\n        jobs.append((t, r.expovariate(1 / 12)))  # 작업 하나 평균 12분\n    free = [0.0] * workers; waits = []\n    for arrive, dur in jobs:\n        start = max(arrive, heapq.heappop(free))\n        waits.append(start - arrive); heapq.heappush(free, start + dur)\n    waits.sort()\n    return waits[len(waits) // 2], waits[int(len(waits) * 0.95)]\nfor w in (22, 24, 26, 30, 40):\n    med, p95 = sim(w)\n    print(f\"일꾼 {w:2d}대: 대기 중앙 {med:5.1f}분, 95% {p95:5.1f}분\")\n# 일꾼 22대: 대기 중앙  32.5분, 95%  89.1분\n# 일꾼 24대: 대기 중앙  18.0분, 95%  45.3분\n# 일꾼 26대: 대기 중앙   9.6분, 95%  21.9분\n# 일꾼 30대: 대기 중앙   0.0분, 95%   5.6분\n# 일꾼 40대: 대기 중앙   0.0분, 95%   0.0분"
+    }
+   ],
+   "how_far": "서버를 손으로 랙에 꽂는 일보다, 대기열·우선순위·캐시·일꾼 크기를 숫자로 설계하고 어디가 병목인지 지표로 보여 주는 쪽이 이 자리 몫입니다 {추론}. 리눅스·컨테이너·작업 스케줄러 하나는 깊게 다뤄 봤어야 합니다 {추론}.",
+   "refs": [
+    5,
+    10,
+    11,
+    19
+   ],
+   "study": [
+    "htcondor-manual",
+    "bazel-rbe",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify areas for improvement and create innovative solutions that enable the software team to tackle all challenges facing the Starship program as we develop the world’s first fully reusable rocket and spacecraft.",
+   "short": "스타십 소프트웨어 팀 전체가 어디서 시간을 잃는지 스스로 찾아내 해결책을 만드는 일 — 시키는 일을 기다리지 않는다.",
+   "why": "공고는 이 자리를 자율이 큰 자리라 했고, 팀이 마주한 가장 큰 문제를 찾아 처음부터 끝까지 맡을 사람을 찾는다고 적었습니다.[1] 스타십은 완전 재사용 로켓을 처음 만드는 중이라[1] 기체 판이 바뀔 때마다 소프트웨어도 바뀝니다 {추론}. SpaceX 소프트웨어 관리자는 한 덩어리 프로그램을 매주 같이 배포해야 하는 것이 병목이었다고 말했습니다.[7]",
+   "actually": {
+    "items": [
+     "**재는 것부터** — 빌드 시간·대기 시간·불안정 시험 비율·변경이 병합되기까지 걸린 시간을 매일 봅니다. 배포 빈도·변경 리드 타임·변경 실패율·복구 시간이 널리 쓰는 네 지표입니다.[23]",
+     "**필요한 시험만** — 바뀐 파일에 기대는 시험만 골라 돌리면 시간이 줄어듭니다(우대 'Bazel' 줄의 예).[13][14]",
+     "**요건 의심** — CEO 는 일하는 다섯 단계 — 요건 의심·지우기·단순화·빠르게·자동화 — 를 말했습니다.[24] 검사 하나를 더하기 전에 왜 있는지 묻는 순서입니다.",
+     "**'모든 도전'** — 시뮬레이션을 CI 안에서 크게 돌리는 일도 들어갈 수 있습니다. 스타링크는 CI 안의 HPC 클러스터로 전체 망 시뮬레이션을 돌린다고 했습니다.[8]"
+    ]
+   },
+   "how_far": "Principal 은 내 도구 하나가 아니라 '팀 전체의 하루'를 바꾸는 사람으로 봅니다 {추론}. 지원서에 '무엇을 재서 무엇을 찾았고 무엇을 바꿔 몇 명의 시간이 얼마나 줄었나'를 한 사례로 쓰면 됩니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    13,
+    14,
+    23,
+    24
+   ],
+   "study": [
+    "dora-keys",
+    "swe-google-ko",
+    "target-determinator"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "7+ years of software engineering experience and a Bachelor's degree in computer science, engineering, math, or STEM discipline; OR 9+ years of professional experience in software development in lieu of a degree",
+   "short": "경력 7년 이상 + 컴퓨터·공학·수학 등 이공계 학사, 학위가 없으면 소프트웨어 실무 9년 이상이 필요하다는 조건.",
+   "why": "Principal 은 SpaceX 소프트웨어 직급 중 높은 쪽입니다. 같은 회사 신입·Level 1~2 공고는 학사 또는 경력 2년이면 되고[3], Sr. 공고는 학사+5년 또는 7년[32], 이 공고는 7년 또는 9년입니다.[1] 학위 대신 2년 더 많은 경력을 받는 SpaceX 공고의 공통 틀입니다.[1][32]",
+   "actually": {
+    "items": [
+     "**경력의 질** — 연수보다 '수백 명이 쓰는 도구를 만들어 봤나'(우대 3번째 줄)가 실제 문턱으로 보입니다 {추론}.",
+     "**학위 없는 길** — 소프트웨어 실무 9년이면 학위 없이 지원할 수 있습니다.[1]"
+    ]
+   },
+   "how_far": "7년 이상 중 빌드·CI·개발 도구를 맡은 기간이 몇 년 되는지를 이력서 위쪽에 분명히 적습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    32
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work long hours and weekends as needed",
+   "short": "필요하면 오래, 주말에도 일할 수 있어야 한다는 조건.",
+   "why": "CI 가 멈추면 수백 명이 병합을 못 하고, 발사·시험 일정이 몰린 때 특히 그렇습니다 {추론}. 공고는 이 줄을 '추가 요건'으로 따로 적었습니다.[1] 같은 회사 Developer Systems 공고는 '발사 주기에 따라' 연장·주말 근무를 요청할 수 있다고 적었습니다.[32]",
+   "actually": {
+    "items": [
+     "**언제** — 비행 전·시험 주간에 CI 장애가 나면 그날 밤까지 갑니다 {추론}.",
+     "**미국 기준** — 연봉제 엔지니어는 보통 초과 근무 수당 면제(exempt) 직군입니다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 받아들일 수 있는지 분명히 묻습니다 {추론}. 지원 전에 스스로 정해 둡니다.",
+   "refs": [
+    1,
+    32
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+   "why": "로켓 기술은 미국 국제무기거래규정(ITAR)이 통제해서, 외국인에게 기술 자료를 보여 주는 것 자체가 수출로 칩니다. ITAR 의 '미국인' 정의에 시민·영주권자·보호 대상자가 들어갑니다.[25] CI 팀은 스타십 코드 전부를 만지므로 예외가 없습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**되는 사람** — 미국 시민·국적자, 영주권자, 난민, 망명자.[1]",
+     "**그 밖** — 미국 국무부 허가를 받을 수 있으면 된다고 적었지만, 개인 지원자가 받기는 사실상 어렵습니다 {추론}.",
+     "**한국 지원자** — 한국 국적만으로는 지원이 막힌다고 보는 편이 맞습니다 {추론}."
+    ]
+   },
+   "how_far": "해당하지 않으면 이 공고는 지원이 어렵습니다 {추론}. 비슷한 빌드·CI 일은 국내 대형 저장소를 가진 회사의 빌드 시스템 자리에서 찾는 편이 현실적입니다 {추론}.",
+   "refs": [
+    1,
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 등으로 차별하지 않고 능력으로 뽑는다는 평등 고용 선언.",
+   "why": "미국 법은 인종·피부색·종교·성별·출신국·나이·장애 등에 따른 고용 차별을 금지합니다.[26] 공고 끝에 붙는 표준 문구입니다.[1]",
+   "actually": {
+    "items": [
+     "**뜻** — 채용 판단은 능력·자격으로만 한다는 약속입니다.[1]",
+     "**지원자가 할 일** — 없습니다. 지원서의 인구 통계 질문은 보통 선택 응답입니다 {추론}."
+    ]
+   },
+   "how_far": "지원 준비와 상관없는 줄입니다 {추론}.",
+   "refs": [
+    1,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의를 요청하려면 메일로 연락하라는 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인 차별 금지·적극 고용 의무를 집니다.[27] 그래서 계획서 열람과 '합리적 편의' 요청 창구를 공고에 적습니다.[1]",
+   "actually": {
+    "items": [
+     "**쓸 때** — 면접 일정·장소·방식에 도움이 필요할 때.[1]",
+     "**누구나** — 필요한 사람만 쓰면 됩니다 {추론}."
+    ]
+   },
+   "how_far": "필요한 사람만 쓰면 됩니다.[1]",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Skill with Bazel or similar build systems",
+   "short": "Bazel(구글이 공개한 대형 저장소용 빌드 도구)이나 그와 비슷한 빌드 시스템을 깊게 다뤄 봤으면 좋다는 뜻.",
+   "why": "공고가 도구 이름을 콕 집어 적은 유일한 줄입니다.[1] 같은 회사 스타링크 비행 소프트웨어 인프라·DevOps 공고도 Bazel 을 적었고, Developer Systems 공고는 Make·Bazel/Pants/Buck·Gradle 을 적었습니다.[32] Bazel 은 바뀐 입력만 다시 빌드하고, 수천 개 단계를 한 컴퓨터나 원격 일꾼에서 병렬로 돌리며, C++·Python·Go·Rust 를 한 빌드에서 다룹니다.[9] 이 팀이 적은 네 언어와 겹칩니다.[1]",
+   "actually": {
+    "items": [
+     "**BUILD 파일·규칙** — 무엇이 무엇에 기대는지를 파일로 적습니다. 규칙은 파이썬을 닮은 Starlark 로 직접 만들 수 있습니다.[9]",
+     "**영향받는 것만 시험** — 의존 그래프를 거꾸로 따라가(`bazel query 'rdeps(...)'`) 바뀐 파일에 기대는 시험만 고릅니다.[13] 두 커밋 사이에 영향받은 타깃을 찾는 공개 도구도 있습니다.[14] 아래 예.",
+     "**원격 캐시·실행** — 결과를 '액션 지문 → 결과' 표와 내용 주소 저장소(CAS)에 두고 모두가 나눠 씁니다.[10] 단계를 원격 일꾼에 흩어 돌릴 수도 있습니다.[11]",
+     "**밀폐성** — 컴파일러·라이브러리 판까지 빌드가 들고 다녀야 같은 소스에서 같은 결과가 나옵니다.[12] 비행 코드는 이 '같은 결과'가 특히 중요합니다 {추론}.",
+     "**'similar'** — Buck·Pants 같은 같은 계열 도구, 또는 큰 CMake 저장소를 다뤄 본 경험도 인정한다는 뜻으로 읽힙니다 {추론}. 구글 책 18장이 이 계열(산출물 기반 빌드)의 생각을 설명합니다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "바뀐 라이브러리에 기대는 시험만 고르기",
+     "body": "의존 그래프를 거꾸로 따라가는 것이 `rdeps` 가 하는 일입니다.[13] 밸브 라이브러리를 고치면 비행·발사대 시험 둘만, 텔레메트리 라이브러리를 고치면 보고 도구 시험 하나만 돌립니다. 타깃 이름은 가상입니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "deps = {   # 타깃: 그 타깃이 의존하는 것\n    \"//fsw:flight\": [\"//lib:nav\", \"//lib:valve\"],\n    \"//fsw:flight_test\": [\"//fsw:flight\"],\n    \"//pad:launch\": [\"//lib:valve\"],\n    \"//pad:launch_test\": [\"//pad:launch\"],\n    \"//tools:report\": [\"//lib:telemetry\"],\n    \"//tools:report_test\": [\"//tools:report\"],\n    \"//lib:nav\": [], \"//lib:valve\": [], \"//lib:telemetry\": [],\n}\nrdeps = {}\nfor t, ds in deps.items():\n    for d in ds: rdeps.setdefault(d, []).append(t)\ndef affected(changed):\n    seen, stack = set(changed), list(changed)\n    while stack:\n        for up in rdeps.get(stack.pop(), []):\n            if up not in seen: seen.add(up); stack.append(up)\n    return sorted(t for t in seen if t.endswith(\"_test\"))\nprint(\"lib:valve 수정 →\", affected([\"//lib:valve\"]))\nprint(\"lib:telemetry 수정 →\", affected([\"//lib:telemetry\"]))\nprint(\"전체 시험\", sum(t.endswith('_test') for t in deps), \"개 중 필요한 것만 돌린다\")\n# lib:valve 수정 → ['//fsw:flight_test', '//pad:launch_test']\n# lib:telemetry 수정 → ['//tools:report_test']\n# 전체 시험 3 개 중 필요한 것만 돌린다"
+    }
+   ],
+   "level": {
+    "basic": "BUILD 파일 쓰기, cc_library·py_test 같은 기본 규칙, bazel build/test/query",
+    "work": "원격 캐시 붙이기, 캐시가 왜 안 맞나 추적, 툴체인·외부 의존성 관리",
+    "team": "수백 명 저장소의 규칙·툴체인·원격 실행 농장을 설계하고 빌드 시간을 숫자로 줄이기[1][11]"
+   },
+   "how_far": "Principal 이라 '써 봤다'가 아니라 '도입했거나 큰 저장소에서 운영하며 캐시 적중률·빌드 시간을 끌어올린' 경험이 기대됩니다 {추론}. Bazel 경험이 없다면 다른 빌드 시스템에서 같은 문제(캐시·병렬·밀폐성)를 푼 이야기를 준비합니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    32
+   ],
+   "study": [
+    "bazel-start",
+    "bazel-why",
+    "bazel-caching",
+    "bazel-query",
+    "bazel-rbe",
+    "target-determinator",
+    "swe-google-free"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Fluency in Python, C++, Rust, or Go",
+   "short": "Python·C++·Rust·Go 중 하나 이상을 막힘없이 쓰면 좋다는 뜻 — 도구는 파이썬·Go, 빌드할 대상은 C++·Rust.",
+   "why": "SpaceX 의 CI 플랫폼은 시험 실행·빌드 조율·웹 서버가 파이썬이고, C/C++ 도 많이 씁니다.[5] 비행 코드는 주로 C++ 입니다.[6] 공고가 네 언어를 '또는'으로 묶은 것은 하나를 깊게 하면 된다는 뜻입니다.[1]",
+   "actually": {
+    "items": [
+     "**Python** — 빌드 조율 스크립트, 시험 실행기, 결과 보고 웹 서비스.[5]",
+     "**Go** — 빠르고 배포가 쉬운 사내 도구·서버를 만들 때 흔히 씁니다 {추론}. Bazel 생태계 도구도 Go 로 쓴 것이 많습니다(예: 영향 타깃 찾기 도구).[14]",
+     "**C++·Rust** — 빌드 '대상'입니다. 컴파일·링크 오류, 툴체인 차이를 읽으려면 이 언어를 알아야 합니다 {추론}.",
+     "**'Fluency'** — 문법보다 남의 큰 코드에 바로 들어가 고칠 수 있는 정도를 말합니다 {추론}."
+    ]
+   },
+   "level": {
+    "basic": "한 언어로 CLI 도구·작은 웹 서비스를 만들고 시험을 붙인다",
+    "work": "동시성·프로파일링, C++ 빌드·링크 과정(컴파일 단위·헤더·정적/동적 링크) 이해",
+    "team": "파이썬/Go 도구 + C++/Rust 빌드 규칙을 같이 다룬다[1][5]"
+   },
+   "how_far": "네 개를 다 할 필요는 없습니다.[1] 파이썬이나 Go 중 하나로 도구를 만들고, C++ 빌드가 깨지는 이유를 읽을 수 있으면 이 줄은 충분해 보입니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6,
+    14
+   ],
+   "study": [
+    "effective-python-ko",
+    "go-tour",
+    "learncpp",
+    "rust-book-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building tools and infrastructure that impacts hundreds of engineers daily",
+   "short": "수백 명이 매일 쓰는 도구·인프라를 만들어 봤으면 좋다는 뜻 — 내 실수가 수백 명의 하루를 멈춘다.",
+   "why": "공고 머리말이 '수백 명의 엔지니어가 변경을 합치고 내보내게 하는 시스템'입니다.[1] 2021년 SpaceX 전달 조직은 약 15명이 월 100만 번쯤의 CI 빌드를 받쳤습니다.[5] 적은 사람이 많은 사람의 도구를 맡으니, 도구가 흔들리면 피해가 몇 배로 커집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**깨지면 곧바로** — CI 원칙은 깨진 빌드를 가장 먼저 고치는 것입니다.[17] 공유 도구는 바꾸기 전에 되돌릴 길부터 만듭니다 {추론}.",
+     "**불안정 시험** — 수백 명이 매일 돌리면 드물게 실패하는 시험도 매일 누군가를 막습니다. 구글은 시험의 약 16% 가 어느 정도 불안정하다고 했습니다.[18]",
+     "**포장된 길** — 팀마다 다른 방식을 쓰게 두기보다, 쓰기 쉬운 표준 경로를 만들어 저절로 모이게 합니다 {추론}. 구글 책 23장이 큰 조직의 CI 운영을 다룹니다.[16]",
+     "**지표** — 대기 시간·빌드 시간·실패율을 매일 보고, 바꾼 뒤 숫자로 비교합니다.[23]"
+    ]
+   },
+   "how_far": "'몇 명이 쓰는 무엇을 만들었고, 무슨 숫자가 바뀌었나'를 말할 수 있어야 합니다 {추론}. 팀 안에서 쓰던 스크립트가 회사 표준이 된 경험도 이 줄에 맞습니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    16,
+    17,
+    18,
+    23
+   ],
+   "study": [
+    "swe-google-ko",
+    "flaky-google",
+    "fowler-ci",
+    "dora-keys"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with AI-assisted development tools and interest in applying AI to improve code quality, testing, and development workflows",
+   "short": "AI 코딩 도구를 써 봤고, AI 로 코드 품질·시험·개발 흐름을 낫게 하는 데 관심이 있으면 좋다는 뜻.",
+   "why": "CI 는 실패 로그·시험 결과가 매일 쌓이는 곳이라 AI 를 붙일 자리가 많습니다 {추론}. 다만 효과는 재 봐야 합니다. METR 의 무작위 실험(2025)에서는 익숙한 오픈소스 저장소의 숙련 개발자 16명이 AI 도구를 쓰니 오히려 19% 더 걸렸습니다 — METR 은 이 결과가 2025년 초 도구 기준이라며 2026년에 이어진 연구를 따로 냈습니다.[22] Google DORA 2025 보고서는 AI 가 조직의 원래 강점과 약점을 키우는 '증폭기'라고 정리했습니다.[21]",
+   "actually": {
+    "items": [
+     "**실패 분류** — 실패한 CI 로그를 읽어 '코드 문제 / 불안정 시험 / 장비 문제'로 1차 분류하고 담당자를 붙입니다 {추론}.",
+     "**리뷰 보조** — 변경에서 빠진 시험·위험한 패턴을 리뷰 전에 짚어 줍니다 {추론}.",
+     "**시험 만들기** — 바뀐 코드의 시험 초안을 쓰게 하되 사람이 검토합니다 {추론}.",
+     "**재기** — 도입 전후로 병합 시간·실패율·되돌림 수를 비교합니다.[21][23] 느낌이 아니라 숫자로 — METR 연구에서 개발자들은 빨라졌다고 느꼈지만 실제로는 느려졌습니다.[22]"
+    ]
+   },
+   "how_far": "AI 전문가일 필요는 없습니다. AI 도구를 실제 개발 흐름에 붙여 보고, 효과를 숫자로 재서 '어디엔 쓰고 어디엔 안 쓴다'를 말할 수 있으면 됩니다 {추론}. 비행 코드는 품질 기준이 높아 AI 가 낸 변경도 같은 리뷰·시험 관문을 지나야 합니다 {추론}.",
+   "refs": [
+    5,
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "dora-ai",
+    "metr-study"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong critical thinking and first-principles problem-solving skills",
+   "short": "남이 하던 방식을 따르지 않고 바닥부터 다시 따져 답을 내는 힘을 본다는 뜻.",
+   "why": "CEO 는 2021년 스타베이스를 돌며 일하는 다섯 단계 — 요건을 의심하기, 지우기, 단순화, 빠르게 하기, 자동화 — 를 말했고, 요건마다 낸 사람 이름을 붙이라고 했습니다.[24] CI 팀에 대입하면 '이 검사 단계는 왜 있나'부터 묻는 것입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**이론상 최소** — 빌드가 40분이면 가장 긴 의존 사슬(임계 경로)만 돌면 몇 분인지 먼저 계산해 지금과 견줍니다 {추론}. Bazel 은 빌드 단계별 시간을 기록하는 프로파일을 냅니다.[28]",
+     "**자동화는 마지막** — 다섯 단계의 순서대로, 없애도 되는 단계를 먼저 지우고 남은 것만 자동화합니다.[24]",
+     "**면접** — 처음 보는 문제를 주고 가정을 세워 숫자로 답하게 하는 형식이 많습니다 {추론}."
+    ]
+   },
+   "how_far": "답을 외우기보다 가정 → 계산 → 검증을 소리 내어 하는 연습이면 됩니다 {추론}.",
+   "refs": [
+    24,
+    28
+   ],
+   "study": [
+    "bazel-profile"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication skills",
+   "short": "글과 말로 내 설계·변경을 수백 명 사용자와 옆 팀이 알아듣게 전하는 능력.",
+   "why": "CI 규칙을 바꾸면 수백 명의 일하는 방식이 바뀝니다.[1] 왜 바꾸는지, 깨지면 어떻게 하는지를 글로 먼저 알려야 반발과 혼란이 줄어듭니다 {추론}. SpaceX 시험 조직 인터뷰는 책임 엔지니어가 리뷰어를 직접 찾아 PR 을 설명한다고 했습니다.[5]",
+   "actually": {
+    "items": [
+     "**글** — 설계 문서, 변경 공지, 장애 보고(무엇이·왜·다시 안 나게 무엇을).[5]",
+     "**말** — 옆 팀과 장비·용량을 정하는 회의, 비행 전 CI 상태 공유 {추론}."
+    ]
+   },
+   "how_far": "내가 쓴 설계 문서·장애 보고 하나를 남에게 읽혀 이해되는지 확인해 보면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to work effectively in a dynamic environment while assuming high levels of responsibility and demonstrating accountability for software outcomes",
+   "short": "바뀌는 환경에서 큰 책임을 맡고, 내 소프트웨어의 결과를 끝까지 책임지는 사람을 원한다는 뜻.",
+   "why": "공고는 문제를 찾아 처음부터 끝까지 맡을 사람을 찾는다고 했습니다.[1] SpaceX 시험 조직 인터뷰는 책임 엔지니어가 문제 재현 → 수정 → 리뷰 → 병합 뒤 master 시험 통과까지 끌고 간다고 설명했습니다.[5]",
+   "actually": {
+    "items": [
+     "**책임** — 내가 바꾼 CI 가 누군가의 병합을 막으면 내가 원인을 찾아 닫습니다.[5]",
+     "**변화** — 기체 판·발사대가 늘면 빌드 대상·시험대도 늘어 우선순위가 바뀝니다 {추론}."
+    ]
+   },
+   "how_far": "'내가 맡아 끝까지 고친 큰 장애' 하나를 숫자와 함께 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021 (SpaceX 소프트웨어 전달 조직 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사 사람이 직접 말한 SpaceX CI 의 모양 — 자체 CI·HTCondor·일꾼 550대·HITL. 업무 '빠르고 정확한 도구'와 '사내 계산 자원' 줄의 배경. 지원 전에 꼭 읽을 글."
+  },
+  {
+   "id": "swe-google-ko",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스·톰 맨쉬렉·하이럼 라이트 · 한빛미디어 · 2022",
+   "kind": "book",
+   "url": "https://www.hanbit.co.kr/store/books/look.php?p_code=B1207366943",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "빌드 시스템(18장)·CI(23장)·대규모 변경을 수만 명 조직이 어떻게 굴리나. '수백 명이 쓰는 도구'와 'Bazel' 줄의 생각을 한국어로."
+  },
+  {
+   "id": "swe-google-free",
+   "title": "Software Engineering at Google (무료 온라인판)",
+   "by": "Titus Winters 외 · O'Reilly · 2020",
+   "kind": "doc",
+   "url": "https://abseil.io/resources/swe-book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "위 책의 원서를 저자가 무료로 공개한 판. 18장·23장을 원문으로 볼 때."
+  },
+  {
+   "id": "bazel-start",
+   "title": "Bazel 시작하기(Getting started)",
+   "by": "Bazel 프로젝트",
+   "kind": "doc",
+   "url": "https://bazel.build/start",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "BUILD 파일·타깃·bazel build/test 를 직접 쳐 보는 첫걸음. 우대 'Bazel' 줄의 기본선."
+  },
+  {
+   "id": "bazel-why",
+   "title": "Why Bazel? · Bazel 공식 문서",
+   "by": "Google · Bazel 프로젝트",
+   "kind": "doc",
+   "url": "https://bazel.build/about/why",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "바뀐 것만 다시 빌드·캐시·샌드박스·여러 언어 — 업무 '빠르고 정확한'이 빌드 도구에서 무엇인지 한 장으로."
+  },
+  {
+   "id": "bazel-caching",
+   "title": "Remote Caching · Bazel 공식 문서",
+   "by": "Google · Bazel 프로젝트",
+   "kind": "doc",
+   "url": "https://bazel.build/remote/caching",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "액션 캐시와 CAS — 수백 명이 결과를 나눠 쓰는 구조. 캐시가 안 맞는 원인 찾기까지."
+  },
+  {
+   "id": "bazel-rbe",
+   "title": "Remote Execution Overview · Bazel 공식 문서",
+   "by": "Google · Bazel 프로젝트",
+   "kind": "doc",
+   "url": "https://bazel.build/remote/rbe",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "빌드 단계를 원격 일꾼 무리에 흩어 돌리는 법. 업무 '사내 전용 계산 자원' 줄을 빌드 쪽에서 보기."
+  },
+  {
+   "id": "bazel-query",
+   "title": "Query guide · Bazel 공식 문서",
+   "by": "Google · Bazel 프로젝트",
+   "kind": "doc",
+   "url": "https://bazel.build/query/guide",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "deps·rdeps 로 의존 그래프를 묻는 법 — 바뀐 것에 기대는 시험만 고르는 기초."
+  },
+  {
+   "id": "bazel-profile",
+   "title": "JSON Trace Profile · Bazel 공식 문서",
+   "by": "Google · Bazel 프로젝트",
+   "kind": "doc",
+   "url": "https://bazel.build/advanced/performance/json-trace-profile",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "빌드가 어디서 시간을 쓰는지 단계별로 보는 법. '바닥부터 따지기'를 빌드 시간에 적용할 때."
+  },
+  {
+   "id": "target-determinator",
+   "title": "target-determinator",
+   "by": "bazel-contrib (GitHub)",
+   "kind": "doc",
+   "url": "https://github.com/bazel-contrib/target-determinator",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "두 커밋 사이 영향받은 타깃을 찾는 공개 도구. CI 에서 '필요한 시험만' 돌리는 실제 구현을 읽어 보기."
+  },
+  {
+   "id": "htcondor-manual",
+   "title": "HTCondor Manual",
+   "by": "UW-Madison CHTC · 공식 문서",
+   "kind": "doc",
+   "url": "https://htcondor.readthedocs.io/en/latest/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "SpaceX CI 가 쓴다고 밝힌 작업 관리기. 대기열·우선순위·자원 맞추기 — 사내 계산 무리를 나눠 쓰는 방식."
+  },
+  {
+   "id": "flaky-google",
+   "title": "Flaky Tests at Google and How We Mitigate Them",
+   "by": "Google Testing Blog · 2016",
+   "kind": "doc",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "불안정 시험이 얼마나 흔하고 어떻게 다루나. '전체 스택 문제 해결'과 '수백 명이 쓰는 도구' 줄을 위해."
+  },
+  {
+   "id": "git-bisect",
+   "title": "git-bisect 문서",
+   "by": "Git 프로젝트",
+   "kind": "doc",
+   "url": "https://git-scm.com/docs/git-bisect",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "범인 커밋을 이분 탐색으로 찾는 법. `git bisect run` 으로 자동화까지."
+  },
+  {
+   "id": "fowler-ci",
+   "title": "Continuous Integration",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "CI 의 원칙 — 자주 합치기, 매번 자동 시험, 깨진 빌드는 먼저 고치기. 이 팀 일의 출발점."
+  },
+  {
+   "id": "dora-keys",
+   "title": "DORA's software delivery metrics: the four keys",
+   "by": "DORA",
+   "kind": "doc",
+   "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "배포 빈도·리드 타임·실패율·복구 시간 — 내가 개선한 것을 숫자로 말하는 틀."
+  },
+  {
+   "id": "dora-ai",
+   "title": "State of AI-assisted Software Development 2025",
+   "by": "Google Cloud DORA · 2025",
+   "kind": "doc",
+   "url": "https://dora.dev/research/2025/dora-report/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "AI 가 개발 조직에 실제로 어떤 효과를 내는지 대규모 조사. 우대 'AI 도구' 줄을 숫자로 이야기하기 위해(한국어 요약본 있음)."
+  },
+  {
+   "id": "metr-study",
+   "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+   "by": "METR · 2025",
+   "kind": "doc",
+   "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "AI 도구 효과를 무작위 실험으로 잰 예. 느낌과 측정이 어떻게 갈리는지 — CI 에 AI 를 붙일 때 효과를 재는 법의 본보기."
+  },
+  {
+   "id": "effective-python-ko",
+   "title": "파이썬 코딩의 기술 (개정2판)",
+   "by": "브렛 슬라킨 · 길벗 · 2020",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%8C%8C%EC%9D%B4%EC%8D%AC%20%EC%BD%94%EB%94%A9%EC%9D%98%20%EA%B8%B0%EC%88%A0",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "도구·시험 실행기를 파이썬으로 탄탄하게 쓰는 습관. 서점 검색 링크입니다."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "url": "https://go.dev/tour/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 언어 Go 를 브라우저에서 바로. 사내 도구·서버를 Go 로 쓸 때의 기본."
+  },
+  {
+   "id": "learncpp",
+   "title": "Learn C++",
+   "by": "learncpp.com",
+   "kind": "doc",
+   "url": "https://www.learncpp.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "C++ 컴파일·링크·헤더를 이해해야 빌드가 왜 깨지는지 읽힌다. '전체 스택 문제 해결' 줄을 위해."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language (한국어 번역)",
+   "by": "Steve Klabnik · Carol Nichols",
+   "kind": "book",
+   "url": "https://doc.rust-kr.org/",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "우대 언어 Rust. cargo 와 Bazel 이 같은 저장소에서 어떻게 만나는지 보려면 먼저 Rust 빌드를 알아야 한다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 말한 CI 부터",
+   "time": "하루",
+   "goal": "SpaceX CI 의 규모·구성(일꾼·대기열·HITL)과 지원 자격(ITAR·경력 7년)을 내 상황과 견줄 수 있다.",
+   "task": "Stack Overflow 인터뷰를 읽고 '일꾼 수·월 빌드 수·쓰는 언어·병합 규칙'을 표로 정리한 뒤, 내 지난 회사 CI 와 나란히 적어 본다.",
+   "resources": [
+    "so-testing",
+    "fowler-ci"
+   ]
+  },
+  {
+   "title": "Bazel 로 여러 언어 저장소 만들기",
+   "time": "3~4주",
+   "goal": "C++·파이썬(또는 Go) 타깃이 섞인 저장소를 Bazel 로 빌드·시험하고, 바뀐 것만 다시 도는지 확인한다.",
+   "task": "가상 '비행 라이브러리(C++) + 시험 도구(파이썬) + 보고 서버(Go)' 저장소를 BUILD 파일로 엮고, 파일 하나를 고쳤을 때 다시 도는 단계를 `--explain`·프로파일로 확인한다.",
+   "resources": [
+    "bazel-start",
+    "bazel-why",
+    "bazel-profile",
+    "go-tour",
+    "learncpp"
+   ]
+  },
+  {
+   "title": "캐시·원격 실행·필요한 시험만",
+   "time": "3~4주",
+   "goal": "원격 캐시를 붙이고 영향받은 시험만 고르는 CI 를 만든다.",
+   "task": "오픈소스 원격 캐시 서버를 띄워 2단계 저장소에 붙이고 적중률을 잰다. rdeps(또는 target-determinator)로 PR 마다 영향받은 시험만 돌리게 해, 전체 시험 대비 시간이 얼마나 줄었는지 표로 남긴다.",
+   "resources": [
+    "bazel-caching",
+    "bazel-rbe",
+    "bazel-query",
+    "target-determinator"
+   ]
+  },
+  {
+   "title": "대기열과 불안정 시험",
+   "time": "2~3주",
+   "goal": "CI 대기 시간을 일꾼 수로 설명하고, 불안정 시험을 자동으로 가려낸다.",
+   "task": "가상 작업 기록(도착 시각·소요 시간)으로 일꾼 수별 대기 중앙값·95% 를 시뮬레이션하고, 같은 시험을 100번 돌려 통과·실패가 섞이는 것을 표시하는 스크립트와 `git bisect run` 자동 범인 찾기를 붙인다.",
+   "resources": [
+    "htcondor-manual",
+    "flaky-google",
+    "git-bisect",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "title": "AI 를 붙이고 숫자로 재기",
+   "time": "2주",
+   "goal": "CI 실패 로그 분류에 AI 를 붙이고, 도입 전후를 지표로 비교한다.",
+   "task": "4단계의 실패 로그 50개를 '코드·불안정 시험·장비'로 손으로 먼저 분류한 뒤, AI 도구의 분류와 맞은 비율을 재고, 리드 타임·실패율 같은 지표로 한 쪽짜리 보고서를 쓴다.",
+   "resources": [
+    "dora-ai",
+    "metr-study",
+    "dora-keys"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "이 스타베이스 공고에는 금액이 없다 — 같은 본문의 호손 공고는 기본급 **연 $200,000~$285,000**(Principal)이다",
+  "rows": [
+   {
+    "label": "이 공고 (Starbase, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문·공개 API 에 급여·복리후생 문단이 없다 [1]"
+   },
+   {
+    "label": "같은 제목 호손 공고 · Principal",
+    "value": "연 $200,000 ~ $285,000",
+    "amount": 27500,
+    "basis": "공고 · 2026년",
+    "note": "같은 본문의 캘리포니아 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [2]"
+   },
+   {
+    "label": "Sr. Full Stack Engineer, Developer Systems · 호손",
+    "value": "연 $165,000 ~ $230,000",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사 개발 시스템 자리(학사+5년 또는 7년). 막대는 하한 [32]"
+   },
+   {
+    "label": "Software Engineer, Flight Software (Starship) · 호손",
+    "value": "L1 연 $125,000 ~ $160,000 · L2 연 $145,000 ~ $195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 스타십 소프트웨어 조직의 경력 자리(학사 또는 2년). 막대는 L1 하한 [3]"
+   },
+   {
+    "label": "미국 소프트웨어 개발자 중앙값",
+    "value": "연 $133,080",
+    "amount": 18298,
+    "peer": true,
+    "basis": "미국 노동통계국(BLS) · 2024년 5월",
+    "note": "회사·지역·경력이 섞인 전국 값. 막대는 1달러 1,375원 가정 [31]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [2]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서(2023년부터) 호손 공고에는 숫자가 있습니다 [33]. 실제 등급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었습니다 [2]. 이 스타베이스 공고에는 금액이 없어 같은 본문의 호손 공고를 실었고, 텍사스의 실제 범위가 같은지는 모릅니다 {추론}. 회사 평균 급여 공시는 찾지 못했고, BLS 중앙값은 경력이 섞인 전국 값입니다 [31]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 적립(법 기준 이상)"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상 가능, 직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 스타베이스 공고에는 복리후생 문단이 없어 [1], 같은 제목·같은 본문의 호손 공고(2026-05 게시)의 '보상과 복리후생' 문단을 옮겼다 [2]. 텍사스 근무자에게 같은 조건인지는 공고에 없다. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 스타베이스 (Starbase, 텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "공고 근무지는 'Starbase, TX' [1]. 주소는 SEC 에 낸 증권 신고서의 회사 주소다 [29]. 스타베이스는 2025년 5월 주민 투표로 시가 됐다 [30]. 같은 자리가 캘리포니아 호손에도 있다 [2]. 이 팀이 단지 안 어느 건물인지는 확인하지 않았다 {추론}."
+ },
+ "fit": {
+  "good": [
+   "수백 명이 쓰는 빌드·CI 를 맡아 빌드 시간·대기 시간·실패율을 숫자로 줄여 본 사람[1]",
+   "Bazel(또는 Buck·Pants)로 여러 언어 저장소를 운영해 본 사람[1][9]",
+   "C++ 빌드 오류부터 서버·컨테이너·작업 대기열까지 가리지 않고 파고드는 사람[1][5]",
+   "AI 도구를 개발 흐름에 붙이고 효과를 재 본 사람[1][21]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][25]",
+   "경력 7년 이상(학위 없으면 9년)이 최소다[1]",
+   "텍사스 스타베이스(또는 호손) 근무이고 연장·주말 근무가 조건이다[1]",
+   "공고가 2026-05 에 올라와 12월까지 열려 있다 — 문턱이 높은 자리로 보인다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "CI 가 40분 걸립니다. 어디서부터 보고, 이론상 최소는 어떻게 계산하겠어요?",
+   "a": "우대 '바닥부터 따지기' — 임계 경로·프로파일, 업무 '빠르고 정확한 도구'.[9][28]"
+  },
+  {
+   "q": "같은 소스인데 원격 캐시가 자꾸 안 맞습니다. 무엇을 의심하겠어요?",
+   "a": "밀폐성 — 지문에 들어가는 환경·도구 판·타임스탬프.[10][12]"
+  },
+  {
+   "q": "밤사이 들어온 변경 200개 중 하나가 비행 시험을 깨뜨렸습니다. 어떻게 찾겠어요?",
+   "a": "업무 '전체 스택 문제 해결' — 이분 탐색·불안정 시험 가리기.[18][20]"
+  },
+  {
+   "q": "오전마다 CI 대기가 한 시간입니다. 일꾼을 몇 대 더 사야 하나요, 다른 방법은요?",
+   "a": "업무 '사내 계산 자원' — 대기열·우선순위·캐시·필요한 시험만.[5][13][19]"
+  },
+  {
+   "q": "AI 로 CI 를 낫게 했다면, 정말 나아졌다는 걸 어떻게 보이겠어요?",
+   "a": "우대 'AI 도구' — 전후 지표 비교, 느낌과 측정의 차이.[21][22][23]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Principal Software Engineer, Continuous Integration (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8533847002?gh_jid=8533847002",
+   "kind": "posting",
+   "date": "2026-05-01 첫 게시 · Greenhouse 공개 API 로 원문 확인(12-16)",
+   "note": "스타십 CI 팀 — 스타십 소프트웨어 개발 도구, 수백 명의 변경을 모든 기체·발사대로 계속, 자율이 큰 자리, 항공 경험 불필요. 업무 4·자격 1·우대 7·추가 요건·ITAR. 급여·복리후생 문단 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Principal Software Engineer, Continuous Integration (Starship) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8533843002",
+   "kind": "posting",
+   "date": "2026-05-01 게시 · API 로 확인(12-16)",
+   "note": "같은 제목·같은 본문의 호손 공고. 기본급 Principal $200,000~$285,000, 보상·복리후생 문단"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Software Engineer, Flight Software (Starship) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8963078002",
+   "kind": "posting",
+   "date": "2026-11-25 게시",
+   "note": "같은 스타십 소프트웨어 조직의 경력 자리 — 학사 또는 경력 2년. Level 1 $125k~160k, Level 2 $145k~195k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · New Graduate Engineer, Software (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8729121002?gh_jid=8729121002",
+   "kind": "posting",
+   "date": "2026-08-19 첫 게시",
+   "note": "스타십 소프트웨어 팀 — 응용·운영체제·네트워크·펌웨어·시뮬레이션 모든 층(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 5,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11 · 12-16 다시 읽음",
+   "note": "Software Delivery Engineering 의 Erin Ishimoticha 인터뷰 — 약 15명(SRE 팀 포함), 자체 CI·HTCondor(대기열·우선순위·HITL 시험대 배분), 월 약 100만 빌드, 일꾼 약 550대(2코어~28코어·32GB), 빌드 기록 PostgreSQL, 시험 실행·빌드 조율·웹 서버 파이썬, Docker 일회용 빌드, 병합 전 리뷰 조건·병합 뒤 시험, 책임 엔지니어"
+  },
+  {
+   "n": 6,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05-10",
+   "note": "드래곤 소프트웨어 리드 인터뷰 — 비행 코드는 주로 C++(같은 회사 다른 풀이들이 읽은 것)"
+  },
+  {
+   "n": 7,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "지상·생산 소프트웨어 관리자 인터뷰 — 한 덩어리 프로그램을 매주 같이 배포해야 해 병목(같은 회사 다른 풀이가 읽은 것)"
+  },
+  {
+   "n": 8,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Starlink 소프트웨어 리드 인터뷰 — CI 안의 HPC 클러스터에서 전체 망 시뮬레이션(같은 회사 다른 풀이가 읽은 것)"
+  },
+  {
+   "n": 9,
+   "title": "Bazel · Why Bazel?",
+   "url": "https://bazel.build/about/why",
+   "kind": "reference",
+   "date": "12-16 읽음",
+   "note": "바뀐 입력만 다시 빌드, 한 컴퓨터·원격 노드 병렬, 메모리·디스크·원격 캐시(구글 적중률 99% 넘게), 샌드박스, Starlark 규칙, C++·Python·Go·Rust 등 여러 언어"
+  },
+  {
+   "n": 10,
+   "title": "Bazel · Remote Caching",
+   "url": "https://bazel.build/remote/caching",
+   "kind": "reference",
+   "note": "액션 지문 → 결과를 가리키는 액션 캐시와 출력 파일의 내용 주소 저장소(CAS)"
+  },
+  {
+   "n": 11,
+   "title": "Bazel · Remote Execution Overview",
+   "url": "https://bazel.build/remote/rbe",
+   "kind": "reference",
+   "note": "빌드·시험 단계를 원격 일꾼에 나눠 실행"
+  },
+  {
+   "n": 12,
+   "title": "Bazel · Hermeticity",
+   "url": "https://bazel.build/basics/hermeticity",
+   "kind": "reference",
+   "note": "같은 입력이면 같은 출력 — 선언한 입력만 보게 격리"
+  },
+  {
+   "n": 13,
+   "title": "Bazel · Query guide",
+   "url": "https://bazel.build/query/guide",
+   "kind": "reference",
+   "note": "rdeps 로 거꾸로 의존하는 타깃 찾기"
+  },
+  {
+   "n": 14,
+   "title": "bazel-contrib · target-determinator (GitHub)",
+   "url": "https://github.com/bazel-contrib/target-determinator",
+   "kind": "reference",
+   "note": "두 커밋 사이에 영향받은 Bazel 타깃 찾기(Go 로 작성)"
+  },
+  {
+   "n": 15,
+   "title": "Software Engineering at Google · 18장 Build Systems and Build Philosophy",
+   "url": "https://abseil.io/resources/swe-book/html/ch18.html",
+   "kind": "reference",
+   "date": "O'Reilly 2020 · 저자 무료 공개",
+   "note": "다른 곳 — 작업 기반 대 산출물 기반 빌드, 분산 빌드"
+  },
+  {
+   "n": 16,
+   "title": "Software Engineering at Google · 23장 Continuous Integration",
+   "url": "https://abseil.io/resources/swe-book/html/ch23.html",
+   "kind": "reference",
+   "date": "O'Reilly 2020",
+   "note": "다른 곳 — 큰 조직의 CI·병합 전후 시험"
+  },
+  {
+   "n": 17,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference",
+   "note": "자주 합치고 매번 자동 빌드·시험, 깨진 빌드는 즉시 고치기"
+  },
+  {
+   "n": 18,
+   "title": "Google Testing Blog · Flaky Tests at Google and How We Mitigate Them",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "kind": "reference",
+   "date": "2016-05",
+   "note": "시험 실행의 약 1.5% 가 불안정한 결과, 시험의 약 16% 가 어느 정도 불안정"
+  },
+  {
+   "n": 19,
+   "title": "HTCondor Manual",
+   "url": "https://htcondor.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "작업 대기열·우선순위·자원 맞추기 — 위스콘신대에서 나온 대량 계산 작업 관리기"
+  },
+  {
+   "n": 20,
+   "title": "Git 문서 · git-bisect",
+   "url": "https://git-scm.com/docs/git-bisect",
+   "kind": "reference",
+   "note": "이분 탐색으로 버그를 들인 커밋 찾기"
+  },
+  {
+   "n": 21,
+   "title": "DORA · State of AI-assisted Software Development 2025",
+   "url": "https://dora.dev/research/2025/dora-report/",
+   "kind": "reference",
+   "date": "2025 · 12-16 읽음",
+   "note": "Google Cloud 의 DORA 보고서 — AI 는 조직의 강점·약점을 키우는 증폭기, 효과는 도구보다 조직 시스템에서"
+  },
+  {
+   "n": 22,
+   "title": "METR · Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+   "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+   "kind": "reference",
+   "date": "2025-07-10 · 12-16 읽음",
+   "note": "무작위 대조 실험 — 숙련 개발자 16명·이슈 246개, AI 허용 시 19% 더 걸림. METR 은 2026-02 이어진 연구를 내며 이 결과를 옛 것으로 표시"
+  },
+  {
+   "n": 23,
+   "title": "DORA · Software delivery metrics: the four keys",
+   "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+   "kind": "reference",
+   "note": "배포 빈도·변경 리드 타임·변경 실패율·복구 시간"
+  },
+  {
+   "n": 24,
+   "title": "Everyday Astronaut · Starbase Tour with Elon Musk [Part 1, Summer 2021]",
+   "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+   "kind": "company",
+   "date": "2021",
+   "note": "CEO 가 직접 말한 다섯 단계(요건 의심·지우기·단순화·빠르게·자동화), 요건에는 사람 이름. 자막은 같은 회사 다른 풀이(spacex-starship-new-grad-propulsion)가 전부 읽은 것을 가져옴"
+  },
+  {
+   "n": 25,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의 — 시민·영주권자·보호 대상자"
+  },
+  {
+   "n": 26,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference",
+   "note": "인종·피부색·종교·성별·출신국·나이·장애 등에 따른 고용 차별 금지"
+  },
+  {
+   "n": 27,
+   "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 업체의 장애인 차별 금지·적극 고용 의무"
+  },
+  {
+   "n": 28,
+   "title": "Bazel · JSON Trace Profile",
+   "url": "https://bazel.build/advanced/performance/json-trace-profile",
+   "kind": "reference",
+   "note": "--profile 로 빌드 단계별 시간을 기록, analyze-profile·chrome://tracing 으로 읽음"
+  },
+  {
+   "n": 29,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 30,
+   "title": "Texas Tribune · SpaceX Starbase city vote",
+   "url": "https://www.texastribune.org/2025/05/03/spacex-starbase-texas-vote-elon-musk",
+   "kind": "news",
+   "date": "2025-05-03",
+   "note": "주민 투표로 스타베이스가 시가 됨(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 31,
+   "title": "미국 노동통계국 · Occupational Outlook Handbook — Software Developers",
+   "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+   "kind": "reference",
+   "date": "2024년 5월 기준",
+   "note": "소프트웨어 개발자 연봉 중앙값 $133,080 — 회사·지역·경력이 섞인 전국 값"
+  },
+  {
+   "n": 32,
+   "title": "SpaceX 채용 · Sr. Full Stack Engineer, Developer Systems (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8769502002",
+   "kind": "posting",
+   "date": "2026-09-01 게시 · API 로 확인(12-16)",
+   "note": "응용 소프트웨어 조직의 개발 시스템 자리 — 스타십 빠른 제작·재사용 시스템, CI·빌드(Make·Bazel/Pants/Buck·Gradle), 학사+5년 또는 7년, 발사 주기에 따른 연장·주말 근무, Sr. $165,000~$230,000"
+  },
+  {
+   "n": 33,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "date": "2023-01-01 시행",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  }
+ ],
+ "caveat": "스타십 CI 팀이 직접 낸 글·발표는 찾지 못했고(BazelCon 등에서 SpaceX 발표도 찾지 못함), 이번 회차에 받은 영상은 없습니다. 회사 쪽 근거는 이 공고와 같은 본문의 호손 공고, 같은 회사의 스타십·개발 시스템 공고, 2021년 Stack Overflow 블로그의 SpaceX 소프트웨어 전달 조직 인터뷰(드래곤 쪽이 중심)와 CEO 의 스타베이스 투어 영상(같은 회사 다른 풀이가 자막을 전부 읽은 것)입니다 — 2021년 CI 구성(HTCondor·일꾼 550대)을 지금의 스타십 CI 팀이 그대로 쓰는지는 확인할 수 없습니다. 빌드 캐시·원격 실행·영향받은 시험 고르기는 Bazel 공식 문서와 구글 책으로 '보통 이런 것'을 보였습니다. 예제 코드의 파일·타깃·작업 도착률·소요 시간은 모두 설명용 가정이고 직접 돌린 출력입니다. 텍사스 공고라 급여·복지는 같은 본문의 호손 공고로 대신했습니다."
+}
