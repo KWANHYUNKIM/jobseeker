@@ -1,0 +1,1079 @@
+{
+ "id": "spacex-starlink-mobile-flight-software",
+ "company": "SpaceX",
+ "role": "Flight Software Engineer (Starlink Mobile)",
+ "team": "Starlink Mobile Engineering — 휴대폰에 직접 붙는 위성(우주의 기지국)의 비행 소프트웨어 팀(레드먼드)",
+ "jobs": [
+  "ats-greenhouse:spacex:8966270002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "평범한 휴대폰이 하늘만 보이면 위성에 바로 붙게 하는 **Starlink Mobile 위성의 소프트웨어 전부** — 위성 비행 제어, 위상배열 안테나를 움직이는 RF 소프트웨어, 위성 수백~수천 기를 하나의 이동통신망으로 묶는 네트워크 소프트웨어 — 를 짜고 시험·배포·운영까지 맡는 자리입니다.[1][5]",
+  "env": "근무지는 워싱턴주 레드먼드이고[1], 칩 위 펌웨어부터 리눅스 커널·드라이버, 실시간 빔·망·비행 제어까지 한 팀이 맡습니다.[1] 언어는 C·C++·Rust 같은 저수준 언어입니다.[1] ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][24]",
+  "oneline": "자격은 '이공계 학사 + 저수준 언어 경험' 두 줄뿐이고[1], 실제로 가르는 것은 우대의 **운영체제 없는 임베디드 코드·네트워크 프로토콜·운영체제·컴파일러** 이해입니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop mission critical control software to fly thousands of spacecraft in one of the harshest environments known to man.",
+   "short": "방사선·진공·극한 온도 속에서 위성 수천 기를 실제로 날게 하는, 멈추면 안 되는 제어 소프트웨어를 짜는 일.",
+   "why": "공고 머리말은 이 팀이 위성을 '요람부터 불타 사라질 때까지' 책임지고, 전기·기계·RF·열·추진·유도제어 엔지니어와 함께 위성을 설계·제작·운영한다고 적었습니다.[1] Starlink Mobile 위성은 1세대만 650기가 올라갔고[7], 회사는 2027년부터 2세대를 한 번에 50기 넘게 쏘겠다고 밝혔습니다.[33] 사람이 위성 하나하나를 몰 수 없으니 제어 소프트웨어가 스스로 버텨야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**비행 제어** — 자세·궤도 유지, 전원·열 관리처럼 위성을 살려 두는 코드입니다. 이 팀이 '위성을 나는 차량 제어'까지 맡는다고 적었습니다.[1]",
+     "**거친 환경** — 우주에서는 방사선이 메모리 비트를 뒤집습니다. SpaceX 는 컴퓨터 세 벌이 같은 문제를 풀고 서로 견주는 구조를 Dragon·Falcon 에서 가져와 Starlink 에 썼다고 했습니다.[8]",
+     "**메모리 원칙** — 시작할 때 메모리를 다 잡아 두고 실행 중에는 새로 잡지 않는 방식을 썼다고 했습니다.[8][10]",
+     "**주기 반복** — 비행 코드는 정해진 주기로 읽고-판단하고-쓰기를 되풀이합니다. Dragon 은 10Hz(일부 50Hz)라고 했습니다.[32]"
+    ]
+   },
+   "level": {
+    "basic": "상태 기계와 주기 루프, 단위 시험",
+    "work": "동적 할당 없는 설계, 고장 주입 시험(센서 값 고정·튐·끊김)",
+    "team": "세 벌 컴퓨터·방사선 비트 뒤집힘 대비·위성 수천 기 운영[1][8]"
+   },
+   "how_far": "신입이 비행 제어 전체를 설계하지는 않습니다 {추론}. 최소선은 '내 코드가 어떤 고장에서 어떻게 동작하는지'를 시험으로 보여 주는 것입니다 {추론}. 위성 경험은 필요 없고, 같은 조직의 비행 소프트웨어 공고도 항공 경험이 필요 없다고 적었습니다.[35]",
+   "refs": [
+    1,
+    7,
+    8,
+    10,
+    32,
+    33,
+    35
+   ],
+   "study": [
+    "so-starlink",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop cutting edge RF software to drive some of the most advanced phased arrays in existence.",
+   "short": "전파 방향을 전자적으로 꺾는 큰 위상배열 안테나를, 소자 하나하나의 위상을 정해 움직이는 소프트웨어를 짜는 일.",
+   "why": "휴대폰은 안테나 이득이 낮고 송신 출력이 최대 0.2W 라서, 수백 km 위 위성이 그 약한 신호를 받으려면 크고 민감한 안테나가 필요합니다.[5] 회사는 그래서 2.7m × 2.3m 위상배열과 자체 칩을 만들었다고 밝혔습니다.[5] 빔의 크기와 자리를 정하는 소프트웨어 알고리즘도 핵심 기술로 꼽았습니다.[6]",
+   "actually": {
+    "items": [
+     "**위상배열(phased array)** — 작은 안테나 소자 수백 개의 위상을 조금씩 어긋나게 주면, 안테나를 돌리지 않고도 빔이 원하는 방향으로 꺾입니다.[14] (아래 예)",
+     "**칩 설정** — 계산한 위상·이득 값을 빔포밍 칩의 레지스터에 써 넣습니다. 같은 레드먼드의 위성 안테나 소프트웨어 공고는 빔포밍 칩 안 마이크로컨트롤러 코드를 적었습니다.[13]",
+     "**빔 정하기** — 어느 땅에 어떤 빔을 칠지 정하는 일은 같은 프로그램의 빔 계획 소프트웨어가 맡습니다.[3] 이 자리는 그 결정을 안테나가 실제로 따르게 하는 쪽입니다 {추론}.",
+     "**빠르게 바뀜** — 위성이 초속 7.7km 로 움직이니[5] 같은 땅을 비추려면 빔 방향을 계속 고쳐야 합니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "빔을 꺾으려면 소자마다 위상을 얼마나 어긋나게 주나",
+     "body": "주파수 1.9GHz(가정, 회사가 밝힌 1.6~2.7GHz 대역 안)[5], 소자 간격 반 파장일 때 빔을 0·20·40도로 꺾으려면 옆 소자끼리 위상을 얼마나 어긋나게 주는지, 그리고 6비트 위상기(5.625도 단위)로 반올림하면 소자 넷이 어떤 값이 되는지 셌습니다. 실제 칩의 비트 수는 공개되지 않았습니다.",
+     "lang": "python",
+     "code": "import math\nC = 299_792_458.0\nf = 1.9e9\nlam = C / f\ndx = lam / 2                       # 소자 간격 반 파장\nfor deg in (0, 20, 40):\n    dphi = 360 * dx * math.sin(math.radians(deg)) / lam\n    raw = [(i * dphi) % 360 for i in range(4)]\n    q = [round(p / 5.625) * 5.625 % 360 for p in raw]   # 6비트 위상기 = 360/64\n    print(f'{deg:2d}도: 소자 간 {dphi:5.1f}도, 6비트 반올림 {q}')\n#  0도: 소자 간   0.0도, 6비트 반올림 [0.0, 0.0, 0.0, 0.0]\n# 20도: 소자 간  61.6도, 6비트 반올림 [0.0, 61.875, 123.75, 185.625]\n# 40도: 소자 간 115.7도, 6비트 반올림 [0.0, 118.125, 230.625, 348.75]"
+    }
+   ],
+   "level": {
+    "basic": "복소수·삼각함수, 비트 연산으로 레지스터 값 만들기",
+    "work": "위상 양자화·보정표를 코드로 다루기, SPI 같은 칩 통신",
+    "team": "자체 칩 위 2.7m × 2.3m 위상배열을 위성 속도에 맞춰 실시간 조향[5][6]"
+   },
+   "how_far": "RF 전공이 아니어도 됩니다 — 같은 레드먼드 위성 안테나 소프트웨어 공고는 RF 경험이 필수가 아니라고 적었습니다.[13] 지원 단계에서는 '위상을 어긋나게 주면 빔이 꺾인다'를 위 계산처럼 직접 해 보고, 그 값을 비트로 바꿔 칩에 쓰는 흐름을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    5,
+    6,
+    13,
+    14
+   ],
+   "study": [
+    "adi-phased",
+    "dtc-first-text"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop high performance network software to turn thousands of nodes hurtling around Earth at Mach 20 into the world's largest mobile network.",
+   "short": "음속의 20배로 도는 위성 수천 기를 '움직이는 기지국'으로 묶어, 끊기지 않는 이동통신망으로 만드는 네트워크 소프트웨어를 짜는 일.",
+   "why": "지상 기지국은 가만히 있지만 위성 기지국은 사용자에 대해 시속 수만 km 로 움직여서, 위성 사이 끊김 없는 넘겨주기(핸드오프)와 도플러·시간 지연 보정이 필요하다고 회사가 밝혔습니다.[5] 위성마다 LTE 모뎀이 '우주의 기지국'처럼 돌고, 트래픽은 레이저로 기존 Starlink 망을 타고 통신사 코어로 갑니다.[5]",
+   "actually": {
+    "items": [
+     "**Mach 20** — 위성 속도 초속 7.7km[5]는 해수면 음속(초속 약 0.34km)의 22배쯤입니다 {추론}.",
+     "**도플러·지연** — 위성이 다가오고 멀어지면서 주파수가 수십 kHz 밀리고, 거리가 바뀌며 왕복 시간도 바뀝니다(아래 예).[5] 3GPP 위성 표준(NTN)은 단말이 위치와 위성 궤도 정보로 이것을 미리 보정하게 합니다.[16]",
+     "**망 모양 계획** — 같은 프로그램의 소프트웨어 공고는 '어느 위성이 어느 휴대폰과 연결될지' 망 모양을 실시간으로 계획·실행하는 일을 적었습니다.[2] 사용자·레이저·게이트웨이 빔 중 무엇을 만들지 정하는 자리도 따로 있습니다.[3]",
+     "**레이저 백홀** — 위성이 기존 Starlink 위성망에 레이저로 붙어, 전용 지상국 없이도 허가만 있으면 어디서든 서비스할 수 있다고 했습니다.[5]",
+     "**규모** — 1세대 위성 650기로 연결 사용자가 1,300만 명을 넘었다고 회사가 발표했습니다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "위성 기지국은 주파수와 시간이 얼마나 흔들리나",
+     "body": "고도 500km(가정), 초속 7.7km[5] 위성이 바로 머리 위를 지날 때 고도각별 거리·왕복 시간과 1.9GHz(가정)에서의 도플러 이동을 계산했습니다. 머리 위에서는 0 이지만 낮게 보일수록 수십 kHz 까지 밀려서, LTE 부반송파 간격 15kHz[15]보다 큽니다 — 보정 없이는 신호가 옆 칸으로 넘어갑니다.",
+     "lang": "python",
+     "code": "import math\nC = 299_792.458                 # 빛의 속도 km/s\nRE, h, v = 6371.0, 500.0, 7.7   # 지구 반지름·고도(가정)·위성 속도 km/s\nf = 1.9e9                       # 반송파(가정)\nfor el in (90, 60, 40, 25):\n    e = math.radians(el)\n    d = math.sqrt((RE + h)**2 - (RE * math.cos(e))**2) - RE * math.sin(e)\n    vr = v * RE * math.cos(e) / (RE + h)   # 시선 방향 속도(궤도면 안을 지날 때)\n    print(f'고도각 {el:2d}도: 거리 {d:5.0f} km, 왕복 {2*d/C*1e3:.2f} ms, 도플러 ±{vr/C*f/1e3:4.1f} kHz')\nprint('LTE 부반송파 간격: 15 kHz')\n# 고도각 90도: 거리   500 km, 왕복 3.34 ms, 도플러 ± 0.0 kHz\n# 고도각 60도: 거리   571 km, 왕복 3.81 ms, 도플러 ±22.6 kHz\n# 고도각 40도: 거리   741 km, 왕복 4.95 ms, 도플러 ±34.7 kHz\n# 고도각 25도: 거리  1032 km, 왕복 6.88 ms, 도플러 ±41.0 kHz\n# LTE 부반송파 간격: 15 kHz"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "휴대폰 문자 한 통이 위성을 거쳐 통신사로 가는 길(회사 발표로 본 흐름)",
+     "steps": [
+      "휴대폰 · 보통 LTE 신호 송신(최대 0.2W)[5]",
+      "위성 위상배열 · 약한 신호 받기[5]",
+      "위성 LTE 모뎀 · 우주의 기지국[5]",
+      "레이저 백홀 · Starlink 위성망[5]",
+      "Starlink 지상국·코어[5]",
+      "통신사 코어 · 로밍 상대처럼 연결[5][34]"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "level": {
+    "basic": "TCP/UDP·라우팅, 패킷 형식과 바이트 순서",
+    "work": "시간·주파수 보정, 연결 상태 넘겨주기, 지연 측정(중앙값·p99)",
+    "team": "움직이는 기지국 수백~수천 기의 핸드오프와 망 모양 계획[2][5]"
+   },
+   "how_far": "LTE 표준을 다 알고 들어올 필요는 없습니다 — 기본 자격에 통신 경험이 없습니다.[1] 망 소프트웨어를 짜 본 경험(소켓 서버, 패킷 파서, 라우팅 과제)이 있고, 위 계산처럼 '움직이는 기지국이 왜 어려운가'를 숫자로 설명할 수 있으면 출발선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    5,
+    7,
+    15,
+    16,
+    34
+   ],
+   "study": [
+    "dtc-first-text",
+    "kurose",
+    "so-starlink"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own your work end-to-end from prototyping and design through implementation, test, deployment, and support.",
+   "short": "시제품·설계부터 구현·시험·배포, 궤도에 올라간 뒤의 지원까지 내 코드를 끝까지 내가 맡는다는 뜻.",
+   "why": "같은 프로그램 공고는 엔지니어가 만든 소프트웨어의 개발·시험·지원 전체를 책임지고, 설계와 실제 성능 사이의 고리를 닫으라고 적었습니다.[2] Starlink 는 위성 전체에 대략 매주 새 판을 내보내며 몇 기 먼저 → 문제 있으면 되돌리기 → 기하급수로 넓히기를 한다고 했습니다.[8] 2024년에는 연초부터 위성 소프트웨어 빌드 193개를 배포·시험했다고 밝혔습니다.[12]",
+   "actually": {
+    "items": [
+     "**시제품** — 알고리즘을 파이썬으로 먼저 짜서 고친 뒤 C++ 로 옮긴다고 했습니다.[8]",
+     "**시험** — 가상 하드웨어 → 실물 HITL(실제 비행 컴퓨터를 붙인 시험대) → 궤도 위 시험까지 여러 환경에서 돌리는 도구를 만든다고 같은 프로그램 공고가 적었습니다.[2] 시험 조직은 고장마다 맡은 엔지니어가 재현 → 수정 → 병합 뒤 시험까지 끌고 간다고 했습니다.[9]",
+     "**배포** — 매 커밋 자동 빌드·시험(CI)을 거쳐 몇 기씩 올립니다.[8][31]",
+     "**지원** — 궤도에서 본 문제를 다음 판 설계로 가져옵니다 {추론}."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "변경 하나가 위성 전체에 오르기까지(공개 인터뷰·공고로 본 흐름)",
+     "steps": [
+      "시제품 · 파이썬[8]",
+      "설계·구현 · C/C++/Rust[1]",
+      "단위 시험·시뮬레이션[2]",
+      "HITL · 실물 비행 컴퓨터[2][9]",
+      "몇 기 먼저 배포 → 되돌리기 가능[8]",
+      "기하급수 확대 · 전체[8]",
+      "운영 지원 · 궤도 데이터로 다음 판[2]"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "신입도 '받아서 짜고 넘기기'가 아니라 궤도에 올라간 결과까지 보는 자리입니다.[1][2] 지원 단계에서는 직접 만들고 배포하고 고장까지 쫓아 본 프로젝트 하나를 처음부터 끝까지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    8,
+    9,
+    12,
+    31
+   ],
+   "study": [
+    "so-testing",
+    "fowler-ci"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in electrical engineering, computer engineering, computer science, or other engineering, math, or science discipline.",
+   "short": "전기·컴퓨터공학·컴퓨터과학이나 다른 공학·수학·과학 학사가 있어야 한다는 조건.",
+   "why": "비행 소프트웨어는 전기·RF·열·추진 엔지니어와 붙어 일하는 자리라서[1] 공학 기초를 보는 것으로 읽힙니다 {추론}. 같은 프로그램의 일반 소프트웨어 공고는 학위 대신 경력 2년도 받지만[2], 이 공고에는 그 대안이 없습니다.[1]",
+   "actually": {
+    "items": [
+     "**전공 폭** — 전기·컴퓨터공학·컴퓨터과학 말고도 공학·수학·과학이면 됩니다.[1]",
+     "**대안 없음** — '학위 또는 경력' 문구가 없으니 학사가 기본 조건입니다.[1]",
+     "**실제 문턱** — 우대의 임베디드·프로토콜·운영체제·컴파일러 경험이 더 크게 갈립니다 {추론}."
+    ]
+   },
+   "how_far": "이공계 학사면 충족입니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in C, C++, Rust, or other low-level systems programming language.",
+   "short": "C·C++·Rust 처럼 메모리와 하드웨어를 직접 다루는 저수준 언어로 개발해 본 경험이 필요하다는 조건.",
+   "why": "이 팀은 칩 위 마이크로컨트롤러 펌웨어부터 리눅스 커널·드라이버까지 맡는다고 적었습니다.[1] Starlink 위성·지상 코드는 거의 C++ 라고 했고[8], Starlink 의 다른 자리들(CDN·임베디드)도 C·C++·Rust 를 나란히 적습니다.[21][23] 미국 NSA 는 C/C++ 메모리 오류가 취약점의 큰 몫이라며 메모리 안전 언어를 권했습니다.[20]",
+   "actually": {
+    "items": [
+     "**C** — 레지스터·인터럽트·메모리 지도를 직접 다루는 펌웨어.[18]",
+     "**C++** — 위성 제어 코드의 대부분.[8]",
+     "**Rust** — 메모리 실수를 컴파일할 때 막아 주는 시스템 언어. 운영체제 없는 마이크로컨트롤러에서도 씁니다(no_std).[19]",
+     "**고정 폭 수** — 칩 레지스터는 비트 칸(필드)으로 나뉘어 있어서, 한 칸만 바꾸려면 읽고-고치고-쓰기를 해야 합니다(아래 예) {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "32비트 레지스터에서 한 칸만 바꾸기",
+     "body": "제어 레지스터(가정)의 8~13번 비트가 6비트 위상 칸이라고 할 때, 그냥 값을 써 넣으면 다른 칸(켜짐 비트)이 지워지고, 마스크로 그 칸만 바꾸면 나머지가 남습니다. C 의 `reg = (reg & ~mask) | (v << shift)` 를 파이썬으로 옮겼습니다. 레지스터 구조는 설명용 가정입니다.",
+     "lang": "python",
+     "code": "CTRL = 0b1000_0000_0000_0000_0000_0000_0000_0101   # 켜짐 비트31, 다른 칸 값(가정)\ndef set_field(reg, shift, width, value):\n    mask = ((1 << width) - 1) << shift\n    return (reg & ~mask & 0xFFFFFFFF) | ((value << shift) & mask)\ndef get_field(reg, shift, width):\n    return (reg >> shift) & ((1 << width) - 1)\nprint(f'처음      {CTRL:032b}')\nbad = (5 << 8)                                   # 틀린 방법: 그냥 덮어쓰기\nprint(f'덮어쓰기  {bad:032b}  <- 켜짐 비트가 사라짐')\ngood = set_field(CTRL, 8, 6, 5)                  # 8~13번 비트(6비트 위상 칸)에 5\nprint(f'칸만 바꿈 {good:032b}')\nprint('위상 칸 =', get_field(good, 8, 6), '켜짐 =', get_field(good, 31, 1), '아래 칸 =', get_field(good, 0, 3))\n# 처음      10000000000000000000000000000101\n# 덮어쓰기  00000000000000000000010100000000  <- 켜짐 비트가 사라짐\n# 칸만 바꿈 10000000000000000000010100000101\n# 위상 칸 = 5 켜짐 = 1 아래 칸 = 5"
+    }
+   ],
+   "level": {
+    "basic": "포인터·구조체·비트 연산, 한 언어로 수천 줄 프로그램",
+    "work": "동적 할당 없는 코드, 레지스터 접근(volatile), 소유권·빌림(Rust)",
+    "team": "칩 펌웨어부터 리눅스 드라이버·실시간 제어까지 한 언어 묶음으로[1]"
+   },
+   "how_far": "셋 중 하나면 됩니다.[1] 파이썬·자바만 해 봤다면 C 나 Rust 로 마이크로컨트롤러 프로젝트 하나를 먼저 만들어 두는 것이 좋습니다 {추론}. Rust 만 깊게 해 봐도 지원 자격은 됩니다 — 공고가 셋을 나란히 적었습니다.[1]",
+   "refs": [
+    1,
+    8,
+    18,
+    19,
+    20,
+    21,
+    23
+   ],
+   "study": [
+    "rust-book-ko",
+    "embedded-rust",
+    "modoocode"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+   "why": "위성·우주 기술은 미국 국제무기거래규정(ITAR)이 통제해서, 외국인에게 기술 자료를 보여 주는 것 자체가 수출로 칩니다. ITAR 의 '미국인' 정의에 시민·영주권자·보호 대상자가 들어갑니다.[24]",
+   "actually": {
+    "items": [
+     "**되는 사람** — 미국 시민·국적자, 영주권자, 난민, 망명자.[1]",
+     "**그 밖** — 미국 국무부 허가를 받을 수 있으면 된다고 적었지만, 개인 지원자가 받기는 사실상 어렵습니다 {추론}.",
+     "**한국 지원자** — 한국 국적만으로는 지원이 막힌다고 보는 편이 맞습니다 {추론}."
+    ]
+   },
+   "how_far": "해당하지 않으면 이 공고는 지원이 어렵습니다 {추론}. 비슷한 일은 국내 위성·위성통신 회사의 탑재 소프트웨어 자리에서 찾는 편이 현실적입니다 {추론}.",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 등으로 차별하지 않고 능력으로 뽑는다는 평등 고용 선언.",
+   "why": "미국 법은 인종·피부색·종교·성별·출신국·나이·장애 등에 따른 고용 차별을 금지합니다.[25] 공고 끝에 붙는 표준 문구입니다.[1]",
+   "actually": {
+    "items": [
+     "**뜻** — 채용 판단은 능력·자격으로만 한다는 약속입니다.[1]",
+     "**지원자가 할 일** — 없습니다. 지원서의 인구 통계 질문은 보통 선택 응답입니다 {추론}."
+    ]
+   },
+   "how_far": "지원 준비와 상관없는 줄입니다 {추론}.",
+   "refs": [
+    1,
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의를 요청하려면 메일로 연락하라는 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인 차별 금지·적극 고용 의무를 집니다.[26] 그래서 계획서 열람과 '합리적 편의' 요청 창구를 공고에 적습니다.[1]",
+   "actually": {
+    "items": [
+     "**쓸 때** — 면접 일정·장소·방식에 도움이 필요할 때.[1]",
+     "**누구나** — 필요한 사람만 쓰면 됩니다 {추론}."
+    ]
+   },
+   "how_far": "필요한 사람만 쓰면 됩니다.[1]",
+   "refs": [
+    1,
+    26
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience writing bare-metal software for embedded devices.",
+   "short": "운영체제 없이 칩 위에서 바로 도는 펌웨어(베어메탈)를 짜 본 경험이 있으면 좋다는 뜻.",
+   "why": "이 팀은 자체 칩을 움직이는 **베어메탈 마이크로컨트롤러 펌웨어**부터 맡는다고 적었습니다.[1] Direct to Cell 위성에는 이 용도로 회사가 직접 만든 칩이 실렸습니다.[5] 같은 레드먼드 위성 안테나 소프트웨어 공고도 빔포밍 칩 안 마이크로컨트롤러 코드를 적었습니다.[13]",
+   "actually": {
+    "items": [
+     "**베어메탈** — 운영체제 없이 프로그램 하나가 칩을 통째로 씁니다. 보통 C 나 어셈블리로 쓰고, 더 빠르고 메모리·전력을 덜 씁니다.[18]",
+     "**하는 일** — 시작 코드(스택·메모리 초기화), 인터럽트 처리, 레지스터로 주변 장치 설정, 감시 타이머(watchdog) {추론}.",
+     "**Rust 로도** — 공식 Embedded Rust 책은 운영체제 없는 마이크로컨트롤러에서 Rust 를 쓰는 법(no_std)을 다룹니다.[19]",
+     "**칩 설정** — 위 레지스터 예처럼 칸 하나를 안전하게 바꾸는 일이 반복됩니다 {추론}."
+    ]
+   },
+   "level": {
+    "basic": "아두이노 수준 — 핀·타이머·UART 를 라이브러리로 다뤄 봄",
+    "work": "라이브러리 없이 데이터시트를 보고 레지스터로 직접 설정, 인터럽트·DMA",
+    "team": "자체 칩 위 펌웨어 — 다른 칩 엔지니어와 첫 전원부터[1][5]"
+   },
+   "how_far": "아두이노에서 한 걸음 더 나가, STM32 나 RP2040 같은 보드에서 라이브러리 없이 레지스터로 LED·UART·타이머 인터럽트를 돌려 본 정도면 이야기할 거리가 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    13,
+    18,
+    19
+   ],
+   "study": [
+    "making-embedded",
+    "embedded-rust"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience writing Rust, C, or C++ in a production environment.",
+   "short": "학교 과제가 아니라 실제 사용자가 쓰는 제품에서 Rust·C·C++ 코드를 써 본 경험이 있으면 좋다는 뜻.",
+   "why": "자격 줄은 '경험'만 묻고, 우대 줄은 '제품 환경'을 따로 적었습니다.[1] Starlink 는 위성 전체에 대략 매주 새 판을 내보내므로[8] 내 코드가 곧 수많은 위성 위에서 돕니다 {추론}. 리눅스 쪽은 회사가 서명한 소프트웨어만 돌게 해 둡니다.[11]",
+   "actually": {
+    "items": [
+     "**제품 코드의 차이** — 코드 리뷰, 자동 시험, 버전 관리, 되돌릴 수 있는 배포가 붙습니다.[8][31]",
+     "**운영 데이터** — 배포 뒤 로그·지표로 동작을 확인합니다. 회사는 하위 시스템마다 지연을 마이크로초로 잰다고 했습니다.[12]",
+     "**같은 회사의 다른 자리** — Starlink 임베디드 자리도 적대적 공격에 버티는 시스템과 전체 수명 책임을 적었습니다.[23]"
+    ]
+   },
+   "how_far": "회사 경력이 없다면, 남이 실제로 쓰는 오픈소스에 C·Rust 코드를 기여해 리뷰를 거쳐 병합된 기록이 가장 가까운 증거입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    11,
+    12,
+    23,
+    31
+   ],
+   "study": [
+    "rust-book-ko",
+    "fowler-ci"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with network protocols, operating systems, and compilers.",
+   "short": "통신 규약(프로토콜), 운영체제의 속 구조, 컴파일러가 코드를 기계어로 바꾸는 원리를 다뤄 봤으면 좋다는 뜻.",
+   "why": "이 팀은 리눅스 커널·드라이버와 망 제어를 함께 맡습니다.[1] 위성이 기지국 노릇을 하려면 휴대폰과 LTE 규약 그대로 말해야 하고[5], 같은 프로그램 펌웨어 자리는 위성 위 4G/5G 기지국의 물리·MAC 계층을 짭니다.[4] 컴파일러는 자원이 빠듯한 CPU 에서 성능을 짜내려면 생성된 기계어를 읽어야 해서로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**프로토콜** — 패킷 형식, 순번, 재전송. 순번이 한 바퀴 돌 때의 비교 같은 함정이 있습니다(아래 예).[17]",
+     "**운영체제** — 스케줄링·인터럽트·메모리 관리. 리눅스가 돌고 있는 큰 CPU 와 FPGA 의 커널·드라이버를 이 팀이 맡습니다.[1]",
+     "**컴파일러** — 최적화가 코드를 어떻게 바꾸는지, 링커 스크립트로 코드를 칩 메모리 어디에 둘지 {추론}.",
+     "**한데 모으면** — 위성 기지국은 '자원이 빠듯한 CPU 위 신호 처리'를 최적화해야 한다고 같은 프로그램 공고가 적었습니다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "16비트 순번이 한 바퀴 돌 때 '더 새 것' 가리기",
+     "body": "순번이 65535 다음에 0 으로 돌아가면 단순한 크기 비교는 3 을 65530 보다 옛것으로 봅니다. RFC 1982 의 순번 산술은 차이가 반 바퀴 안이면 앞선 것으로 봐서 바르게 가립니다.[17]",
+     "lang": "python",
+     "code": "def newer(a, b, bits=16):\n    half = 1 << (bits - 1)\n    return a != b and ((a - b) % (1 << bits)) < half\npairs = [(10, 5), (5, 10), (3, 65530), (65530, 3)]\nfor a, b in pairs:\n    print(f'{a:5d} 가 {b:5d} 보다 새것? 단순 비교 {a > b!s:5}  순번 산술 {newer(a, b)}')\n#    10 가     5 보다 새것? 단순 비교 True   순번 산술 True\n#     5 가    10 보다 새것? 단순 비교 False  순번 산술 False\n#     3 가 65530 보다 새것? 단순 비교 False  순번 산술 True\n# 65530 가     3 보다 새것? 단순 비교 True   순번 산술 False"
+    }
+   ],
+   "level": {
+    "basic": "TCP/IP 계층, 프로세스·스레드·가상 메모리, 컴파일 단계(전처리·컴파일·링크)",
+    "work": "패킷 파서·상태 기계, 커널 모듈이나 드라이버, 컴파일러 출력(어셈블리) 읽기",
+    "team": "위성 위 LTE 기지국 규약·리눅스 커널 드라이버·제한된 CPU 최적화[1][4][5]"
+   },
+   "how_far": "셋 모두 깊을 필요는 없습니다 — 학교의 네트워크·운영체제·컴파일러 수업 과제(작은 TCP 구현, 스케줄러, 작은 언어 해석기) 가운데 하나를 깊게 해 본 이야기가 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    5,
+    17
+   ],
+   "study": [
+    "kurose",
+    "ostep",
+    "crafting-interpreters"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience owning software through design, development, testing, and deployment.",
+   "short": "설계·개발·시험·배포를 남에게 넘기지 않고 한 사람이 끝까지 맡아 본 경험이 있으면 좋다는 뜻.",
+   "why": "업무 넷째 줄과 같은 말을 우대에서 한 번 더 적었습니다.[1] 같은 프로그램 공고는 설계와 실제 성능 사이의 고리를 엔지니어가 닫으라고 적었고[2], 시험 조직도 고장마다 맡은 엔지니어가 끝까지 간다고 했습니다.[9]",
+   "actually": {
+    "items": [
+     "**설계** — 무엇을 증명하려는지와 시험 방법을 먼저 적습니다 {추론}.",
+     "**시험** — 가상 하드웨어·HITL·궤도 위 시험을 거칩니다.[2]",
+     "**배포 뒤** — 궤도 데이터로 내 변경이 기대대로 도는지 확인합니다.[2]"
+    ]
+   },
+   "how_far": "개인 프로젝트라도 '설계 문서 → 시험 → 배포 → 사용자가 낸 문제 고침'의 기록(커밋·이슈)이 남아 있으면 이 줄을 보여 줄 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    9
+   ],
+   "study": [
+    "so-testing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment with rapidly changing needs and requirements.",
+   "short": "요구가 빠르게 바뀌는 곳에서도 흔들리지 않고 일을 해내는 힘.",
+   "why": "회사는 2024년 1월 첫 위성 여섯 기를 쏘고 6일 만에 첫 문자를 주고받았고[5], 1년 만에 위성 400기 넘게로 상용 서비스를 열었습니다.[6] 2세대는 목표 속도를 사용자당 최대 150Mbps 로 크게 올렸습니다.[33] 세대마다 하드웨어와 목표가 바뀌는 셈입니다 {추론}. Starlink 는 발사마다 위성이 바뀐다고도 했습니다.[8]",
+   "actually": {
+    "items": [
+     "**바뀌는 하드웨어** — 문자 → 음성·데이터·IoT 로 서비스가 넓어지며 위성 판도 바뀝니다.[5][6]",
+     "**바뀌는 규제·주파수** — 나라마다 허가와 통신사 주파수가 달라 시험 지역이 계속 늘었습니다.[6]"
+    ]
+   },
+   "how_far": "요구가 중간에 바뀐 프로젝트에서 무엇을 버리고 무엇을 지켰는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    5,
+    6,
+    8,
+    33
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication skills.",
+   "short": "글과 말로 다른 분야 엔지니어에게 내 설계와 문제를 알아듣게 전하는 힘.",
+   "why": "공고 머리말은 이 팀이 전기·기계·RF·열·추진·유도제어 엔지니어와 가까이 일한다고 적었습니다.[1] 같은 프로그램 공고는 설계·코드 리뷰를 이끄는 일을 업무로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**글** — 설계 문서, 리뷰 댓글, 고장 보고(원인·영향·제안) {추론}.",
+     "**말** — RF·열 엔지니어에게 소프트웨어가 무엇을 할 수 있고 무엇은 못 하는지 설명합니다 {추론}.",
+     "**리뷰** — 구조·설계·코드 리뷰에 참여하고 이끕니다.[2]"
+    ]
+   },
+   "how_far": "프로젝트 README·설계 문서를 남에게 읽혀 이해되는지 확인해 보는 습관이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Extreme curiosity and a burning desire to push systems to the physics limit of simplicity and performance.",
+   "short": "물리 법칙이 허락하는 끝까지 시스템을 단순하고 빠르게 만들고 싶어 하는 호기심을 본다는 뜻.",
+   "why": "회사는 위성 고도·빔 크기와 배치·고도각·위성 수를 'LTE 가 겨우 되는 물리의 가장자리'에 맞춰 설계했다고 밝혔습니다.[5] 공고 머리말도 속도·단순함·신뢰성·성능에 집중하는 작은 팀이라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**물리 한계** — 휴대폰 0.2W 출력, 수백 km 거리, 초속 7.7km 가 만드는 링크 예산·도플러·지연이 바깥 벽입니다.[5]",
+     "**단순함** — 같은 일을 더 적은 코드·계층으로 하는 쪽을 고릅니다 {추론}.",
+     "**성능** — 지연·전력·CPU 를 숫자로 재고 줄입니다. 회사는 불필요한 처리·버퍼를 줄여 지연을 낮췄다고 했습니다.[12]"
+    ]
+   },
+   "how_far": "면접에서 '내가 무언가를 빠르게/단순하게 만든 전후 숫자'와, 그 한계가 왜 거기였는지를 원리로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    12
+   ],
+   "study": [
+    "dtc-first-text",
+    "csapp"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "dtc-first-text",
+   "title": "Direct to Cell first text update",
+   "by": "Starlink · 2024-01",
+   "kind": "doc",
+   "url": "https://starlink.com/public-files/DIRECT_TO_CELL_FIRST_TEXT_UPDATE.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 직접 쓴 3쪽짜리 글 — 휴대폰 0.2W, 2.7m × 2.3m 위상배열, 도플러·지연, 레이저 백홀. 업무 세 줄(제어·RF·망)을 읽기 전에 먼저."
+  },
+  {
+   "id": "so-starlink",
+   "title": "Network protocols in orbit: Building a space-based ISP",
+   "by": "Stack Overflow Blog · 2021 (Starlink 소프트웨어 리드 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Starlink 소프트웨어 사람이 직접 말한 일하는 방식 — C++·매주 배포와 되돌리기·세 벌 컴퓨터. 업무 '끝까지 맡기' 줄을 위해."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021 (SpaceX 시험 조직 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "HITL 시험대·CI·맡은 엔지니어 방식. 업무·우대의 '설계부터 배포까지 맡기' 줄을 위해."
+  },
+  {
+   "id": "adi-phased",
+   "title": "Phased Array Antenna Patterns (Part 1)",
+   "by": "Analog Devices · Analog Dialogue",
+   "kind": "doc",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.htm",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "소자 위상과 빔 방향, 소자 간격의 뜻을 그림으로. 업무 'RF 소프트웨어로 위상배열 움직이기' 줄을 위해."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "러스트 프로그래밍 언어 (The Rust Programming Language 한국어판)",
+   "by": "Steve Klabnik · Carol Nichols · 한국 러스트 사용자 그룹 번역",
+   "kind": "doc",
+   "url": "https://doc.rust-kr.org/",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "공식 Rust 책의 한국어 번역. 자격 'C·C++·Rust' 줄을 Rust 로 채우려면 여기서 시작."
+  },
+  {
+   "id": "embedded-rust",
+   "title": "The Embedded Rust Book",
+   "by": "Rust Embedded 작업 그룹",
+   "kind": "doc",
+   "url": "https://docs.rust-embedded.org/book/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "운영체제 없는 마이크로컨트롤러에서 Rust 쓰기(no_std·레지스터 접근). 우대 '베어메탈' 줄을 위해."
+  },
+  {
+   "id": "modoocode",
+   "title": "씹어먹는 C++",
+   "by": "모두의 코드",
+   "kind": "doc",
+   "url": "https://modoocode.com/135",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "한국어로 C++ 를 처음부터 읽는 무료 강좌. 자격 'C·C++' 줄을 C++ 로 채우려면."
+  },
+  {
+   "id": "making-embedded",
+   "title": "Making Embedded Systems, 2nd Edition",
+   "by": "Elecia White · O'Reilly · 2024",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "lang": "en",
+   "level": "실무",
+   "why": "인터럽트·주기 작업·주변 장치·전원. 우대 '베어메탈'과 업무 '제어 소프트웨어' 줄을 위해."
+  },
+  {
+   "id": "kurose",
+   "title": "Computer Networking: A Top-Down Approach",
+   "by": "James F. Kurose · Keith W. Ross · Pearson",
+   "kind": "book",
+   "url": "https://gaia.cs.umass.edu/kurose_ross/",
+   "lang": "en",
+   "level": "입문",
+   "why": "TCP/IP·무선·이동망의 기본. 업무 '네트워크 소프트웨어'와 우대 '프로토콜' 줄을 위해. 판은 저자 사이트에서 확인."
+  },
+  {
+   "id": "ostep",
+   "title": "Operating Systems: Three Easy Pieces",
+   "by": "Remzi H. Arpaci-Dusseau · Andrea C. Arpaci-Dusseau",
+   "kind": "book",
+   "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "가상화·동시성·저장을 장마다 무료로. 우대 '운영체제' 줄을 위해."
+  },
+  {
+   "id": "crafting-interpreters",
+   "title": "Crafting Interpreters",
+   "by": "Robert Nystrom",
+   "kind": "book",
+   "url": "https://craftinginterpreters.com/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "작은 언어를 해석기·바이트코드 가상 머신으로 직접 만든다(웹판 무료). 우대 '컴파일러' 줄을 위한 첫 책."
+  },
+  {
+   "id": "csapp",
+   "title": "Computer Systems: A Programmer's Perspective, 3rd Edition",
+   "by": "Randal E. Bryant · David R. O'Hallaron · Pearson",
+   "kind": "book",
+   "url": "https://csapp.cs.cmu.edu/",
+   "lang": "en",
+   "level": "실무",
+   "why": "기계어·링킹·캐시·예외 흐름을 프로그래머 눈으로. 우대 '컴파일러'·'성능의 물리 한계' 줄을 위해."
+  },
+  {
+   "id": "fowler-ci",
+   "title": "Continuous Integration",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자주 합치고 매번 자동 빌드·시험하는 원칙. 매주 위성에 배포하는 흐름을 이해하기."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터, 그리고 무엇을 만드는 팀인지",
+   "time": "하루",
+   "goal": "ITAR 신분·학위·근무지가 맞는지 판단하고, Direct to Cell 위성이 무엇인지 한 문단으로 설명한다.",
+   "task": "회사의 Direct to Cell 첫 문자 글을 읽고, 휴대폰 → 위성 → 통신사로 가는 길을 내 말로 그려 본 뒤 업무 네 줄이 그 길의 어느 칸인지 표시한다.",
+   "resources": [
+    "dtc-first-text"
+   ]
+  },
+  {
+   "title": "저수준 언어 하나 깊게",
+   "time": "6~8주",
+   "goal": "C 나 Rust 로 포인터·비트 연산·고정 폭 정수를 다루는 프로그램을 시험과 함께 짠다.",
+   "task": "가상 위성 텔레메트리 패킷(16비트 순번·32비트 시각·온도·CRC)을 만들고 파싱하는 라이브러리를 C 또는 Rust 로 짜고, 순번 한 바퀴·바이트 순서·잘린 패킷을 잡는 단위 시험을 붙인다.",
+   "resources": [
+    "rust-book-ko",
+    "modoocode"
+   ]
+  },
+  {
+   "title": "베어메탈 보드 하나",
+   "time": "4~6주",
+   "goal": "운영체제 없이 레지스터로 주변 장치를 설정하고 인터럽트로 주기 작업을 돌린다.",
+   "task": "STM32·RP2040 같은 보드에서 라이브러리 없이 타이머 인터럽트로 100Hz 주기 루프를 돌리며 가짜 센서 값을 읽고, 값이 세 번 연속 범위 밖이면 고장 플래그를 세우는 펌웨어를 짠다(감시 타이머 포함).",
+   "resources": [
+    "embedded-rust",
+    "making-embedded"
+   ]
+  },
+  {
+   "title": "움직이는 기지국 흉내",
+   "time": "3~4주",
+   "goal": "도플러·지연·위상배열 조향을 계산하고, 그것을 망 소프트웨어 문제로 바꿔 생각한다.",
+   "task": "위성 한 기가 머리 위를 지나는 동안 시간별 도플러·왕복 지연·빔 조향 각을 계산하는 시뮬레이터를 만들고, UDP 로 '위성' 프로세스 둘 사이에서 단말 연결을 넘겨주는(핸드오프) 장난감 규약을 짠 뒤 넘겨주기 중 잃은 패킷 수를 잰다.",
+   "resources": [
+    "adi-phased",
+    "kurose",
+    "ostep"
+   ]
+  },
+  {
+   "title": "끝까지 맡아 보기",
+   "time": "2주",
+   "goal": "내 변경이 시험을 통과해 몇 대 먼저 → 전체로 나가는 길을 자동화한다.",
+   "task": "위 저장소들에 CI 를 붙여 매 커밋마다 단위 시험·시뮬레이션을 돌리고, 가짜 '위성' 프로세스 20개에 새 판을 2 → 6 → 12개로 넓혀 배포하다 시험이 실패하면 되돌리는 스크립트를 만든다.",
+   "resources": [
+    "fowler-ci",
+    "so-testing"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급 **Level 1 연 $125,000~$165,000 · Level 2 연 $145,000~$200,000**(레드먼드) — 같은 레드먼드 Starlink 비행 소프트웨어 자리와 같다. 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "연 $125,000 ~ $165,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 단계와 금액은 직무 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "연 $145,000 ~ $200,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [1]"
+   },
+   {
+    "label": "Software Engineer, Flight Software (Starlink) · 레드먼드",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 근무지의 Starlink 비행 소프트웨어 자리. 같은 레드먼드 위성 OS/플랫폼 임베디드 자리도 같은 범위다 [22]. 막대는 L1 하한 [35]"
+   },
+   {
+    "label": "Software Engineer (Starlink Mobile) · 레드먼드",
+    "value": "L1 $125,000~$145,000 · L2 $145,000~$175,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 프로그램의 망 모양 계획 소프트웨어 자리 — 상한이 이 공고보다 낮다. 막대는 L1 하한 [2]"
+   },
+   {
+    "label": "미국 소프트웨어 개발자 중앙값",
+    "value": "연 $133,080",
+    "amount": 18298,
+    "peer": true,
+    "basis": "미국 노동통계국(BLS) · 2024년 5월",
+    "note": "회사·지역·경력이 섞인 전국 값. 이 자리의 초봉이 아니다. 막대는 1달러 1,375원 가정 [30]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식 또는 장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사의 공고에 급여 범위와 복리후생 개요를 적게 합니다 [27]. 실제 단계와 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었습니다 [1]. 비상장사라 회사 평균 급여 공시는 찾지 못했고, BLS 중앙값은 경력이 섞인 전국 값입니다 [30]. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않은 값입니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가를 적립"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 평일 왕복 회사 셔틀"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단(2026-12-12 갱신본)을 옮겼다 [1]. 금액·회사 부담 비율 같은 세부는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [28]. 레드먼드에는 2021년 Starlink 위성 개발·제조 본거지로 보도된 시설도 있어 [29] 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+ },
+ "fit": {
+  "good": [
+   "마이크로컨트롤러에서 라이브러리 없이 레지스터로 펌웨어를 짜 본 사람[1][18]",
+   "C·C++·Rust 중 하나로 실제 사용자가 쓰는 코드를 리뷰·시험·배포까지 해 본 사람[1]",
+   "네트워크 규약·운영체제·컴파일러 중 하나를 수업 과제 이상으로 깊게 파 본 사람[1]",
+   "도플러·지연·위상 같은 물리 숫자를 직접 계산해 설계 판단에 써 본 사람[5]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][24]",
+   "학위 대신 경력을 받는 문구가 없어 이공계 학사가 필요하다[1]",
+   "워싱턴주 레드먼드 근무이고, 세대마다 하드웨어와 목표가 빠르게 바뀐다[1][33]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "위성이 초속 7.7km 로 지나갈 때 휴대폰과의 LTE 연결에서 무엇이 어려워지나요? 숫자로 설명해 보세요.",
+   "a": "업무 '네트워크 소프트웨어' — 도플러 수십 kHz 대 부반송파 15kHz, 왕복 지연 3~7ms, 위성 사이 넘겨주기.[5][15][16]"
+  },
+  {
+   "q": "위상배열 빔을 30도 꺾으려면 소자마다 위상을 어떻게 주고, 그 값을 칩에 어떻게 넣겠어요?",
+   "a": "업무 'RF 소프트웨어' — 소자 간 위상차, 위상기 비트로 반올림, 레지스터 읽고-고치고-쓰기.[13][14]"
+  },
+  {
+   "q": "운영체제 없는 마이크로컨트롤러에서 전원이 들어온 뒤 main 이 불리기까지 무슨 일이 일어나나요?",
+   "a": "우대 '베어메탈' — 리셋 벡터, 스택·메모리 초기화, 클록·주변 장치 설정, 인터럽트 표.[18][19]"
+  },
+  {
+   "q": "16비트 순번이 한 바퀴 돌 때 어느 패킷이 더 새 것인지 어떻게 판단하나요?",
+   "a": "우대 '네트워크 프로토콜' — 반 바퀴 기준 순번 산술.[17]"
+  },
+  {
+   "q": "같은 코드를 C++ 와 Rust 로 짠다면 메모리 오류를 어디서 잡게 되나요?",
+   "a": "자격 '저수준 언어' — 실행 중 vs 컴파일할 때, 메모리 안전 언어 권고.[19][20]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Flight Software Engineer (Starlink Mobile) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966270002?gh_jid=8966270002",
+   "kind": "posting",
+   "date": "2026-12-01 첫 게시 · 12-12 갱신 · Greenhouse 공개 API 로 확인(12-16)",
+   "note": "부서 Starlink Mobile Engineering. 팀 소개(베어메탈 펌웨어부터 리눅스 커널·드라이버, 실시간 위상배열·망·비행 제어까지, 전기·기계·RF·열·추진·유도제어와 협업, 속도·단순함·신뢰성·성능), 업무 4·자격 2·우대 7, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000, 복리후생, 시애틀→레드먼드 셔틀, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Software Engineer (Starlink Mobile) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8568939002",
+   "kind": "posting",
+   "date": "2026-05-28 게시 · API 로 확인(12-16)",
+   "note": "같은 프로그램 — LTE 휴대폰에 문자·음성·데이터, 위성 수백 기 별자리, 사용자 1,000만+, 휴대폰 연결용 망 모양 실시간 계획·실행, 가상 하드웨어·HITL·궤도 위 시험 도구, 설계와 실제 성능의 고리 닫기, L1 $125,000~$145,000 · L2 $145,000~$175,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. Software Engineer, Beam Planning (Starlink Mobile) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8935776002",
+   "kind": "posting",
+   "date": "2026-11-10 게시 · API 로 확인(12-16)",
+   "note": "어느 빔(사용자·레이저·게이트웨이)을 만들지 정하는 실시간 소프트웨어, Level 3 $165,000~$270,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Wireless Firmware Engineer (Starlink Mobile) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8965841002",
+   "kind": "posting",
+   "date": "2026-11-30 게시 · API 로 확인(12-16)",
+   "note": "위성 위 4G/5G 기지국(eNodeB/gNodeB) 물리 계층 알고리즘, 자원이 빠듯한 CPU 위 신호 처리 최적화, 물리·MAC 계층 구현·디버깅"
+  },
+  {
+   "n": 5,
+   "title": "Starlink · Direct to Cell first text update",
+   "url": "https://starlink.com/public-files/DIRECT_TO_CELL_FIRST_TEXT_UPDATE.pdf",
+   "kind": "company",
+   "date": "2024-01 · 12-16 PDF 전문 읽음",
+   "note": "2024-01-02 첫 여섯 기 발사, 6일 만에 첫 문자. 위성이 사용자에 대해 시속 수만 마일로 움직여 넘겨주기·도플러·시간 지연, 휴대폰 최대 0.2W, 자체 칩, 2.7m × 2.3m 위상배열, 초속 7.7km, 고도·빔 크기와 배치·고도각·위성 수를 물리의 가장자리에 맞춤, 위성마다 LTE 모뎀 = 우주의 기지국, 레이저 백홀, 통신사 1.6~2.7GHz 주파수로 로밍 상대처럼"
+  },
+  {
+   "n": 6,
+   "title": "Starlink · Direct to Cell service now available",
+   "url": "https://starlink.com/public-files/DIRECT_TO_CELL_SERVICE_FEB_25.pdf",
+   "kind": "company",
+   "date": "2025-02 (파일 이름 기준) · 12-16 PDF 전문 읽음",
+   "note": "1년 만에 위성 400기 넘게, 미국·뉴질랜드 문자 상용, 위상배열·자체 칩·빔 크기와 배치를 최적화하는 소프트웨어 알고리즘, 9일 만의 첫 SMS 시험, 허리케인·산불 때 특별 허가, 나라별 시험 확대"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Starlink Direct to Cell — ITU D2D Episode (발표 자료)",
+   "url": "https://www.itu.int/space-connect/wp-content/uploads/sites/66/2026/02/4_Udrivolf-Pica_SpaceX-1.pdf",
+   "kind": "company",
+   "date": "2026-02",
+   "note": "DTC 위성 650기·연결 사용자 1,300만+·12개국, 3GPP NR NTN·사용자당 최대 150Mbps(같은 회사 다른 풀이가 PDF 전문을 읽은 기록을 가져옴 — 이번 회차에는 자동 수집이 막혔다)"
+  },
+  {
+   "n": 8,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Starlink 소프트웨어 리드 인터뷰 — 거의 C++·파이썬 시제품, 매주 함대 배포(몇 기 → 되돌리기 → 기하급수), 세 벌 컴퓨터, 초기화 때 메모리 할당, 발사마다 위성이 바뀜(같은 회사 다른 풀이에서 읽은 내용)"
+  },
+  {
+   "n": 9,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "SpaceX 소프트웨어 전달 팀 인터뷰 — HITL 시험대, 사내 CI, 맡은 엔지니어가 재현→수정→병합 뒤 시험(같은 회사 다른 풀이에서 읽은 내용)"
+  },
+  {
+   "n": 10,
+   "title": "LWN.net · ELC: SpaceX lessons learned",
+   "url": "https://lwn.net/Articles/540368/",
+   "kind": "news",
+   "date": "2013",
+   "note": "비행 소프트웨어 리드 발표 보도 — 실행 중 할당 피하기, 컴퓨터 세 벌(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "Silicon UK · SpaceX Starlink Satellites 'Run Linux Computers In Space'",
+   "url": "https://silicon.co.uk/workspace/spacex-starlink-linux-345634",
+   "kind": "news",
+   "date": "2020-06-09",
+   "note": "Starlink 소프트웨어 책임자 질의응답 보도 — 리눅스 컴퓨터·마이크로컨트롤러, 대략 매주 업데이트, SpaceX 서명 소프트웨어만 실행. 2020년 숫자(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 12,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024-03",
+   "note": "하위 시스템 지연 마이크로초 측정, 불필요한 처리·버퍼 줄이기, 연초 이후 위성 소프트웨어 빌드 193개 배포·시험(같은 회사 다른 풀이에서 읽은 출처)"
+  },
+  {
+   "n": 13,
+   "title": "SpaceX 채용 · Embedded Software Engineer, Satellite Antenna (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8925605002?gh_jid=8925605002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 레드먼드 위성 안테나 소프트웨어 팀 — 빔포밍 칩 안 마이크로컨트롤러 코드, 위상배열 RF 시험, RF 경험 필수 아님, 'embedded C or C++ or Rust'(같은 회사 다른 풀이에서 쓴 출처, 12-16 API 목록에서 Rust 문구 다시 확인)"
+  },
+  {
+   "n": 14,
+   "title": "Analog Devices · Phased Array Antenna Patterns (Part 1)",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.htm",
+   "kind": "reference",
+   "note": "다른 회사의 공개 해설 — 소자 위상차로 빔 조향, 소자 간격, 배열 이득"
+  },
+  {
+   "n": 15,
+   "title": "3GPP TS 36.211 (ETSI TS 136 211) · E-UTRA Physical channels and modulation",
+   "url": "https://www.etsi.org/deliver/etsi_ts/136200_136299/136211/",
+   "kind": "reference",
+   "note": "LTE 물리 계층 표준 — 기본 부반송파 간격 15kHz"
+  },
+  {
+   "n": 16,
+   "title": "arXiv · A Brief Overview of Non-Terrestrial Networks (Updated 2026)",
+   "url": "https://arxiv.org/abs/2611.25984",
+   "kind": "reference",
+   "note": "3GPP Release 17 이 처음으로 위성 직접 접속을 표준화, 단말이 GNSS 위치와 위성 궤도 정보로 시간·주파수를 미리 보정(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 17,
+   "title": "RFC 1982 · Serial Number Arithmetic",
+   "url": "https://www.rfc-editor.org/rfc/rfc1982",
+   "kind": "reference",
+   "date": "1996",
+   "note": "한 바퀴 도는 순번의 더하기·비교 규칙 — 차이가 반 바퀴 안이면 앞선 것"
+  },
+  {
+   "n": 18,
+   "title": "Wikipedia · Bare machine",
+   "url": "https://en.wikipedia.org/wiki/Bare_machine",
+   "kind": "reference",
+   "note": "운영체제 없는 컴퓨터, 보통 C·어셈블리로 쓰고 더 빠르고 메모리·전력을 덜 씀(12-16 확인)"
+  },
+  {
+   "n": 19,
+   "title": "The Embedded Rust Book",
+   "url": "https://docs.rust-embedded.org/book/",
+   "kind": "reference",
+   "note": "Rust Embedded 작업 그룹의 공식 입문서 — no_std·마이크로컨트롤러(12-16 확인)"
+  },
+  {
+   "n": 20,
+   "title": "NSA · Software Memory Safety (Cybersecurity Information Sheet)",
+   "url": "https://media.defense.gov/2022/Nov/10/2003112742/-1/-1/0/CSI_SOFTWARE_MEMORY_SAFETY.PDF",
+   "kind": "reference",
+   "date": "2022-11",
+   "note": "C/C++ 메모리 오류가 취약점의 큰 몫 — 메모리 안전 언어로 옮기기를 권함(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 21,
+   "title": "SpaceX 채용 · Software Engineer, CDN (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8632172002",
+   "kind": "posting",
+   "date": "API 목록으로 확인(12-16)",
+   "note": "Starlink 의 다른 자리 — 자격 'Software development experience in C, C++, or Rust'"
+  },
+  {
+   "n": 22,
+   "title": "SpaceX 채용 · Embedded Software Engineer, OS/Platform (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8752935002",
+   "kind": "posting",
+   "date": "2026-08-27 게시",
+   "note": "같은 레드먼드 Starlink 위성 OS/플랫폼 자리. Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 23,
+   "title": "SpaceX 채용 · Sr. Embedded Software Engineer (Starlink) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8716175002?gh_jid=8716175002",
+   "kind": "posting",
+   "date": "2026-08-19 게시 · 12-16 API 목록으로 확인",
+   "note": "자격 'C, C++, Golang, Python, or Rust', 적대적 공격에 버티는 시스템, 전체 수명 책임"
+  },
+  {
+   "n": 24,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의 — 시민·영주권자·보호 대상자"
+  },
+  {
+   "n": 25,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference",
+   "note": "인종·피부색·종교·성별·출신국·나이·장애 등에 따른 고용 차별 금지"
+  },
+  {
+   "n": 26,
+   "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 업체의 장애인 차별 금지·적극 고용 의무"
+  },
+  {
+   "n": 27,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  },
+  {
+   "n": 28,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 29,
+   "title": "GeekWire · SpaceX leases new 125,000-square-foot complex in Seattle area as Starlink operation grows",
+   "url": "https://www.geekwire.com/2021/spacex-leases-new-125000-square-foot-complex-seattle-area-starlink-satellite-operation-grows/",
+   "kind": "news",
+   "date": "2021",
+   "note": "레드먼드 시설이 Starlink 위성 개발·제조의 본거지(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 30,
+   "title": "미국 노동통계국 · Occupational Outlook Handbook — Software Developers",
+   "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+   "kind": "reference",
+   "date": "2024년 5월 기준",
+   "note": "소프트웨어 개발자 연봉 중앙값 $133,080 — 회사·지역·경력이 섞인 전국 값"
+  },
+  {
+   "n": 31,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference",
+   "note": "자주 합치고 매번 자동 빌드·시험"
+  },
+  {
+   "n": 32,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05-10",
+   "note": "Dragon 소프트웨어 리드 인터뷰 — 읽기-처리-쓰기 주기(10Hz·일부 50Hz)(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 33,
+   "title": "SatNews · SpaceX unveils 150Mbps performance target for upgraded Direct to Cell Starlink",
+   "url": "https://satnews.com/2026/02/25/spacex-unveils-150mbps-performance-target-for-upgraded-direct-to-cell-starlink/",
+   "kind": "news",
+   "date": "2026-02-25",
+   "note": "2세대(V2) 목표 사용자당 150Mbps, 1세대 650기 완료, 2027년부터 한 번에 50기 넘게 발사 계획(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 34,
+   "title": "Starlink · Direct to Cell",
+   "url": "https://www.starlink.com/business/direct-to-cell",
+   "kind": "company",
+   "note": "휴대폰 직접 연결 서비스 소개와 협력 통신사 목록(12-16 접속 확인)"
+  },
+  {
+   "n": 35,
+   "title": "SpaceX 채용 · Software Engineer, Flight Software (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8752581002?gh_jid=8752581002",
+   "kind": "posting",
+   "date": "2026-08-26 첫 게시 · 12-12 갱신",
+   "note": "같은 근무지의 Starlink 비행 소프트웨어 자리 — 항공 경험 불필요, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000(같은 회사 다른 풀이에서 가져옴)"
+  }
+ ],
+ "caveat": "Starlink Mobile 비행 소프트웨어 팀이 직접 낸 발표·글은 찾지 못했습니다. 회사 쪽 근거는 Direct to Cell 회사 글 두 편(2024-01·2025-02, 이번 회차에 PDF 전문을 읽음), 같은 프로그램의 다른 공고 셋(망 계획·빔 계획·무선 펌웨어, API 로 원문 확인), 2021년 Starlink 소프트웨어 인터뷰와 같은 회사 다른 풀이가 읽은 자료입니다. ITU 발표 자료와 SatNews 기사는 이번 회차에 자동 수집이 막혀 다른 풀이의 기록을 가져왔습니다. 받은 영상은 없습니다. 예제의 고도·주파수·레지스터 구조·위상기 비트 수는 설명용 가정이고, 컴파일러가 없어 C 동작은 파이썬으로 흉내 냈습니다.",
+ "updated_at": "2026-12-16"
+}
