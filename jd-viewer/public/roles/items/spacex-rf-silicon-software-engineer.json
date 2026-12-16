@@ -1,0 +1,925 @@
+{
+ "id": "spacex-rf-silicon-software-engineer",
+ "company": "SpaceX",
+ "role": "RF 실리콘 소프트웨어 엔지니어 — RFIC",
+ "team": "Starlink · RFIC Engineering · 레드먼드(워싱턴)",
+ "jobs": [
+  "ats-greenhouse:spacex:8856971002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "SpaceX 가 직접 설계한 **RF 칩**(전파를 보내고 받는 반도체)이 공장에서 처음 오면 **가장 먼저 전원을 켜 보고**, 위성·지상국·사용자 단말 소프트웨어가 그 칩을 부릴 **저수준 드라이버 라이브러리**를 C·C++·Python 으로 만듭니다. 드라이버는 실제 보드나 FPGA 에뮬레이터 위에서 자동 시험으로 지킵니다.[1]",
+  "env": "Starlink 위성과 단말은 수많은 안테나 소자의 위상을 바꿔 전파 방향을 트는 **위상배열 안테나**를 씁니다.[5][13] 같은 회사 공고는 SpaceX 가 빔포머·모뎀용 자체 ASIC·RFIC 를 만든다고 적었고,[7] 만든 드라이버는 위성 위상배열·단말 생산 소프트웨어 팀들이 가져다 씁니다.[1] 근무지는 레드먼드, 급여는 Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000 이고 ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][21]",
+  "oneline": "웹 백엔드가 아니라 **칩과 소프트웨어의 경계**에 서는 자리. 데이터시트와 레지스터 표를 읽고, 오실로스코프·로직 분석기로 \"왜 안 켜지나\"를 찾는 사람이 맞습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Bring up new RF silicon as the first engineer to power up chips for the very first time",
+   "short": "새로 나온 RF 칩에 처음 전원을 넣고 '살아 있나'부터 확인해 쓸 수 있는 상태로 만드는 일.",
+   "why": "공고는 이 자리를 \"새 실리콘에 생명을 불어넣는\" 자리로 소개하고, 그 칩을 위성·지상 설비·사용자 단말이 모두 쓴다고 적었습니다.[1] 같은 레드먼드의 Starlink 플랫폼 공고도 자체 SoC(시스템 온 칩)를 가장 먼저 받아 켜는 일을 자기 팀 몫으로 적어, 이 회사는 칩이 오면 소프트웨어 팀이 첫 손을 댄다는 것을 보여 줍니다.[2]",
+   "actually": {
+    "intro": "회사가 절차를 공개하지 않아, 공개된 업계 자료의 일반적인 칩 첫 가동(bring-up) 순서를 보입니다.[10][11]",
+    "items": [
+     "**전원부터** — 전압을 정해진 순서로 천천히 올리며 전류가 예상보다 크지 않은지(쇼트) 전원 공급기 표시를 본다. {추론}",
+     "**통신 확인** — 칩과 이야기하는 통로(보통 SPI 같은 직렬 버스)로 칩 ID 레지스터를 읽어 설계값이 나오는지 본다. 데이터시트형 RF 칩도 모든 설정을 4선 SPI 레지스터로 한다.[10][12]",
+     "**큰 덩어리 확인** — 기능 블록(송신·수신·위상 설정 등)을 하나씩 켜 기본 동작을 본다.[10]",
+     "**특성 재기** — 그다음 전압·온도·공정 편차를 바꿔 가며 성능을 잰다.[10]",
+     "**미리 연습** — 칩이 나오기 전에 FPGA 시제품·가상 모델 위에서 드라이버를 먼저 돌려 두는 것이 요즘 방식이다.[11]"
+    ]
+   },
+   "how_far": "칩 설계는 하드웨어 팀이 합니다. 이 자리는 **처음 켜는 절차를 짜고, 안 켜지면 소프트웨어 문제인지 보드·칩 문제인지 가려 설계자에게 돌려주는** 사람입니다. 첫 가동 레시피가 안정되기까지 며칠~한 주가 걸리는 것이 보통이라는 업계 설명도 있습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "ni-postsi",
+    "adi-adar1000",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and build modular, reusable production-ready software driver libraries for low-level silicon control with special attention to timing, throughput, performance, and simplicity",
+   "short": "칩의 레지스터를 읽고 쓰는 드라이버를 여러 제품이 같이 쓰도록 빠르고 단순하게 만든다.",
+   "why": "같은 칩을 위성 위상배열과 사용자 단말이 함께 쓰므로 드라이버를 제품마다 따로 만들면 같은 버그를 여러 번 고치게 됩니다.[1] Starlink 는 소프트웨어 대부분을 C++ 로 쓰고 마이크로컨트롤러와 임베디드 리눅스 양쪽에서 돌린다고 회사 엔지니어가 밝혔습니다.[3]",
+   "actually": {
+    "items": [
+     "**레지스터 표를 코드로** — 칩 설계 쪽의 레지스터 설명(주소·비트 칸·읽기/쓰기 속성)에서 C 헤더를 자동으로 만드는 표준(SystemRDL)과 도구가 있다. 손으로 옮기면 비트 위치가 틀린다.[14][15]",
+     "**읽고-바꾸고-쓰기** — 한 레지스터 안의 한 칸만 바꿀 때 나머지 비트를 지키고, 되읽어 확인한다(아래 예).",
+     "**여러 칩을 한 줄로** — 데이터시트형 빔포머 칩은 주소 핀으로 같은 SPI 선에 칩 4개를 묶는다. 드라이버는 칩 번호를 받아 같은 함수로 부린다.[12]",
+     "**타이밍** — 빔 방향을 바꿀 때 칩마다 값을 하나씩 쓰면 느려서, 미리 저장한 빔 설정(그런 칩은 121개)을 번호 하나로 불러오는 방식을 쓴다.[12]",
+     "**왜 타이밍인가** — 공개 측정 연구는 Starlink 사용자-위성 연결이 15초마다 다시 배정되는 흔적을 찾았다. 그 순간에 설정을 빨리 바꿔야 한다. {추론}[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "읽고-바꾸고-쓰기 + 되읽기 (가짜 SPI 버스, 직접 돌린 출력)",
+     "body": "송신 켜기 비트(0번)를 지킨 채 이득 칸(4~6번 비트)만 5로 바꿉니다. 결과 0b1010001 = 이득 5(101) + 송신 켜기(1). 가짜 버스라 장비 없이 단위 시험에 그대로 쓸 수 있습니다.",
+     "lang": "python",
+     "code": "class FakeSpi:\n    def __init__(self):\n        self.mem = {}; self.log = []\n    def write(self, addr, val):\n        self.mem[addr] = val & 0xFF; self.log.append((\"W\", hex(addr), hex(val & 0xFF)))\n    def read(self, addr):\n        v = self.mem.get(addr, 0); self.log.append((\"R\", hex(addr), hex(v))); return v\n\nCTRL = 0x10          # 가상의 제어 레지스터\nTX_EN = 1 << 0       # 비트 0: 송신 켜기\nGAIN = 0x7 << 4      # 비트 4~6: 이득 단계\n\ndef set_field(bus, addr, mask, value):\n    shift = (mask & -mask).bit_length() - 1\n    old = bus.read(addr)                              # 읽고\n    new = (old & ~mask) | ((value << shift) & mask)   # 그 칸만 바꾸고\n    bus.write(addr, new)                              # 쓴다\n    assert bus.read(addr) == new, \"되읽기 불일치\"       # 되읽어 확인\n\nbus = FakeSpi()\nbus.write(CTRL, TX_EN)\nset_field(bus, CTRL, GAIN, 5)\nprint(bin(bus.mem[CTRL]))\nprint(bus.log)\n# 0b1010001\n# [('W', '0x10', '0x1'), ('R', '0x10', '0x1'), ('W', '0x10', '0x51'), ('R', '0x10', '0x51')]"
+    }
+   ],
+   "how_far": "\"production-ready\"는 연구용 스크립트가 아니라 **위성과 공장에서 그대로 도는 코드**라는 뜻입니다.[1] 최소선은 레지스터 접근을 한 층에 모으고(제품 코드가 주소를 직접 만지지 않게), 실패를 값으로 돌려주고, 가짜 버스로 단위 시험이 되는 구조입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    12,
+    14,
+    15,
+    20
+   ],
+   "study": [
+    "systemrdl",
+    "peakrdl-cheader",
+    "adi-adar1000",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and build hardware test platforms (hardware-in-the-loop/HTIL/HIL), create automated integration and regression tests, and validate silicon driver software on physical hardware or FPGA emulators",
+   "short": "실제 칩 보드나 FPGA 에뮬레이터를 물린 시험대를 만들고, 드라이버를 바꿀 때마다 자동 시험이 돌게 한다.",
+   "why": "SpaceX 엔지니어는 소프트웨어를 실제 비행 하드웨어에 물린 시험대에서 돌려 검증한다고 설명했습니다.[4] 같은 레드먼드 Starlink 시험 자동화 공고도 단위 시험부터 하드웨어를 물린 회귀 시험까지를 한 줄기로 적었습니다.[9]",
+   "actually": {
+    "items": [
+     "**HIL(하드웨어 인 더 루프)** — 진짜 제어 대상(여기서는 칩) 대신이 아니라 진짜 칩을 물리고, 나머지 환경은 흉내 내 시험한다. 소프트웨어만 도는 SIL 다음 단계다.[17]",
+     "**FPGA 에뮬레이터** — 칩이 나오기 전, 칩 설계를 FPGA 에 올려 드라이버를 먼저 돌린다.[11]",
+     "**시뮬레이터 위 시험** — 칩 설계(HDL)를 시뮬레이터에 올리고 시험은 파이썬 함수로 쓰는 cocotb 같은 도구가 있다.[16]",
+     "**회귀** — 드라이버가 바뀔 때마다 \"켜기 → ID 읽기 → 모든 레지스터 쓰고 되읽기 → 빔 설정 바꾸기\"를 자동으로 돌리고 결과를 남긴다. {추론}"
+    ]
+   },
+   "how_far": "시험대의 하드웨어(보드·계측기)는 하드웨어·시험 엔지니어와 같이 꾸리고, 이 자리는 **그 위에서 도는 시험 코드와 결과 판정**을 책임집니다. {추론}",
+   "refs": [
+    4,
+    9,
+    11,
+    16,
+    17
+   ],
+   "study": [
+    "mathworks-hil",
+    "cocotb",
+    "grenning-tdd",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support software integration into multiple project-specific flight software teams such as satellite phased-arrays and user terminal production",
+   "short": "만든 드라이버를 위성 위상배열·단말 생산 소프트웨어 팀들이 자기 코드에 붙이도록 돕는다.",
+   "why": "Starlink 위성마다 여러 개의 위상배열 안테나가 실리고,[5] 단말용 RF 칩만 해도 협력사 한 곳이 10년간 50억 개 넘게 출하했다는 보도가 있을 만큼 수량이 큽니다.[6] 같은 칩이 서로 다른 제품 팀으로 가므로 접점이 많습니다.[1]",
+   "actually": {
+    "items": [
+     "**위상배열** — 안테나 소자마다 위상을 조금씩 달리 주면 전파 방향이 기운다. 반파장 간격이면 소자 사이 위상차는 180° × sin(각도).[13]",
+     "**칩의 칸으로 옮기기** — 계산한 위상을 칩이 받는 단위(데이터시트형 칩은 약 2.8°)로 반올림해 레지스터 값으로 바꾸는 것이 드라이버와 응용 사이 접점이다.[12]",
+     "**생산** — 단말 공장의 시험·교정 소프트웨어가 같은 드라이버로 칩을 켜고 잰다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "20° 로 빔을 틀 때 소자 4개의 위상 → 7비트 값 (직접 돌린 출력)",
+     "body": "(원하는 위상, 레지스터 값, 실제로 걸리는 위상). 2.8125°(=360/128) 단위로 반올림돼 최대 약 1.4° 어긋납니다.[12][13]",
+     "lang": "python",
+     "code": "import math\nSTEP = 360 / 128     # 7비트 위상 설정\n\ndef phases(n, theta_deg, d_over_lambda=0.5):\n    dphi = 360 * d_over_lambda * math.sin(math.radians(theta_deg))\n    out = []\n    for k in range(n):\n        want = (k * dphi) % 360\n        code = round(want / STEP) % 128\n        out.append((round(want, 2), code, round(code * STEP, 2)))\n    return out\n\nfor row in phases(4, 20):\n    print(row)\n# (0.0, 0, 0.0)\n# (61.56, 22, 61.88)\n# (123.13, 44, 123.75)\n# (184.69, 66, 185.62)"
+    }
+   ],
+   "how_far": "빔을 어디로 틀지는 비행 소프트웨어 팀이 정합니다. 이 자리는 **그 팀들이 칩 내부를 몰라도 쓰는 접점(함수·문서·예제)** 을 주고, 통합 중 생기는 문제를 같이 잡습니다. {추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    12,
+    13
+   ],
+   "study": [
+    "adi-phased",
+    "adi-adar1000"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in an engineering discipline, mathematics or physics",
+   "short": "공학·수학·물리 학사 — 컴퓨터공학만이 아니라 전자·물리 쪽도 된다.",
+   "why": "이 자리는 하드웨어와 임베디드 소프트웨어 경계에 걸쳐 있어 전공을 넓게 열어 두었습니다.[1]",
+   "how_far": "기본 요건이라 학위는 필요합니다. 전공은 공학 어느 분야든 되고, 우대사항의 전자·RF 기초를 따로 채우면 됩니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional development experience in C, C++, or Python",
+   "short": "C·C++·Python 중 하나로 1년 이상 일해 본 경험 — 신입에 가까운 문턱이다.",
+   "why": "드라이버 본체는 칩 가까이에서 도는 C·C++ 이고, 시험대·자동화는 Python 으로 짜는 경우가 많습니다. Starlink 는 거의 C++ 로 쓰고 시제품은 파이썬으로 만든다고 회사 엔지니어가 말했습니다.[3]",
+   "level": {
+    "basic": "포인터·비트 연산(&, |, <<)·구조체 · Python 함수·클래스·예외",
+    "work": "volatile·고정 폭 정수(uint32_t)·엔디안 · 단위 시험 · 파이썬으로 장비·보드 부리기",
+    "team": "레지스터 접근 층 설계 · 타이밍을 재며 최적화 · 가짜 버스로 시험되는 드라이버"
+   },
+   "how_far": "세 언어 중 하나면 되지만, 업무를 보면 **C/C++ 로 레지스터를 만지고 Python 으로 시험을 돌리는** 두 쪽을 다 하게 됩니다. {추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "making-embedded",
+    "jump2py"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed to meet critical milestones",
+   "short": "칩 도착·발사 같은 중요한 날짜 앞에서는 야근·주말 근무를 해야 한다는 조건.",
+   "why": "새 칩이 도착하는 날과 위성 일정은 미룰 수 없어 SpaceX 공고 대부분에 이 문장이 들어갑니다.[1][2]",
+   "how_far": "\"필요할 때\"라는 조건입니다. 얼마나 자주인지는 공고에 없어 면접에서 물어볼 만합니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다.",
+   "why": "우주 기술 자료는 미국 무기 수출 규제(ITAR) 대상이라, 미국 안에서 외국인에게 보여 주는 것도 수출로 칩니다.[21]",
+   "how_far": "한국 국적만 있으면 국무부 허가를 받지 않는 한 지원이 어렵습니다. 공고 문구상 허가 가능성은 열려 있지만 회사가 대신 받아 주는지는 적혀 있지 않습니다. {추론}",
+   "refs": [
+    21
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+   "why": "미국 연방 계약 회사가 공고에 붙이는 평등 고용 문구입니다. 자격 요건이 아닙니다.[22]",
+   "refs": [
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+   "why": "미국 연방 계약 회사는 참전 군인·장애인 고용 계획을 두게 되어 있어 공고에 연락처를 붙입니다.[22]",
+   "refs": [
+    22
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Professional experience developing, debugging, and deploying software that has been used in real-world applications or projects",
+   "short": "과제용이 아니라 실제로 쓰인 소프트웨어를 만들고 고치고 내보내 본 경험.",
+   "why": "이 자리의 결과물은 위성과 단말 공장에서 그대로 쓰입니다.[1] Starlink 는 대략 매주 궤도의 위성에 새 판을 내보낸다고 회사 엔지니어가 설명했습니다.[3]",
+   "how_far": "규모보다 **누가 써서 문제가 돌아왔고 그것을 고쳐 다시 내보낸** 경험을 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Solid engineering fundamentals and knowledge of basic electronics, math, physics, and RF communication systems",
+   "short": "전압·전류·회로, 위상·주파수, 송수신 체인 같은 기초를 알아야 칩이 하는 일을 이해한다.",
+   "why": "드라이버가 바꾸는 값(이득·위상·전원 켜기)이 전파에 무엇을 하는지 알아야 \"값은 들어갔는데 빔이 엉뚱하다\" 같은 문제를 풉니다.[12][13] {추론}",
+   "actually": {
+    "items": [
+     "**전자** — 전원 레일·풀업 저항·디지털 신호의 상승 시간. 첫 가동 때 전류를 읽는 이유.[28]",
+     "**수학·물리** — 위상·삼각함수·데시벨(dB). 위상배열의 빔 각도 계산이 sin 하나로 된다.[13]",
+     "**RF 통신** — 송신·수신 체인(증폭기·위상 변환기·스위치)과 그 칩이 체인 어디에 놓이는지.[12]"
+    ]
+   },
+   "how_far": "RF 회로를 설계할 수준은 아니고, **데이터시트의 블록도와 설정 항목을 읽고 그 뜻을 말할 수 있는** 수준입니다. {추론} 같은 회사 Starlink RF 시험 자동화 공고는 RF 장비·안테나 경력을 기본 요건으로 두지만, 이 공고는 RF 지식을 우대사항으로만 둡니다.[1][29]",
+   "refs": [
+    1,
+    12,
+    13,
+    28,
+    29
+   ],
+   "study": [
+    "art-electronics",
+    "adi-phased",
+    "adi-adar1000"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong skills in debugging, performance optimization, and unit testing",
+   "short": "안 되는 곳을 빨리 찾고, 느린 곳을 재서 줄이고, 장비 없이도 시험되게 짜는 힘.",
+   "why": "업무에 타이밍·처리량·성능이 명시돼 있고, 자동 회귀 시험을 만드는 것이 업무입니다.[1]",
+   "actually": {
+    "items": [
+     "**디버깅** — 코드가 보낸 SPI 바이트와 선 위에 실제로 오간 바이트를 로직 분석기로 맞대 본다.[18]",
+     "**성능** — 빔 하나 바꾸는 데 SPI 몇 바이트·몇 µs 인지 재고, 미리 저장한 설정을 쓰도록 바꾼다.[12]",
+     "**단위 시험** — 하드웨어 접근을 가짜로 바꿔 끼워 호스트 PC 에서 드라이버 로직을 시험한다(위 업무② 예). 임베디드 C 의 이런 시험 방법을 다룬 책이 있다.[26]"
+    ]
+   },
+   "refs": [
+    1,
+    12,
+    18,
+    26
+   ],
+   "study": [
+    "grenning-tdd",
+    "making-embedded",
+    "sigrok-spi"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Creative approach to problem-solving and exceptional analytical skills",
+   "short": "처음 보는 칩이 이상하게 굴 때 가설을 세우고 하나씩 지워 가는 힘.",
+   "why": "새 칩은 설명서(데이터시트)조차 덜 된 상태로 오는 일이 많고, 칩 자체의 버그를 소프트웨어로 돌아가야 할 때도 있습니다. 첫 실리콘에서 버그가 나오면 우회책을 만들어 같은 판에서 다른 버그를 계속 찾는다는 업계 설명이 있습니다.[10] {추론}",
+   "refs": [
+    10
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience troubleshooting embedded software using common lab equipment such as power supplies, logic analyzers, and oscilloscopes",
+   "short": "전원 공급기·로직 분석기·오실로스코프로 보드 위 문제를 직접 찾아본 경험.",
+   "why": "업무 첫 줄이 칩에 처음 전원을 넣는 일이라, 디버거만으로는 보이지 않는 전원·신호 문제를 장비로 봐야 합니다.[1]",
+   "actually": {
+    "items": [
+     "**전원 공급기** — 전압을 정하고 전류 상한을 걸어, 쇼트가 나도 칩이 타지 않게 한다. 표시 전류로 칩이 깨어났는지 본다. {추론}",
+     "**로직 분석기** — 여러 디지털 선(SPI 의 클록·데이터·칩 선택)을 동시에 찍고 바이트로 풀어 준다. 무료 도구 sigrok 의 SPI 해석기는 클록 극성·위상·비트 순서를 옵션으로 받는다.[18][19]",
+     "**오실로스코프** — 신호 모양(전압 수준·울림·상승 시간)을 본다. 로직 분석기로 0/1 은 맞는데 칩이 못 알아들을 때 쓴다. {추론}"
+    ]
+   },
+   "how_far": "값비싼 RF 계측기까지는 아니고, **이 세 가지를 써서 \"코드가 보낸 것\"과 \"선에 실제로 간 것\"을 맞대 본 경험**이 핵심입니다. 집에서 저가 로직 분석기와 sigrok 으로도 연습할 수 있습니다. {추론}",
+   "refs": [
+    1,
+    18,
+    19
+   ],
+   "study": [
+    "sigrok-spi",
+    "saleae-spi",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity reading schematics and PCB layouts",
+   "short": "회로도와 기판 배치도를 읽어 어느 핀이 어디로 가는지 찾을 수 있으면 좋다.",
+   "why": "칩이 응답하지 않을 때 \"칩 선택 선이 어느 핀에 물렸나\", \"리셋 선에 풀업이 있나\"를 회로도에서 확인해야 소프트웨어 탓인지 가릴 수 있습니다. {추론}",
+   "how_far": "회로를 설계할 필요는 없고, **회로도에서 신호 이름을 따라가 측정점을 찾는** 정도입니다. 회로도 읽기를 다룬 임베디드 입문서가 있습니다.[27] {추론}",
+   "refs": [
+    27
+   ],
+   "study": [
+    "making-embedded",
+    "art-electronics"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with FPGA design, HDLs (SystemVerilog, etc) and low-level register access",
+   "short": "칩 설계 언어(SystemVerilog 등)를 읽고, 레지스터를 직접 다뤄 본 경험이 있으면 좋다.",
+   "why": "칩이 나오기 전에는 FPGA 에뮬레이터 위에서 드라이버를 검증하고,[1][11] 레지스터 정의가 하드웨어 설계에서 나오기 때문에 그 설계를 읽을 수 있으면 문서와 실제가 어긋날 때 바로 확인합니다.[14] {추론}",
+   "actually": {
+    "items": [
+     "**HDL 읽기** — 레지스터 블록의 SystemVerilog 를 읽고 \"이 비트는 쓰면 스스로 지워진다\" 같은 동작을 확인한다. {추론}",
+     "**레지스터 설명 한 벌** — SystemRDL 처럼 한 설명에서 하드웨어 RTL·C 헤더·문서를 함께 만들면 둘이 어긋나지 않는다.[14][15]",
+     "**시뮬레이션 시험** — cocotb 로 HDL 시뮬레이션을 파이썬 시험으로 부린다.[16]"
+    ]
+   },
+   "how_far": "FPGA 를 설계할 수준이 아니라 **읽고, 시뮬레이션을 돌리고, 레지스터 정의가 어디서 오는지 아는** 수준이면 우대사항을 채웁니다. {추론}",
+   "refs": [
+    1,
+    11,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "systemrdl",
+    "peakrdl-cheader",
+    "cocotb"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills, both written and verbal",
+   "short": "칩 설계자·비행 소프트웨어 팀에 \"무엇이 안 되고 왜인지\"를 글과 말로 정확히 전하는 힘.",
+   "why": "공고는 여러 분야가 섞인 팀이고 여러 제품 팀에 드라이버를 붙여 준다고 적었습니다.[1] 칩 버그를 설계자에게 돌려줄 때는 재현 절차와 측정 결과가 글로 남아야 합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements",
+   "short": "칩 판이 바뀌고 요구가 자주 바뀌어도 일을 이어 가는 힘.",
+   "why": "새 칩은 판(revision)마다 레지스터와 동작이 바뀌고, 같은 드라이버를 쓰는 제품 팀들의 일정도 다릅니다.[1] SpaceX 엔지니어는 몇 기에 먼저 내보내고 되돌리며 넓혀 가는 빠른 반복을 설명했습니다.[3]",
+   "refs": [
+    1,
+    3
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "데이터시트를 끝까지 읽는 게 지루하지 않은 사람",
+   "\"왜 안 켜지지?\"를 장비로 파고드는 게 즐거운 사람[1]",
+   "하드웨어와 소프트웨어 사이 경계 문제를 좋아하는 사람[1]",
+   "여러 팀이 쓰는 라이브러리를 단단하게 만드는 데 보람을 느끼는 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][21]",
+   "웹·앱 경력만으로는 장비·회로 관련 우대사항을 채우기 어렵다[1]",
+   "칩 도착·마일스톤 앞에 연장·주말 근무 조건이 있다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "새 칩에 처음 전원을 넣었는데 SPI 로 ID 레지스터를 읽으면 0xFF 만 나옵니다. 무엇부터 보나요?",
+   "a": "전원·리셋 → 칩 선택 선 → 클록 극성·위상 설정을 로직 분석기로 맞대기.[10][18]"
+  },
+  {
+   "q": "한 레지스터의 3비트 칸만 바꾸는 함수를 써 보세요. 다른 스레드가 같은 레지스터를 만지면요?",
+   "a": "읽고-바꾸고-쓰기와 되읽기, 그리고 그 사이를 잠그거나 그림자 값을 두는 방법.{추론}"
+  },
+  {
+   "q": "칩이 없는데 드라이버를 시험하려면 어떻게 하나요?",
+   "a": "가짜 버스 단위 시험 → HDL 시뮬레이션(cocotb) → FPGA 에뮬레이터 → 실물 HIL 순서.[11][16][17]"
+  },
+  {
+   "q": "빔 방향을 바꾸는 데 너무 오래 걸립니다. 어디를 줄이나요?",
+   "a": "버스에 나가는 바이트 수를 재고, 미리 저장한 빔 설정을 번호로 부르는 방식.[12]"
+  },
+  {
+   "q": "반파장 간격 배열에서 30° 로 빔을 틀려면 소자 사이 위상차는 얼마인가요?",
+   "a": "180° × sin30° = 90°.[13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · RF Silicon Software Engineer (RFIC Engineering) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8856971002?gh_jid=8856971002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "이 공고 — 팀 소개(위성·지상·단말의 자체 RF 칩, 하드웨어/임베디드 경계, 다분야 팀), 업무 4·자격 2·우대 9·추가 요건, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000, 복리후생, 시애틀–레드먼드 셔틀"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Embedded Software Engineer, OS/Platform (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8752935002?gh_jid=8752935002",
+   "kind": "posting",
+   "note": "자체 SoC bring-up, 새 위성 부품을 가장 먼저 받는 팀 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Starlink 소프트웨어 엔지니어 인터뷰 — 거의 C++·파이썬 시제품, 마이크로컨트롤러와 임베디드 리눅스, 대략 매주 배포, 몇 기 먼저 → 넓히기 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 4,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "SpaceX 엔지니어 인터뷰 — 하드웨어를 붙인 시험·CI (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 5,
+   "title": "Starlink · Technology",
+   "url": "https://starlink.com/technology",
+   "kind": "company",
+   "note": "위성마다 Ku 위상배열 안테나 여러 개와 Ka·E 대역 안테나 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 6,
+   "title": "The Star (Reuters) · STMicro has shipped 5 billion chips for Starlink in past decade",
+   "url": "https://www.thestar.com.my/tech/tech-news/2025/12/15/stmicro-has-shipped-5-billion-chips-for-starlink-in-past-decade-that-could-double-by-2027",
+   "kind": "news",
+   "date": "2025-12-15",
+   "note": "Starlink 단말용 RF 칩 50억 개 이상 출하 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Sr. IC Package Design Engineer (Silicon Engineering) — 공고 사본",
+   "url": "https://jobs.thrivecap.com/companies/spacex/jobs/79678305-sr-ic-package-design-engineer-silicon-engineering",
+   "kind": "posting",
+   "note": "같은 실리콘 조직 — 디지털 빔포머·모뎀용 자체 ASIC·RFIC (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Sr. DSP Systems Engineer (Silicon Engineering) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8703186002?gh_jid=8703186002",
+   "kind": "posting",
+   "note": "Starlink 차세대 ASIC, Level 3 $175,000~$280,000 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX 채용 · Software Engineer, Hardware Test & Automation (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8565155002?gh_jid=8565155002",
+   "kind": "posting",
+   "note": "단위~HITL 회귀 시험, 합격 판정 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 10,
+   "title": "NI · How a Modern Lab Approach Optimizes Post-Silicon Validation",
+   "url": "https://www.ni.com/en-th/innovations/white-papers/21/how-modern-lab-approaches-optimize-post-silicon-validation.html",
+   "kind": "reference",
+   "note": "다른 회사 — bring-up = 전원·통신 확립·큰 블록 확인, 그다음 전압·온도·공정 특성 평가 (검색 결과로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "Semiconductor Engineering · Transforming Silicon Bring-Up",
+   "url": "https://semiengineering.com/transforming-silicon-bring-up",
+   "kind": "reference",
+   "note": "칩이 나오기 전 가상 모델·에뮬레이터·FPGA 시제품에서 소프트웨어 bring-up 을 시작 (검색 결과로 확인)"
+  },
+  {
+   "n": 12,
+   "title": "Analog Devices · ADAR1000 X/Ku 대역 빔포머 (제품 페이지·데이터시트)",
+   "url": "https://www.analog.com/en/products/adar1000.html",
+   "kind": "reference",
+   "note": "다른 회사의 공개 RF 빔포머 칩 — 4선 SPI 로 모든 레지스터 설정, 주소 핀 2개로 한 버스에 4개, 빔 위치 121개 저장, 8~16 GHz, 위상 360°·약 2.8° 단위. SpaceX 칩과 같다는 뜻은 아님"
+  },
+  {
+   "n": 13,
+   "title": "Analog Devices · Phased Array Antenna Patterns — Part 1",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html",
+   "kind": "reference",
+   "note": "선형 배열의 빔 조향과 소자 사이 위상차 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 14,
+   "title": "Accellera · SystemRDL 2.0 Register Description Language",
+   "url": "https://accellera.org/images/downloads/standards/systemrdl/SystemRDL_2.0_Jan2018.pdf",
+   "kind": "reference",
+   "date": "2018-01",
+   "note": "레지스터 설명 하나로 하드웨어·소프트웨어·문서를 만드는 표준"
+  },
+  {
+   "n": 15,
+   "title": "PeakRDL-cheader 문서",
+   "url": "https://peakrdl-cheader.readthedocs.io/",
+   "kind": "reference",
+   "note": "SystemRDL 에서 C 헤더(주소·구조체·비트 칸) 생성, 헤더 검증 시험도 만듦"
+  },
+  {
+   "n": 16,
+   "title": "cocotb 문서",
+   "url": "https://docs.cocotb.org/en/stable/",
+   "kind": "reference",
+   "note": "VHDL·SystemVerilog 설계를 파이썬 코루틴 시험으로 검증, Icarus·Verilator·GHDL 등 시뮬레이터"
+  },
+  {
+   "n": 17,
+   "title": "MathWorks · What Is Hardware-in-the-Loop (HIL)?",
+   "url": "https://www.mathworks.com/discovery/hardware-in-the-loop-hil.html",
+   "kind": "reference",
+   "note": "HIL 과 SIL 의 차이 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 18,
+   "title": "sigrok wiki · Protocol decoder: spi",
+   "url": "https://sigrok.org/wiki/Protocol_decoder:Spi",
+   "kind": "reference",
+   "note": "CLK·MISO·MOSI·CS 채널, cpol·cpha·bitorder·wordsize 옵션"
+  },
+  {
+   "n": 19,
+   "title": "Saleae · SPI Analyzer User Guide",
+   "url": "https://www.saleae.com/support/protocol-analyzers/analyzer-user-guides/using-spi",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Tanveer 외 · Making Sense of Constellations: Methodologies for Understanding Starlink's Scheduling Algorithms (arXiv 2307.00402)",
+   "url": "https://arxiv.org/abs/2307.00402",
+   "kind": "reference",
+   "date": "2023-07",
+   "note": "바깥 연구자 측정 — 지연 특성이 15초마다(매분 12·27·42·57초) 바뀜. SpaceX 공식 설명 아님"
+  },
+  {
+   "n": 21,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)"
+  },
+  {
+   "n": 22,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  },
+  {
+   "n": 24,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 25,
+   "title": "GeekWire · SpaceX leases new 125,000-square-foot complex in Seattle area as Starlink operation grows",
+   "url": "https://www.geekwire.com/2021/spacex-leases-new-125000-square-foot-complex-seattle-area-starlink-satellite-operation-grows/",
+   "kind": "news",
+   "date": "2021",
+   "note": "레드먼드 리지 시설이 Starlink 위성 개발·제조의 본거지 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 26,
+   "title": "James W. Grenning · Test-Driven Development for Embedded C",
+   "url": "https://pragprog.com/titles/jgade/test-driven-development-for-embedded-c/",
+   "kind": "reference",
+   "date": "2011",
+   "note": "Pragmatic Bookshelf — Unity·CppUTest, 테스트 더블로 하드웨어 분리, 호스트·타깃 이중 시험"
+  },
+  {
+   "n": 27,
+   "title": "Elecia White · Making Embedded Systems, 2nd Edition (O'Reilly)",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "kind": "reference",
+   "date": "2024",
+   "note": "회로도·데이터시트·전원 요구 읽기, 디버깅 장 추가"
+  },
+  {
+   "n": 28,
+   "title": "Cambridge University Press · The Art of Electronics, 3rd Edition",
+   "url": "https://www.cambridge.org/9780521809269",
+   "kind": "reference",
+   "note": "Horowitz·Hill (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 29,
+   "title": "SpaceX 채용 · RF Software Engineer (Starlink) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8624761002?gh_jid=8624761002",
+   "kind": "posting",
+   "note": "RF 시험대·계측 자동화 자리, 급여 칸 없음 — 같은 회사 다른 풀이에서 쓴 출처"
+  }
+ ],
+ "caveat": "SpaceX RFIC 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 회사의 칩·임베디드·시험 공고, Starlink 기술 페이지, 2021년 SpaceX 엔지니어 인터뷰 글입니다. 칩 첫 가동 순서·레지스터 드라이버·빔 설정은 다른 회사의 공개 칩(ADAR1000) 데이터시트와 업계 자료로 '보통 이런 것'을 보였고, SpaceX 칩의 레지스터 구조·버스·시험대 구성은 확인하지 않았습니다. 15초 재배정은 바깥 연구자의 측정입니다. 예시 코드는 가짜 데이터로 직접 돌려 출력을 확인했습니다.",
+ "resources": [
+  {
+   "id": "so-isp",
+   "title": "Network protocols in orbit: Building a space-based ISP",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "why": "Starlink 소프트웨어가 어떤 언어·장비·배포 방식으로 도는지 회사 엔지니어가 직접 말한 글. 지원 전 회사 배경."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "SpaceX 가 하드웨어를 물린 시험과 CI 를 어떻게 하는지 — 업무③ HIL 회귀 시험의 회사 쪽 배경."
+  },
+  {
+   "id": "ni-postsi",
+   "title": "How a Modern Lab Approach Optimizes Post-Silicon Validation",
+   "by": "NI 백서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/en-th/innovations/white-papers/21/how-modern-lab-approaches-optimize-post-silicon-validation.html",
+   "why": "칩이 실험실에 온 뒤 bring-up → 특성 평가로 가는 흐름 — 업무① '처음 켜는 엔지니어'가 하는 일의 큰 그림."
+  },
+  {
+   "id": "adi-adar1000",
+   "title": "ADAR1000 데이터시트",
+   "by": "Analog Devices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.analog.com/en/products/adar1000.html",
+   "why": "공개된 RF 빔포머 칩의 레지스터 표·SPI 예제·빔 저장 방식. 이걸 보고 드라이버를 설계해 보면 업무②④ 연습이 된다."
+  },
+  {
+   "id": "adi-phased",
+   "title": "Phased Array Antenna Patterns — Part 1",
+   "by": "Analog Devices · Analog Dialogue",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html",
+   "why": "위상배열이 빔을 어떻게 트는지 그림과 식으로 — 업무④ '위성 위상배열' 팀이 드라이버로 무엇을 하려는지."
+  },
+  {
+   "id": "systemrdl",
+   "title": "SystemRDL 2.0 Register Description Language",
+   "by": "Accellera · 2018",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://accellera.org/images/downloads/standards/systemrdl/SystemRDL_2.0_Jan2018.pdf",
+   "why": "레지스터를 한 벌로 설명해 하드웨어·C 헤더·문서를 함께 만드는 표준 — 우대 '저수준 레지스터 접근' 줄."
+  },
+  {
+   "id": "peakrdl-cheader",
+   "title": "PeakRDL-cheader",
+   "by": "SystemRDL 오픈소스 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://peakrdl-cheader.readthedocs.io/",
+   "why": "작은 .rdl 파일을 써서 C 헤더를 직접 뽑아 보는 도구. 업무② 드라이버의 바닥을 손으로 만들어 본다."
+  },
+  {
+   "id": "cocotb",
+   "title": "cocotb",
+   "by": "cocotb 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.cocotb.org/en/stable/",
+   "why": "HDL 시뮬레이션을 파이썬 시험으로 부린다 — 칩 없이 드라이버·레지스터 블록을 검증하는 업무③ 연습."
+  },
+  {
+   "id": "mathworks-hil",
+   "title": "What Is Hardware-in-the-Loop (HIL)?",
+   "by": "MathWorks",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mathworks.com/discovery/hardware-in-the-loop-hil.html",
+   "why": "HIL·SIL 이 무엇이고 어디에 쓰는지 — 업무③ 낱말 정리."
+  },
+  {
+   "id": "grenning-tdd",
+   "title": "Test-Driven Development for Embedded C",
+   "by": "James W. Grenning · Pragmatic Bookshelf · 2011",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://pragprog.com/titles/jgade/test-driven-development-for-embedded-c/",
+   "why": "하드웨어 접근을 가짜로 바꿔 호스트에서 C 드라이버를 시험하는 법 — 우대 '단위 시험'과 업무③."
+  },
+  {
+   "id": "making-embedded",
+   "title": "Making Embedded Systems (2판)",
+   "by": "Elecia White · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "why": "회로도·데이터시트 읽기, 디버깅, 하드웨어 위 소프트웨어 설계 — 우대사항 여러 줄을 한 권으로 훑는다."
+  },
+  {
+   "id": "art-electronics",
+   "title": "The Art of Electronics (3판)",
+   "by": "Paul Horowitz · Winfield Hill · Cambridge University Press · 2015",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.cambridge.org/9780521809269",
+   "why": "우대 '기초 전자' 줄의 사전. 전원·디지털 신호 장을 필요할 때 찾아 읽는다."
+  },
+  {
+   "id": "sigrok-spi",
+   "title": "sigrok · SPI protocol decoder",
+   "by": "sigrok 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sigrok.org/wiki/Protocol_decoder:Spi",
+   "why": "저가 로직 분석기 + 무료 PulseView 로 SPI 를 찍어 바이트로 푸는 법 — 우대 '실험 장비로 디버깅' 줄을 집에서 연습."
+  },
+  {
+   "id": "saleae-spi",
+   "title": "SPI Analyzer User Guide",
+   "by": "Saleae",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.saleae.com/support/protocol-analyzers/analyzer-user-guides/using-spi",
+   "why": "로직 분석기에서 SPI 설정(극성·위상·칩 선택)을 맞추는 법."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "자격요건 Python 의 바닥 — 시험대 스크립트를 쓰기 전에 함수·클래스·예외를 다진다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "칩과 위상배열 감 잡기",
+   "time": "1~2주",
+   "goal": "RF 빔포머 칩이 무엇을 설정하고 그것이 빔 방향에 어떻게 이어지는지 말로 설명할 수 있다.",
+   "resources": [
+    "so-isp",
+    "adi-phased",
+    "adi-adar1000",
+    "ni-postsi"
+   ],
+   "task": "ADAR1000 데이터시트의 블록도·레지스터 표를 보고 '전원 켜기 → ID 읽기 → 송신 켜기 → 빔 하나 설정' 순서를 한 장짜리 절차서로 쓴다."
+  },
+  {
+   "title": "레지스터 드라이버 만들기",
+   "time": "2~3주",
+   "goal": "레지스터 설명에서 C 헤더를 뽑고, 읽고-바꾸고-쓰기·되읽기를 하는 드라이버를 가짜 버스로 시험한다.",
+   "resources": [
+    "systemrdl",
+    "peakrdl-cheader",
+    "grenning-tdd",
+    "jump2py"
+   ],
+   "task": "가상의 빔포머 레지스터 10개를 .rdl 로 쓰고 PeakRDL 로 C 헤더를 만든다. 가짜 SPI 버스 위에 '칩 4개 · 소자 4개 위상 설정' 드라이버를 짜고 단위 시험을 붙인다."
+  },
+  {
+   "title": "선 위의 바이트 보기",
+   "time": "1~2주",
+   "goal": "로직 분석기로 내 코드가 보낸 SPI 와 실제 선의 신호를 맞대 본다.",
+   "resources": [
+    "sigrok-spi",
+    "saleae-spi",
+    "making-embedded"
+   ],
+   "task": "마이크로컨트롤러 보드(아두이노 등)로 SPI 를 내보내고 저가 로직 분석기 + PulseView 로 찍는다. 클록 위상을 일부러 틀리게 설정해 바이트가 어떻게 깨지는지 기록한다."
+  },
+  {
+   "title": "칩 없이 회귀 시험",
+   "time": "2~3주",
+   "goal": "HDL 로 만든 작은 레지스터 블록을 시뮬레이터에 올리고 파이썬 시험으로 드라이버 동작을 검증한다.",
+   "resources": [
+    "cocotb",
+    "mathworks-hil",
+    "so-testing"
+   ],
+   "task": "SPI 로 쓰고 읽는 레지스터 4개짜리 SystemVerilog 블록을 만들고, cocotb 시험으로 '모든 레지스터 쓰기 → 되읽기'를 돌린다. CI 에서 매 커밋 돌게 붙인다."
+  },
+  {
+   "title": "전자 기초 채우기 (선택)",
+   "time": "계속",
+   "goal": "회로도에서 전원·리셋·칩 선택 선을 따라가 측정점을 찾는다.",
+   "resources": [
+    "making-embedded",
+    "art-electronics"
+   ],
+   "task": "공개된 평가 보드 회로도 하나를 골라 SPI·리셋·전원 선을 형광펜으로 표시하고, 칩이 응답하지 않을 때 잴 곳 다섯 군데를 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급 **Level 1 연 $125,000~$165,000 · Level 2 연 $145,000~$200,000**(레드먼드). 주식·보너스는 금액 없이 대상일 수 있다고만 적혔다",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "연 $125,000 ~ $165,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 수준과 금액은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "연 $145,000 ~ $200,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [1]"
+   },
+   {
+    "label": "같은 레드먼드 Starlink 임베디드 OS/플랫폼",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "자체 SoC 를 가장 먼저 받아 켜는 자리. 막대는 Level 1 하한 [2]"
+   },
+   {
+    "label": "같은 실리콘 조직 Sr. DSP 시스템 엔지니어(팰로앨토) · Level 3",
+    "value": "연 $175,000 ~ $280,000",
+    "amount": 24063,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 5년 이상 선임 자리 — 이 공고보다 한 단계 위. 막대는 하한 [8]"
+   }
+  ],
+  "how": "SpaceX 공고는 실제 직급과 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적습니다 [1]. 워싱턴주는 직원 15명 이상 회사의 공고에 급여 범위와 복리후생 개요를 적게 합니다 [23]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않은 값입니다 {추론}. 회사 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가를 적립"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 평일 왕복 회사 셔틀"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단(2026-12 수집본)을 옮겼다 [1]. 금액·조건의 세부는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [24]. 레드먼드에는 2021년 Starlink 위성 개발·제조 본거지로 보도된 시설도 있어 [25] RFIC 실험실이 이 주소인지는 확인하지 않았다 {추론}."
+ }
+}
