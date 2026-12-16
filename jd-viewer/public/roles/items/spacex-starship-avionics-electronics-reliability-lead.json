@@ -1,0 +1,1217 @@
+{
+ "id": "spacex-starship-avionics-electronics-reliability-lead",
+ "company": "SpaceX",
+ "role": "Lead, Electronics Reliability Engineer",
+ "team": "스타십 항전(Starship Avionics) — 비행 제어기·신호 입력단·센서·RF·전원·태양 전지판·배선의 신뢰성을 설계부터 생산·시험·비행까지 맡는 조직의 전자 신뢰성 팀 리드",
+ "jobs": [
+  "ats-greenhouse:spacex:8983078002"
+ ],
+ "researched_at": "2026-12-16",
+ "updated_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십의 **항전 하드웨어가 왜 고장 났는지 찾아내고 같은 고장이 두 번 안 나게 만드는 팀을 이끄는 리드**입니다 — 팀원을 뽑아 키우고, 전기적 원인 조사를 최종 승인하고, 수율·누락·재발 지표를 맡고, 그 일을 받치는 FRACAS·로그 분석 도구를 만듭니다.[1]",
+  "env": "캘리포니아 호손 단지에서 고장 검토 회의·실험 벤치·공장 바닥·설계/생산 리더 앞을 오갑니다.[1] 같은 조직이 동시에 팀원(L1~L2) 공고를 냈고, 이 리드가 그들을 받습니다.[2]",
+  "oneline": "회로를 손으로 파는 엔지니어이면서 **사람과 숫자(수율·Cpk·재발)로 팀을 이끄는 자리**입니다. 문은 전자 하드웨어 경력 2년과 ITAR 신분 조건이 열고, 우대 줄의 리드 1년·채용·멘토링이 사실상 기준입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Hire, onboard, and develop electronics reliability engineers, from new graduates to experienced engineers, and own performance reviews, career growth, timesheets, vacation",
+   "short": "신입부터 경력까지 신뢰성 엔지니어를 뽑아 키우고, 평가·성장·근무 기록·휴가 같은 팀장 일을 맡는 일.",
+   "why": "공고는 이 자리를 **사람을 이끄는 일과 손으로 하는 엔지니어링을 합친 자리**라고 적고, 직접 보고하는 팀원들이 할 일 여섯 가지를 따로 적었습니다.[1] 같은 조직이 동시에 낸 팀원 공고는 학사 + 하드웨어·고장 분석·제조·품질 경력 1년(학생 프로젝트·인턴도 인정)으로 L1~L2 를 뽑습니다 — 이 리드가 받게 될 사람들의 출발선입니다.[2]",
+   "actually": {
+    "items": [
+     "**채용** — 팀원 공고가 요구하는 것은 회로 이해와 고장 분석·품질 도구입니다.[2] 면접에서 회로도 한 장을 주고 '이 전원 레일이 왜 낮게 나오나'를 같이 짚어 보게 하는 식으로 볼 수 있습니다 {추론}.",
+     "**온보딩** — 새 사람을 실제 실패 건에 붙여, 공고가 말한 '증명된 메커니즘까지'의 기준을 일하면서 익히게 합니다 {추론}.",
+     "**평가·성장** — 공고는 성과 평가·경력 성장을 리드의 일로 못박았습니다.[1] 근거는 '닫은 실패 건 수'보다 '같은 고장이 다시 났나'가 더 맞습니다 {추론}.",
+     "**행정** — 근무 시간 기록(timesheet)·휴가 승인도 공고에 적힌 리드의 일입니다.[1] 연장·주말 근무가 있는 자리라 이 칸이 가볍지 않습니다.[1]"
+    ]
+   },
+   "how_far": "최소선은 '내가 뽑은 사람이 6개월 뒤 혼자 실패 건 하나를 원인까지 닫는다'를 보여 줄 수 있는 것입니다 {추론}. 공고 우대 줄이 사람 리드 1년·채용·멘토링·성과 관리 경험을 따로 묻습니다.[1]",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "managers-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coach the team in circuit theory, electrical debug, failure analysis, test engineering, and statistics, and grow each engineer's ownership of their products",
+   "short": "회로·전기 디버그·고장 분석·시험·통계를 팀에 가르치고, 각자 맡은 제품을 끝까지 책임지게 키우는 일.",
+   "why": "회사 대표는 공개 인터뷰에서 모두가 '수석 엔지니어'처럼 전체를 알아야 자기 부분의 잘못된 최적화를 알아챈다고 했습니다.[7] 팀원 공고는 린 원칙·측정 시스템 분석·실험 계획·통계적 공정 관리·PFMEA·관리 계획 같은 품질 도구를 한꺼번에 요구합니다 — 신입이 처음부터 다 아는 경우는 드뭅니다.[2] {추론}",
+   "actually": {
+    "items": [
+     "**회로 이론** — 전원 레일·접지·신호 경로를 회로도에서 읽는 법 {추론}.",
+     "**전기 디버그** — 오실로스코프·멀티미터로 '어디까지 정상인가'를 반씩 나눠 좁히는 법 {추론}.",
+     "**고장 분석** — 그럴듯한 원인으로 바로 뛰지 않고 증거로 지워 가는 순서.[9]",
+     "**시험 공학·통계** — 한계값·측정 오차·Cpk(공정 능력 지수)를 읽는 법.[12][13]",
+     "**제품 주인 의식** — 공고는 팀원마다 '자기 제품'의 소유를 키우라고 적었습니다.[1] 비행 컴퓨터·센서·전원처럼 제품별로 담당을 나누는 꼴입니다 {추론}."
+    ]
+   },
+   "how_far": "리드가 모든 분야의 최고일 필요는 없지만, 팀원이 가져온 조사 보고서를 보고 '이 증거로는 원인이 증명되지 않았다'를 짚을 만큼은 알아야 합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    7,
+    9,
+    12,
+    13
+   ],
+   "study": [
+    "aoe",
+    "aero-rca",
+    "sqc-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own electrical root cause for Starship avionics: review and approve failure investigations through to a proven mechanism and corrective action, and work hands-on on the hardest failures",
+   "short": "스타십 항전 고장의 전기적 원인을 최종 승인하고, 가장 어려운 건은 직접 벤치에서 파는 일.",
+   "why": "공고는 조사를 '증명된 메커니즘(고장이 일어난 물리적 경로)과 시정 조치'까지 검토·승인하라고 적었습니다.[1] 에어로스페이스 코퍼레이션의 근본 원인 조사 지침은 근본 원인을 '없앴다면 재발을 막았을 원인'으로 정의하고, 그럴듯한 원인으로 바로 뛰어드는 것을 큰 함정으로 꼽습니다.[9]",
+   "actually": {
+    "intro": "회사가 공개한 조사 하나가 '증명'의 꼴을 보여 줍니다 — 비행 7회차 손실의 가장 그럴듯한 원인을 시험 때보다 몇 배 센 진동(조화 응답)으로 짚고, 지상 연소 시험에서 그 진동을 다시 일으켜 확인한 뒤 배관·운용 조건을 바꿨습니다.[8] 항전 쪽 일은 이 흐름의 전기판입니다 {추론}.",
+    "items": [
+     "**검토** — 보고서의 원인이 재현됐나, 다른 후보를 지운 근거가 있나를 봅니다.[9]",
+     "**승인** — 시정 조치가 설계·공정·시험 중 어디를 바꾸는지, 같은 부품의 다른 일련번호는 괜찮은지 확인합니다 {추론}.",
+     "**직접 하기** — 가끔 나는 고장(간헐 불량)처럼 팀원이 막힌 건은 리드가 벤치에서 재현을 시도합니다.[1]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "실패 한 건이 닫히기까지(일반적인 순서)",
+     "steps": [
+      "발견 · 개발·생산·시험·비행 중 하나에서 이상",
+      "격리 · 의심 제품을 따로 두고 같은 로트 확인",
+      "고장 위치 좁히기 · 회로도·시험 장비·검사로 부품·접합 하나까지",
+      "메커니즘 증명 · 재현하거나 단면·X선으로 물리적 증거 확보",
+      "시정 조치 · 설계·공정·시험 중 바꿀 곳 결정",
+      "효과 확인 · 같은 고장이 다시 안 나는지 수율·재발 지표로"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "리드의 선은 '원인이 증명됐다'고 서명할 수 있느냐입니다 — 그럴듯함과 증명을 가를 기준을 팀에 세워야 합니다.[9] {추론}",
+   "refs": [
+    1,
+    8,
+    9
+   ],
+   "study": [
+    "aero-rca",
+    "aoe"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the reliability loop (containment, fault isolation, root cause, corrective action, and sustainment)",
+   "short": "격리 → 고장 위치 좁히기 → 근본 원인 → 시정 조치 → 유지까지, 고장 한 바퀴를 끝까지 닫는 책임.",
+   "why": "미군 핸드북은 이런 닫힌 고리를 FRACAS(고장 보고·분석·시정 조치 체계)라 부르고, 고장 데이터를 제때 써서 재발을 막는 시정 조치를 만드는 것이 목적이라고 적었습니다.[11] 공고는 이 고리 다섯 단계를 이름으로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**격리(containment)** — 의심 제품을 격리하고 재작업을 이끄는 일은 팀원 몫으로 적혀 있습니다.[1][2]",
+     "**고장 위치 좁히기(fault isolation)** — 보드·부품·핀 단위까지 내려갑니다 {추론}.",
+     "**근본 원인·시정 조치** — 위 줄의 증명 기준.[9]",
+     "**유지(sustainment)** — 고친 뒤에도 수율·재발 지표를 계속 봅니다. 공고는 재발 지표를 따로 맡깁니다.[1]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "FRACAS 고리",
+     "steps": [
+      "보고 · 실패 기록(일련번호·시험 단계·증상)",
+      "분석 · 원인 조사",
+      "시정 조치 · 설계·공정·시험 변경",
+      "확인 · 재발 여부를 데이터로",
+      "닫기 · 기록을 다음 제품 설계 검토로"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "한 건을 닫는 것보다 **고리가 막힘없이 도는지**가 리드의 몫입니다 — 열린 건이 몇 주째 쌓이는 단계가 어디인지 보는 것까지 {추론}.",
+   "refs": [
+    1,
+    2,
+    9,
+    11
+   ],
+   "study": [
+    "mil-2155",
+    "aero-rca"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with test engineering on acceptance test quality, including test intent, coverage, limits, false-fail rate, and escapes",
+   "short": "인수 시험이 나쁜 것은 잡고 멀쩡한 것은 안 떨어뜨리게, 시험 목적·범위·한계·거짓 불량·누락을 같이 보는 일.",
+   "why": "같은 회사 스타십 항전 시험 공고는 시험을 비행 장착 전 마지막 방어선이라고 적었습니다.[6] 측정에는 오차가 있어서 한계를 어디에 두느냐에 따라 좋은 것을 떨어뜨리는 위험(거짓 불량)과 나쁜 것을 통과시키는 위험(누락·escape)이 맞바뀝니다.[17]",
+   "actually": {
+    "items": [
+     "**시험 목적(test intent)** — 이 시험이 무슨 고장을 잡으려는 것인지 적혀 있나 {추론}.",
+     "**커버리지** — 과거 실패 원인 중 어떤 시험에서도 못 잡는 것이 있나 {추론}.",
+     "**한계값** — 측정 불확도가 클수록 한계를 안쪽으로 당기는 가드밴드를 씁니다. 장비 제조사는 보통 '허용 폭 ÷ 측정 불확도'(TUR) 4:1 이상을 기준으로 삼습니다.[17]",
+     "**거짓 불량률** — 재시험하면 통과하는 실패가 많으면 시험 장비가 문제입니다.[2] {추론}",
+     "**누락(escape)** — 시험을 통과했는데 뒤 단계·비행에서 난 고장. 팀원 공고가 따로 추적을 맡깁니다.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "한계를 당기면 무엇이 바뀌나(가상 보드 10만 장)",
+     "body": "진짜 값 평균 3.30V·흩어짐 35mV, 측정 오차 10mV 로 가정했습니다. 한계를 안쪽으로 당길수록 빠져나가는 불량은 줄고 거짓 불량은 늘어납니다 — 어디서 멈출지가 시험 엔지니어와 정할 일입니다.\n출력:\n한계를 안쪽으로    0mV: 거짓 불량   299장, 빠져나간 불량  86장\n한계를 안쪽으로   10mV: 거짓 불량   951장, 빠져나간 불량  26장\n한계를 안쪽으로   20mV: 거짓 불량  2422장, 빠져나간 불량   5장",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\n# 가상: 진짜 값이 3.20~3.40V 규격 안팎에 퍼진 보드 10만 장, 측정 오차 표준편차 10mV\nN, LSL, USL, ERR = 100_000, 3.20, 3.40, 0.010\ntrue = [random.gauss(3.30, 0.035) for _ in range(N)]\nmeas = [t + random.gauss(0, ERR) for t in true]\ndef count(lo, hi):\n    ff = sum(1 for t, x in zip(true, meas) if LSL <= t <= USL and not lo <= x <= hi)  # 좋은데 떨어뜨림\n    fp = sum(1 for t, x in zip(true, meas) if not LSL <= t <= USL and lo <= x <= hi)  # 나쁜데 통과(escape)\n    return ff, fp\nfor gb in (0.0, 0.010, 0.020):\n    ff, fp = count(LSL + gb, USL - gb)\n    print(f\"한계를 안쪽으로 {gb*1000:>4.0f}mV: 거짓 불량 {ff:>5}장, 빠져나간 불량 {fp:>3}장\")\n"
+    }
+   ],
+   "how_far": "시험 코드를 직접 쓰는 자리는 아닙니다 — 시험 엔지니어가 만든 한계·범위를 고장 데이터로 따져 '여기를 바꾸자'를 근거와 함께 내놓는 것까지입니다 {추론}.",
+   "refs": [
+    2,
+    6,
+    17
+   ],
+   "study": [
+    "ni-guardband",
+    "nist-handbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with design on design-for-reliability, design-for-test and design-for-manufacturability so new avionics products start with the lessons learned from earlier ones",
+   "short": "앞 제품에서 배운 고장이 새 항전 설계에 처음부터 반영되게, 신뢰성·시험·제조 쉬운 설계를 설계팀과 챙기는 일.",
+   "why": "공고는 새 항전 제품이 '앞 제품의 교훈'에서 출발하게 하라고 적었습니다.[1] 같은 회사 스타십 전자 신뢰성 공고는 설계 검토에서 디레이팅(부품을 정격보다 여유 있게 쓰기)·DFX(제조·시험 등을 고려한 설계)를 보라고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**신뢰성 설계(DfR)** — 디레이팅, 열·진동에 약한 부품·접합 피하기.[3][29]",
+     "**시험 쉬운 설계(DfT)** — 측정점·자가 진단을 넣어 공장에서 고장 위치를 바로 짚게 하기 {추론}.",
+     "**제조 쉬운 설계(DfM)** — 앞 제품에서 납땜·커넥터 불량이 났던 배치를 피하기 {추론}.",
+     "**교훈 찾기** — NASA 는 사고·교훈 보고서를 검색하는 공개 도구(MIKA)를 내놨습니다. 같은 문제가 '교훈이 있어도 찾아보지 않는다'는 것입니다.[21]"
+    ]
+   },
+   "how_far": "설계는 설계팀이 정합니다. 리드는 설계 검토에 과거 실패 데이터를 들고 가서 '이 배치는 지난 제품에서 이렇게 고장 났다'를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    21,
+    29
+   ],
+   "study": [
+    "oconnor",
+    "bogatin"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own yield, escape, and recurrence metrics for Starship avionics, and use statistical process control, process capability, and yield Pareto analysis to show where processes and tests are healthy and where they are not",
+   "short": "수율·누락·재발 지표를 맡아, 관리도·Cpk·수율 파레토로 어느 공정·시험이 건강하고 아픈지 보여 주는 일.",
+   "why": "공고는 수율·누락·재발 지표의 주인을 이 리드로 적었습니다.[1] 관리도는 공정이 평소대로 흔들리는지 이상한 원인이 끼었는지를 가르는 도구이고[14], Cpk 는 규격 폭 안에 공정 흩어짐이 얼마나 여유 있게 들어가는지를 한 숫자로 냅니다.[12]",
+   "actually": {
+    "items": [
+     "**첫 통과 수율(FPY)** — 재작업 없이 한 번에 통과한 비율 {추론}.",
+     "**관리도(SPC)** — 측정값을 시간 순으로 찍고 관리 한계를 넘거나 한쪽으로 몰리는지 봅니다.[14]",
+     "**Cpk** — 규격 폭이 6σ 일 때 Cp 1.00 이면 불량 0.27%, 8σ(Cp 1.33)면 64ppm 입니다.[12]",
+     "**수율 파레토** — 실패 원인을 많은 순으로 세워 위 몇 개가 전체의 대부분인지 봅니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "Cpk — 평균이 쏠리면 같은 흩어짐도 위험해진다",
+     "body": "가상 3.3V 레일 30장, 규격 3.20~3.40V.\n출력:\n평균 3.315V  표준편차 19.0mV  Cp 1.76  Cpk 1.49\n평균이 3.35V 로 쏠리면 Cpk 0.88",
+     "lang": "python",
+     "code": "import statistics as st\n# 가상: 전원 보드 3.3V 레일 측정 30장, 규격 3.20~3.40V\nbase = [2, 11, -4, 5, 18, -1, 7, 1, 14, -4, 9, 3, -2, 16, 5, 0, 12, -3, 6, 10,\n        4, -1, 15, 2, 8, 1, 13, -2, 7, 3]                    # 3.300V 에서 떨어진 정도(mV)\nv = [3.300 + 3 * d / 1000 for d in base]\nLSL, USL = 3.20, 3.40\nm, s = st.mean(v), st.stdev(v)\ncp = (USL - LSL) / (6 * s)\ncpk = min(USL - m, m - LSL) / (3 * s)\nprint(f\"평균 {m:.3f}V  표준편차 {s*1000:.1f}mV  Cp {cp:.2f}  Cpk {cpk:.2f}\")\nm2 = 3.35   # 같은 흩어짐인데 평균이 위로 쏠리면\nprint(f\"평균이 3.35V 로 쏠리면 Cpk {min(USL - m2, m2 - LSL) / (3 * s):.2f}\")\n"
+    },
+    {
+     "title": "수율 파레토 — 위 세 원인이 81%",
+     "body": "가상 한 주 400장 중 47장 실패. 셋째 원인이 '시험 장비 접촉 불량'이면 그것은 제품이 아니라 시험의 문제입니다.\n출력:\n첫 통과 수율 FPY = 353/400 = 88.2%\n솔더 브리지 18건 누적 38%\n커넥터 핀 휨 11건 누적 62%\n시험 장비 접촉 불량(거짓 불량) 9건 누적 81%\n부품 불량 4건 누적 89%\n펌웨어 설정 3건 누적 96%\n원인 미상 2건 누적 100%",
+     "lang": "python",
+     "code": "from collections import Counter\n# 가상: 한 주 비행 컴퓨터 보드 시험 실패 기록(FRACAS 에서 뽑은 원인 코드)\nfails = ([\"솔더 브리지\"] * 18 + [\"커넥터 핀 휨\"] * 11 + [\"시험 장비 접촉 불량(거짓 불량)\"] * 9\n         + [\"부품 불량\"] * 4 + [\"펌웨어 설정\"] * 3 + [\"원인 미상\"] * 2)\nbuilt, first_pass = 400, 400 - len(fails)\nprint(f\"첫 통과 수율 FPY = {first_pass}/{built} = {first_pass/built:.1%}\")\ntotal, acc = len(fails), 0\nfor cause, n in Counter(fails).most_common():\n    acc += n\n    print(f\"{cause:<22} {n:>3}건  누적 {acc/total:>5.0%}\")\n"
+    }
+   ],
+   "how_far": "지표를 매주 내는 데서 멈추지 않고 '이 공정은 Cpk 가 낮으니 시험을 줄이면 안 된다 / 이건 충분하니 검사를 뺄 수 있다'까지 말하는 것이 이 줄입니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    14
+   ],
+   "study": [
+    "nist-handbook",
+    "montgomery",
+    "sqc-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Communicate reliability status, risks, and required actions to avionics, production, and vehicle leadership",
+   "short": "신뢰성 현황·위험·필요한 조치를 항전·생산·기체 리더에게 짧고 분명하게 알리는 일.",
+   "why": "공고는 보고 대상을 항전·생산·기체 리더십 셋으로 적었고, 우대 줄에서 경영진 앞에서 기술 위험을 발표하는 능력을 따로 물었습니다.[1]",
+   "actually": {
+    "items": [
+     "**현황** — 이번 주 수율·열린 실패 건·재발 건 {추론}.",
+     "**위험** — '이 부품은 원인 미확정인 채로 비행에 오른다' 같은 문장과 그 근거 {추론}.",
+     "**필요한 조치** — 누가 무엇을 언제까지 바꿔야 하나. 공고는 리드가 팀의 발견이 요구하는 변경을 직접 밀어붙인다고 적었습니다.[1]"
+    ]
+   },
+   "how_far": "리더가 1분 안에 '비행해도 되나, 무엇을 바꿔야 하나'를 판단할 수 있게 쓰는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "managers-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build the tools and data systems the team relies on, such as FRACAS, test data and log analysis, failure clustering, and trend detection, and push AI-assisted analysis where it saves engineering time",
+   "short": "FRACAS·시험 로그 분석·고장 묶기·추세 감지 같은 팀 도구를 만들고, 시간이 줄면 AI 분석도 들이는 일.",
+   "why": "공고는 팀이 기대는 도구와 데이터 시스템을 직접 만들라고 적고 예로 FRACAS·시험 데이터·로그 분석·고장 묶기(clustering)·추세 감지를 들었습니다.[1] 같은 회사 스타십 전자 신뢰성 공고도 시험 자동화·데이터 분석용 파이썬·C·C++ 를 우대합니다.[3]",
+   "actually": {
+    "items": [
+     "**FRACAS** — 실패 기록을 일련번호·시험 단계·원인 코드로 쌓아 검색·집계되게 합니다.[11]",
+     "**로그 분석** — 수천 줄 시험 로그에서 실패 문장만 뽑습니다 {추론}.",
+     "**고장 묶기** — 숫자·일련번호만 다른 같은 실패를 하나로 묶어 셉니다 {추론}.",
+     "**추세 감지** — 관리도 규칙으로 '아직 한계 안이지만 한쪽으로 몰린다'를 먼저 알립니다.[14]",
+     "**AI 분석** — 자유 서술 고장 보고서끼리 비슷한 것 찾기 같은 일. NASA 는 교훈 보고서 검색에 자연어 처리 도구를 공개했습니다.[21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 실패 문장 묶기",
+     "body": "일련번호를 지우고 숫자·코드를 # 로 바꾸면 7줄이 3가지로 묶입니다.\n출력:\n3건  FAIL vrail_#v# = # V > # V\n3건  FAIL can# timeout after # ms\n1건  FAIL imu_selftest code #",
+     "lang": "python",
+     "code": "import re\nfrom collections import Counter\n# 가상 시험 로그의 실패 문장 — 숫자·일련번호만 다르고 뜻은 같은 것이 많다\nlogs = [\n    \"SN1042 FAIL vrail_3v3 = 3.412 V > 3.400 V\",\n    \"SN1043 FAIL vrail_3v3 = 3.405 V > 3.400 V\",\n    \"SN1050 FAIL can0 timeout after 250 ms\",\n    \"SN1051 FAIL vrail_3v3 = 3.418 V > 3.400 V\",\n    \"SN1055 FAIL can0 timeout after 250 ms\",\n    \"SN1060 FAIL imu_selftest code 0x1F\",\n    \"SN1061 FAIL can0 timeout after 250 ms\",\n]\ndef signature(line):\n    s = re.sub(r\"^SN\\d+\\s+\", \"\", line)          # 일련번호 지우기\n    s = re.sub(r\"0x[0-9A-Fa-f]+|\\d+(\\.\\d+)?\", \"#\", s)  # 숫자·코드를 # 로\n    return s\nfor sig, n in Counter(signature(l) for l in logs).most_common():\n    print(f\"{n}건  {sig}\")\n"
+    }
+   ],
+   "how_far": "소프트웨어 팀처럼 큰 시스템을 만들 필요는 없습니다 — 팀 엔지니어가 매일 손으로 세던 것을 SQL·파이썬으로 자동화하고, 그 결과가 맞는지 엔지니어가 확인할 수 있게 두는 것까지입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    11,
+    14,
+    21
+   ],
+   "study": [
+    "nist-handbook"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in electrical engineering, computer engineering, physics or STEM discipline. Demonstrated knowledge of electrical circuits.",
+   "short": "전기·컴퓨터공학·물리 등 이공계 학사, 그리고 전기 회로를 실제로 안다는 것을 보여야 한다는 조건.",
+   "why": "이 팀이 하는 일의 중심이 회로도·시험 장비로 전기적 원인을 찾는 것이기 때문입니다.[1][2] 팀원 공고는 전기·컴퓨터공학만 적었는데, 리드 공고는 물리·이공계까지 넓혔습니다.[1][2]",
+   "actually": {
+    "items": [
+     "**학위** — 전기공학·컴퓨터공학·물리 또는 이공계.[1]",
+     "**'회로 지식을 보여라'** — 면접에서 회로를 읽고 디버그 순서를 말하게 하는 식으로 확인할 것으로 보입니다 {추론}."
+    ]
+   },
+   "how_far": "학위는 바꿀 수 없지만 회로 지식은 준비할 수 있습니다 — 전원·접지·신호 경로를 회로도에서 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "aoe"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of experience in hardware development, failure analysis, test, manufacturing, quality, or reliability engineering for electronics hardware",
+   "short": "전자 하드웨어의 개발·고장 분석·시험·제조·품질·신뢰성 중 하나에서 2년 이상 일한 경력.",
+   "why": "리드는 팀원의 조사를 승인하는 자리라 같은 일을 먼저 해 본 경험이 필요합니다.[1] 팀원 공고는 1년(학생 프로젝트·인턴 인정)[2], 같은 조직의 선임 생산 신뢰성 공고는 5년을 요구합니다.[3]",
+   "actually": {
+    "items": [
+     "**인정되는 분야** — 하드웨어 개발, 고장 분석, 시험, 제조, 품질, 신뢰성 — 대상이 전자 하드웨어여야 합니다.[1]",
+     "**순수 소프트웨어 경력** — 이 줄을 채우지 못합니다 {추론}."
+    ]
+   },
+   "how_far": "2년은 최소선입니다. 리드 자리이므로 실제로는 우대 줄의 사람 리드 1년과 채용·멘토링 경험이 같이 보일 것입니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours, weekends, and offsite as needed",
+   "short": "필요하면 연장 근무·주말·현장 밖 근무를 할 수 있어야 한다는 조건.",
+   "why": "공고는 시간을 공장·벤치·고장 검토에서 보낸다고 적었습니다.[1] 비행·생산 일정에 맞춰 실패를 닫아야 하는 자리입니다 {추론}.",
+   "actually": {
+    "items": [
+     "같은 조직 팀원 공고에도 같은 문장이 있습니다.[2]",
+     "선임 생산 신뢰성 공고는 텍사스 스타베이스·협력사 출장 가능성을 적었습니다.[3]"
+    ]
+   },
+   "how_far": "준비로 채우는 줄이 아니라 생활 조건입니다 — 지원 전에 받아들일 수 있는지 판단합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+   "why": "우주·방산 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자와 보호 대상자가 들어갑니다.[22]",
+   "actually": {
+    "items": [
+     "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+     "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없습니다 {추론}."
+    ]
+   },
+   "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 준비로 채울 수 있는 줄이 아닙니다.",
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+   "why": "미국 연방 정부와 계약하는 회사는 고용 평등·적극 고용 의무를 집니다.[27]",
+   "actually": {
+    "items": [
+     "지원 자격이 아니라 회사의 약속입니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접에 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+   "why": "연방 계약 회사의 참전 군인·장애인 적극 고용 의무에 따른 안내입니다.[27]",
+   "actually": {
+    "items": [
+     "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "1+ years of experience leading people, teams, or technical projects",
+   "short": "사람·팀·기술 프로젝트를 1년 이상 이끈 경험.",
+   "why": "이 자리는 직접 보고하는 팀원의 평가·성장을 맡습니다.[1] 같은 회사 스타실드 쪽 하드웨어 신뢰성 리드도 같은 급여대의 리드 자리입니다.[4]",
+   "actually": {
+    "items": [
+     "정식 팀장이 아니어도 '기술 프로젝트를 이끈 것'도 적혀 있습니다.[1]",
+     "말할 때는 사람 수·기간·결과 숫자(예: 수율 몇 %p, 재발 몇 건 → 0건)로 {추론}."
+    ]
+   },
+   "how_far": "공고는 우대로 적었지만 리드 제목을 단 자리라 실제로는 거의 필수로 보는 것이 안전합니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "managers-path"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience hiring, mentoring, and managing the performance of engineers",
+   "short": "엔지니어를 뽑고, 가르치고, 성과를 관리해 본 경험.",
+   "why": "공고 첫 업무가 채용·온보딩·성과 평가입니다.[1]",
+   "actually": {
+    "items": [
+     "**채용** — 면접관·과제 출제 경험 {추론}.",
+     "**멘토링** — 신입을 1:1 로 맡아 혼자 일하게 만든 경험 {추론}.",
+     "**성과 관리** — 기대에 못 미치는 팀원과 목표를 다시 맞춘 경험 {추론}."
+    ]
+   },
+   "how_far": "각각 한 번씩이라도 구체적인 사례(상황·한 일·결과)로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "managers-path"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong circuit analysis and electrical theory: analog and digital debug, power integrity, grounding, signal integrity, and schematic and layout-level root cause on PCBAs and electromechanical assemblies",
+   "short": "아날로그·디지털 디버그, 전원·신호 무결성, 접지를 알고 PCBA 회로도·배치 수준까지 원인을 짚는 실력.",
+   "why": "팀원들이 회로도·시험 장비·검사로 전기적 원인을 찾는 것이 이 팀의 기본 일이고, 리드가 그 기준을 세웁니다.[1] 신호 무결성은 빠른 신호가 반사·누화로 일그러지는 문제, 전원 무결성은 전원 레일이 부하 변화에 흔들리는 문제를 다룹니다.[28]",
+   "actually": {
+    "items": [
+     "**아날로그 디버그** — 센서 입력단의 잡음·오프셋 {추론}.",
+     "**디지털 디버그** — 통신 오류가 신호 모양 탓인지 타이밍 탓인지 {추론}.",
+     "**전원 무결성** — 부하가 바뀔 때 레일이 순간적으로 처지는지.[28]",
+     "**접지** — 접지 경로가 길거나 여럿이라 생기는 잡음 {추론}.",
+     "**배치(layout) 수준 원인** — 회로는 맞는데 배선·비아·부품 위치 때문에 생기는 고장 {추론}."
+    ]
+   },
+   "how_far": "오실로스코프 파형 하나를 보고 '이건 반사다 / 이건 접지 바운스다' 후보를 세우고 확인 방법을 말할 수 있는 정도가 실무선입니다 {추론}.",
+   "refs": [
+    1,
+    28
+   ],
+   "study": [
+    "aoe",
+    "bogatin"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on electrical root cause of development, production, and flight failures through to a proven process",
+   "short": "개발·생산·비행에서 난 고장을 직접 손으로 파서, 증명된 원인까지 끝낸 경험.",
+   "why": "업무의 '증명된 메커니즘'과 같은 말입니다.[1] 근본 원인 조사 지침은 원인을 데이터로 확인하지 않고 닫는 것을 대표적 실패로 꼽습니다.[9]",
+   "actually": {
+    "items": [
+     "**개발 고장** — 시제품 시험에서 난 것 {추론}.",
+     "**생산 고장** — 공장 인수 시험에서 반복되는 것 {추론}.",
+     "**비행 고장** — 원격 측정(텔레메트리) 데이터로만 남은 것. 회사는 비행 7회차 원인을 지상에서 재현해 확인했습니다.[8]"
+    ]
+   },
+   "how_far": "'원인을 찾았다'가 아니라 '재현했고 고친 뒤 다시 안 났다'까지 말할 수 있는 사례 하나가 필요합니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    9
+   ],
+   "study": [
+    "aero-rca"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with avionics hardware such as flight computers, sensors, RF, power electronics, solar arrays, or wire harnesses",
+   "short": "비행 컴퓨터·센서·RF·전력 전자·태양 전지판·배선 묶음 같은 항전 하드웨어를 다뤄 본 경험.",
+   "why": "공고는 스타십 항전 조직이 비행 제어기·신호 입력단·센서·RF·전원·태양 전지판·배선의 신뢰성을 설계부터 비행까지 맡는다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**비행 컴퓨터** — 제어용 보드 {추론}.",
+     "**센서·신호 입력단** — 압력·온도 등을 읽는 회로 {추론}.",
+     "**RF** — 통신 무선 장치.[1]",
+     "**전력 전자·태양 전지판** — 전원 변환과 발전.[1]",
+     "**배선 묶음(하네스)** — 커넥터·압착 불량이 흔한 고장 자리 {추론}."
+    ]
+   },
+   "how_far": "이 중 하나를 깊게 알고 나머지는 '어디서 주로 고장 나나' 수준이면 출발할 수 있습니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "aoe"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience using production test as a screen, including test limit setting, false-fail reduction, and measurement systems analysis",
+   "short": "생산 시험을 불량 거르기 체로 써 본 경험 — 한계값 정하기, 거짓 불량 줄이기, 측정 시스템 분석.",
+   "why": "생산 시험은 모든 제품을 거르는 체라서, 한계값과 측정 오차가 곧 거짓 불량·누락의 양을 정합니다.[17] 측정 시스템 분석(MSA)은 그 시험 장비가 믿을 만한지 따로 재는 일입니다.[13]",
+   "actually": {
+    "items": [
+     "**한계값** — 설계 규격 그대로 쓸지, 측정 불확도만큼 당길지(가드밴드).[17]",
+     "**거짓 불량 줄이기** — 재시험 통과 비율이 높은 시험 단계를 찾아 장비 접촉·고정구를 고칩니다 {추론}.",
+     "**측정 시스템 분석** — 같은 보드를 여러 번·여러 장비로 재서 흩어짐을 봅니다.[13]"
+    ]
+   },
+   "how_far": "한계값을 바꾼 이유를 '측정 오차가 몇이고 그래서 거짓 불량·누락이 이렇게 바뀐다'로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    13,
+    17
+   ],
+   "study": [
+    "ni-guardband",
+    "nist-handbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Statistics for process and test control: Process capability (Cpk), first pass yield, design of experiments, and gage R&R",
+   "short": "공정·시험을 다스리는 통계 — Cpk, 첫 통과 수율, 실험 계획(DOE), 게이지 R&R.",
+   "why": "팀원 공고가 시험 장비의 게이지 R&R(반복성·재현성) 연구와 실험 계획·통계적 공정 관리를 요구합니다.[2] 리드는 그 결과를 검토할 수 있어야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Cpk** — 평균이 규격 가운데서 얼마나 벗어났는지까지 반영한 공정 능력.[12]",
+     "**첫 통과 수율** — 재작업 없이 한 번에 통과한 비율 {추론}.",
+     "**실험 계획(DOE)** — 리플로 온도·시간처럼 여러 요인을 한꺼번에 바꿔 무엇이 결과를 움직이는지 적은 시행으로 찾습니다.[15]",
+     "**게이지 R&R** — 같은 사람·장비로 반복할 때의 흩어짐(반복성)과 사람·장비가 바뀔 때의 차이(재현성).[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "간이 게이지 R&R — 시험대 두 대가 같은 값을 내나",
+     "body": "가상 보드 5장 × 시험대 2대 × 2회. 반복성은 작지만 시험대 B 가 평균 4.5mV 높게 잽니다 — 한계 근처 보드는 어느 시험대에 올라가느냐로 판정이 갈릴 수 있습니다.\n출력:\n반복성 σ ≈ 1.1mV, 시험대 A·B 평균 차이 4.5mV\n규격 폭 대비: 반복성 6σ 3%, 시험대 차이 2%",
+     "lang": "python",
+     "code": "import statistics as st\n# 가상 Gage R&R(간이): 보드 5장 × 검사자(시험대) 2대 × 2번 측정, 단위 mV\ndata = {  # 보드: {시험대: [1회, 2회]}\n    1: {\"A\": [3301, 3303], \"B\": [3306, 3305]},\n    2: {\"A\": [3288, 3290], \"B\": [3294, 3293]},\n    3: {\"A\": [3315, 3314], \"B\": [3320, 3318]},\n    4: {\"A\": [3296, 3298], \"B\": [3301, 3302]},\n    5: {\"A\": [3309, 3308], \"B\": [3313, 3315]},\n}\n# 반복성: 같은 보드·같은 시험대 안의 흩어짐\nrep = st.mean([st.variance(v) for b in data.values() for v in b.values()]) ** 0.5\n# 재현성: 시험대 평균끼리의 차이\nmean_by = {k: st.mean([x for b in data.values() for x in b[k]]) for k in (\"A\", \"B\")}\nrepro = abs(mean_by[\"A\"] - mean_by[\"B\"])\ntol = 200  # 규격 폭 3.20~3.40V = 200mV\nprint(f\"반복성 σ ≈ {rep:.1f}mV, 시험대 A·B 평균 차이 {repro:.1f}mV\")\nprint(f\"규격 폭 대비: 반복성 6σ {6*rep/tol:.0%}, 시험대 차이 {repro/tol:.0%}\")\n"
+    }
+   ],
+   "how_far": "정식 분석은 통계 도구로 하지만, 숫자를 보고 '이 시험 장비로는 이 한계를 판정할 수 없다'를 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    2,
+    12,
+    13,
+    15
+   ],
+   "study": [
+    "nist-handbook",
+    "montgomery",
+    "sqc-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Root cause and quality methods: 5-why, fault tree, PFMEA, control plans, and MRB/nonconformance",
+   "short": "5-why·고장 나무 분석·PFMEA·관리 계획·MRB(부적합품 처리) 같은 원인·품질 방법.",
+   "why": "팀원 공고와 선임 공고가 모두 PFMEA·관리 계획·근본 원인 분석을 품질 도구로 요구합니다.[2][3]",
+   "actually": {
+    "items": [
+     "**5-why** — 겉 증상을 넘어 근본 원인에 닿을 때까지 '왜'를 거듭 묻는 도요타 방식입니다.[20]",
+     "**고장 나무 분석(FTA)** — 원치 않는 사건을 맨 위에 두고 그것을 일으킬 수 있는 원인을 AND·OR 로 내려 그립니다.[10]",
+     "**PFMEA** — 공정 단계마다 어떻게 잘못될 수 있나·영향·발생·검출을 표로 매깁니다 — 자동차 업계 공통 지침이 있습니다.[16]",
+     "**관리 계획** — PFMEA 에서 나온 중요한 공정 특성을 무엇으로 얼마나 자주 재나 적은 표.[16]",
+     "**MRB/부적합** — 규격을 벗어난 제품을 그대로 쓸지·재작업·수리·폐기할지 정하는 검토 {추론}."
+    ]
+   },
+   "how_far": "이름을 아는 것보다, 실제 고장 하나에 어느 도구를 왜 썼는지 말할 수 있는 것이 중요합니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    10,
+    16,
+    20
+   ],
+   "study": [
+    "nasa-fta",
+    "aiag-core",
+    "sqc-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Physics of failure for electronics, including solder, interconnect, connector, component, and process-driven failures, and failure analysis tools such as X-ray/AXI, AOI, and cross-section",
+   "short": "납땜·접합·커넥터·부품·공정에서 생기는 전자 고장의 물리를 알고, X선·AOI·단면 분석을 쓸 줄 아는 것.",
+   "why": "고장 메커니즘을 '증명'하려면 눈에 안 보이는 접합 내부를 봐야 할 때가 많습니다.[1] 같은 조직 선임 공고도 PCBA·전자기계 조립품의 고장 물리를 찾으라고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**납땜** — 냉납·균열·브리지. 전자 조립품의 합격 기준은 IPC-A-610 이 업계 공통입니다.[18]",
+     "**주석 위스커** — 주석 도금 면에서 머리카락처럼 자라 이웃 회로를 단락시키는 결정. 몇 mm, 드물게 10mm 넘게 자랍니다.[19]",
+     "**X선·AXI** — 부품 밑에 숨은 접합(BGA 볼 등)의 빈 곳·브리지를 봅니다 {추론}.",
+     "**AOI(자동 광학 검사)** — 카메라로 부품 누락·틀어짐·납땜 모양을 봅니다 {추론}.",
+     "**단면(cross-section)** — 보드를 잘라 연마해 접합 내부의 균열·금속간 화합물을 봅니다 {추론}."
+    ]
+   },
+   "how_far": "분석 장비를 직접 다루기보다, 어떤 증상에 어떤 분석을 맡겨야 하는지와 그 결과 사진을 읽는 것이 리드의 몫입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    18,
+    19
+   ],
+   "study": [
+    "oconnor"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience applying Python, SQL, or AI/ML tools to test data, yield, and failure analysis",
+   "short": "파이썬·SQL·AI/ML 도구로 시험 데이터·수율·고장 분석을 해 본 경험.",
+   "why": "업무 마지막 줄이 FRACAS·로그 분석·고장 묶기·추세 감지 도구를 만드는 일입니다.[1] 선임 공고도 시험 자동화·데이터 분석용 프로그래밍을 우대합니다.[3]",
+   "actually": {
+    "items": [
+     "**파이썬** — 시험 결과 CSV 를 모아 Cpk·파레토를 냅니다(위 예제) {추론}.",
+     "**SQL** — FRACAS·시험 DB 에서 '이 부품 번호의 지난 90일 실패'를 뽑습니다 {추론}.",
+     "**AI/ML** — 비슷한 고장 보고서 찾기, 이상한 시험 곡선 걸러 내기 {추론}."
+    ]
+   },
+   "how_far": "데이터 엔지니어 수준이 아니라, 엔지니어가 손으로 세던 집계를 스크립트 하나로 바꿀 수 있는 정도면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "nist-handbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication, including presenting technical risk to senior leadership",
+   "short": "글·말로 소통을 잘하고, 경영진 앞에서 기술 위험을 발표할 수 있는 능력.",
+   "why": "공고는 리드가 설계·생산 리더 앞에서 팀의 발견이 요구하는 변경을 밀어붙인다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**글** — 고장 조사 보고서: 증상·원인·증거·조치·남은 위험 {추론}.",
+     "**말** — 고장 검토 회의에서 원인이 증명됐는지 판정 {추론}.",
+     "**경영진 발표** — 위험을 '확률·영향·필요한 결정'으로 {추론}."
+    ]
+   },
+   "how_far": "한 장짜리 실패 요약을 쓸 수 있으면 출발선입니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "managers-path"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Dedicated to a Lean approach to quality without compromising safety or reliability",
+   "short": "안전·신뢰성을 해치지 않으면서 군더더기를 빼는 린(Lean) 방식의 품질 관리에 마음을 둔 사람.",
+   "why": "팀원 공고는 불필요한 검사를 빼고 핵심 공정 관리를 높이는 린·자율 생산 체계를 돕는 일을 맡깁니다.[2] 회사 대표가 공개 인터뷰에서 말한 순서는 요구 사항 의심 → 지우기 → 단순화 → 주기 단축 → 자동화입니다.[7]",
+   "actually": {
+    "items": [
+     "**검사 빼기** — Cpk 가 충분히 높고 재발이 없는 단계의 중복 검사를 없앱니다.[2][12] {추론}",
+     "**안전은 그대로** — 원인이 증명 안 된 고장이 남은 제품의 검사는 빼지 않습니다 {추론}."
+    ]
+   },
+   "how_far": "'이 검사를 빼도 되는 근거'를 데이터로 낼 수 있으면 이 줄을 채운 것입니다 {추론}.",
+   "refs": [
+    2,
+    7,
+    12
+   ],
+   "study": [
+    "starbase-tour"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "aoe",
+   "title": "The Art of Electronics (3rd ed.)",
+   "by": "Paul Horowitz · Winfield Hill · Cambridge University Press · 2015",
+   "kind": "book",
+   "url": "https://www.cambridge.org/9780521809269",
+   "lang": "en",
+   "level": "실무",
+   "why": "자격 '전기 회로 지식'과 우대 '아날로그·디지털 디버그'. 실제 회로가 왜 그렇게 동작하는지를 수식보다 회로로 설명한다."
+  },
+  {
+   "id": "bogatin",
+   "title": "Signal and Power Integrity — Simplified (3rd ed.)",
+   "by": "Eric Bogatin · Pearson",
+   "kind": "book",
+   "url": "https://www.pearson.com/store/en-us/p/signal-and-power-integrity---simplified/P200000000140",
+   "lang": "en",
+   "level": "심화",
+   "why": "우대 '전원·신호 무결성·접지'. 반사·누화·레일 처짐을 그림으로 잡는다."
+  },
+  {
+   "id": "oconnor",
+   "title": "Practical Reliability Engineering (5th ed.)",
+   "by": "Patrick O'Connor · Andre Kleyner · Wiley",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/Practical+Reliability+Engineering%2C+5th+Edition-p-9781119961260",
+   "lang": "en",
+   "level": "실무",
+   "why": "업무 '신뢰성 설계'와 우대 '전자 고장 물리'. 디레이팅·전자 부품 고장 메커니즘·신뢰성 시험을 한 권으로."
+  },
+  {
+   "id": "montgomery",
+   "title": "Introduction to Statistical Quality Control (8th ed.)",
+   "by": "Douglas C. Montgomery · Wiley",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/Introduction+to+Statistical+Quality+Control%2C+8th+Edition-p-9781119399308",
+   "lang": "en",
+   "level": "심화",
+   "why": "업무 'SPC·공정 능력'과 우대 'Cpk·DOE·게이지 R&R'의 표준 교과서."
+  },
+  {
+   "id": "sqc-ko",
+   "title": "통계적품질관리",
+   "by": "박성현 · 박영현 · 민영사",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000011167657",
+   "lang": "ko",
+   "level": "실무",
+   "why": "관리도·샘플링 검사·공정 관리·신뢰성 장이 한국어로 한 권에. 우대 '통계적 공정·시험 관리'를 한국어로 먼저 잡을 때."
+  },
+  {
+   "id": "nist-handbook",
+   "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+   "by": "NIST",
+   "kind": "doc",
+   "url": "https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "공정 능력(Cpk)·관리도·게이지 R&R·실험 계획 절이 무료로. 업무 '수율 지표'와 우대 '통계' 줄의 정의를 확인할 때."
+  },
+  {
+   "id": "aero-rca",
+   "title": "Root Cause Investigation Best Practices Guide (TOR-2014-02163)",
+   "by": "The Aerospace Corporation · 2014",
+   "kind": "doc",
+   "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 '증명된 메커니즘까지 승인'. 우주 산업에서 근본 원인을 어떻게 정의하고 어디서 조사가 틀어지는지."
+  },
+  {
+   "id": "nasa-fta",
+   "title": "Fault Tree Handbook with Aerospace Applications (v1.1)",
+   "by": "NASA Office of Safety and Mission Assurance · 2002",
+   "kind": "doc",
+   "url": "https://extapps.ksc.nasa.gov/reliability/Documents/Fault_Tree_Handbook_with_Aerospace_Applications_August_2002.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우대 '고장 나무 분석'. 개념·그리는 법과 항공우주 적용 예."
+  },
+  {
+   "id": "mil-2155",
+   "title": "MIL-HDBK-2155 Failure Reporting, Analysis and Corrective Action Taken",
+   "by": "미 국방부 · 1995",
+   "kind": "doc",
+   "url": "https://everyspec.com/MIL-HDBK/MIL-HDBK-2000-2999/MIL-HDBK-2155_21714/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 '신뢰성 고리'와 'FRACAS 도구 만들기'. 실패 기록에 무엇을 남기고 어떻게 닫는지의 원형."
+  },
+  {
+   "id": "aiag-core",
+   "title": "AIAG Quality Core Tools (APQP · FMEA · MSA · SPC · Control Plan)",
+   "by": "AIAG",
+   "kind": "doc",
+   "url": "https://www.aiag.org/quality/automotive-core-tools/fmea",
+   "lang": "en",
+   "level": "실무",
+   "why": "우대 'PFMEA·관리 계획'과 '측정 시스템 분석'. 자동차 업계 공통 품질 도구 묶음의 소개(지침서는 유료)."
+  },
+  {
+   "id": "ni-guardband",
+   "title": "Calibration Services Guard Band Implementation",
+   "by": "NI",
+   "kind": "doc",
+   "url": "https://www.ni.com/en/shop/services/hardware/calibration-services/calibration-services-guard-band-implementation.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "업무 '시험 한계·거짓 불량'. 측정 불확도와 거짓 합격·거짓 불합격, TUR 4:1, 가드밴드."
+  },
+  {
+   "id": "managers-path",
+   "title": "개발 7년차, 매니저 1일차 (원서 The Manager's Path)",
+   "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "lang": "ko",
+   "level": "실무",
+   "why": "업무 '채용·온보딩·성과 평가'와 우대 '리드 1년'. 기술자에서 팀장으로 갈 때 바뀌는 일. 소프트웨어 조직 이야기지만 사람 관리 부분은 그대로 쓴다."
+  },
+  {
+   "id": "starbase-tour",
+   "title": "Starbase Tour with Elon Musk [PART 1 // Summer 2021]",
+   "by": "Everyday Astronaut · 2021",
+   "kind": "video",
+   "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 '린 품질'의 회사 기준 — 회사 대표가 직접 말한 5단계(요구 사항 의심 → 지우기 → 단순화 → 주기 단축 → 자동화)."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터",
+   "time": "하루",
+   "goal": "ITAR 신분 조건과 경력(전자 하드웨어 2년, 리드 경험)이 나에게 맞는지 판단한다.",
+   "task": "자격 줄을 '신분·학력·하드웨어 경력·리드 경험' 네 칸으로 나눠 내 상황을 적고, 리드 경험은 사람 수·기간·결과 숫자로 한 줄씩 써 본다.",
+   "resources": [
+    "managers-path"
+   ]
+  },
+  {
+   "title": "회로를 읽고 고장을 좁히기",
+   "time": "3~4주",
+   "goal": "전원·접지·신호 경로를 회로도에서 설명하고, 증상에서 원인 후보와 확인 순서를 세운다.",
+   "task": "가상 3.3V 레일이 부하 때 3.1V 로 처지는 보드를 놓고 원인 후보(조정기·디커플링·배선 저항·접지)를 나무 꼴로 그리고, 후보마다 무엇을 재면 지울 수 있는지 적는다.",
+   "resources": [
+    "aoe",
+    "bogatin",
+    "nasa-fta"
+   ]
+  },
+  {
+   "title": "원인을 '증명'하기",
+   "time": "2주",
+   "goal": "그럴듯한 원인과 증명된 원인을 구분하는 조사 보고서를 쓴다.",
+   "task": "가상 커넥터 간헐 불량 한 건으로 FRACAS 기록(일련번호·시험 단계·증상·격리·원인·증거·조치·효과 확인)을 채우고, 5-why 와 고장 나무를 같이 붙인다.",
+   "resources": [
+    "aero-rca",
+    "mil-2155",
+    "oconnor"
+   ]
+  },
+  {
+   "title": "시험과 수율을 숫자로",
+   "time": "3주",
+   "goal": "Cpk·관리도·게이지 R&R·가드밴드를 계산하고 '이 시험은 건강한가'를 판정한다.",
+   "task": "가상 시험 결과 CSV(보드 500장·측정 10항목)로 항목별 Cpk 와 수율 파레토를 내고, 시험대 두 대의 간이 게이지 R&R 을 계산해 한계를 당길지 판단한 한 쪽 보고서를 쓴다.",
+   "resources": [
+    "nist-handbook",
+    "montgomery",
+    "sqc-ko",
+    "ni-guardband",
+    "aiag-core"
+   ]
+  },
+  {
+   "title": "팀을 이끄는 쪽",
+   "time": "2주",
+   "goal": "팀 지표와 리더 보고를 한 장으로 만든다.",
+   "task": "가상 4인 신뢰성 팀의 주간 보고(수율·열린 건·재발·위험·필요한 결정)를 한 장으로 쓰고, 그중 빼도 되는 검사 하나를 데이터 근거와 함께 제안한다.",
+   "resources": [
+    "managers-path",
+    "starbase-tour"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 16만 5천~23만 달러**(리드 한 등급)가 적혀 있다 — 같은 조직 팀원(L1~L2, 11만 5천~17만 달러)보다 높고 스타실드 하드웨어 신뢰성 리드와 같다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Lead",
+    "value": "연 $165,000 ~ $230,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 조직 Electronics Reliability Engineer (Starship Avionics)",
+    "value": "연 $115,000 ~ $170,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "이 리드가 받을 팀원 자리 — L1 $115k~140k, L2 $135k~170k [2]"
+   },
+   {
+    "label": "같은 조직 Electrical Engineer, Hardware Reliability (Starship Avionics)",
+    "value": "연 $115,000 ~ $170,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 항전 신뢰성 계열 [5]"
+   },
+   {
+    "label": "같은 단지 Sr. Production Reliability Engineer (Starship Electronics)",
+    "value": "연 $140,000 ~ $230,000 (Level 3)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "경력 5년 이상 선임 자리 [3]"
+   },
+   {
+    "label": "같은 단지 Lead Electrical Hardware Reliability Engineer (Starshield)",
+    "value": "연 $165,000 ~ $230,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "다른 사업(정부용 위성)의 같은 급 리드 [4]"
+   },
+   {
+    "label": "같은 단지 Avionics Test Engineer (Starship)",
+    "value": "연 $105,000 ~ $170,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "이 팀이 같이 일하는 시험 엔지니어 자리 [6]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [23]. 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 회사 전체 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 정책에 따른 유급 병가(법 기준 이상)"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "공고의 보상·복지 칸을 옮겼다 [1]. 금액·매칭 비율은 공고에 없다. 같은 조직 팀원 공고에도 같은 문구가 있다 [2]."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [26]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [24]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [25]."
+ },
+ "fit": {
+  "good": [
+   "보드 고장을 직접 파서 원인을 증명해 본 뒤, 이제 그런 사람들을 이끌고 싶은 사람[1]",
+   "회로와 통계(수율·Cpk)를 둘 다 다루며 '같은 고장이 다시 안 나는 것'에서 보람을 느끼는 사람[1]",
+   "벤치·공장 바닥·회의실을 하루에 다 오가는 것이 맞는 사람[1]",
+   "근거 있으면 검사를 지우는 린 방식이 맞는 사람[2][7]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][22]",
+   "전자 하드웨어 경력 2년이 필수라 순수 소프트웨어 경력으로는 문이 닫혀 있다[1]",
+   "연장·주말·현장 밖 근무 조건이 있다[1]",
+   "사람 관리(채용·평가·근무 기록)가 업무 첫 줄이라 손으로만 일하고 싶은 사람에게는 맞지 않는다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "비행 컴퓨터 보드가 진동 시험 뒤에만 가끔 통신 오류를 냅니다. 원인을 어떻게 좁히고, 무엇을 보면 '증명됐다'고 하겠어요?",
+   "a": "업무 '전기적 원인 승인'과 우대 '증명된 원인까지'.[1][9]"
+  },
+  {
+   "q": "어떤 시험 단계의 실패 중 40%가 재시험하면 통과합니다. 무엇부터 하겠어요?",
+   "a": "업무 '거짓 불량률'과 우대 '측정 시스템 분석'.[1][13][17]"
+  },
+  {
+   "q": "Cpk 0.9 인 공정과 Cpk 2.0 인 공정이 있습니다. 검사를 줄인다면 어디를, 왜 줄이겠어요?",
+   "a": "업무 'SPC·공정 능력'과 우대 '린 품질'.[1][12]"
+  },
+  {
+   "q": "팀원이 '부품 불량'으로 닫은 조사 보고서를 다시 열게 만든다면 어떤 증거가 빠졌을 때인가요?",
+   "a": "업무 '조사 검토·승인'.[1][9]"
+  },
+  {
+   "q": "이끈 팀이나 프로젝트 하나를 사람 수·기간·결과 숫자로 말해 주세요.",
+   "a": "우대 '리드 1년'·'채용·멘토링·성과 관리'.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Lead, Electronics Reliability Engineer (Starship Avionics)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8983078002?gh_jid=8983078002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "그린하우스 원문(영문, API 로 읽음, 2026-12-12 갱신) — 팀원이 할 일 6가지, 업무 9줄·자격 2줄·우대 12줄·추가 조건, 연봉 $165k~230k, 보상·복지 문구, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Electronics Reliability Engineer (Starship Avionics)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8980216002?gh_jid=8980216002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 조직 팀원 자리 — 고장 분석·재현, 시험 엔지니어와 거짓 불량·커버리지, 수율·누락 추적, 게이지 R&R, 격리·재작업 지도, 린·MSA·DOE·SPC·APQP·PFMEA·관리 계획, 학사 + 1년(학생 프로젝트·인턴 인정), L1 $115k~140k·L2 $135k~170k(API 로 읽음)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Sr. Production Reliability Engineer (Starship Electronics)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8936449002?gh_jid=8936449002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 단지 선임 자리 — PCBA·전자기계 조립품의 고장 물리, 디레이팅·DFX 설계 검토, HALT/HASS·열·진동·TVAC, 시험 자동화용 파이썬·C·C++, 5년 이상, Level 3 $140k~230k, 스타베이스 출장(API 로 읽음)"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · Lead Electrical Hardware Reliability Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8945271002?gh_jid=8945271002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 단지 다른 사업의 하드웨어 신뢰성 리드 — 연봉 $165k~230k(API 로 읽음)"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · Electrical Engineer, Hardware Reliability (Starship Avionics)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8980051002?gh_jid=8980051002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 항전 신뢰성 계열 — L1 $115k~140k·L2 $135k~170k(API 로 읽음)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · Avionics Test Engineer (Starship)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8706413002?gh_jid=8706413002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 단지 항전 시험 엔지니어 — 시험은 비행 장착 전의 기본 품질 점검이자 마지막 방어선, L1 $105k~140k·L2 $120k~170k(API 로 읽음)"
+  },
+  {
+   "n": 7,
+   "title": "Everyday Astronaut · Starbase Tour with Elon Musk [PART 1 // Summer 2021]",
+   "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+   "kind": "company",
+   "date": "2021",
+   "note": "회사 대표 인터뷰 — 5단계(요구 사항 덜 어리석게·지우기·단순화·주기 단축·자동화), 모두가 수석 엔지니어(같은 회사 다른 풀이에서 자막 전부를 읽고 정리한 내용을 가져옴)"
+  },
+  {
+   "n": 8,
+   "title": "The Register · SpaceX says bad vibes most likely cause of Starship 7 flop",
+   "url": "https://www.theregister.com/2025/02/26/spacex_harmonic_response_starship/",
+   "kind": "news",
+   "date": "2025-02-26",
+   "note": "회사 발표 인용 — 가장 그럴듯한 근본 원인은 시험 때보다 몇 배 센 조화 응답, 연장 지상 연소로 재현, 배관·추진제 온도·추력 목표 변경, 환기·질소 퍼지 추가"
+  },
+  {
+   "n": 9,
+   "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (TOR-2014-02163)",
+   "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+   "kind": "reference",
+   "date": "2014",
+   "note": "근본 원인 = 없앴다면 재발을 막았을 원인, 그럴듯한 원인으로 바로 뛰어드는 것이 큰 함정(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 10,
+   "title": "NASA · Fault Tree Handbook with Aerospace Applications (v1.1)",
+   "url": "https://extapps.ksc.nasa.gov/reliability/Documents/Fault_Tree_Handbook_with_Aerospace_Applications_August_2002.pdf",
+   "kind": "reference",
+   "date": "2002-08",
+   "note": "NASA 안전·임무 보증실용, 1981년 판을 고친 것 — 1부 개념·절차·도구, 2부 적용 예(파일과 검색 요약으로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "EverySpec · MIL-HDBK-2155 Failure Reporting, Analysis and Corrective Action Taken",
+   "url": "https://everyspec.com/MIL-HDBK/MIL-HDBK-2000-2999/MIL-HDBK-2155_21714/",
+   "kind": "reference",
+   "date": "1995-12-11",
+   "note": "FRACAS 의 통일 요건 — 고장·정비 데이터를 제때 써서 재발을 막는 시정 조치를 만드는 관리 체계"
+  },
+  {
+   "n": 12,
+   "title": "NIST/SEMATECH e-Handbook · 6.1.6 What is Process Capability?",
+   "url": "https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+   "kind": "reference",
+   "note": "Cp·Cpk 정의, 규격 폭 6σ·8σ·10σ·12σ 일 때 Cp 1.00·1.33·1.66·2.00 → 불량 0.27%·64ppm·0.6ppm·2ppb(가운데 정렬 가정)"
+  },
+  {
+   "n": 13,
+   "title": "NIST/SEMATECH e-Handbook · 2.4 Gauge R & R studies",
+   "url": "https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm",
+   "kind": "reference",
+   "note": "생산 현장 계측기의 오차 특성화 — 반복성·재현성·안정성, 편향·분해능·선형성"
+  },
+  {
+   "n": 14,
+   "title": "NIST/SEMATECH e-Handbook · 6.3.1 What are Control Charts?",
+   "url": "https://itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm",
+   "kind": "reference",
+   "note": "중심선·관리 한계, 평소 흔들림과 이상 원인의 구분"
+  },
+  {
+   "n": 15,
+   "title": "NIST/SEMATECH e-Handbook · 5.1 Introduction (Process Improvement / DOE)",
+   "url": "https://www.itl.nist.gov/div898/handbook/pri/section1/pri1.htm",
+   "kind": "reference",
+   "note": "실험 계획 — 여러 요인을 계획적으로 바꿔 결과에 미치는 영향을 찾음"
+  },
+  {
+   "n": 16,
+   "title": "AIAG · Quality Core Tools (APQP · CP · PPAP · FMEA · MSA · SPC)",
+   "url": "https://www.aiag.org/quality/automotive-core-tools/fmea",
+   "kind": "reference",
+   "note": "자동차 업계 공통 품질 도구 — FMEA·관리 계획·측정 시스템 분석·SPC"
+  },
+  {
+   "n": 17,
+   "title": "NI · Calibration Services Guard Band Implementation",
+   "url": "https://www.ni.com/en/shop/services/hardware/calibration-services/calibration-services-guard-band-implementation.html",
+   "kind": "reference",
+   "note": "거짓 합격(소비자 위험)·거짓 불합격(생산자 위험), 장비 사양은 보통 거짓 합격 약 2% = TUR 4:1 이상, 가드밴드는 규격 한계와 판정 한계 사이의 간격"
+  },
+  {
+   "n": 18,
+   "title": "IPC · IPC-A-610 Acceptability of Electronic Assemblies",
+   "url": "https://shop.ipc.org/ipc-a-610",
+   "kind": "reference",
+   "note": "전자 조립품 합격 기준(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 19,
+   "title": "NASA Goddard · Basic Info on Tin Whiskers",
+   "url": "https://nepp.nasa.gov/whisker/background/index.htm",
+   "kind": "reference",
+   "note": "주석 도금 면에서 자라는 전도성 결정 — 몇 mm, 드물게 10mm 넘음, 가까운 회로를 단락시킨 고장 사례 다수"
+  },
+  {
+   "n": 20,
+   "title": "Lean Enterprise Institute · 5 Whys",
+   "url": "https://www.lean.org/lexicon-terms/5-whys/",
+   "kind": "reference",
+   "note": "문제를 만날 때마다 '왜'를 거듭 물어 겉 증상 너머 근본 원인에 닿는 방법, 오노 다이이치의 기계 정지 예"
+  },
+  {
+   "n": 21,
+   "title": "NASA · MIKA (Manager for Intelligent Knowledge Access) 문서",
+   "url": "https://nasa.github.io/mika/",
+   "kind": "reference",
+   "note": "안전·사고·교훈 보고서의 정보 검색·지식 발견 공개 도구(같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 22,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자 등"
+  },
+  {
+   "n": 23,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+  },
+  {
+   "n": 24,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 25,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 26,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지"
+  },
+  {
+   "n": 27,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference",
+   "note": "연방 계약 회사의 고용 평등·적극 고용(참전 군인·장애인) 의무(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 28,
+   "title": "Pearson · Signal and Power Integrity — Simplified (Eric Bogatin)",
+   "url": "https://www.pearson.com/store/en-us/p/signal-and-power-integrity---simplified/P200000000140",
+   "kind": "reference",
+   "note": "신호·전원 무결성 교과서(출판사 페이지 확인)"
+  },
+  {
+   "n": 29,
+   "title": "Wiley · Practical Reliability Engineering, 5th ed. (O'Connor · Kleyner)",
+   "url": "https://www.wiley.com/en-us/Practical+Reliability+Engineering%2C+5th+Edition-p-9781119961260",
+   "kind": "reference",
+   "note": "신뢰성 설계·디레이팅·전자 부품 고장·신뢰성 시험(출판사 페이지 확인)"
+  }
+ ],
+ "caveat": "스페이스X 는 스타십 항전의 고장 데이터·시험 한계·FRACAS 구조를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 조직·단지의 공고 다섯, 회사 대표의 공개 인터뷰(다른 풀이에서 자막을 읽은 것), 비행 7회차 원인 발표를 옮긴 보도뿐이고, 원인 조사·FRACAS·통계·시험 한계의 구체 내용은 에어로스페이스 코퍼레이션·NASA·미 국방부·NIST·AIAG·NI 의 공개 문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자(전압·보드 수·실패 건수)는 모두 가상입니다. 미국 공고라 연봉은 공고의 기본급만 실었고, 회사 전체 평균 급여 공시는 찾지 못했습니다."
+}
