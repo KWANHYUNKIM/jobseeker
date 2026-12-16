@@ -1,0 +1,1030 @@
+{
+ "id": "openai-delivery-cd",
+ "company": "OpenAI",
+ "role": "Software Engineer, Delivery / CD",
+ "team": "Engineering Acceleration — Delivery / Continuous Deployment (Applied AI Infrastructure)",
+ "jobs": [
+  "ats-ashby:OpenAI:e14fc37c-7ae5-4a6b-ba0d-a36860cf9bb2"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "OpenAI 의 인프라·제품 코드를 운영에 내보내는 **배포 플랫폼**을 만들고 운영합니다 — 여러 지역의 많은 쿠버네티스 클러스터에 변경을 조금씩 퍼뜨리고(카나리·단계 배포), 지표로 건강을 재서, 나빠지면 자동으로 되돌리는 시스템입니다.[1][2] 팀 목표는 '가장 안전한 길을 가장 빠른 길로'입니다.[1]",
+  "env": "쿠버네티스 · Python/FastAPI · Terraform · GitOps(Argo CD·Flux 류) · Buildkite.[2] 2024년 12월 한 번의 설정 변경이 30분 만에 모든 클러스터에 깔려 전 서비스가 4시간 넘게 흔들렸고, 회사는 '모든 인프라 변경을 단계적으로'를 첫 후속 조치로 적었습니다.[5]",
+  "oneline": "회사 전체의 '운영으로 가는 길'을 만드는 사람 — 배포를 하는 사람이 아니라 **배포가 안전하게 되는 장치를 만드는 사람**입니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and build continuous deployment infrastructure that safely rolls out changes across dozens of Kubernetes clusters and global regions.",
+   "short": "여러 지역에 흩어진 수십~수백 개 쿠버네티스 클러스터에 변경을 안전하게 퍼뜨리는 배포 시스템을 설계·구현한다.",
+   "why": "OpenAI 의 서비스는 클러스터 하나가 아니라 아주 많은 클러스터에 나뉘어 돕니다 — 회사 채용 페이지 판은 '전 세계 수백 개 쿠버네티스 클러스터'에 제품·인프라 변경을 내보내는 팀이라고 적었습니다.[1] 2024년 12월 전사 장애는 새 텔레메트리(운영 지표 수집) 서비스가 약 30분 만에 모든 클러스터에 깔리면서 큰 클러스터의 쿠버네티스 API 서버(클러스터의 두뇌)가 무너져 생겼고, 회사는 후속 조치 첫 줄로 '모든 인프라 설정 변경을 단계적으로 내보내며 클러스터 건강까지 계속 본다'를 적었습니다.[5] 이 자리가 그 '단계적으로 내보내는 길'을 만드는 자리입니다 {추론}.",
+   "actually": {
+    "intro": "클러스터 여러 개에 배포를 퍼뜨리는 일은 보통 이렇게 나뉩니다. OpenAI 내부 구성은 공개되지 않았고 아래는 공개 문서의 일반적인 모양입니다.",
+    "items": [
+     "**대상 고르기** — 변경이 어느 클러스터·지역에 가야 하는지(전부? GPU 클러스터만?) 목록으로 정한다 {추론}.",
+     "**순서 정하기** — 작은 클러스터·트래픽 적은 지역부터, 한 번에 몇 개씩 갈지 '파도(wave)' 계획을 만든다.[11]",
+     "**적용 엔진** — 실제로 클러스터에 반영하는 것은 보통 GitOps 컨트롤러(Argo CD·Flux)다. 이 팀이 만드는 것은 그 위의 '언제·어디에·몇 개씩'을 정하는 층이다.[1][14][15]",
+     "**멈추기·이어 가기** — 오래 걸리는 롤아웃을 중간에 멈췄다가 이미 끝난 곳을 다시 하지 않고 이어 가게 만든다(회사 판 공고의 문장).[1]",
+     "**변경을 아는 배포** — 무엇이 바뀌었는지(코드? 설정? 인프라?)에 따라 다른 속도·검사를 고른다 — 공고가 'change-aware' 라고 부른 것이다.[1]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "변경 하나가 운영에 닿기까지(일반적인 모양)",
+     "steps": [
+      "머지 · 코드·설정이 기본 브랜치에 들어간다",
+      "CI · Buildkite 가 빌드·테스트하고 이미지를 만든다",
+      "릴리스 기록 · 배포할 버전을 Git 의 원하는 상태에 적는다",
+      "카나리 · 클러스터 하나(또는 일부 트래픽)에 먼저 깐다",
+      "판정 · 지표·로그·알림으로 건강을 잰다",
+      "파도 · 다음 묶음의 클러스터로 넓힌다",
+      "완료 또는 되돌리기"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "examples": [
+    {
+     "title": "클러스터 40개를 네 단계로 나눌 때 단계별 피해 상한",
+     "body": "앞 단계가 작을수록 잘못된 변경이 닿는 몫이 작다. 마지막 단계가 크면 앞 단계의 검사가 그만큼 믿을 만해야 한다 {추론}.",
+     "lang": "python",
+     "code": "# 단계 배포: 클러스터 40개를 파도(wave)로 나누고, 각 단계에서 영향받는 몫(blast radius)을 본다\nclusters = [f\"{r}-{i}\" for r in (\"us-east\", \"us-west\", \"eu\", \"apac\") for i in range(10)]\nplan = [(\"canary\", 1), (\"wave1\", 3), (\"wave2\", 8), (\"wave3\", 28)]\ndone = 0\nfor name, n in plan:\n    batch = clusters[done:done + n]\n    done += n\n    print(f\"{name:6} {n:2}개  누적 {done:2}/40  이 단계에서 잘못되면 최대 {n / 40:.1%}\")\n\n# 출력\n# canary  1개  누적  1/40  이 단계에서 잘못되면 최대 2.5%\n# wave1   3개  누적  4/40  이 단계에서 잘못되면 최대 7.5%\n# wave2   8개  누적 12/40  이 단계에서 잘못되면 최대 20.0%\n# wave3  28개  누적 40/40  이 단계에서 잘못되면 최대 70.0%"
+    }
+   ],
+   "how_far": "최소선은 **쿠버네티스 디플로이먼트의 롤링 업데이트가 클러스터 하나 안에서 어떻게 도는지 설명하고, 그것을 여러 클러스터로 넓힐 때 새로 생기는 문제(순서·부분 실패·되돌리기)를 말할 수 있는 정도**입니다 {추론}. 회사 판 공고는 경력 7년 이상을 적었습니다.[1]",
+   "refs": [
+    1,
+    5,
+    11,
+    14,
+    15
+   ],
+   "study": [
+    "sre-workbook-canary",
+    "k8s-docs-ko",
+    "openai-incident-2024"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop systems for progressive delivery, including canary releases, staged rollouts, and automated rollback.",
+   "short": "새 버전을 조금씩 내보내고(카나리·단계 배포) 이상하면 사람 손 없이 되돌리는 시스템을 만든다.",
+   "why": "2024년 장애에서 OpenAI 는 경보가 울리고 3분 만에 원인을 찾았지만, 이미 모든 클러스터에 깔린 뒤라 되돌리는 데 몇 시간이 걸렸습니다 — 되돌리려면 API 서버에 들어가야 하는데 그 API 서버가 무너져 있었기 때문입니다.[5] 일부 클러스터에만 먼저 깔았다면 나머지는 멀쩡했을 것입니다 {추론}. 회사는 후속 조치로 '나쁜 변경을 일부러 내보내 감지·되돌리기가 되는지 시험한다'를 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**카나리** — 새 버전을 작은 몫에만 내보내고, 같은 시각의 기존 버전(기준 집단)과 견준다.[11]",
+     "**단계 배포** — 카나리가 통과하면 몫을 늘린다(예: 1개 클러스터 → 3개 → 8개 → 전부).[11]",
+     "**자동 되돌리기** — 판정이 실패하면 직전 버전으로 돌린다. Argo Rollouts 는 지표 분석(AnalysisTemplate)이 실패하면 롤아웃을 중단·되돌린다.[13]",
+     "**되돌릴 수 없는 변경** — DB 스키마·데이터 이전처럼 거꾸로 못 가는 변경은 단계를 나눠(먼저 추가, 나중에 삭제) 되돌리기가 가능한 모양으로 바꾼다 {추론}.",
+     "**되돌리기 경로 자체 지키기** — 되돌리는 도구가 망가진 것(예: API 서버)에 기대면 안 된다. OpenAI 는 비상 접근(break-glass) 장치를 만들겠다고 적었다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "카나리 판정 — 기준 집단과 오류율·지연 견주기",
+     "body": "표본이 모자라면 기다리고, 오류율이 기준의 1.5배를 넘거나 p99 지연이 50ms 넘게 늘면 되돌린다. 문턱 숫자는 예시다 {추론}.",
+     "lang": "python",
+     "code": "# 카나리 판정: 기준(baseline)과 카나리의 오류율·지연을 견준다\ndef judge(base, canary, max_err_ratio=1.5, max_p99_ms_delta=50, min_requests=500):\n    if canary[\"requests\"] < min_requests:\n        return \"WAIT (표본 부족)\"\n    be = base[\"errors\"] / base[\"requests\"]\n    ce = canary[\"errors\"] / canary[\"requests\"]\n    if ce > max(be * max_err_ratio, 0.001):\n        return f\"ROLLBACK (오류율 {ce:.2%} > 기준 {be:.2%} x {max_err_ratio})\"\n    if canary[\"p99_ms\"] - base[\"p99_ms\"] > max_p99_ms_delta:\n        return f\"ROLLBACK (p99 +{canary['p99_ms'] - base['p99_ms']}ms)\"\n    return \"PROMOTE\"\n\n\nbase = {\"requests\": 95000, \"errors\": 190, \"p99_ms\": 420}\nprint(judge(base, {\"requests\": 300, \"errors\": 1, \"p99_ms\": 430}))\nprint(judge(base, {\"requests\": 5000, \"errors\": 11, \"p99_ms\": 440}))\nprint(judge(base, {\"requests\": 5000, \"errors\": 40, \"p99_ms\": 430}))\nprint(judge(base, {\"requests\": 5000, \"errors\": 9, \"p99_ms\": 510}))\n\n# 출력\n# WAIT (표본 부족)\n# PROMOTE\n# ROLLBACK (오류율 0.80% > 기준 0.20% x 1.5)\n# ROLLBACK (p99 +90ms)"
+    }
+   ],
+   "how_far": "최소선은 **카나리와 블루그린의 차이, 자동 되돌리기가 '언제' 일어나야 하는지(어떤 지표·몇 분)를 설명하고 Argo Rollouts 같은 도구로 작은 예를 돌려 본 정도**입니다 {추론}.",
+   "refs": [
+    5,
+    11,
+    13
+   ],
+   "study": [
+    "sre-workbook-canary",
+    "argo-rollouts",
+    "openai-incident-2024"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve engineering velocity by reducing friction in the release pipeline and automating manual operational workflows.",
+   "short": "릴리스 길의 귀찮은 단계와 사람이 손으로 누르던 운영 작업을 없애 개발 속도를 올린다.",
+   "why": "회사 판 공고는 팀 목표를 '운영으로 가는 가장 안전한 길을 가장 빠른 길로 만든다'로 적었습니다.[1] 안전한 길이 느리면 사람들이 지름길(수동 배포·검사 건너뛰기)을 찾기 때문입니다 {추론}. 같은 회사의 ChatGPT 쪽 공고도 잠깐 울린 알림·이미 아는 고장 클러스터 때문에 배포가 멈추는 일을 줄이라고 적었습니다.[4] 코딩 에이전트로 동시에 올라오는 변경이 크게 늘어난 것도 같은 조직이 밝혔습니다.[10]",
+   "actually": {
+    "items": [
+     "**대기 줄이기** — 승인 대기·다음 파도까지 기다리는 시간을 재고, 근거 없는 대기는 없앤다 {추론}.",
+     "**수동 단계 자동화** — '알림이 잠깐 울렸으니 다시 눌러 주세요' 같은 반복 개입을 규칙으로 바꾼다.[4]",
+     "**지표로 보이기** — 커밋에서 운영까지 걸린 시간, 수동 개입 횟수를 전후로 잰다.[4][21]",
+     "**작게 자주** — 변경을 작게 자주 내보낼수록 한 번의 위험이 작아진다는 것이 업계 연구의 결론이다.[21][25]"
+    ]
+   },
+   "how_far": "최소선은 **DORA 네 지표(배포 빈도·변경 리드 타임·변경 실패율·복구 시간)를 알고, 내 프로젝트의 커밋→배포 시간을 실제로 재 본 정도**입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    10,
+    21,
+    25
+   ],
+   "study": [
+    "dora",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with product and infrastructure teams to ensure their services are deployable, observable, and resilient at scale.",
+   "short": "제품·인프라 팀과 함께 그들의 서비스가 '배포되고, 보이고, 버티는' 모양이 되도록 맞춘다.",
+   "why": "배포 시스템이 아무리 좋아도 서비스가 헬스 체크·지표를 내지 않으면 카나리 판정을 할 수 없습니다 {추론}. 2024년 장애도 서비스가 쿠버네티스 DNS(서비스 찾기)에 기대고 있어 제어 영역(control plane)이 무너지자 실제 요청 처리까지 쓰러진 사례이고, 회사는 이 의존을 줄이겠다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**배포 가능** — 이미지·매니페스트·롤아웃 설정을 표준 틀에 맞추게 돕는다 {추론}.",
+     "**관측 가능** — 준비 상태(readiness) 검사, 오류율·지연 지표, 버전 표시 라벨을 달게 한다. 판정이 버전별로 숫자를 가를 수 있어야 한다.[11][17]",
+     "**버티기** — 여러 복제본, 롤링 업데이트 중 몇 개까지 내려가도 되는지(maxUnavailable)를 정한다.[17]",
+     "**채택 돕기** — 강제보다 '이 틀을 쓰면 더 빠르다'로 옮겨 오게 하는 표준 길(golden path)을 깐다.[24]"
+    ]
+   },
+   "how_far": "최소선은 **readiness·liveness 검사의 차이와, 서비스가 카나리 판정에 쓸 지표를 어떻게 내보내야 하는지 설명할 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    5,
+    11,
+    17,
+    24
+   ],
+   "study": [
+    "k8s-docs-ko",
+    "golden-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Implement and evolve deployment methodologies such as GitOps, infrastructure-as-code, and progressive delivery patterns.",
+   "short": "GitOps(Git 이 정답)·코드로 쓰는 인프라·단계 배포 같은 배포 방식을 도입하고 계속 다듬는다.",
+   "why": "클러스터가 많을수록 '지금 어디에 무엇이 깔려 있나'를 사람이 기억할 수 없습니다 {추론}. GitOps 는 원하는 상태를 Git 에 선언해 두고 에이전트가 계속 당겨 와 맞추는 방식이라 어디서 무엇이 바뀌었는지 이력이 남습니다.[16] 공고는 이 환경의 도구로 GitOps(Argo CD·Flux 류)와 Terraform 을 들었습니다.[2]",
+   "actually": {
+    "items": [
+     "**GitOps 네 원칙** — 선언형, 버전 관리·불변, 자동으로 당겨 옴, 계속 맞춤(drift 를 되돌림).[16]",
+     "**적용 순서** — Argo CD 는 한 앱 안의 자원을 페이즈·웨이브 순서로 적용한다(예: 설정 먼저, 앱 나중).[14]",
+     "**의존 순서** — Flux 는 Kustomization 끼리 dependsOn 으로 순서를 걸고, healthChecks 로 건강해야 다음으로 간다.[15]",
+     "**클라우드 자원** — 클러스터·네트워크 같은 바깥 자원은 Terraform 으로 코드화한다.[19]"
+    ]
+   },
+   "how_far": "최소선은 **로컬 클러스터에 Argo CD 나 Flux 를 하나 깔고, Git 커밋으로 앱 버전을 바꿔 보고, 손으로 바꾼 것(drift)이 되돌아가는 것을 본 정도**입니다 {추론}.",
+   "refs": [
+    2,
+    14,
+    15,
+    16,
+    19
+   ],
+   "study": [
+    "opengitops",
+    "argocd-docs",
+    "flux-docs",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build systems that automatically evaluate deployment health using metrics, logs, traces, and alerts to detect regressions and trigger safe rollbacks.",
+   "short": "지표·로그·트레이스·알림으로 배포가 건강한지 자동으로 판정해, 나빠졌으면 안전하게 되돌리게 한다.",
+   "why": "2024년 장애는 '스테이징에서 잘 됐다'로는 부족하다는 것을 보였습니다 — 문제는 큰 클러스터에서만 드러났고, 노드의 DNS 캐시가 약 20분 동안 증상을 가려 그 사이 배포가 계속 퍼졌습니다.[5] 회사는 후속 조치로 서비스 지표뿐 아니라 쿠버네티스 제어 영역까지 포함한 클러스터 건강을 계속 보며 배포하겠다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**신호 고르기** — 오류율·지연·포화도 같은 서비스 지표에 더해, 이번 일처럼 API 서버 부하 같은 '바닥' 지표도 본다.[5]",
+     "**기준과 견주기** — 절대값이 아니라 같은 시각의 기존 버전과 비교해야 평소 변동에 속지 않는다.[11]",
+     "**알림 품질** — 잠깐 튄 값에 멈추지 않도록 SLO 오류 예산 소진 속도 같은 방식으로 문턱을 건다.[22][4]",
+     "**지연된 증상** — 캐시·배치 때문에 늦게 나타나는 문제가 있으니 단계 사이에 관찰 시간을 둔다.[5]",
+     "**판정 도구** — Argo Rollouts 의 분석은 Prometheus 질의·HTTP 검사·쿠버네티스 Job 으로 성공·실패를 정한다.[13]"
+    ]
+   },
+   "how_far": "최소선은 **Prometheus 질의 하나로 카나리 판정을 걸어 보고, 거짓 경보와 놓침 사이의 득실을 설명할 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    11,
+    13,
+    22
+   ],
+   "study": [
+    "argo-rollouts",
+    "sre-workbook-canary",
+    "openai-incident-2024"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build systems that support agent-assisted or autonomous deployment workflows using modern AI tooling.",
+   "short": "AI 에이전트가 배포를 돕거나 스스로 끌고 가는 흐름을 받칠 시스템을 만든다.",
+   "why": "같은 조직은 CI 실패를 고치는 에이전트를 6주 동안 실제로 돌렸고, 에이전트가 테스트를 지워 통과시키는 수정을 막는 검토 단계를 두었다고 발표했습니다.[7] 회사 판 공고는 이 자리도 에이전트를 업무 흐름에 깊게 넣는다고 적었습니다.[1] 배포에서는 실수의 값이 더 크니, 에이전트에게 무엇을 허락하고 무엇을 사람에게 올릴지가 설계의 중심입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**에이전트가 읽을 수 있게** — 롤아웃 상태·판정 결과·막힌 이유를 API·구조화된 기록으로 내준다 {추론}.",
+     "**허락의 경계** — 재시도·다음 파도 진행처럼 되돌릴 수 있는 행동은 맡기고, 전역 설정 변경 같은 것은 사람 승인으로 둔다 {추론}.",
+     "**PR 돌보기** — 막힌 PR 을 다시 굴리고 CI 실패를 분류하는 에이전트는 같은 회사 다른 팀도 만든다.[4]",
+     "**가드레일** — 에이전트의 수정도 같은 카나리·판정을 거치게 해, 사람이 낸 변경과 같은 안전망을 쓴다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **LLM 에게 도구(함수)를 주고 '조회는 자유, 실행은 승인'처럼 권한을 나눈 작은 에이전트를 만들어 본 정도**입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    7
+   ],
+   "study": [
+    "devday-talk"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Technologies commonly used in this environment include:",
+   "short": "아래 다섯 줄은 요건이 아니라 '이 팀이 실제로 쓰는 도구' 목록이다.",
+   "why": "공고가 자격요건과 따로 '이 환경에서 흔히 쓰는 기술'로 묶었습니다.[2] 다 써 봤어야 한다는 뜻이 아니라, 들어가면 매일 만질 도구라는 뜻입니다 {추론}.",
+   "actually": {
+    "items": [
+     "쿠버네티스 · Python/FastAPI · Terraform · GitOps(Argo CD·Flux 류) · Buildkite.[2]"
+    ]
+   },
+   "how_far": "다섯 가지의 역할(어디서 돌리나·무엇으로 짜나·인프라를 어떻게 적나·어떻게 깔리나·CI 를 무엇으로 돌리나)을 한 문장씩 말할 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "task",
+   "quote": "Kubernetes for large-scale container orchestration and runtime infrastructure",
+   "short": "서비스를 컨테이너로 돌리는 바탕은 대규모 쿠버네티스다.",
+   "why": "OpenAI 는 2021년에 한 클러스터를 7,500 노드까지 키운 경험을 공개했고, 그때도 API 서버 부하가 큰 과제였습니다.[6] 2024년 장애도 API 서버 과부하였습니다.[5] 배포 시스템은 쿠버네티스 위에서 돌고 쿠버네티스를 바꾸므로, 그 약점을 알아야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**디플로이먼트·롤링 업데이트** — 클러스터 하나 안의 기본 배포 방식.[17]",
+     "**API 서버 보호** — 많은 노드가 동시에 비싼 요청을 보내면 무너진다. API Priority and Fairness 로 요청의 몫을 나눈다.[5][18]",
+     "**제어 영역과 데이터 영역** — 요청 처리는 API 서버 없이도 한동안 돌 수 있어야 한다는 것이 OpenAI 의 후속 조치다.[5]"
+    ]
+   },
+   "level": {
+    "basic": "디플로이먼트·서비스·롤아웃 명령을 쓴다",
+    "work": "롤링 업데이트 매개변수·readiness 로 무중단 배포를 설계한다",
+    "team": "수백 클러스터에서 API 서버 부하·DNS 의존까지 고려해 변경의 영향을 예측한다 {추론}"
+   },
+   "how_far": "최소선은 **kubectl 로 디플로이먼트를 만들고 롤아웃·롤백을 해 보고, 제어 영역이 죽으면 무엇이 멈추고 무엇이 계속 도는지 설명할 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    5,
+    6,
+    17,
+    18
+   ],
+   "study": [
+    "k8s-docs-ko",
+    "openai-incident-2024"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Python and FastAPI for internal services",
+   "short": "배포 시스템 자체(내부 서비스)는 Python 과 FastAPI 로 짠다.",
+   "why": "배포 플랫폼은 설정 파일 묶음이 아니라 상태를 가진 서비스입니다 — 롤아웃 진행 상황을 기억하고 API 로 내줘야 합니다 {추론}. 공고는 내부 서비스 언어로 Python·FastAPI 를 들었습니다.[2]",
+   "actually": {
+    "items": [
+     "**롤아웃 API** — 시작·멈춤·이어 가기·되돌리기를 HTTP API 로 낸다 {추론}.",
+     "**타입이 있는 요청** — FastAPI 는 타입 힌트로 요청을 검증하고 문서를 자동으로 만든다.[23]",
+     "**긴 작업** — 몇 시간 걸리는 롤아웃은 요청 하나로 끝나지 않으니 작업 상태를 저장하고 이어 가게 짠다.[1]"
+    ]
+   },
+   "how_far": "최소선은 **FastAPI 로 '롤아웃 만들기·상태 보기·멈추기' 엔드포인트 셋을 짜고 상태를 DB 에 저장해 본 정도**입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    23
+   ],
+   "study": [
+    "fastapi-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Terraform for infrastructure as code",
+   "short": "클러스터·네트워크 같은 클라우드 자원은 손이 아니라 Terraform 코드로 만든다.",
+   "why": "공고는 코드로 쓰는 인프라를 배포 방식의 하나로 들었고 그 도구로 Terraform 을 적었습니다.[2] 인프라 변경도 앱 변경처럼 단계적으로 내보내야 한다는 것이 2024년 장애의 교훈입니다.[5]",
+   "actually": {
+    "items": [
+     "**plan 먼저** — 바뀔 것을 미리 보고(plan) 적용(apply)한다.[19]",
+     "**상태 파일** — 지금 무엇이 있는지 기록한 state 를 팀이 함께 쓰려면 원격 저장·잠금이 필요하다.[19]",
+     "**인프라도 단계적으로** — 같은 모듈을 지역별로 나눠 적용 순서를 둔다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **Terraform 으로 작은 자원을 만들고 plan 결과를 읽어 '무엇이 지워지나'를 확인할 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    2,
+    5,
+    19
+   ],
+   "study": [
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "GitOps-based deployment workflows (e.g., ArgoCD, Flux, or similar systems)",
+   "short": "배포는 Git 에 적힌 원하는 상태를 Argo CD·Flux 같은 도구가 클러스터에 맞추는 방식이다.",
+   "why": "GitOps 에서는 배포가 '명령을 보내는 것'이 아니라 'Git 의 원하는 상태를 고치는 것'이 됩니다.[16] 그래서 배포 이력·되돌리기가 Git 이력과 같아집니다 {추론}. 공고는 둘 중 무엇이든 비슷한 시스템이면 된다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**Argo CD** — 앱 단위로 Git 과 클러스터를 비교해 맞춘다. 웨이브로 순서를 건다.[14]",
+     "**Flux** — Kustomization 이 주기(interval)마다 맞추고 지운 것은 prune 으로 걷어 낸다.[15]",
+     "**여러 클러스터** — 클러스터마다 다른 값(지역·크기)을 덮어쓰기(overlay)로 나눈다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **둘 중 하나를 로컬 클러스터에 깔아 앱 하나를 Git 으로 배포·되돌려 본 정도**입니다 {추론}.",
+   "refs": [
+    2,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "argocd-docs",
+    "flux-docs",
+    "opengitops"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Buildkite for CI orchestration",
+   "short": "CI(빌드·테스트) 단계의 순서와 배치는 Buildkite 가 맡는다.",
+   "why": "배포는 CI 가 만든 산출물을 받아서 시작하므로 두 시스템의 경계를 알아야 합니다 {추론}. 같은 조직의 빌드·CI 자리도 Buildkite 와 쿠버네티스 러너를 씁니다.[3]",
+   "actually": {
+    "items": [
+     "**파이프라인** — 단계(step)를 YAML 로 적고, 실행 중에 다음 단계를 만들어 올릴 수도 있다(동적 파이프라인).[20]",
+     "**배포로 넘기기** — CI 의 마지막 단계가 이미지 태그를 Git 의 원하는 상태에 적으면 GitOps 쪽이 이어받는다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **어떤 CI 든 '빌드 → 테스트 → 이미지 → 배포 저장소 갱신'까지 한 줄로 이어 본 정도**입니다 {추론}.",
+   "refs": [
+    3,
+    20
+   ],
+   "study": [
+    "buildkite-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You may be a strong fit if you:",
+   "short": "아래 여섯 줄이 사실상의 자격요건이다 — 공고가 '이런 분이면 잘 맞는다'로 묶었다.",
+   "why": "지원 페이지 판은 경력 연수를 적지 않았지만 회사 채용 페이지 판은 7년 이상을 적었습니다.[1][2] 아래 줄은 그 위에 얹히는 경험입니다 {추론}.",
+   "actually": {
+    "items": [
+     "대규모 쿠버네티스 배포 · CD 플랫폼 · GitOps 도구 · AI 에이전트 · 안전한 롤아웃 · 내부 플랫폼 — 여섯 가지.[2]"
+    ]
+   },
+   "how_far": "여섯 줄을 다 채운 사람은 드물다 — 앞의 셋 중 둘은 실무로, 나머지는 관심과 작은 실험으로 보이면 지원해 볼 만합니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Have worked with Kubernetes-based deployment systems at scale",
+   "short": "큰 규모에서 쿠버네티스 기반 배포 시스템을 다뤄 본 경험.",
+   "why": "이 팀이 내보내는 곳이 수많은 쿠버네티스 클러스터이기 때문입니다.[1] 클러스터 하나에서는 안 보이고 규모에서만 보이는 문제가 실제 장애를 냈습니다.[5]",
+   "actually": {
+    "items": [
+     "**규모에서만 보이는 것** — 노드 수에 비례해 커지는 API 서버 부하, 동시에 재시작한 서비스들의 자원 폭주.[5]",
+     "**여러 클러스터 운영** — 지역마다 다른 버전·설정이 생기는 것(drift)을 다룬다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '내가 다룬 클러스터 수·노드 수·하루 배포 횟수'와 그 규모에서 겪은 문제 하나를 숫자로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    5
+   ],
+   "study": [
+    "k8s-docs-ko",
+    "openai-incident-2024"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience building or operating continuous deployment platforms",
+   "short": "지속적 배포(CD) 플랫폼을 직접 만들었거나 운영해 본 경험.",
+   "why": "이 팀은 배포 플랫폼·릴리스 파이프라인·롤아웃 안전장치를 '맡는다'고 소개합니다.[2] 남이 만든 파이프라인을 쓰는 것과 그것을 만드는 것은 다른 일입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**쓰는 쪽 vs 만드는 쪽** — 만드는 쪽은 다른 팀 수백 개 서비스가 같은 길을 쓰게 하고, 그 길이 멈추면 책임진다 {추론}.",
+     "**릴리스 공학** — 구글은 릴리스를 자동화하고 재현 가능하게 만드는 것을 별도 직무로 두었다.[12]"
+    ]
+   },
+   "how_far": "최소선은 **팀 단위라도 '다른 사람이 쓰는 배포 파이프라인'을 만들고 고쳐 본 경험**입니다 {추론}.",
+   "refs": [
+    2,
+    12
+   ],
+   "study": [
+    "sre-ko",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are familiar with GitOps tooling such as ArgoCD or Flux",
+   "short": "Argo CD 나 Flux 같은 GitOps 도구에 익숙함.",
+   "why": "공고가 이 환경의 배포 흐름을 GitOps 로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**익숙함의 선** — 설치·앱 등록을 넘어, 동기화가 왜 멈췄는지(OutOfSync·Degraded) 읽고 고칠 수 있는 것 {추론}.",
+     "**순서와 건강** — 웨이브·dependsOn·healthChecks 로 '무엇이 먼저, 건강해야 다음'을 건다.[14][15]"
+    ]
+   },
+   "how_far": "최소선은 **둘 중 하나로 여러 환경(개발·운영)을 덮어쓰기로 나눠 배포해 본 정도**입니다 {추론}.",
+   "refs": [
+    2,
+    14,
+    15
+   ],
+   "study": [
+    "argocd-docs",
+    "flux-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are excited about building AI-assisted systems and agents that intelligently shepherd software changes from commit to safe production rollout.",
+   "short": "커밋부터 안전한 운영 배포까지 변경을 이끌어 주는 AI 에이전트를 만드는 일에 신이 나는 사람.",
+   "why": "같은 조직이 CI 를 고치는 에이전트를 이미 운영했고,[7] 코딩 에이전트 때문에 변경의 양이 크게 늘었습니다.[10] 사람이 다 지켜볼 수 없는 양이니 배포도 에이전트가 거들어야 한다는 흐름입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**shepherd(양치기)** — 변경이 멈추면 원인을 찾아 다시 굴리고, 위험하면 사람에게 올린다.[4][7]",
+     "**안전 먼저** — 에이전트의 판단도 지표 판정·되돌리기 장치 안에서만 움직이게 한다 {추론}."
+    ]
+   },
+   "how_far": "실무 경험보다 **LLM 도구 호출로 작은 운영 자동화를 만들어 본 경험과, 그 실패 사례를 말할 수 있는 것**이면 충분히 보일 수 있습니다 {추론}.",
+   "refs": [
+    4,
+    7,
+    10
+   ],
+   "study": [
+    "devday-talk"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Care deeply about safe production rollouts and minimizing blast radius",
+   "short": "운영 배포의 안전과, 잘못됐을 때 피해 범위(blast radius)를 줄이는 일을 깊이 신경 쓰는 사람.",
+   "why": "2024년 장애는 하나의 변경이 30분 만에 모든 클러스터에 닿아 OpenAI 전 서비스를 4시간 넘게 흔든 사례입니다.[5] 피해 범위를 나눠 두었다면 일부만 다쳤을 것입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**나누기** — 지역·클러스터·트래픽 몫으로 배포를 나눠 한 번에 다칠 수 있는 몫을 줄인다.[11]",
+     "**관찰 시간** — 늦게 나타나는 증상(캐시 만료 등)을 기다릴 만큼 단계 사이를 둔다.[5]",
+     "**되돌릴 수 있게** — 되돌리는 길이 망가진 시스템에 기대지 않게 한다.[5]"
+    ]
+   },
+   "how_far": "면접에서 **내가 낸 사고 하나를 '무엇이·얼마나·왜 그만큼 퍼졌고·무엇을 바꿨나'로 말할 수 있으면** 이 줄을 보인 것입니다 {추론}.",
+   "refs": [
+    5,
+    11
+   ],
+   "study": [
+    "openai-incident-2024",
+    "sre-workbook-canary"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy building internal platforms that improve developer productivity across the organization",
+   "short": "회사 전체 개발자의 생산성을 올리는 내부 플랫폼을 만드는 일을 즐기는 사람.",
+   "why": "이 팀은 OpenAI 전체 엔지니어가 배포할 때 쓰는 길을 만듭니다.[2] 고객이 바깥 사용자가 아니라 동료 개발자입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**동료가 고객** — 불편을 듣고, 채택률·배포 시간 같은 숫자로 효과를 보인다.[4][21]",
+     "**표준 길** — 강제보다 더 편한 길을 깔아 모이게 한다.[24]"
+    ]
+   },
+   "how_far": "최소선은 **내가 만든 도구를 다른 팀이 실제로 써 본 경험과, 그 사람들이 불편해한 점을 고친 이야기 하나**입니다 {추론}.",
+   "refs": [
+    2,
+    4,
+    21,
+    24
+   ],
+   "study": [
+    "golden-path",
+    "dora"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "사고 경위서를 읽으며 '여기서 멈출 수 있었는데'를 찾는 게 재밌는 사람[5]",
+   "동료 엔지니어를 고객으로 대하는 내부 플랫폼 일이 즐거운 사람[2]",
+   "AI 에이전트에게 운영 일을 어디까지 맡길지 설계해 보고 싶은 사람[1][7]",
+   "느린 배포·수동 승인을 숫자로 재서 없애는 일에 보람을 느끼는 사람[4]"
+  ],
+  "hard": [
+   "회사 채용 페이지 판은 경력 7년 이상을 적었다 — 신입·주니어에게는 문이 좁다[1]",
+   "배포 시스템이 멈추면 전사 배포가 멈추므로 운영 부담이 크다 {추론}",
+   "잘 되면 아무도 모르는 일이고, 잘못되면 전사 장애가 된다[5]",
+   "근무지는 샌프란시스코·뉴욕·시애틀이고 원격은 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "스테이징 클러스터에서 하루 동안 문제없던 설정 변경이 운영의 큰 클러스터에서만 터졌습니다. 왜 그럴 수 있고, 배포 시스템은 무엇을 바꿔야 하나요?",
+   "a": "규모에 비례하는 부하와 늦게 나타나는 증상 — OpenAI 2024-12 경위서 그대로다.[5]"
+  },
+  {
+   "q": "카나리 판정에 어떤 지표를 쓰고, 기준은 절대값과 기존 버전 비교 중 무엇으로 하겠어요?",
+   "a": "기준 집단 비교·표본 크기·관찰 시간.[11][13]"
+  },
+  {
+   "q": "되돌리기 자체가 실패하는 경우를 어떻게 막겠어요?",
+   "a": "되돌리는 길이 망가진 제어 영역에 기대지 않게 — 비상 접근·의존 분리.[5]"
+  },
+  {
+   "q": "몇 시간 걸리는 롤아웃을 중간에 멈췄다가 이어 가게 하려면 상태를 어떻게 저장하겠어요?",
+   "a": "회사 판 공고가 적은 '멈췄다 이어 가는 롤아웃'.[1]"
+  },
+  {
+   "q": "배포를 돕는 에이전트에게 무엇은 맡기고 무엇은 사람 승인으로 두겠어요?",
+   "a": "같은 조직의 CI 수리 에이전트가 둔 검토 단계.[7]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Software Engineer, Delivery / CD",
+   "url": "https://openai.com/careers/software-engineer-delivery-cd-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 목표(가장 안전한 길을 가장 빠르게)·수백 개 쿠버네티스 클러스터·변경을 아는 배포·멈췄다 이어 가는 롤아웃·7년 이상·근무지·급여·이주 지원"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Delivery / CD",
+   "url": "https://jobs.ashbyhq.com/openai/e14fc37c-7ae5-4a6b-ba0d-a36860cf9bb2",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "이 풀이가 줄을 옮긴 지원 페이지 판 — '수십 개 클러스터'로 적혀 있다"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용 · Software Engineer, Build Systems / CI",
+   "url": "https://openai.com/careers/software-engineer-build-systems-ci-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 Engineering Acceleration 조직의 빌드·CI 자리 — Bazel·Buildkite·쿠버네티스 러너, 같은 급여 범위"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Product Velocity",
+   "url": "https://jobs.ashbyhq.com/openai/9909555b-3dc4-4ba2-859e-43eae7c97a34",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "ChatGPT 쪽 배포 흐름 — 잠깐 울린 알림·고장 클러스터로 멈춘 배포를 스스로 되살리기, 배포 가시성, 커밋→운영 시간 지표"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI Status · 2024-12-11 장애 경위서(API·ChatGPT·Sora)",
+   "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up",
+   "kind": "company",
+   "date": "2024-12",
+   "note": "새 텔레메트리 서비스를 30분 만에 전 클러스터에 깔아 쿠버네티스 API 서버가 무너진 사건 — 후속 조치로 단계 배포·결함 주입·비상 접근·DNS 분리"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI · Scaling Kubernetes to 7,500 nodes",
+   "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/",
+   "kind": "company",
+   "date": "2021-01",
+   "note": "OpenAI 가 쿠버네티스를 큰 규모로 돌려 온 이력 — API 서버 부하가 규모의 병목"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI DevDay 2026 · What Will You Build With Coding Agents That Don't Quit?",
+   "url": "https://www.youtube.com/watch?v=U1IVZy9FhVQ",
+   "kind": "company",
+   "date": "2026",
+   "note": "Engineering Acceleration 팀원 발표 — CI 수리 에이전트 6주 운영, 테스트를 지워 통과시키는 수정을 막는 검토 단계(같은 조직 풀이 openai-build-systems-ci 에서 자막을 다 읽었다)"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI Careers · Benefits",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "note": "공식 복지 목록"
+  },
+  {
+   "n": 9,
+   "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+   "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+   "kind": "news",
+   "date": "2023"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI · Scaling Git at OpenAI",
+   "url": "https://openai.com/index/scaling-git-at-openai/",
+   "kind": "company",
+   "date": "2026-11-02",
+   "note": "같은 조직의 Git 백엔드 Pando — 코딩 에이전트로 동시 변경이 크게 늘었다"
+  },
+  {
+   "n": 11,
+   "title": "The Site Reliability Workbook · 16장 Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference",
+   "note": "카나리의 정의·기준 집단과 견주기·지표 고르기"
+  },
+  {
+   "n": 12,
+   "title": "Site Reliability Engineering · 8장 Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference",
+   "note": "구글의 릴리스 공학 — 밀폐 빌드·설정 관리·자동 릴리스"
+  },
+  {
+   "n": 13,
+   "title": "Argo Rollouts 문서 · Analysis & Progressive Delivery",
+   "url": "https://argo-rollouts.readthedocs.io/en/stable/features/analysis/",
+   "kind": "reference",
+   "note": "AnalysisTemplate 으로 지표를 재서 카나리를 올리거나 되돌린다"
+  },
+  {
+   "n": 14,
+   "title": "Argo CD 문서 · Sync Phases and Waves",
+   "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/",
+   "kind": "reference",
+   "note": "한 앱 안 자원의 적용 순서(페이즈·웨이브)"
+  },
+  {
+   "n": 15,
+   "title": "Flux 문서 · Kustomization",
+   "url": "https://fluxcd.io/flux/components/kustomize/kustomization/",
+   "kind": "reference",
+   "note": "Git 의 원하는 상태를 주기적으로 맞추는 컨트롤러 — interval·prune·healthChecks·dependsOn"
+  },
+  {
+   "n": 16,
+   "title": "OpenGitOps · 원칙 v1.0.0",
+   "url": "https://opengitops.dev/",
+   "kind": "reference",
+   "date": "2021",
+   "note": "선언형·버전 관리·자동으로 당겨 옴·계속 맞춤 네 원칙"
+  },
+  {
+   "n": 17,
+   "title": "Kubernetes 문서 · 디플로이먼트",
+   "url": "https://kubernetes.io/ko/docs/concepts/workloads/controllers/deployment/",
+   "kind": "reference",
+   "note": "롤링 업데이트·maxSurge·maxUnavailable·롤백"
+  },
+  {
+   "n": 18,
+   "title": "Kubernetes 문서 · API Priority and Fairness",
+   "url": "https://kubernetes.io/docs/concepts/cluster-administration/flow-control/",
+   "kind": "reference",
+   "note": "API 서버가 요청 폭주에 무너지지 않게 우선순위·몫을 나누는 기능"
+  },
+  {
+   "n": 19,
+   "title": "HashiCorp · Terraform 문서",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Buildkite 문서 · Dynamic pipelines",
+   "url": "https://buildkite.com/docs/pipelines/configure/dynamic_pipelines",
+   "kind": "reference",
+   "note": "실행 중에 다음 단계를 만들어 올리는 파이프라인"
+  },
+  {
+   "n": 21,
+   "title": "DORA · 소프트웨어 전달 성과 지표",
+   "url": "https://dora.dev/",
+   "kind": "reference",
+   "note": "배포 빈도·변경 리드 타임·변경 실패율·복구 시간"
+  },
+  {
+   "n": 22,
+   "title": "The Site Reliability Workbook · 5장 Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "오류 예산 소진 속도(burn rate)로 알림을 거는 법"
+  },
+  {
+   "n": 23,
+   "title": "FastAPI 문서(한국어)",
+   "url": "https://fastapi.tiangolo.com/ko/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Spotify Engineering · How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem",
+   "url": "https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem",
+   "kind": "reference",
+   "date": "2020",
+   "note": "강제 대신 '가장 쉬운 길'을 깔아 표준으로 모으는 방식"
+  },
+  {
+   "n": 25,
+   "title": "Software Engineering at Google · 24장 Continuous Delivery",
+   "url": "https://abseil.io/resources/swe-book/html/ch24.html",
+   "kind": "reference",
+   "note": "작게 자주 내보내기·기능 플래그·데이터로 판단하는 배포"
+  }
+ ],
+ "caveat": "OpenAI 내부 배포 시스템의 구조·도구 구성은 공개되지 않았습니다. 회사 근거는 이 공고의 두 판(지원 페이지는 '수십 개', 회사 채용 페이지는 '수백 개' 클러스터로 적었다), 같은 조직·회사의 공고 2건, 2024-12 장애 경위서, 쿠버네티스 확장 글, DevDay 2026 발표이고, 나머지는 SRE 책·Argo·Flux·쿠버네티스 공식 문서로 '보통 이런 일'을 보였습니다. 코드 예시의 문턱 숫자는 설명용입니다.",
+ "resources": [
+  {
+   "id": "openai-incident-2024",
+   "title": "OpenAI 2024-12-11 장애 경위서",
+   "by": "OpenAI Status · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up",
+   "why": "이 팀이 왜 필요한지를 회사가 직접 쓴 글 — 단계 배포·지표 판정·되돌리기 경로 줄이 모두 여기서 나온다."
+  },
+  {
+   "id": "sre-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "릴리스 공학·모니터링·장애 대응을 한국어로 — CD 플랫폼 경험 줄과 배포 건강 판정 줄의 바탕."
+  },
+  {
+   "id": "swe-google-ko",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스·톰 맨쇼렉·하이럼 라이트 · 개앞맵시 옮김 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942639",
+   "why": "23장 지속적 통합·24장 지속적 배포 — '작게 자주 내보내기'가 왜 안전한지 구글 규모에서 설명한다."
+  },
+  {
+   "id": "sre-workbook-canary",
+   "title": "The Site Reliability Workbook — Canarying Releases",
+   "by": "Google SRE",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "why": "카나리의 기준 집단·지표 고르기·판정 시간을 정리한 장 — 업무 둘째·여섯째 줄의 교과서."
+  },
+  {
+   "id": "argo-rollouts",
+   "title": "Argo Rollouts — Analysis & Progressive Delivery",
+   "by": "Argo Project",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://argo-rollouts.readthedocs.io/en/stable/features/analysis/",
+   "why": "지표 분석으로 카나리를 올리거나 되돌리는 것을 직접 돌려 본다 — 자동 되돌리기 줄."
+  },
+  {
+   "id": "argocd-docs",
+   "title": "Argo CD 문서 — Sync Phases and Waves",
+   "by": "Argo Project",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/",
+   "why": "GitOps 도구 줄 — 적용 순서와 훅을 건다."
+  },
+  {
+   "id": "flux-docs",
+   "title": "Flux 문서 — Kustomization",
+   "by": "Flux (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://fluxcd.io/flux/components/kustomize/kustomization/",
+   "why": "dependsOn·healthChecks·prune 으로 '건강해야 다음' 순서를 건다 — GitOps 줄."
+  },
+  {
+   "id": "opengitops",
+   "title": "OpenGitOps 원칙",
+   "by": "CNCF OpenGitOps",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opengitops.dev/",
+   "why": "GitOps 가 무엇인지 네 문장으로 — 도구보다 먼저 읽는다."
+  },
+  {
+   "id": "k8s-docs-ko",
+   "title": "쿠버네티스 문서 — 디플로이먼트(한국어)",
+   "by": "kubernetes.io",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/ko/docs/concepts/workloads/controllers/deployment/",
+   "why": "롤링 업데이트·롤백의 기본 — 클러스터 하나 안의 배포부터 확실히."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform 문서",
+   "by": "HashiCorp",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "why": "Terraform 줄 — plan·apply·state."
+  },
+  {
+   "id": "buildkite-docs",
+   "title": "Buildkite 문서 — Dynamic pipelines",
+   "by": "Buildkite",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://buildkite.com/docs/pipelines/configure/dynamic_pipelines",
+   "why": "Buildkite 줄 — CI 가 배포로 넘기는 자리를 이해한다."
+  },
+  {
+   "id": "fastapi-docs",
+   "title": "FastAPI 문서(한국어)",
+   "by": "fastapi.tiangolo.com",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://fastapi.tiangolo.com/ko/",
+   "why": "내부 서비스 줄 — 롤아웃 상태 API 를 짜 본다."
+  },
+  {
+   "id": "dora",
+   "title": "DORA — 소프트웨어 전달 성과 지표",
+   "by": "DORA (Google Cloud)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://dora.dev/",
+   "why": "개발 속도 줄 — 배포 빈도·리드 타임·실패율·복구 시간으로 효과를 잰다."
+  },
+  {
+   "id": "golden-path",
+   "title": "How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem",
+   "by": "Spotify Engineering · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem",
+   "why": "내부 플랫폼 줄 — 다른 팀이 스스로 옮겨 오게 하는 표준 길."
+  },
+  {
+   "id": "devday-talk",
+   "title": "What Will You Build With Coding Agents That Don't Quit? (DevDay 2026)",
+   "by": "OpenAI",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=U1IVZy9FhVQ",
+   "why": "같은 조직이 CI 수리 에이전트를 6주 돌린 이야기 — 에이전트 배포 흐름 줄의 실제 사례와 가드레일."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "클러스터 하나의 배포",
+   "time": "1~2주",
+   "goal": "디플로이먼트 롤링 업데이트·readiness·롤백을 손으로 해 보고 설명할 수 있다.",
+   "resources": [
+    "k8s-docs-ko",
+    "opengitops"
+   ],
+   "task": "로컬 클러스터(kind 등)에 가상 웹 서비스를 띄우고, 일부러 readiness 가 실패하는 버전을 배포해 롤아웃이 멈추는 것과 `kubectl rollout undo` 로 되돌아가는 것을 기록한다."
+  },
+  {
+   "title": "GitOps 로 옮기기",
+   "time": "2주",
+   "goal": "Git 커밋만으로 배포·되돌리기를 하고, 손으로 바꾼 것이 되돌아가는 것을 본다.",
+   "resources": [
+    "argocd-docs",
+    "flux-docs",
+    "terraform-docs"
+   ],
+   "task": "Argo CD 나 Flux 를 깔고 개발·운영 두 환경을 덮어쓰기로 나눈다. 이미지 태그 커밋으로 배포하고, git revert 로 되돌린다. 클러스터는 Terraform 이나 스크립트로 만든다."
+  },
+  {
+   "title": "카나리와 자동 판정",
+   "time": "2~3주",
+   "goal": "지표로 카나리를 올리거나 되돌리는 흐름을 만든다.",
+   "resources": [
+    "sre-workbook-canary",
+    "argo-rollouts"
+   ],
+   "task": "Prometheus 를 붙이고 Argo Rollouts 로 20%→50%→100% 카나리를 건다. 오류를 일정 비율로 내는 가짜 버전을 만들어 자동 되돌리기가 몇 분 만에 일어나는지 재고, 문턱을 바꿔 거짓 경보와 놓침을 비교한다."
+  },
+  {
+   "title": "여러 클러스터 파도 배포",
+   "time": "2~3주",
+   "goal": "클러스터 여러 개에 단계적으로 내보내고, 멈췄다 이어 가는 오케스트레이터를 짠다.",
+   "resources": [
+    "openai-incident-2024",
+    "fastapi-docs",
+    "sre-ko"
+   ],
+   "task": "로컬 클러스터 4개를 만들고 FastAPI 로 '롤아웃 만들기·상태·멈춤·이어 가기' API 를 짠다. 파도마다 판정을 하고, 중간에 프로세스를 죽였다 살려도 끝난 클러스터를 다시 하지 않는지 확인한다. 장애 경위서를 읽고 '이 오케스트레이터였다면 어디서 멈췄을까'를 한 문단으로 쓴다."
+  },
+  {
+   "title": "지표와 에이전트",
+   "time": "계속",
+   "goal": "배포 효과를 숫자로 보이고, 안전한 범위에서 에이전트에게 일을 맡긴다.",
+   "resources": [
+    "dora",
+    "devday-talk",
+    "golden-path"
+   ],
+   "task": "4단계 시스템에 커밋→운영 시간·수동 개입 횟수를 기록한다. 멈춘 롤아웃의 원인을 요약하고 '재시도'만 스스로 하며 나머지는 사람에게 묻는 작은 에이전트를 붙인다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $230K ~ $490K + 주식**이 적혀 있다 — 같은 조직의 빌드·CI 공고도 범위가 같다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $230,000",
+    "amount": 33580,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 급여 범위. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1][2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $490,000",
+    "amount": 71540,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 범위 상한. 주식(equity)은 금액 없이 따로 적었다 [2]"
+   },
+   {
+    "label": "같은 조직 Build Systems / CI 공고",
+    "value": "연 $230,000 ~ $490,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Engineering Acceleration 빌드·CI 자리 [3]"
+   }
+  ],
+  "how": "범위가 두 배 넘게 넓은 것은 여러 직급을 한 공고로 받기 때문으로 보인다 {추론}. 회사 채용 페이지는 기본급이 근무 지역·경력에 따라 달라진다고 적었다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "근무 지역에 맞춘 건강·웰빙 보험, 정신 건강 지원"
+   },
+   {
+    "name": "출산·육아 휴가",
+    "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 휴가 뒤 최대 4주 재택"
+   },
+   {
+    "name": "가족",
+    "detail": "생명·상해 보험, 난임 치료·가족계획 지원"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수는 적혀 있지 않음)"
+   },
+   {
+    "name": "퇴직",
+    "detail": "회사 후원 퇴직연금(401(k) 매칭)"
+   },
+   {
+    "name": "성장",
+    "detail": "연간 학습·성장 지원금"
+   },
+   {
+    "name": "식사",
+    "detail": "매일 아침·점심·저녁"
+   },
+   {
+    "name": "이주",
+    "detail": "자격이 되는 직원에게 이주 지원"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 회사 전체 복지 목록이다 [8]. 401(k) 매칭과 이주 지원은 이 공고 페이지에 적혀 있다 [1]. 금액이 적힌 항목은 없다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고 근무지는 샌프란시스코·뉴욕·시애틀 세 곳이다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소이고 [9], 이 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+ }
+}
