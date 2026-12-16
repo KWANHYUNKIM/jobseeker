@@ -1,0 +1,973 @@
+{
+ "id": "openai-shop-feed-ads-swe",
+ "company": "OpenAI",
+ "role": "Software Engineer, Shop/Feed Ads",
+ "team": "Monetization 팀 — 광고주 상품·여행 피드를 받아 ChatGPT 광고로 배달하는 층",
+ "jobs": [
+  "ats-ashby:OpenAI:4d7145cf-ef4e-4a39-b1ef-b58e4e5c06d2"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "상점이 올린 **상품 목록(피드)을 받아 검사·저장·색인하고, 대화에 맞는 상품을 골라 광고로 배달**하는 시스템 전체를 새로 짓는 자리입니다.[1] 지금 공개된 피드는 SFTP 로 올리는 CSV 와 가격·재고만 빨리 고치는 API 이고[3][4], 호텔 피드가 시범 중입니다.[7]",
+  "env": "ChatGPT 광고는 대화 주제로 고르되 대화는 광고주에게 넘기지 않고, 늘 '스폰서' 표시를 답변과 떼어 붙입니다.[10][22] 샌프란시스코·마운틴뷰 근무, 기본급 연 $347K~$445K(주식 별도)입니다.[1][2]",
+  "oneline": "**쇼핑 광고의 '받기 → 색인 → 후보 뽑기 → 배달'을 혼자 끝까지 설계할 수 있는 시니어 백엔드**. 순위 모델은 Ads ML 이, 광고 모양은 Ad Formats 팀이 맡습니다.[1][20] {추론}"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and build pipelines that ingest, validate, normalize, and refresh merchant product feeds, keeping catalog information accurate and available for serving.",
+   "short": "상점이 보낸 상품 목록 파일을 받아 검사·정리하고, 값이 바뀌면 다시 반영해 광고에 쓸 수 있게 두는 일.",
+   "why": "ChatGPT 광고에는 광고주가 상품 목록(피드)을 올려 두면 그 안의 상품으로 광고를 만드는 '상품 피드 캠페인'이 있습니다.[3] 상품 광고는 이미지와 이동 주소를 상품 행에서 그대로 가져오므로, 피드의 한 칸이 틀리면 광고 화면이 바로 틀립니다.[3] 공고도 이 자리를 광고주 피드(소매·여행)를 광고로 바꾸는 시스템을 이끄는 역할로 적었습니다.[1]",
+   "actually": {
+    "intro": "OpenAI 공개 개발 문서에 드러난 피드 받기 과정입니다.[3][5]",
+    "items": [
+     "**받기** — 광고주가 `POST /v1/feeds` 로 피드를 만들고 SFTP(파일 전송 서버)로 UTF-8 CSV 를 올린다. 한 줄 = 상품 하나 또는 변형(색·크기) 하나.[3]",
+     "**검사** — 필수 칸 9개(item_id·title·description·url·brand·seller_name·image_url·availability·price)와 판매 나라 칸. 재고 값은 다섯 가지(in_stock·out_of_stock·pre_order·backorder·unknown)만 받고, 이상한 값은 그 행을 거절한다.[5]",
+     "**정리(정규화)** — 가격은 `79.99 USD` 꼴(천 단위 쉼표 없음, ISO 통화 코드)인데 빠른 수정 API 는 `{\"amount\": 7999}` 같은 정수 센트 단위다. 두 꼴을 한 표현으로 맞춘다.[3][5]",
+     "**변형 묶기** — 같은 신발의 색·크기는 행마다 item_id 가 다르고 group_id 를 공유한다.[5]",
+     "**비동기 결과** — 파일 전송이 끝났다는 것은 '도착했다'일 뿐이다. 처리 상태(scanning → processing → completed / completed_with_errors / failed)와 받은 행·거절 행·광고 가능 행 수, 진단 코드(missing_required_column·invalid_value 등)를 따로 보여 준다.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "피드 행 검사기 — 문서 규칙 일부를 옮긴 것",
+     "body": "가상 피드 4줄을 필수 칸·재고 값·가격 꼴·할인가 규칙(0보다 크고 정가보다 작고 같은 통화)으로 검사합니다.[5] 진단 코드 이름은 문서의 것을 빌렸고, 빈 칸을 실제로 어떤 코드로 내는지는 문서에 없습니다. 직접 돌린 출력:\n```\nA1 accepted\nA2 [('missing_required_column', 'description')]\nA3 [('invalid_value', 'availability'), ('invalid_value', 'price')]\nA4 [('invalid_value', 'sale_price')]\nrows_accepted 1\n```",
+     "lang": "python",
+     "code": "import csv, io, re\nfrom decimal import Decimal\n\nREQUIRED = [\"item_id\", \"title\", \"description\", \"url\", \"brand\", \"seller_name\",\n            \"image_url\", \"availability\", \"price\"]\nAVAIL = {\"in_stock\", \"out_of_stock\", \"pre_order\", \"backorder\", \"unknown\"}\nPRICE = re.compile(r\"^(\\d+(?:\\.\\d+)?) ([A-Z]{3})$\")\n\ndef check(row):\n    errs = [(\"missing_required_column\", f) for f in REQUIRED if not row.get(f)]\n    if row.get(\"availability\") and row[\"availability\"] not in AVAIL:\n        errs.append((\"invalid_value\", \"availability\"))\n    m = PRICE.match(row.get(\"price\", \"\"))\n    if row.get(\"price\") and not m:\n        errs.append((\"invalid_value\", \"price\"))\n    s = PRICE.match(row.get(\"sale_price\") or \"\")\n    if m and s and not (0 < Decimal(s[1]) < Decimal(m[1]) and s[2] == m[2]):\n        errs.append((\"invalid_value\", \"sale_price\"))\n    return errs\n\ndata = \"\"\"item_id,title,description,url,brand,seller_name,image_url,availability,price,sale_price\nA1,러닝화,가벼운 러닝화,https://s.example/a1,Acme,Acme,https://s.example/a1.jpg,in_stock,89.00 USD,79.00 USD\nA2,러닝화 검정,,https://s.example/a2,Acme,Acme,https://s.example/a2.jpg,in_stock,89.00 USD,\nA3,등산화,튼튼한 등산화,https://s.example/a3,Acme,Acme,https://s.example/a3.jpg,soldout,\"1,200.00 USD\",\nA4,양말,면 양말,https://s.example/a4,Acme,Acme,https://s.example/a4.jpg,in_stock,9.00 USD,12.00 USD\n\"\"\"\nok = 0\nfor row in csv.DictReader(io.StringIO(data)):\n    e = check(row)\n    ok += not e\n    print(row[\"item_id\"], \"accepted\" if not e else e)\nprint(\"rows_accepted\", ok)"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "상품 한 줄이 광고가 되기까지 — 이 자리는 처음부터 끝까지 {추론}[3][4][10]",
+     "steps": [
+      "피드 올리기 · SFTP CSV",
+      "검사·정리 · 행 거절·진단",
+      "카탈로그 저장 · 변형 묶기",
+      "검토 · 승인/보류/거절",
+      "색인 · 찾을 수 있게",
+      "고르기 · 대화와 맞는 상품",
+      "그리기·배달 · 상품 광고 틀"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "피드 형식(어떤 칸이 필수인가)은 공개 명세로 이미 정해져 있습니다.[5] 개발자는 **수백만 줄을 받아도 무너지지 않고, 어느 행이 왜 거절됐는지 광고주가 알 수 있게** 만드는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    10
+   ],
+   "study": [
+    "oa-product-feeds",
+    "oa-feed-spec",
+    "gmc-spec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop scalable catalog storage and indexing systems that make large inventories searchable and reflect changes in product availability, pricing, and attributes.",
+   "short": "많은 상품을 빨리 찾을 수 있게 저장·색인하고, 품절·가격 변화를 색인에 늦지 않게 반영하는 일.",
+   "why": "피드의 상품 목록은 그대로는 '찾을 수 있는' 모양이 아닙니다 — 대화에 맞는 상품을 몇 밀리초 안에 고르려면 미리 색인(책 뒤의 찾아보기 같은 것)이 있어야 합니다.{추론} OpenAI 는 2024년 실시간 분석 DB 회사 Rockset 을 인수하며 그 기술을 검색(retrieval) 인프라에 쓰겠다고 밝혔습니다.[13]",
+   "actually": {
+    "items": [
+     "**두 길로 바뀐다** — 새 상품·다른 칸은 전체 파일을 다시 올리고, 제목·가격·재고만 바뀌면 빠른 수정 API(`PATCH /v1/feeds/{feed_id}/products`)로 보낸다.[3][4]",
+     "**지우기** — '전체 교체' 설정을 켜면 새 전체 파일에 없는 상품을 하루 안에 지운다.[3] 색인에서도 지워져야 한다.{추론}",
+     "**찾는 색인 두 가지** — 낱말로 찾는 역색인(낱말 → 상품 목록)과, 뜻을 숫자 벡터로 바꿔 가까운 것을 찾는 벡터 색인. 벡터 색인은 정확도·속도·메모리를 맞바꾼다(HNSW 는 빠르고 정확하지만 메모리를 많이 쓰고 벡터 지우기를 지원하지 않는다).[18]",
+     "**같은 상품 묶기** — 변형은 group_id 로, 같은 제품은 gtin(바코드 번호, 8·12·13·14자리)·mpn 으로 알아볼 수 있다.[5]"
+    ]
+   },
+   "how_far": "저장소·색인 엔진을 처음부터 만드는 일보다, **어떤 엔진을 어떻게 나누고 바뀐 값이 몇 분 안에 반영되게 할지** 정하는 설계가 중심입니다. {추론}",
+   "refs": [
+    3,
+    4,
+    5,
+    13,
+    18
+   ],
+   "study": [
+    "ir-book",
+    "faiss-wiki",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build search and retrieval systems that efficiently identify relevant, eligible products across merchant catalogs.",
+   "short": "수많은 상점의 상품 중 이 대화에 맞고(relevant) 내보내도 되는(eligible) 후보만 빠르게 골라내는 일.",
+   "why": "ChatGPT 광고는 대화 주제에 맞춰 고르고, 18세 미만·민감한 주제에는 붙이지 않는다고 OpenAI 가 밝혔습니다.[10] 상품 피드 캠페인에서도 광고주가 상품 묶음(product set)과 필터로 쓸 수 있는 상품을 좁히지만, 여럿 중 무엇을 보일지는 문서에 공개되지 않았습니다.[8]",
+   "actually": {
+    "intro": "'맞는가'와 '내보내도 되나'는 따로 걸러집니다.",
+    "items": [
+     "**내보내도 되나(eligible)** — 광고 가능 표시(is_ads_eligible), 검토 승인(approved/pending/rejected), 광고 그룹의 상품 묶음 필터(브랜드 in…, 가격 ≤…), 캠페인의 나라 타기팅.[3][5][8][9]",
+     "**맞는가(relevant)** — 보통은 2단계다. 거대한 목록에서 수백~수천 후보를 빨리 뽑고(후보 생성), 작아진 후보를 더 정밀한 모델로 점수 매겨 몇 개만 고른다(순위).[16][17]",
+     "**재고와 신선도** — 품절이거나 너무 오래 안 갱신된 상품은 후보에서 뺀다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "맞는 것 중 내보내도 되는 것만",
+     "body": "가상 카탈로그 4개에서 낱말이 겹치는 후보를 찾되, 품절과 24시간 넘게 안 갱신된 상품은 뺍니다. 24시간은 예시로 정한 값입니다. 직접 돌린 출력:\n```\n  제외 A2 재고 없음\n  제외 B7 정보가 오래됨 3 days, 0:00:00\n['A1']\n```",
+     "lang": "python",
+     "code": "from datetime import datetime, timedelta\n\nnow = datetime(2026, 12, 16, 12, 0)\ncatalog = {  # item_id: (제목, 재고, 마지막 갱신)\n    \"A1\": (\"가벼운 러닝화\", \"in_stock\", now - timedelta(minutes=5)),\n    \"A2\": (\"러닝화 검정\", \"out_of_stock\", now - timedelta(minutes=2)),\n    \"B7\": (\"트레일 러닝화\", \"in_stock\", now - timedelta(days=3)),\n    \"C3\": (\"러닝 양말\", \"in_stock\", now - timedelta(hours=1)),\n}\nMAX_AGE = timedelta(hours=24)\n\ndef retrieve(query, k=2):\n    words = set(query.split())\n    scored = []\n    for pid, (title, avail, seen) in catalog.items():\n        overlap = len(words & set(title.split()))\n        if overlap == 0:\n            continue\n        if avail != \"in_stock\":\n            print(\"  제외\", pid, \"재고 없음\")\n            continue\n        if now - seen > MAX_AGE:\n            print(\"  제외\", pid, \"정보가 오래됨\", now - seen)\n            continue\n        scored.append((overlap, pid))\n    return [pid for _, pid in sorted(scored, reverse=True)[:k]]\n\nprint(retrieve(\"가벼운 러닝화\"))"
+    }
+   ],
+   "how_far": "실제로는 낱말 겹침이 아니라 벡터·모델로 후보를 뽑습니다.[16] 이 자리는 **순위 모델을 만드는 쪽(Ads ML)이 아니라 후보를 빠르고 빠짐없이 가져오는 시스템** 쪽입니다.[1] {추론}",
+   "refs": [
+    1,
+    3,
+    5,
+    8,
+    9,
+    10,
+    16,
+    17
+   ],
+   "study": [
+    "google-recsys",
+    "youtube-dnn",
+    "ir-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Ads ML to connect product retrieval with ranking models through dependable interfaces, features, and serving infrastructure.",
+   "short": "후보를 뽑는 시스템과 Ads ML 팀의 순위 모델 사이를 믿을 수 있는 인터페이스·입력값(피처)으로 잇는 일.",
+   "why": "2단계 추천에서 뒤쪽 순위 모델은 앞에서 넘긴 후보와 그 상품의 정보(가격·브랜드·재고·평점 같은 피처)만 보고 점수를 냅니다.[16][17] 공고는 순위 모델을 Ads ML 팀과 같이 '믿을 수 있는 운영 시스템'으로 가져오는 일을 요건으로도 다시 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**인터페이스** — 후보 몇 개를 어떤 필드로 넘기나, 시간이 모자라면 무엇을 버리나.{추론}",
+     "**피처** — 상품 피드에는 리뷰 수·별점·배송비·반품 기한 같은 선택 칸이 있다 — 순위 입력으로 쓸 만한 값이다.[5] {추론}",
+     "**학습과 운영이 같은 값을 보게** — 모델을 학습할 때 쓴 값과 실제 서빙 때 받는 값이 어긋나면 성능이 떨어진다.{추론}"
+    ]
+   },
+   "how_far": "모델 구조·학습은 Ads ML 이 정합니다.[1] 개발자는 **모델이 기대하는 값을 제때·같은 뜻으로 건네고, 모델을 바꿔 끼워도 서비스가 멈추지 않게** 합니다. {추론}",
+   "refs": [
+    1,
+    5,
+    16,
+    17
+   ],
+   "study": [
+    "google-recsys",
+    "youtube-dnn"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engineer low-latency, high-throughput ads delivery systems with strong reliability and correctness guarantees.",
+   "short": "질문마다 광고를 고르는 일을 몇십 밀리초 안에, 많은 요청을 한꺼번에, 틀림없이 처리하는 배달 시스템을 만든다.",
+   "why": "ChatGPT 는 주 12억 명이 쓰고[28] 광고는 40개 넘는 나라로 넓어졌습니다.[11] 광고를 고르느라 답이 늦어지면 안 되고, 품절 상품이나 '스폰서' 표시 없는 광고가 나가면 신뢰를 잃습니다.[10][22]",
+   "actually": {
+    "items": [
+     "**늦은 꼬리를 본다** — 평균은 좋아도 100번에 1번(p99)이 느리면 사용자가 느낀다. 그래서 백분위로 잰다.[19]",
+     "**시간 예산** — 후보 뽑기·피처 읽기·순위·필터를 정해진 시간 안에. 넘으면 광고를 빼는 쪽이 낫다.{추론}",
+     "**정확성** — 내보낸 광고의 가격·재고가 상점 페이지와 같아야 한다. 구글 쇼핑은 페이지 값과 다르면 상품을 막거나 자동으로 고친다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균과 p99 는 다르다",
+     "body": "가상 요청 1만 건 중 2% 가 느린 저장소를 만나게 했습니다. 평균은 20ms 근처지만 p99 는 7배쯤 됩니다. 직접 돌린 출력:\n```\n평균  20.4 ms\np50   18.1 ms\np99   135.4 ms\n50ms 넘음 199 건\n```",
+     "lang": "python",
+     "code": "import random, statistics\n\nrandom.seed(7)\n# 광고 요청 1만 건의 응답 시간(ms): 대부분 빠르고 2% 가 느린 저장소를 만난다\nlat = [random.gauss(18, 4) for _ in range(9800)] + [random.gauss(140, 30) for _ in range(200)]\nlat.sort()\np = lambda q: lat[int(len(lat) * q) - 1]\nprint(\"평균  %.1f ms\" % statistics.mean(lat))\nprint(\"p50   %.1f ms\" % p(0.50))\nprint(\"p99   %.1f ms\" % p(0.99))\nprint(\"50ms 넘음 %d 건\" % sum(x > 50 for x in lat))"
+    }
+   ],
+   "how_far": "서빙 시간 목표 숫자는 공개되지 않았습니다. 지원자는 **자기가 만든 서비스의 p99·처리량·장애 때 동작을 숫자로 말할 수 있어야** 합니다. {추론}",
+   "refs": [
+    10,
+    11,
+    15,
+    19,
+    22,
+    28
+   ],
+   "study": [
+    "sre-book",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design real-time event pipelines and distributed storage that support catalog freshness, serving decisions, and downstream feedback.",
+   "short": "가격·재고 변경, 노출·클릭 같은 사건을 실시간으로 흘려 보내 카탈로그를 최신으로, 결과를 다음 결정에 쓰게 하는 일.",
+   "why": "빠른 수정 API 는 받은 즉시 '받았다(accepted)'만 돌려주고, 광고에 실제로 반영됐는지는 따로 지켜봐야 합니다.[4] 클릭·전환 같은 결과도 광고주 보고서와 다음 순위 결정으로 흘러가야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**변경 흐름** — 가격·재고 수정 → 카탈로그 저장소 → 색인 → 서빙 캐시까지 차례로 퍼진다. 단계마다 늦어질 수 있다.[4] {추론}",
+     "**피드백 흐름** — 노출·클릭·전환 사건을 모아 보고서와 학습 데이터로 보낸다.{추론}",
+     "**같은 사건 두 번** — 재시도로 같은 사건이 두 번 오면 한 번만 세야 한다(멱등성). 이 일은 분산 시스템 교과서의 단골 주제다.[23]"
+    ]
+   },
+   "how_far": "스트림 도구(Kafka 등)를 쓴 경험보다 **'언제까지 반영되나'를 약속하고 재는 설계**가 핵심입니다. {추론}",
+   "refs": [
+    4,
+    23
+   ],
+   "study": [
+    "ddia",
+    "oa-delta-feeds"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build observability and quality controls to detect feed errors, stale inventory, indexing delays, and serving issues.",
+   "short": "피드 오류·낡은 재고·색인 지연·서빙 문제를 사람이 알기 전에 잡아내는 측정·경보·품질 검사를 만든다.",
+   "why": "피드 처리는 비동기라 '올렸다'와 '반영됐다' 사이가 깁니다 — 문서도 업로드 상태와 진단을 따로 확인하라고 합니다.[3][4] 구글 쇼핑은 자동 갱신이 하루에 여러 번 바뀌는 가격을 못 따라갈 수 있고, 어긋남이 너무 많으면 자동 갱신을 멈춘다고 적었습니다.[15]",
+   "actually": {
+    "intro": "잴 만한 것들입니다. {추론}",
+    "items": [
+     "**피드 오류** — 업로드마다 거절 행 비율, 진단 코드별 개수. 거절이 갑자기 늘면 경보.[3]",
+     "**낡은 재고** — 상품마다 마지막 갱신 뒤 지난 시간, 광고 값과 상점 페이지 값 불일치율.[15]",
+     "**색인 지연** — 수정을 받은 시각과 서빙에 반영된 시각의 차이.",
+     "**서빙** — 응답 시간 백분위·오류율·빈 응답(광고 없음) 비율.[19]"
+    ]
+   },
+   "how_far": "모니터링의 기본(무엇을 재고 언제 사람을 깨우나)은 구글 SRE 책이 표준처럼 쓰입니다.[19] 이 자리는 거기에 **피드·카탈로그 고유의 품질 지표**를 더하는 일입니다. {추론}",
+   "refs": [
+    3,
+    4,
+    15,
+    19
+   ],
+   "study": [
+    "sre-book",
+    "gmc-auto-updates"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define technical direction and drive complex projects from early prototypes through production deployment and operation.",
+   "short": "새 영역이라 무엇을 어떻게 만들지 방향을 정하고, 시제품부터 실제 운영까지 직접 끌고 간다.",
+   "why": "Monetization 팀은 새로 생긴 조직이고 빈 땅(greenfield)에서 시제품·실험·반복 배포로 빠르게 움직인다고 공고가 적었습니다.[1] 상품 피드 다음에 호텔 피드가 시범(제한 베타)으로 열리는 등 형식이 계속 늘고 있습니다.[7]",
+   "actually": {
+    "items": [
+     "**작게 시작해 넓히기** — 호텔 피드 베타는 전체 파일만 받고, 날짜별 요금·빠른 수정 API 는 아직 뺐다.[7]",
+     "**나라 넓히기** — 표준 상품 피드는 지금 미국을 대상으로 한다.[5] 광고는 40개 넘는 나라에서 판다.[11]",
+     "**파트너 연동** — Shopify 상점은 이미 연결된 Shopify Catalog 로 바로 광고를 돌린다.[12]"
+    ]
+   },
+   "how_far": "공고는 이 자리에 쇼핑·여행·피드 광고의 구조와 로드맵을 정하는 일까지 맡긴다고 적었습니다.[1] 신입·주니어 자리가 아닙니다.",
+   "refs": [
+    1,
+    5,
+    7,
+    11,
+    12
+   ],
+   "study": [
+    "oa-product-feeds",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operate systems with high engineering rigor through testing, monitoring, privacy and security reviews, and strong operational practices.",
+   "short": "시험·모니터링·개인정보·보안 검토를 거쳐 운영한다 — 광고는 사용자의 대화 옆에 붙기 때문이다.",
+   "why": "OpenAI 는 광고가 답변을 바꾸지 않고, 대화 내용을 광고주에게 넘기지 않으며, 광고주는 집계 결과만 받는다고 약속했습니다.[10][22] 이 약속은 시스템이 지켜야 하는 규칙입니다.{추론}",
+   "actually": {
+    "items": [
+     "**개인정보** — 대화 주제로 고르되 대화 자체는 광고주에게 가지 않게.[10]",
+     "**보안** — 광고주 피드는 바깥에서 들어오는 파일이다. SFTP 접근은 피드마다 따로 비밀번호·SSH 키로 연다.[3]",
+     "**운영** — 사고 대응·사후 검토·당직 같은 습관.[19]"
+    ]
+   },
+   "refs": [
+    3,
+    10,
+    19,
+    22
+   ],
+   "study": [
+    "sre-book",
+    "oa-ads-principles"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have extensive experience building and operating large-scale distributed systems, with direct ownership of product ads retrieval, ranking infrastructure, or delivery.",
+   "short": "큰 분산 시스템을 만들고 운영해 봤고, 그중 상품 광고의 후보 뽑기·순위 인프라·배달 중 하나를 직접 맡아 봤어야 한다.",
+   "why": "업무 3~5줄(후보 뽑기·순위 연결·배달)이 그대로 요건이 됐습니다.[1] 같은 조직의 다른 개발 공고(광고 형식·광고 관리 화면)는 '7년 이상'을 적었는데 이 공고는 연차 대신 '직접 맡아 본 경험'을 적었습니다.[1][20][26]",
+   "how_far": "'직접 소유(direct ownership)'라 팀원으로 거든 것보다 **한 부분을 설계·운영 책임자로 맡아 본 경험**을 묻는 말입니다. {추론}",
+   "refs": [
+    1,
+    20,
+    26
+   ],
+   "study": [
+    "ddia",
+    "google-recsys"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand merchant feeds and shopping systems, including how catalog quality, product availability, and freshness affect relevance and ads performance.",
+   "short": "상점 피드와 쇼핑 시스템을 알고, 카탈로그 품질·재고·신선도가 광고 성과를 어떻게 바꾸는지 설명할 수 있어야 한다.",
+   "why": "피드 품질이 곧 광고 품질입니다 — 제목·설명이 빈약하면 맞는 대화에 안 걸리고, 품절 상품 광고는 클릭해도 못 산다.{추론} 구글 쇼핑은 가격·재고가 상점 페이지와 다르면 상품을 막거나 페이지 값으로 고친다.[15]",
+   "actually": {
+    "items": [
+     "**구글 쇼핑 피드** — 필수 칸 id·title·description·link·image_link·availability·price, 미국·캐나다 밖에서는 가격에 부가세 포함.[14]",
+     "**OpenAI 피드와 비교** — 필수 칸 이름이 조금 다르다(link → url, image_link → image_url), 재고 값에 unknown 이 더 있다.[5][14]",
+     "**페이지가 진실** — OpenAI 문서도 피드는 찾기용이고 사용자가 사려 할 때는 상점 사이트가 지금 값을 다시 확인한다고 적었다.[6]"
+    ]
+   },
+   "refs": [
+    5,
+    6,
+    14,
+    15
+   ],
+   "study": [
+    "gmc-spec",
+    "gmc-auto-updates",
+    "oa-feed-spec"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have built systems for shopping or product ads at platforms such as Google Shopping, YouTube, Amazon, or a comparable environment.",
+   "short": "구글 쇼핑·유튜브·아마존 같은 곳에서 쇼핑·상품 광고 시스템을 만들어 본 사람을 찾는다.",
+   "why": "공고 본문도 같은 곳을 다시 들며, 이 자리가 상품 광고의 후보 뽑기·순위·배달을 직접 해 본 사람에게 맞는다고 적었습니다.[1] 바닥부터 짓는 자리라 같은 문제를 이미 풀어 본 사람을 찾는 것입니다.{추론}",
+   "how_far": "'비슷한 환경(comparable)'이 붙어 있어, 쿠팡·네이버쇼핑 같은 국내 쇼핑 광고 경험도 설명하기에 따라 해당됩니다. {추론} 다음 줄이 이 경험이 없는 사람의 대안 경로입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": [
+    "gmc-spec",
+    "youtube-dnn"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Alternatively, have operated at Senior Staff-level scope or above, leading the architecture and delivery of large-scale catalogs, search and indexing platforms, ads serving, or related backend systems.",
+   "short": "쇼핑 광고 경험이 없으면, 큰 카탈로그·검색 색인·광고 서빙 같은 백엔드의 설계를 시니어 스태프급 이상으로 이끈 경험으로 대신한다.",
+   "why": "공고는 시니어 스태프급 이상으로 대규모 카탈로그·검색·색인·광고 서빙을 깊게 맡아 본 개발자도 환영한다고 따로 적었습니다.[1] 쇼핑 도메인보다 시스템 규모를 다뤄 본 경험을 같은 무게로 본다는 뜻입니다.{추론}",
+   "how_far": "'시니어 스태프'는 보통 여러 팀에 걸친 기술 방향을 정하는 단계입니다. 회사마다 등급 이름이 달라 **맡았던 범위(팀 수·시스템 크기·결정)를 숫자로** 설명하는 편이 낫습니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ir-book",
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have built low-latency, high-throughput services and data pipelines with demanding reliability and correctness requirements.",
+   "short": "빠르고 많이 처리하면서도 틀리면 안 되는 서비스와 데이터 파이프라인을 만들어 봤어야 한다.",
+   "why": "업무 1줄(피드 파이프라인)과 5줄(배달 시스템)을 한 사람이 맡기 때문입니다.[1] 한쪽은 몇백만 줄을 꼼꼼히, 다른 쪽은 한 요청을 몇십 밀리초에 처리합니다.{추론}",
+   "level": {
+    "basic": "응답 시간 백분위(p50·p99)·처리량을 재고 읽기, 재시도와 시간 제한",
+    "work": "캐시·일괄 처리·비동기 큐, 멱등한 쓰기, 부분 실패 다루기",
+    "team": "수정이 서빙까지 닿는 시간을 약속하고 재기, 피드 수백만 줄 재처리와 실시간 수정의 충돌 다루기 {추론}"
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "ddia",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can reason across ingestion, storage, indexing, retrieval, ranking, and serving, and make thoughtful tradeoffs between freshness, relevance, latency, and cost.",
+   "short": "받기부터 서빙까지 전 단계를 한눈에 보고, 신선도·관련성·응답 속도·비용 중 무엇을 얼마나 내줄지 정할 수 있어야 한다.",
+   "why": "네 가지는 서로 당깁니다 — 색인을 자주 다시 만들면 신선하지만 비싸고, 후보를 많이 뽑으면 관련성은 좋아지지만 느려집니다.{추론} 벡터 색인도 정확도를 조금 내주고 10배 빠르거나 10배 적은 메모리를 얻는 식으로 고른다.[18]",
+   "actually": {
+    "intro": "맞바꾸기의 예입니다.",
+    "items": [
+     "**신선도 ↔ 비용** — 바뀐 칸만 빠른 수정 API 로, 나머지는 전체 파일로 — OpenAI 피드도 두 길을 둔다.[3][4]",
+     "**관련성 ↔ 속도** — 후보는 가벼운 방법으로 넓게, 순위는 무거운 모델로 좁게.[16][17]",
+     "**속도 ↔ 메모리** — HNSW(빠름·메모리 많이) 대 압축 색인(PQ, 메모리 적음·근사 오차 큼, 다시 매기기 필요).[18]"
+    ]
+   },
+   "refs": [
+    3,
+    4,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "faiss-wiki",
+    "google-recsys",
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable partnering with machine-learning teams to bring ranking models and signals into dependable production systems.",
+   "short": "ML 팀이 만든 순위 모델과 신호를 실제 서비스에 안전하게 올리는 일을 같이 할 수 있어야 한다.",
+   "why": "업무 4줄(Ads ML 과 순위 모델 잇기)의 요건판입니다.[1] 2단계 추천은 후보 생성과 순위가 서로 다른 모델이라 두 팀의 경계가 생깁니다.[16]",
+   "how_far": "모델을 직접 학습시키지 않아도 됩니다.[1] {추론} 다만 피처가 무엇이고 학습 때와 서빙 때 값이 왜 같아야 하는지는 설명할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "google-recsys",
+    "youtube-dnn"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can define technical direction in an ambiguous 0→1 environment and independently drive complex work across teams.",
+   "short": "정해진 것이 거의 없는 새 사업(0→1)에서 기술 방향을 스스로 정하고 여러 팀에 걸친 일을 혼자 끌고 갈 수 있어야 한다.",
+   "why": "공고는 이 자리가 복잡한 시스템을 독립적으로 맡고 쇼핑·여행·피드 광고의 구조와 로드맵을 같이 정한다고 적었습니다.[1] Ads ML·Ads Delivery·제품·디자인·리서치가 함께 일하는 상대로 적혀 있습니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": [
+    "oa-product-feeds"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Communicate clearly and make technical decisions grounded in user value, merchant experience, and long-term system health.",
+   "short": "사용자 가치·상점(광고주) 경험·시스템의 장기 건강을 근거로 기술 결정을 내리고 분명하게 설명할 수 있어야 한다.",
+   "why": "이 시스템에는 손님이 셋입니다 — ChatGPT 사용자(광고가 답을 해치지 않아야), 상점(피드가 왜 거절됐는지 알아야), 그리고 앞으로 계속 고칠 개발자.[3][22] {추론}",
+   "actually": {
+    "items": [
+     "**사용자** — 광고는 답변과 분리되고 늘 '스폰서'로 표시된다.[10]",
+     "**상점** — 업로드마다 받은 행·거절 행·진단 코드를 돌려준다.[3]"
+    ]
+   },
+   "refs": [
+    3,
+    10,
+    22
+   ],
+   "study": [
+    "oa-ads-principles",
+    "oa-product-feeds"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "구글 쇼핑·아마존·쿠팡 같은 곳에서 상품 피드나 상품 광고 서빙을 만들어 본 사람[1]",
+   "'올렸는데 왜 반영이 안 되나'를 숫자로 추적하는 게 즐거운 사람[3][4]",
+   "검색 색인·벡터 검색의 맞바꾸기를 직접 재 본 사람[18]",
+   "새 사업을 시제품부터 운영까지 끌고 가고 싶은 사람[1]"
+  ],
+  "hard": [
+   "경력 연차는 없지만 '직접 소유한 경험' 또는 '시니어 스태프급 이상'을 요구한다 — 사실상 고경력 자리다[1]",
+   "순위 모델을 직접 만들고 싶은 ML 엔지니어에게는 범위가 다르다 — 모델은 Ads ML 몫이다[1]",
+   "수집된 근무지 표기는 '(Remote)'지만 본문은 샌프란시스코·마운틴뷰 근무와 이주 지원을 적었다 — 지원 때 확인한다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "피드 파일을 받았다는 것과 광고에 반영됐다는 것을 어떻게 구분해 보여 주겠어요?",
+   "a": "업로드 상태·진단과 빠른 수정 API 의 accepted 가 '받음'일 뿐이라는 문서 내용.[3][4]"
+  },
+  {
+   "q": "가격이 하루에 여러 번 바뀌는 상점의 광고가 틀린 가격을 보이지 않게 하려면?",
+   "a": "구글 쇼핑 자동 갱신의 한계와 페이지 대조.[15]"
+  },
+  {
+   "q": "수천만 상품에서 이 대화에 맞는 상품 10개를 50ms 안에 고르려면 어떤 단계로 나누겠어요?",
+   "a": "후보 생성 → 순위 → 다시 매기기.[16][17]"
+  },
+  {
+   "q": "HNSW 와 IVF-PQ 중 무엇을 고르겠어요? 상품이 자주 지워진다면?",
+   "a": "메모리·정확도·지우기 지원의 맞바꾸기.[18]"
+  },
+  {
+   "q": "변형(색·크기)이 있는 상품은 피드와 색인에서 어떻게 다루겠어요?",
+   "a": "item_id 와 group_id.[5]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Software Engineer, Shop/Feed Ads",
+   "url": "https://jobs.ashbyhq.com/openai/4d7145cf-ef4e-4a39-b1ef-b58e4e5c06d2",
+   "kind": "posting",
+   "date": "2026-12-09 수집",
+   "note": "이 공고 — 팀 소개(Monetization)·역할(광고주 피드 → 광고)·업무 9줄·이런 사람 9줄·샌프란시스코·마운틴뷰·이주 지원"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "Shop/Feed Ads $347K~$445K·Ad Formats 같음·Ads Integrity $293K~$385K — 같은 회사 다른 풀이(Ad Formats)가 이날 읽은 값"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI Ads 개발 문서 · Product feeds",
+   "url": "https://developers.openai.com/ads/product-feeds",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "POST /v1/feeds·SFTP·CSV, 업로드 상태·진단 코드·받은/거절/광고 가능 행, 전체 교체(하루 안 삭제), 검토 상태, 상품 묶음 필터, product_ad_template"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI Ads 개발 문서 · Delta Feeds API",
+   "url": "https://developers.openai.com/ads/delta-feeds",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "PATCH 로 제목·가격(정수 소단위)·재고만, 기존 상품만, accepted = 처리 접수일 뿐 비동기"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI Developers · Product feed schema",
+   "url": "https://developers.openai.com/commerce/specs/feed",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "필수 9칸·재고 값 5개·가격 꼴·할인가 규칙·group_id·gtin·선택 칸(리뷰·별점·배송·반품), 표준 업로드는 미국 대상"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI Developers · Submit product feeds",
+   "url": "https://developers.openai.com/commerce/guides/submit-product-feeds",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "올리는 방법(직접·HTTPS 주소·SFTP), item_id 유지, 피드는 찾기용 — 살 때는 상점이 지금 값을 다시 확인"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI Ads 개발 문서 · Hotel property feeds (limited beta)",
+   "url": "https://developers.openai.com/ads/hotel-feeds",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "승인된 시범 광고주만, 숙소 한 줄, 전체 파일만, 날짜별 요금·빠른 수정 없음"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI Ads 개발 문서 · Campaign targeting",
+   "url": "https://developers.openai.com/ads/campaign-targeting",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "상품 묶음은 쓸 상품을, 타기팅은 사용자를 고른다. 여럿 중 무엇을 보일지는 공개 안 됨"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI Ads 개발 문서 · API overview",
+   "url": "https://developers.openai.com/ads/api-overview",
+   "kind": "company",
+   "date": "2026-12-16 확인",
+   "note": "광고 계정 > 캠페인 > 광고 그룹 > 광고, 상품 피드 관리, 분당 600/1,200 요청"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI · Testing ads in ChatGPT",
+   "url": "https://openai.com/index/testing-ads-in-chatgpt/",
+   "kind": "company",
+   "date": "2026-02-09 (이후 갱신)",
+   "note": "대화 주제로 고름, 스폰서 표시·분리, 광고주는 집계만, 18세 미만·민감 주제 제외 — 같은 회사 다른 풀이에서 읽은 것"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI · A milestone in expanding access to AI (ChatGPT Ads)",
+   "url": "https://openai.com/index/expanding-access-to-ai-with-chatgpt-ads/",
+   "kind": "company",
+   "date": "2026-08-31",
+   "note": "연환산 매출 10억 달러(200일 안)·광고주 수만·40개국 넘게·상품 피드 언급"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI · Reimagining advertising with AI",
+   "url": "https://openai.com/index/reimagining-advertising-with-ai/",
+   "kind": "company",
+   "date": "2026-09-16",
+   "note": "Shopify 가 첫 이커머스 파트너, Shopify Catalog 로 상품이 이미 연결"
+  },
+  {
+   "n": 13,
+   "title": "OpenAI · OpenAI acquires Rockset",
+   "url": "https://openai.com/index/openai-acquires-rockset/",
+   "kind": "company",
+   "date": "2024-06-21",
+   "note": "실시간 분석 DB, 검색(retrieval) 인프라에 쓰겠다고"
+  },
+  {
+   "n": 14,
+   "title": "Google Merchant Center · Product data specification",
+   "url": "https://support.google.com/merchants/answer/7052112",
+   "kind": "reference",
+   "note": "다른 회사의 공개 문서 — 쇼핑 피드 필수 칸·재고 값·가격 규칙"
+  },
+  {
+   "n": 15,
+   "title": "Google Merchant Center · About automatic item updates",
+   "url": "https://support.google.com/merchants/answer/3246284",
+   "kind": "reference",
+   "note": "다른 회사의 공개 문서 — 상점 페이지로 가격·재고 고치기, 하루 여러 번 바뀌면 못 따라감, 어긋남 많으면 중단·상품 거절"
+  },
+  {
+   "n": 16,
+   "title": "Covington·Adams·Sargin · Deep Neural Networks for YouTube Recommendations",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "RecSys 2016 — 후보 생성 모델과 순위 모델의 2단계"
+  },
+  {
+   "n": 17,
+   "title": "Google for Developers · Recommendation systems overview",
+   "url": "https://developers.google.com/machine-learning/recommendation/overview/types",
+   "kind": "reference",
+   "note": "후보 생성(수십억 → 수백~수천) → 점수 → 다시 매기기"
+  },
+  {
+   "n": 18,
+   "title": "Faiss wiki · Guidelines to choose an index",
+   "url": "https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index",
+   "kind": "reference",
+   "note": "Flat·IVF·HNSW·PQ 의 정확도·속도·메모리 맞바꾸기, HNSW 는 지우기 미지원"
+  },
+  {
+   "n": 19,
+   "title": "Google · Site Reliability Engineering (무료 공개판)",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "다른 곳의 공개 문서 — 백분위 지연·모니터링·당직·사후 검토"
+  },
+  {
+   "n": 20,
+   "title": "OpenAI 채용 · Software Engineer, Ad Formats",
+   "url": "https://jobs.ashbyhq.com/openai/0b212a4a-6709-4da8-b59d-283a9bbf812e",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 조직 — 광고 모양을 그리는 자리, 7년 이상"
+  },
+  {
+   "n": 21,
+   "title": "OpenAI 채용 · Software Engineer, Ads Integrity",
+   "url": "https://jobs.ashbyhq.com/openai/596e543a-0ab9-471e-a1ff-40fd55c74fce",
+   "kind": "posting",
+   "date": "2026-09",
+   "note": "같은 조직의 무결성 자리 — 급여 비교"
+  },
+  {
+   "n": 22,
+   "title": "OpenAI · Our approach to advertising and expanding access to ChatGPT",
+   "url": "https://openai.com/index/our-approach-to-advertising-and-expanding-access/",
+   "kind": "company",
+   "date": "2026-01-16",
+   "note": "광고 원칙 — 답변 독립·대화 비공개·선택권"
+  },
+  {
+   "n": 23,
+   "title": "데이터 중심 애플리케이션 설계",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "kind": "reference",
+   "date": "2018",
+   "note": "마틴 클레프만, 위키북스 — 스트림 처리·멱등성·일관성"
+  },
+  {
+   "n": 24,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "캘리포니아 급여 범위 공개 의무"
+  },
+  {
+   "n": 25,
+   "title": "OpenAI · Careers (복리후생)",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 26,
+   "title": "OpenAI 채용 · Software Engineer, Ads Manager",
+   "url": "https://jobs.ashbyhq.com/openai/5a4eed17-29d5-41cb-856e-09bfdaffe017",
+   "kind": "posting",
+   "date": "2026-05",
+   "note": "같은 조직 — 광고주 화면·API, 7년 이상"
+  },
+  {
+   "n": 27,
+   "title": "OpenAI · Terms of Use (회사 주소)",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "date": "2026-01-01"
+  },
+  {
+   "n": 28,
+   "title": "OpenAI · Building advertising for the way people use AI (새 광고 형식과 측정)",
+   "url": "https://openai.com/index/new-chatgpt-ads-format-and-measurement/",
+   "kind": "company",
+   "date": "2026-10-05",
+   "note": "ChatGPT 주 12억 명 — 같은 회사 다른 풀이(Ad Formats)에서 읽은 것"
+  }
+ ],
+ "caveat": "Shop/Feed Ads 팀의 내부 구조(카탈로그 저장소·색인 엔진·서빙 시간 목표·순위 방식)는 공개되지 않았습니다. 회사 근거는 이 공고, 같은 광고 조직의 공고, OpenAI 광고 글, 그리고 **공개 개발 문서의 피드 받기 과정(SFTP·빠른 수정 API·업로드 상태·진단·상품 묶음·호텔 베타)**입니다 — 이 팀이 만드는 것의 겉면이라 '실제로는' 칸의 주된 근거로 썼습니다. 후보 생성·순위·벡터 색인의 '보통 이런 것'은 구글 쇼핑·유튜브 논문·Faiss 문서로 보였고 문장마다 밝혔습니다. 이 팀의 발표 영상은 찾지 못했습니다. 코드 예시의 숫자는 가상이고 직접 돌려 출력을 확인했습니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "oa-product-feeds",
+   "title": "OpenAI Ads 문서 · Product feeds",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.openai.com/ads/product-feeds",
+   "why": "업무 1줄 그 자체 — 피드를 만들고 올리고, 처리 상태·진단·검토·상품 묶음까지 이 팀이 광고주에게 보이는 겉면을 끝까지 읽는다."
+  },
+  {
+   "id": "oa-feed-spec",
+   "title": "OpenAI Developers · Product feed schema",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.openai.com/commerce/specs/feed",
+   "why": "업무 1·2줄 — 필수 칸·재고 값·가격 꼴·변형 묶기 규칙. 검사기를 짤 때 그대로 옮길 규칙서."
+  },
+  {
+   "id": "oa-delta-feeds",
+   "title": "OpenAI Ads 문서 · Delta Feeds API",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/ads/delta-feeds",
+   "why": "업무 6줄 — 가격·재고만 빨리 고치는 길과 '접수 ≠ 반영'의 차이."
+  },
+  {
+   "id": "oa-ads-principles",
+   "title": "OpenAI · Our approach to advertising and expanding access to ChatGPT",
+   "by": "OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/our-approach-to-advertising-and-expanding-access/",
+   "why": "업무 9줄·요건 마지막 줄 — 광고 시스템이 지켜야 할 약속(답변 독립·대화 비공개)."
+  },
+  {
+   "id": "gmc-spec",
+   "title": "Google Merchant Center · Product data specification",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://support.google.com/merchants/answer/7052112",
+   "why": "요건 '상점 피드 이해' — 업계에서 가장 널리 쓰이는 쇼핑 피드 규격. OpenAI 피드와 나란히 놓고 칸을 비교한다."
+  },
+  {
+   "id": "gmc-auto-updates",
+   "title": "Google Merchant Center · About automatic item updates",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://support.google.com/merchants/answer/3246284",
+   "why": "업무 7줄 — 피드 값과 상점 페이지 값이 어긋날 때 큰 쇼핑 광고가 실제로 어떻게 대처하나."
+  },
+  {
+   "id": "google-recsys",
+   "title": "Recommendation Systems (Machine Learning 강좌)",
+   "by": "Google for Developers",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/machine-learning/recommendation",
+   "why": "업무 3·4줄 — 후보 생성·점수·다시 매기기 3단계와 임베딩. 짧고 무료."
+  },
+  {
+   "id": "youtube-dnn",
+   "title": "Deep Neural Networks for YouTube Recommendations",
+   "by": "Covington·Adams·Sargin · RecSys 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "why": "요건 '상품 광고 후보 뽑기·순위' — 2단계 구조를 실제 대규모 서비스에서 어떻게 나눴는지 읽는 고전 논문."
+  },
+  {
+   "id": "faiss-wiki",
+   "title": "Faiss wiki · Guidelines to choose an index",
+   "by": "Meta (facebookresearch)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index",
+   "why": "업무 2줄·요건 '맞바꾸기' — 벡터 색인을 정확도·속도·메모리로 고르는 실제 기준."
+  },
+  {
+   "id": "ir-book",
+   "title": "Introduction to Information Retrieval",
+   "by": "Manning·Raghavan·Schütze · Cambridge University Press · 2008",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nlp.stanford.edu/IR-book/",
+   "why": "업무 2·3줄 — 역색인·색인 갱신·순위 매기기의 기초. 저자가 온라인판을 공개했다. 앞 1~6장부터."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "업무 5·6줄·요건 '분산 시스템' — 복제·파티셔닝·스트림 처리·멱등성. 이 자리 면접의 공통 바탕."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (무료 공개판)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "업무 7·9줄 — 무엇을 재고 언제 경보를 울리나, 백분위 지연, 사후 검토."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "피드 읽기",
+   "time": "1주",
+   "goal": "OpenAI·구글 쇼핑 피드의 칸·재고 값·가격 규칙과 '받음 ≠ 반영'을 설명할 수 있다.",
+   "resources": [
+    "oa-product-feeds",
+    "oa-feed-spec",
+    "gmc-spec"
+   ],
+   "task": "두 피드 규격의 필수 칸을 표 하나로 맞대고, 위 검사기를 변형(group_id)·gtin 자릿수 검사까지 넓혀 가상 피드 100줄로 받은/거절 행 보고서를 만든다."
+  },
+  {
+   "title": "카탈로그와 신선도",
+   "time": "2~3주",
+   "goal": "전체 파일과 빠른 수정이 섞여 들어와도 카탈로그가 맞는 값을 갖게 만들고, 늦음을 잰다.",
+   "resources": [
+    "oa-delta-feeds",
+    "ddia",
+    "gmc-auto-updates"
+   ],
+   "task": "SQLite(또는 Postgres)에 상품 표를 두고 전체 파일 반영과 가격·재고 수정 이벤트를 같이 처리한다. 같은 수정이 두 번 와도 한 번만 반영되게 하고, 수정 → 반영 시간의 p50·p99 를 찍는다."
+  },
+  {
+   "title": "색인과 후보 뽑기",
+   "time": "2~4주",
+   "goal": "낱말 색인과 벡터 색인으로 후보를 뽑고, 품절·낡은 상품을 거르고, 정확도·속도를 잰다.",
+   "resources": [
+    "ir-book",
+    "google-recsys",
+    "faiss-wiki"
+   ],
+   "task": "가상 상품 10만 개의 제목으로 역색인과 Faiss(Flat·HNSW·IVF) 색인을 만들고, 같은 질의 100개로 recall@10·응답 시간·메모리를 표로 비교한다."
+  },
+  {
+   "title": "순위와 배달",
+   "time": "2~3주",
+   "goal": "후보 → 순위 → 필터를 시간 예산 안에 도는 작은 서빙을 만들고 지켜본다.",
+   "resources": [
+    "youtube-dnn",
+    "sre-book"
+   ],
+   "task": "3단계 후보에 간단한 점수(별점·가격·겹침)를 붙여 상위 3개를 내는 HTTP 서비스를 만들고, 부하를 걸어 p99 와 오류율을 대시보드로 본다. 거절·품절·지연 경보 규칙을 하나씩 단다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $347K ~ $445K** 와 **주식 제공**이 적혀 있다 — 같은 광고 조직의 Ad Formats·Ads Manager 개발자와 같고 무결성 개발자($293K~$385K)보다 높다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $347,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판의 급여 칸, 미국 달러·연봉. 주식은 '제공'으로만 적었다 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $445,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한 [2]"
+   },
+   {
+    "label": "Software Engineer, Ad Formats",
+    "value": "연 $347,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직의 개발 공고 [2][20]"
+   },
+   {
+    "label": "Software Engineer, Ads Manager",
+    "value": "연 $347,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직의 개발 공고(시애틀) [2][26]"
+   },
+   {
+    "label": "Software Engineer, Ads Integrity",
+    "value": "연 $293,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직의 무결성 개발 공고 [2][21]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [24]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 값은 같은 회사 다른 풀이가 2026-12-16 에 채용 게시판에서 읽은 것이다 [2]. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "출산 휴가",
+    "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "육아 휴가",
+    "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "난임·가족 계획",
+    "detail": "난임 치료·가족 계획 보장"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원, 본인·가족 코칭 6회"
+   },
+   {
+    "name": "배움",
+    "detail": "연간 학습·성장 지원금, 국내 학회 예산"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "회사 후원 퇴직 연금"
+   },
+   {
+    "name": "식사",
+    "detail": "아침·점심·저녁 매일 제공"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수 표기 없음)"
+   },
+   {
+    "name": "이주 지원",
+    "detail": "새 직원에게 이주 지원(이 공고에 표기)"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 다른 풀이와 같은 출처) [25]. 이주 지원은 이 공고 본문에 적혀 있다 [1]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 본문은 근무지를 샌프란시스코와 마운틴뷰로 적었고 [1], 수집된 근무지 표기는 'San Francisco (Remote)' 였다. 주소는 OpenAI 이용약관에 적힌 회사 주소이고 [27], 마운틴뷰 사무실 주소는 공개 자료에서 확인하지 못했다."
+ }
+}
