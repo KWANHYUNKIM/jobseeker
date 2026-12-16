@@ -4,7 +4,8 @@
   "role": "Principal Optical Engineer (Starfall)",
   "team": "Starfall — 우주에서 화물을 싣고 돌아오는 재진입 캡슐 '스타폴'의 가시+IR 항법 센서 광학",
   "jobs": [
-    "ats-greenhouse:spacex:8748880002"
+    "ats-greenhouse:spacex:8748880002",
+    "ats-greenhouse:spacex:8748856002"
   ],
   "researched_at": "2026-12-16",
   "tldr": {
@@ -281,6 +282,34 @@
     },
     {
       "section": "task",
+      "quote": "Perform verification testing, including environmental qualification, performance characterization, reliability testing, and fault-injection testing",
+      "short": "환경·성능·신뢰성·고장 주입 시험을 직접 돌려 센서가 사양대로 버티는지 증명하는 일.",
+      "why": "같은 팀의 엔지니어 공고는 프린시펄 공고의 '하고 감독한다' 대신 '직접 한다'로 적었습니다.[2][1] 우주 장비는 설계를 증명하는 '인증 수준' 시험과 비행할 개체의 제작 결함을 거르는 '인수 수준' 시험을 나눠 합니다.[15] 이 자리는 그 시험을 손으로 돌리는 사람으로 읽힙니다 {추론}.",
+      "actually": {
+        "items": [
+          "**환경 인증** — 진동·충격·열진공·전자파 시험을 순서대로 걸고, 시험 앞뒤로 같은 성능 측정을 해 변화를 본다. 항목과 순서는 NASA 고다드의 GEVS 같은 공개 기준에 있다.[14]",
+          "**성능 특성화** — 감도·잡음·해상도를 재 데이터 시트를 채운다. 카메라는 EMVA 1288 이라는 표준 측정법이 있다.[11]",
+          "**신뢰성** — 오래·여러 번 켜고 끄며 성능이 어떻게 변하는지 본다 {추론}.",
+          "**고장 주입**(일부러 고장을 넣어 보는 시험) — 신호를 끊거나 잘못된 값을 넣어 센서·소프트웨어가 안전하게 반응하는지 본다 {추론}.",
+          "**자동화** — 같은 공고의 다른 줄처럼 시험 장비를 파이썬으로 묶어 같은 측정을 반복하게 만든다.[2] {추론}"
+        ]
+      },
+      "how_far": "시험 계획과 합격 기준은 선임·시스템 쪽과 같이 정하고, 이 자리는 **시험을 돌리고 결과가 기준을 넘는지 판정해 보고서로 남기는 것**을 맡습니다[2] {추론}. 최소선은 인증 수준과 인수 수준이 왜 다른지[15], 시험 앞뒤로 무엇을 재서 비교하는지 설명하는 것입니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        11,
+        14,
+        15
+      ],
+      "study": [
+        "gevs",
+        "smc016",
+        "emva1288"
+      ]
+    },
+    {
+      "section": "task",
       "quote": "Define and lead field testing of optical experiments and navigation sensor systems",
       "short": "광학 실험과 항법 센서를 실제 하늘·땅에서 시험하는 계획을 세우고 이끄는 일.",
       "why": "공고는 광학 실험과 항법 센서 시스템의 현장 시험을 정의하고 이끌라고 적었습니다.[1] 실험실에서 흉내 낼 수 없는 것(실제 지형·대기·빛)을 보기 위한 시험입니다 {추론}.",
@@ -350,6 +379,39 @@
           "lang": "python",
           "code": "import math\nitems = {\"mount alignment\": 50, \"thermal drift\": 30, \"distortion residual\": 20, \"centroid error\": 10}  # µrad, 가상\nrss = math.sqrt(sum(v * v for v in items.values()))\nprint(\"sum =\", sum(items.values()), \"urad / RSS =\", round(rss, 1), \"urad / budget 70 urad ->\", \"OK\" if rss <= 70 else \"OVER\")",
           "body": "직접 돌린 출력: sum = 110 urad / RSS = 62.4 urad / budget 70 urad -> OK\n서로 독립인 오차는 제곱합의 제곱근(RSS)으로 더하면 단순 합(110)보다 작다. 어떤 항목이 독립이 아닌지(같은 온도에 같이 움직이는 것)를 가려 단순 합으로 묶는 것이 예산 주인의 판단이다 {추론}."
+        }
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Maintain performance budgets, design specifications, and system capabilities data",
+      "short": "성능 예산·설계 사양·실측 능력표를 시험 결과가 나올 때마다 고쳐 최신으로 두는 일.",
+      "why": "엔지니어 공고는 프린시펄 공고의 '소유한다'(Own) 대신 '유지한다'(Maintain)로 적었습니다.[2][1] GNC·소프트웨어 팀이 센서 숫자를 믿고 설계하므로[6], 그 숫자가 최신 시험 결과와 맞는지 늘 손보는 사람이 필요합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**예산** — 지향 오차·SNR(신호 대 잡음비)·지연 시간을 원인별로 나눈 표. 새 측정이 나오면 그 칸을 바꾸고 합계가 아직 한도 안인지 다시 본다 {추론}.",
+          "**사양서** — 화각·해상도·질량·전력·인터페이스. 설계가 바뀌면 문서 판을 올리고 바뀐 곳을 적는다 {추론}.",
+          "**능력 자료** — 시험으로 확인한 실제 성능. 사양(약속)과 실측(결과)을 나란히 두고 여유(margin)를 적는다.[11] {추론}",
+          "**같은 일을 한 공개 예** — NASA 시스템 공학 핸드북은 기술 성능 지표(TPM)를 정해 개발 내내 추적하고 여유를 관리하라고 한다.[17]"
+        ]
+      },
+      "how_far": "예산을 처음 나누고 바꿀 권한은 보통 선임이 가집니다[1] {추론}. 이 자리는 **최신 시험 숫자를 표에 넣고, 사양을 못 맞춘 칸을 먼저 알리는 것**까지입니다 {추론}. 최소선은 아래 예처럼 여러 번 잰 값 중 가장 나쁜 값으로 판정하는 이유를 설명하는 것입니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        6,
+        11,
+        17
+      ],
+      "study": [
+        "nasa-seh"
+      ],
+      "examples": [
+        {
+          "title": "사양 대 실측 — 가장 나쁜 값으로 여유 보기",
+          "lang": "python",
+          "code": "spec = {\"SNR_dB\": (\">=\", 40), \"MTF_nyq\": (\">=\", 0.30), \"latency_ms\": (\"<=\", 20)}  # 가상 사양\nmeas = {\"SNR_dB\": [42.1, 41.3, 39.6], \"MTF_nyq\": [0.34, 0.33, 0.31], \"latency_ms\": [14, 15, 22]}  # 가상 시험 3회\nfor k, (op, lim) in spec.items():\n    worst = min(meas[k]) if op == \">=\" else max(meas[k])\n    ok = worst >= lim if op == \">=\" else worst <= lim\n    margin = round(worst - lim if op == \">=\" else lim - worst, 2)\n    print(k, \"spec\", op, lim, \"worst\", worst, \"->\", \"PASS\" if ok else \"FAIL\", \"margin\", margin)",
+          "body": "직접 돌린 출력:\nSNR_dB spec >= 40 worst 39.6 -> FAIL margin -0.4\nMTF_nyq spec >= 0.3 worst 0.31 -> PASS margin 0.01\nlatency_ms spec <= 20 worst 22 -> FAIL margin -2\n평균으로 보면 SNR(41.0)은 통과지만 한 번이라도 기준 밑이면 사양을 못 맞춘 것이다. MTF 처럼 여유가 0.01 뿐인 칸도 다음 설계 변경 때 가장 먼저 봐야 할 칸이다 {추론}. 숫자는 모두 가상이다."
         }
       ]
     },
@@ -1500,5 +1562,6 @@
       "note": "신호·전원 무결성과 EMC 문제의 원인, 고속 직렬 링크(검색 결과로 확인)"
     }
   ],
-  "caveat": "스페이스X 는 스타폴 항법 센서가 무엇을 보는지, 어떤 검출기·파장을 쓰는지, 재진입 조건을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 스타폴 조직·같은 회사 광학 공고, 첫·두 번째 비행 보도뿐입니다. 항법 카메라 사례·환경 시험·카메라 특성화·IR·대기 광학은 NASA·JPL·미 공군 기준·EMVA·FLIR·SPIE 의 공개 자료로 '보통 이런 것'을 보였습니다. 예제의 숫자는 모두 가상이고 직접 돌린 출력입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다."
+  "caveat": "스페이스X 는 스타폴 항법 센서가 무엇을 보는지, 어떤 검출기·파장을 쓰는지, 재진입 조건을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 스타폴 조직·같은 회사 광학 공고, 첫·두 번째 비행 보도뿐입니다. 항법 카메라 사례·환경 시험·카메라 특성화·IR·대기 광학은 NASA·JPL·미 공군 기준·EMVA·FLIR·SPIE 의 공개 자료로 '보통 이런 것'을 보였습니다. 예제의 숫자는 모두 가상이고 직접 돌린 출력입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다.",
+  "updated_at": "2026-12-16"
 }
