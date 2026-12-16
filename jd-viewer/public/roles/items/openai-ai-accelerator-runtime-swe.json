@@ -1,0 +1,899 @@
+{
+ "id": "openai-ai-accelerator-runtime-swe",
+ "company": "OpenAI",
+ "role": "Software Engineer, AI accelerator Runtime",
+ "team": "Hardware",
+ "jobs": [
+  "ats-ashby:OpenAI:9248eab6-74e0-4940-98eb-ca09b17da532"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "OpenAI 가 직접 만드는 AI 칩(가속기) 위에서, 컴파일러가 만든 프로그램을 실제로 돌려 주는 **장치 런타임**(device runtime, 칩에 일을 넣고 메모리를 나누고 끝났는지 챙기는 가장 아래층 소프트웨어)을 만듭니다.[1] 커널 실행 순서·장치 메모리·동기화를 맡고, 위층 런타임·프레임워크에 믿을 수 있는 인터페이스를 내줍니다.[1]",
+  "env": "같은 하드웨어 조직의 첫 칩 Jalapeño 는 Broadcom 과 함께 설계 시작부터 테이프아웃까지 9개월이 걸렸고[3], 회사는 공개 모델 셋을 두 달 안에 올렸다고 밝혔습니다.[4] 칩이 나오기 전에는 **사이클 단위 시뮬레이터**로 런타임을 먼저 만들고 검증합니다.[1] 바로 위층에는 이 칩에서 최신 모델을 서빙하는 Model Runtime 팀이 따로 있습니다.[5]",
+  "oneline": "GPU 의 CUDA 드라이버·런타임에 해당하는 것을 새 칩을 위해 처음부터 만드는 자리 — C/C++/Rust 시스템 프로그래밍과 동시성·메모리 순서의 깊이가 먼저입니다.[1][6]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and implement the low-level device runtime for OpenAI custom silicon.",
+   "short": "OpenAI 자체 칩에 일을 넣고 결과를 받는 가장 아래층 소프트웨어를 설계하고 만드는 일.",
+   "why": "공고는 이 런타임을 '컴파일된 프로그램을 OpenAI 맞춤 AI 가속기 위에서 효율적으로 돌아가는 실행으로 바꾸는 것'이라고 적었습니다.[1] 하드웨어 조직은 Jalapeño 이후 세대의 칩과 시스템을 같이 설계한다고 소개했고[1], 칩이 아무리 빨라도 일을 넣고 받는 층이 느리거나 틀리면 그 성능이 모델까지 닿지 않습니다 {추론}.",
+   "actually": {
+    "intro": "회사는 런타임 내부 구조를 공개하지 않아, 공개된 GPU 런타임·리눅스 장치 드라이버 구조로 '보통 이런 것'을 보였습니다.",
+    "items": [
+     "**층 나누기** — 보통 위에서부터 프레임워크 → 사용자 공간 런타임(이 자리) → 커널 드라이버 → 칩 펌웨어 → 하드웨어 순이다. NVIDIA 는 이것을 런타임 API 와 그 아래 드라이버 API 로 나눠 문서화한다.[6]",
+     "**런타임이 하는 일** — 장치 찾기·초기화, 메모리 잡기, 프로그램(커널) 올리기, 실행 넣기, 끝남 알림 받기, 오류 보고 {추론}.",
+     "**드라이버와의 경계** — 리눅스 GPU 드라이버들은 작업 대기열·메모리 관리 공통 틀(DRM 스케줄러·메모리 관리자)을 커널 안에 둔다.[7] 무엇을 커널에, 무엇을 사용자 공간에 둘지가 첫 설계 결정이다 {추론}.",
+     "**칩 전에 만든다** — 칩이 아직 없을 때는 시뮬레이터가 '장치' 역할을 한다(아래 시뮬레이터 줄).[1]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "모델 한 단계가 칩에서 돌기까지 (일반적인 가속기 소프트웨어 층) {추론}",
+     "steps": [
+      "프레임워크 · 모델 코드",
+      "컴파일러 · 커널 바이너리 생성",
+      "장치 런타임 · 메모리 잡기·명령 만들기",
+      "커널 드라이버 · 대기열에 넣고 도어벨",
+      "펌웨어 · 칩 안 스케줄러",
+      "하드웨어 · 실행 후 완료 알림"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "최소선은 **장치(또는 가짜 장치)에 명령을 넣고 끝을 기다리는 사용자 공간 라이브러리를 API 설계부터 오류 처리까지 직접 만든 경험**입니다 {추론}. 칩 설계를 할 필요는 없지만 레지스터·인터럽트·DMA 로 장치와 말하는 법은 알아야 합니다.[23]",
+   "refs": [1, 6, 7, 23],
+   "study": ["cuda-guide", "ldd3", "jalapeno-results"]
+  },
+  {
+   "section": "task",
+   "quote": "Build kernel-launch scheduling, command submission, queueing, dependency tracking, and completion handling.",
+   "short": "커널을 언제 어떤 순서로 띄울지 정하고, 명령을 넣고, 끝난 것을 챙기는 길 전체를 만든다.",
+   "why": "공고는 커널 실행 스케줄링·명령 제출·대기열·의존성 추적·완료 처리를 한 줄에 묶었습니다.[1] 모델 한 번 실행은 수천 개 커널의 연쇄라서, 커널 하나 띄우는 비용이 크거나 순서가 틀리면 칩이 놀거나 답이 틀립니다 {추론}.",
+   "actually": {
+    "items": [
+     "**명령 버퍼** — 호스트가 '이 커널을 이 인자로' 같은 명령을 메모리의 링 버퍼에 쓰고, 장치에 도어벨(doorbell, '새 일 있음' 표시 레지스터)을 울린다 {추론}.",
+     "**의존성** — '복사가 끝나야 행렬곱' 같은 순서를 이벤트·스트림으로 표현한다. CUDA 는 같은 스트림 안은 순서대로, 다른 스트림 사이는 이벤트로 기다리게 한다.[6]",
+     "**미리 묶어 두기** — 같은 연쇄를 매번 하나씩 넣지 않고 그래프로 한 번에 올려 실행 비용을 줄이는 방식도 있다(CUDA Graphs).[6]",
+     "**완료 처리** — 장치가 쓰는 '여기까지 끝남' 번호(펜스)를 읽거나 인터럽트를 받아 기다리던 쪽을 깨운다.[7]",
+     "**드라이버 쪽 대기열** — 리눅스 DRM 스케줄러는 작업마다 의존 펜스가 다 풀려야 하드웨어 대기열에 넣는다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "스트림 두 개와 이벤트 하나로 순서 맞추기",
+     "lang": "python",
+     "body": "복사 스트림이 가중치를 올린 뒤 이벤트 e1 을 기록하고, 계산 스트림은 e1 을 기다렸다가 행렬곱을 띄웁니다. 가상의 대기열 모의이고, 직접 돌린 출력입니다.",
+     "code": "from collections import deque\n\nstreams = {\n    \"copy\":    deque([(\"H2D 가중치\", 2), (\"record e1\", 0)]),\n    \"compute\": deque([(\"wait e1\", 0), (\"matmul\", 3), (\"softmax\", 1)]),\n}\nevents = {}            # 이벤트 이름 -> 완료 시각\nclock = {\"copy\": 0, \"compute\": 0}\n\nprogress = True\nwhile progress:\n    progress = False\n    for s, q in streams.items():\n        if not q:\n            continue\n        name, dur = q[0]\n        if name.startswith(\"wait \"):\n            ev = name.split()[1]\n            if ev not in events:          # 아직 기록 안 됨 → 이 스트림은 멈춘다\n                continue\n            clock[s] = max(clock[s], events[ev])\n        elif name.startswith(\"record \"):\n            events[name.split()[1]] = clock[s]\n        else:\n            start = clock[s]\n            clock[s] += dur\n            print(f\"{s:8} {name:10} {start}→{clock[s]}\")\n        q.popleft()\n        progress = True\n\nprint(\"끝난 시각:\", clock)\n\n# 출력\n# copy     H2D 가중치    0→2\n# compute  matmul     2→5\n# compute  softmax    5→6\n# 끝난 시각: {'copy': 2, 'compute': 6}"
+    }
+   ],
+   "how_far": "최소선은 **링 버퍼 하나에 생산자(호스트)·소비자(장치 흉내 스레드)를 붙이고, 의존성 있는 작업을 넣어 순서대로 끝나는 것을 시험으로 보인 것**입니다 {추론}. 이 팀은 그걸 실제 칩·시뮬레이터에서 지연까지 재며 합니다.[1]",
+   "refs": [1, 6, 7],
+   "study": ["cuda-guide", "drm-docs", "ldd3"]
+  },
+  {
+   "section": "task",
+   "quote": "Manage device memory spaces, allocation, virtual-to-physical mappings, data movement, and lifetime across concurrent workloads.",
+   "short": "칩 메모리를 나눠 주고, 가상 주소를 실제 주소에 잇고, 데이터를 옮기고, 언제 풀지까지 챙긴다.",
+   "why": "AI 칩에서 메모리는 용량도 대역폭도 귀해서, 같은 칩을 여러 작업이 나눠 쓸 때 누가 어디를 얼마나 쓰는지가 성능과 정확성을 함께 정합니다 {추론}. 공고는 할당·주소 매핑·데이터 이동·수명을 '동시에 도는 작업들 사이에서' 관리하라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**메모리 공간** — 칩 안 고속 메모리, 칩 옆 HBM, 호스트 메모리처럼 속도·크기가 다른 공간을 따로 다룬다 {추론}.",
+     "**할당기** — 매번 드라이버에 묻지 않고 큰 덩어리를 받아 잘게 나눠 주는 풀(pool)을 둔다. CUDA 도 스트림 순서에 맞춘 할당기를 제공한다.[6]",
+     "**가상 → 물리 매핑** — 작업마다 자기 주소 공간을 주고 페이지 표로 실제 위치에 잇는다. 매핑이 없는 주소를 건드리면 장치 쪽 페이지 폴트가 난다(아래 예).[18]",
+     "**데이터 이동** — 호스트↔장치 복사는 DMA(CPU 없이 장치가 직접 메모리를 옮기는 것)로 하고, 리눅스는 이를 위한 주소 매핑 API 를 따로 둔다.[8]",
+     "**수명** — 커널이 아직 읽고 있는 버퍼를 호스트가 먼저 풀면 안 된다 — 완료 펜스가 지난 뒤에만 되돌린다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가상 주소를 물리 주소로 바꾸기 (4KB 페이지 한 단계)",
+     "lang": "python",
+     "body": "가상의 장치 페이지 표입니다. 페이지 번호만 바꾸고 페이지 안 위치(오프셋)는 그대로 둡니다. 직접 돌린 출력입니다.",
+     "code": "PAGE = 4096\npage_table = {0x10: 0x7A, 0x11: 0x03, 0x12: None}   # 가상 페이지 번호 → 물리 페이지 번호\n\ndef translate(va):\n    vpn, off = divmod(va, PAGE)\n    ppn = page_table.get(vpn)\n    if ppn is None:\n        return f\"VA {va:#x} → 페이지 폴트 (vpn {vpn:#x} 매핑 없음)\"\n    return f\"VA {va:#x} → PA {ppn * PAGE + off:#x}\"\n\nfor va in (0x10_004, 0x11_ff8, 0x12_000):\n    print(translate(va))\n\n# 출력\n# VA 0x10004 → PA 0x7a004\n# VA 0x11ff8 → PA 0x3ff8\n# VA 0x12000 → 페이지 폴트 (vpn 0x12 매핑 없음)"
+    }
+   ],
+   "how_far": "최소선은 **운영체제 수준의 가상 메모리(페이지 표·TLB)를 설명하고, 고정 크기 풀 할당기를 직접 짜서 단편화와 해제 시점 버그를 시험으로 잡아 본 것**입니다 {추론}.[18]",
+   "refs": [1, 6, 7, 8, 18],
+   "study": ["ostep-ko", "kernel-dma", "cuda-guide"]
+  },
+  {
+   "section": "task",
+   "quote": "Implement synchronization primitives, events, barriers, streams, and ordering guarantees that are correct and efficient.",
+   "short": "이벤트·배리어·스트림 같은 동기화 도구와 '이건 저것 뒤에 일어난다'는 보장을 만든다.",
+   "why": "위층 프레임워크는 런타임이 약속한 순서를 믿고 코드를 짭니다 — 런타임의 보장이 한 번이라도 깨지면 가끔만 틀린 답이 나오는, 가장 찾기 어려운 버그가 됩니다 {추론}. 공고는 '정확하고 효율적인'을 함께 요구했습니다.[1]",
+   "actually": {
+    "items": [
+     "**스트림** — 그 안에서는 넣은 순서대로 실행되는 대기열.[6]",
+     "**이벤트** — 한 스트림의 어느 지점을 표시하고, 다른 스트림이나 호스트가 그 지점까지 기다리게 한다.[6]",
+     "**배리어** — 여러 일꾼이 모두 도착할 때까지 아무도 넘어가지 못하게 한다 {추론}.",
+     "**메모리 순서** — '명령을 다 쓰고 나서 도어벨' 같은 순서는 CPU·장치가 쓰기 순서를 바꿀 수 있어 장벽(barrier) 명령이 필요하다. 리눅스는 장치용 쓰기 장벽을 따로 둔다.[9]",
+     "**효율** — 기다림을 바쁜 대기(spin)로 할지 잠들기(인터럽트)로 할지는 지연과 CPU 낭비 사이의 저울질이다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "도어벨이 명령보다 먼저 보이면",
+     "lang": "python",
+     "body": "호스트가 명령을 쓰고 도어벨을 울렸는데, 장치에는 도어벨이 먼저 보이는 경우를 흉내 냈습니다. 장치는 빈 칸을 읽습니다. 실제 하드웨어에서는 이 사이에 쓰기 장벽을 넣어 막습니다.[9] 직접 돌린 출력입니다.",
+     "code": "ring = [\"(빈칸)\"] * 4\n\ndef host_submit(cmd, slot, order):\n    \"\"\"order: 호스트가 메모리에 쓰는 순서가 장치에 '보이는' 순서\"\"\"\n    seen = []\n    for step in order:\n        if step == \"desc\":\n            ring[slot] = cmd\n        else:  # doorbell — 장치가 즉시 slot 을 읽는다\n            seen.append(ring[slot])\n    return seen[0]\n\nprint(\"명령 → 도어벨 순서 :\", host_submit(\"LAUNCH matmul\", 0, [\"desc\", \"bell\"]))\nprint(\"도어벨이 먼저 보임 :\", host_submit(\"LAUNCH softmax\", 1, [\"bell\", \"desc\"]))\n\n# 출력\n# 명령 → 도어벨 순서 : LAUNCH matmul\n# 도어벨이 먼저 보임 : (빈칸)"
+    }
+   ],
+   "how_far": "최소선은 **C++ 또는 Rust 의 원자 연산(atomic)과 acquire/release 순서로 잠금 없는 단일 생산자·단일 소비자 대기열을 짜고, 왜 그 순서가 필요한지 설명할 수 있는 것**입니다.[10][11]",
+   "refs": [1, 6, 9, 10, 11],
+   "study": ["rust-atomics", "cppref-memorder", "memory-barriers"]
+  },
+  {
+   "section": "task",
+   "quote": "Define clean interfaces between the runtime, drivers, firmware, compiler-generated code, kernels, and higher-level execution systems.",
+   "short": "런타임·드라이버·펌웨어·컴파일러 산출물·커널·위층 실행 시스템 사이의 약속(인터페이스)을 정한다.",
+   "why": "런타임은 위로는 서빙 엔진(Model Runtime 팀)[5], 옆으로는 컴파일러와 커널, 아래로는 드라이버·펌웨어와 닿습니다.[1] 경계가 흐리면 한 팀의 변경이 다른 팀을 깨뜨립니다 {추론}. OpenAI 는 GPU 커널을 쉽게 쓰게 하는 컴파일러 Triton 을 공개한 적이 있어, '컴파일러가 만든 커널'을 다루는 일이 회사에 낯설지 않습니다.[24]",
+   "actually": {
+    "items": [
+     "**바이너리 형식** — 컴파일러가 내는 커널 파일에 무엇이 들어가나(코드, 필요한 메모리 크기, 인자 배치) {추론}.",
+     "**실행 인자 규약** — 커널 인자를 어떤 순서·정렬로 넘기나. CUDA 도 커널 실행 인자 크기·배치에 규칙이 있다.[6]",
+     "**위층 API** — 서빙 엔진이 부르는 '메모리 잡기·커널 띄우기·기다리기' 묶음. 작고 바뀌지 않게 둔다 {추론}.",
+     "**펌웨어와의 약속** — 명령 형식·대기열 레이아웃·오류 코드 {추론}.",
+     "**판(version)** — 인터페이스에 판 번호를 달아 양쪽이 따로 바뀌어도 맞춰 볼 수 있게 한다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **C 헤더 하나로 된 작은 라이브러리 API 를 설계하고, 그 뒤의 구현을 바꿔도 호출하는 쪽이 안 깨지게 판을 관리해 본 경험**입니다 {추론}.",
+   "refs": [1, 5, 6, 24],
+   "study": ["cuda-guide", "triton", "ldd3"]
+  },
+  {
+   "section": "task",
+   "quote": "Use event-based, cycle-accurate simulators to develop, validate, debug, and performance-tune runtime behavior before and after silicon availability.",
+   "short": "칩이 나오기 전후로, 사이클 단위로 칩을 흉내 내는 시뮬레이터 위에서 런타임을 만들고 고친다.",
+   "why": "칩은 공장에서 나오기까지 몇 달이 걸리고 그 뒤에는 고칠 수 없습니다 {추론}. 공고는 칩이 나오기 **전**에 시뮬레이터로 런타임 기능을 먼저 만들고, 성능·정확성 문제를 진단하고, 하드웨어 설계에 되먹이라고 적었습니다.[1] Jalapeño 처럼 설계 기간이 짧을수록 소프트웨어가 칩을 기다리지 않는 것이 중요합니다.[3] {추론}",
+   "actually": {
+    "items": [
+     "**이벤트 기반** — 시간을 한 칸씩 흘리지 않고 '다음 일이 일어나는 시각'으로 바로 건너뛴다. gem5 는 이벤트 대기열에 시각과 콜백을 넣어 이렇게 돈다.[12]",
+     "**사이클 정확도** — 칩 안 각 부품이 몇 사이클 걸리는지까지 흉내 내서, 성능 숫자를 미리 볼 수 있다. 대신 실제 칩보다 수천~수백만 배 느리다 {추론}.",
+     "**런타임을 붙이기** — 런타임의 '장치' 자리에 시뮬레이터를 끼워, 같은 런타임 코드가 시뮬레이터와 칩 둘 다에서 돌게 한다 {추론}.",
+     "**병렬 시뮬레이션** — 큰 시스템은 SST 처럼 부품별 모델을 여러 프로세스로 나눠 돌리는 틀을 쓰기도 한다.[13]",
+     "**칩이 나온 뒤** — 칩과 시뮬레이터의 숫자가 다르면 어느 쪽 모델이 틀렸는지 찾는 것도 이 일이다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "이중 버퍼가 계산 유닛을 얼마나 바쁘게 하나",
+     "lang": "python",
+     "body": "조각 8개를 DMA 로 옮기고(4사이클) 계산(5사이클)합니다. 버퍼가 하나면 옮기기와 계산이 번갈아 돌고, 둘이면 다음 조각을 옮기는 동안 계산이 겹칩니다. 이벤트 시각만 따라가는 작은 모의이고, 직접 돌린 출력입니다.",
+     "code": "def run(n_tiles, dma, comp, buffers):\n    t_dma_free = 0\n    t_comp_free = 0\n    comp_done = []                   # 조각 i 계산이 끝난 시각 (버퍼 반납)\n    for i in range(n_tiles):\n        # 버퍼가 모자라면 앞 조각 계산이 끝나 버퍼가 비어야 DMA 시작\n        buf_free = comp_done[i - buffers] if i >= buffers else 0\n        start = max(t_dma_free, buf_free)\n        t_dma_free = start + dma\n        cstart = max(t_comp_free, t_dma_free)\n        t_comp_free = cstart + comp\n        comp_done.append(t_comp_free)\n    total = comp_done[-1]\n    return total, n_tiles * comp / total\n\nfor b in (1, 2):\n    total, util = run(n_tiles=8, dma=4, comp=5, buffers=b)\n    print(f\"버퍼 {b}개: 끝 {total} 사이클, 계산 유닛 사용률 {util:.0%}\")\n\n# 출력\n# 버퍼 1개: 끝 72 사이클, 계산 유닛 사용률 56%\n# 버퍼 2개: 끝 44 사이클, 계산 유닛 사용률 91%"
+    }
+   ],
+   "how_far": "최소선은 **gem5 같은 공개 시뮬레이터를 돌려 보고, 이벤트 대기열로 작은 시스템(DMA + 계산 유닛)을 직접 모의해 숫자를 읽을 수 있는 것**입니다 {추론}. 시뮬레이터 자체를 만드는 것은 아키텍처 팀과 나누는 일입니다.[1]",
+   "refs": [1, 3, 12, 13],
+   "study": ["gem5-events", "sst", "hp-arch"]
+  },
+  {
+   "section": "task",
+   "quote": "Diagnose concurrency, memory-ordering, deadlock, race, correctness, and performance issues across software and hardware boundaries.",
+   "short": "동시성·메모리 순서·교착·경쟁 상태·정확성·성능 문제를 소프트웨어와 하드웨어 경계를 넘어 찾는다.",
+   "why": "런타임 버그는 소프트웨어 탓인지, 펌웨어 탓인지, 칩(또는 시뮬레이터 모델) 탓인지부터 가려야 합니다 {추론}. 공고는 경계를 넘는 진단을 업무로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**경쟁 상태(race)** — 두 스레드가 잠금 없이 같은 값을 만진다. ThreadSanitizer 같은 도구가 실행 중에 이런 접근을 찾아 준다.[15]",
+     "**교착(deadlock)** — 스트림 A 가 B 의 이벤트를, B 가 A 의 이벤트를 기다리면 둘 다 영원히 멈춘다. 잠금·대기의 순서를 한 방향으로 정하는 것이 고전적인 예방법이다.[25]",
+     "**메모리 순서** — x86 에서는 멀쩡하다가 순서가 느슨한 하드웨어에서만 터지는 버그가 있다.[17]",
+     "**가능한 순서를 다 돌려 보기** — Rust 의 loom 은 동시 코드의 실행 순서를 바꿔 가며 반복 실행해 드문 버그를 찾는다.[16]",
+     "**성능** — 칩이 놀고 있는 구간을 찾고, 그 원인이 런타임 대기인지 메모리 대역폭인지 가른다.[19]"
+    ]
+   },
+   "how_far": "최소선은 **재현이 잘 안 되는 동시성 버그 하나를 도구(TSan·로그·가설 검증)로 끝까지 잡은 이야기를 말할 수 있는 것**입니다 {추론}.",
+   "refs": [1, 15, 16, 17, 19, 25],
+   "study": ["tsan", "loom", "perfbook", "mem-primer"]
+  },
+  {
+   "section": "task",
+   "quote": "Build tests, tracing, profiling, observability, and reproducible workloads for runtime correctness and performance.",
+   "short": "런타임이 맞게·빠르게 도는지 보이게 시험·추적·프로파일링·재현 가능한 작업 묶음을 만든다.",
+   "why": "칩·시뮬레이터·펌웨어가 함께 바뀌는 동안, '어제는 됐는데 오늘은 안 된다'를 가르려면 같은 일을 똑같이 다시 돌릴 수 있어야 합니다 {추론}. 공고는 정확성과 성능 둘 다를 위한 시험·추적·재현 작업을 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**시간선 추적** — 커널마다 시작·끝, 복사, 기다림을 시간선에 찍어 겹침과 빈틈을 본다. Perfetto 같은 공개 도구가 이런 추적을 읽어 보여 준다.[14]",
+     "**재현 묶음** — 같은 입력·시드·런타임 판으로 다시 돌릴 수 있는 작은 작업들(행렬곱 하나, 모델 한 층) {추론}.",
+     "**정확성 시험** — 결과를 CPU 기준 구현과 비교한다(부동소수점 허용 오차 포함) {추론}.",
+     "**성능 회귀** — 커밋마다 지연·처리량을 재서 나빠지면 알린다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **자기 코드에 추적 지점을 넣어 시간선을 그리고, 거기서 병목 하나를 찾아 고친 전후 숫자를 보인 경험**입니다 {추론}.",
+   "refs": [1, 14],
+   "study": ["perfetto", "sysperf"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with architecture and silicon teams to turn workload and simulator insights into hardware-software interface improvements.",
+   "short": "실제 작업과 시뮬레이터에서 본 것을 근거로 칩 설계 팀에 '인터페이스를 이렇게 바꾸자'고 제안한다.",
+   "why": "OpenAI 는 Jalapeño 를 모델·소프트웨어·하드웨어를 함께 설계한 결과라고 설명했습니다.[3] 공고도 하드웨어·소프트웨어 공동 설계를 이끌라고 적었습니다.[1] 런타임 쪽에서 '명령 하나 넣는 데 너무 많은 레지스터 쓰기가 든다' 같은 숫자를 들고 가야 다음 세대 칩이 바뀝니다 {추론}.",
+   "actually": {
+    "items": [
+     "**숫자로 제안** — 커널 띄우는 데 드는 사이클, 완료 알림 지연, 대기열 깊이 부족으로 생긴 빈틈 {추론}. 가속기 설계 교과서도 메모리 대역폭·지연 같은 숫자로 설계를 비교한다.[26]",
+     "**작업에서 출발** — 실제 모델 실행(작은 커널이 많은지, 큰 복사가 많은지)을 근거로 삼는다.[4]",
+     "**대안 비교** — 시뮬레이터에서 '대기열을 두 배로' 같은 변경을 먼저 돌려 효과를 보인다.[1]"
+    ]
+   },
+   "how_far": "칩 설계를 할 필요는 없습니다 — 런타임 쪽 병목을 하드웨어 사람이 알아듣는 숫자(사이클·대역폭·지연)로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [1, 3, 4, 26],
+   "study": ["hp-arch", "jalapeno-results"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong low-level systems programming experience in C, C++, Rust, or comparable environments.",
+   "short": "C·C++·Rust 처럼 메모리를 직접 다루는 언어로 낮은 층 시스템 프로그래밍을 깊게 해 본 사람.",
+   "why": "런타임은 드라이버·펌웨어와 같은 메모리를 보고, 매 커널 실행 경로에서 나노초를 아낍니다 {추론}. 수집본의 기술 칸도 C++·Rust 를 들었습니다.[1]",
+   "actually": {
+    "items": [
+     "**메모리 배치** — 구조체 정렬·패딩을 장치가 기대하는 모양에 맞춘다 {추론}.",
+     "**원자 연산** — C++ `std::atomic`·Rust `AtomicU64` 와 메모리 순서 지정.[10][11]",
+     "**오류 처리** — 장치 오류를 위층까지 잃지 않고 올린다 {추론}.",
+     "**안전성** — Rust 는 데이터 경쟁을 컴파일 때 막지만, 장치와 공유하는 메모리는 `unsafe` 경계를 직접 설계해야 한다.[11]"
+    ]
+   },
+   "level": {
+    "basic": "포인터·메모리 할당·구조체·비트 연산, 멀티스레드 기초",
+    "work": "원자 연산·잠금·성능 측정·ABI 를 의식한 라이브러리 설계",
+    "team": "장치와 공유하는 메모리, 잠금 없는 대기열, 나노초 단위 실행 경로 {추론}"
+   },
+   "how_far": "최소선은 실무 수준의 C++ 또는 Rust 와, 그 언어의 메모리 모델을 설명할 수 있는 것입니다.[10][11]",
+   "refs": [1, 10, 11],
+   "study": ["rust-atomics", "cppref-memorder", "ostep-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have built runtimes, drivers, firmware, operating-system components, accelerator software, or adjacent systems infrastructure.",
+   "short": "런타임·드라이버·펌웨어·OS 부품·가속기 소프트웨어 중 하나라도 직접 만들어 본 사람.",
+   "why": "공고는 '이 중 하나 또는 가까운 것'으로 범위를 넓게 열었습니다.[1] 장치와 소프트웨어 사이를 한 번이라도 맡아 봤다면 같은 문제(대기열·인터럽트·DMA)를 만나 봤기 때문입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**드라이버** — 리눅스 장치 드라이버의 기본(문자 장치·인터럽트·DMA)은 공개 책으로 익힐 수 있다.[23][8]",
+     "**가속기 소프트웨어** — GPU·NPU 런타임, 오프로드 라이브러리 {추론}.",
+     "**가까운 것** — 네트워크 카드 드라이버·저장 장치 스택·임베디드 펌웨어도 같은 문제를 다룬다 {추론}."
+    ]
+   },
+   "how_far": "이력서에 '장치와 직접 말하는 코드를 내가 만들었다'는 줄 하나가 있어야 합니다 {추론}.",
+   "refs": [1, 8, 23],
+   "study": ["ldd3", "kernel-dma"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand concurrency, synchronization, asynchronous execution, queues, events, and memory-ordering semantics.",
+   "short": "동시성·동기화·비동기 실행·대기열·이벤트·메모리 순서의 뜻을 정확히 아는 사람.",
+   "why": "업무 줄의 절반(명령 제출·동기화·진단)이 이 지식 위에 섭니다.[1] 특히 메모리 순서는 '대충 아는' 것으로는 버그를 막지 못합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**happens-before** — 한 스레드의 release 쓰기를 다른 스레드가 acquire 로 읽으면, 그 앞의 쓰기가 다 보인다는 약속.[10]",
+     "**비동기 실행** — 호스트는 커널을 넣고 바로 돌아오고, 결과는 나중에 이벤트로 받는다.[6]",
+     "**장치 쪽 순서** — CPU 끼리의 장벽과 장치에 보이는 순서를 맞추는 장벽은 다르다.[9]"
+    ]
+   },
+   "how_far": "면접에서 '이 두 줄의 순서가 바뀌면 무슨 일이 나나'를 그림으로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [1, 6, 9, 10],
+   "study": ["rust-atomics", "perfbook", "memory-barriers"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand memory management, address spaces, DMA, caching, coherency, and hardware-software interfaces.",
+   "short": "메모리 관리·주소 공간·DMA·캐시·일관성(coherency)·하드웨어와 소프트웨어의 경계를 아는 사람.",
+   "why": "업무 셋째 줄(장치 메모리 관리)의 바탕입니다.[1] 장치가 DMA 로 쓴 값을 CPU 캐시에 남은 낡은 값이 가리면 틀린 답이 나오는데, 이런 문제는 코드만 봐서는 안 보입니다.[8]",
+   "actually": {
+    "items": [
+     "**캐시 일관성** — 여러 코어·장치가 같은 주소를 볼 때 같은 값이 보이게 하는 규칙.[17]",
+     "**DMA 와 캐시** — 리눅스 DMA API 는 장치가 쓰기 전후로 캐시를 맞추는 호출을 따로 둔다.[8]",
+     "**주소 공간** — 장치가 보는 주소와 CPU 가 보는 주소가 다를 수 있다(IOMMU 등).[8]"
+    ]
+   },
+   "how_far": "최소선은 **가상 메모리·캐시·DMA 를 한 그림에 그리고, '장치가 쓴 값이 왜 안 보이나'에 답할 수 있는 것**입니다 {추론}.",
+   "refs": [1, 8, 17],
+   "study": ["mem-primer", "kernel-dma", "hp-arch"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have hands-on experience with event-based, cycle-accurate simulators or closely related architectural and performance models.",
+   "short": "이벤트 기반·사이클 정확 시뮬레이터나 그에 가까운 아키텍처·성능 모델을 직접 써 본 사람.",
+   "why": "칩이 나오기 전 개발이 시뮬레이터 위에서 이뤄지기 때문입니다(업무 여섯째 줄).[1] 공고는 '가까운 성능 모델'도 인정한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**공개 시뮬레이터** — gem5(CPU·메모리 시스템), SST(대규모 병렬 시스템).[12][13]",
+     "**성능 모델** — 엑셀·파이썬으로 만든 대역폭·지연 계산 모델도 같은 사고방식이다 {추론}."
+    ]
+   },
+   "how_far": "써 본 적이 없다면 gem5 튜토리얼을 따라 이벤트 하나를 직접 만들어 보는 것이 첫걸음입니다.[12]",
+   "refs": [1, 12, 13],
+   "study": ["gem5-events", "sst"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can reason quantitatively about scheduling, latency, throughput, utilization, contention, and resource tradeoffs.",
+   "short": "스케줄링·지연·처리량·사용률·경합을 숫자로 따져 무엇을 내줄지 정할 줄 아는 사람.",
+   "why": "런타임 결정은 대부분 저울질입니다 — 커널을 묶어 넣으면 처리량은 늘고 첫 결과는 늦어집니다 {추론}. 공고는 '정량적으로' 따지라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**사용률** — 계산 유닛이 바쁜 시간 ÷ 전체 시간. 위 이중 버퍼 예에서 56% → 91%.",
+     "**자원별 점검** — 자원마다 사용률·포화·오류를 차례로 본다(USE 방법).[19]",
+     "**경합** — 여러 스트림이 같은 DMA 엔진·메모리 대역폭을 나눠 쓰면 각자 느려진다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '이 숫자를 바꾸면 저 숫자가 얼마나 바뀌나'를 봉투 뒷면 계산으로 답할 수 있으면 됩니다 {추론}.",
+   "refs": [1, 19],
+   "study": ["hp-arch", "sysperf"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are skilled at debugging failures that span software abstractions, device interfaces, and hardware behavior.",
+   "short": "소프트웨어 추상화·장치 인터페이스·하드웨어 동작에 걸친 고장을 끝까지 잡는 사람.",
+   "why": "새 칩에서는 '하드웨어가 틀렸을 수도 있다'를 늘 열어 둬야 합니다 {추론}. 공고는 경계를 넘는 디버깅을 업무와 자격 양쪽에 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**층별로 자르기** — 같은 작업을 시뮬레이터·칩·다른 런타임 판으로 돌려 어디서 달라지는지 본다 {추론}.",
+     "**최소 재현** — 모델 전체가 아니라 커널 하나·명령 몇 개로 줄인다 {추론}.",
+     "**하드웨어 쪽 증거** — 레지스터 덤프·펌웨어 로그·시뮬레이터 파형을 읽을 줄 안다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 사후 기록 하나 — 증상 → 가설 → 확인 → 원인 → 고침 — 을 남겨 본 경험입니다 {추론}.",
+   "refs": [1],
+   "study": ["perfbook", "ldd3"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Work effectively across compiler, kernel, architecture, verification, firmware, and silicon teams.",
+   "short": "컴파일러·커널·아키텍처·검증·펌웨어·칩 팀 사이에서 일을 굴릴 줄 아는 사람.",
+   "why": "런타임은 이 팀들 모두와 인터페이스를 맞대고 있습니다(업무 다섯째 줄).[1] 같은 하드웨어 조직 안에 Model Runtime 같은 위층 팀도 따로 있습니다.[5]",
+   "actually": {
+    "items": [
+     "**컴파일러·커널 팀** — 커널 바이너리 형식·인자 규약.[24]",
+     "**검증 팀** — 칩 검증 시험에 런타임을 써서 실제 사용 시나리오를 돌린다 {추론}.",
+     "**칩 팀** — 다음 세대 인터페이스 제안(업무 마지막 줄).[1]"
+    ]
+   },
+   "how_far": "면접에서 다른 팀과 인터페이스를 협상해 바꾼 사례를 한 가지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [1, 5, 24],
+   "study": ["triton", "jalapeno-results"]
+  },
+  {
+   "section": "preference",
+   "quote": "To comply with U.S. export control laws and regulations, candidates for this role may need to meet certain legal status requirements as provided in those laws and regulations.",
+   "short": "미국 수출 통제 규정 때문에 국적·체류 자격 요건이 붙을 수 있다는 안내다.",
+   "why": "칩 설계 기술은 미국 수출관리규정의 통제 대상일 수 있고, 통제된 기술을 미국 안에서 외국인에게 보여주는 것도 그 사람의 나라로 '수출'한 것으로 봅니다(간주 수출).[20] 채용 자체를 막지는 않지만, 회사가 허가를 받아야 할 수 있습니다.[20]",
+   "actually": {
+    "items": [
+     "**영주권자** — 간주 수출 규정에서 빠진다.[20]",
+     "**그 밖의 외국인** — 기술 분류에 따라 허가가 필요할 수 있다.[20]"
+    ]
+   },
+   "how_far": "한국 국적 지원자는 지원 전에 이 줄을 확인하고, 필요하면 채용 담당자에게 묻는 것이 좋습니다 {추론}.",
+   "refs": [20]
+  }
+ ],
+ "fit": {
+  "good": [
+   "드라이버·펌웨어·런타임처럼 장치와 소프트웨어가 맞닿는 곳이 즐거운 사람[1]",
+   "메모리 순서·교착 같은 드문 동시성 버그를 끝까지 잡는 데서 보람을 느끼는 사람",
+   "칩이 나오기 전부터 시뮬레이터로 소프트웨어를 먼저 만드는 일을 해 보고 싶은 사람[1]",
+   "자기 숫자로 다음 세대 칩 설계를 바꾸고 싶은 사람[1][3]"
+  ],
+  "hard": [
+   "응용 개발만 해 왔다면 하드웨어 인터페이스·DMA·캐시를 새로 깊게 익혀야 한다[1]",
+   "칩·시뮬레이터·펌웨어가 함께 바뀌는 중이라 '누구 탓인가'부터 가려야 하는 날이 많다 {추론}",
+   "미국 수출 통제 때문에 국적·체류 자격 요건이 붙을 수 있다[1][20]",
+   "근무지는 샌프란시스코다 — 우리 수집본은 '원격'으로 적혔지만 회사 채용 페이지에는 원격 안내가 없다[1][2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "호스트가 명령을 링 버퍼에 쓰고 도어벨을 울립니다. 가끔 장치가 빈 명령을 읽습니다. 원인과 고치는 법은?",
+   "a": "쓰기 순서가 장치에 다르게 보이는 문제와 장치용 쓰기 장벽.[9]"
+  },
+  {
+   "q": "스트림 두 개가 서로의 이벤트를 기다려 멈췄습니다. 런타임이 이걸 미리 잡거나 진단하려면?",
+   "a": "의존 그래프의 고리 찾기, 시간 제한과 진단 로그 {추론}."
+  },
+  {
+   "q": "커널이 아직 읽고 있는 버퍼를 호스트가 풀어 다시 쓰는 버그를 어떻게 막겠어요?",
+   "a": "완료 펜스가 지난 뒤에만 되돌리는 할당기, 스트림 순서 할당.[6][7]"
+  },
+  {
+   "q": "계산 유닛 사용률이 60% 입니다. 나머지 40% 가 어디로 갔는지 어떻게 찾나요?",
+   "a": "시간선 추적으로 빈틈 찾기, DMA·런타임 대기·대역폭 가르기.[14][19]"
+  },
+  {
+   "q": "시뮬레이터에서는 통과한 시험이 칩에서는 실패합니다. 무엇부터 보겠어요?",
+   "a": "최소 재현, 시뮬레이터 모델과 칩의 차이, 타이밍 의존 버그 {추론}.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Software Engineer, AI accelerator Runtime",
+   "url": "https://openai.com/careers/software-engineer-ai-accelerator-runtime-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "하드웨어 조직 소개(Jalapeño 이후 세대)·역할·업무·자격·급여 $266K~$445K + 주식·복지·이주 지원·수출 통제 안내, 근무지 'Hardware - San Francisco'"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, AI accelerator Runtime",
+   "url": "https://jobs.ashbyhq.com/openai/9248eab6-74e0-4940-98eb-ca09b17da532",
+   "kind": "posting",
+   "note": "같은 공고의 지원 페이지. 수집본에는 'San Francisco (Remote)' 로 적혔다"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI · Jalapeño, Broadcom 과 함께 만든 첫 추론 칩",
+   "url": "https://openai.com/index/openai-broadcom-jalapeno-inference-chip/",
+   "kind": "company",
+   "date": "2026-06-24",
+   "note": "설계 시작부터 테이프아웃까지 9개월, 모델·소프트웨어·하드웨어 공동 설계"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI · Jalapeño 첫 결과",
+   "url": "https://openai.com/index/jalapeno-first-results/",
+   "kind": "company",
+   "date": "2026-08-25",
+   "note": "공개 모델 셋을 두 달 안에 올림, 와트당 처리량 1.5~1.9배"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용 · Software Engineer, Model Runtime",
+   "url": "https://openai.com/careers/software-engineer-model-runtime-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 하드웨어 조직 — 맞춤 가속기 위 추론 엔진의 모델 런타임(연속 배칭·KV 캐시·칩 간 분산 실행), $266K~$445K"
+  },
+  {
+   "n": 6,
+   "title": "NVIDIA · CUDA C++ Programming Guide",
+   "url": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/",
+   "kind": "reference",
+   "note": "런타임·드라이버 API, 스트림·이벤트, CUDA Graphs, 스트림 순서 메모리 할당기"
+  },
+  {
+   "n": 7,
+   "title": "Linux 커널 문서 · DRM Memory Management (GPU 스케줄러 포함)",
+   "url": "https://docs.kernel.org/gpu/drm-mm.html",
+   "kind": "reference",
+   "note": "GPU 메모리 관리자와 DRM 스케줄러 — 의존 펜스가 풀리면 하드웨어 대기열에 넣는다"
+  },
+  {
+   "n": 8,
+   "title": "Linux 커널 문서 · Dynamic DMA mapping Guide",
+   "url": "https://docs.kernel.org/core-api/dma-api-howto.html",
+   "kind": "reference",
+   "note": "장치 주소와 CPU 주소, DMA 매핑, 캐시 동기화 호출"
+  },
+  {
+   "n": 9,
+   "title": "Linux 커널 문서 · Linux Kernel Memory Barriers",
+   "url": "https://www.kernel.org/doc/Documentation/memory-barriers.txt",
+   "kind": "reference",
+   "note": "CPU 장벽과 장치 입출력용 장벽(dma_wmb 등)"
+  },
+  {
+   "n": 10,
+   "title": "cppreference · std::memory_order",
+   "url": "https://en.cppreference.com/w/cpp/atomic/memory_order",
+   "kind": "reference",
+   "note": "acquire/release, happens-before"
+  },
+  {
+   "n": 11,
+   "title": "Rust Atomics and Locks (무료 온라인판)",
+   "url": "https://marabos.nl/atomics/",
+   "kind": "reference",
+   "note": "Mara Bos · O'Reilly · 2023"
+  },
+  {
+   "n": 12,
+   "title": "Learning gem5 · Event-driven programming",
+   "url": "https://www.gem5.org/documentation/learning_gem5/part2/events/",
+   "kind": "reference",
+   "note": "이벤트 대기열에 시각과 콜백을 넣어 도는 시뮬레이터"
+  },
+  {
+   "n": 13,
+   "title": "SST · The Structural Simulation Toolkit",
+   "url": "https://sst-simulator.org/",
+   "kind": "reference",
+   "note": "부품별 모델을 병렬로 돌리는 아키텍처 시뮬레이션 틀"
+  },
+  {
+   "n": 14,
+   "title": "Perfetto 문서",
+   "url": "https://perfetto.dev/docs/",
+   "kind": "reference",
+   "note": "시간선 추적 기록·보기"
+  },
+  {
+   "n": 15,
+   "title": "Clang 문서 · ThreadSanitizer",
+   "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+   "kind": "reference",
+   "note": "데이터 경쟁 탐지"
+  },
+  {
+   "n": 16,
+   "title": "tokio-rs · loom",
+   "url": "https://github.com/tokio-rs/loom",
+   "kind": "reference",
+   "note": "동시 코드의 실행 순서를 바꿔 가며 시험"
+  },
+  {
+   "n": 17,
+   "title": "A Primer on Memory Consistency and Cache Coherence, 2nd Edition",
+   "url": "https://link.springer.com/book/10.1007/978-3-031-01764-3",
+   "kind": "reference",
+   "note": "Nagarajan·Sorin·Hill·Wood · 2020 — 메모리 일관성 모델과 캐시 일관성"
+  },
+  {
+   "n": 18,
+   "title": "Operating Systems: Three Easy Pieces (한국어판 PDF 포함)",
+   "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+   "kind": "reference",
+   "note": "가상 메모리·페이지 표·동시성 장"
+  },
+  {
+   "n": 19,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "미국 상무부 BIS · What is a deemed export?",
+   "url": "https://www.bis.gov/learn-support/deemed-exports/what-deemed-export",
+   "kind": "reference",
+   "note": "간주 수출 정의, 영주권자 예외, 채용 자체는 규제하지 않음"
+  },
+  {
+   "n": 21,
+   "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+   "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+   "kind": "news",
+   "date": "2023"
+  },
+  {
+   "n": 22,
+   "title": "OpenAI 채용 · EDA Cloud & Developer Infrastructure Engineer",
+   "url": "https://openai.com/careers/eda-cloud-and-developer-infrastructure-engineer-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 하드웨어 조직 — 칩 설계 인프라, $287K~$485K"
+  },
+  {
+   "n": 23,
+   "title": "Linux Device Drivers, 3rd Edition (무료 온라인판)",
+   "url": "https://lwn.net/Kernel/LDD3/",
+   "kind": "reference",
+   "note": "Corbet·Rubini·Kroah-Hartman · O'Reilly · 2005 — 인터럽트·메모리 매핑·DMA 장"
+  },
+  {
+   "n": 24,
+   "title": "OpenAI · Introducing Triton: Open-source GPU programming for neural networks",
+   "url": "https://openai.com/index/triton/",
+   "kind": "company",
+   "date": "2021-07-28",
+   "note": "OpenAI 가 공개한 커널 컴파일러"
+  },
+  {
+   "n": 25,
+   "title": "Paul E. McKenney · Is Parallel Programming Hard, And, If So, What Can You Do About It?",
+   "url": "https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html",
+   "kind": "reference",
+   "note": "무료 — 잠금·메모리 순서·병렬 디버깅"
+  },
+  {
+   "n": 26,
+   "title": "Computer Architecture: A Quantitative Approach, 6th Edition",
+   "url": "https://shop.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1",
+   "kind": "reference",
+   "note": "Hennessy·Patterson · Morgan Kaufmann · 2017 — 도메인 전용 가속기 장"
+  }
+ ],
+ "caveat": "OpenAI 는 자체 칩의 런타임 구조(명령 형식·대기열·메모리 계층)와 쓰는 시뮬레이터를 공개하지 않았습니다. 그래서 '실제로는' 칸 대부분은 NVIDIA CUDA·리눅스 커널·gem5 같은 공개 문서로 본 '보통 이런 것'이고, 그렇게 표시했습니다. 이 팀의 발표 영상은 찾지 못했습니다. 코드 예시는 모두 가상의 작은 모의입니다.",
+ "resources": [
+  {
+   "id": "jalapeno-results",
+   "title": "Jalapeño 첫 결과",
+   "by": "OpenAI · 2026-08",
+   "kind": "doc",
+   "url": "https://openai.com/index/jalapeno-first-results/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 런타임이 올라갈 칩 계열이 무엇이고 회사가 무엇을 자랑하는지 — 지원 동기·면접의 출발점."
+  },
+  {
+   "id": "ostep-ko",
+   "title": "운영체제: 아주 쉬운 세 가지 이야기 (OSTEP 한국어판)",
+   "by": "Remzi·Andrea Arpaci-Dusseau · 원유집·박민규·이성진 옮김",
+   "kind": "book",
+   "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "가상 메모리·페이지 표·잠금·조건 변수 — 장치 메모리 관리와 동시성 줄의 바탕을 한국어로."
+  },
+  {
+   "id": "cuda-guide",
+   "title": "CUDA C++ Programming Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "url": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "가장 널리 쓰이는 가속기 런타임의 스트림·이벤트·그래프·메모리 할당 — 이 자리가 새 칩에 만들 것의 본보기."
+  },
+  {
+   "id": "drm-docs",
+   "title": "DRM Memory Management · GPU Scheduler",
+   "by": "Linux 커널 문서",
+   "kind": "doc",
+   "url": "https://docs.kernel.org/gpu/drm-mm.html",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "커널 드라이버 쪽 작업 대기열과 펜스 — 명령 제출·완료 처리 줄."
+  },
+  {
+   "id": "ldd3",
+   "title": "Linux Device Drivers, 3rd Edition",
+   "by": "Jonathan Corbet·Alessandro Rubini·Greg Kroah-Hartman · O'Reilly · 2005",
+   "kind": "book",
+   "url": "https://lwn.net/Kernel/LDD3/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "인터럽트·메모리 매핑·DMA — 드라이버를 만들어 봤어야 한다는 자격 줄. 오래된 판이라 API 는 최신 커널 문서로 확인한다."
+  },
+  {
+   "id": "kernel-dma",
+   "title": "Dynamic DMA mapping Guide",
+   "by": "Linux 커널 문서",
+   "kind": "doc",
+   "url": "https://docs.kernel.org/core-api/dma-api-howto.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "장치 주소·캐시 동기화 — DMA·캐시·일관성 자격 줄."
+  },
+  {
+   "id": "memory-barriers",
+   "title": "Linux Kernel Memory Barriers",
+   "by": "Linux 커널 문서",
+   "kind": "doc",
+   "url": "https://www.kernel.org/doc/Documentation/memory-barriers.txt",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "CPU 와 장치 사이 쓰기 순서 — 도어벨·명령 버퍼 순서를 지키는 법."
+  },
+  {
+   "id": "cppref-memorder",
+   "title": "std::memory_order",
+   "by": "cppreference",
+   "kind": "doc",
+   "url": "https://en.cppreference.com/w/cpp/atomic/memory_order",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "C++ 원자 연산의 순서 지정 — 메모리 순서 자격 줄."
+  },
+  {
+   "id": "rust-atomics",
+   "title": "Rust Atomics and Locks",
+   "by": "Mara Bos · O'Reilly · 2023",
+   "kind": "book",
+   "url": "https://marabos.nl/atomics/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "원자 연산·메모리 순서·잠금을 직접 만들며 배운다 — 동기화 기본 도구를 만드는 업무 줄."
+  },
+  {
+   "id": "perfbook",
+   "title": "Is Parallel Programming Hard, And, If So, What Can You Do About It?",
+   "by": "Paul E. McKenney",
+   "kind": "book",
+   "url": "https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "병렬 코드의 잠금·메모리 순서·검증 — 경쟁·교착 진단 줄."
+  },
+  {
+   "id": "mem-primer",
+   "title": "A Primer on Memory Consistency and Cache Coherence, 2nd Edition",
+   "by": "Vijay Nagarajan·Daniel Sorin·Mark Hill·David Wood · Springer · 2020",
+   "kind": "book",
+   "url": "https://link.springer.com/book/10.1007/978-3-031-01764-3",
+   "lang": "en",
+   "level": "심화",
+   "why": "일관성 모델과 캐시 일관성 규약 — 캐시·coherency 자격 줄."
+  },
+  {
+   "id": "hp-arch",
+   "title": "Computer Architecture: A Quantitative Approach, 6th Edition",
+   "by": "John Hennessy·David Patterson · Morgan Kaufmann · 2017",
+   "kind": "book",
+   "url": "https://shop.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "메모리 계층과 도메인 전용 가속기 장 — 칩 팀과 숫자로 말하기, 지연·처리량 계산."
+  },
+  {
+   "id": "gem5-events",
+   "title": "Learning gem5 — Event-driven programming",
+   "by": "gem5",
+   "kind": "doc",
+   "url": "https://www.gem5.org/documentation/learning_gem5/part2/events/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "이벤트 기반 시뮬레이터가 어떻게 도는지 직접 만들어 본다 — 시뮬레이터 업무·자격 줄."
+  },
+  {
+   "id": "sst",
+   "title": "SST — The Structural Simulation Toolkit",
+   "by": "sst-simulator.org",
+   "kind": "doc",
+   "url": "https://sst-simulator.org/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "큰 시스템을 부품 모델로 나눠 시뮬레이션하는 틀 — 아키텍처 모델 자격 줄."
+  },
+  {
+   "id": "perfetto",
+   "title": "Perfetto",
+   "by": "perfetto.dev",
+   "kind": "doc",
+   "url": "https://perfetto.dev/docs/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "시간선 추적을 찍고 보는 법 — 추적·프로파일링 업무 줄."
+  },
+  {
+   "id": "tsan",
+   "title": "ThreadSanitizer",
+   "by": "Clang/LLVM",
+   "kind": "doc",
+   "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "데이터 경쟁을 실행 중에 찾는 도구 — 경쟁 상태 진단 줄."
+  },
+  {
+   "id": "loom",
+   "title": "loom",
+   "by": "tokio-rs",
+   "kind": "doc",
+   "url": "https://github.com/tokio-rs/loom",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Rust 동시 코드의 실행 순서를 바꿔 가며 시험 — 드문 동시성 버그 잡기."
+  },
+  {
+   "id": "triton",
+   "title": "Introducing Triton",
+   "by": "OpenAI · 2021",
+   "kind": "doc",
+   "url": "https://openai.com/index/triton/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 공개한 커널 컴파일러 — 런타임이 받는 '컴파일러가 만든 커널'이 무엇인지."
+  },
+  {
+   "id": "sysperf",
+   "title": "Systems Performance, 2nd Edition",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "url": "https://brendangregg.com/systems-performance-2nd-edition-book.html",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "사용률·포화·지연 분석과 프로파일링 — 정량 추론·성능 진단 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "운영체제와 메모리 바닥 다지기",
+   "time": "2~3주",
+   "goal": "가상 메모리·페이지 표·잠금·조건 변수를 설명하고 직접 짤 수 있다.",
+   "task": "고정 크기 블록 풀 할당기를 C 또는 Rust 로 짜고, 해제 후 사용·이중 해제를 잡는 시험을 붙인다.",
+   "resources": ["ostep-ko", "hp-arch"]
+  },
+  {
+   "title": "원자 연산과 메모리 순서",
+   "time": "2~3주",
+   "goal": "acquire/release 로 잠금 없는 단일 생산자·단일 소비자 링 버퍼를 만들고 왜 맞는지 설명한다.",
+   "task": "링 버퍼를 짜서 ThreadSanitizer(C++) 또는 loom(Rust)으로 시험하고, 순서를 일부러 Relaxed 로 바꿔 깨지는 것을 본다.",
+   "resources": ["rust-atomics", "cppref-memorder", "tsan", "loom", "perfbook"]
+  },
+  {
+   "title": "가속기 런타임 따라 해 보기",
+   "time": "2~3주",
+   "goal": "스트림·이벤트·비동기 복사·스트림 순서 할당이 무엇을 보장하는지 안다.",
+   "task": "가짜 장치(스레드 하나)를 두고 '메모리 잡기·복사·커널 띄우기·이벤트 기록·기다리기' 다섯 함수짜리 작은 런타임 API 를 만든다. 의존성 있는 작업 열 개를 넣어 순서를 시험한다.",
+   "resources": ["cuda-guide", "drm-docs", "triton"]
+  },
+  {
+   "title": "장치와 말하기 — DMA·장벽·드라이버",
+   "time": "3~4주",
+   "goal": "리눅스 드라이버가 DMA 매핑·캐시 동기화·장벽으로 장치와 데이터를 주고받는 흐름을 그린다.",
+   "task": "QEMU 가상 장치(edu 장치 등)를 대상으로 간단한 드라이버를 만들어 DMA 한 번과 인터럽트 한 번을 받아 본다.",
+   "resources": ["ldd3", "kernel-dma", "memory-barriers", "mem-primer"]
+  },
+  {
+   "title": "시뮬레이터와 성능 숫자",
+   "time": "계속",
+   "goal": "이벤트 기반 시뮬레이터로 작은 시스템을 모의하고, 추적 시간선으로 병목을 찾는다.",
+   "task": "DMA 엔진 1개·계산 유닛 2개짜리 가상 칩을 이벤트 대기열로 모의하고, 버퍼 수·대기열 깊이를 바꿔 사용률 표를 만든다. 결과를 Perfetto 시간선으로 그린다.",
+   "resources": ["gem5-events", "sst", "perfetto", "sysperf"]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $266K ~ $445K + 주식**이 적혀 있다 — 같은 하드웨어 조직 Model Runtime 공고와 같은 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $266,000",
+    "amount": 38836,
+    "basis": "공고 · 2026년",
+    "note": "OpenAI 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $445,000",
+    "amount": 64970,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 상한. 주식과 성과 보너스는 금액 없이 따로 적었다 [1]"
+   },
+   {
+    "label": "같은 조직 Software Engineer, Model Runtime",
+    "value": "연 $266,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "이 런타임 위에서 모델을 서빙하는 자리 [5]"
+   },
+   {
+    "label": "같은 조직 EDA Cloud & Developer Infrastructure Engineer",
+    "value": "연 $287,000 ~ $485,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "칩 설계 인프라 자리 [22]"
+   }
+  ],
+  "how": "범위가 넓은 것은 여러 직급을 한 공고로 받기 때문으로 보인다 {추론}. 기본급은 근무 지역·직무 지식·기술·경력에 따라 달라진다고 적었다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "건강", "detail": "본인·가족 의료·치과·안과 보험, HSA 회사 적립, 정신 건강·웰니스 지원"},
+   {"name": "세전 계좌", "detail": "의료 FSA·부양가족 돌봄 FSA·통근(주차·대중교통) 계좌"},
+   {"name": "출산·육아 휴가", "detail": "출산한 부모 최대 24주, 그 밖의 부모 최대 20주 유급"},
+   {"name": "간병·병가", "detail": "유급 의료·간병 휴가 최대 8주, 30시간 일하면 1시간 유급 병가(법이 더 주면 그만큼)"},
+   {"name": "휴가", "detail": "정규직(exempt)은 유연 유급 휴가, 시급직은 연 최대 15일 · 유급 공휴일 13일 이상과 여러 번의 사무실 휴무"},
+   {"name": "퇴직", "detail": "401(k) 회사 매칭"},
+   {"name": "보험", "detail": "회사 부담 기본 생명·장애 보험"},
+   {"name": "성장", "detail": "연간 학습 지원금"},
+   {"name": "식사", "detail": "매일 사무실 식사, 자격이 되면 식사 배달 크레딧"},
+   {"name": "이주", "detail": "자격이 되는 직원에게 이주 지원"}
+  ],
+  "note": "이 공고 페이지의 복지 목록이다(미국 근무 기준) [1]. 금액이 적힌 항목은 없다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고 근무지는 'Hardware - San Francisco' 다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소이고 [21], 하드웨어 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+ }
+}
