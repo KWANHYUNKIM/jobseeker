@@ -5,7 +5,8 @@
   "team": "Starlink 소프트웨어·네트워크 인프라 — 관측 시스템 담당",
   "jobs": [
     "ats-greenhouse:spacex:8959037002",
-    "ats-greenhouse:spacex:8886620002"
+    "ats-greenhouse:spacex:8886620002",
+    "ats-greenhouse:spacex:8966178002"
   ],
   "researched_at": "2026-12-16",
   "tldr": {
@@ -296,6 +297,37 @@
     },
     {
       "section": "task",
+      "quote": "Upgrade existing distributed systems to become shared and geo-redundant in multiple data centers",
+      "short": "지금 도는 분산 시스템을 여러 데이터센터에 나눠 두고, 한곳이 멈춰도 버티게 고치는 일.",
+      "why": "같은 조직의 다른 공고는 같은 문장을 'sharded'(데이터를 쪼개 나눠 담기)로 적었습니다.[5][54] 이 공고의 'shared' 는 그 낱말의 오타로 보이고, 같은 일로 읽는 것이 자연스럽습니다 {추론}. Starlink 핵심망은 내부 소프트웨어 서비스로 돌고, 2025년 7월 세계 장애도 그 내부 서비스가 멈춘 일이었다고 회사가 밝혔습니다.[9] 한 데이터센터가 통째로 멈춰도 이어지려면 여러 곳에 나눠 두어야 합니다 {추론}.",
+      "actually": {
+        "intro": "SpaceX 가 어느 시스템을 어떻게 나누는지는 공개되지 않았습니다. 보통은 이렇게 합니다.",
+        "items": [
+          "**쪼개기**(샤딩) — 한 서버가 못 버틸 만큼 커진 데이터를 키 기준으로 여러 서버에 나눠 담는다. 어떤 키로 자를지가 첫 결정이다.[52]",
+          "**'shared' 로 읽는다면** — 팀마다 따로 띄운 시스템을 여러 팀이 같이 쓰는 공용 서비스로 바꾸는 일이 된다. 이때는 팀별 사용량 제한과 격리가 함께 붙는다 {추론}.",
+          "**지역 이중화** — 같은 데이터를 멀리 떨어진 데이터센터에 복제하고, 쓰기를 몇 곳이 받아야 확정할지 정한다.[45][46]",
+          "**과반 합의 배치** — 합의를 쓰는 저장소는 과반이 살아 있어야 써지므로 복제본을 세 곳 이상에 둔다. 데이터센터 사이 왕복 시간이 쓰기마다 붙는다.[46]",
+          "**쿠버네티스 위라면** — 파드를 장애 구역마다 고르게 흩는 규칙을 건다.[43]",
+          "**정말 버티나 시험** — 한 데이터센터를 일부러 끊어 보고 넘어가는 시간과 잃은 데이터를 잰다 {추론}."
+        ]
+      },
+      "how_far": "샤딩·복제·과반 합의가 각각 무엇을 막고 무엇을 비싸게 만드는지(용량·지연·쓰기 가능 조건)를 숫자로 설명할 수 있으면 됩니다.[46][52] 면접에서 'shared' 가 공용화인지 샤딩인지 먼저 확인해 보는 것도 방법입니다 {추론}.",
+      "refs": [
+        5,
+        9,
+        43,
+        45,
+        46,
+        52,
+        54
+      ],
+      "study": [
+        "ddia",
+        "sre-book"
+      ]
+    },
+    {
+      "section": "task",
       "quote": "Advance existing deployment, monitoring, and alerting infrastructure to support a multi-region environment",
       "short": "배포·감시·경보를 한 지역용에서 여러 지역(데이터센터)에 걸쳐 돌게 넓히는 일.",
       "why": "시스템을 여러 데이터센터로 나누면(바로 위 줄) 배포·감시도 여러 곳을 한꺼번에 봐야 합니다.[5] Starlink 게이트웨이 소프트웨어는 2024년 한 해 75번 배포됐다고 회사가 밝혔습니다 — 배포가 잦을수록 지역별로 나눠 내보내는 장치가 중요합니다.[8] {추론}",
@@ -433,6 +465,24 @@
         1,
         2,
         4
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in computer science, information systems/IT, or an engineering discipline and 1+ years of professional experience in systems administration, Infrastructure engineering, or DevOps; OR 3+ years of professional experience in systems administration, site reliability engineering, or DevOps in lieu of a degree",
+      "short": "컴퓨터·IT·공학 학사 + 운영·인프라 경력 1년, 또는 학위 없이 운영 경력 3년.",
+      "why": "같은 조직 SRE 공고와 같은 틀이고, 학위가 있을 때 인정하는 경력에 'SRE' 대신 '인프라 엔지니어링'이 들어간 것만 다릅니다.[5][54] 학위는 경력 2년으로 바꿀 수 있습니다.[54]",
+      "actually": {
+        "items": [
+          "**학위가 있으면** — 시스템 관리·인프라 엔지니어링·DevOps 경력 1년.[54]",
+          "**학위가 없으면** — 시스템 관리·SRE·DevOps 경력 3년. 이쪽엔 '인프라 엔지니어링'이 없고 SRE 가 있다.[54]",
+          "인턴 경력을 넣어 주는지는 이 공고에 적혀 있지 않다.[54]"
+        ]
+      },
+      "how_far": "넘어야 하는 최소선입니다.[54] 신입이면 학위와 1년이 있어야 하고, 서버·네트워크 같은 인프라를 직접 만지고 운영한 일이 경력으로 잡힌다고 보는 것이 안전합니다 {추론}.",
+      "refs": [
+        5,
+        54
       ]
     },
     {
@@ -1305,6 +1355,14 @@
         "peer": true,
         "basis": "공고 · 2026년",
         "note": "같은 레드먼드 인프라 SRE 의 선임 등급(학사+5년). 막대는 하한 [6]"
+      },
+      {
+        "label": "Infrastructure Engineer (Starlink) · 팰로앨토",
+        "value": "연 $150,000 ~ $210,000 (Level 1~2)",
+        "amount": 20625,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 Starlink SRE 조직의 인프라 자리. Level 1 $150,000~$175,000, Level 2 $170,000~$210,000. 막대는 하한 [54]"
       }
     ],
     "how": "워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 이 공고에도 숫자가 있습니다 [38]. 실제 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 공고가 적었습니다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 회사 평균 급여 공시는 투자설명서에 없어 싣지 않았습니다 [10]."
@@ -1721,6 +1779,14 @@
       "url": "https://sre.google/sre-book/load-balancing-frontend/",
       "kind": "reference",
       "note": "DNS 와 가상 IP 로 사용자를 여러 데이터센터에 나누기"
+    },
+    {
+      "n": 54,
+      "title": "SpaceX 채용 · Infrastructure Engineer (Starlink) (Palo Alto, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8966178002?gh_jid=8966178002",
+      "kind": "posting",
+      "date": "2026-12-16 수집",
+      "note": "Starlink SRE 조직, 업무 6·자격 6·우대 11, 첫 업무가 'shared and geo-redundant', Level 1 $150,000~$175,000 · Level 2 $170,000~$210,000"
     }
   ],
   "updated_at": "2026-12-16"
