@@ -1,0 +1,1476 @@
+{
+ "id": "spacex-it-sre-kubernetes",
+ "company": "SpaceX",
+ "role": "Site Reliability Engineer, Kubernetes",
+ "team": "Information Technology · Linux Infrastructure 팀 (Bastrop)",
+ "jobs": [
+  "ats-greenhouse:spacex:8969912002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "회사 업무 시스템을 받치는 **사내 쿠버네티스(RKE) 클러스터**를 Ansible·Terraform 으로 깔고, 늘리고, 올리고, 밤에도 살려 두는 자리입니다.[1] 손님은 SpaceX 의 다른 엔지니어링 팀입니다.[1]",
+  "env": "클라우드가 대신 관리해 주는 쿠버네티스가 아니라 **실물 서버와 VMware 가상머신 위에 직접 설치한 클러스터**입니다.[1] 네트워크(Cilium)·로드밸런서(MetalLB)·저장소(rook-ceph)·감시(Prometheus·Grafana)도 팀이 골라 붙입니다.[1] 같은 공고가 멤피스에도 있고 선임판은 호손에 있습니다.[2][3]",
+  "oneline": "\"쿠버네티스를 써 봤다\"가 아니라 **리눅스 서버부터 클러스터까지 코드로 깔고, 업그레이드하고, 고장 나면 고쳐 본** 사람을 찾는 공고. 앱 개발자보다 시스템 엔지니어 쪽입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Install, manage, scale and optimize Kubernetes and RKE clusters using Ansible, Terraform and adjacent technologies in production environments.",
+   "short": "회사 서버(가상머신·실물) 위에 쿠버네티스 클러스터를 코드로 깔고, 늘리고, 올리고, 손보는 일.",
+   "why": "이 자리는 IT 부서의 **리눅스 인프라 팀**이고, 회사 업무 시스템을 받치는 쿠버네티스를 설계·유지·확장한다고 공고 머리말에 적었습니다.[1] 같은 공고가 멤피스에도 똑같이 올라와 있어, 한 팀이 여러 사업장의 클러스터를 같은 방식으로 다루는 것으로 보입니다.[2] {추론} RKE(Rancher Kubernetes Engine — Rancher 가 만든 쿠버네티스 배포판, 지금 판은 RKE2)는 클라우드가 대신 관리해 주지 않는 **직접 설치형**이라 설치·업그레이드·인증서·etcd 를 팀이 맡습니다.[10]",
+   "actually": {
+    "items": [
+     "**설치** — RKE2 고가용성(HA) 클러스터는 앞에 고정 등록 주소(VIP·로드밸런서) 하나, etcd·API 서버가 도는 서버 노드 **홀수 개(3대 권장)**, 앱이 도는 에이전트 노드로 짓습니다.[9]",
+     "**코드로 깔기** — 가상머신 만들기는 Terraform(vSphere 공급자), 그 안의 OS 설정·RKE2 설치·노드 합류는 Ansible 플레이북으로 나눕니다.[18][19][20] {추론}",
+     "**늘리기(scale)** — 에이전트 노드를 추가할 때 같은 플레이북을 노드 목록만 바꿔 다시 돌립니다. 손으로 붙인 노드가 하나라도 있으면 다음 업그레이드에서 그 노드만 다르게 깨집니다.{추론}",
+     "**업그레이드** — 마이너 버전은 건너뛸 수 없고, 노드를 하나씩 비우고(drain) 올립니다.[12][13] kubelet 은 API 서버보다 새로우면 안 되고 세 마이너까지만 뒤처질 수 있습니다.[11]",
+     "**최적화** — 노드가 받을 수 있는 자원(CPU·메모리 예약), 파드 밀도, etcd 디스크 속도 같은 것을 재고 조정합니다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "서버 노드는 왜 홀수인가",
+     "body": "RKE2 문서의 정족수 (n/2)+1 을 그대로 계산했습니다(직접 돌린 출력). 4대는 3대보다 기계만 많고 버틸 수 있는 고장 수는 같습니다.[9]",
+     "lang": "python",
+     "code": "for n in range(1, 6):\n    q = n // 2 + 1          # RKE2 문서의 정족수 (n/2)+1\n    print(f\"servers={n} quorum={q} can_lose={n - q}\")\n\n# 출력\n# servers=1 quorum=1 can_lose=0\n# servers=2 quorum=2 can_lose=0\n# servers=3 quorum=2 can_lose=1\n# servers=4 quorum=3 can_lose=1\n# servers=5 quorum=3 can_lose=2"
+    },
+    {
+     "title": "업그레이드 전에 버전 차이 점검",
+     "body": "버전 차이 규칙[11]을 노드 목록에 적용한 작은 점검기입니다. 노드 버전은 가상 값이고 출력은 직접 돌린 것입니다.",
+     "lang": "python",
+     "code": "def minor(v): return int(v.split(\".\")[1])\n\napi = \"1.36\"\nnodes = {\"cp-1\": \"1.36\", \"worker-a\": \"1.35\", \"worker-b\": \"1.33\", \"worker-c\": \"1.37\"}\nfor name, kv in nodes.items():\n    d = minor(api) - minor(kv)\n    if d < 0:   verdict = \"NO: kubelet newer than apiserver\"\n    elif d > 3: verdict = \"NO: more than 3 minors behind\"\n    else:       verdict = \"ok\"\n    print(f\"{name:9} kubelet {kv} vs api {api}: {verdict}\")\n\nnxt = \"1.37\"   # 다음 업그레이드 목표\nlate = [n for n, kv in nodes.items() if minor(nxt) - minor(kv) > 3]\nprint(\"after api->1.37, must upgrade first:\", late)\n\n# 출력\n# cp-1      kubelet 1.36 vs api 1.36: ok\n# worker-a  kubelet 1.35 vs api 1.36: ok\n# worker-b  kubelet 1.33 vs api 1.36: ok\n# worker-c  kubelet 1.37 vs api 1.36: NO: kubelet newer than apiserver\n# after api->1.37, must upgrade first: ['worker-b']"
+    }
+   ],
+   "how_far": "새로 짓는 것보다 **이미 도는 클러스터를 안 멈추고 올리고 늘리는 일**이 더 많을 것입니다.{추론} 최소선은 3대짜리 RKE2(또는 kubeadm) HA 클러스터를 코드로 세웠다가 지우고 다시 세울 수 있는 것, 마이너 업그레이드를 노드 비우기부터 끝까지 해 본 것입니다.",
+   "refs": [
+    1,
+    2,
+    9,
+    10,
+    11,
+    12,
+    13,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "k8s-hard-way",
+    "rke2-docs",
+    "ansible-docs",
+    "terraform-docs",
+    "cka"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with other SpaceX engineers to gather requirements, research, evaluate, design, plan, deploy, and support software platforms and related technologies running in Kubernetes",
+   "short": "회사 엔지니어들이 쓸 플랫폼(DB·도구·서비스)을 쿠버네티스에 올려 주는 일 — 요구를 듣는 데서 운영까지.",
+   "why": "이 팀의 손님은 외부 고객이 아니라 **사내 엔지니어링 팀**입니다.[1] 같은 IT 부서의 기밀 시스템 쿠버네티스 SRE 공고도 \"소프트웨어 엔지니어와 함께 운영하기 쉬운 제품을 만들고, 설계부터 배포·운영까지 서비스의 전 생애를 맡는다\"고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**요구 모으기** — \"GPU 노드 몇 대, 저장소 몇 TB, 외부에서 어떤 주소로\" 같은 것을 받아 클러스터 자원·네임스페이스·권한으로 바꿉니다.{추론}",
+     "**평가·설계** — 사내 팀이 원하는 소프트웨어(예: 데이터베이스 오퍼레이터, 메시지 큐)를 직접 설치형 환경에서 돌릴 수 있는지 시험 클러스터에서 먼저 봅니다.{추론}",
+     "**배포·지원** — Helm 차트·매니페스트로 올리고, 장애가 나면 사용자 팀과 같이 봅니다.[33]"
+    ]
+   },
+   "how_far": "사내 서비스의 코드를 짜는 게 아니라 **그 서비스가 올라갈 바닥과 올리는 길**을 만듭니다.{추론} \"이 앱을 이 클러스터에 어떻게 안전하게 올리나\"를 설명하고 차트로 보여 줄 수 있으면 출발선입니다.",
+   "refs": [
+    1,
+    4,
+    33
+   ],
+   "study": [
+    "k8s-in-action",
+    "helm-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "within a world-class environment that meets the needs of the demanding SpaceX engineering teams. Build highly resilient, high-performance, scalable, and robust systems.",
+   "short": "까다로운 사내 팀이 믿고 쓰도록, 고장에 버티고 빠르고 늘릴 수 있는 바닥을 짓는 일.",
+   "why": "(앞 문장에 이어지는 같은 공고 줄입니다.) 사용자가 로켓·위성을 만드는 엔지니어링 팀이라 플랫폼이 멈추면 그 팀들의 일이 멈춥니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**탄탄하게(resilient)** — 노드 하나·랙 하나가 죽어도 서비스가 사는지(복제 수, 파드 분산, 중단 허용 한도 PDB)를 설계 단계에서 정합니다.[14]",
+     "**제어부 고가용성** — RKE2 서버 노드 3대와 고정 등록 주소.[9]",
+     "**늘리기 쉽게(scalable)** — 노드 추가를 코드 한 줄(인벤토리)로.[18] {추론}",
+     "**빠르게(high-performance)** — 저장소·네트워크 플러그인을 일의 성격에 맞게 고르고 재 봅니다.[22][23] {추론}"
+    ]
+   },
+   "how_far": "우대사항 첫 줄(고가용성·고장 견디기·성능 조정·지표)과 같은 이야기입니다. 거기 풀이를 같이 봅니다.",
+   "refs": [
+    1,
+    9,
+    14,
+    18,
+    22,
+    23
+   ],
+   "study": [
+    "production-k8s",
+    "rke2-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Exercise a high degree of personal responsibility for the processes, systems, and tools you create and manage; all supporting the goal of making humanity an interplanetary species.",
+   "short": "내가 만든 스크립트·시스템이 사고를 내면 끝까지 내 일로 붙잡는다는 다짐.",
+   "why": "같은 IT 부서 공고는 \"엔지니어가 자기가 만든 시스템의 개발·시험·운영 지원까지 전 생애를 책임진다\"고 적었습니다.[4] 이 공고에 on-call(근무 시간 밖 호출 대기)이 있는 것도 같은 맥락입니다.[1]",
+   "actually": {
+    "items": [
+     "자동화 스크립트를 만들었으면 그 스크립트가 실패할 때 받을 **경보와 되돌리는 법**도 같이 남깁니다.{추론}",
+     "사고가 나면 탓하지 않는 사후 검토(포스트모템)로 원인과 재발 방지책을 적는 것이 SRE 의 일반적 방식입니다.[16]"
+    ]
+   },
+   "how_far": "기술 요건이 아니라 태도 문장입니다. 면접에서는 \"내가 만든 것이 망가졌을 때 무엇을 했나\"를 구체 사례로 묻게 될 가능성이 큽니다.{추론}",
+   "refs": [
+    1,
+    4,
+    16
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Make recommendations, justify, and implement improvements using an accepted change control methodology.",
+   "short": "클러스터를 바꾸기 전에 왜 바꾸는지 설득하고, 정해진 변경 절차(검토·승인·되돌리기 계획)대로 바꾸는 일.",
+   "why": "회사 업무 시스템이 이 클러스터에 올라가 있으니 아무 때나 바꿀 수 없습니다.[1] 구글 SRE 책은 변경을 작게, 점진적으로, 되돌릴 수 있게 내보내라고 하고 장애의 상당수가 변경에서 온다고 봅니다.[17][59]",
+   "actually": {
+    "items": [
+     "**제안서** — 무엇을·왜·위험·영향받는 팀·되돌리는 법을 한 장으로.{추론}",
+     "**승인과 일정** — 변경 위원회나 승인자에게 검토받고, 사용자가 적은 시간대(유지보수 창)에 합니다.{추론}",
+     "**조금씩** — 시험 클러스터 → 한 사업장 → 전체 순으로 넓히는 카나리 방식.[59]",
+     "**기록** — 변경 기록과 결과를 남겨 다음 사고 때 \"최근에 뭘 바꿨나\"를 바로 찾게 합니다.{추론}"
+    ]
+   },
+   "how_far": "\"accepted change control methodology\"가 회사 안에서 정확히 무엇인지는 공개되지 않았습니다. 일반적인 변경 관리(제안 → 검토 → 승인 → 실행 → 검증 → 기록)를 설명할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    17,
+    59
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work within a diverse group to design and deliver creative solutions and resolve problems in a timely and proactive manner by interacting with internal business units.",
+   "short": "여러 부서와 같이 일하며 문제를 먼저 찾아 빨리 푸는 일.",
+   "why": "이 팀은 회사 업무 시스템을 받치는 자리라 사용자가 곧 사내 다른 부서(business units)입니다.[1]",
+   "actually": {
+    "items": [
+     "사용자 팀이 \"느리다\"고 할 때 앱 문제인지 클러스터 문제인지 같이 가려냅니다(노드 자원·네트워크·저장소 순으로).{추론}",
+     "경보가 울리기 전에 대시보드에서 이상(디스크가 차오름, 인증서 만료 임박)을 먼저 보고 알립니다.[29] {추론}"
+    ]
+   },
+   "how_far": "협업 문장입니다. 기술 설명을 비전문가 부서에 쉽게 풀어 줄 수 있는지가 핵심입니다.{추론}",
+   "refs": [
+    1,
+    29
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define, document and follow standards and best practices for systems design, testing, and implementation.",
+   "short": "클러스터를 어떻게 짓고 시험하고 내보낼지 팀 규칙을 정하고 문서로 남기는 일.",
+   "why": "같은 클러스터를 여러 사업장에 같은 방식으로 깔려면 사람마다 다르게 하지 않게 하는 기준이 필요합니다.[1][2] {추론}",
+   "actually": {
+    "items": [
+     "**설계 표준** — 노드 크기, 네임스페이스 이름 규칙, 기본 자원 한도, 허용하는 저장소 클래스.{추론}",
+     "**시험 표준** — 바꾸기 전에 시험 클러스터에서 무엇을 확인하나(스모크 테스트 목록).{추론}",
+     "**구현 표준** — 모든 변경은 Git 에, 손으로 kubectl 을 치지 않는다(GitOps).[37]",
+     "**런북** — \"etcd 노드 하나가 죽으면\", \"인증서가 만료되면\" 같은 장애별 대응 순서.{추론}"
+    ]
+   },
+   "how_far": "런북·설계 문서를 써 본 경험을 보여 주면 좋습니다. 개인 프로젝트라도 README 에 설치·복구 순서를 남기는 습관이 그 증거가 됩니다.{추론}",
+   "refs": [
+    1,
+    2,
+    37
+   ],
+   "study": [
+    "production-k8s"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Foster an environment of collaboration and cross-training, upskilling the team in Kubernetes expertise and ensuring peers are developed into capable engineers.",
+   "short": "팀원들이 쿠버네티스를 다룰 줄 알게 가르치고 같이 키우는 일.",
+   "why": "공고가 \"쿠버네티스 전문성으로 팀을 끌어올리고 동료를 유능한 엔지니어로 키운다\"고 적은 것으로 보아, 팀 안에 리눅스·가상화 경험은 있지만 쿠버네티스는 덜 익숙한 사람도 있다는 뜻으로 읽힙니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "내부 강의·실습(시험 클러스터에서 노드 비우기, etcd 백업·복구 연습).{추론}",
+     "같이 장애 대응하기(짝 on-call), 리뷰에서 설명 남기기.{추론}"
+    ]
+   },
+   "how_far": "신입·주니어라면 배우는 쪽이지만, 공부한 것을 문서·발표로 남겨 남을 가르쳐 본 경험이 있으면 이 줄을 채웁니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive scripting, self-service and automation to develop solutions to reduce administrative overhead and TOIL.",
+   "short": "사람이 반복하는 운영 일(TOIL)을 스크립트·셀프서비스로 바꿔 없애는 일.",
+   "why": "TOIL 은 구글 SRE 책의 말로, 손으로 하고·반복되고·자동화할 수 있고·오래 남는 가치가 없고·서비스가 커질수록 같이 느는 운영 일입니다.[15] 그 책의 SRE 조직은 이런 일을 각자 시간의 **50% 밑**으로 두는 것을 목표로 합니다.[15]",
+   "actually": {
+    "items": [
+     "**셀프서비스** — \"네임스페이스 만들어 주세요\" 티켓을 사용자 팀이 직접 하는 양식·파이프라인으로 바꾸기.{추론}",
+     "**노드 합류 자동화** — 새 서버가 들어오면 cloud-init 으로 첫 부팅 설정, Ansible 로 RKE2 합류까지 한 번에.[39][18]",
+     "**인증서·버전 점검** — 만료 임박·버전 차이를 주기적으로 찾아 알려 주는 작업.[11]",
+     "**운영 API 자동화** — 서버 관리 칩의 Redfish API(서버 전원·펌웨어를 REST 로 다루는 표준)로 재부팅·펌웨어 확인을 스크립트로.[40]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "내 주의 TOIL 은 몇 %인가",
+     "body": "가상의 한 주 기록으로 TOIL 비율을 재고, 두 가지를 자동화하면 얼마나 줄어드는지 계산했습니다(직접 돌린 출력). 50% 기준은 구글 SRE 책의 것입니다.[15]",
+     "lang": "python",
+     "code": "week = 40\ntoil = {\"manual node join\": 6, \"cert renew by hand\": 3,\n        \"ticket: create namespace\": 5, \"pages\": 8}\nt = sum(toil.values())\nprint(f\"toil {t}h / {week}h = {t/week:.0%}\", \"OVER 50%\" if t / week > 0.5 else \"ok\")\nsaved = toil[\"ticket: create namespace\"] + toil[\"manual node join\"]\nprint(f\"automate namespace+join -> {(t-saved)/week:.0%}\")\n\n# 출력\n# toil 22h / 40h = 55% OVER 50%\n# automate namespace+join -> 28%"
+    }
+   ],
+   "how_far": "\"반복 작업을 무엇으로 몇 시간에서 몇 분으로 줄였나\"를 숫자로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    11,
+    15,
+    18,
+    39,
+    40
+   ],
+   "study": [
+    "sre-book",
+    "ansible-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in on-call rotation to handle urgent after-hours work when necessary.",
+   "short": "돌아가며 근무 시간 밖 호출을 받고, 급한 장애를 처리하는 일.",
+   "why": "회사 업무 시스템이 밤에도 돌기 때문입니다.[1] 자격요건에도 \"필요하면 연장 근무·주말 근무\"가 따로 있습니다.[1]",
+   "actually": {
+    "items": [
+     "구글 SRE 책은 on-call 시간을 SRE 시간의 **25% 밑**으로, 12시간 당번에 처리하는 사고를 **최대 2건** 정도로 두라고 합니다 — 사고 하나 처리·사후 검토에 약 6시간이 든다는 계산입니다.[16]",
+     "울리면 할 일: 영향 범위 확인 → 서비스 먼저 살리기(노드 격리·재시작·롤백) → 원인 조사 → 포스트모템.[16]"
+    ]
+   },
+   "how_far": "회사의 실제 당번 주기·보상은 공고에 없습니다. 면접에서 묻는 것이 좋습니다.{추론}",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in Computer Science or a STEM discipline and 1+ years of systems engineering experience; OR 3+ years of systems engineering experience in lieu of a degree.",
+   "short": "컴퓨터·이공계 학사 + 시스템 엔지니어 경력 1년, 또는 학위 없이 경력 3년.",
+   "why": "학위가 없어도 경력 3년으로 대신할 수 있게 열어 둔 공고입니다.[1] 같은 내용의 선임판(Sr. IT SRE)은 Level 3 로 따로 뽑습니다.[3]",
+   "how_far": "\"시스템 엔지니어링 경험\"은 리눅스 서버·가상화·네트워크를 운영한 경력으로 읽힙니다. 쿠버네티스만 써 본 앱 개발 경력은 이 칸을 채우기 약할 수 있습니다.{추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience deploying and supporting Linux servers in physical and virtualized environments (e.g. VMware via automation).",
+   "short": "실물 서버와 가상머신(VMware) 위의 리눅스를 자동화로 깔고 돌본 경험.",
+   "why": "RKE 클러스터의 노드가 바로 이 리눅스 서버들입니다.[1] 공고가 VMware 를 예로 든 것은 노드 상당수가 VMware 가상머신일 가능성을 보여 줍니다.{추론}",
+   "level": {
+    "basic": "리눅스 설치·systemd·패키지·사용자·디스크·네트워크 기본 명령",
+    "work": "여러 대를 Ansible 로 같은 상태로 맞추기, VMware 템플릿·클론",
+    "team": "실물 + 가상 혼합 환경에서 노드 수명 주기(설치 → 패치 → 교체)를 코드로"
+   },
+   "actually": {
+    "items": [
+     "**가상** — vSphere 에 템플릿으로 가상머신을 찍어 내기(Terraform vSphere 공급자).[20]",
+     "**실물** — 서버를 PXE·관리 칩(Redfish)으로 원격 설치하고 펌웨어를 맞추기.[40] {추론}",
+     "**공통** — 커널·패키지 업데이트, 디스크·네트워크 설정, 로그·자원 감시.[32]"
+    ]
+   },
+   "how_far": "\"via automation\"이 붙어 있어, 손으로 설치한 경험보다 **여러 대를 코드로 똑같이** 맞춘 경험을 봅니다.[1]",
+   "refs": [
+    1,
+    20,
+    32,
+    40
+   ],
+   "study": [
+    "how-linux-works",
+    "ansible-docs",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience using automation frameworks (e.g. Ansible, Terraform) to manage provisioning and post-provisioning lifecycles of infrastructure and Kubernetes installations.",
+   "short": "Ansible·Terraform 으로 인프라와 쿠버네티스 설치를 처음부터 폐기까지 관리해 본 경험.",
+   "why": "업무 첫 줄이 바로 \"Ansible·Terraform 으로 RKE 클러스터를 설치·관리\"입니다.[1]",
+   "level": {
+    "basic": "Terraform plan/apply·상태 파일, Ansible 인벤토리·플레이북·역할",
+    "work": "모듈·역할로 나누기, 상태 원격 저장·잠금, --check 로 미리 보기",
+    "team": "여러 사업장 클러스터를 같은 코드로, 업그레이드·노드 교체까지 플레이북으로"
+   },
+   "flows": [
+    {
+     "caption": "보통의 나누기 {추론}",
+     "steps": [
+      "자원 만들기 · Terraform — 가상머신·네트워크·디스크",
+      "OS 맞추기 · Ansible — 커널 설정·패키지·방화벽",
+      "클러스터 설치 · Ansible — RKE2 서버·에이전트 합류",
+      "그 뒤(post-provisioning) · 업그레이드·인증서·노드 교체·폐기"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**provisioning** 은 자원을 처음 만드는 일, **post-provisioning** 은 만든 뒤의 설정·변경·폐기입니다 — 공고는 둘 다를 요구합니다.[1]",
+     "Terraform 은 원하는 상태를 적으면 계획(plan)을 보여 주고 적용합니다.[19] Ansible 은 같은 플레이북을 여러 번 돌려도 결과가 같게(멱등) 짭니다.[18]"
+    ]
+   },
+   "how_far": "최소선은 가상머신 3대 + RKE2(또는 k3s·kubeadm) 설치를 **명령 하나로 만들고 지우는** 저장소를 가진 것입니다.{추론}",
+   "refs": [
+    1,
+    18,
+    19
+   ],
+   "study": [
+    "ansible-docs",
+    "terraform-docs",
+    "rke2-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "급할 때 연장 근무·주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "업무에 on-call 이 있고 회사 업무 시스템을 받치는 자리라서입니다.[1] 선임판은 여기에 \"최대 10% 출장(다른 사업장 포함)\"도 붙였습니다.[3]",
+   "how_far": "기술 요건이 아니라 근무 조건입니다. 실제 빈도는 공고에 없으니 면접에서 확인합니다.{추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만(또는 국무부 허가) 지원할 수 있다는 조건.",
+   "why": "ITAR(국제 무기 거래 규정)은 방산 관련 기술 자료를 미국 안의 외국인에게 보여 주는 것도 수출로 봅니다.[52] SpaceX 의 거의 모든 공고에 같은 문단이 붙습니다.[3][4]",
+   "how_far": "한국 국적만 있고 영주권이 없으면 지원이 사실상 어렵습니다. 국무부 허가 경로가 적혀 있지만 회사가 그 절차를 밟아 줄지는 공고에 없습니다.{추론}",
+   "refs": [
+    3,
+    4,
+    52
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 등으로 차별하지 않고 능력으로만 뽑는다는 평등 고용 문구.",
+   "why": "미국 연방법은 이런 특성을 이유로 한 채용 차별을 금지합니다.[53]",
+   "how_far": "지원자가 준비할 것은 없습니다.",
+   "refs": [
+    53
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "재향군인·장애인 적극 고용 계획을 보거나, 면접 편의(장애 지원)를 요청하는 연락처 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인 고용 적극 조치 계획을 두도록 되어 있습니다(Section 503).[54]",
+   "how_far": "편의가 필요하면 공고의 이메일로 요청합니다.",
+   "refs": [
+    54
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in creating repeatable, reliable, scalable systems architectures, with high availability, fault tolerance, performance tuning, monitoring, and statistics/metrics collection.",
+   "short": "한 대가 죽어도 안 멈추고, 빠르고, 재고 볼 수 있는 구조를 반복해서 지을 줄 아는 것.",
+   "why": "회사 업무 시스템을 받치는 클러스터라 고가용성이 기본입니다.[1]",
+   "actually": {
+    "items": [
+     "**고가용성** — 서버 노드 3대 + 고정 등록 주소, 앱은 여러 노드·랙에 나눠 배치.[9][14]",
+     "**고장 견디기** — PDB(동시에 내려도 되는 파드 수)로 노드 정비 중에도 서비스 유지.[14]",
+     "**성능 조정** — etcd 디스크 지연, API 서버 요청 수, 노드 자원 예약.{추론}",
+     "**재기** — 목표(SLO)를 정하고 그것을 재는 지표를 모읍니다.[56]"
+    ]
+   },
+   "how_far": "\"Expertise\"라 우대 중에서도 높은 단계입니다. 장애 하나를 예로 \"왜 이 구조라 버텼나/못 버텼나\"를 설명할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    9,
+    14,
+    56
+   ],
+   "study": [
+    "sre-book",
+    "production-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in source code version control tools such as Git and Subversion and collaborating on source code via Pull Requests and other Git-based workflows.",
+   "short": "Git(그리고 옛 저장소 Subversion)으로 코드를 다루고 PR 로 리뷰받으며 일하는 것.",
+   "why": "클러스터 설정·플레이북·차트가 모두 코드라 변경도 PR 로 리뷰합니다.[1] GitOps 는 Git 을 원하는 상태의 단 하나의 원본으로 삼습니다.[37] Subversion 이 같이 적힌 것은 사내에 옛 저장소가 남아 있다는 뜻일 수 있습니다.{추론} 브랜치·병합·원격 협업의 기본은 Pro Git 한 권으로 됩니다.[55]",
+   "level": {
+    "basic": "commit·branch·merge·rebase·충돌 해결",
+    "work": "PR 리뷰·보호 브랜치·태그로 릴리스",
+    "team": "인프라 변경을 PR → 자동 검사 → 승인 → 적용으로 묶기"
+   },
+   "refs": [
+    1,
+    37
+   ],
+   "study": [
+    "pro-git"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of Linux Container Runtime.",
+   "short": "컨테이너가 리눅스에서 실제로 어떻게 돌아가는지(런타임·네임스페이스·cgroups) 아는 것.",
+   "why": "kubelet 은 CRI(컨테이너 런타임 인터페이스)라는 플러그인 규격으로 containerd·CRI-O 같은 런타임을 부릅니다.[21][45] 컨테이너가 이상할 때 쿠버네티스 밖, 런타임과 커널 쪽까지 내려가 봐야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "런타임 층: kubelet → CRI → containerd/CRI-O → runc(OCI 규격대로 실제 프로세스를 띄움).[21][46]",
+     "격리: 리눅스 네임스페이스(보이는 것 나누기) + cgroups(쓰는 양 제한).[27][28]",
+     "디버깅: crictl 로 런타임에 직접 묻기, 컨테이너가 OOM(메모리 초과)으로 죽은 흔적 찾기.{추론}"
+    ]
+   },
+   "refs": [
+    21,
+    27,
+    28,
+    45,
+    46
+   ],
+   "study": [
+    "container-path",
+    "k8s-in-action"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing configuration management provisioning and workflow automation solutions via Infrastructure as Code, CI/CD and GitOps (e.g. Ansible, AWX/Tower, Vagrant, Puppet, Redfish, Jenkins, cloud-init, ArgoCD, etc).",
+   "short": "설정 관리·배포 흐름을 코드(IaC)·CI/CD·GitOps 로 자동화해 본 것.",
+   "why": "공고가 예로 든 도구들은 각각 다른 층을 맡습니다.[1]",
+   "actually": {
+    "items": [
+     "**Ansible·AWX/Tower** — 플레이북과, 그것을 웹 화면·권한·일정으로 돌리는 서버.[18][38]",
+     "**Vagrant** — 내 컴퓨터에 시험용 가상머신 묶음을 코드로 띄우기.{추론}",
+     "**Puppet** — 서버가 늘 정해진 상태를 유지하게 하는 다른 설정 관리 도구.{추론}",
+     "**Redfish** — 서버 관리 칩을 REST 로 다루는 DMTF 표준(전원·부팅 순서·펌웨어).[40]",
+     "**cloud-init** — 가상머신 첫 부팅 때 호스트명·키·패키지를 넣는 표준 도구.[39]",
+     "**Jenkins** — 파이프라인 실행기.[58] **Argo CD** — Git 의 매니페스트와 클러스터 상태를 맞춰 주는 GitOps 도구.[36]"
+    ]
+   },
+   "how_far": "모두 다 쓸 필요는 없습니다(\"e.g.\"). 설정 관리 하나(Ansible), 파이프라인 하나(Jenkins 등), GitOps 하나(Argo CD)를 엮어 본 경험이면 이 줄을 충분히 설명할 수 있습니다.{추론}",
+   "refs": [
+    1,
+    18,
+    36,
+    38,
+    39,
+    40,
+    58
+   ],
+   "study": [
+    "ansible-docs",
+    "argo-cd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience writing test automation to ensure backwards compatibility of feature and change development for automation processes and Kubernetes deployments.",
+   "short": "플레이북·클러스터 배포를 고쳐도 예전 것이 안 깨지는지 확인하는 자동 시험을 짜는 것.",
+   "why": "여러 사업장 클러스터가 같은 자동화 코드를 쓰면, 한 번의 수정이 모든 곳을 깰 수 있습니다.[1][2] {추론}",
+   "actually": {
+    "items": [
+     "Ansible 역할은 Molecule 로 가상 환경에 돌려 보고 다시 돌려도 바뀌는 게 없는지(멱등) 확인합니다.[50]",
+     "Terraform 은 자체 test 기능으로 계획 결과를 검사할 수 있습니다.[49]",
+     "쿠버네티스 쪽은 kind(도커 안의 클러스터)를 PR 마다 띄워 매니페스트·차트가 붙는지 봅니다.[47]",
+     "쿠버네티스는 버전마다 API 를 없애므로(예: 옛 apiVersion), 업그레이드 전에 쓰고 있는 사라질 API 를 찾는 검사도 넣습니다.[57]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    47,
+    49,
+    50,
+    57
+   ],
+   "study": [
+    "ansible-docs",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with programming and scripting languages such as Python and Golang to develop software solutions and integrate with external systems to implement automation against RESTful API services.",
+   "short": "Python·Go 로 사내 시스템의 REST API 를 불러 자동화 도구를 만드는 것.",
+   "why": "자동화는 결국 여러 시스템(가상화·서버 관리 칩·티켓·쿠버네티스 API)을 잇는 코드입니다.[1] 쿠버네티스 자체가 Go 로 쓰였고 공식 Go 클라이언트(client-go)가 있습니다.[51]",
+   "level": {
+    "basic": "Python 으로 HTTP 요청·JSON 다루기, 예외 처리",
+    "work": "재시도·페이지 넘기기·인증, CLI 도구로 묶기",
+    "team": "Go client-go 로 쿠버네티스 객체를 읽고 쓰는 도구"
+   },
+   "actually": {
+    "items": [
+     "Python: Redfish·vSphere·사내 API 를 불러 노드 상태를 모으는 스크립트.[40] {추론}",
+     "Go: 쿠버네티스 API 를 직접 다루는 도구·컨트롤러.[51][48]",
+     "공통: 시간 초과·재시도·인증 토큰 다루기, 실패를 기록하고 알리기.{추론}"
+    ]
+   },
+   "refs": [
+    1,
+    40,
+    48,
+    51
+   ],
+   "study": [
+    "go-tour",
+    "kubebuilder"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience installing, configuring and troubleshooting Kubernetes internals, CNI, CRI and CSI plugins (e.g. Docker, Cri-O, Ceph, Cilium),",
+   "short": "쿠버네티스 속 부품 — 네트워크(CNI)·런타임(CRI)·저장소(CSI) 플러그인 — 을 깔고 고쳐 본 것.",
+   "why": "직접 설치형 클러스터에는 클라우드가 대신해 주던 네트워크·디스크가 없어서 팀이 플러그인을 하나씩 골라 깔아야 합니다.[1] 같은 회사 정보보안 쪽 쿠버네티스 공고도 같은 근무지에서 이 바닥을 다룹니다.[5]",
+   "actually": {
+    "items": [
+     "**CNI — Cilium**: 파드끼리의 네트워크와 정책, eBPF 기반.[22][41]",
+     "**CRI — Docker·CRI-O**: 컨테이너를 실제로 띄우는 런타임.[21][45]",
+     "**CSI — Ceph**: 저장소를 쿠버네티스 볼륨으로 붙이는 규격과 그 드라이버.[23]",
+     "**internals** — API 서버·etcd·스케줄러·kubelet 이 서로 어떻게 묻고 답하는지 알아야 플러그인 고장을 가려냅니다.[60] {추론}"
+    ]
+   },
+   "how_far": "플러그인이 안 붙어 노드가 NotReady 일 때 어디부터 보나(kubelet 로그 → 런타임 → CNI 설정)를 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    5,
+    21,
+    22,
+    23,
+    41,
+    45,
+    60
+   ],
+   "study": [
+    "production-k8s",
+    "k8s-hard-way"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "load balancing (e.g. MetalLB), Service Mesh (e.g. Istio) and software-defined storage (e.g. rook-ceph) in cloud or on-premise environments.",
+   "short": "클라우드 없이 외부 주소 나눠 주기(MetalLB)·서비스 메시(Istio)·분산 저장소(rook-ceph)를 운영해 본 것.",
+   "why": "(앞 문장에 이어지는 같은 공고 줄입니다.) 클라우드의 로드밸런서·관리형 디스크가 없는 사내 서버에서는 이것들을 직접 돌려야 합니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**MetalLB**: 클라우드 없는 클러스터에 LoadBalancer 주소를 나눠 주는 도구.[42]",
+     "**Istio**: 서비스 사이 통신을 가로채 암호화·재시도·관측을 붙이는 서비스 메시.[44]",
+     "**rook-ceph**: 서버 디스크를 묶은 Ceph 분산 저장소를 Rook 이 쿠버네티스 안에서 운영해 줍니다.[43]"
+    ]
+   },
+   "how_far": "집에서 가상머신 3대에 Cilium + MetalLB + rook-ceph 를 올려 \"외부 주소로 접속되고, 파드를 지워도 데이터가 남는\" 데까지 가 보면 이 줄의 대부분을 말할 수 있습니다.{추론}",
+   "refs": [
+    1,
+    42,
+    43,
+    44
+   ],
+   "study": [
+    "production-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing solutions using Kubernetes patterns to extend system functionality and solve custom use cases (e.g. webhooks, controllers, operators, sidecars).",
+   "short": "쿠버네티스에 없는 기능을 웹훅·컨트롤러·오퍼레이터·사이드카로 직접 붙여 본 것.",
+   "why": "사내 고유 규칙(예: 모든 파드에 특정 라벨 강제, 사내 시스템과 연동)은 기본 기능으로 안 되므로 확장 지점을 씁니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**컨트롤러** — 원하는 상태와 지금 상태를 계속 비교해 맞추는 반복 루프.[60]",
+     "**오퍼레이터** — 사용자 정의 자원(CRD) + 컨트롤러로 운영 지식(예: DB 백업·업그레이드)을 코드로.[24]",
+     "**웹훅** — 객체가 저장되기 전에 검사하거나 고치는 입장 제어(admission) 웹훅.[25]",
+     "**사이드카** — 주 컨테이너 옆에서 로그 수집·프록시를 하는 보조 컨테이너.[26]"
+    ]
+   },
+   "how_far": "Kubebuilder 튜토리얼로 CRD 하나와 컨트롤러 하나를 만들어 보면 개념을 말할 수 있습니다.[48] {추론}",
+   "refs": [
+    24,
+    25,
+    26,
+    48,
+    60
+   ],
+   "study": [
+    "kubebuilder"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing proactive alert/monitoring workflows and dashboards for Linux systems and Kubernetes deployments using Prometheus, Grafana, InfluxDB or similar technologies.",
+   "short": "리눅스·쿠버네티스에 Prometheus·Grafana·InfluxDB 로 미리 알리는 경보와 대시보드를 만든 것.",
+   "why": "\"proactive\"는 사용자가 신고하기 전에 먼저 안다는 뜻입니다.[1] Prometheus 문서는 원인보다 **증상**에 경보를 걸고 사람을 깨우는 경보는 적게 두라고 권합니다.[29]",
+   "actually": {
+    "items": [
+     "**리눅스 지표** — node_exporter 로 CPU·메모리·디스크·네트워크.[32]",
+     "**쿠버네티스 객체 상태** — kube-state-metrics 로 재시작 반복·대기 중 파드·노드 상태.[31]",
+     "**대시보드** — Grafana 로 클러스터별·사업장별 화면.[30]",
+     "**시계열 저장** — InfluxDB 같은 다른 시계열 DB 도 \"or similar\"로 열어 두었습니다.[1]"
+    ]
+   },
+   "refs": [
+    1,
+    29,
+    30,
+    31,
+    32
+   ],
+   "study": [
+    "prometheus-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with dynamic system configuration templating using Jinja, Jsonnet, YAML and Helm.",
+   "short": "같은 설정을 사업장·클러스터마다 조금씩 다르게 찍어 내는 템플릿 도구(Jinja·Jsonnet·YAML·Helm)를 쓰는 것.",
+   "why": "여러 클러스터에 거의 같은 설정을 깔 때 복사·붙여 넣기 대신 값만 바꿔 생성합니다.[1][2] {추론}",
+   "actually": {
+    "items": [
+     "**Jinja** — Ansible 이 쓰는 템플릿. 사업장마다 다른 주소·라벨을 변수로.[35]",
+     "**Jsonnet** — 함수·상속이 있는 설정 언어. 대시보드·경보 규칙을 생성할 때 자주 쓴다.[34]",
+     "**Helm** — 쿠버네티스 매니페스트 묶음(차트)을 값 파일로 바꿔 설치.[33]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 템플릿, 여러 사업장",
+     "body": "RKE2 에이전트 설정 파일의 server·token·node-label 을 Jinja 변수로 두면, 바스트롭과 멤피스 노드는 vip 와 site 값만 달라집니다.[35] {추론} 결과는 그냥 YAML 이라, 생성 뒤 차이(diff)를 PR 에서 보이게 하는 것이 좋습니다.{추론}"
+    }
+   ],
+   "refs": [
+    1,
+    2,
+    33,
+    34,
+    35
+   ],
+   "study": [
+    "helm-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with the Linux shell as well as configuring and extending Linux instances (e.g. kernel modules, cgroups, pki, iptables, interfaces).",
+   "short": "리눅스 셸에 익숙하고 커널 모듈·cgroups·인증서·iptables·네트워크 인터페이스를 직접 설정해 본 것.",
+   "why": "쿠버네티스 노드는 리눅스라, 클러스터가 이상하면 결국 노드의 커널·네트워크 설정까지 내려가 봐야 합니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**커널 모듈** — 쿠버네티스 네트워크에 필요한 overlay·br_netfilter 같은 모듈 로드.{추론}",
+     "**cgroups** — kubelet 과 런타임이 같은 cgroup 드라이버를 써야 하고, 요즘은 cgroup v2.[27][28]",
+     "**pki** — API 서버·etcd·kubelet 인증서와 만료 관리.{추론}",
+     "**iptables** — kube-proxy·CNI 가 만드는 규칙을 읽고 충돌 찾기.{추론}",
+     "**interfaces** — 여러 네트워크 카드·VLAN·본딩 설정.{추론}"
+    ]
+   },
+   "refs": [
+    1,
+    27,
+    28
+   ],
+   "study": [
+    "how-linux-works",
+    "k8s-hard-way"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting and scaling containerized applications in Linux environments.",
+   "short": "리눅스에서 컨테이너 앱을 돌보고 사용량에 맞춰 늘려 본 것.",
+   "why": "이 클러스터 위에는 사내 엔지니어링 팀의 앱이 올라갑니다.[1]",
+   "actually": {
+    "items": [
+     "자원 요청·한도를 정해 노드에 알맞게 배치되게 하기.{추론}",
+     "부하에 따라 파드 수를 늘리고(HPA), 노드를 추가하기.{추론}",
+     "노드 정비 때 서비스가 안 끊기게 PDB 와 노드 비우기 순서 지키기.[13][14]"
+    ]
+   },
+   "refs": [
+    1,
+    13,
+    14
+   ],
+   "study": [
+    "k8s-in-action",
+    "wiki-kubernetes"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "리눅스 서버를 손으로 만지는 것보다 코드로 똑같이 찍어 내는 게 즐거운 사람",
+   "반복 운영 일을 숫자로 재고 없애는 사람[15]",
+   "클라우드 버튼 대신 네트워크·저장소를 직접 고르고 싶은 사람[1]",
+   "팀원에게 가르치며 같이 크는 것을 좋아하는 사람[1]"
+  ],
+  "hard": [
+   "on-call 과 연장·주말 근무가 공고에 적혀 있다[1]",
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1]",
+   "이 텍사스 공고에는 급여가 적혀 있지 않다[1]",
+   "사내 플랫폼이라 화면·제품을 직접 만드는 일은 거의 없다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "RKE2 서버 노드를 4대로 늘리면 3대보다 안전해지나요?",
+   "a": "정족수 계산 — 버틸 수 있는 고장 수는 같다.[9]"
+  },
+  {
+   "q": "1.34 에서 1.37 로 올려야 합니다. 순서와 노드 처리를 말해 보세요.",
+   "a": "마이너 건너뛰기 금지·버전 차이 규칙·노드 비우기와 PDB.[11][12][13][14]"
+  },
+  {
+   "q": "파드가 CrashLoopBackOff 인데 kubectl logs 가 비어 있습니다. 어디까지 내려가 보나요?",
+   "a": "런타임(CRI)·cgroups(OOM)·노드 로그까지 — 컨테이너 런타임 이해 줄.[21][27]"
+  },
+  {
+   "q": "플레이북을 고쳤는데 다른 사업장 클러스터를 안 깨뜨렸는지 어떻게 확인하나요?",
+   "a": "자동 시험(Molecule·kind)과 카나리 적용.[47][50][59]"
+  },
+  {
+   "q": "줄인 TOIL 의 예를 숫자로 들어 보세요.",
+   "a": "공고의 TOIL 줄 — 구글 SRE 의 50% 기준.[15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Kubernetes (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8969912002",
+   "kind": "posting",
+   "date": "2026-12-02 게시 · 12-15 갱신",
+   "note": "Greenhouse 공개 API 로 원문 확인 — IT Linux Infrastructure 팀, 업무 9·자격 3·우대 12, 추가 요건·ITAR. 급여·복리후생 문단 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Kubernetes (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8930994002",
+   "kind": "posting",
+   "date": "2026-11-17 게시",
+   "note": "같은 팀·같은 본문의 멤피스 공고. 급여 문단 없음"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. IT Site Reliability Engineer (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8975213002",
+   "kind": "posting",
+   "date": "2026-12-08 게시",
+   "note": "같은 IT Linux Infrastructure 팀의 선임판 — 업무·우대가 같고 Level 3 기본급 $165,000~$265,000, 출장 최대 10%, 보상과 복리후생 문단"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Kubernetes Platform (Top Secret Clearance) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8843951002",
+   "kind": "posting",
+   "date": "2026-09-24 게시",
+   "note": "같은 IT 부서(Information Technology - Corporate)의 기밀 시스템 팀 — 서비스 전 생애 책임, Level 3 $145,000~$195,000"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Security Engineer (Infrastructure) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8893745002",
+   "kind": "posting",
+   "date": "2026-10-16 게시",
+   "note": "같은 근무지 정보보안 부서의 온프레미스 쿠버네티스 플랫폼 자리"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Kubernetes Platform Infrastructure Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8573281002",
+   "kind": "posting",
+   "date": "2026-06-04 게시",
+   "note": "급여 Level 1 $125,000~$150,000 · Level 2 $145,000~$175,000"
+  },
+  {
+   "n": 7,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "직원 평균 급여 없음 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 8,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "텍사스 면허규제국 신고 기준 시설 주소 858 FM 1209, Bastrop — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 9,
+   "title": "RKE2 문서 · High Availability",
+   "url": "https://docs.rke2.io/install/ha",
+   "kind": "reference",
+   "note": "고정 등록 주소 + 서버 노드 홀수(3대 권장), 정족수 (n/2)+1"
+  },
+  {
+   "n": 10,
+   "title": "RKE2 documentation",
+   "url": "https://docs.rke2.io/",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "Kubernetes · Version Skew Policy",
+   "url": "https://kubernetes.io/releases/version-skew-policy/",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "지원 중 1.37·1.36·1.35 · kubelet 은 API 서버보다 새로우면 안 되고 세 마이너까지 뒤처질 수 있다"
+  },
+  {
+   "n": 12,
+   "title": "Kubernetes · Upgrading kubeadm clusters",
+   "url": "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/",
+   "kind": "reference",
+   "note": "마이너 버전 건너뛰기 미지원 · 노드 비우기 후 업그레이드"
+  },
+  {
+   "n": 13,
+   "title": "Kubernetes · Safely Drain a Node",
+   "url": "https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Kubernetes · Disruptions (PodDisruptionBudget)",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "TOIL 정의 · 운영 일을 각자 시간의 50% 밑으로"
+  },
+  {
+   "n": 16,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "note": "on-call 25% 이하 · 12시간 당번에 사고 최대 2건"
+  },
+  {
+   "n": 17,
+   "title": "Google SRE Book · Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Ansible documentation",
+   "url": "https://docs.ansible.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "HashiCorp · Terraform documentation",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Terraform Registry · vSphere provider",
+   "url": "https://registry.terraform.io/providers/vmware/vsphere/latest/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Kubernetes · Container Runtime Interface (CRI)",
+   "url": "https://kubernetes.io/docs/concepts/architecture/cri/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Kubernetes · Network Plugins (CNI)",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Kubernetes · Volumes — CSI",
+   "url": "https://kubernetes.io/docs/concepts/storage/volumes/#csi",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Kubernetes · Operator pattern",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Kubernetes · Dynamic Admission Control (webhooks)",
+   "url": "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Kubernetes · Sidecar Containers",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Kubernetes · About cgroup v2",
+   "url": "https://kubernetes.io/docs/concepts/architecture/cgroups/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Linux kernel · Control Group v2",
+   "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Prometheus · Alerting best practices",
+   "url": "https://prometheus.io/docs/practices/alerting/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Grafana documentation",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "kubernetes/kube-state-metrics",
+   "url": "https://github.com/kubernetes/kube-state-metrics",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "prometheus/node_exporter",
+   "url": "https://github.com/prometheus/node_exporter",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Helm documentation",
+   "url": "https://helm.sh/docs/",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Jsonnet",
+   "url": "https://jsonnet.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "Jinja documentation",
+   "url": "https://jinja.palletsprojects.com/en/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "Argo CD documentation",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "OpenGitOps · Principles",
+   "url": "https://opengitops.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "AWX documentation",
+   "url": "https://ansible.readthedocs.io/projects/awx/en/latest/",
+   "kind": "reference",
+   "note": "Ansible Tower 의 오픈소스판"
+  },
+  {
+   "n": 39,
+   "title": "cloud-init documentation",
+   "url": "https://cloudinit.readthedocs.io/en/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "DMTF · Redfish",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "kind": "reference",
+   "note": "서버 관리를 REST 로 하는 표준"
+  },
+  {
+   "n": 41,
+   "title": "Cilium documentation",
+   "url": "https://docs.cilium.io/en/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 42,
+   "title": "MetalLB · Concepts",
+   "url": "https://metallb.io/concepts/",
+   "kind": "reference"
+  },
+  {
+   "n": 43,
+   "title": "Rook · Introduction",
+   "url": "https://rook.io/docs/rook/latest-release/Getting-Started/intro/",
+   "kind": "reference"
+  },
+  {
+   "n": 44,
+   "title": "Istio documentation",
+   "url": "https://istio.io/latest/docs/",
+   "kind": "reference"
+  },
+  {
+   "n": 45,
+   "title": "CRI-O",
+   "url": "https://cri-o.io/",
+   "kind": "reference"
+  },
+  {
+   "n": 46,
+   "title": "OCI Runtime Specification",
+   "url": "https://github.com/opencontainers/runtime-spec",
+   "kind": "reference"
+  },
+  {
+   "n": 47,
+   "title": "kind",
+   "url": "https://kind.sigs.k8s.io/",
+   "kind": "reference",
+   "note": "도커 컨테이너를 노드 삼아 띄우는 시험용 클러스터"
+  },
+  {
+   "n": 48,
+   "title": "The Kubebuilder Book",
+   "url": "https://book.kubebuilder.io/",
+   "kind": "reference"
+  },
+  {
+   "n": 49,
+   "title": "Terraform · Tests",
+   "url": "https://developer.hashicorp.com/terraform/language/tests",
+   "kind": "reference"
+  },
+  {
+   "n": 50,
+   "title": "Ansible Molecule",
+   "url": "https://ansible.readthedocs.io/projects/molecule/",
+   "kind": "reference"
+  },
+  {
+   "n": 51,
+   "title": "kubernetes/client-go",
+   "url": "https://github.com/kubernetes/client-go",
+   "kind": "reference"
+  },
+  {
+   "n": 52,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 53,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 54,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 55,
+   "title": "Pro Git (한국어판)",
+   "url": "https://git-scm.com/book/ko/v2",
+   "kind": "reference"
+  },
+  {
+   "n": 56,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference"
+  },
+  {
+   "n": 57,
+   "title": "Kubernetes · Deprecated API Migration Guide",
+   "url": "https://kubernetes.io/docs/reference/using-api/deprecation-guide/",
+   "kind": "reference"
+  },
+  {
+   "n": 58,
+   "title": "Jenkins documentation",
+   "url": "https://www.jenkins.io/doc/",
+   "kind": "reference"
+  },
+  {
+   "n": 59,
+   "title": "Google SRE Workbook · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference"
+  },
+  {
+   "n": 60,
+   "title": "Kubernetes · Controllers",
+   "url": "https://kubernetes.io/docs/concepts/architecture/controller/",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "SpaceX IT 리눅스 인프라 팀의 쿠버네티스 운영에 대한 회사 발표·기술 블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 팀의 멤피스·호손 공고, 같은 IT 부서와 같은 근무지의 다른 공고뿐이고, 구체적인 설치·업그레이드·자동화 방법은 RKE2·쿠버네티스 공식 문서와 구글 SRE 책으로 '보통 이런 것'을 보였습니다. 코드 예의 숫자는 모두 가상입니다. 급여·복리후생은 같은 팀의 캘리포니아 선임판에서 옮긴 것입니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/kubernetes",
+   "lang": "ko",
+   "level": "입문",
+   "why": "Pending·CrashLoopBackOff 를 kubectl 출력으로 읽는 법 — 우대 마지막 줄(컨테이너 앱 돌보기)의 기초.",
+   "free": true
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/docker",
+   "lang": "ko",
+   "level": "입문",
+   "why": "컨테이너가 무엇인지, 이미지·런타임을 명령과 출력으로 — 컨테이너 런타임 줄의 출발점.",
+   "free": true
+  },
+  {
+   "id": "k8s-in-action",
+   "title": "쿠버네티스 인 액션",
+   "by": "마르코 룩샤 · 에이콘출판",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BF%A0%EB%B2%84%EB%84%A4%ED%8B%B0%EC%8A%A4%20%EC%9D%B8%20%EC%95%A1%EC%85%98",
+   "lang": "ko",
+   "level": "실무",
+   "why": "파드·서비스·볼륨·컨트롤러가 내부에서 어떻게 맞물리는지 — 사내 팀의 앱을 올려 주는 업무②의 바탕.",
+   "free": false
+  },
+  {
+   "id": "k8s-hard-way",
+   "title": "Kubernetes the Hard Way",
+   "by": "Kelsey Hightower · GitHub",
+   "kind": "doc",
+   "url": "https://github.com/kelseyhightower/kubernetes-the-hard-way",
+   "lang": "en",
+   "level": "심화",
+   "why": "인증서·etcd·kubelet 을 손으로 하나씩 세워 본다 — RKE2 가 대신해 주는 것을 알아야 고장 때 고친다.",
+   "free": true
+  },
+  {
+   "id": "rke2-docs",
+   "title": "RKE2 documentation",
+   "by": "SUSE Rancher",
+   "kind": "doc",
+   "url": "https://docs.rke2.io/",
+   "lang": "en",
+   "level": "실무",
+   "why": "이 팀이 쓰는 배포판. HA 구성·업그레이드·설정 파일 — 업무 첫 줄 그대로.",
+   "free": true
+  },
+  {
+   "id": "production-k8s",
+   "title": "Production Kubernetes",
+   "by": "Josh Rosso · Rich Lander · Alex Brand · John Harris · O'Reilly · 2021",
+   "kind": "book",
+   "url": "https://www.oreilly.com/search/?q=Production%20Kubernetes",
+   "lang": "en",
+   "level": "심화",
+   "why": "직접 설치형 클러스터에서 네트워크·저장소·로드밸런서·멀티테넌시를 고르는 기준 — 우대의 CNI·CSI·MetalLB 줄.",
+   "free": false
+  },
+  {
+   "id": "cka",
+   "title": "Certified Kubernetes Administrator (CKA)",
+   "by": "The Linux Foundation · CNCF",
+   "kind": "course",
+   "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+   "lang": "en",
+   "level": "실무",
+   "why": "설치·업그레이드·etcd 백업·장애 처리를 손으로 푸는 실기 시험 — \"깔고 고쳐 봤다\"를 증명하는 한 방법.",
+   "free": false
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016(온라인 무료)",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "level": "실무",
+   "why": "TOIL·on-call·릴리스·SLO 장 — 공고의 TOIL·변경 관리·on-call 줄이 이 책의 말이다.",
+   "free": true
+  },
+  {
+   "id": "how-linux-works",
+   "title": "How Linux Works, 3rd Edition",
+   "by": "Brian Ward · No Starch Press · 2021",
+   "kind": "book",
+   "url": "https://nostarch.com/howlinuxworks3",
+   "lang": "en",
+   "level": "실무",
+   "why": "부팅·커널·네트워크·cgroups 를 차례로 — 리눅스 노드 설정 줄의 바탕.",
+   "free": false
+  },
+  {
+   "id": "ansible-docs",
+   "title": "Ansible documentation",
+   "by": "Ansible 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.ansible.com/",
+   "lang": "en",
+   "level": "실무",
+   "why": "플레이북·역할·멱등성·--check — 설치와 그 뒤 관리를 코드로.",
+   "free": true
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform documentation",
+   "by": "HashiCorp 공식 문서",
+   "kind": "doc",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "lang": "en",
+   "level": "실무",
+   "why": "plan/apply·상태·모듈·test — 가상머신 만들기를 코드로.",
+   "free": true
+  },
+  {
+   "id": "helm-docs",
+   "title": "Helm documentation",
+   "by": "Helm 공식 문서",
+   "kind": "doc",
+   "url": "https://helm.sh/docs/",
+   "lang": "en",
+   "level": "실무",
+   "why": "차트 만들기·값 파일·업그레이드·롤백 — 템플릿 줄과 앱 올리기 업무.",
+   "free": true
+  },
+  {
+   "id": "argo-cd",
+   "title": "Argo CD documentation",
+   "by": "Argo Project",
+   "kind": "doc",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "lang": "en",
+   "level": "실무",
+   "why": "Git 상태와 클러스터를 맞추는 GitOps — 우대의 IaC·GitOps 줄.",
+   "free": true
+  },
+  {
+   "id": "prometheus-docs",
+   "title": "Prometheus documentation",
+   "by": "Prometheus 공식 문서",
+   "kind": "doc",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "lang": "en",
+   "level": "실무",
+   "why": "지표 수집·PromQL·경보 규칙·경보 모범 사례 — 모니터링 줄.",
+   "free": true
+  },
+  {
+   "id": "kubebuilder",
+   "title": "The Kubebuilder Book",
+   "by": "Kubernetes SIG API Machinery",
+   "kind": "doc",
+   "url": "https://book.kubebuilder.io/",
+   "lang": "en",
+   "level": "심화",
+   "why": "CRD 와 컨트롤러를 Go 로 직접 만드는 튜토리얼 — 오퍼레이터·웹훅 줄.",
+   "free": true
+  },
+  {
+   "id": "go-tour",
+   "title": "Go 튜토리얼",
+   "by": "Go 공식 문서",
+   "kind": "doc",
+   "url": "https://go.dev/doc/tutorial/",
+   "lang": "en",
+   "level": "입문",
+   "why": "Go 기초 — 쿠버네티스 도구·client-go 를 읽기 위한 출발.",
+   "free": true
+  },
+  {
+   "id": "pro-git",
+   "title": "Pro Git (한국어판)",
+   "by": "Scott Chacon · Ben Straub",
+   "kind": "book",
+   "url": "https://git-scm.com/book/ko/v2",
+   "lang": "ko",
+   "level": "입문",
+   "why": "브랜치·머지·리베이스·협업 흐름 — Git·PR 줄.",
+   "free": true
+  },
+  {
+   "id": "container-path",
+   "title": "Learning Containers From The Bottom Up",
+   "by": "Ivan Velichko · iximiuz",
+   "kind": "doc",
+   "url": "https://iximiuz.com/en/posts/container-learning-path/",
+   "lang": "en",
+   "level": "실무",
+   "why": "런타임·네임스페이스·cgroups 를 아래층부터 — \"Linux Container Runtime 이해\" 줄.",
+   "free": true
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스와 컨테이너 바닥",
+   "time": "2~3주",
+   "goal": "노드 하나에서 컨테이너가 어떻게 뜨는지(런타임·cgroups·네트워크)를 명령으로 보여 줄 수 있다.",
+   "resources": [
+    "wiki-docker",
+    "how-linux-works",
+    "container-path"
+   ],
+   "task": "가상머신 하나에 containerd 를 깔고 crictl 로 컨테이너를 띄운 뒤, 그 컨테이너의 cgroup 메모리 한도와 iptables 규칙을 찾아 노트로 남긴다."
+  },
+  {
+   "title": "손으로 클러스터 세우기",
+   "time": "2~4주",
+   "goal": "인증서·etcd·kubelet 이 무엇이고 어디서 깨지는지 안다.",
+   "resources": [
+    "wiki-kubernetes",
+    "k8s-hard-way",
+    "k8s-in-action"
+   ],
+   "task": "Kubernetes the Hard Way 를 끝까지 따라 하고, etcd 스냅숏을 떠서 클러스터를 지웠다가 복구해 본다."
+  },
+  {
+   "title": "코드로 RKE2 HA 클러스터",
+   "time": "3~4주",
+   "goal": "명령 하나로 3+2대 RKE2 클러스터를 만들고 지우고, 마이너 업그레이드를 노드 비우기부터 끝까지 한다.",
+   "resources": [
+    "rke2-docs",
+    "terraform-docs",
+    "ansible-docs",
+    "cka"
+   ],
+   "task": "Terraform(또는 Vagrant)으로 가상머신 5대, Ansible 로 RKE2 서버 3·에이전트 2를 세우는 저장소를 만들고, 버전 차이 점검기를 붙여 1단계 올리기를 플레이북으로 한다."
+  },
+  {
+   "title": "직접 설치형의 부품과 관측",
+   "time": "2~3주",
+   "goal": "외부 주소·분산 저장소·네트워크 정책·경보가 붙은 클러스터를 운영한다.",
+   "resources": [
+    "production-k8s",
+    "prometheus-docs",
+    "helm-docs",
+    "argo-cd"
+   ],
+   "task": "3단계 클러스터에 Cilium·MetalLB·rook-ceph·Prometheus/Grafana 를 Argo CD 로 올리고, 노드 하나를 꺼서 경보가 오고 서비스가 버티는지 기록한다."
+  },
+  {
+   "title": "확장과 자동 시험 (선택)",
+   "time": "계속",
+   "goal": "사내 규칙을 컨트롤러·웹훅으로 붙이고, 자동화 코드를 PR 마다 시험한다.",
+   "resources": [
+    "kubebuilder",
+    "go-tour",
+    "sre-book"
+   ],
+   "task": "Kubebuilder 로 \"라벨 없는 네임스페이스를 막는\" 웹훅을 만들고, kind 클러스터를 띄우는 CI 로 플레이북·차트를 매 PR 시험한다. 한 주의 TOIL 을 재서 무엇을 없앴는지 숫자로 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고(텍사스)에는 급여가 없다 — 같은 팀 캘리포니아 선임판은 **Level 3 기본급 $165,000~$265,000**, 같은 IT 부서 쿠버네티스 SRE(기밀)는 **Level 3 $145,000~$195,000**",
+  "rows": [
+   {
+    "label": "같은 팀 Sr. IT Site Reliability Engineer (호손) · Level 3",
+    "value": "$165,000~$265,000",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 IT Linux Infrastructure 팀, 업무·우대 문장이 같은 선임판. 막대는 하한, 1달러 1,375원 가정 [3]"
+   },
+   {
+    "label": "같은 IT 부서 SRE, Kubernetes Platform (기밀) · Level 3",
+    "value": "$145,000~$195,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손 기밀 시스템 팀. 비밀취급인가가 있으면 10%(연 최대 $20,000) 가산 — 이 자리와는 조건이 다르다. 막대는 하한 [4]"
+   },
+   {
+    "label": "같은 회사 Kubernetes Platform Infrastructure Engineer (Starlink) · Level 1",
+    "value": "$125,000~$150,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "워싱턴주 Redmond, Level 2 는 $145,000~$175,000. 막대는 Level 1 하한 [6]"
+   }
+  ],
+  "how": "이 공고와 멤피스 쌍둥이 공고 모두 급여 문단이 없다 [1][2]. 비교 줄은 급여 공개 의무가 있는 주의 같은 회사 공고이고, 실제 레벨과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [3]. 이 자리는 학사+1년부터 열려 있어 선임판(Level 3)보다 낮은 레벨로 시작할 가능성이 크다 {추론}. 텍사스는 생활비가 달라 그대로 옮겨 읽지 않는다 {추론}. 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다 [7]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고에는 복리후생 문단이 없다 [1]. 위 목록은 같은 팀 선임판 호손 공고의 '보상과 복리후생' 문단(2026-12-08 게시)이고 [3], 병가처럼 주마다 다른 줄은 뺐다. 텍사스 근무에도 같게 적용되는지는 공고에 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX Bastrop 단지 (Texas)",
+  "address": "858 FM 1209, Bastrop, Texas, USA",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 {추론}",
+  "note": "공고 근무지는 'Bastrop, TX' 뿐이다 [1]. 주소는 Bastrop 의 SpaceX 시설을 텍사스 면허규제국 신고로 옮긴 지역 신문 기사다 [8]. IT 리눅스 인프라 팀이 그 건물에 앉는지는 확인하지 않았다 {추론}."
+ }
+}
