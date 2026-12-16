@@ -6,9 +6,11 @@
   "jobs": [
     "ats-greenhouse:spacex:8959589002",
     "ats-greenhouse:spacex:8959563002",
-    "ats-greenhouse:spacex:8893736002"
+    "ats-greenhouse:spacex:8893736002",
+    "ats-greenhouse:spacex:8959583002"
   ],
   "researched_at": "2026-12-16",
+  "updated_at": "2026-12-16",
   "tldr": {
     "what": "SpaceX **사내·기업 네트워크의 방화벽·VPN·IDS/IPS(침입 탐지·차단 장비)를 직접 설정하고 굴리는** 자리입니다.[1] 접근 통제를 걸고, 지금 설정의 위험을 따지고, 보안 장비를 패치하며 운영 환경에서 살려 둡니다.[1]",
     "env": "같은 팀 공고들에 따르면 방화벽은 **Palo Alto·Juniper**(선임판은 Check Point·Arista·중앙 관리 Panorama 까지), 원격 접속은 **Tailscale·WireGuard·IPsec·SSL VPN** 입니다.[1][5][6] 선임 방화벽 공고는 지켜야 할 망을 **임무(Mission) 망·공장 망·사무 망** 셋으로 적었습니다.[5]",
@@ -105,6 +107,25 @@
     },
     {
       "section": "task",
+      "quote": "Manage firewall configurations within the SpaceX enterprise network based on operational requirements.",
+      "short": "현업이 요청한 통신(어디서 어디로, 어떤 앱)을 방화벽 규칙으로 넣고 바꾸고 지우는 관리자 자리의 본업.",
+      "why": "공고 소개가 이 자리를 '**방화벽에 집중하는** 네트워크 보안 엔지니어링 팀의 구성원'으로 적었습니다.[4] 엔지니어 공고가 '방화벽과 그 밖의 보안 통제를 설정·유지'라고 넓게 쓴 데 비해 관리자 공고는 '방화벽 설정 관리' 하나로 좁혔습니다.[1][4]",
+      "actually": {
+        "intro": "방화벽 설정 관리는 요청을 받아 규칙으로 옮기고, 확인하고, 치우는 순환입니다.[12]",
+        "items": [
+          "**요청 받기** — 출발·도착 주소, 앱이나 포트, 사유, 기한을 받는다.[12][37]",
+          "**규칙 넣기** — 구역 쌍·주소 묶음·App-ID 로 필요한 것만 연다(Palo Alto 기준).[13][14]",
+          "**넣은 뒤 확인** — 트래픽 로그와 규칙 맞은 횟수로 의도대로 맞는지 본다.[13]",
+          "**정리** — 기한 지난 임시 규칙, 오래 안 맞은 규칙을 주기적으로 지운다.[12]",
+          "**Juniper SRX** 도 구역 쌍 정책·위에서부터 첫 일치라 같은 순서로 다룬다.[15]"
+        ]
+      },
+      "how_far": "구조 기준은 선임이 정하고[5], 관리자는 **요청을 규칙으로 옮기고, 넣은 뒤 로그로 확인하고, 안 쓰는 규칙을 치우는** 데까지 맡습니다. {추론}",
+      "refs": [1, 4, 5, 12, 13, 14, 15, 37],
+      "study": ["panos-docs", "junos-policy", "nist-800-41"]
+    },
+    {
+      "section": "task",
       "quote": "Analyze operational needs that present security challenges and develop secure network solutions.",
       "short": "'이건 열어 줘야 일이 된다'는 요구를 받으면 막지만 말고 안전하게 열어 줄 방법을 짜는 일.",
       "why": "같은 팀 공고들은 이를 '**창의적인** 네트워크 해법'이라고 적었습니다.[4][5] 로켓 공장·발사장처럼 장비가 외부와 이어져야 하는 곳이 많아서입니다.[5] {추론}",
@@ -118,6 +139,23 @@
       },
       "how_far": "**최소 권한(필요한 것만)** 원칙으로 대안 두세 개를 내고, 각 대안의 위험과 운영 부담을 비교해 말할 수 있으면 됩니다. {추론}",
       "refs": [4, 5, 6, 12, 13, 19, 42],
+      "study": ["nist-800-207", "nist-800-41"]
+    },
+    {
+      "section": "task",
+      "quote": "Analyze and proactively come up with creative network solutions for operational needs that present security challenges.",
+      "short": "'이건 열어야 일이 된다'는 요구를 먼저 찾아서, 막지 않고 안전하게 열 방법을 제안하는 일.",
+      "why": "엔지니어 공고는 '안전한 해법을 만든다'고 적었고[1], 관리자 공고는 '**먼저 나서서(proactively) 창의적인** 해법'이라고 적었습니다.[4] 같은 팀 선임 방화벽 공고는 지킬 망을 임무·공장·사무 셋으로 적었습니다 — 공장 장비처럼 바깥과 이어져야 하는 곳이 많습니다.[5] {추론}",
+      "actually": {
+        "items": [
+          "**외부 업체 원격 지원** — 상시 VPN 대신 기간·대상 장비를 좁힌 접속.[6][42]",
+          "**공장 장비 업데이트** — 인터넷 대신 중간 서버(프록시)만 허용.[12]",
+          "**새 현장 연결** — IPsec 터널과 구역 정책을 같이 설계.[19]",
+          "**먼저 찾기** — 거부 로그에 반복해 찍히는 통신을 보고 정식 규칙이 필요한지 먼저 묻는다.[13] {추론}"
+        ]
+      },
+      "how_far": "**필요한 것만 여는(최소 권한)** 대안 두세 개를 내고 각각의 위험과 운영 부담을 비교해 말할 수 있으면 됩니다. 어느 대안을 쓸지는 요청 팀·선임과 같이 정합니다. {추론}",
+      "refs": [1, 4, 5, 6, 12, 13, 19, 42],
       "study": ["nist-800-207", "nist-800-41"]
     },
     {
@@ -163,6 +201,23 @@
     },
     {
       "section": "task",
+      "quote": "Manage and maintain network security systems by applying system patches and other periodic maintenance tasks.",
+      "short": "방화벽·VPN·IDS 장비 자체에 보안 패치를 올리고 인증서·백업·시그니처를 정기 점검하는 일.",
+      "why": "같은 팀 공고마다 있는 줄입니다.[1][4][6] 인터넷에 닿는 경계 장비는 실제로 악용된 취약점 목록(KEV)에 자주 오릅니다.[56]",
+      "actually": {
+        "items": [
+          "**패치 순서** — 악용 중인가 → 바깥에 노출됐나 → 점수 순.[38][56]",
+          "**이중화 쌍** — 대기 장비 먼저 올리고, 넘기고, 나머지.{추론}",
+          "**시그니처 갱신** — IPS·안티바이러스·URL 데이터베이스가 자동으로 갱신되는지.[16][49]",
+          "**정기 점검** — 인증서 만료, 로그 전송, 설정 백업, 라이선스.[30][38]"
+        ]
+      },
+      "how_far": "패치 작업 계획서(순서·확인할 것·되돌리는 법)를 혼자 쓰고 작업 창 안에 끝낼 수 있으면 됩니다. 주말·야간 작업이 이 줄에서 나옵니다. {추론}",
+      "refs": [1, 4, 6, 16, 30, 38, 49, 56],
+      "study": ["nist-800-40"]
+    },
+    {
+      "section": "task",
       "quote": "Partner with other SpaceX teams to determine functional needs, develop secure architectures, and communicate security best practices and policies.",
       "short": "다른 팀과 앉아 무엇이 필요한지 듣고, 안전한 망 구조를 같이 짜고, 보안 규칙을 설명하는 일.",
       "why": "같은 팀 공고 모두에 있는 줄이고[4][5][6], 선임 방화벽 공고의 대상 망이 임무·공장·사무 셋이라 상대 팀도 다양합니다.[5]",
@@ -178,12 +233,88 @@
       "study": ["nist-800-207"]
     },
     {
+      "section": "task",
+      "quote": "Work with other SpaceX teams to determine functional needs and communicate security policies.",
+      "short": "다른 팀이 무엇을 해야 하는지 듣고, 왜 이 통신은 되고 저 통신은 안 되는지 보안 규칙을 설명하는 일.",
+      "why": "엔지니어 공고는 '안전한 구조를 같이 짠다'까지 적었고[1], 관리자 공고는 **필요를 듣고 정책을 전하는** 데서 멈춥니다.[4] 구조 설계는 위 단계 몫이라는 뜻으로 읽힙니다. {추론}",
+      "actually": {
+        "items": [
+          "**요구 듣기** — 어떤 장비가, 누구와, 어떤 앱으로, 얼마나 자주 통신하나.[12]",
+          "**정책 전하기** — 왜 개인 기기는 망에 붙기 전 NAC 검사를 받는지 같은 것.[24][42]",
+          "**거절할 때** — 안 된다로 끝내지 않고 대신 되는 길(프록시, 기간 제한 규칙)을 같이 준다.[42] {추론}"
+        ]
+      },
+      "how_far": "보안 용어 없이 **'이렇게 하면 이것이 막히고 이것은 된다'**로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 4, 12, 24, 42],
+      "study": ["nist-800-207"]
+    },
+    {
+      "section": "task",
+      "quote": "Build out threat models and assess risk for proposed architectures.",
+      "short": "새로 놓으려는 망 구조를 그림으로 그리고 '어디로 뚫릴 수 있나'를 따져 위험을 매기는 일.",
+      "why": "엔지니어 공고는 **지금 있는 설정**의 위협 모델을 적었고[1], 관리자 공고는 **제안된 구조**의 위협 모델을 적었습니다.[4] 짓기 전에 따지는 쪽이 고치기 싸기 때문입니다. {추론}",
+      "actually": {
+        "intro": "위협 모델은 네 질문으로 시작합니다 — 무엇을 만드나, 무엇이 잘못될 수 있나, 무엇을 하나, 잘했나.[39]",
+        "items": [
+          "**그림** — 새 구역과 기존 구역, 그 사이 방화벽, 흐를 트래픽을 한 장에.[12][39]",
+          "**STRIDE 로 묻기** — 위장·변조·부인·정보 노출·서비스 거부·권한 상승을 경계마다.[40]",
+          "**공격 경로** — 실제 공격 기법 목록(ATT&CK)에 맞춰 바깥에서 새 구역까지 따라간다.[41]",
+          "**위험 매기기** — 가능성 × 피해로 순서를 정해 설계 단계에서 고칠 것을 적는다.[39]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "경계마다 STRIDE 질문 뽑기",
+          "body": "가상의 '새 공장 구역' 제안에서 신뢰 경계를 넘는 흐름마다 STRIDE 질문 중 맞는 것을 뽑았습니다. 바깥에서 들어오는 흐름은 위장·권한 상승을, 안에서 나가는 기록은 변조·노출을 먼저 묻습니다.[40] 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "flows = [\n    (\"vendor-vpn\", \"factory-plc\", \"원격 지원\"),\n    (\"factory-plc\", \"corp-mes\", \"생산 기록\"),\n    (\"internet\", \"factory-proxy\", \"펌웨어 내려받기\"),\n]\nask = {\n    \"S\": \"보낸 쪽이 진짜인가\",\n    \"T\": \"오는 길에 바뀔 수 있나\",\n    \"I\": \"엿볼 수 있나\",\n    \"E\": \"넘어온 뒤 더 넓게 갈 수 있나\",\n}\nfor src, dst, what in flows:\n    picks = \"SE\" if src in (\"vendor-vpn\", \"internet\") else \"TI\"\n    print(f\"{src} -> {dst} ({what}):\", \" / \".join(ask[k] for k in picks))\n# vendor-vpn -> factory-plc (원격 지원): 보낸 쪽이 진짜인가 / 넘어온 뒤 더 넓게 갈 수 있나\n# factory-plc -> corp-mes (생산 기록): 오는 길에 바뀔 수 있나 / 엿볼 수 있나\n# internet -> factory-proxy (펌웨어 내려받기): 보낸 쪽이 진짜인가 / 넘어온 뒤 더 넓게 갈 수 있나"
+        }
+      ],
+      "how_far": "최소선은 **제안서 구성도에 신뢰 경계를 긋고 경계마다 무엇이 넘어가면 안 되나, 무엇으로 막나**를 적는 것입니다. 위험을 받아들일지는 위 단계와 요청 팀이 정합니다. {추론}",
+      "refs": [1, 4, 12, 39, 40, 41],
+      "study": ["threat-modeling", "nist-800-41"]
+    },
+    {
       "section": "qualification",
       "quote": "Bachelor's degree in a STEM field and 3+ years of network security experience; OR 5+ years of network security experience in lieu of a degree.",
       "short": "이공계 학사 + 네트워크 보안 3년, 또는 학위 없이 네트워크 보안 5년.",
       "why": "같은 팀의 단계가 공고로 보입니다 — 관리자는 고졸·보안 2년(또는 IT 네트워크 4년)[4], 이 자리는 학사 3년[1], 선임은 학사 5년(학위 없으면 8년)입니다.[5][6]",
       "how_far": "'네트워크 보안' 경력이 핵심입니다. 일반 네트워크 운영만 했다면 방화벽·VPN 을 직접 맡은 기간을 따로 말할 수 있어야 합니다. {추론}",
       "refs": [1, 4, 5, 6]
+    },
+    {
+      "section": "qualification",
+      "quote": "High school diploma or equivalency certificate.",
+      "short": "학력은 고등학교 졸업(또는 검정고시 같은 동등 자격)이면 된다.",
+      "why": "같은 팀 사다리의 맨 아래 칸입니다 — 관리자는 고졸[4], 엔지니어는 이공계 학사[1], 선임도 학사입니다.[5][6]",
+      "how_far": "학위가 아니라 아래 줄의 **경력 연수**가 문턱입니다. {추론}",
+      "refs": [1, 4, 5, 6]
+    },
+    {
+      "section": "qualification",
+      "quote": "2+ years of network security experience; OR 4+ years of professional IT networking experience.",
+      "short": "네트워크 보안 2년 이상, 또는 보안 아닌 일반 IT 네트워크 실무 4년 이상.",
+      "why": "엔지니어는 학사 + 보안 3년(학위 없으면 5년)[1], 관리자는 보안 2년 또는 **일반 네트워크 4년**입니다.[4] 망 운영만 해 온 사람도 들어올 수 있게 열어 둔 칸입니다. {추론}",
+      "how_far": "일반 네트워크 경력으로 지원한다면 그중 방화벽 규칙·ACL·VPN 을 직접 만진 일을 따로 떼어 말할 수 있어야 합니다. 다음 줄이 방화벽 실무를 따로 묻습니다.[4]",
+      "refs": [1, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "Professional experience with network firewalls.",
+      "short": "회사 업무로 네트워크 방화벽을 직접 설정·운영해 본 경험(공부·실습만이 아니라).",
+      "why": "공고 소개에 이 팀이 '방화벽에 집중한다'고 적혀 있어서[4] 기본 자격에 따로 올렸습니다. 우대사항은 Palo Alto·Juniper 를 이름으로 적었습니다.[4]",
+      "actually": {
+        "intro": "'방화벽 실무'라면 보통 아래를 직접 해 봤다는 뜻입니다. {추론}",
+        "items": [
+          "**규칙 순서** — 위에서부터 첫 일치, 맨 아래 보이지 않는 거부.[12]",
+          "**구역·NAT** — 출발·도착 구역, 주소 변환이 규칙 판정에 끼는 순서.[13][15]",
+          "**로그 읽기** — 왜 막혔는지 트래픽 로그에서 규칙 이름을 찾는 것.[13]",
+          "**변경 반영** — commit, 되돌리기, 이중화 쌍 동기화.[15]"
+        ]
+      },
+      "how_far": "벤더는 달라도 됩니다 — 한 장비에서 **규칙·NAT·로그·변경 반영**을 손으로 해 봤으면 됩니다. {추론}",
+      "refs": [4, 12, 13, 15],
+      "study": ["panos-docs", "junos-policy", "nist-800-41"]
     },
     {
       "section": "qualification",
@@ -228,11 +359,27 @@
     },
     {
       "section": "qualification",
+      "quote": "This role is located in onsite. Remote or hybrid work will not be considered.",
+      "short": "근무지(텍사스 바스트롭)에 나와서 일한다 — 재택·혼합 근무 없음.",
+      "why": "관리자 공고는 바스트롭에 올라왔고 상주를 적었습니다.[4] 방화벽·IDS 는 현장 장비라 손으로 만져야 할 일이 있습니다. {추론}",
+      "how_far": "해외 지원자는 이사를 전제로 생각해야 합니다. {추론}",
+      "refs": [4]
+    },
+    {
+      "section": "qualification",
       "quote": "Willingness to work extended hours and weekends as needed.",
       "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다는 조건.",
       "why": "SpaceX 보안 공고에 공통으로 붙는 줄입니다.[5][6][57] 방화벽 변경·패치는 끊김 영향을 줄이려고 업무 시간 밖에 하는 경우가 많습니다. {추론}",
       "how_far": "상시 주말 근무라는 뜻은 아니지만, 작업 창(maintenance window)과 장애 대응은 시간을 가리지 않습니다. {추론}",
       "refs": [5, 6, 57]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work extended hours and weekends as needed.",
+      "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다.",
+      "why": "SpaceX 보안 공고에 공통으로 붙는 줄이고[4][5][6], 관리자 공고는 이를 '추가 요건'으로 따로 적었습니다.[4] 방화벽 변경·패치는 끊김 영향을 줄이려고 업무 시간 밖에 하는 일이 많습니다. {추론}",
+      "how_far": "상시 주말 근무라는 뜻은 아니지만 작업 창과 장애 대응은 시간을 가리지 않습니다. {추론}",
+      "refs": [4, 5, 6]
     },
     {
       "section": "qualification",
@@ -256,6 +403,23 @@
       "why": "연방 정부와 계약한 회사는 장애인 고용 적극 조치 계획을 둬야 합니다.[52] SpaceX 는 연방 정부 매출이 큰 회사입니다.[10]",
       "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
       "refs": [1, 10, 52]
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding of network security technologies, their operation and limitations, including:",
+      "short": "아래 보안 기술들이 어떻게 돌아가는지, 그리고 무엇은 못 막는지까지 아는 것.",
+      "why": "관리자 공고 우대사항의 머리 줄로, 아래에 방화벽·IDS/IPS·ACL·NAC·VPN 이 이어집니다.[4] '**한계(limitations)**'를 같이 적은 것이 눈에 띕니다 — 장비를 믿고 생기는 빈틈을 보라는 뜻으로 읽힙니다. {추론}",
+      "actually": {
+        "items": [
+          "**방화벽** — 허용한 포트 안으로 들어오는 공격은 규칙만으로 못 본다, 그래서 App-ID·IPS 를 겹친다.[12][14]",
+          "**IDS/IPS** — 서명이 없는 새 공격, 암호화된 트래픽은 복호화 없이는 못 본다.[16][48]",
+          "**ACL** — 상태를 기억하지 않아 되돌아오는 패킷까지 따로 열어야 한다.[12]",
+          "**VPN** — 길을 감출 뿐, 접속한 기기가 이미 감염됐으면 그대로 들어온다.[19][42]"
+        ]
+      },
+      "how_far": "기술마다 **'이건 막는다 / 이건 못 막는다'를 한 줄씩** 말할 수 있으면 됩니다. {추론}",
+      "refs": [4, 12, 14, 16, 19, 42, 48],
+      "study": ["nist-800-41", "nist-800-94", "nist-800-207"]
     },
     {
       "section": "preference",
