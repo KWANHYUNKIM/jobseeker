@@ -1,0 +1,505 @@
+{
+  "id": "openai-model-deployment-chatgpt-london",
+  "company": "OpenAI",
+  "role": "Software Engineer, Model Deployment - ChatGPT Engineering",
+  "team": "ChatGPT Engineering · 모델 배포(Model Deployment) — 런던, 원격 가능",
+  "jobs": ["ats-ashby:OpenAI:f8b84ae5-743b-41c9-8432-02dff9993d6b"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "새 모델을 ChatGPT 에 올리고, 설정을 바꾸고, 문제가 나면 되돌리는 일을 **사람 손 대신 소프트웨어가 하도록** 만드는 내부 플랫폼 개발자 자리입니다. 배포 순서 조율(오케스트레이션)·단계적 출시·운영 가시성·장애 자동 대응·용량 계획까지 맡습니다.[1]",
+    "env": "팀 소개에 따르면 ChatGPT 는 크고 계속 늘어나는 GPU 무리(fleet) 위에서 추론(학습된 모델로 답을 만드는 일)을 돌립니다.[1] 같은 회사 함대(fleet) 팀의 발표에서 ChatGPT 를 서빙하는 가장 작은 계산 단위는 '엔진'이고, 엔진은 쿠버네티스(Kubernetes, 컨테이너를 여러 서버에 나눠 돌리는 관리 시스템) 포드 묶음이며, 여러 클라우드의 GPU 를 같은 모양으로 다룬다고 했습니다.[3] 회사가 공개한 장애 보고서 여럿은 **설정 변경·배포 장치의 빈틈**이 ChatGPT 를 멈춘 사례입니다.[5][6][7][8]",
+    "oneline": "**모델을 안전하게 내보내고 되돌리는 길을 닦는 플랫폼 엔지니어** — GPU 를 직접 다루는 자리가 아니라, GPU 위에서 모델을 운영하는 과정을 소프트웨어로 바꾸는 자리입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Build and evolve the platform used to deploy, configure, and manage models across ChatGPT.",
+      "short": "ChatGPT 의 모든 모델을 올리고·설정하고·관리하는 내부 플랫폼을 만들고 키워 가는 일.",
+      "why": "팀은 새 모델을 들여오고, 운영 배포를 관리하고, 장애에 대응하고, 인프라를 알뜰히 쓰게 하는 시스템과 도구를 만든다고 소개합니다.[1] ChatGPT 는 GPT 계열 여러 모델을 함께 내놓고 자주 갈아 끼우는데, 2025-04 GPT-4o 업데이트는 하루 반에 걸쳐 전원에게 나갔다가 되돌리는 데 약 24시간이 걸렸습니다.[4]",
+      "actually": {
+        "intro": "회사 발표·글에서 보이는 '모델 하나를 운영한다'의 구성 요소입니다. 이 팀의 플랫폼 내부 구조는 공개되지 않았습니다.",
+        "items": [
+          "**엔진 단위로 올리기** — ChatGPT 를 서빙하는 최소 단위인 '엔진'(쿠버네티스 포드 묶음)을 GPU 랙 위에 배치합니다.[3]",
+          "**모델 판 바꾸기** — 새 학습본(체크포인트)을 기존 모델 자리에 바꿔 넣거나, 문제가 나면 이전 판으로 돌립니다.[4]",
+          "**설정 관리** — 같은 모델이라도 시스템 프롬프트·라우팅·한도 같은 설정이 따로 있고, 이 설정 변경도 배포입니다.[4][5]",
+          "**어디서 돌든 같은 모양** — 함대 팀은 사용자가 GPU 가 어느 클라우드에 있는지 신경 쓰지 않게 같은 인터페이스를 유지한다고 했습니다.[3]"
+        ]
+      },
+      "how_far": "모델을 학습하거나 GPU 드라이버를 고르는 사람이 아니라, **모델을 '어떻게 내보내고 바꾸나'를 코드로 정해 두는 사람**입니다. {추론} 최소선은 '새 모델 판 하나를 내보내는 데 사람이 손으로 하는 단계'를 적어 보고 그중 무엇을 자동화할지 고를 수 있는 것입니다. {추론}",
+      "refs": [1, 3, 4, 5],
+      "study": ["oa-gke-talk", "oa-sycophancy", "golden-paths"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop systems for deployment orchestration, model rollouts, operational visibility, and production readiness.",
+      "short": "배포 순서 조율·모델 단계 출시·운영 현황 보기·출시 전 점검 시스템을 만드는 일.",
+      "why": "회사는 모델 업데이트가 오프라인 평가 → 전문가 직접 사용 점검 → 안전성 평가 → 소수 사용자 A/B 시험을 거친다고 밝혔고, 2025-04 사건 뒤 행동 문제(환각·아첨 등)를 출시를 막는 조건으로 삼겠다고 했습니다.[4] 즉 '출시 준비가 됐나'를 판정하는 관문이 플랫폼 안에 있어야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "**오케스트레이션** — 여러 클러스터·지역에 어느 순서로, 몇 개씩 올릴지 정하고 실행합니다.[16]",
+          "**단계 출시(카나리)** — 1% → 10% → 50% → 100% 처럼 나눠 내며 매 단계에서 지표를 기준과 비교합니다.[16]",
+          "**운영 가시성** — 판별 오류율·지연·처리량을 한 화면에서 보게 합니다.[20]",
+          "**출시 전 점검표(production readiness)** — 평가 통과, 경보 설정, 되돌림 방법 확인 같은 항목을 자동으로 확인합니다.[4] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "단계 출시 관문 — 첫 1% 에서 멈춘다",
+          "body": "가상 실험: 새 판 오류율이 기준의 1.5배 + 0.1%p 를 넘으면 그 단계에서 멈춥니다. 2만 건 표본으로 기준 0.215%, 새 판 0.895% 가 나와 1% 단계에서 바로 멈췄습니다.",
+          "lang": "python",
+          "code": "STAGES = [1, 10, 50, 100]\nfor pct in STAGES:\n    base, cand = error_rate(\"old\"), error_rate(\"new\")\n    ok = cand <= base * 1.5 + 0.001\n    print(f\"{pct:>3}% 단계: 기준 {base:.3%} / 새 판 {cand:.3%} -> {'다음 단계' if ok else '멈춤·되돌림'}\")\n    if not ok:\n        break\n# 출력:   1% 단계: 기준 0.215% / 새 판 0.895% -> 멈춤·되돌림"
+        }
+      ],
+      "how_far": "무엇을 '출시 차단' 기준으로 삼을지는 연구·안전 팀이 정합니다.[4] 개발자는 **그 기준을 빠짐없이, 자동으로, 되돌릴 수 있게 집행하는 장치**를 만듭니다. {추론}",
+      "refs": [4, 16, 20],
+      "study": ["sre-workbook-canary", "oa-sycophancy", "sre-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Create abstractions and tooling that simplify complex infrastructure and improve the developer experience.",
+      "short": "복잡한 GPU·클러스터 사정을 감추는 추상화와 도구를 만들어, 다른 개발자가 쉽게 쓰게 하는 일.",
+      "why": "함대 팀은 RoCE·NVLink·랙 단위 관리처럼 클라우드마다 다른 사정을 숨기고 '어디서 돌든 GPU 는 GPU' 인 하나의 인터페이스를 유지하려 했다고 발표했습니다.[3] 이 공고 팀도 '복잡한 운영 과정을 플랫폼 기능으로 바꿔 다른 팀이 덜 손으로 배포하게' 하는 것을 역할로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**선언형 명세** — '이 모델, 이 판, 이 만큼의 용량' 처럼 원하는 상태만 적으면 나머지를 플랫폼이 맞춥니다(쿠버네티스 Deployment 가 같은 방식).[22]",
+          "**정해진 길(golden path)** — 가장 흔한 배포 방법 하나를 잘 닦아 두고 거기서 벗어날 때만 손이 가게 합니다.[21]",
+          "**명령줄·대시보드** — 배포 시작·중단·되돌림을 버튼이나 명령 하나로.[21] {추론}"
+        ]
+      },
+      "how_far": "추상화가 새면(밑의 사정이 드러나면) 오히려 디버깅이 어려워집니다. **무엇을 감추고 무엇을 드러낼지** 고르는 설계 판단까지가 이 줄입니다. {추론}",
+      "refs": [1, 3, 21, 22],
+      "study": ["golden-paths", "k8s-deploy", "oa-gke-talk"]
+    },
+    {
+      "section": "task",
+      "quote": "Automate operational workflows, including incident detection, diagnosis, mitigation, and recovery.",
+      "short": "장애를 알아채고·원인을 좁히고·막고·복구하는 운영 절차를 자동화하는 일.",
+      "why": "OpenAI 장애 보고서에는 같은 꼴이 반복됩니다 — 2026-07-25 에는 첫 되돌림 뒤 배포 시스템의 숨은 버그가 차단을 제대로 못 걸어 같은 설정이 자동으로 다시 나가 두 번째 장애가 났습니다.[7] 2025-07-15 에는 설정을 되돌린 뒤에도 망가진 포드를 차례로 재시작해야 해 복구가 길어졌습니다.[5]",
+      "actually": {
+        "items": [
+          "**알아채기** — 오류율·지연이 기준을 넘으면 경보. 사용자 쪽 증상(로그인 실패 등)부터 봅니다.[20]",
+          "**좁히기** — 경보가 울린 시각과 가장 가까운 배포·설정 변경을 자동으로 찾아 붙여 줍니다. {추론}",
+          "**막기** — 마지막 변경 되돌리기, 문제 설정 다시 못 나가게 막기(배포 차단).[7]",
+          "**복구** — 망가진 포드 순차 재시작, 빠졌던 용량 되돌리기.[5]",
+          "**사람 몫 줄이기(toil)** — 손으로 반복하는 일을 재서 자동화 대상으로 고릅니다.[17]"
+        ]
+      },
+      "how_far": "모든 장애를 자동으로 고칠 수는 없습니다. **'가장 자주, 가장 손이 많이 가는' 절차부터** 자동화하고, 자동 조치가 틀렸을 때 멈출 장치(사람 확인·한도)도 같이 둡니다.[6] {추론}",
+      "refs": [5, 6, 7, 17, 20],
+      "study": ["oa-incidents", "sre-book", "release-it"]
+    },
+    {
+      "section": "task",
+      "quote": "Improve the reliability, scalability, and efficiency of model deployments and the infrastructure that supports them.",
+      "short": "모델 배포가 덜 깨지고, 더 크게 늘어나고, GPU 를 덜 낭비하도록 고치는 일.",
+      "why": "이미지 생성 V1 출시 때 사용량이 하룻밤 새 바뀌어 'GPU 가 녹는다'는 말이 나왔고, 1년 뒤 V2 때는 그러지 않도록 외부 클라우드 GPU 를 대량으로 들여왔다고 함대 팀이 말했습니다.[3] 같은 출시 주에 ChatGPT 의 쓰기 요청이 10배 넘게 뛰었다고도 밝혔습니다.[11]",
+      "actually": {
+        "items": [
+          "**신뢰성** — 낮은 우선순위 작업을 관리하는 클러스터에 운영 추론이 섞여 있다 함께 무너진 일이 있어, 운영 추론을 별도 관리 클러스터로 옮기고 대규모 의도치 않은 변경을 끊는 차단기를 만들기로 했습니다.[8]",
+          "**확장성** — 쿠버네티스 한 클러스터를 7,500 노드까지 키우며 API 서버·etcd 부하를 다룬 기록이 있습니다.[10]",
+          "**효율** — 놀고 있는 GPU 를 찾아 다른 모델에 돌리고, 판을 바꾸는 동안 이중으로 잡히는 용량을 줄입니다. {추론}"
+        ]
+      },
+      "how_far": "GPU 커널 속도를 올리는 일은 다른 팀 몫입니다. 이 자리는 **배포 과정과 그 밑 인프라 쪽에서 생기는 낭비·실패**를 줄입니다.[1] {추론}",
+      "refs": [1, 3, 8, 10, 11],
+      "study": ["oa-k8s-7500", "oa-incidents", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Build systems that support capacity planning, resource allocation, and infrastructure utilization.",
+      "short": "모델마다 GPU 가 얼마나 필요한지 계산하고 나눠 주고, 실제로 얼마나 쓰는지 재는 시스템을 만드는 일.",
+      "why": "팀 소개는 '인프라를 효과적으로 쓰는 것'을 일의 한 축으로 둡니다.[1] GPU 는 비싸고 늦게 들어오기 때문에, 함대 팀은 '사업이 필요할 때 용량이 쓸모 있도록 빨리 들이는 것'이 핵심이라고 했습니다.[3]",
+      "actually": {
+        "intro": "용량 계획의 기본 꼴은 구글 SRE 책이 정리한 '자연 증가 + 큰 사건 수요 + 여유분'입니다.[18]",
+        "items": [
+          "**수요 예측** — 모델별 최고 부하(초당 요청·토큰)를 시간대·출시 일정으로 예측합니다.[18]",
+          "**엔진 하나가 버티는 양 재기** — 부하 시험으로 지연 목표를 지키는 최대 처리량을 잽니다.[18]",
+          "**나눠 주기** — 모델·팀마다 몇 랙을 줄지 정하고, 새 모델이 들어오면 다시 나눕니다.[3]",
+          "**사용률 보기** — 잡아 둔 GPU 중 실제로 일하는 비율을 매일 봅니다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "새 모델이 40% 느리면 GPU 가 얼마나 더 필요한가",
+          "body": "가상 숫자: 최고 52,000 요청/초, 엔진 한 벌(랙 하나 = GPU 72장)이 450 요청/초, 여유 30%. 같은 GPU 로 새 모델이 40% 느리면 7,920장이 더 필요합니다.",
+          "lang": "python",
+          "code": "import math\npeak_rps, per_engine_rps, headroom = 52_000, 450, 0.30\nneed = math.ceil(peak_rps / per_engine_rps / (1 - headroom))\nneed2 = math.ceil(peak_rps / (per_engine_rps * 0.6) / (1 - headroom))\nprint(need, need * 72, need2, need2 * 72)\n# 출력: 166 11952 276 19872"
+        }
+      ],
+      "how_far": "GPU 를 얼마나 살지는 회사 단위 결정입니다. 개발자는 **그 결정에 쓸 숫자(수요·처리량·사용률)를 믿을 수 있게 모으고, 나눠 준 대로 실제로 배치되게** 합니다. {추론}",
+      "refs": [1, 3, 18],
+      "study": ["sre-book", "oa-gke-talk"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with research, infrastructure, and product engineering teams to identify common challenges and deliver reusable platform capabilities.",
+      "short": "연구·인프라·제품 팀의 공통 불편을 찾아, 여러 팀이 다시 쓰는 플랫폼 기능으로 만드는 일.",
+      "why": "팀 소개에 연구·인프라·제품 팀과 가깝게 일해 모델 배포를 더 믿을 만하고 쉽게 만든다고 적혀 있습니다.[1] 모델은 연구가 만들고, GPU 는 인프라(함대) 팀이 들이고, 기능은 제품 팀이 내므로 배포 플랫폼은 그 사이에 있습니다.[3][4] {추론}",
+      "actually": {
+        "items": [
+          "**연구 쪽** — 새 모델 평가 결과를 출시 관문에 연결합니다.[4]",
+          "**인프라 쪽** — 새 GPU 종류·클라우드가 들어오면 배포 플랫폼이 그대로 쓰게 맞춥니다.[3]",
+          "**제품 쪽** — 기능 출시 일정에 맞춰 용량·라우팅을 준비합니다.[11]",
+          "**공통 문제 고르기** — 세 팀 이상이 같은 수작업을 하면 플랫폼 기능 후보로 올립니다.[21] {추론}"
+        ]
+      },
+      "how_far": "요청을 다 받아 주는 것이 아니라, **여러 팀에 두루 쓰이는 것만 플랫폼에 넣고 나머지는 거절하는 판단**까지 포함됩니다.[21] {추론}",
+      "refs": [1, 3, 4, 11, 21],
+      "study": ["golden-paths", "design-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Shape the technical direction of the model management platform as ChatGPT and its underlying systems continue to evolve.",
+      "short": "ChatGPT 와 그 밑 시스템이 바뀌는 속도에 맞춰 모델 관리 플랫폼의 기술 방향을 정하는 데 참여하는 일.",
+      "why": "함대 팀은 GB200 처럼 72장 GPU 가 한 랙으로 묶인 장비가 나오면서 스케줄링·프로비저닝·정비 시스템이 '서버 단위'에서 '랙 단위'로 바뀌어야 했다고 말했습니다.[3] 이런 변화가 배포 플랫폼 설계에도 그대로 들어옵니다. {추론}",
+      "actually": {
+        "items": [
+          "**설계 문서 쓰기** — 바꿀 이유·대안·위험을 적어 여러 팀의 검토를 받습니다.[30]",
+          "**자체 방식 vs 오픈소스** — 함대 팀은 급할 때 자체 방식으로 갔다가 쿠버네티스 표준(DRA 등)이 성숙하면 맞춰 가려 한다고 했습니다.[3]",
+          "**다음 하드웨어 대비** — 랙 단위 정비·배치를 배포 단위에 반영합니다.[3]"
+        ]
+      },
+      "how_far": "혼자 정하는 자리는 아닙니다. 5년 이상 경력 자리라 **설계 문서를 쓰고 그 결정을 끝까지 운영으로 가져가는 것**이 기대됩니다.[1] {추론}",
+      "refs": [1, 3, 30],
+      "study": ["design-docs", "oa-gke-talk"]
+    },
+    {
+      "section": "task",
+      "quote": "Have built or operated internal platforms, distributed systems, or large-scale production infrastructure.",
+      "short": "사내 플랫폼·분산 시스템·대규모 운영 인프라를 직접 만들거나 돌려 본 경험이 있으면 잘 맞는다.",
+      "why": "역할 소개 첫 문장이 '대규모 운영 시스템을 만들거나 운영해 본 개발자'를 찾는다고 적습니다.[1] 이 줄은 공고의 '이런 사람이면 잘 맞는다' 칸입니다.",
+      "actually": {
+        "items": [
+          "**사내 플랫폼** — 배포 도구, CI/CD, 내부 PaaS 처럼 다른 개발자가 쓰는 시스템.[21]",
+          "**분산 시스템** — 여러 서버가 나눠 일하며 일부가 죽어도 버티는 시스템.[24]",
+          "**대규모 운영 인프라** — 수백~수천 대 서버나 여러 클러스터를 실제로 돌려 본 경험.[10]"
+        ]
+      },
+      "how_far": "셋 중 하나면 됩니다(공고 원문이 'or').[1] 이력서에는 **규모(서버 수·요청 수)와 내가 맡은 부분**을 숫자로 씁니다. {추론}",
+      "refs": [1, 10, 21, 24],
+      "study": ["ddia-ko", "golden-paths"]
+    },
+    {
+      "section": "task",
+      "quote": "Enjoy turning complex operational problems into reliable software and reusable abstractions.",
+      "short": "손으로 처리하던 복잡한 운영 문제를 믿을 만한 소프트웨어·재사용 추상화로 바꾸는 걸 즐기는 사람.",
+      "why": "역할 설명이 '복잡한 운영 과정을 확장 가능한 플랫폼 기능으로 바꾸는 것'을 핵심으로 꼽습니다.[1] 구글 SRE 책도 사람이 반복하는 운영 일(toil)을 줄이는 것을 엔지니어링의 목표로 둡니다.[17]",
+      "actually": {
+        "items": [
+          "**당번 일지에서 시작** — 지난 장애·호출 기록 중 같은 조치가 반복된 것을 찾습니다.[17]",
+          "**스크립트 → 서비스** — 한 사람이 돌리던 스크립트를 상태·재시도·기록이 있는 서비스로 바꿉니다.[17] {추론}",
+          "**재사용** — 한 모델용으로 만든 조치를 모든 모델에 쓰게 일반화합니다. {추론}"
+        ]
+      },
+      "how_far": "'자동화했다'에서 끝나지 않고 **그 자동화가 실패했을 때도 안전한가**(멈춤·되돌림·기록)까지 보여 줄 수 있으면 됩니다.[7] {추론}",
+      "refs": [1, 7, 17],
+      "study": ["sre-book", "release-it"]
+    },
+    {
+      "section": "task",
+      "quote": "Have experience with deployment systems, orchestration, configuration management, or infrastructure automation.",
+      "short": "배포 시스템·오케스트레이션·설정 관리·인프라 자동화 중 하나 이상을 다뤄 본 사람.",
+      "why": "회사가 공개한 장애 셋이 설정 변경에서 시작됐습니다 — 잘못된 값 하나를 여러 서비스가 같이 읽어 번졌고(2025-07-15)[5], 라우팅 설정이 작은 용량에 트래픽을 몰았고(2026-07-14)[6], 이미 돌던 서비스 판이 못 읽는 설정이 나갔습니다(2026-07-25).[7]",
+      "actually": {
+        "intro": "회사가 보고서에 적은 후속 조치가 곧 '설정 관리' 실무입니다.",
+        "items": [
+          "**한 클러스터부터** — 중요한 설정은 한 클러스터에 먼저 내고 건강 검사가 나빠지면 자동으로 멈춥니다.[5]",
+          "**공유 설정 쪼개기** — 여러 서비스가 같이 읽던 값을 서비스별 값으로 나눠 번짐을 막습니다.[5]",
+          "**판 호환 검사** — 설정을 내기 전에 그 설정을 읽을 서비스 판이 맞는지 확인합니다.[7]",
+          "**한 번에 옮기는 양 제한·미리 보기** — 라우팅 변경은 한 번에 옮길 트래픽에 한도를 두고 영향을 미리 보여 줍니다.[6]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "설정이 바라는 판보다 낮은 서비스가 있으면 배포를 막는다",
+          "body": "가상 예: router 는 2.3 이 돌고 있는데 설정은 2.4 이상을 바랍니다. 이런 검사가 2026-07-25 보고서가 적은 첫 번째 후속 조치입니다.[7]",
+          "lang": "python",
+          "code": "running = {\"router\": \"2.3\", \"auth\": \"1.8\"}\nconfig = {\"router\": {\"min_version\": \"2.4\"}, \"auth\": {\"min_version\": \"1.7\"}}\nver = lambda s: tuple(int(x) for x in s.split(\".\"))\nblocked = [s for s, c in config.items() if ver(running[s]) < ver(c[\"min_version\"])]\nprint(\"배포 막음:\" if blocked else \"배포 가능\", blocked)\n# 출력: 배포 막음: ['router']"
+        }
+      ],
+      "how_far": "도구 이름(Argo·Spinnaker·Terraform 등)보다 **'설정도 코드처럼 검토·단계 배포·되돌림한다'** 는 원칙을 실제로 적용해 본 이야기가 중요합니다.[5][16] {추론}",
+      "refs": [5, 6, 7, 16],
+      "study": ["oa-incidents", "sre-workbook-canary", "k8s-deploy"]
+    },
+    {
+      "section": "task",
+      "quote": "Understand production reliability, observability, capacity planning, and incident response.",
+      "short": "운영 신뢰성·관측(지표·로그·추적)·용량 계획·장애 대응의 기본을 아는 사람.",
+      "why": "업무 줄이 이 넷을 모두 다룹니다 — 배포 신뢰성, 운영 가시성, 용량 계획, 장애 자동 대응.[1] 회사는 장애마다 시간표·원인·후속 조치를 담은 보고서를 공개합니다.[5][9]",
+      "actually": {
+        "items": [
+          "**신뢰성** — 목표(예: 99.9% 성공)를 정하고 남은 '실패 허용량'으로 출시 속도를 조절합니다.[20]",
+          "**관측** — 지연·트래픽·오류·포화 네 가지 신호부터 봅니다.[20] 지표·로그·추적의 공용 규격으로 OpenTelemetry 가 있습니다.[28]",
+          "**용량 계획** — 자연 증가 + 출시 같은 큰 사건 + 여유분.[18]",
+          "**장애 대응** — 지휘·소통·조치 역할을 나누고, 끝나면 탓하지 않는 회고를 씁니다.[19]"
+        ]
+      },
+      "level": {
+        "basic": "네 신호와 SLO 를 설명하고, 지난 장애 하나를 시간표로 정리할 수 있다.",
+        "work": "경보 규칙을 직접 정하고 당번을 서 봤으며, 회고의 후속 조치를 끝까지 끝내 봤다.",
+        "team": "모델 판·설정 변경마다 지표를 자동 비교해 출시를 멈추거나 되돌리는 장치를 설계한다.[5][7] {추론}"
+      },
+      "how_far": "이 넷을 따로 아는 것보다, **배포 한 번이 이 넷에 어떻게 이어지는지**(배포 → 지표 변화 → 경보 → 되돌림 → 회고)를 한 흐름으로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 5, 9, 18, 19, 20, 28],
+      "study": ["sre-book", "otel-docs", "oa-incidents"]
+    },
+    {
+      "section": "task",
+      "quote": "Care about developer experience and building tools that make other engineering teams more effective.",
+      "short": "다른 개발팀이 더 빨리·덜 헤매며 일하게 하는 도구와 개발 경험에 관심 있는 사람.",
+      "why": "역할 설명은 OpenAI 전체 팀이 '더 자신 있게, 덜 손으로' 모델을 배포하게 하는 것을 목표로 적습니다.[1] 이 플랫폼의 사용자는 바깥 고객이 아니라 사내 연구·제품 개발자입니다. {추론}",
+      "actually": {
+        "items": [
+          "**한 번에 이해되는 오류 메시지** — 배포가 막히면 왜 막혔고 무엇을 고치면 되는지 보여 줍니다. {추론}",
+          "**기본값이 안전한 길** — 아무것도 안 바꾸면 단계 출시·자동 되돌림이 켜져 있습니다.[16][21]",
+          "**사용자 지표** — 배포에 걸리는 시간, 손으로 개입한 횟수를 잽니다. {추론}"
+        ]
+      },
+      "how_far": "사내 도구라도 **사용자 인터뷰·사용 지표로 고칠 곳을 고르는 습관**을 보여 주면 됩니다.[21] {추론}",
+      "refs": [1, 16, 21],
+      "study": ["golden-paths"]
+    },
+    {
+      "section": "task",
+      "quote": "Are comfortable working across organizational boundaries and taking ownership from system design through production operation.",
+      "short": "조직 경계를 넘나들며 일하고, 설계부터 운영까지 끝까지 책임지는 데 익숙한 사람.",
+      "why": "배포 플랫폼은 연구·인프라·제품 팀 사이에 있어 한 팀 안에서 끝나는 일이 드뭅니다.[1] 회사 장애 보고서는 후속 조치를 여러 시스템에 걸쳐 적습니다 — 예를 들어 운영 추론을 다른 관리 클러스터로 옮기는 일처럼.[8]",
+      "actually": {
+        "items": [
+          "**설계** — 설계 문서로 다른 팀의 동의를 받습니다.[30]",
+          "**구현·출시** — 직접 코드를 쓰고 단계적으로 내보냅니다.[16]",
+          "**운영** — 내가 만든 시스템의 당번을 서고 장애 회고를 씁니다.[19][27]"
+        ]
+      },
+      "how_far": "'만들고 넘긴다'가 아니라 **운영 중 문제까지 내 몫**이라는 뜻입니다. 당번 여부는 공고에 직접 적혀 있지 않습니다.[1] {추론}",
+      "refs": [1, 8, 16, 19, 27, 30],
+      "study": ["design-docs", "sre-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Thrive in fast-moving environments with significant technical ambiguity.",
+      "short": "빠르게 바뀌고 정답이 정해지지 않은 기술 환경에서 오히려 힘이 나는 사람.",
+      "why": "함대 팀은 외부 클라우드 GPU 를 들이는 일을 '시간과의 경주'로 설명했고, 쿠버네티스 표준이 성숙하기 전이라 자체 방식으로 먼저 갔다고 했습니다.[3] 모델도 업데이트가 잦습니다.[4]",
+      "actually": {
+        "items": [
+          "**먼저 돌게 하고 나중에 맞추기** — 표준이 없을 때 임시 방식을 쓰되, 나중에 바꿀 수 있게 경계를 둡니다.[3]",
+          "**요구가 흐릿할 때** — 무엇이 문제인지부터 숫자로 정의합니다. {추론}"
+        ]
+      },
+      "how_far": "흐릿한 문제를 **스스로 정의하고 범위를 잘라 낸 경험** 하나를 구체적으로 말할 수 있으면 됩니다. {추론}",
+      "refs": [3, 4],
+      "study": ["oa-gke-talk", "design-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Are interested in model-serving or ML infrastructure, but do not need specialized experience with GPUs or low-level hardware.",
+      "short": "모델 서빙·ML 인프라에 관심이 있으면 된다 — GPU·저수준 하드웨어 전문 경험은 필요 없다.",
+      "why": "공고가 직접 GPU 경험은 필요 없다고 적었습니다.[1] GPU 를 들이고 RDMA·NVLink 를 설정하는 일은 함대 팀이 하고 있습니다.[3] 이 자리는 그 위에서 모델을 운영하는 쪽입니다. {추론}",
+      "actually": {
+        "intro": "알아 두면 대화가 쉬운 서빙 기본 낱말입니다.",
+        "items": [
+          "**프리필(prefill)과 디코드(decode)** — 질문 전체를 한꺼번에 읽는 단계와 답을 한 토큰씩 만드는 단계. ChatGPT 엔진도 둘을 나눠 GPU 끼리 상태를 넘긴다고 발표에 나옵니다.[3][23]",
+          "**랙 단위 배치** — 큰 모델은 한 서버에 안 들어가 NVLink 로 묶인 72장 랙에 걸쳐 돕니다.[3]",
+          "**처리량과 지연** — 한 번에 많이 받으면 GPU 는 알뜰해지지만 한 사람 답은 느려집니다.[23] {추론}"
+        ]
+      },
+      "how_far": "CUDA 를 짤 필요는 없습니다.[1] **'모델 하나가 GPU 몇 장을 왜 차지하고, 판을 바꿀 때 무엇이 비싸나'** 정도를 설명할 수 있으면 충분합니다. {추론}",
+      "refs": [1, 3, 23],
+      "study": ["oa-gke-talk", "vllm-docs", "ml-systems-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Five or more years of software engineering experience building production infrastructure.",
+      "short": "운영 인프라를 만드는 소프트웨어 개발 경력 5년 이상.",
+      "why": "배포 플랫폼은 회사 전체 모델 출시가 지나가는 길이라 실수의 반경이 큽니다.[7] 같은 회사의 다른 인프라 공고들도 비슷한 경력선을 둡니다.[12]",
+      "actually": {
+        "items": [
+          "**'운영 인프라'** — 사용자 트래픽이 실제로 지나가는 시스템을 만든 경력.[1]",
+          "**5년** — 대략 장애를 여러 번 겪고 후속 조치를 끝까지 해 본 시간입니다. {추론}"
+        ]
+      },
+      "how_far": "인프라만 5년일 필요는 없지만, **그중 상당 부분이 운영 시스템**이어야 합니다.[1] {추론}",
+      "refs": [1, 7, 12],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong programming skills in Go, Python, C++, Rust, or a comparable language.",
+      "short": "Go·Python·C++·Rust 또는 비슷한 언어 하나를 잘 다룰 것.",
+      "why": "플랫폼 엔지니어도 코드를 직접 씁니다 — 역할 설명이 '시스템을 설계하고 개발한다'로 시작합니다.[1] 쿠버네티스 생태계는 Go 로 짜여 있습니다.[22]",
+      "actually": {
+        "items": [
+          "**Go** — 쿠버네티스 컨트롤러·운영 도구에 흔합니다.[22]",
+          "**Python** — 자동화 스크립트·ML 쪽과 맞닿는 도구.[23]",
+          "**C++/Rust** — 성능이 중요한 서빙 경로 근처. {추론}"
+        ]
+      },
+      "level": {
+        "basic": "한 언어로 CLI·HTTP 서비스를 테스트와 함께 짤 수 있다.",
+        "work": "동시성(고루틴·async)·재시도·시간 제한이 들어간 운영 서비스를 짜고 프로파일링해 봤다.",
+        "team": "쿠버네티스 위에서 상태를 맞춰 가는 컨트롤러(원하는 상태 ↔ 실제 상태 비교 반복)를 짤 수 있다.[22] {추론}"
+      },
+      "how_far": "언어는 골라도 됩니다(원문 'or a comparable language').[1] 면접은 언어보다 **운영 코드의 습관(시간 제한·재시도·로그)**을 볼 가능성이 큽니다.[26] {추론}",
+      "refs": [1, 22, 23, 26],
+      "study": ["k8s-deploy", "release-it"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience designing or operating highly available distributed systems.",
+      "short": "일부가 죽어도 멈추지 않는(고가용성) 분산 시스템을 설계하거나 운영해 본 경험.",
+      "why": "2025-07-09 장애는 낮은 우선순위 작업용 관리 클러스터에 운영 추론이 같이 있어, 그 클러스터 변경 하나가 API 와 ChatGPT 검색을 함께 멈췄습니다.[8] 고가용성은 '서로 영향을 주지 않게 나누는 설계'에서 시작합니다. {추론}",
+      "actually": {
+        "items": [
+          "**나누기(격벽)** — 중요한 일과 덜 중요한 일을 다른 클러스터·자원에 둡니다.[8][26]",
+          "**복제와 장애 조치** — 한 곳이 죽으면 다른 곳이 받습니다.[24]",
+          "**관리 계층 보호** — 2024-12 장애는 감시 서비스 하나가 쿠버네티스 API 서버를 과부하시켜 전 서비스를 멈췄습니다.[9]",
+          "**차단기** — 큰 규모의 의도치 않은 변경을 받아들이지 않게 끊습니다.[8][26]"
+        ]
+      },
+      "how_far": "이론보다 **'이 부분이 죽으면 무엇이 같이 죽나'를 그림으로 그려 설명**할 수 있으면 됩니다. {추론}",
+      "refs": [8, 9, 24, 26],
+      "study": ["ddia-ko", "release-it", "oa-incidents"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with platform engineering, infrastructure engineering, production engineering, site reliability engineering, or similar disciplines.",
+      "short": "플랫폼·인프라·프로덕션 엔지니어링·SRE 또는 비슷한 분야 경험.",
+      "why": "팀 소개가 하는 일을 '분산 시스템·플랫폼 엔지니어링·인프라 자동화·개발자 경험'으로 적습니다.[1]",
+      "actually": {
+        "items": [
+          "**플랫폼 엔지니어링** — 다른 개발자가 쓰는 내부 도구와 정해진 길.[21]",
+          "**SRE** — 소프트웨어로 운영 문제를 푸는 직군. 구글 SRE 책이 기본 용어집입니다.[17]",
+          "**프로덕션 엔지니어링** — 운영 시스템의 성능·신뢰성을 코드로 고치는 일. {추론}"
+        ]
+      },
+      "how_far": "직함이 달라도 됩니다(원문 'or similar').[1] 백엔드 개발자라면 **배포·당번·장애 대응에 직접 손댄 경험**을 앞에 둡니다. {추론}",
+      "refs": [1, 17, 21],
+      "study": ["sre-book", "golden-paths"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong systems design, debugging, and operational problem-solving skills.",
+      "short": "시스템 설계·디버깅·운영 문제 해결을 잘할 것.",
+      "why": "회사 장애 보고서에는 시험 환경에서 멀쩡하던 변경이 운영 규모에서만 문제가 된 사례가 있습니다.[9] 운영 디버깅은 그 차이를 찾아내는 일입니다. {추론}",
+      "actually": {
+        "items": [
+          "**설계** — 요구 → 구성 요소 → 실패 경우 → 대안 순으로 그립니다.[30]",
+          "**디버깅** — 가장 최근 변경부터 의심하고, 지표·로그·추적으로 범위를 좁힙니다.[20][28]",
+          "**운영 문제 해결** — 원인을 다 찾기 전에 먼저 막고(되돌림), 원인은 그다음에 찾습니다.[5][7]"
+        ]
+      },
+      "how_far": "면접에서 **실제로 겪은 장애 하나를 '증상 → 가설 → 확인 → 조치 → 재발 방지'로 말할 수 있으면** 됩니다.[19] {추론}",
+      "refs": [5, 7, 9, 19, 20, 28, 30],
+      "study": ["oa-incidents", "sre-book", "design-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong communication skills and experience collaborating across engineering teams.",
+      "short": "말과 글로 잘 전달하고, 여러 개발팀과 함께 일해 본 경험.",
+      "why": "업무 줄에 연구·인프라·제품 팀과 함께 공통 문제를 찾는 일이 있습니다.[1] 장애 때는 여러 팀이 한 채널에서 움직이고, 끝나면 공개 보고서까지 씁니다.[5][19]",
+      "actually": {
+        "items": [
+          "**설계 문서** — 결정과 이유를 글로 남깁니다.[30]",
+          "**장애 중 소통** — 지금 무엇을 아는지·모르는지·다음 소식은 언제인지.[19]",
+          "**회고** — 사람을 탓하지 않고 구조를 고칩니다.[19]"
+        ]
+      },
+      "how_far": "원격·런던 자리라 **글로 일하는 능력**이 더 중요합니다.[1] {추론}",
+      "refs": [1, 5, 19, 30],
+      "study": ["design-docs", "sre-book"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "배포 시스템·CI/CD·내부 플랫폼을 만들어 다른 팀이 쓰게 해 본 개발자[1][21]",
+      "설정 변경으로 장애를 겪고 단계 배포·자동 되돌림을 직접 붙여 본 사람[5][7]",
+      "SRE·인프라 출신으로 코드를 직접 쓰는 것을 좋아하는 사람[1]",
+      "GPU 경험은 없지만 모델 서빙에 관심 있는 백엔드·플랫폼 개발자[1]"
+    ],
+    "hard": [
+      "근무지는 '런던(원격)'이다 — 영국 밖 원격이 되는지, 영국 취업 자격이 필요한지는 공고에 적혀 있지 않아 지원 때 확인한다[1]",
+      "5년 이상 경력 자리다 — 신입 자리가 아니다[1]",
+      "GPU 커널·모델 학습을 하고 싶은 사람에게는 맞지 않는다 — 모델 운영 플랫폼 자리다[1] {추론}"
+    ]
+  },
+  "interview": [
+    {"q": "새 모델 판을 ChatGPT 사용자 전체에 내보내는 과정을 설계해 보세요. 어디서 멈추고 무엇을 비교하나요?", "a": "업무 '오케스트레이션·단계 출시' 줄 — 오프라인 평가 → 내부 점검 → 소수 A/B → 단계 확대, 단계마다 기준과 비교해 자동 멈춤.[4][16]"},
+    {"q": "설정 값 하나가 잘못 나가 여러 서비스가 함께 죽었습니다. 다음엔 어떻게 막나요?", "a": "자격 '설정 관리' 줄 — 한 클러스터부터, 건강 검사로 자동 멈춤, 공유 설정을 서비스별로 쪼개기.[5]"},
+    {"q": "되돌렸는데 같은 설정이 자동으로 다시 나갔습니다. 무엇이 빠졌나요?", "a": "업무 '장애 자동화' 줄 — 되돌림과 '다시 못 나가게 막기'는 따로다. 차단이 맞는 대상에 걸렸는지 확인.[7]"},
+    {"q": "새 모델이 같은 GPU 로 40% 느립니다. 출시 전에 무엇을 계산하나요?", "a": "업무 '용량 계획' 줄 — 최고 부하 ÷ 엔진당 처리량 ÷ (1-여유율), 판을 바꾸는 동안 이중으로 잡히는 용량까지.[18]"},
+    {"q": "낮은 우선순위 작업용 클러스터 변경이 운영 추론까지 멈췄습니다. 구조를 어떻게 바꾸나요?", "a": "자격 '고가용성' 줄 — 운영 추론을 별도 관리 클러스터로, 대규모 변경을 끊는 차단기.[8]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "OpenAI 채용(Ashby) · Software Engineer, Model Deployment - ChatGPT Engineering", "url": "https://jobs.ashbyhq.com/openai/f8b84ae5-743b-41c9-8432-02dff9993d6b", "kind": "posting", "date": "2026-08-17", "note": "팀 소개(ChatGPT 추론 GPU 무리, 모델 도입·운영 배포·장애 대응·인프라 활용)·역할·업무·이런 사람·자격. 근무지 London, UK (Remote). GPU 전문 경험 불필요"},
+    {"n": 2, "title": "OpenAI 채용 게시판 API · 이 공고와 비교 공고의 급여 칸", "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true", "kind": "posting", "date": "2026-12-11", "note": "이 공고 £194K–£280K · 주식 제공 · 게시 2026-08-17 (같은 회사 앞선 풀이 openai-chatgpt-infrastructure-london 에서 확인 — 이번 회차는 응답이 10MB 를 넘어 다시 받지 못함)"},
+    {"n": 3, "title": "Google Cloud Next 2026 · How OpenAI builds Kubernetes GPU clusters (발표 영상)", "url": "https://www.youtube.com/watch?v=ZqO-LoZeQTs", "kind": "company", "date": "2026-04", "note": "OpenAI 함대(fleet) 팀 Fangyuan Li·John Fishbein, 자막 전부 읽음 — ChatGPT·API 추론과 학습 클러스터 관리, 이미지 생성 V1 때 GPU 부족, 외부 클라우드 GPU 대량 도입, 제어부는 기존 클라우드에 두고 원격 노드 연결, RoCE·Multus, 관리형 인스턴스 그룹, GB200 NVL72·IMEX 랙 단위, 'ChatGPT 엔진 = 서빙 최소 단위 = 포드 묶음', 프리필·디코드, 자체 방식 → 표준(DRA) 수렴, 랙 단위 정비"},
+    {"n": 4, "title": "OpenAI · Expanding on what we missed with sycophancy", "url": "https://openai.com/index/expanding-on-sycophancy/", "kind": "company", "date": "2025-05-02", "note": "모델 업데이트 절차(오프라인 평가·전문가 점검·안전성 평가·소규모 A/B), 2025-04-24~25 출시, 되돌림 약 24시간, 행동 문제를 출시 차단 조건으로·알파 시험·배포 평가 추가"},
+    {"n": 5, "title": "OpenAI Status · Elevated Error Rate on ChatGPT (2025-07-15 장애 보고서)", "url": "https://status.openai.com/incidents/01K08JJK77JF5D2NN636SDY9WD/write-up", "kind": "company", "date": "2025-07", "note": "잘못된 설정 값 → 여러 서비스가 같이 읽어 번짐 → 새 인스턴스 재시작 실패, 약 55분. 후속: 한 클러스터부터 + 자동 건강 검사 멈춤, 서비스별 설정"},
+    {"n": 6, "title": "OpenAI Status · Elevated errors affecting ChatGPT (2026-07-14 장애 보고서)", "url": "https://status.openai.com/incidents/01KXHH1BJ9BS0FVE2MGEJ9FZ5M/write-up", "kind": "company", "date": "2026-07", "note": "라우팅 설정이 작은 용량에 트래픽을 몰아 약 40분. 후속: 단계 출시 중 옮길 트래픽 한도, 큰 라우팅 변경에 확인·영향 미리 보기"},
+    {"n": 7, "title": "OpenAI Status · Elevated error rates (2026-07-25 장애 보고서)", "url": "https://status.openai.com/incidents/01KYCGY017EG43XZS6GFVXA8VH/write-up", "kind": "company", "date": "2026-07", "note": "설정이 돌고 있는 서비스 판과 안 맞음 → 인증 실패. 되돌림 뒤 배포 시스템 버그로 차단이 안 걸려 자동 재배포 → 두 번째 장애. 후속: 판 호환 검사, 차단 대상 확인, 건강 검사 통과 필수"},
+    {"n": 8, "title": "OpenAI Status · High error rates in gpt-4.1-mini API and ChatGPT Search (2025-07-09 장애 보고서)", "url": "https://status.openai.com/incidents/01JZRHJ2E5V5PXDBF0HZFV48HV/write-up", "kind": "company", "date": "2025-07", "note": "낮은 우선순위 작업용 관리 클러스터 코드 변경이 같이 있던 운영 추론을 멈춤. 후속: 운영 추론을 운영 관리 클러스터로 옮김, 대규모 의도치 않은 변경을 끊는 차단기"},
+    {"n": 9, "title": "OpenAI Status · API, ChatGPT & Sora Facing Issues (2024-12-11 장애 보고서)", "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up", "kind": "company", "date": "2024-12", "note": "감시 서비스 배포 → 쿠버네티스 API 서버 과부하 → 전 서비스 중단, 시험 클러스터에서 못 잡은 이유"},
+    {"n": 10, "title": "OpenAI · Scaling Kubernetes to 7,500 nodes", "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/", "kind": "company", "date": "2021-01", "note": "한 클러스터 7,500 노드, API 서버·etcd, 감시"},
+    {"n": 11, "title": "OpenAI · Scaling PostgreSQL to power 800 million ChatGPT users", "url": "https://openai.com/index/scaling-postgresql/", "kind": "company", "date": "2026-01-22", "note": "이미지 생성 출시 주 쓰기 요청 10배 이상"},
+    {"n": 12, "title": "OpenAI 채용(Ashby) · Software Engineer, ChatGPT Infrastructure (London)", "url": "https://jobs.ashbyhq.com/openai/621bb104-9daa-4c9e-949a-03d5730334e8", "kind": "posting", "date": "2026-07-28", "note": "같은 런던 ChatGPT 쪽 공고 — 4년 이상, £194K–£280K (급여 비교)"},
+    {"n": 13, "title": "Companies House · OPENAI UK LTD (14367667)", "url": "https://find-and-update.company-information.service.gov.uk/company/14367667", "kind": "reference", "note": "영국 법인 등록 주소 50 Broadway SW1H 0BL (같은 회사 앞선 풀이에서 확인)"},
+    {"n": 14, "title": "Tech.eu · OpenAI to move to first permanent London office", "url": "https://tech.eu/2026/04/13/openai-to-move-to-first-permanent-london-office-with-capacity-to-more-than-double-headcount/", "kind": "news", "date": "2026-04-13", "note": "킹스크로스 상설 사무실 2027 입주 예정, 544명 수용"},
+    {"n": 15, "title": "Resultsense · OpenAI London staff average pay 2025 (Guardian 보도 정리)", "url": "https://www.resultsense.com/news/2026-10-15-openai-london-staff-average-pay-2025/", "kind": "news", "date": "2026-10-15", "note": "OpenAI UK Ltd 2025 회계 — 직원 110명, 급여 £87m + 주식 £168m (같은 회사 앞선 풀이에서 확인)"},
+    {"n": 16, "title": "Google · The Site Reliability Workbook — Canarying Releases", "url": "https://sre.google/workbook/canarying-releases/", "kind": "reference", "note": "다른 곳의 공개 문서 — 카나리 단계·비교 지표·되돌림"},
+    {"n": 17, "title": "Google SRE Book · Eliminating Toil", "url": "https://sre.google/sre-book/eliminating-toil/", "kind": "reference", "note": "다른 곳의 공개 문서 — 손으로 반복하는 운영 일 줄이기"},
+    {"n": 18, "title": "Google SRE Book · Introduction (Demand Forecasting and Capacity Planning)", "url": "https://sre.google/sre-book/introduction/", "kind": "reference", "note": "자연 증가·큰 사건 수요·여유분, 부하 시험으로 용량 재기"},
+    {"n": 19, "title": "Google SRE Book · Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference", "note": "탓하지 않는 회고"},
+    {"n": 20, "title": "Google SRE Book · Monitoring Distributed Systems", "url": "https://sre.google/sre-book/monitoring-distributed-systems/", "kind": "reference", "note": "네 가지 신호(지연·트래픽·오류·포화)"},
+    {"n": 21, "title": "Spotify Engineering · How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem", "url": "https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem", "kind": "reference", "note": "다른 곳의 공개 문서 — 정해진 길, 플랫폼 팀"},
+    {"n": 22, "title": "Kubernetes 공식 문서 · Deployments", "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/", "kind": "reference", "note": "원하는 상태 선언, 롤링 업데이트·되돌림"},
+    {"n": 23, "title": "vLLM 공식 문서", "url": "https://docs.vllm.ai/", "kind": "reference", "note": "다른 곳의 공개 서빙 엔진 — 프리필·디코드, 배치와 지연"},
+    {"n": 24, "title": "데이터 중심 애플리케이션 설계", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "kind": "reference", "date": "2018", "note": "마틴 클레프만, 위키북스 — 복제·장애 조치·일관성"},
+    {"n": 25, "title": "사이트 신뢰성 엔지니어링 (구글 SRE 책 한국어판)", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81", "kind": "reference", "note": "제이펍"},
+    {"n": 26, "title": "Release It! Second Edition", "url": "https://pragprog.com/titles/mnee2/release-it-second-edition/", "kind": "reference", "date": "2018", "note": "Michael Nygard — 격벽·차단기·시간 제한"},
+    {"n": 27, "title": "Google SRE Book · Being On-Call", "url": "https://sre.google/sre-book/being-on-call/", "kind": "reference"},
+    {"n": 28, "title": "OpenTelemetry 공식 문서", "url": "https://opentelemetry.io/docs/", "kind": "reference", "note": "지표·로그·추적 공용 규격"},
+    {"n": 29, "title": "머신러닝 시스템 설계 (Designing Machine Learning Systems 한국어판)", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EC%B9%A9%20%ED%9B%84%EC%98%8C", "kind": "reference", "note": "칩 후옌 — 모델 배포·감시·지속 학습"},
+    {"n": 30, "title": "Design Docs at Google", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "kind": "reference", "note": "다른 곳의 공개 문서 — 설계 문서의 구성"}
+  ],
+  "caveat": "모델 배포 팀 자체의 플랫폼 구조(배포 도구 이름·관문 기준·자동 대응 범위)는 공개되지 않았습니다. 회사가 직접 밝힌 것은 함대(fleet) 팀의 Google Cloud Next 2026 발표(자막 전부 읽음), 모델 업데이트 절차 글, 설정·배포에서 시작된 장애 보고서들이고 — 이 팀이 그 일을 맡는지는 확인하지 못했으니 회사 전체 ChatGPT 운영의 사례로 읽어야 합니다. 단계 배포·용량 계획·회고의 '보통 이런 것'은 구글 SRE 책·Spotify 글 같은 다른 곳의 공개 문서로 보였습니다. 급여는 같은 회사 앞선 풀이에서 확인한 채용 게시판 값이고, 공고에 복리후생이 없고 회사 채용 페이지 복지는 미국 기준이라 복지 칸은 비웠습니다. 코드 예시의 숫자는 가상입니다(직접 돌려 출력 확인). 2026-12-16 기준.",
+  "resources": [
+    {"id": "oa-gke-talk", "title": "How OpenAI builds Kubernetes GPU clusters (Google Cloud Next 2026)", "by": "Fangyuan Li · John Fishbein (OpenAI) · Google Cloud", "kind": "video", "lang": "en", "free": true, "level": "실무", "url": "https://www.youtube.com/watch?v=ZqO-LoZeQTs", "why": "업무 첫 줄·'추상화'·'모델 서빙' 줄 — ChatGPT 엔진이 무엇이고 GPU 무리를 어떻게 한 모양으로 다루는지 회사 사람이 직접 설명한다. 뒤쪽 30분이 OpenAI 몫."},
+    {"id": "oa-sycophancy", "title": "Expanding on what we missed with sycophancy", "by": "OpenAI · 2025", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/expanding-on-sycophancy/", "why": "업무 '단계 출시·출시 준비' 줄 — 모델 업데이트가 거치는 관문과, 관문을 통과했는데도 되돌려야 했던 이유."},
+    {"id": "oa-incidents", "title": "OpenAI Status 장애 보고서(2025-07-09 · 2025-07-15 · 2026-07-14 · 2026-07-25)", "by": "OpenAI Status", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://status.openai.com/incidents/01KYCGY017EG43XZS6GFVXA8VH/write-up", "why": "업무 '장애 자동화'·자격 '설정 관리' 줄 — 설정·배포가 ChatGPT 를 멈춘 실제 사례와 회사가 적은 후속 조치. 네 편을 다 읽는다."},
+    {"id": "oa-k8s-7500", "title": "Scaling Kubernetes to 7,500 nodes", "by": "OpenAI · 2021", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/", "why": "업무 '확장성' 줄 — 큰 클러스터에서 관리 계층이 먼저 막히는 지점."},
+    {"id": "sre-book", "title": "Site Reliability Engineering (무료 공개판)", "by": "Google · O'Reilly · 2016", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/table-of-contents/", "why": "'관측·용량 계획·장애 대응'·'toil' 줄 — 기본 용어집. 한국어판은 「사이트 신뢰성 엔지니어링」(제이펍)이다[25]."},
+    {"id": "sre-workbook-canary", "title": "The Site Reliability Workbook — Canarying Releases", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/workbook/canarying-releases/", "why": "업무 '모델 단계 출시' 줄 — 카나리를 몇 %로, 무엇과 비교해, 언제 멈추나."},
+    {"id": "golden-paths", "title": "How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem", "by": "Spotify Engineering · 2020", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem", "why": "업무 '추상화·개발자 경험'·'재사용 플랫폼' 줄 — 플랫폼 팀이 무엇을 닦고 무엇을 거절하나."},
+    {"id": "k8s-deploy", "title": "Kubernetes 문서 · Deployments", "by": "Kubernetes", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/", "why": "'원하는 상태를 선언하면 시스템이 맞춘다'는 배포 추상화의 기본형과 롤링 업데이트·되돌림."},
+    {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스 · 2018", "kind": "book", "lang": "ko", "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "why": "자격 '고가용성 분산 시스템' 줄 — 복제·장애 조치·일관성을 한 권으로."},
+    {"id": "release-it", "title": "Release It! Second Edition", "by": "Michael Nygard · Pragmatic Bookshelf · 2018", "kind": "book", "lang": "en", "level": "실무", "url": "https://pragprog.com/titles/mnee2/release-it-second-edition/", "why": "자격 '고가용성'·'프로그래밍' 줄 — 격벽·차단기·시간 제한 같은 운영 코드 습관."},
+    {"id": "otel-docs", "title": "OpenTelemetry 문서", "by": "CNCF · OpenTelemetry", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://opentelemetry.io/docs/", "why": "업무 '운영 가시성' 줄 — 지표·로그·추적을 한 규격으로 모으는 법."},
+    {"id": "vllm-docs", "title": "vLLM 문서", "by": "vLLM 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.vllm.ai/", "why": "'모델 서빙 관심' 줄 — 오픈소스 서빙 엔진으로 프리필·디코드·배치를 직접 돌려 본다."},
+    {"id": "ml-systems-ko", "title": "머신러닝 시스템 설계", "by": "칩 후옌", "kind": "book", "lang": "ko", "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EC%B9%A9%20%ED%9B%84%EC%98%8C", "why": "'ML 인프라 관심' 줄 — 모델을 운영에 올린 뒤 배포·감시·교체가 왜 일반 서비스와 다른지[29]."},
+    {"id": "design-docs", "title": "Design Docs at Google", "by": "Malte Ubl", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "why": "업무 '기술 방향'·자격 '소통' 줄 — 설계 문서에 무엇을 쓰나."}
+  ],
+  "study_path": [
+    {"title": "회사가 겪은 일 읽기", "time": "1주", "goal": "ChatGPT 모델·설정 배포가 어디서 깨졌고 회사가 무엇을 고치기로 했는지 설명할 수 있다.", "resources": ["oa-sycophancy", "oa-incidents", "oa-gke-talk"], "task": "장애 보고서 네 편과 모델 업데이트 글을 읽고 '변경 종류 → 번진 길 → 막은 방법 → 후속 조치' 표를 만든다. 후속 조치마다 내가 만든다면 어떤 코드가 될지 한 줄씩 적는다."},
+    {"title": "배포 추상화 만들어 보기", "time": "2~3주", "goal": "원하는 상태를 선언하면 맞춰 주는 작은 배포 도구를 만든다.", "resources": ["k8s-deploy", "golden-paths"], "task": "로컬 쿠버네티스(kind 등)에 가짜 '모델 서버' 두 판을 만들고, YAML 한 장(모델 이름·판·복제 수)을 받아 Deployment 를 만들고 바꾸는 Go 또는 Python CLI 를 짠다."},
+    {"title": "단계 출시와 자동 되돌림", "time": "2주", "goal": "1% → 10% → 100% 로 나눠 내고, 지표가 나쁘면 스스로 멈추고 되돌린다.", "resources": ["sre-workbook-canary", "otel-docs", "sre-book"], "task": "위 도구에 단계 출시를 붙이고, 오류를 심은 판을 내보내 첫 단계에서 멈추는지 본다. 되돌린 뒤 같은 판이 다시 못 나가게 막는 '차단 목록'도 만든다."},
+    {"title": "용량 계산과 설정 안전장치", "time": "1~2주", "goal": "모델별 필요 용량을 계산하고, 설정 변경을 판 호환·한도로 검사한다.", "resources": ["sre-book", "release-it", "vllm-docs"], "task": "vLLM 으로 작은 공개 모델을 띄워 부하 도구로 처리량·지연을 잰 뒤 '최고 부하 ÷ 처리량 ÷ (1-여유율)' 표를 만든다. 설정 파일에 최소 서비스 판·트래픽 이동 한도를 넣고 어기면 배포를 거부하는 검사를 붙인다."},
+    {"title": "설계 문서와 회고 쓰기", "time": "1주", "goal": "내가 만든 도구의 설계 문서와, 일부러 낸 장애의 회고를 쓴다.", "resources": ["design-docs", "ddia-ko"], "task": "위 도구의 설계 문서(목표·대안·실패 경우) 한 장과, 3단계에서 낸 장애의 시간표·원인·후속 조치 회고 한 장을 쓴다."}
+  ],
+  "pay": {
+    "summary": "채용 게시판 급여 칸에 **런던 기본급 연 £194K ~ £280K** 와 **주식 제공**이 적혀 있다 — 같은 런던의 ChatGPT 인프라 공고와 같은 범위",
+    "rows": [
+      {"label": "게시판 표기 기본급 (하한)", "value": "연 £194,000", "basis": "채용 게시판 · 2026년", "note": "영국 파운드·연봉 [2]"},
+      {"label": "게시판 표기 기본급 (상한)", "value": "연 £280,000", "basis": "채용 게시판 · 2026년", "note": "주식은 '제공'으로만 적고 금액은 없다 [2]"},
+      {"label": "Software Engineer, ChatGPT Infrastructure (런던)", "value": "연 £194,000 ~ £280,000", "basis": "채용 게시판 · 2026년", "peer": true, "note": "같은 런던 ChatGPT 쪽 공고, 2026-07 게시 [2][12]"}
+    ],
+    "how": "기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 영국 법인 OpenAI UK Ltd 의 2025 회계를 옮긴 보도에는 직원 110명에 급여 £87m·주식 £168m 이 나오지만, 연구자를 포함한 전 직원 값이고 주식이 대부분이라 이 자리의 연봉으로 읽으면 안 된다 [15] {추론}. 원격 자리라 근무 나라에 따라 범위가 달라질 수 있는지는 공고에 없다 [1]."
+  },
+  "location": {
+    "name": "OpenAI UK Ltd 등록 사무소 · 50 Broadway (웨스트민스터)",
+    "address": "Suite 1, 7th Floor, 50 Broadway, London SW1H 0BL, United Kingdom",
+    "postal": "SW1H 0BL",
+    "map_url": "https://map.naver.com/p/search/50%20Broadway%20London%20SW1H%200BL",
+    "near": "세인트 제임스 파크역(District·Circle 선) {추론}",
+    "note": "공고 근무지 칸은 'London, UK (Remote)' — 원격 가능 자리다 [1]. 주소는 영국 법인 등록부의 등록 주소다 [13]. OpenAI 는 킹스크로스에 첫 상설 런던 사무실을 2027년 열 예정이다 [14]."
+  }
+}
