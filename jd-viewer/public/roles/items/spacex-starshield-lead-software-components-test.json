@@ -5,7 +5,8 @@
   "team": "Starshield 부품 시험 소프트웨어 — 위성에 들어갈 비행 부품(관성 제어 장치·네트워크 장비 등)을 시험하는 소프트웨어와 시험 시스템을 만드는 팀의 기술 리드 자리",
   "jobs": [
     "ats-greenhouse:spacex:8827702002",
-    "ats-greenhouse:spacex:8842775002"
+    "ats-greenhouse:spacex:8842775002",
+    "ats-greenhouse:spacex:8625615002"
   ],
   "researched_at": "2026-12-16",
   "tldr": {
@@ -282,6 +283,42 @@
       "how_far": "최소선은 2년 동안 실제로 돌아가는 프로그램을 만들고 고쳐 본 것입니다. 지원서에는 '언어 + 무엇과 대화했나(장비·보드·파일) + 몇 명이 썼나'를 한 줄씩 적으면 됩니다 {추론}.",
       "refs": [37],
       "study": ["jump2py", "effective-python"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in computer science, engineering, math, or STEM discipline; OR 2+ years of professional experience in software development in lieu of a degree",
+      "short": "컴퓨터과학·공학·수학·STEM 학사, 또는 학위 대신 소프트웨어 개발 실무 2년 이상.",
+      "why": "이 일반 엔지니어 자리는 학위가 없어도 개발 경력 2년이면 문이 열립니다.[2] 같은 팀 리드 공고는 학위를 따로 요구해, 문턱이 리드보다 낮습니다.[1][2]",
+      "actually": {
+        "items": [
+          "**학위 길** — 컴퓨터과학·공학에 더해 수학, 넓게는 STEM(과학·기술·공학·수학) 전공까지 받습니다.[2]",
+          "**경력 길** — 학위 대신 소프트웨어를 직업으로 2년 이상 개발한 경력입니다.[2]",
+          "**어느 길이든** — 업무는 파이썬으로 계측기·비행 장비를 움직이는 시험 소프트웨어라, 전공보다 장비를 다뤄 본 경험이 우대 줄에서 갈립니다.[2] {추론}"
+        ]
+      },
+      "how_far": "자격 줄입니다. 학위가 없으면 '직업으로 2년'을 이력서에서 기간·회사·맡은 코드로 분명히 보입니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Development experience in C, C++, or Python; or full stack software development experience",
+      "short": "C·C++·파이썬 중 하나로 개발해 봤거나, 풀스택 개발 경험.",
+      "why": "업무 첫 줄이 파이썬 같은 언어로 재사용 가능한 시험·자동화 소프트웨어를 만드는 일입니다.[2] 스페이스X 소프트웨어 엔지니어 인터뷰도 시험 자동화에 파이썬을 쓴다고 설명했습니다.[5] 풀스택을 받는 것은 시험 결과를 생산 문서 시스템과 주고받는 일이 업무에 있기 때문으로 보입니다.[2] {추론}",
+      "level": {
+        "basic": "한 언어로 파일·네트워크를 다루는 프로그램을 혼자 만들어 돌리는 정도",
+        "work": "파이썬으로 장비 통신·판정 코드를 쓰고, C/C++ 로 짠 장비 쪽 코드를 읽고 고칠 수 있는 정도",
+        "team": "시험대마다 다시 쓰는 파이썬 패키지와, 웹 화면·DB 로 시험 결과를 모으는 도구까지 맡는 정도 {추론}"
+      },
+      "actually": {
+        "items": [
+          "**파이썬** — 계측기·CAN·Modbus 장비를 조종하고 측정값을 판정합니다.[10][14][17]",
+          "**C·C++** — 시험대에 붙는 마이크로컨트롤러 같은 임베디드 장치 코드는 보통 C·C++ 입니다.[50] {추론} 무료 교재 Learn C++ 가 입문부터 포인터·클래스까지 차례대로 다룹니다.[53]",
+          "**풀스택** — 시험 결과를 생산 문서 시스템에 올리고, 사람이 보는 화면으로 띄우는 쪽입니다.[2] {추론}"
+        ]
+      },
+      "how_far": "자격 줄입니다. 셋 중 하나를 깊게 쓰면 되고, 파이썬이 아니라면 입사 뒤 파이썬으로 시험 코드를 쓸 준비가 되어 있음을 보이는 편이 좋습니다 {추론}.",
+      "refs": [2, 5, 10, 14, 17, 50, 53],
+      "study": ["jump2py", "learncpp", "pyvisa"]
     },
     {
       "section": "qualification",
@@ -747,7 +784,8 @@
     { "id": "dspguide", "title": "The Scientist and Engineer's Guide to Digital Signal Processing", "by": "Steven W. Smith", "kind": "book", "url": "https://www.dspguide.com/", "lang": "en", "free": true, "level": "실무", "why": "우대 '수치 해석·신호 처리' — 샘플링·FFT·필터를 그림 위주로. 시험 데이터에서 잡음과 진짜 신호를 가르는 기초." },
     { "id": "scipy-signal", "title": "SciPy · Signal processing (scipy.signal)", "by": "SciPy", "kind": "doc", "url": "https://docs.scipy.org/doc/scipy/reference/signal.html", "lang": "en", "free": true, "level": "실무", "why": "책에서 배운 필터·스펙트럼 분석을 파이썬으로 바로 돌리는 함수 목록. 업무 '시험 데이터 분석 알고리즘'과 이어진다." },
     { "id": "making-embedded", "title": "Making Embedded Systems (2판)", "by": "Elecia White · O'Reilly · 2024", "kind": "book", "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/", "lang": "en", "free": false, "level": "실무", "why": "우대 '임베디드 하드웨어 제품 개발' — 보드와 같이 만드는 펌웨어의 구조·디버깅·주변 장치(SPI·I2C·ADC)를 한 권에." },
-    { "id": "wsl-ko", "title": "WSL(Linux용 Windows 하위 시스템) 문서", "by": "Microsoft Learn", "kind": "doc", "url": "https://learn.microsoft.com/ko-kr/windows/wsl/about", "lang": "ko", "free": true, "level": "입문", "why": "우대 '리눅스와 윈도우' — 윈도우 PC 한 대에서 두 운영체제를 오가며 같은 파이썬 시험 코드를 돌려 볼 때." }
+    { "id": "wsl-ko", "title": "WSL(Linux용 Windows 하위 시스템) 문서", "by": "Microsoft Learn", "kind": "doc", "url": "https://learn.microsoft.com/ko-kr/windows/wsl/about", "lang": "ko", "free": true, "level": "입문", "why": "우대 '리눅스와 윈도우' — 윈도우 PC 한 대에서 두 운영체제를 오가며 같은 파이썬 시험 코드를 돌려 볼 때." },
+    { "id": "learncpp", "title": "Learn C++", "by": "learncpp.com", "kind": "course", "url": "https://www.learncpp.com/", "lang": "en", "free": true, "level": "입문", "why": "자격 'C·C++·파이썬 중 하나'를 C++ 로 채우려 할 때 — 포인터·클래스·메모리까지 무료로 차례대로." }
   ],
   "study_path": [
     {
@@ -762,7 +800,7 @@
       "time": "3~4주",
       "goal": "계측기·CAN·Modbus 장비를 파이썬으로 다루고, 리눅스에서 장치를 올린다.",
       "task": "가상 CAN 인터페이스(vcan)를 올려 메시지를 주고받고, 가상 Modbus 서버의 레지스터 두 칸을 실수로 읽는다(워드 순서를 바꿔 틀린 값도 확인). 가짜 계측기 클래스로 전원·멀티미터 시험 순서를 짠다.",
-      "resources": ["jump2py", "py-classes", "pyvisa", "socketcan", "modbus-spec", "tlcl"]
+      "resources": ["jump2py", "py-classes", "pyvisa", "socketcan", "modbus-spec", "tlcl", "learncpp"]
     },
     {
       "title": "재사용되는 시험 프레임워크와 판정",
@@ -889,7 +927,8 @@
     { "n": 49, "title": "Wikipedia · Pulse-width modulation", "url": "https://en.wikipedia.org/wiki/Pulse-width_modulation", "kind": "reference", "note": "켜짐 비율(듀티 사이클)로 평균 전력을 조절 — 모터·솔레노이드 구동" },
     { "n": 50, "title": "Wikipedia · Embedded system", "url": "https://en.wikipedia.org/wiki/Embedded_system", "kind": "reference", "note": "더 큰 기계·전기 시스템 안에서 정해진 일을 하는 컴퓨터, 실시간 제약이 흔함" },
     { "n": 51, "title": "Making Embedded Systems (2판)", "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/", "kind": "reference", "date": "2024", "note": "Elecia White · O'Reilly — 하드웨어와 함께 만드는 펌웨어의 설계·디버깅·주변 장치" },
-    { "n": 52, "title": "Microsoft Learn · WSL(Linux용 Windows 하위 시스템)이란?", "url": "https://learn.microsoft.com/ko-kr/windows/wsl/about", "kind": "reference", "note": "윈도우 위에서 가상 머신 없이 리눅스 배포판과 명령 도구를 돌림" }
+    { "n": 52, "title": "Microsoft Learn · WSL(Linux용 Windows 하위 시스템)이란?", "url": "https://learn.microsoft.com/ko-kr/windows/wsl/about", "kind": "reference", "note": "윈도우 위에서 가상 머신 없이 리눅스 배포판과 명령 도구를 돌림" },
+    { "n": 53, "title": "Learn C++", "url": "https://www.learncpp.com/", "kind": "reference", "note": "무료 C++ 입문~중급 교재 사이트" }
   ],
   "caveat": "스페이스X 는 스타실드 부품 시험 소프트웨어의 구조·장비 목록·판정 기준을 공개하지 않았습니다. 회사 근거는 이 공고, 같은 팀 일반 엔지니어 공고, 같은 스타실드 항전 시험 공고, 스타실드 소개, 회사 엔지니어 인터뷰뿐이고, 리더십·유지보수·인터페이스·제어·수율의 구체 내용은 구글 SRE·마틴 파울러·NIST·NASA·리눅스 커널 문서와 위키백과 등 공개 문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자는 모두 가상이고 직접 돌린 출력입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다.",
   "updated_at": "2026-12-16"
