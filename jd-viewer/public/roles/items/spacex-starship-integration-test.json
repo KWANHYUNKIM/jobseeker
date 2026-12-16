@@ -1,0 +1,1139 @@
+{
+ "id": "spacex-starship-integration-test",
+ "company": "SpaceX",
+ "role": "통합·시험 엔지니어 — 스타십",
+ "team": "Starship 생산(스타베이스) — 항전·추진·구조 조립 통합",
+ "jobs": [
+  "ats-greenhouse:spacex:8970096002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십·슈퍼 헤비를 **정해진 속도로 찍어 내기 위한 요건·공구·공정**을 세우는 자리입니다. 조립 실수를 막는 지그를 만들고, 작업장이 시간 안에 끝나는지 증명하고, 안 되면 설계 변경까지 맡습니다.[1] 스타십은 회사가 완전 재사용을 목표로 만드는 가장 큰 로켓입니다.[8]",
+  "env": "텍사스 스타베이스에서 설계 엔지니어·기술자 팀과 매일 일하고, 좁은 곳·높은 곳·더운 야외에서 직접 하드웨어를 만집니다.[1] ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][14]",
+  "oneline": "소프트웨어 자리가 아니라 **공장을 설계하는** 기계·제조 엔지니어 자리입니다 — 공학 학사 + 제조·공정 설계 1년(인턴 포함)이면 문이 열립니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Operate as a systems level engineer to collect production requirements then plan and execute the build, integration, and validation of flight hardware to those requirements",
+   "short": "만들 때 지켜야 할 조건을 모아 비행 하드웨어의 조립·통합·검증 계획을 세우고 직접 끌고 가는 일.",
+   "why": "공고 첫머리는 이 자리를 '가장 강력한 로켓을 정해진 속도(at-rate)로 만들기 위한 요건·공구·공정을 세우는 사람'이라고 소개하고, 항전(전기 장치)·추진·구조 조립의 통합에 초점이 있다고 적었습니다.[1] 같은 문장을 쓰는 스타베이스 공고가 둘 더 있습니다(Integration Engineer, Test Engineer Integration).[2][3] CEO 는 공장 투어에서 '요건은 부서가 아니라 사람 이름과 함께 와야 한다'고 말했는데, 요건을 모으는 사람이 그 이름을 찾아다니는 역할입니다.[7]",
+   "actually": {
+    "items": [
+     "**생산 요건(production requirements)** 모으기 — 설계팀이 정한 치수·공차·체결 토크, 품질팀의 검사 항목, 다음 공정이 받아야 할 상태를 한 목록으로 묶는다. {추론}",
+     "그 목록으로 **조립 순서(build plan)** 를 짠다 — 어느 작업장에서 무엇을 먼저 붙이고 어디서 검사하나. {추론}",
+     "**통합(integration)** — 따로 만든 하위 조립(배관·배선·플랩 구동기 등)을 몸통에 붙이고 서로 맞물리는지 본다.[1]",
+     "**검증(validation)** — 다 붙인 뒤 압력·누설·전기 점검처럼 '요건을 지켰다'는 증거를 남긴다. NASA 는 이 단계를 '제대로 만들었나(검증)'와 '맞는 것을 만들었나(확인)'로 나눈다.[17]",
+     "요건이 이상하면 그 요건을 낸 사람에게 되묻는다 — CEO 는 '똑똑한 사람이 준 요건일수록 위험하다'고 말했다.[7]"
+    ],
+    "intro": "보통 이런 흐름입니다."
+   },
+   "flows": [
+    {
+     "caption": "요건에서 검증까지 {추론}",
+     "steps": [
+      "설계·품질·다음 공정의 요건 모으기",
+      "조립 순서·작업장 배치",
+      "공구·지그 준비",
+      "조립·통합",
+      "검사·시험으로 증거 남기기",
+      "막힌 곳을 요건·설계로 되돌리기"
+     ]
+    }
+   ],
+   "how_far": "설계 자체는 설계 엔지니어가 정하고, 이 자리는 **그 설계를 공장에서 어떻게 정해진 속도로 만들지**를 맡습니다.[1] 기술자(technician) 팀과 매일 같이 일한다고 적혀 있어, 계획만 하고 현장은 안 보는 자리가 아닙니다.[1]",
+   "refs": [
+    1,
+    2,
+    3,
+    7,
+    17
+   ],
+   "study": [
+    "nasa-se-handbook",
+    "starbase-tour"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and implement tooling solutions to eliminate assembly error, improve quality, and accelerate build",
+   "short": "조립 실수가 나올 수 없게 만드는 공구(지그·고정구)를 설계해 품질을 올리고 조립을 빠르게 하는 일.",
+   "why": "공고는 공구로 '조립 오류를 없애고, 품질을 높이고, 조립을 빠르게' 하라고 세 목표를 같이 적었습니다.[1] 2026년 1월 보도에 따르면 스타베이스에서는 열 차폐 타일을 붙일 핀을 정확한 자리에 박는 데 새 로봇 팔을 쓰기 시작했습니다.[10] 사람이 손으로 맞추던 자리를 공구가 정해 주는 방향입니다. {추론}",
+   "actually": {
+    "items": [
+     "**지그(jig)·고정구(fixture)** — 부품을 늘 같은 자리·같은 각도에 붙잡아 두는 틀. 구멍 위치를 틀이 정하니 사람마다 달라지지 않는다. {추론}",
+     "**에러 프루핑(poka-yoke, 실수 방지)** — 거꾸로 끼우면 아예 안 들어가는 핀, 토크가 모자라면 다음 단계 버튼이 안 눌리는 공구. 싱고 시게오의 책에는 대부분 100달러 안쪽으로 만든 장치 112가지가 실려 있다.[22]",
+     "들어 올리고 뒤집는 장비 — 지름 9m 짜리 링·돔을 돌리고 쌓는 회전대·리프트 고정구. 보도에는 앞쪽 돔 구간을 들어 회전대에 올려 용접하는 장면이 나온다.[9]",
+     "모양은 NX 같은 CAD 로 그리고, 사람과 공구가 부딪히는지는 Process Simulate 같은 공정 시뮬레이션으로 미리 본다.[19][21]"
+    ],
+    "intro": "보통 이런 공구입니다."
+   },
+   "examples": [
+    {
+     "title": "토크 기록으로 다음 단계를 막는 '실수 방지' 검사",
+     "body": "체결 공구가 남긴 토크 값을 받아 규격(45~55 N·m) 밖이면 다음 공정으로 못 넘어가게 하는 소프트웨어 쪽 에러 프루핑입니다. 출력: B01·B02 는 OK, 0.0(안 조였다)과 56.1(너무 셌다)은 '멈춤'.",
+     "lang": "python",
+     "code": "torque_spec = (45.0, 55.0)\nlog = [(\"B01\", 50.2), (\"B02\", 47.9), (\"B03\", 0.0), (\"B04\", 56.1)]\nfor bid, nm in log:\n    ok = torque_spec[0] <= nm <= torque_spec[1]\n    print(bid, nm, \"OK\" if ok else \"멈춤 — 다음 단계로 못 간다\")",
+     "output": "B01 50.2 OK\nB02 47.9 OK\nB03 0.0 멈춤 — 다음 단계로 못 간다\nB04 56.1 멈춤 — 다음 단계로 못 간다"
+    }
+   ],
+   "how_far": "어떤 공구가 필요한지 찾고 설계해서 현장에 놓는 것까지가 이 자리입니다.[1] 공구를 실제로 깎는 일은 가공장·협력사에 맡기는 것이 보통입니다. {추론}",
+   "refs": [
+    1,
+    9,
+    10,
+    19,
+    21,
+    22
+   ],
+   "study": [
+    "shingo-zqc",
+    "process-simulate"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automate novel processes to ensure repeatability on a large scale production line",
+   "short": "처음 해 보는 공정을 자동화해 큰 생산 라인에서 매번 같은 결과가 나오게 하는 일.",
+   "why": "SpaceX 는 스타베이스 Starfactory 를 늘려 결국 스타십 상단을 한 해 1,000대 만드는 것을 목표로 말해 왔습니다.[11] 그 속도에서는 사람 손에 기대는 공정이 흔들림의 원인이 됩니다. {추론} 다만 CEO 는 '자동화는 다섯 단계 중 마지막'이라며, 필요 없는 공정을 먼저 지우지 않고 자동화부터 한 모델 3 배터리 라인을 자기 실수로 들었습니다.[7]",
+   "actually": {
+    "items": [
+     "**새로운(novel)** 공정이라는 말 — 다른 공장에서 사 올 수 있는 표준 설비가 아니라, 지름 9m 스테인리스 몸통 같은 이 로켓만의 일을 자동화한다는 뜻이다. {추론}",
+     "예: 열 차폐 타일을 거는 핀을 로봇 팔로 박기.[10]",
+     "예: 링을 이어 붙이는 용접을 자동 용접기로 같은 조건에서 반복하기. {추론}",
+     "순서 — 요건 의심 → 지우기 → 단순하게 → 빠르게 → 자동화. 앞 단계를 건너뛰면 '있으면 안 되는 공정'을 자동화하게 된다.[7]"
+    ]
+   },
+   "how_far": "자동화 장비를 고르고 공정에 맞게 고치는 것, 그리고 '반복해도 같은 결과'라는 것을 데이터로 보이는 것까지입니다. {추론} 로봇 프로그래밍 전문가 수준은 공고 요건에 없습니다.[1]",
+   "refs": [
+    1,
+    7,
+    10,
+    11
+   ],
+   "study": [
+    "starbase-tour",
+    "process-simulate"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Prove that a subsystem work center meets cycle time requirements, or own the design change required to meet target cycle time",
+   "short": "한 작업장이 정해진 시간(사이클 타임) 안에 일을 끝낸다는 것을 보이거나, 못 하면 설계 변경까지 맡는 일.",
+   "why": "CEO 가 말한 다섯 단계의 넷째가 '사이클 타임을 줄여라'입니다 — 단, 앞의 세 단계를 한 뒤에.[7] 공고는 시간을 맞추지 못하면 **설계 변경을 직접 맡으라**고 적었습니다 — 공정만이 아니라 설계까지 손댈 권한이 있다는 뜻입니다.[1]",
+   "actually": {
+    "items": [
+     "**택트 타임(takt time)** — 주문을 맞추려면 한 대에 써도 되는 시간 = 가용 시간 ÷ 필요 대수. 토요타 생산방식의 기본 개념이다.[24]",
+     "**사이클 타임** — 그 작업장이 실제로 한 대를 끝내는 데 걸린 시간. 사이클 타임이 택트보다 길면 그 작업장이 병목이다. {추론}",
+     "증명은 숫자로 — 몇 번을 재서 평균·최댓값이 택트 아래인지. {추론}",
+     "못 맞추면: 일을 다른 작업장으로 나누거나, 부품 수를 줄이는 설계 변경(DFM)을 제안한다.[23]",
+     "공정 중간 검사를 너무 많이 남겨 두면 그 검사가 사이클 타임을 잡아먹는다 — CEO 는 라인이 안정되면 끝 검사만 남기라고 했다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "택트와 작업장별 사이클 타임 비교(가상의 숫자)",
+     "body": "하루 20시간 × 22일에 한 달 4대를 만든다면 택트는 110시간입니다. 배럴 쌓기(120h)와 배관·배선(130h)이 넘쳐 병목이 됩니다. 숫자는 설명을 위해 지어낸 것입니다.",
+     "lang": "python",
+     "code": "avail_h = 20 * 22\ndemand = 4\ntakt = avail_h / demand\nstations = {\"링 용접\": 96, \"배럴 쌓기\": 120, \"플랩 장착\": 70, \"배관·배선\": 130, \"검사\": 60}\nprint(f\"takt = {takt:.0f} h/대\")\nfor k, v in stations.items():\n    print(k, v, \"초과\" if v > takt else \"OK\")\nprint(\"병목:\", max(stations, key=stations.get))",
+     "output": "takt = 110 h/대\n링 용접 96 OK\n배럴 쌓기 120 초과\n플랩 장착 70 OK\n배관·배선 130 초과\n검사 60 OK\n병목: 배관·배선"
+    }
+   ],
+   "how_far": "작업장 하나(subsystem work center)가 단위입니다.[1] 시간을 재고, 병목을 찾고, 공정·공구·설계 중 무엇을 바꿀지 정해 끝까지 가져가는 것까지입니다.[1]",
+   "refs": [
+    1,
+    7,
+    23,
+    24
+   ],
+   "study": [
+    "ohno-tps",
+    "boothroyd-dfma"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Become a subject matter expert for the build of a vehicle level system like aero control surfaces, propellant feed systems, actuation systems, thermal protection systems",
+   "short": "공력 조종면·추진제 공급·구동기·열 차폐 같은 비행체 시스템 하나의 '조립 전문가'가 되는 일.",
+   "why": "공고가 예로 든 시스템이 실제 스타십의 큰 덩어리들입니다.[1] 2026년 보도에 따르면 십(상단) 하나는 배럴 구간 7개, 수천 장의 열 차폐 타일, 앞 플랩 2개·뒤 플랩 2개로 이루어집니다.[9] 열 차폐만 따로 맡는 Integration Engineer, Heatshield 공고도 있습니다.[4]",
+   "actually": {
+    "items": [
+     "**공력 조종면(aero control surfaces)** — 대기권 재진입 때 자세를 잡는 플랩.[9][10]",
+     "**추진제 공급(propellant feed)** — 탱크에서 엔진까지 메탄·액체 산소를 보내는 관. {추론}",
+     "**구동기(actuation)** — 플랩을 움직이는 모터·기어. CEO 는 부스터 그리드 핀이 모델 3 모터를 쓴다고 말했다.[7]",
+     "**열 차폐(TPS)** — 타일과 그 밑의 삭마층(타면서 열을 가져가는 층). 타일이 떨어져도 버티게 하려는 층이라는 보도가 있다.[9]",
+     "그 밖에 2차 구조(브래킷 등)·항전·1차 구조(몸통 자체).[1]",
+     "'전문가'의 뜻 — 그 시스템이 왜 그렇게 생겼는지 알아서, 조립이 막혔을 때 설계에 무엇을 바꿔 달라고 할지 말할 수 있다. CEO 는 '모두가 수석 엔지니어여야 한다'고 했다.[7]"
+    ]
+   },
+   "how_far": "시스템 하나를 맡아 깊이 아는 것이 목표이고, 몇 개를 맡을지는 들어가서 정해집니다. {추론}",
+   "refs": [
+    1,
+    4,
+    7,
+    9,
+    10
+   ],
+   "study": [
+    "starbase-tour"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Generate and maintain design for manufacturing requirements for the processes used to build Starships and Super Heavy Boosters",
+   "short": "스타십·슈퍼 헤비를 만드는 공정에 맞춘 '만들기 쉬운 설계' 요건(DFM)을 쓰고 계속 고치는 일.",
+   "why": "공고 첫머리가 '신뢰성과 제조성을 위한 설계'에 초점을 둔다고 적었고, 이 자리가 전체 비행체 구조에 영향을 줄 수 있다고 했습니다.[1] CEO 는 '공장은 저평가되고 설계는 과대평가됐다', 랩터 엔진도 생산 체계 설계에 엔진 설계의 10~100배 노력이 든다고 말했습니다.[7]",
+   "actually": {
+    "items": [
+     "**DFM(Design for Manufacturing)** — 설계 단계에서 부품 수·공차·조립 방향을 공장에 맞게 정하게 하는 규칙. 부스로이드·듀허스트의 DFMA 가 대표 방법이다.[23]",
+     "요건의 예: '용접 이음은 이 방향에서 손이 닿아야 한다', '이 구간 공차는 이 공구로 낼 수 있는 값 이상이어야 한다'. {추론}",
+     "'유지(maintain)' — 비행마다 설계가 바뀌니 요건도 같이 고친다. 보도에는 비행 사이에 열 차폐 평가가 계속 바뀐다고 나온다.[10]"
+    ]
+   },
+   "how_far": "요건 문서를 쓰고 설계 검토에 들어가 의견을 내는 것까지입니다. 설계를 최종 승인하는 것은 설계팀입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    10,
+    23
+   ],
+   "study": [
+    "boothroyd-dfma"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's or advanced degree in aerospace engineering, manufacturing engineering, materials engineering, mechanical engineering, or other engineering discipline",
+   "short": "항공우주·제조·재료·기계공학 등 공학 학사 이상이면 된다.",
+   "why": "전공을 하나로 묶지 않고 '그 밖의 공학 분야'까지 열어 두었습니다.[1] 같은 문장의 다른 스타베이스 공고 두 건도 같습니다.[2][3]",
+   "actually": {
+    "items": [
+     "컴퓨터공학·전기공학도 '공학 분야'에 들어간다 — 다만 업무가 기계·공정 쪽이라 CAD·공차를 따로 익혀야 한다. {추론}"
+    ]
+   },
+   "how_far": "학사가 최소선입니다.[1]",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of manufacturing and process design experience (internship and academic experience is applicable)",
+   "short": "제조·공정 설계 경험 1년 — 인턴과 학교 경험도 친다.",
+   "why": "괄호 안에 인턴·학교 경험을 인정한다고 적어 신입도 지원할 수 있게 했습니다.[1]",
+   "actually": {
+    "items": [
+     "학교 경험의 예: 학생 로켓·포뮬러 팀에서 지그를 만들고 조립 순서를 짠 것. {추론}",
+     "말할 거리: 무엇을 만들었나보다 '조립 시간이나 불량을 얼마나 줄였나'를 숫자로. {추론}"
+    ]
+   },
+   "how_far": "1년이 최소선이고, 그 1년에 공정을 '설계'한 경험이 있어야 합니다(단순 작업 경험이 아니라).[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Flight hardware typically is built in tight quarters and physical dexterity is required",
+   "short": "비행 하드웨어는 좁은 곳에서 만들어서 손재주가 필요하다.",
+   "why": "몸통 안·탱크 사이처럼 몸이 겨우 들어가는 곳에서 배관·배선을 붙인다는 뜻입니다.[1] 열 차폐 공고도 사무실과 생산 현장에 시간을 나눈다고 적었습니다.[4]",
+   "refs": [
+    1,
+    4
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to perform job duties that require standing, kneeling, crouching, twisting upper body, working in cramped positions in small openings and climbing hand over hand",
+   "short": "서기·무릎 꿇기·웅크리기·몸 비틀기·좁은 구멍 속 작업·손으로 붙잡고 오르기를 할 수 있어야 한다.",
+   "why": "현장에서 직접 하드웨어를 만진다는 요건입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Typically exposed to work in extreme outdoor environments – heat, cold, rain",
+   "short": "더위·추위·비 같은 거친 야외 환경에 늘 노출된다.",
+   "why": "스타베이스는 텍사스 남쪽 바닷가이고, 큰 구간은 건물 밖으로 옮겨 쌓기도 합니다.[9] 미국 산업안전보건청(OSHA)은 더위 속 작업에 물·그늘·휴식과 적응 기간을 권합니다.[28]",
+   "refs": [
+    9,
+    28
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Work performed in an environment requiring exposure to fumes, odors, and noise",
+   "short": "연기·냄새·소음에 노출되는 환경에서 일한다.",
+   "why": "용접·절단·도장이 함께 돌아가는 공장이라 그렇습니다. {추론} 호흡 보호구 요건은 아래 줄에 따로 있습니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Schedule varies depending on site operational needs; flexibility required",
+   "short": "현장 사정에 따라 일정이 바뀌니 유연해야 한다.",
+   "why": "시험·발사 일정에 맞춰 근무 시간이 바뀐다는 뜻입니다. {추론} 교대 시간은 공고에 적혀 있지 않습니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Flexibility to travel to remote build sites, up to 10%",
+   "short": "먼 조립 현장으로 최대 10% 출장 갈 수 있어야 한다.",
+   "why": "한 해 근무일의 10%면 대략 한 달 남짓입니다. {추론} 어느 현장인지는 공고에 없습니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Stand: Up to 6 hours per day",
+   "short": "서 있기: 하루 최대 6시간.",
+   "why": "공고의 신체 요건 표에 적힌 값입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Sit: Up to 6 hours per day",
+   "short": "앉아 있기: 하루 최대 6시간.",
+   "why": "사무 작업(CAD·문서)과 현장 작업을 나눠 한다는 뜻으로 읽힙니다. {추론} 공고의 신체 요건 표에 적힌 값입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Push/Pull: Up to 50lbs. (unassisted) 30 minutes to 1 hour per day",
+   "short": "밀고 당기기: 도움 없이 50파운드(약 23kg)까지, 하루 30분~1시간.",
+   "why": "공고의 신체 요건 표에 적힌 값입니다. 50파운드 ≈ 22.7kg 로 바꿔 적었습니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Overhead reach: Up to 1 hour per day",
+   "short": "머리 위로 손 뻗기: 하루 최대 1시간.",
+   "why": "공고의 신체 요건 표에 적힌 값입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Walk: Up to 1 hour per day",
+   "short": "걷기: 하루 최대 1시간.",
+   "why": "공고의 신체 요건 표에 적힌 값입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Lift/Carry: Up to 25lbs. (unassisted) 30 minutes to 1 hour per day",
+   "short": "들고 나르기: 도움 없이 25파운드(약 11kg)까지, 하루 30분~1시간.",
+   "why": "공고의 신체 요건 표에 적힌 값입니다. 25파운드 ≈ 11.3kg.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Climb (ladder/stairs): Up to 6 hours per day",
+   "short": "사다리·계단 오르기: 하루 최대 6시간.",
+   "why": "수십 미터 높이의 몸통 둘레 작업대를 오르내린다는 뜻입니다. {추론} 아래 '높이 150m' 줄과 이어집니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Kneel/Crouch: Up to 6 hours per day",
+   "short": "무릎 꿇기·웅크리기: 하루 최대 6시간.",
+   "why": "공고의 신체 요건 표에 적힌 값입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Upper body twist: Up to 6 hours per day",
+   "short": "상체 비틀기: 하루 최대 6시간.",
+   "why": "공고의 신체 요건 표에 적힌 값입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work in temperatures over 80 degrees 6 hours or greater per day",
+   "short": "화씨 80도(약 27°C)가 넘는 곳에서 하루 6시간 이상 일할 수 있어야 한다.",
+   "why": "화씨 80도 ≈ 섭씨 26.7도입니다. 여름 텍사스 해안에서는 흔한 조건입니다. {추론} OSHA 더위 지침이 참고가 됩니다.[1][28]",
+   "refs": [
+    1,
+    28
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Candidate must be capable of safely working at heights (up to 500ft), in confined spaces, using an air purifying respirator, operating heavy equipment and machinery, and performing the physical requirements of the job listed in the job description",
+   "short": "높이 150m 작업·밀폐 공간·호흡 보호구·중장비를 안전하게 다룰 수 있어야 한다.",
+   "why": "500피트는 약 152m 입니다. 스타십과 슈퍼 헤비를 합친 높이에 가까운 값입니다. {추론} 공고는 높은 곳·밀폐 공간·공기 정화 호흡 보호구·중장비를 한 줄에 묶었습니다.[1]",
+   "actually": {
+    "items": [
+     "**밀폐 공간(confined space)** — 탱크 안처럼 드나들기 어렵고 오래 있으면 위험한 곳. 미국은 허가·감시자·대기 측정 절차를 법(29 CFR 1910.146)으로 정한다.[27]",
+     "**공기 정화 호흡 보호구** — 쓰기 전에 의료 평가와 밀착 시험(fit test)을 거치게 법(1910.134)이 정한다.[26] 바로 아래 줄의 '신체검사'와 이어진다.",
+     "**높은 곳** — 추락 방지 장비(안전대·난간) 교육을 받는다.[29]"
+    ]
+   },
+   "how_far": "회사가 교육을 시키지만, 그 교육을 받고 장비를 쓸 수 있는 몸이어야 한다는 요건입니다.[1]",
+   "refs": [
+    1,
+    26,
+    27,
+    29
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Candidate may be required to complete a pre-employment questionnaire and/or physical to confirm these capabilities, which may include a medical history review",
+   "short": "채용 전에 위 신체 조건을 확인하는 설문·신체검사(병력 포함)를 할 수 있다.",
+   "why": "호흡 보호구를 쓰는 사람은 미국 법상 쓰기 전에 의료 평가를 받아야 합니다.[26] 공고는 이를 채용 전 설문·검사로 확인할 수 있다고 적었습니다.[1]",
+   "how_far": "지원자가 준비할 것은 없습니다 — 단계가 하나 더 있다는 것만 알면 됩니다. {추론}",
+   "refs": [
+    1,
+    26
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만(또는 국무부 허가를 받을 수 있는 사람만) 지원할 수 있다.",
+   "why": "로켓 기술은 미국 국제무기거래규정(ITAR)이 통제하는 기술이라, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 '수출'로 봅니다.[14]",
+   "actually": {
+    "items": [
+     "한국 국적만 있으면 이 줄에서 막힌다 — 국무부 허가를 받을 길이 있다고 적혔지만, 회사가 그 절차를 밟아 줄지는 공고에 없다.[1] {추론}"
+    ]
+   },
+   "how_far": "지원 전에 가장 먼저 확인할 줄입니다.[1][14]",
+   "refs": [
+    1,
+    14
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "SpaceX 는 평등 고용 회사이고, 능력·자격으로만 뽑는다는 안내.",
+   "why": "미국 연방 정부와 계약하는 회사가 공고에 다는 표준 문구입니다.[15] 직무 능력 요건이 아닙니다.",
+   "refs": [
+    15
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "제대군인·장애인 적극 고용 계획을 보거나 면접 편의를 요청하려면 메일로 연락하라는 안내.",
+   "why": "연방 계약 회사는 장애인·제대군인 고용 적극 조치 계획을 둬야 해서 붙는 문구입니다.[15]",
+   "refs": [
+    15
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Master's degree in an engineering discipline",
+   "short": "공학 석사가 있으면 좋다.",
+   "why": "필수는 학사이고 석사는 우대입니다.[1] 시험·구조 해석 쪽 과목을 들었다면 검증 업무에 바로 쓰입니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "1+ year of system level acceptance test exposure",
+   "short": "시스템 단위 인수 시험(acceptance test)을 1년 이상 겪어 봤으면 좋다.",
+   "why": "자리 이름의 '시험(Test)'이 여기에 닿습니다.[1] 완성품이 요건을 지켰는지 확인하고 받아들이는 시험이 인수 시험이고, 설계가 맞는지 보는 인증 시험(qualification)과 다릅니다.[18]",
+   "actually": {
+    "items": [
+     "**인수 시험** — 만든 한 대 한 대가 요건대로인지 본다. NASA 고다드 표준(GEVS)은 인증 시험보다 낮은 수준으로 모든 비행품에 하는 시험으로 정의한다.[18]",
+     "예: 누설·압력 점검, 배선 도통, 구동기 작동 범위. {추론}",
+     "CEO 는 라인이 안정되면 중간 검사를 빼고 끝(end-of-line) 시험만 남기라고 했다 — 거짓 경보로 좋은 부품을 버리고 사이클 타임을 잡아먹기 때문이다.[7]"
+    ]
+   },
+   "how_far": "시험 절차를 쓰고 결과로 '받아도 된다'를 판단해 본 경험이면 충분합니다. {추론}",
+   "refs": [
+    1,
+    7,
+    18
+   ],
+   "study": [
+    "gevs",
+    "nasa-se-handbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of professional experience in the field of aerospace/mechanical engineering",
+   "short": "항공우주·기계공학 분야 실무 2년 이상이면 좋다.",
+   "why": "필수 1년(인턴 포함)보다 한 단계 위입니다.[1] 같은 Falcon 통합·시험 공고는 Level 1·2 로 나눠 뽑는데, 경력이 단계를 가르는 기준 중 하나입니다.[5]",
+   "refs": [
+    1,
+    5
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of experience with GD&T concepts",
+   "short": "기하공차(GD&T)를 2년 이상 써 봤으면 좋다.",
+   "why": "공구를 설계하고 조립 오류를 없애려면 도면의 공차를 읽고 써야 합니다.[1] 미국 도면의 기하공차 기준은 ASME Y14.5 이고, 2018년 판을 따르는 교재가 있습니다.[16][25]",
+   "actually": {
+    "items": [
+     "**GD&T(기하 치수·공차)** — 길이뿐 아니라 평면도·위치·직각도 같은 '모양'의 허용 범위를 기호로 적는 법.[16]",
+     "**데이텀(datum)** — 재는 기준면. 지그의 기준면과 도면의 데이텀이 같아야 조립이 맞는다. {추론}",
+     "**공차 누적(stack-up)** — 부품 여럿을 이으면 오차가 쌓인다. 최악 합산과 RSS(제곱합의 제곱근) 두 방식으로 본다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "링 다섯 개를 쌓을 때 높이 오차 누적",
+     "body": "각 구간 공차가 ±0.5·0.5·0.3·0.3·0.2mm 일 때 최악 합산은 ±1.80mm, RSS 는 ±0.85mm 입니다. 숫자는 설명용입니다.",
+     "lang": "python",
+     "code": "import math\ntols = [0.5, 0.5, 0.3, 0.3, 0.2]\nprint(f\"최악 ±{sum(tols):.2f} mm, RSS ±{math.sqrt(sum(t*t for t in tols)):.2f} mm\")",
+     "output": "최악 ±1.80 mm, RSS ±0.85 mm"
+    }
+   ],
+   "how_far": "도면을 읽고, 지그 도면에 맞는 공차를 적고, 누적을 계산할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    16,
+    25
+   ],
+   "study": [
+    "krulikowski-gdt"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with large steel structure construction (civil, naval, or mechanical)",
+   "short": "토목·조선·기계 쪽의 큰 강구조물을 지어 본 경험이 있으면 좋다.",
+   "why": "스타십 몸통은 스테인리스강 판을 말아 만든 링을 용접해 쌓은 구조입니다.[9][12] 배를 짓거나 강철 탱크·교량을 짓는 일과 닮았습니다. {추론}",
+   "actually": {
+    "items": [
+     "강판 롤 → 링 → 여러 링을 이은 배럴 → 메가 베이에서 쌓기(부스터는 1번, 십은 2번 베이).[9]",
+     "SpaceX 는 처음 301 계열 스테인리스로 시작해 다른 합금으로 바꿔 왔다.[12]",
+     "큰 구조물에서 어려운 것 — 용접 열로 휘는 변형, 큰 지름에서의 진원도(얼마나 동그란가). {추론}"
+    ]
+   },
+   "how_far": "조선소·플랜트 경험이 있으면 이 줄을 그대로 말할 수 있습니다. {추론}",
+   "refs": [
+    9,
+    12
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in process development, facility and line layouts, error-proofing, factory optimization, and lean principles",
+   "short": "공정 개발·설비/라인 배치·실수 방지·공장 최적화·린 원칙 경험이 있으면 좋다.",
+   "why": "업무 2·3·4번(공구·자동화·사이클 타임)을 한 줄에 모은 우대입니다.[1] 린(lean)은 토요타 생산방식에서 나온 '낭비를 없애는' 생각입니다.[24]",
+   "actually": {
+    "items": [
+     "**라인 배치** — 작업장 순서와 크레인·통로를 정해 옮기는 거리를 줄인다. {추론}",
+     "**실수 방지** — 업무 2번의 poka-yoke.[22]",
+     "**린** — 일곱 가지 낭비(과잉 생산·대기·운반·가공·재고·동작·불량)를 찾는다.[24]"
+    ]
+   },
+   "how_far": "작업장 하나를 맡아 배치를 바꾸고 전후 사이클 타임을 숫자로 보여 준 경험이면 좋은 근거가 됩니다. {추론}",
+   "refs": [
+    1,
+    22,
+    24
+   ],
+   "study": [
+    "ohno-tps",
+    "shingo-zqc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Siemens NX and Teamcenter CAD, PLM, Process Simulate, and other automation systems",
+   "short": "지멘스 NX·Teamcenter(CAD·PLM)·Process Simulate 같은 도구를 써 봤으면 좋다.",
+   "why": "공고가 도구 이름을 콕 집었습니다 — 이 팀이 쓰는 도구로 보입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**NX** — 3D 설계(CAD) 프로그램. 지그·공구를 그린다.[21]",
+     "**Teamcenter** — 도면·부품표·변경 이력을 모아 두는 PLM(제품 수명 주기 관리) 시스템. 설계 변경이 공장에 어떻게 퍼지는지 여기서 본다.[20]",
+     "**Process Simulate** — 조립 경로·순서를 3D 로 돌려 보고 충돌을 찾고, 작업 지시서를 내보내는 공정 시뮬레이션.[19]"
+    ]
+   },
+   "how_far": "학생이면 NX 대신 다른 CAD 를 써 봤다고 말하고, PLM 개념(부품표·변경 관리)을 아는 것으로 충분합니다. {추론}",
+   "refs": [
+    1,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "process-simulate",
+    "teamcenter",
+    "nx"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior experience with developing, maintaining and improving welding processes",
+   "short": "용접 공정을 만들고 유지하고 개선해 본 경험이 있으면 좋다.",
+   "why": "링과 돔을 이어 붙이는 것이 용접이라, 조립 속도와 품질이 용접에 달려 있습니다.[9] {추론}",
+   "actually": {
+    "items": [
+     "용접 공정의 변수 — 전류·속도·보호 가스·이음 모양. 바꾸면 시험편으로 다시 확인한다. {추론}",
+     "SpaceX 는 몸통 합금을 몇 번 바꿨고[12], 합금이 바뀌면 용접 조건도 다시 잡아야 한다. {추론}"
+    ]
+   },
+   "how_far": "용접사가 아니라 **용접 공정을 정하는 사람**의 경험을 뜻합니다. {추론}",
+   "refs": [
+    9,
+    12
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Strong interpersonal and organizational skills",
+   "short": "대인 관계와 일 정리 능력이 좋으면 좋다.",
+   "why": "설계 엔지니어와 기술자 팀 사이에서 매일 일한다고 적혀 있습니다.[1] 요건을 낸 사람을 찾아 되묻는 일도 이 능력이 필요합니다.[7]",
+   "refs": [
+    1,
+    7
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "공구를 직접 그리고 현장에서 써 보는 게 즐거운 사람[1]",
+   "조립 시간을 숫자로 재고 줄이는 걸 좋아하는 사람[1][7]",
+   "'이 요건 누가 정했어요?'를 물을 수 있는 사람[7]",
+   "학생 로켓·포뮬러 팀에서 손으로 만들어 본 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][14]",
+   "높이 150m·밀폐 공간·호흡 보호구·27°C 넘는 곳 6시간 이상이 요건이다[1]",
+   "코드·데이터 위주 일을 원하면 맞지 않는다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "작업장 하나가 택트를 20% 넘긴다면 무엇부터 보겠어요?",
+   "a": "사이클 타임을 증명하거나 설계 변경을 맡는 업무 줄.[1][7]"
+  },
+  {
+   "q": "조립 실수를 '교육'이 아니라 공구로 막은 예를 들어 보세요.",
+   "a": "조립 오류를 없애는 공구 설계가 업무다.[1][22]"
+  },
+  {
+   "q": "링 다섯 개를 쌓을 때 높이 공차를 어떻게 잡겠어요?",
+   "a": "GD&T 우대 줄과 큰 강구조물 우대 줄.[1][16]"
+  },
+  {
+   "q": "공정 중간 검사를 언제 빼도 된다고 판단하겠어요?",
+   "a": "CEO 가 공장 투어에서 직접 든 예.[7]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Integration & Test Engineer (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8970096002?gh_jid=8970096002",
+   "kind": "posting",
+   "date": "2026-12 · Greenhouse 공개 API 로 원문 확인(12-16)",
+   "note": "팀 소개·업무 6·자격 2·우대 9·추가 요건(신체·ITAR). 급여·복리후생 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Integration Engineer (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8970100002",
+   "kind": "posting",
+   "date": "2026-12-10 게시",
+   "note": "같은 소개·업무·자격 문장"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Test Engineer, Integration (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8986172002",
+   "kind": "posting",
+   "date": "2026-12-14 게시",
+   "note": "같은 소개·업무·자격 문장"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Integration Engineer, Heatshield (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8931462002",
+   "kind": "posting",
+   "date": "2026-11-04 게시",
+   "note": "열 차폐 팀 — 타일 수리·교체, 사무실과 생산 현장을 나눠 근무"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Integration & Test Engineer (Falcon) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8974629002",
+   "kind": "posting",
+   "date": "2026-12-07 게시",
+   "note": "같은 직함 — 기본급 Level 1 $100k~130k, Level 2 $115k~160k, 보상·복리후생 문단"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Integration & Test Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8945237002",
+   "kind": "posting",
+   "date": "2026-11-16 게시",
+   "note": "같은 직함 — 기본급 Level 1 $100k~135k, Level 2 $115k~165k"
+  },
+  {
+   "n": 7,
+   "title": "Everyday Astronaut · Starbase Tour with Elon Musk [Part 1, Summer 2021]",
+   "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+   "kind": "company",
+   "date": "2021",
+   "note": "CEO 가 공장을 돌며 직접 말한 것 — 다섯 단계(요건 의심·지우기·단순화·사이클 타임·자동화), 요건에는 사람 이름, 중간 검사 줄이기, 모두가 수석 엔지니어. 자막 전부 읽음"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX · Starship",
+   "url": "https://www.spacex.com/vehicles/starship/",
+   "kind": "company"
+  },
+  {
+   "n": 9,
+   "title": "NASASpaceflight · From Steel Rolls to Starship at the Starfactory",
+   "url": "https://www.nasaspaceflight.com/2026/03/steel-rolls-to-starship/",
+   "kind": "news",
+   "date": "2026-03",
+   "note": "강판 롤 → 링 → 배럴, 메가 베이 1(부스터)·2(십), 십 = 배럴 7개·타일 수천 장·플랩 4개, 타일 밑 삭마층"
+  },
+  {
+   "n": 10,
+   "title": "NASASpaceflight · TPS evaluations taking place at Starbase on next two Ships to fly",
+   "url": "https://www.nasaspaceflight.com/2026/01/tps-evaluations-next-two-ships/",
+   "kind": "news",
+   "date": "2026-01",
+   "note": "Ship 40 앞 플랩 장착·타일 부착, 핀 박는 새 로봇 팔"
+  },
+  {
+   "n": 11,
+   "title": "Space.com · SpaceX wants to build 1 Starship megarocket a day with new Starfactory",
+   "url": "https://www.space.com/spacex-starship-one-a-day-starfactory",
+   "kind": "news",
+   "date": "2024"
+  },
+  {
+   "n": 12,
+   "title": "Space.com · SpaceX's Starship will soon be made of different stuff",
+   "url": "https://www.space.com/spacex-starship-new-stainless-steel-alloy.html",
+   "kind": "news",
+   "note": "301 스테인리스에서 다른 합금으로"
+  },
+  {
+   "n": 13,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 14,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 16,
+   "title": "ASME · Y14.5 Dimensioning and Tolerancing",
+   "url": "https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "NASA · Systems Engineering Handbook",
+   "url": "https://www.nasa.gov/reference/systems-engineering-handbook/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "NASA · GSFC-STD-7000 General Environmental Verification Standard (GEVS)",
+   "url": "https://standards.nasa.gov/standard/GSFC/GSFC-STD-7000",
+   "kind": "reference",
+   "note": "인증·인수 시험 수준"
+  },
+  {
+   "n": 19,
+   "title": "Siemens · Process Simulate software",
+   "url": "https://www.siemens.com/en-gb/products/tecnomatix/process-simulate-software/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Siemens · Teamcenter PLM",
+   "url": "https://www.siemens.com/en-us/products/teamcenter/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Siemens · Designcenter (NX) CAD software",
+   "url": "https://www.siemens.com/en-us/products/designcenter/nx-cad-software/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Shigeo Shingo · Zero Quality Control: Source Inspection and the Poka-Yoke System",
+   "url": "https://www.routledge.com/Zero-Quality-Control-Source-Inspection-and-the-Poka-yoke-System/Shingo/p/book/9780915299072",
+   "kind": "reference",
+   "note": "Productivity Press 1986, 지금은 Routledge"
+  },
+  {
+   "n": 23,
+   "title": "Boothroyd · Dewhurst · Knight · Product Design for Manufacture and Assembly (3판)",
+   "url": "https://www.routledge.com/Product-Design-for-Manufacture-and-Assembly/Boothroyd-Dewhurst-Knight/p/book/9781420089271",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Taiichi Ohno · Toyota Production System: Beyond Large-Scale Production",
+   "url": "https://search.worldcat.org/oclc/17201301",
+   "kind": "reference",
+   "note": "Productivity Press 1988 영어판"
+  },
+  {
+   "n": 25,
+   "title": "Alex Krulikowski · Fundamentals of Geometric Dimensioning and Tolerancing 2018 (SAE)",
+   "url": "https://saemobilus.sae.org/books/fundamentals-geometric-dimensioning-tolerancing-2018-using-critical-thinking-skills-revised-edition-pd0220019-cb02",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "eCFR · 29 CFR 1910.134 Respiratory protection",
+   "url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-I/section-1910.134",
+   "kind": "reference",
+   "note": "의료 평가·밀착 시험"
+  },
+  {
+   "n": 27,
+   "title": "eCFR · 29 CFR 1910.146 Permit-required confined spaces",
+   "url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-J/section-1910.146",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "OSHA · Heat Exposure",
+   "url": "https://www.osha.gov/heat-exposure",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "OSHA · Fall Protection",
+   "url": "https://www.osha.gov/fall-protection",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "미국 노동통계국 · Occupational Outlook Handbook — Aerospace Engineers",
+   "url": "https://www.bls.gov/ooh/architecture-and-engineering/aerospace-engineers.htm",
+   "kind": "reference",
+   "note": "2024년 5월 중앙값 $134,830"
+  }
+ ],
+ "caveat": "스타십 통합·시험 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 문장을 쓰는 스타베이스 공고 둘, 열 차폐 통합 공고, 같은 직함의 Falcon·Starlink 공고, 그리고 2021년 CEO 가 스타베이스 공장을 돌며 말한 영상입니다 — 영상은 5년 전이라 지금 공정과 다를 수 있습니다. 공장 모습(배럴 7개·메가 베이·로봇 팔)은 NASASpaceflight 보도이고 회사가 확인한 숫자가 아닙니다. 택트·실수 방지·공차·인수 시험은 토요타·NASA·ASME 같은 공개 자료로 '보통 이런 것'을 보였습니다. 한국어 책은 존재를 확인하지 못해 싣지 않았습니다. 코드 예시의 숫자는 설명용으로 지어낸 것입니다.",
+ "resources": [
+  {
+   "id": "starbase-tour",
+   "title": "Starbase Tour with Elon Musk (Part 1)",
+   "by": "Everyday Astronaut · YouTube",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+   "why": "이 공장의 CEO 가 생산 요건·사이클 타임·자동화 순서를 직접 설명한다. 업무 1·3·4번을 왜 그렇게 적었는지 가장 가까운 근거."
+  },
+  {
+   "id": "nasa-se-handbook",
+   "title": "NASA Systems Engineering Handbook",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.nasa.gov/reference/systems-engineering-handbook/",
+   "why": "요건 정의 → 통합 → 검증·확인의 뼈대. '시스템 수준 엔지니어로 요건을 모으고 검증'하는 업무 1번의 말을 익힌다."
+  },
+  {
+   "id": "gevs",
+   "title": "GSFC-STD-7000 GEVS",
+   "by": "NASA 고다드",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://standards.nasa.gov/standard/GSFC/GSFC-STD-7000",
+   "why": "인증 시험과 인수 시험의 차이와 시험 수준. '시스템 수준 인수 시험' 우대 줄을 설명할 말을 준다."
+  },
+  {
+   "id": "krulikowski-gdt",
+   "title": "Fundamentals of Geometric Dimensioning and Tolerancing 2018",
+   "by": "Alex Krulikowski · SAE International",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://saemobilus.sae.org/books/fundamentals-geometric-dimensioning-tolerancing-2018-using-critical-thinking-skills-revised-edition-pd0220019-cb02",
+   "why": "ASME Y14.5-2018 기준 GD&T 교재. 연습 문제로 '기하공차 2년' 우대 줄의 기본기를 채운다."
+  },
+  {
+   "id": "shingo-zqc",
+   "title": "Zero Quality Control: Source Inspection and the Poka-Yoke System",
+   "by": "Shigeo Shingo · Productivity Press(현 Routledge)",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.routledge.com/Zero-Quality-Control-Source-Inspection-and-the-Poka-yoke-System/Shingo/p/book/9780915299072",
+   "why": "실수 방지 장치 사례 모음. '조립 오류를 없애는 공구' 업무와 error-proofing 우대 줄에 바로 닿는다."
+  },
+  {
+   "id": "ohno-tps",
+   "title": "Toyota Production System: Beyond Large-Scale Production",
+   "by": "Taiichi Ohno · Productivity Press",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.worldcat.org/oclc/17201301",
+   "why": "택트·낭비·흐름 생산의 원전. 사이클 타임 업무와 린 우대 줄의 바탕."
+  },
+  {
+   "id": "boothroyd-dfma",
+   "title": "Product Design for Manufacture and Assembly (3판)",
+   "by": "Boothroyd · Dewhurst · Knight · CRC Press",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.routledge.com/Product-Design-for-Manufacture-and-Assembly/Boothroyd-Dewhurst-Knight/p/book/9781420089271",
+   "why": "부품 수를 줄이고 조립을 쉽게 하는 설계 평가법. DFM 요건을 쓰는 업무 6번과 '설계 변경을 맡는' 업무 4번에 쓴다."
+  },
+  {
+   "id": "process-simulate",
+   "title": "Siemens Process Simulate",
+   "by": "Siemens",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.siemens.com/en-gb/products/tecnomatix/process-simulate-software/",
+   "why": "조립 경로·충돌·작업 지시서를 미리 돌려 보는 도구의 소개. 우대 줄이 이름을 댄 도구다."
+  },
+  {
+   "id": "teamcenter",
+   "title": "Siemens Teamcenter",
+   "by": "Siemens",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.siemens.com/en-us/products/teamcenter/",
+   "why": "PLM 이 무엇을 관리하는지(부품표·변경). 설계 변경이 공장까지 오는 길을 이해한다."
+  },
+  {
+   "id": "nx",
+   "title": "Siemens Designcenter (NX)",
+   "by": "Siemens",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.siemens.com/en-us/products/designcenter/nx-cad-software/",
+   "why": "우대 줄의 CAD. 학생판·체험판으로 지그 하나를 그려 볼 수 있다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 공장이 일하는 방식",
+   "time": "1주",
+   "goal": "다섯 단계(요건 의심 → 지우기 → 단순화 → 사이클 타임 → 자동화)를 이 공고의 업무 줄에 하나씩 대응시켜 말할 수 있다.",
+   "resources": [
+    "starbase-tour",
+    "nasa-se-handbook"
+   ],
+   "task": "공고 업무 6줄을 표로 만들고, 줄마다 다섯 단계 중 어디에 해당하는지와 그 이유를 한 줄씩 적는다."
+  },
+  {
+   "title": "도면과 공차",
+   "time": "3~4주",
+   "goal": "데이텀·위치도·평면도를 읽고, 부품 다섯 개의 공차 누적을 최악·RSS 로 계산할 수 있다.",
+   "resources": [
+    "krulikowski-gdt",
+    "nx"
+   ],
+   "task": "가상의 브래킷 두 개를 볼트로 잇는 조립을 CAD 로 그리고, 구멍 위치도 공차를 정한 뒤 누적 계산표를 붙인다."
+  },
+  {
+   "title": "실수 방지 공구",
+   "time": "2~3주",
+   "goal": "조립 실수 세 가지를 골라 그것을 물리적으로 막는 지그를 설계할 수 있다.",
+   "resources": [
+    "shingo-zqc",
+    "process-simulate"
+   ],
+   "task": "거꾸로 끼울 수 있는 부품 하나를 정해, 반대로는 안 들어가게 하는 핀 지그를 그리고 '전/후' 실수 가능성을 설명한다."
+  },
+  {
+   "title": "사이클 타임과 라인",
+   "time": "2~3주",
+   "goal": "택트를 계산하고 병목 작업장을 찾아 일을 나누거나 설계 변경을 제안할 수 있다.",
+   "resources": [
+    "ohno-tps",
+    "boothroyd-dfma"
+   ],
+   "task": "가상의 작업장 다섯 개 시간표를 만들어 택트를 넘는 곳을 찾고, 부품 수를 줄이는 설계 변경 하나로 몇 시간을 줄이는지 계산한다."
+  },
+  {
+   "title": "검증과 인수 시험 (선택)",
+   "time": "계속",
+   "goal": "인증 시험과 인수 시험을 구분하고 간단한 인수 시험 절차를 쓸 수 있다.",
+   "resources": [
+    "gevs",
+    "nasa-se-handbook"
+   ],
+   "task": "가상의 플랩 구동기 하나에 대해 인수 시험 절차(항목·합격 기준·기록 양식)를 한 쪽으로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "이 텍사스 공고에는 금액이 없다 — 같은 직함 Integration & Test Engineer (Falcon, 호손)은 기본급 Level 1 **연 $100,000~$130,000**, Level 2 **$115,000~$160,000**",
+  "rows": [
+   {
+    "label": "이 공고 (Starbase, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문·공개 API 에 급여·복리후생 칸이 없다 [1]"
+   },
+   {
+    "label": "Integration & Test Engineer (Falcon) · 호손 Level 1",
+    "value": "연 $100,000 ~ $130,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 직함. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [5]"
+   },
+   {
+    "label": "Integration & Test Engineer (Falcon) · 호손 Level 2",
+    "value": "연 $115,000 ~ $160,000",
+    "amount": 15813,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [5]"
+   },
+   {
+    "label": "Integration & Test Engineer (Starlink) · 레드먼드 Level 1~2",
+    "value": "연 $100,000 ~ $165,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Level 1 $100k~135k, Level 2 $115k~165k. 막대는 하한 [6]"
+   },
+   {
+    "label": "미국 항공우주 엔지니어 중앙값",
+    "value": "연 $134,830",
+    "amount": 18539,
+    "peer": true,
+    "basis": "미국 노동통계국(BLS) · 2024년 5월",
+    "note": "회사·지역·경력이 섞인 전국 값. 막대는 1달러 1,375원 가정 [30]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 기본급 범위를 적고, 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 씁니다 [5]. 이 스타베이스 공고에는 금액이 없어 같은 직함의 캘리포니아·워싱턴주 공고를 비교로 실었습니다 — 텍사스는 공고에 급여를 적게 하는 주 법이 없어서로 보입니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [5]. 비상장사라 회사 평균 급여 공시는 없고, 한국 연봉과는 나라·세금 기준이 달라 견주지 않았습니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 적립(법 기준 이상)"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 스타베이스 공고에는 복리후생 문단이 없어 [1], 같은 직함 Integration & Test Engineer (Falcon, 호손) 공고(2026-12)의 '보상과 복리후생' 문단을 옮겼다 [5]. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 스타베이스 (Starbase, 텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "공고 근무지는 'Starbase, TX' 다 [1]. 주소는 SEC 에 등록된 회사 주소다 [13]. 링·배럴은 Starfactory 에서, 쌓기는 메가 베이 두 곳에서 한다는 보도가 있다 [9]. 이 자리가 어느 건물인지는 확인하지 않았다 {추론}."
+ },
+ "updated_at": "2026-12-16"
+}
