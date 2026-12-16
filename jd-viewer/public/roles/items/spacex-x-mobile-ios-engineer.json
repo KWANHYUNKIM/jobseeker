@@ -1,0 +1,981 @@
+{
+ "id": "spacex-x-mobile-ios-engineer",
+ "company": "SpaceX",
+ "role": "모바일 iOS 엔지니어 (X 앱)",
+ "team": "SpaceXSI(옛 xAI) · X for iOS",
+ "jobs": [
+  "ats-greenhouse:spacex:8955932002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "매일 수백만 명이 여는 **X(옛 트위터) 아이폰 앱**을 작은 팀이 맡아, 새 기능부터 밀리초 단위 최적화까지 고칩니다.[1]",
+  "env": "회사는 SpaceX 가 xAI(Grok·X)를 인수해 생긴 SpaceXSI 이고[1][3], 미국 앱스토어에서 X 는 평점 4.6·평가 약 1,100만 건입니다.[4] 필수 기술은 **Swift 와 UIKit** 한 줄뿐이고 나머지는 우대입니다.[1]",
+  "oneline": "**UIKit 으로 빠르고 매끈한 피드를 만드는 장인** 자리. 화면·애니메이션을 다듬고 실험 숫자로 증명합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Craft delightful, intuitive user experiences that redefine how people interact with the app",
+   "short": "피드·글쓰기·Grok 같은 화면을 '설명서 없이 쓰이게' 설계부터 같이 다듬는 일.",
+   "why": "공고는 이 팀이 X 를 '전 세계 광장'으로 쓰는 수백만 명의 앱을 만든다고 적었고, 새 기능과 작은 최적화를 둘 다 맡는다고 했습니다.[1] 회사 소개 문단은 Grok 같은 AI 제품과 X 를 한 묶음의 제품군으로 둡니다.[1]",
+   "actually": {
+    "intro": "X 같은 피드 앱에서 '쓰기 쉬운 화면'은 보통 이런 문제입니다. 팀이 설계 원칙을 공개하지 않아 일반 사례로 보입니다. {추론}",
+    "items": [
+     "**피드 넘기기** — 글·사진·영상이 섞인 긴 목록을 끊김 없이 넘기고, 새 글이 위에 쌓일 때 읽던 자리가 튀지 않게 한다.[13]",
+     "**글쓰기** — 사진 고르기·답글·인용이 몇 번의 탭으로 끝나야 한다.",
+     "**AI 답 기다리기** — Grok 답처럼 조각으로 흘러오는 내용을 바로 보여 주고 멈출 수 있게 한다.[14]",
+     "**실패 화면** — 네트워크가 끊길 때 무엇을 남기고 무엇을 다시 보낼지."
+    ]
+   },
+   "how_far": "디자이너가 시안을 그리지만, 공고는 '경험을 만든다(craft)'를 엔지니어 업무 첫 줄에 뒀습니다.[1] 시안을 옮기는 것을 넘어 **어색한 흐름을 먼저 짚고 대안을 내는 것**까지가 기대치입니다. {추론}",
+   "refs": [
+    1,
+    13,
+    14
+   ],
+   "study": [
+    "apple-hig",
+    "wwdc21-lists"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Obsess over every pixel, animation, and interaction, ensuring the experience feels magical and seamless",
+   "short": "간격 1픽셀, 애니메이션 한 프레임, 손가락 반응 하나까지 다듬어 '끊김(hitch)'을 없애는 일.",
+   "why": "iOS 는 화면을 정해진 박자로 새로 그리고, 앱이 그 박자 안에 다음 화면을 준비하지 못하면 그 프레임이 늦게 나옵니다 — 애플은 이것을 hitch 라고 부릅니다.[9] 트위터 iOS 팀은 2012년에 이미 '초당 60프레임 애니메이션'을 우선순위로 두고 셀 그리기 비용을 줄인 과정을 공개했습니다.[5]",
+   "actually": {
+    "intro": "애플은 끊김을 두 갈래로 나눕니다.[9]",
+    "items": [
+     "**커밋 끊김(commit hitch)** — 앱 안에서 레이아웃·글자 크기 계산·이미지 풀기가 오래 걸려 화면 묶음을 늦게 넘기는 경우.[9]",
+     "**렌더 끊김(render hitch)** — 그림자·둥근 모서리 마스크·겹친 반투명처럼 그리기 서버가 감당하기 무거운 층 때문에 늦는 경우.[9]",
+     "**잣대** — 스크롤 1초 동안 늦어진 시간을 더한 'hitch 비율'이 5ms/s 아래면 좋고, 5~10 이면 사용자가 느끼기 시작하며, 10 이상이면 바로 고치라고 안내한다.[8]",
+     "**투명 겹침 줄이기** — 트위터 2012년 글은 셀의 반투명 겹침(blending)을 줄여 스크롤을 매끈하게 했다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "10초 스크롤의 hitch 비율 (120Hz 화면, 가상 숫자, 직접 돌린 출력)",
+     "body": "120Hz 화면 한 장은 8.33ms 입니다. 10초(1,200장) 동안 3장이 한 장씩 늦으면 2.5ms/s(좋음), 10장이면 8.3ms/s(사용자가 느낌), 20장이 두 장씩 늦으면 33.3ms/s(바로 고칠 것)입니다.[8] 1,200장 중 20장만 늦어도 기준을 크게 넘습니다. 출력: `3 frames x2 2.5 ms/s`, `10 frames x2 8.3 ms/s`, `20 frames x3 33.3 ms/s`.",
+     "lang": "python",
+     "code": "frame = 1000 / 120  # 120Hz 한 장 = 8.33ms\n\ndef hitch_ratio(durations_ms, seconds):\n    hitch = sum(max(0.0, d - frame) for d in durations_ms)\n    return round(hitch / seconds, 1)\n\ndef scroll(late, mult, total=1200):  # 10초 = 1200장\n    return [frame] * (total - late) + [frame * mult] * late\n\nfor name, d in ((\"3 frames x2\", scroll(3, 2)), (\"10 frames x2\", scroll(10, 2)), (\"20 frames x3\", scroll(20, 3))):\n    print(name, hitch_ratio(d, 10), \"ms/s\")"
+    }
+   ],
+   "how_far": "'집착'은 시안과 실제 화면을 나란히 놓고 어긋남을 스스로 찾는 수준입니다. 최소선은 **Instruments 의 Hitches 템플릿으로 끊긴 프레임을 찾아 커밋·렌더 중 어느 쪽인지 가르고 고치는 것**입니다.[8][9] {추론}",
+   "refs": [
+    5,
+    8,
+    9
+   ],
+   "study": [
+    "wwdc20-hitches",
+    "techtalk-render-loop"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build blazing-fast, highly performant systems where every millisecond counts",
+   "short": "앱 켜는 시간·첫 피드가 뜨는 시간·누른 뒤 반응을 밀리초로 재고 줄이는 일.",
+   "why": "애플은 앱이 **첫 화면을 400ms 안에** 그리는 것을 목표로 제시했고, 그중 약 100ms 는 시스템 몫이라 앱에 남는 시간은 약 300ms 라고 설명했습니다.[10] 손가락 입력에 대한 반응은 메인 스레드가 50~100ms 이상 막히면 사용자가 느끼기 시작한다고 안내합니다.[11]",
+   "actually": {
+    "items": [
+     "**시작 경로 다이어트** — 첫 화면 전에 할 필요 없는 초기화(분석 도구·광고 SDK·큰 설정 읽기)를 뒤로 미룬다.[10]",
+     "**메인 스레드 비우기** — JSON 해석·이미지 풀기·디스크 읽기는 다른 스레드로 보내고 결과만 메인에서 그린다.[11]",
+     "**이미지 파이프라인** — 트위터가 공개한 이미지 라이브러리(TIP)는 메모리 캐시 둘·디스크 캐시 하나를 두고, 받은 이미지를 화면 크기로 바로 풀어 메모리를 아낀다. 디스크 캐시를 2GB 에서 128MB 로 줄였다고 밝혔다.[6]",
+     "**네트워크 층** — 트위터는 요청마다 시간·실패를 재는 자체 네트워크 라이브러리(TNL)를 만들어 공개했다.[7]",
+     "**현장 측정** — Xcode Organizer 의 출시 앱 지표로 실제 사용자 기기의 시작 시간·끊김·멈춤을 본다.[11]"
+    ]
+   },
+   "how_far": "'모든 밀리초'는 감이 아니라 **재고 → 고치고 → 다시 재는** 습관입니다. Instruments 의 App Launch·Time Profiler 로 시작 시간을 재고 원인을 하나 찾아 줄여 본 경험이 최소선입니다.[10] {추론}",
+   "refs": [
+    6,
+    7,
+    10,
+    11
+   ],
+   "study": [
+    "wwdc19-launch",
+    "apple-responsiveness",
+    "tip-github"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive technical and product decisions, collaborating with designers, backend, android and web engineers",
+   "short": "'무엇을·어떻게 만들까'를 정하는 자리에 끼어 디자이너·서버·안드로이드·웹과 같이 결정하는 일.",
+   "why": "X 는 iOS·안드로이드·웹에 같은 기능이 나가는 제품이고, 같은 SpaceXSI 의 안드로이드 공고도 같은 문장으로 협업 상대를 적었습니다.[1][2] 공고는 이 팀을 '작고 영향이 큰 팀'이라고 소개합니다.[1]",
+   "actually": {
+    "intro": "보통 이런 결정입니다. {추론}",
+    "items": [
+     "**서버와 계약** — 피드 응답을 몇 개씩 끊어 받을지, 끊기면 어디서부터 다시 받을지.",
+     "**플랫폼 차이** — 안드로이드에서 되는 동작이 iOS 에서 어색하면(뒤로 가기 제스처·알림 권한) 어떻게 맞출지.",
+     "**출시 방식** — 기능 플래그로 일부에게만 켜고 실험 뒤 전체에 켤지.",
+     "**기술 부채** — 새 기능보다 시작 속도를 먼저 고칠지."
+    ]
+   },
+   "how_far": "결정을 '이끈다(drive)'이므로 **선택지와 그 대가를 글로 정리해 먼저 제안**하는 것이 기대치입니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the quality of the products you build - including running a/b tests, finding issues, and proactively making improvements",
+   "short": "내가 낸 기능은 출시 뒤에도 내 것 — A/B 실험으로 효과를 재고, 오류를 찾고, 먼저 고친다.",
+   "why": "공고는 실험(A/B)과 문제 찾기를 엔지니어 업무로 적었습니다.[1] iOS 는 앱스토어 심사를 거쳐야 고친 판이 나가므로, 나간 뒤 문제를 빨리 알아채고 퍼지는 속도를 조절하는 것이 품질의 절반입니다.[12] {추론}",
+   "actually": {
+    "items": [
+     "**A/B 실험** — 사용자를 무작위로 둘로 나눠 한쪽에만 새 화면을 보여 주고, 재방문·게시 수 같은 지표를 비교한다.[16]",
+     "**실험이 믿을 만한지** — 두 그룹 인원 비율이 설계와 다르면(표본 비율 불일치) 결과를 버린다.[16]",
+     "**단계 출시** — 앱스토어의 단계 출시는 자동 업데이트 사용자에게 7일 동안 1·2·5·10·20·50·100% 로 퍼뜨리고, 문제가 보이면 최대 30일 멈출 수 있다(직접 내려받는 사람은 막지 못한다).[12]",
+     "**현장 지표** — 강제 종료·멈춤(hang)·끊김 비율을 판마다 비교한다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "단계 출시 하루하루 받는 인원 (자동 업데이트 사용자 1,000만 명 가정, 직접 돌린 출력)",
+     "body": "첫날 1% 라도 10만 명입니다. 강제 종료 버그를 첫 이틀 안에 잡아 멈추면 수백만 명이 피합니다.[12] 출력: `day1 1% -> 100,000` … `day4 10% -> 1,000,000` … `day7 100% -> 10,000,000`.",
+     "lang": "python",
+     "code": "users = 10_000_000\nfor day, pct in enumerate((1, 2, 5, 10, 20, 50, 100), 1):\n    print(f\"day{day} {pct}% -> {users * pct // 100:,}\")"
+    }
+   ],
+   "how_far": "실험 플랫폼·통계 엔진은 데이터 팀 몫일 가능성이 큽니다. 개발자는 **실험 플래그를 심고, 무엇을 잴지 정하고, 결과를 읽어 출시·중단을 결정하는** 데까지입니다. {추론}",
+   "refs": [
+    1,
+    11,
+    12,
+    16
+   ],
+   "study": [
+    "kohavi",
+    "asc-phased"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Be proactive in finding ways to improve the app - from user feedback and from your own daily experience on the app",
+   "short": "앱을 매일 직접 쓰고 리뷰·피드백을 읽어 '누가 시키기 전에' 고칠 거리를 찾는 일.",
+   "why": "공고는 고칠 거리를 사용자 피드백과 자기 사용 경험 양쪽에서 찾으라고 적었습니다.[1] 앱스토어 X 페이지에는 수백만 건의 평가와 리뷰가 쌓여 있습니다.[4]",
+   "actually": {
+    "intro": "보통 이렇게 찾습니다. {추론}",
+    "items": [
+     "별점이 갑자기 떨어진 판을 찾아 그 판의 변경을 거꾸로 본다.",
+     "오래된 아이폰·느린 네트워크로 직접 써 보며 답답한 순간을 적는다.",
+     "찾은 문제를 '얼마나 많은 사람이 겪나(지표)'로 크기를 잰 뒤 고칠 순서를 정한다.[16]"
+    ]
+   },
+   "how_far": "찾는 데서 끝나지 않고 **작게 고쳐 실험으로 효과를 확인**하는 데까지가 한 바퀴입니다. {추론}",
+   "refs": [
+    1,
+    4,
+    16
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in Swift and UIKit",
+   "short": "Swift 언어로 UIKit(아이폰 전통 화면 틀)을 실무에서 써 봤어야 한다 — 필수 요건은 이것 하나.",
+   "why": "필수 요건은 이 한 줄뿐입니다.[1] SwiftUI 가 아니라 UIKit 을 적은 것은, 오래된 큰 앱이 UIKit 으로 짜여 있고 긴 피드의 셀 재사용·미리 불러오기 같은 세밀한 조정을 UIKit 이 직접 열어 주기 때문으로 보입니다. {추론} 트위터가 공개한 iOS 라이브러리들도 UIKit·Objective-C 시대의 것입니다.[6][7]",
+   "level": {
+    "basic": "Swift 기본(옵셔널·구조체와 클래스·클로저·프로토콜) · UIViewController 생명주기 · Auto Layout · UITableView/UICollectionView 로 목록",
+    "work": "Diffable Data Source 로 목록 갱신 · 셀 재사용과 prepareForReuse · 미리 불러오기(prefetch) · async/await 와 메인 액터 · 메모리 순환 참조(weak) 잡기",
+    "team": "수천 줄 피드를 끊김 없이 · Instruments 로 끊김·시작 시간 재기 · 커스텀 레이아웃·전환 애니메이션 · 큰 코드베이스에서 모듈 나누기"
+   },
+   "actually": {
+    "intro": "애플 WWDC21 '빠른 목록' 발표가 짚은 것들입니다.[13]",
+    "items": [
+     "**셀은 준비 → 표시 두 단계** — 재사용 풀에 셀이 있으면 prepareForReuse 를 부른 뒤 다시 꺼낸다.[13]",
+     "**등록은 한 번만** — 셀 등록(registration)을 셀 만드는 함수 안에서 새로 만들면 재사용이 아예 안 된다.[13]",
+     "**스냅숏 적용** — iOS 15 부터는 애니메이션 없이 적용해도 바뀐 것만 반영한다. 보이는 셀 내용만 바꿀 때는 reconfigureItems 를 쓴다.[13]",
+     "**늦게 오는 이미지** — 셀 안에서 비동기로 바로 넣지 말고, 받은 뒤 그 항목을 다시 구성하게 한다.[13]"
+    ]
+   },
+   "how_far": "API 로 글 목록을 받아 이미지가 섞인 피드를 그리고, 무한 스크롤·당겨서 새로 고침·오류 상태까지 막힘없이 짤 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    13
+   ],
+   "study": [
+    "swift-book-ko",
+    "uikit-docs",
+    "wwdc21-lists",
+    "hws-100"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[17] 그래서 X 앱처럼 로켓과 무관한 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[18]",
+   "how_far": "지원 자격이 아니라 회사의 약속입니다.[1]",
+   "refs": [
+    1,
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[19]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise in the Apple ecosystem and related development tools",
+   "short": "Xcode·Instruments·TestFlight·App Store Connect 같은 애플 도구를 깊이 다뤄 막힐 때 스스로 뚫는 힘.",
+   "why": "끊김·시작 시간·멈춤을 찾는 도구(Instruments, Xcode Organizer)와 출시 도구(App Store Connect 단계 출시)가 모두 애플 것입니다.[8][11][12]",
+   "actually": {
+    "items": [
+     "**Instruments** — Hitches·App Launch·Time Profiler·Allocations 로 끊김·시작·CPU·메모리를 잰다.[8][10]",
+     "**Xcode Organizer** — 출시된 앱의 실제 기기 시작 시간·끊김 비율·멈춤 보고를 본다.[11]",
+     "**App Store Connect** — TestFlight 시험판, 단계 출시와 일시 정지.[12]",
+     "**플랫폼 기능** — 위젯·알림·공유 확장처럼 앱 밖으로 나가는 기능. {추론}"
+    ]
+   },
+   "refs": [
+    8,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "wwdc20-hitches",
+    "apple-responsiveness"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Track record of shipping standout apps or standout features within apps",
+   "short": "스토어에 실제로 나가 사람들이 쓴 앱이나 기능을 끝까지 내 본 이력 — 토이 프로젝트가 아니라.",
+   "why": "출시된 앱은 심사, 오래된 기기, 느린 네트워크, 단계 출시 같은 문제를 같이 겪습니다.[12] 이 자리는 그 앱을 계속 바꾸는 일입니다.[1]",
+   "how_far": "회사 앱이 아니어도 개인이 앱스토어에 올리고 사용자를 받아 본 앱이면 근거가 됩니다. 출시 후 고친 버그·지표를 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    12
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise in iOS development, particularly with Swift. We seek individuals who operate at the highest levels of their craft",
+   "short": "Swift 를 '쓸 줄 아는' 수준을 넘어 언어가 왜 그렇게 동작하는지까지 아는 깊이.",
+   "why": "필수 요건(Swift·UIKit)의 깊은 판입니다.[1] 빠른 앱은 값 타입 복사·참조 순환·동시성 규칙을 정확히 알아야 만들 수 있습니다.[22] {추론}",
+   "actually": {
+    "intro": "깊이는 보통 이런 데서 드러납니다. {추론}",
+    "items": [
+     "**값 타입과 참조 타입** — 구조체는 복사되고 클래스는 공유된다. 큰 배열을 넘길 때 실제 복사가 언제 일어나는지.[22]",
+     "**메모리** — 클로저가 self 를 붙잡아 화면이 안 풀리는 순환 참조를 weak 로 끊기.[22]",
+     "**동시성** — async/await·액터(actor)로 데이터 경쟁을 컴파일러가 막게 하기, 화면 갱신은 메인 액터에서.[22]"
+    ]
+   },
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "swift-book-ko",
+    "advanced-swift"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excel at delivering results swiftly, often in a fraction of the time others require. Speed is a core value at SpaceXSI—we must act decisively to succeed",
+   "short": "남들보다 훨씬 짧은 시간에 결과를 내는 속도 — SpaceXSI 가 핵심 가치로 꼽은 것.",
+   "why": "공고가 직접 '속도는 SpaceXSI 의 핵심 가치'라고 적었습니다.[1] 같은 회사 안드로이드 공고와 X 광고 공고도 작은 팀이 빠르게 내는 방식을 강조합니다.[2][20]",
+   "how_far": "속도는 '대충 빨리'가 아니라 **작게 나눠 자주 내고, 단계 출시·기능 플래그로 위험을 줄이는 것**과 함께 갑니다.[12] {추론}",
+   "refs": [
+    1,
+    2,
+    12,
+    20
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A sharp product sense, with an ability to empathize with users, anticipate their needs, and translate that into features that delight and deliver value",
+   "short": "사용자 입장에서 불편을 먼저 알아채고, 그걸 '쓸모 있는 기능'으로 바꾸는 감각.",
+   "why": "업무 첫 줄(경험 만들기)과 마지막 줄(스스로 고칠 거리 찾기)이 이 감각을 전제로 합니다.[1]",
+   "actually": {
+    "intro": "면접·포트폴리오에서 보통 이렇게 드러납니다. {추론}",
+    "items": [
+     "'이 화면에서 사람들이 왜 나가는가'를 가설로 세우고 지표로 확인한 경험.[16]",
+     "작은 변경(버튼 위치·첫 화면 문구)으로 숫자가 바뀐 사례를 전·후 숫자로 말하기.",
+     "X 앱을 직접 써 보고 고칠 점 세 가지와 그 이유를 말할 수 있기."
+    ]
+   },
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "kohavi",
+    "apple-hig"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficient in performance optimization—memory, CPU, GPU—using low-level tools to deliver blazing-fast systems",
+   "short": "메모리·CPU·GPU 가 어디서 새는지 저수준 도구로 찾아 줄이는 실력.",
+   "why": "끊김의 원인은 CPU(앱 안 계산 — 커밋 끊김)와 GPU(그리기 서버 — 렌더 끊김)로 갈리고, 도구도 따로입니다.[9] 메모리는 이미지가 가장 크게 먹습니다 — 트위터 이미지 라이브러리가 화면 크기로 바로 푸는 기능을 넣은 이유입니다.[6]",
+   "actually": {
+    "items": [
+     "**CPU** — Time Profiler 로 메인 스레드를 오래 잡는 함수를 찾는다.[11]",
+     "**GPU** — 그림자 경로를 미리 주고, 둥근 모서리 마스크·반투명 겹침을 줄인다.[5][9]",
+     "**메모리** — 큰 이미지를 화면 크기로 줄여 풀고, 캐시 크기에 상한을 둔다.[6]",
+     "**시작** — dyld·정적 초기화·첫 화면 작업을 App Launch 템플릿으로 가른다.[10]"
+    ]
+   },
+   "refs": [
+    5,
+    6,
+    9,
+    10,
+    11
+   ],
+   "study": [
+    "techtalk-render-loop",
+    "wwdc19-launch",
+    "tip-github"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experienced in designing and shipping intuitive, pixel-perfect mobile UIs that redefine how users interact with UI’s",
+   "short": "시안과 1픽셀도 어긋나지 않는 화면을 실제로 내 본 경험.",
+   "why": "업무 둘째 줄('모든 픽셀·애니메이션에 집착')을 해 본 이력으로 증명하라는 뜻입니다.[1] 애플의 화면 지침(HIG)은 간격·글자 크기·터치 영역의 기준을 줍니다.[23]",
+   "how_far": "다이내믹 타입(사용자가 고른 글자 크기)·다크 모드·여러 화면 크기에서도 시안이 깨지지 않게 하는 것이 '픽셀 퍼펙트'의 실제 범위입니다.[23] {추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "apple-hig"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Skilled in concurrency and reactive programming (Combine) for responsive, real-time apps",
+   "short": "여러 일을 동시에 돌리되 화면은 안 멈추게, 바뀌는 값을 흐름(Combine)으로 묶어 바로 반영하는 기술.",
+   "why": "Combine 은 시간에 따라 오는 값을 발행자(publisher)와 구독자(subscriber)로 묶고 연산자로 가공하는 애플 프레임워크입니다.[15] 새 글 알림·입력 중 검색·실시간 숫자처럼 '계속 바뀌는 값'이 많은 앱에 맞습니다. {추론}",
+   "actually": {
+    "items": [
+     "**입력 늦추기** — 검색창에 debounce 를 걸어 타자 칠 때마다가 아니라 멈췄을 때만 요청한다.[15]",
+     "**화면 갱신은 메인에서** — receive(on:) 로 메인 큐에서 받아 UIKit 을 고친다.[15]",
+     "**구독 끊기** — 화면이 사라질 때 구독(AnyCancellable)을 버려 메모리와 요청을 정리한다.[15]",
+     "**Swift 동시성과 같이** — 새 코드는 async/await·AsyncSequence 로도 같은 일을 한다. 둘을 잇는 법을 안다.[22]"
+    ]
+   },
+   "refs": [
+    15,
+    22
+   ],
+   "study": [
+    "combine-docs",
+    "kodeco-combine"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Built high-throughput integrations with APIs or AI model outputs, ensuring seamless data flow",
+   "short": "서버나 AI 모델이 쏟아내는 데이터를 끊김 없이 받아 화면에 흘려 넣어 본 경험.",
+   "why": "회사 소개 문단은 Grok 같은 AI 제품과 X 를 한 묶음으로 두고[1], xAI 의 Grok API 는 답을 조각(토큰)으로 계속 보내는 스트리밍을 지원합니다.[14] 앱은 이 조각을 받아 바로 그려야 합니다. {추론}",
+   "actually": {
+    "intro": "보통 이런 일입니다. {추론}",
+    "items": [
+     "**흘러오는 답 그리기** — 조각이 올 때마다 화면을 다시 그리지 않고 한 프레임에 한 번 모아 반영한다.[14]",
+     "**피드 받아 오기** — 큰 응답을 백그라운드에서 해석하고 바뀐 항목만 목록에 반영한다.[13]",
+     "**재시도·취소** — 끊긴 요청은 어디서부터 다시 받을지, 화면을 떠나면 요청을 취소한다.[7]"
+    ]
+   },
+   "refs": [
+    1,
+    7,
+    13,
+    14
+   ],
+   "study": [
+    "xai-streaming",
+    "wwdc21-lists"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Capable of owning complex features end-to-end, from architecture to App Store deployment, with a focus on speed and scalability",
+   "short": "설계부터 앱스토어 출시까지 큰 기능 하나를 혼자 끝까지 책임질 수 있는 힘.",
+   "why": "작은 팀이라 기능 하나를 넘겨받을 사람이 적습니다.[1] {추론} 앱스토어 출시는 심사 지침을 지키고[21], 단계 출시로 퍼뜨리는 데까지입니다.[12]",
+   "actually": {
+    "items": [
+     "**설계** — 화면·데이터·네트워크를 어떻게 나눌지, 다른 기능과 겹치지 않게 모듈을 나눈다. {추론}",
+     "**심사** — 앱스토어 심사 지침(개인정보·사용자 생성 콘텐츠 관리 등)에 걸리지 않게 만든다.[21]",
+     "**출시** — TestFlight 시험 → 단계 출시 → 지표 보고 멈추거나 넓히기.[12]"
+    ]
+   },
+   "refs": [
+    1,
+    12,
+    21
+   ],
+   "study": [
+    "asc-phased",
+    "app-review"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "스크롤 중 한 프레임 끊김이 거슬리는 사람[1]",
+   "UIKit 으로 복잡한 목록·애니메이션을 짜는 게 즐겁고 Instruments 로 재 보는 걸 좋아하는 사람[8]",
+   "수백만 명이 매일 쓰는 앱을 다뤄 보고 싶은 사람[1][4]",
+   "기획·디자인 결정에도 목소리를 내고 싶은 사람[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][17]",
+   "공고가 '남들보다 훨씬 빨리'를 핵심 가치로 적어 일의 속도 압박이 클 수 있다[1] {추론}",
+   "작은 팀이라 출시 뒤 품질까지 직접 책임진다[1] {추론}",
+   "SwiftUI 만 해 봤다면 UIKit 필수 요건에서 막힌다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "이미지가 섞인 피드를 빠르게 넘길 때 프레임이 끊깁니다. 무엇부터 보겠어요?",
+   "a": "Hitches 템플릿으로 커밋/렌더 끊김을 가르고, 이미지 풀기·레이아웃·반투명 겹침을 확인.[5][8][9]"
+  },
+  {
+   "q": "셀 등록을 셀 만드는 함수 안에서 하면 어떤 일이 생기나요?",
+   "a": "재사용 큐가 매번 새로 생겨 셀이 재사용되지 않는다.[13]"
+  },
+  {
+   "q": "앱 시작이 느려졌다는 보고가 왔어요. 목표는 얼마고 무엇부터 재겠어요?",
+   "a": "첫 화면 400ms 목표, App Launch 템플릿으로 단계별 시간.[10]"
+  },
+  {
+   "q": "검색창 입력마다 요청이 나가는 걸 Combine 으로 어떻게 줄이나요?",
+   "a": "debounce·removeDuplicates·receive(on:)·구독 취소.[15]"
+  },
+  {
+   "q": "새 판을 냈는데 강제 종료가 늘었어요. 단계 출시 중이라면 어떻게 하겠어요?",
+   "a": "단계 출시 일시 정지(최대 30일), 고친 판 심사 — 직접 내려받는 사람은 못 막는다는 점.[12]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Mobile iOS Engineer (New York City, NY)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8955932002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "SpaceXSI · X for iOS · 기본급 $140,000~$225,000 · 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Mobile Android Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946348002",
+   "kind": "posting",
+   "note": "같은 SpaceXSI 의 Grok 안드로이드 자리 · 기본급 $140,000~$225,000"
+  },
+  {
+   "n": 3,
+   "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+   "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"
+  },
+  {
+   "n": 4,
+   "title": "App Store · X",
+   "url": "https://apps.apple.com/us/app/x/id333903271",
+   "kind": "company",
+   "note": "개발사 X Corp. · 미국 평점 4.6 · 평가 약 1,100만 건 — 검색 요약으로 확인, 날짜 표기 없음"
+  },
+  {
+   "n": 5,
+   "title": "Twitter Blog · Simple strategies for smooth animation on the iPhone",
+   "url": "https://blog.twitter.com/2012/simple-strategies-smooth-animation-iphone",
+   "kind": "company",
+   "date": "2012",
+   "note": "트위터 iPhone 4.0 · 60fps 우선 · 셀 반투명 겹침 줄이기"
+  },
+  {
+   "n": 6,
+   "title": "GitHub · twitter/ios-twitter-image-pipeline (TIP)",
+   "url": "https://github.com/twitter/ios-twitter-image-pipeline",
+   "kind": "company",
+   "note": "캐시 3단 · 목표 크기로 바로 풀기(2.20~) · 디스크 캐시 2GB → 128MB · Apache-2.0"
+  },
+  {
+   "n": 7,
+   "title": "X Engineering Blog · Open sourcing Twitter Network Layer",
+   "url": "https://blog.x.com/engineering/en_us/topics/open-source/2018/opensourcetnl",
+   "kind": "company",
+   "date": "2018",
+   "note": "iOS 네트워크 층 · 측정·신뢰성 기능"
+  },
+  {
+   "n": 8,
+   "title": "WWDC20 · Eliminate animation hitches with XCTest",
+   "url": "https://developer.apple.com/videos/play/wwdc2020/10077/",
+   "kind": "reference",
+   "date": "2020",
+   "note": "hitch 비율 5ms/s 미만 좋음 · 5~10 알아챔 · 10 이상 즉시 조치"
+  },
+  {
+   "n": 9,
+   "title": "Apple Tech Talk · Explore UI animation hitches and the render loop",
+   "url": "https://developer.apple.com/videos/play/tech-talks/10855/",
+   "kind": "reference",
+   "note": "커밋 끊김(앱 안)·렌더 끊김(렌더 서버) · hitch 비율 정의"
+  },
+  {
+   "n": 10,
+   "title": "WWDC19 · Optimizing App Launch",
+   "url": "https://developer.apple.com/videos/play/wwdc2019/423/",
+   "kind": "reference",
+   "date": "2019",
+   "note": "첫 프레임 400ms 목표 · 시스템 약 100ms · 앱 몫 약 300ms"
+  },
+  {
+   "n": 11,
+   "title": "Apple Developer · Improving app responsiveness",
+   "url": "https://developer.apple.com/documentation/xcode/improving-app-responsiveness",
+   "kind": "reference",
+   "note": "메인 스레드 50~100ms 이상 막히면 알아챔 · Organizer 현장 지표"
+  },
+  {
+   "n": 12,
+   "title": "App Store Connect 도움말 · 단계적 출시로 버전 업데이트 배포",
+   "url": "https://developer.apple.com/kr/help/app-store-connect/update-your-app/release-a-version-update-in-phases/",
+   "kind": "reference",
+   "note": "7일 1·2·5·10·20·50·100% · 최대 30일 일시 정지 · 직접 내려받기는 막지 못함"
+  },
+  {
+   "n": 13,
+   "title": "WWDC21 · Make blazing fast lists and collection views",
+   "url": "https://developer.apple.com/videos/play/wwdc2021/10252/",
+   "kind": "reference",
+   "date": "2021",
+   "note": "셀 준비·표시 · 등록 한 번 · iOS 15 스냅숏 · reconfigureItems · 미리 불러오기"
+  },
+  {
+   "n": 14,
+   "title": "xAI Docs · Streaming",
+   "url": "https://docs.x.ai/developers/model-capabilities/text/streaming",
+   "kind": "company",
+   "note": "Grok API 의 스트리밍 응답"
+  },
+  {
+   "n": 15,
+   "title": "Apple Developer · Combine",
+   "url": "https://developer.apple.com/documentation/combine",
+   "kind": "reference",
+   "note": "Publisher·Subscriber·연산자"
+  },
+  {
+   "n": 16,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://www.cambridge.org/9781108724265",
+   "kind": "reference",
+   "date": "2020"
+  },
+  {
+   "n": 17,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 18,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 20,
+   "title": "SpaceX 채용 · Software Engineer, Ads Product (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946067002",
+   "kind": "posting",
+   "note": "같은 SpaceXSI 의 X 광고 자리 · 기본급 $140,000~$225,000"
+  },
+  {
+   "n": 21,
+   "title": "Apple · App Review Guidelines",
+   "url": "https://developer.apple.com/app-store/review/guidelines/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "The Swift Programming Language (한국어 번역)",
+   "url": "https://bbiguduk.gitbook.io/swift",
+   "kind": "reference",
+   "note": "비공식 번역 · 구조체와 클래스·자동 참조 카운팅·동시성 장"
+  },
+  {
+   "n": 23,
+   "title": "Apple · Human Interface Guidelines",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "CBRE · 245-249 West 17th Street 전대차 보도자료",
+   "url": "https://www.cbre.com/press-releases/cbre-arranges-35384-sq-ft-sublease-at-245-249-west-17th-street",
+   "kind": "news",
+   "date": "2024-02",
+   "note": "X Corp(옛 트위터) 뉴욕 사무실 4층을 MoneyLion 에 전대 — X 가 전대인"
+  }
+ ],
+ "caveat": "X iOS 팀의 최근 기술 발표는 찾지 못했습니다. 회사 자신의 근거는 트위터 시절(2012~2018) 공개 글·라이브러리뿐이라 지금 앱 구조와 다를 수 있고, 나머지는 애플 공식 자료로 '보통 이런 것'을 보였습니다. 앱스토어 숫자는 검색 요약으로만 확인했습니다. 코드 예시의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "swift-book-ko",
+   "title": "The Swift Programming Language (한국어)",
+   "by": "bbiguduk 번역 · 비공식",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://bbiguduk.gitbook.io/swift",
+   "why": "필수 요건의 Swift 를 공식 책 순서로. 구조체와 클래스·자동 참조 카운팅·동시성 장은 우대 'Swift 깊이'의 바탕."
+  },
+  {
+   "id": "uikit-docs",
+   "title": "UIKit",
+   "by": "Apple Developer 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.apple.com/documentation/uikit",
+   "why": "필수 요건의 UIKit — 뷰 컨트롤러·컬렉션 뷰·애니메이션의 정확한 정의."
+  },
+  {
+   "id": "hws-100",
+   "title": "100 Days of Swift",
+   "by": "Paul Hudson · Hacking with Swift",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.hackingwithswift.com/100",
+   "why": "UIKit 으로 작은 앱을 하루 하나씩 만들어 보는 무료 과정. SwiftUI 만 해 본 사람이 UIKit 손에 익히기."
+  },
+  {
+   "id": "wwdc21-lists",
+   "title": "WWDC21 · Make blazing fast lists and collection views",
+   "by": "Apple · 영상",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.apple.com/videos/play/wwdc2021/10252/",
+   "why": "피드 앱의 기본 — 셀 재사용·스냅숏·미리 불러오기·늦게 오는 이미지 처리. 필수 요건 면접의 단골."
+  },
+  {
+   "id": "wwdc20-hitches",
+   "title": "WWDC20 · Eliminate animation hitches with XCTest",
+   "by": "Apple · 영상",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.apple.com/videos/play/wwdc2020/10077/",
+   "why": "업무② '픽셀·애니메이션 집착'의 잣대 — hitch 비율과 그 기준을 테스트로 재는 법."
+  },
+  {
+   "id": "techtalk-render-loop",
+   "title": "Explore UI animation hitches and the render loop",
+   "by": "Apple Tech Talk · 영상",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.apple.com/videos/play/tech-talks/10855/",
+   "why": "끊김이 앱 안(CPU)에서 나는지 그리기 서버(GPU)에서 나는지 가르는 법. 우대 'CPU·GPU 최적화'의 출발점."
+  },
+  {
+   "id": "wwdc19-launch",
+   "title": "WWDC19 · Optimizing App Launch",
+   "by": "Apple · 영상",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.apple.com/videos/play/wwdc2019/423/",
+   "why": "업무③ '모든 밀리초' — 첫 프레임 400ms 목표와 시작 단계별로 시간을 재고 줄이는 법."
+  },
+  {
+   "id": "apple-responsiveness",
+   "title": "Improving app responsiveness",
+   "by": "Apple Developer 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.apple.com/documentation/xcode/improving-app-responsiveness",
+   "why": "메인 스레드 멈춤(hang)을 찾고 줄이는 법, 출시된 앱의 현장 지표 읽기."
+  },
+  {
+   "id": "tip-github",
+   "title": "Twitter Image Pipeline (TIP)",
+   "by": "Twitter · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://github.com/twitter/ios-twitter-image-pipeline",
+   "why": "이 앱의 옛 팀이 직접 공개한 이미지 캐시·풀기 설계. 피드 앱 메모리 최적화를 회사 코드로 읽기."
+  },
+  {
+   "id": "advanced-swift",
+   "title": "Advanced Swift",
+   "by": "Chris Eidhof 외 · objc.io",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.objc.io/books/advanced-swift/",
+   "why": "값 타입 복사·제네릭·프로토콜·메모리를 언어 내부까지. 우대 'Swift 최고 수준'을 말로 설명할 수 있게."
+  },
+  {
+   "id": "combine-docs",
+   "title": "Combine",
+   "by": "Apple Developer 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.apple.com/documentation/combine",
+   "why": "우대 'Combine' — 발행자·구독자·연산자·스케줄러의 정확한 정의."
+  },
+  {
+   "id": "kodeco-combine",
+   "title": "Combine: Asynchronous Programming with Swift",
+   "by": "Marin Todorov · Florent Pillet · Shai Mishali · Kodeco",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.kodeco.com/books/combine-asynchronous-programming-with-swift",
+   "why": "연산자·오류 처리·직접 만든 발행자까지 예제로. 실시간 화면을 Combine 으로 짜 보려면."
+  },
+  {
+   "id": "xai-streaming",
+   "title": "xAI Docs · Streaming",
+   "by": "xAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.x.ai/developers/model-capabilities/text/streaming",
+   "why": "우대 'AI 모델 출력 연동' — Grok 답이 조각으로 흘러오는 방식. 앱 쪽 받는 코드를 짜 볼 때 기준."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cambridge.org/9781108724265",
+   "why": "업무⑤ A/B 실험 — 지표 고르기·가드레일·표본 비율 불일치를 실제 회사 사례로."
+  },
+  {
+   "id": "asc-phased",
+   "title": "단계적 출시로 버전 업데이트 배포",
+   "by": "App Store Connect 도움말(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.apple.com/kr/help/app-store-connect/update-your-app/release-a-version-update-in-phases/",
+   "why": "업무⑤·우대 '앱스토어 배포' — 7일 단계 출시와 일시 정지 규칙."
+  },
+  {
+   "id": "app-review",
+   "title": "App Review Guidelines",
+   "by": "Apple",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.apple.com/app-store/review/guidelines/",
+   "why": "기능을 '앱스토어까지' 끝내려면 심사에서 걸리는 지점(개인정보·사용자 생성 콘텐츠)을 미리 알아야 한다."
+  },
+  {
+   "id": "apple-hig",
+   "title": "Human Interface Guidelines",
+   "by": "Apple",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/",
+   "why": "우대 '픽셀 퍼펙트 UI' — 간격·글자 크기·터치 영역·다이내믹 타입의 애플 기준."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Swift 와 UIKit 기본기",
+   "time": "2~4주",
+   "goal": "UIKit 으로 API 를 불러 목록·상세 화면을 만들고 로딩·오류 상태를 다룬다.",
+   "resources": [
+    "swift-book-ko",
+    "uikit-docs",
+    "hws-100"
+   ],
+   "task": "가짜 JSON 서버로 글 목록·상세 두 화면 앱을 UIKit(스토리보드 없이 코드로)으로 만든다. 당겨서 새로 고침·무한 스크롤·오류 화면까지 넣는다."
+  },
+  {
+   "title": "끊김 없는 피드",
+   "time": "2주",
+   "goal": "이미지가 섞인 긴 목록을 Diffable Data Source 로 끊김 없이 그린다.",
+   "resources": [
+    "wwdc21-lists",
+    "tip-github"
+   ],
+   "task": "1단계 앱에 가상 글 1만 개·큰 이미지를 넣고, 셀 재사용·미리 불러오기·화면 크기로 줄여 풀기를 적용한다. 적용 전·후 메모리를 Allocations 로 잰다."
+  },
+  {
+   "title": "프레임과 시작 시간 재기",
+   "time": "2주",
+   "goal": "hitch 비율과 콜드 시작 시간을 재고, 원인을 고쳐 숫자로 보인다.",
+   "resources": [
+    "wwdc20-hitches",
+    "techtalk-render-loop",
+    "wwdc19-launch",
+    "apple-responsiveness"
+   ],
+   "task": "셀에 그림자·둥근 마스크·반투명 겹침을 일부러 넣어 Hitches 템플릿으로 렌더 끊김을 확인하고 고친다. 시작 때 일부러 무거운 초기화를 넣고 App Launch 로 찾아 뒤로 미룬다. 전·후 숫자를 표로 남긴다."
+  },
+  {
+   "title": "실시간 데이터와 Combine",
+   "time": "1~2주",
+   "goal": "흘러오는 데이터를 Combine·async/await 로 받아 화면이 멈추지 않게 반영한다.",
+   "resources": [
+    "combine-docs",
+    "kodeco-combine",
+    "xai-streaming"
+   ],
+   "task": "글자를 초당 200개씩 내보내는 가짜 스트림을 만들고 채팅 화면에 붙인다. 조각마다 그릴 때와 프레임마다 모아 그릴 때를 비교하고, 검색창에는 debounce 를 건다. 화면을 떠나면 구독을 끊는다."
+  },
+  {
+   "title": "출시와 실험 (선택)",
+   "time": "계속",
+   "goal": "단계 출시와 A/B 실험 결과를 읽고 출시 여부를 판단한다.",
+   "resources": [
+    "asc-phased",
+    "app-review",
+    "kohavi",
+    "apple-hig"
+   ],
+   "task": "가상 실험 데이터(그룹당 2천 명·2만 명)로 재방문율 차이의 유의성을 계산하고, 강제 종료율이 오른 경우 단계 출시를 멈출지 한 쪽으로 판단을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **기본급 $140,000~$225,000**(뉴욕) — 같은 SpaceXSI 의 안드로이드·X 광고 엔지니어와 같은 범위, 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$140,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "note": "뉴욕 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$225,000",
+    "amount": 30938,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Mobile Android Engineer",
+    "value": "$140,000~$225,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Grok 안드로이드 자리, 팰로앨토. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Software Engineer, Ads Product",
+    "value": "$140,000~$225,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "X 광고 자리, 팰로앨토. 막대는 하한 [20]"
+   }
+  ],
+  "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다. 뉴욕은 생활비가 높아 같은 숫자라도 체감이 다르다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "X(옛 트위터) 뉴욕 사무실 — 공고 근무지 New York City, NY",
+  "address": "245-249 West 17th Street, New York, NY 10011, USA",
+  "postal": "10011",
+  "map_url": "https://map.naver.com/p/search/245%20West%2017th%20Street%20New%20York",
+  "near": "맨해튼 첼시 {추론}",
+  "note": "공고에는 도시(New York City)만 있다 [1]. 주소는 X Corp 가 2024년 일부 층을 전대한 건물로, X 의 뉴욕 사무실이다 [24]. 이 iOS 팀이 지금도 이 건물에서 일하는지는 확인되지 않았다 {추론}."
+ }
+}
