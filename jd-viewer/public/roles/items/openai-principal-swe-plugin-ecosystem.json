@@ -1,0 +1,1295 @@
+{
+ "id": "openai-principal-swe-plugin-ecosystem",
+ "company": "OpenAI",
+ "role": "Principal Software Engineer, Productivity",
+ "team": "Connector Ecosystem (Plugin Ecosystem · Applied AI)",
+ "jobs": [
+  "ats-ashby:OpenAI:dd9c7c04-7181-4c65-9c6a-0e04313e3707"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "ChatGPT·Codex 를 넓히는 **플러그인**(스킬·MCP 연결·확장을 묶은 꾸러미)의 플랫폼 전체 — 만들기 도구, 찾기·설치 화면, 모델이 플러그인을 고르는 품질, 권한·관리자 통제 — 의 기술 방향을 정하고 직접 짜는 최고참 자리입니다.[1][19][21]",
+  "env": "플러그인 형식은 공개 스키마의 plugin.json, 연결은 MCP, 공개는 OpenAI 심사를 거칩니다.[10][19] 2025-10 앱 미리보기 → 2025-12 제출·디렉터리 → 2026-08 Admin 플러그인 → 2026-10 플러그인 확장으로 판이 빠르게 넓어지는 중입니다.[5][6][22][38]",
+  "oneline": "10년 넘게 개발자 플랫폼을 만든 **제품 감각 있는 시니어** — '이 API 를 몇 년 지킬 수 있나'와 '사용자가 연결 화면에서 왜 떠나나'를 같이 따집니다. {추론}"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Set technical direction and lead complex initiatives across the Plugin Ecosystem, aligning architecture and execution across teams.",
+   "short": "플러그인 생태계 전체의 기술 방향을 정하고, 여러 팀에 걸친 큰 일을 한 설계로 묶어 끝까지 끄는 일.",
+   "why": "플러그인은 한 팀의 기능이 아닙니다 — 스킬·MCP 서버(도구를 내주는 서버)·확장·훅을 한 묶음으로 담고[20], ChatGPT 와 Codex 두 제품에서 같이 돌며[1], 그 밑에서 만들기 도구(API·SDK)는 Plugin Developer Platform 팀이[3], 파트너 출시는 Applied AI 팀이 맡습니다[4]. 묶음 형식(plugin.json)·설치 정책·관리자 통제가 여러 팀 코드에 걸쳐 있어서[19][21] 누군가 한 그림을 정하지 않으면 제품마다 규칙이 갈립니다. {추론}",
+   "actually": {
+    "items": [
+     "**형식 하나 정하기** — 플러그인 매니페스트가 공개 스키마(agent-plugins.org)를 따르고 OpenAI 전용 칸은 `extensions.com.openai` 아래로 모았습니다.[19] 이런 '어디까지가 공통이고 어디부터 우리 것인가'를 정하는 일이 방향 설정입니다. {추론}",
+     "**옛 형식과 같이 가기** — 예전 `.codex-plugin/plugin.json` 도 호환용으로 계속 읽습니다.[19] 새 형식을 들이면서 옛 것을 언제까지 받을지 정하는 것도 이 자리의 몫입니다. {추론}",
+     "**표면 맞추기** — ChatGPT 웹·데스크톱·모바일과 Codex CLI 는 설치 경로가 다르고, IDE 확장은 아직 플러그인을 지원하지 않습니다.[20] 어느 표면에 무엇을 먼저 맞출지 순서를 정합니다. {추론}",
+     "**설계 문서로 합의** — 목표·안 할 일·대안 비교를 적은 설계 문서로 여러 팀의 결정을 한곳에 남기는 것이 큰 회사의 흔한 방식입니다.[34]"
+    ]
+   },
+   "how_far": "Principal 은 혼자 다 짜는 사람이 아니라 **여러 팀이 같은 방향으로 짜게 만드는 사람**입니다. 업계에서는 이런 자리를 테크 리드·설계자·해결사·오른팔 네 갈래로 나눠 설명합니다.[39] 공고는 동시에 '손을 놓지 않는다'고 적었습니다 — 설계만 하고 코드에서 멀어지는 자리가 아닙니다.[1]",
+   "refs": [
+    1,
+    3,
+    4,
+    19,
+    20,
+    21,
+    34,
+    39
+   ],
+   "study": [
+    "staff-eng",
+    "design-docs",
+    "plugin-build"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive product and design decisions with cross-functional partners, helping define priorities and shape intuitive experiences for users and developers.",
+   "short": "제품·디자인 팀과 함께 무엇을 먼저 만들지 정하고, 쓰는 사람·만드는 개발자 모두에게 쉬운 경험을 다듬는 일.",
+   "why": "공고는 이 자리를 '제품 감각 있는 Principal'이라고 부르고, 사용자·개발자의 필요를 또렷한 우선순위로 바꾸는 일을 직접 적었습니다.[1] 플러그인 판은 몇 달마다 바뀌어서(2025-10 앱 미리보기 → 2025-12 제출 → 2026-06 Codex 역할별 플러그인 → 2026-10 확장)[5][6][7][38] '지금 무엇을 먼저'를 자주 다시 정해야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**사용자 쪽** — 디렉터리의 탭 구성(공개·워크스페이스·개인·설치됨), Verified 배지, '데스크톱 전용' 표시 같은 결정.[23]",
+     "**개발자 쪽** — 만들기 도우미(`@plugin-creator`)가 어떤 폴더를 만들어 주나, 무엇을 기본값으로 두나.[19]",
+     "**좋은 플러그인의 기준** — OpenAI 는 좋은 앱을 '알게 해 주나·해 주나·보여 주나' 세 가지로 설명했습니다.[9] 이 기준을 제품 결정에 옮기는 일.",
+     "**안 할 일 정하기** — 기존 서비스를 통째로 옮기지 말고 대화에 맞는 조각만 꺼내라는 것이 OpenAI 의 안내입니다('extract, don't port').[8]"
+    ]
+   },
+   "how_far": "결정권은 제품 관리자(PM)·디자이너와 나눕니다.[1] 개발자 몫은 '이건 기술적으로 이 정도 비용이고, 이렇게 하면 나중에 이게 막힌다'를 숫자와 예로 말해 결정이 좋은 쪽으로 가게 하는 것입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    7,
+    8,
+    9,
+    19,
+    23,
+    38
+   ],
+   "study": [
+    "great-app",
+    "build-hour-apps"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and ship APIs, SDKs, and services that developers use to extend ChatGPT and Codex.",
+   "short": "외부 개발자가 ChatGPT·Codex 를 넓힐 때 쓰는 API·SDK·서비스를 설계해 내놓는 일.",
+   "why": "같은 문장이 Plugin Developer Platform 팀 공고의 첫 업무이기도 합니다[3] — 이 자리는 그 팀의 큰 방향까지 맡는 셈입니다. {추론} 개발자가 쓰는 면은 Apps SDK(MCP 서버 + 화면 위젯)와[5][8] 2026-10 에 나온 플러그인 확장 SDK(TypeScript·Python)입니다.[38]",
+   "actually": {
+    "items": [
+     "**도구 계약** — 도구 이름·입력 스키마·출력·읽기/쓰기 구분을 정하는 규칙. OpenAI 는 읽기와 쓰기를 다른 도구로 나누고 입력을 명시적으로 받으라고 안내합니다.[16]",
+     "**인증 면** — OAuth 2.1·PKCE·클라이언트 등록 방식(CIMD/DCR) 같은 로그인 규약을 SDK 가 어디까지 대신해 주나.[13][24]",
+     "**매니페스트·마켓플레이스** — `plugin.json` 칸, `marketplace.json` 의 설치 정책(AVAILABLE·INSTALLED_BY_DEFAULT·NOT_AVAILABLE), git·npm 같은 출처 종류.[19]",
+     "**버전과 호환** — 한 번 내놓은 API 는 쉽게 못 바꿉니다. 깨지는 변경을 주 버전으로 올리거나(SemVer)[36], 날짜 버전으로 옛 호출을 계속 받는 방식(Stripe)이 공개된 흔한 해법입니다.[35]"
+    ]
+   },
+   "how_far": "새 SDK 하나를 다 짜는 것보다 **'이 면을 열면 몇 년 동안 지켜야 한다'를 아는 판단**이 핵심입니다. {추론} 최소선은 공개 API 하나를 설계·문서·버전 정책까지 갖춰 내놓고 바꿔 본 경험입니다. {추론}",
+   "refs": [
+    3,
+    5,
+    8,
+    13,
+    16,
+    19,
+    24,
+    35,
+    36,
+    38
+   ],
+   "study": [
+    "api-design-patterns",
+    "apps-sdk-docs",
+    "mcp-spec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build intuitive experiences that help users discover, install, and use plugins to get more done.",
+   "short": "사용자가 플러그인을 찾고·깔고·실제로 써서 일을 끝내도록, 그 흐름을 쉽게 만드는 일.",
+   "why": "플러그인은 깔아도 안 쓰이면 소용이 없습니다. OpenAI 는 쓰이지 않거나 불안정한 플러그인을 디렉터리에서 내릴 수 있다고 적었습니다.[11] 이 팀의 소개도 '찾기 쉽고, 제때 불리고, 새 쓸모를 찾게 돕는다'입니다.[1]",
+   "actually": {
+    "items": [
+     "**찾기** — 플러그인 사이드바, 인기·새로 나온 것 분류, 검증 배지.[23]",
+     "**깔기** — 플러그인을 열어 설치 → 필요한 서비스 '연결'(로그인) → 새 대화.[20][23] 연결 단계에서 많이 떨어져 나가므로 이 한 화면이 중요합니다. {추론}",
+     "**쓰기** — 깔린 플러그인은 필요할 때 자동으로 쓰이고, 사용자가 @ 로 직접 부를 수도 있습니다.[23]",
+     "**처음 쓰는 순간** — 매니페스트에 첫 화면용 예시 문장(`defaultPrompt`)과 안내 스킬(`onboardingSkill`) 칸이 있습니다.[19]"
+    ]
+   },
+   "how_far": "화면 하나를 예쁘게 만드는 일이 아니라, **찾기→연결→첫 성공까지 어디서 떨어지는지를 재고 줄이는 일**입니다. {추론} 웹 화면을 직접 고칠 수 있어야 하고(자격요건의 웹·백엔드 줄), 단계별 전환율을 숫자로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    11,
+    19,
+    20,
+    23
+   ],
+   "study": [
+    "great-app",
+    "plugin-help"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Make plugins easier to create, test, publish, update, and share.",
+   "short": "플러그인을 만들고·시험하고·올리고·고치고·나누는 다섯 단계를 개발자에게 덜 번거롭게 만드는 일.",
+   "why": "지금은 단계마다 길이 다릅니다 — 만들기는 `@plugin-creator`, 시험은 사용자 정의 MCP 서버를 붙여 새 대화에서, 워크스페이스 발행은 개인 탭에서 '게시' 후 역할 고르기, 공개는 별도 제출 창구입니다.[19] 공개 제출은 신원·도메인 확인·시험 사례 5+3·영상까지 요구합니다.[10] 같은 문장이 Plugin Developer Platform 팀 공고에도 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**만들기** — 뼈대 생성(매니페스트·`.mcp.json`·skills/·hooks/·assets/).[19]",
+     "**시험** — MCP Inspector·개발자 모드로 도구를 직접 불러 보기.[17] 로컬 설치는 캐시 폴더로 복사되고 고친 뒤 앱을 다시 켜야 합니다[19] — 이런 마찰을 줄이는 것이 일감입니다. {추론}",
+     "**올리기** — 워크스페이스 발행과 공개 심사 두 길.[19][10]",
+     "**고치기** — 공개 플러그인은 새·바뀐 도구를 다시 검사받아야 반영됩니다.[11] 아래 예처럼 '이번 변경이 기존 사용자를 깨나'를 자동으로 알려 주면 심사 왕복이 줄어듭니다. {추론}",
+     "**나누기** — 마켓플레이스를 git 저장소로 두고 `codex plugin marketplace add` 로 붙입니다. 회사는 `plugin_sharing = false` 로 공유를 막을 수 있습니다.[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "업데이트 전에 '깨지는 변경'을 미리 가르기 (직접 돌린 출력)",
+     "body": "옛 도구 목록과 새 목록을 비교해 선택 인자 추가는 호환, 필수 인자 추가·도구 삭제는 깨짐, 새 도구는 재검사 대상으로 표시합니다. 값은 가상입니다. 규칙은 SemVer 의 일반론입니다.[36]",
+     "lang": "python",
+     "code": "# 플러그인 업데이트: 도구 목록을 비교해 '그대로 올려도 되나'를 판정한다\nold = {\"search\": {\"q\": \"string\"},\n       \"create_ticket\": {\"title\": \"string\", \"body\": \"string\"}}\nnew = {\"search\": {\"q\": \"string\", \"limit\": \"integer?\"},\n       \"create_ticket\": {\"title\": \"string\", \"body\": \"string\", \"priority\": \"string\"},\n       \"close_ticket\": {\"id\": \"string\"}}\n\n\ndef diff(old, new):\n    out = []\n    for name in old.keys() - new.keys():\n        out.append((\"깨짐\", \"도구 \" + name + \" 삭제\"))\n    for name in new.keys() - old.keys():\n        out.append((\"새 도구\", name + \" — 다시 검사·관리자 정책 적용\"))\n    for name in old.keys() & new.keys():\n        for arg, t in new[name].items():\n            if arg not in old[name]:\n                optional = t.endswith(\"?\")\n                out.append((\"호환\" if optional else \"깨짐\",\n                            name + \".\" + arg + \" 추가(\" + (\"선택\" if optional else \"필수\") + \")\"))\n    return sorted(out)\n\n\nfor kind, msg in diff(old, new):\n    print(kind, \"|\", msg)",
+     "output": "깨짐 | create_ticket.priority 추가(필수)\n새 도구 | close_ticket — 다시 검사·관리자 정책 적용\n호환 | search.limit 추가(선택)"
+    }
+   ],
+   "how_far": "개발자 도구의 성패는 **첫 플러그인을 올리기까지 걸린 시간**으로 재는 것이 보통입니다. {추론} 다섯 단계 중 어디가 가장 오래 걸리나를 먼저 재고, 거기부터 줄이는 자리입니다. {추론}",
+   "refs": [
+    3,
+    10,
+    11,
+    17,
+    19
+   ],
+   "study": [
+    "plugin-build",
+    "plugin-submit"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve when and how models use plugins, from choosing the right plugin to completing a task. Work with Research to diagnose failures and measure improvements as models evolve.",
+   "short": "모델이 알맞은 플러그인을 고르고 일을 끝까지 하게 고치고, 실패 원인을 연구팀과 재며 모델이 바뀔 때마다 확인하는 일.",
+   "why": "깔린 플러그인은 '필요할 때 자동으로' 쓰입니다[23] — 그러니 모델이 언제 무엇을 부르는지가 곧 제품 품질입니다. 팀 소개도 '제때 불리게'와 '모델이 바뀌면 연구팀과 도구 품질을 올린다'를 적었습니다.[1] 모델은 도구 이름·설명만 보고 고르므로 설명을 또렷이 쓰라는 것이 OpenAI 의 기본 안내입니다.[27]",
+   "actually": {
+    "items": [
+     "**고르기 실패** — 회의를 잡아 달라는데 메모 플러그인을 부르는 것처럼 엉뚱한 것을 고르거나, 부르지 말아야 할 때 부르는 것.[15]",
+     "**채점 세트** — 직접·간접·부정(부르면 안 되는) 요청을 섞은 골든 프롬프트로 정밀도(부른 것 중 맞은 비율)·재현율(불러야 할 때 부른 비율)을 잽니다.[15] 공개 점수판도 '부르지 말아야 할 때'를 따로 잽니다.[29]",
+     "**끝까지 하기** — 맞게 골라도 중간에 인자를 틀리거나 순서를 놓치면 실패입니다. 같은 일을 k번 시켜 **k번 다** 성공하는 비율(pass^k)로 재면 한 번 성공률보다 훨씬 낮게 나오는 것이 공개 연구의 결과입니다.[28]",
+     "**실패 나누기** — 설명이 모호해서인지, 모델이 약해서인지, 서버가 느려서인지를 가르는 일. 원인에 따라 고칠 사람(이 팀·연구팀·파트너)이 다릅니다. {추론}",
+     "**모델이 바뀔 때** — 새 모델이 나오면 같은 채점 세트를 다시 돌려 좋아졌나·나빠졌나를 봅니다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "플러그인 고르기 채점 — 한 번 성공률과 k번 다 성공률 (직접 돌린 출력)",
+     "body": "요청 다섯 개를 네 번씩 돌린 가상 결과입니다. 한 번 성공률은 0.80 인데 네 번 다 맞는 비율은 0.40 — 사용자는 매번 쓰므로 뒤의 숫자가 체감에 가깝습니다.[28] 부르면 안 되는 요청(None)을 섞어야 정밀도가 보입니다.[15]",
+     "lang": "python",
+     "code": "# 플러그인 고르기 채점: 기대한 플러그인(없으면 None) vs 모델이 고른 것, 같은 요청을 k번 돌린 결과\nruns = {\n    \"이번 주 회의록 요약해 줘\": (\"notes\", [\"notes\", \"notes\", \"notes\", \"notes\"]),\n    \"PR 리뷰 코멘트 정리해 줘\": (\"github\", [\"github\", \"github\", \"notes\", \"github\"]),\n    \"슬랙에 배포 공지 올려 줘\": (\"slack\", [\"slack\", \"slack\", \"slack\", \"slack\"]),\n    \"피보나치 수열 설명해 줘\": (None, [None, \"notes\", None, None]),\n    \"회의 잡아 줘\": (\"calendar\", [\"notes\", \"calendar\", \"notes\", \"calendar\"]),\n}\nk = 4\npass1 = sum(sum(p == exp for p in picks) / k for exp, picks in runs.values()) / len(runs)\npassk = sum(all(p == exp for p in picks) for exp, picks in runs.values()) / len(runs)\ncalled = [(exp, p) for exp, picks in runs.values() for p in picks if p is not None]\nprecision = sum(exp == p for exp, p in called) / len(called)\nneed = [(exp, p) for exp, picks in runs.values() for p in picks if exp is not None]\nrecall = sum(exp == p for exp, p in need) / len(need)\nprint(f\"pass@1 {pass1:.2f}  pass^{k} {passk:.2f}\")\nprint(f\"precision {precision:.2f}  recall {recall:.2f}\")",
+     "output": "pass@1 0.80  pass^4 0.40\nprecision 0.76  recall 0.81"
+    }
+   ],
+   "how_far": "모델을 학습시키는 것은 연구팀 몫이고, 이 자리는 **실패를 재고 나눠서 연구팀이 고칠 수 있는 형태로 넘기는 쪽**입니다. 공고 표현도 '연구팀과 함께 진단하고 잰다'입니다.[1] 최소선은 아래 같은 채점표를 직접 만들고 숫자로 개선을 보여 본 경험입니다. {추론}",
+   "refs": [
+    1,
+    15,
+    23,
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "apps-metadata",
+    "tau-bench",
+    "ai-engineering"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve plugin reliability and interaction quality across ChatGPT and Codex, including interactive apps, with clear error messages and recovery paths.",
+   "short": "두 제품에서 플러그인이 덜 실패하게 하고, 실패하면 무엇이 잘못됐고 어떻게 이어 가는지 알려 주게 하는 일.",
+   "why": "플러그인은 남의 서버를 부르므로 실패가 잦습니다 — 로그인 만료, 호출 한도, 느린 응답. OpenAI 는 재시도해도 안전하게(같은 호출을 두 번 해도 결과가 한 번과 같게) 만들라고 요구하고[18], 불안정한 플러그인은 내릴 수 있다고 적었습니다.[11] 화면 위젯을 띄우는 '대화형 앱'은 실패할 곳이 하나 더 늘어납니다.[5][38] {추론}",
+   "actually": {
+    "items": [
+     "**오류 두 갈래** — MCP 규격은 '도구를 못 찾음' 같은 규약 오류와, 도구는 돌았지만 일이 실패한 결과(`isError`)를 나눕니다.[25] 뒤의 것은 모델이 읽고 스스로 고칠 수 있습니다.",
+     "**사용자가 고칠 것** — 401 이면 '다시 연결', 권한 부족이면 '승인 요청'처럼 다음 행동 버튼을 붙입니다. 로그인 창은 인증 요구를 올바르게 돌려줘야 뜹니다.[13]",
+     "**다시 해 볼 것** — 429·503 은 지수 백오프 + 지터(대기 시간을 무작위로 흩기)로 재시도합니다.[30] 쓰기 호출은 멱등 키로 두 번 실행을 막습니다.[31]",
+     "**고칠 수 없는 것** — 같은 말로 몇 번 재시도하지 말고 다른 방법을 안내합니다. {추론}",
+     "**어디서 느린가** — 트레이스·지표·로그로 모델 → 플랫폼 → 파트너 서버 구간을 나눠 봅니다.[32]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "오류를 '고칠 사람'별로 나눠 메시지와 다음 행동 붙이기 (직접 돌린 출력)",
+     "body": "상태 코드별로 사용자가 할 일·자동 재시도·중단을 가르고, 재시도 대기는 Retry-After 가 있으면 따르고 없으면 지터 백오프로 정합니다.[30] 문구와 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "# 플러그인 오류를 '사용자가 고칠 것 / 다시 해 볼 것 / 고칠 수 없는 것'으로 나눠 메시지와 다음 행동을 붙인다\nimport random\n\n\ndef classify(status, headers):\n    if status == 401:\n        return (\"다시 연결\", \"연결이 만료됐어요. [다시 연결]을 누르면 이어서 할게요.\", None)\n    if status == 403:\n        return (\"권한 요청\", \"이 작업은 관리자 승인이 필요해요. [승인 요청]을 보낼까요?\", None)\n    if status in (429, 503):\n        wait = float(headers.get(\"Retry-After\", 0)) or None\n        return (\"재시도\", \"상대 서비스가 바빠요. 잠시 뒤 다시 시도합니다.\", wait)\n    if status == 400:\n        return (\"입력 고치기\", \"보낸 값이 형식에 맞지 않아요(모델이 인자를 고쳐 다시 부른다).\", None)\n    return (\"중단\", \"상대 서비스에서 오류가 났어요. 다른 방법을 안내할게요.\", None)\n\n\ndef backoff(attempt, base=0.5, cap=8.0, rng=random.Random(7)):\n    return rng.uniform(0, min(cap, base * 2 ** attempt))   # full jitter\n\n\nfor st, h in [(401, {}), (403, {}), (429, {\"Retry-After\": \"2\"}), (503, {}), (400, {}), (500, {})]:\n    kind, msg, wait = classify(st, h)\n    print(st, kind, \"|\", msg, \"|\", \"wait=\" + str(wait) if wait else \"\")\nprint(\"지터 백오프(초):\", [round(backoff(a), 2) for a in range(5)])",
+     "output": "401 다시 연결 | 연결이 만료됐어요. [다시 연결]을 누르면 이어서 할게요. | \n403 권한 요청 | 이 작업은 관리자 승인이 필요해요. [승인 요청]을 보낼까요? | \n429 재시도 | 상대 서비스가 바빠요. 잠시 뒤 다시 시도합니다. | wait=2.0\n503 재시도 | 상대 서비스가 바빠요. 잠시 뒤 다시 시도합니다. | \n400 입력 고치기 | 보낸 값이 형식에 맞지 않아요(모델이 인자를 고쳐 다시 부른다). | \n500 중단 | 상대 서비스에서 오류가 났어요. 다른 방법을 안내할게요. | \n지터 백오프(초): [0.16, 0.15, 1.3, 0.29, 4.29]"
+    }
+   ],
+   "how_far": "목표는 오류를 0 으로 만드는 것이 아니라 **실패해도 사용자가 길을 잃지 않게** 하는 것입니다. {추론} 오류 종류별 메시지·회복 경로를 정해 SDK 에 기본값으로 넣으면 모든 파트너가 덕을 봅니다. {추론}",
+   "refs": [
+    5,
+    11,
+    13,
+    18,
+    25,
+    30,
+    31,
+    32,
+    38
+   ],
+   "study": [
+    "aws-retries",
+    "obs-eng",
+    "mcp-spec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build consistent permissions, approvals, and admin controls that help individuals and organizations confidently adopt plugins.",
+   "short": "개인과 회사가 안심하고 플러그인을 들이도록, 권한·실행 전 확인·관리자 통제를 한 규칙으로 만드는 일.",
+   "why": "회사가 플러그인을 들이려면 '누가 무엇을 쓸 수 있고, 무엇을 하기 전에 묻나'를 통제할 수 있어야 합니다. 이미 관리자 화면에 역할별 사용·업로드·공유·발행 권한, 플러그인별 설치 상태 넷, 읽기/쓰기 도구 정책이 있습니다.[21] 같은 원칙을 관리자 일에 쓴 것이 2026-08 의 Admin 플러그인입니다 — 사용자의 역할을 넘는 권한을 주지 않고, 넓게 영향을 주는 변경은 검토 뒤 적용합니다.[22]",
+   "actually": {
+    "items": [
+     "**관리자 층** — 플러그인을 '설치 가능·워크스페이스 전체 설치·역할별·끔' 중 하나로.[21]",
+     "**도구 층** — 읽기 도구와 쓰기 도구를 나누고, 새로 생긴 도구는 '읽기만 자동으로 켜기' 같은 정책을 고릅니다.[21] MCP 규격의 도구 주석(읽기 전용·되돌릴 수 없음 등)이 이 구분의 재료입니다.[25]",
+     "**사용자 층** — 설치된 MCP 서버마다 '물어보고 실행' 승인 모드를 둘 수 있고[19], 서버가 도중에 값을 되물을 때는 사용자가 수락·거절·취소를 고릅니다.[26]",
+     "**한계** — OpenAI 문서는 '확인 창은 접근 제한을 대신하지 않는다'고 적었습니다.[21] 플러그인을 깔아도 제공자·워크스페이스 권한을 넘지 못합니다.[23] 훅은 설치해도 자동으로 신뢰하지 않습니다.[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "호출 하나를 허용·묻기·막기로 가르는 순서 (직접 돌린 출력)",
+     "body": "관리자 정책이 먼저 막고, 그다음 도구 성격(쓰기·되돌릴 수 없음), 마지막에 사용자 설정을 봅니다. OpenAI 문서의 층 구분[19][21]을 본뜬 가상 규칙이며 실제 구현과는 다릅니다. {추론}",
+     "lang": "python",
+     "code": "# 한 번의 도구 호출을 허용·묻기·막기로 가른다 — 관리자 정책 > 도구 성격 > 사용자 설정 순\ndef decide(tool, admin, user_mode):\n    if tool[\"plugin\"] not in admin[\"allowed_plugins\"]:\n        return \"막기: 워크스페이스에서 이 플러그인을 켜지 않음\"\n    if not tool[\"read_only\"] and not admin[\"write_tools\"]:\n        return \"막기: 관리자가 쓰기 도구를 켜지 않음\"\n    if tool.get(\"destructive\"):\n        return \"묻기: 되돌릴 수 없는 동작은 늘 확인\"\n    if not tool[\"read_only\"] and user_mode == \"prompt\":\n        return \"묻기: 쓰기 도구 + 사용자가 '물어보기' 설정\"\n    return \"허용\"\n\n\nadmin = {\"allowed_plugins\": {\"crm\", \"drive\"}, \"write_tools\": True}\ncalls = [\n    {\"plugin\": \"crm\", \"name\": \"search_accounts\", \"read_only\": True},\n    {\"plugin\": \"crm\", \"name\": \"update_deal\", \"read_only\": False},\n    {\"plugin\": \"crm\", \"name\": \"delete_contact\", \"read_only\": False, \"destructive\": True},\n    {\"plugin\": \"jira\", \"name\": \"create_issue\", \"read_only\": False},\n]\nfor c in calls:\n    print(c[\"plugin\"] + \".\" + c[\"name\"].ljust(16), \"->\", decide(c, admin, \"prompt\"))\nprint(\"쓰기 끈 회사:\", decide(calls[1], {\"allowed_plugins\": {\"crm\"}, \"write_tools\": False}, \"auto\"))",
+     "output": "crm.search_accounts  -> 허용\ncrm.update_deal      -> 묻기: 쓰기 도구 + 사용자가 '물어보기' 설정\ncrm.delete_contact   -> 묻기: 되돌릴 수 없는 동작은 늘 확인\njira.create_issue     -> 막기: 워크스페이스에서 이 플러그인을 켜지 않음\n쓰기 끈 회사: 막기: 관리자가 쓰기 도구를 켜지 않음"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "도구 호출 하나가 지나는 관문 — OpenAI 문서의 층을 순서로 늘어놓은 것[19][21][23]",
+     "steps": [
+      "워크스페이스 · 이 플러그인을 켰나",
+      "역할 · 이 사람에게 허용했나",
+      "도구 정책 · 쓰기 도구를 켰나",
+      "연결 · 상대 서비스 권한(OAuth 범위)",
+      "확인 · 물어보고 실행",
+      "실행 · 결과·오류 돌려주기"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "**'일관된'** 이 핵심 낱말입니다 — 같은 쓰기 도구가 ChatGPT 에서는 묻고 Codex 에서는 안 묻는다면 회사는 믿지 못합니다. {추론} 관리자·도구·사용자 세 층이 어떤 순서로 이기는지를 한 규칙으로 정하고 모든 표면에 같게 적용하는 일입니다. {추론}",
+   "refs": [
+    19,
+    21,
+    22,
+    23,
+    25,
+    26
+   ],
+   "study": [
+    "plugin-controls",
+    "mcp-spec",
+    "oauth-in-action"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with developers and partners to turn recurring problems into improvements to the platform, tooling, and documentation.",
+   "short": "개발자·파트너가 되풀이해 막히는 문제를 모아, 하나하나 돕는 대신 플랫폼·도구·문서를 고쳐 없애는 일.",
+   "why": "파트너 쪽 자리(Applied AI Engineer, Plugins)는 파트너 옆에서 출시를 돕고 그 신호를 제품·엔지니어링에 돌려주는 일입니다.[4] 이 자리는 그 신호를 받아 **플랫폼 쪽에서 고치는** 쪽입니다. {추론} OpenAI 는 흔한 반려 이유를 문서로 공개해 두었는데[11], 같은 이유가 계속 나오면 문서가 아니라 도구가 미리 잡아 주는 편이 낫습니다. {추론}",
+   "actually": {
+    "items": [
+     "**반려 이유 모으기** — 도구 힌트가 실제 동작과 다름, 처리방침에 없는 데이터를 돌려줌 같은 반복 반려.[11]",
+     "**도구로 바꾸기** — 제출 전에 힌트·스키마를 검사하는 스캐너, 시험용 Inspector.[10][17]",
+     "**문서로 바꾸기** — OAuth 설정처럼 자주 묻는 것은 단계별 문서로.[13]",
+     "**변경 기록** — 무엇이 바뀌었는지 개발자에게 알리는 변경 로그.[12]"
+    ]
+   },
+   "how_far": "핵심은 **'몇 번 나오면 플랫폼을 고칠 일인가'를 가르는 기준**입니다. {추론} 최소선은 지원 요청·반려 기록을 분류해 상위 원인을 숫자로 보이고, 그중 하나를 도구로 없앤 경험입니다. {추론}",
+   "refs": [
+    4,
+    10,
+    11,
+    12,
+    13,
+    17
+   ],
+   "study": [
+    "plugin-submit",
+    "docs-for-devs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate across engineering, Product, Research, Security, and Trust & Safety to scale plugin infrastructure and deliver safe, reliable execution.",
+   "short": "엔지니어링·제품·연구·보안·신뢰와 안전 팀과 함께, 플러그인 기반을 키우면서도 안전하고 믿을 만하게 돌리는 일.",
+   "why": "플러그인은 남의 코드·서버를 사용자 대화와 회사 데이터 옆에서 돌립니다. 그래서 OpenAI 는 최소 권한·명시적 동의·겹겹 방어·데이터 최소화를 원칙으로 적고[14], 공개 플러그인을 매일 다시 훑습니다.[10] 범용 코드 실행 도구는 아예 허용하지 않습니다.[18]",
+   "actually": {
+    "items": [
+     "**보안 팀과** — 인증 토큰 검사(발급자·만료·대상·범위), 위젯 iframe 의 콘텐츠 보안 정책.[13][14]",
+     "**신뢰와 안전 팀과** — 어떤 플러그인을 디렉터리에 올리나, 내리나의 기준.[11][18]",
+     "**연구 팀과** — 모델이 위험한 도구를 언제 부르나를 재는 일. {추론}",
+     "**규모 키우기** — 플러그인이 늘어도 MCP 서버 호출·스캔·캐시가 버티게. 2026-06 기준 Codex 에만 앱 62개·스킬 110개가 있었습니다.[7]"
+    ]
+   },
+   "how_far": "보안·정책 결정은 각 팀이 내리고, 이 자리는 **그 결정을 플랫폼이 자동으로 지키게 만드는 쪽**입니다. {추론} 보안 검토 문서를 쓰고 받아 본 경험이 최소선입니다. {추론}",
+   "refs": [
+    7,
+    10,
+    11,
+    13,
+    14,
+    18
+   ],
+   "study": [
+    "apps-security",
+    "plugin-submit"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Raise the engineering bar through mentorship, thoughtful code reviews, and clear technical guidance.",
+   "short": "후배 지도·꼼꼼한 코드 리뷰·또렷한 기술 지침으로 팀 전체의 개발 수준을 끌어올리는 일.",
+   "why": "Principal 은 자기 코드보다 **남이 쓰는 코드의 질**에 더 크게 영향을 줍니다. 업계의 스태프+ 엔지니어 설명도 같은 점을 듭니다.[39] 이 팀은 플랫폼 팀이라 한 번 정한 API 규칙이 외부 개발자 수천 명의 코드에 퍼집니다. {추론}",
+   "actually": {
+    "items": [
+     "**코드 리뷰** — '완벽'이 아니라 '코드 건강을 낫게 하면 승인'이 공개된 흔한 기준입니다. 코멘트에 이유를 붙이고 사소한 것은 '참고'로 표시합니다.[33]",
+     "**설계 문서 검토** — 대안을 비교했나, 안 할 일을 적었나.[34]",
+     "**지침** — 도구 이름 짓기·오류 형식·버전 규칙처럼 팀 전체가 따를 규칙 한 장. {추론}",
+     "**지도** — 시니어가 혼자 결정하지 않고 다음 리더가 결정하게 돕기.[39]"
+    ]
+   },
+   "how_far": "공고가 '손을 놓지 않는다'고 했으므로[1] 리뷰만 하는 자리가 아닙니다. 리뷰에서 반복되는 지적을 규칙·린터로 바꿔 사람 손을 덜 타게 하는 것까지가 기대치입니다. {추론}",
+   "refs": [
+    1,
+    33,
+    34,
+    39
+   ],
+   "study": [
+    "code-review",
+    "staff-eng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have 10+ years of software engineering experience, with a track record of building and shipping products or platforms that people and developers rely on.",
+   "short": "개발 10년 이상, 사람과 개발자가 매일 기대는 제품·플랫폼을 만들어 내놓은 이력이 있어야 해서.",
+   "why": "같은 영역의 다른 공고는 파트너 쪽 4~6년[4], 플랫폼 개발자 $185K~$490K 로 직급이 넓습니다.[3] 이 공고의 기본급 $459K~$536K 는 그보다 확실히 위 단계입니다.[2] 10년은 '긴 시간'보다 **여러 번 출시하고 그 뒤 몇 년을 운영해 본 횟수**를 보려는 숫자로 읽힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**'기댄다'의 뜻** — 장애가 나면 누군가의 하루가 멈추는 제품. 출시뿐 아니라 그 뒤 운영·호환 유지 이력을 봅니다. {추론}",
+     "**플랫폼 이력** — 남이 그 위에 만드는 것(API·SDK·개발자 콘솔)을 만든 경험이 특히 맞습니다.[1]",
+     "**증명 방법** — 사용자 수·호출량·가동률·채택 숫자처럼 결과로 말할 수 있는 것. {추론}"
+    ]
+   },
+   "how_far": "햇수를 채우는 것보다 **'내가 방향을 정해 여러 팀이 따라온 일'** 한두 건을 숫자로 설명할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have led complex technical initiatives across teams and driven product and design decisions in close partnership with product managers and designers.",
+   "short": "여러 팀에 걸친 큰 기술 과제를 이끌고, PM·디자이너와 가까이 붙어 제품 결정을 끌어 본 사람이어야 해서.",
+   "why": "업무 첫 두 줄(방향 설정·제품 결정)을 해 본 적이 있느냐는 질문입니다.[1] 이 팀의 일은 개발자 플랫폼·파트너·관리자 통제·모델 품질이 다 얽혀 있어 한 팀 안에서 끝나는 과제가 드뭅니다.[3][4][21] {추론}",
+   "actually": {
+    "items": [
+     "**여러 팀** — 내 팀이 아닌 팀의 일정·코드에 영향을 준 과제.",
+     "**PM·디자이너와** — 기술 제약을 제품 언어로 설명해 범위를 바꾼 경험. {추론}",
+     "**기록** — 설계 문서·결정 기록이 남아 있으면 면접에서 설명하기 쉽습니다.[34]"
+    ]
+   },
+   "how_far": "면접에서는 '권한 없이 남을 움직인 방법'을 묻는 것이 흔합니다. {추론} 결과뿐 아니라 반대 의견을 어떻게 풀었는지를 이야기로 준비합니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    21,
+    34
+   ],
+   "study": [
+    "staff-path",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Care about product quality and can make complex capabilities feel intuitive, from discovering a useful plugin to completing a task with it.",
+   "short": "복잡한 기능을 쉬워 보이게 만들 줄 알고, 찾기부터 일 끝내기까지 품질을 챙기는 사람이어야 해서.",
+   "why": "플러그인은 안에 MCP 서버·OAuth·스킬·훅이 들어 있지만[19][20] 사용자는 '깔고, 연결하고, 부탁한다'만 봐야 합니다.[23] OpenAI 는 좋은 앱의 기준을 기능 수가 아니라 '대화에서 무엇이 나아지나'로 설명합니다.[9]",
+   "actually": {
+    "items": [
+     "**찾기** — 내 일에 맞는 플러그인을 디렉터리에서 금방 찾나.[23]",
+     "**연결** — 로그인 단계가 끊기지 않나.[13]",
+     "**일 끝내기** — 모델이 제대로 골라 끝까지 하나(업무의 모델 사용 줄).[15]",
+     "**품질 신호** — 단계별 전환율·재시도율·포기율 같은 숫자로 '쉬운가'를 잽니다. {추론}"
+    ]
+   },
+   "how_far": "'쉬워 보이게'는 디자이너 혼자의 일이 아닙니다 — 기본값·오류 메시지·권한 묻는 시점 같은 **개발자가 정하는 것**이 체감의 절반입니다. {추론}",
+   "refs": [
+    9,
+    13,
+    15,
+    19,
+    20,
+    23
+   ],
+   "study": [
+    "great-app",
+    "build-hour-apps"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong opinions about APIs and abstractions, and can explain the tradeoffs behind your decisions. Experience with identity, permissions, or integration-heavy systems is especially valuable.",
+   "short": "API·추상화에 대한 분명한 기준과 그 이유를 설명할 수 있어야 하고, 신원·권한·연동이 많은 시스템 경험이면 더 좋아서.",
+   "why": "이 자리가 내놓는 것이 API·SDK·매니페스트 형식이기 때문입니다.[1][19] 팀 소개는 '신원 관련 연동'을 맡을 수도 있다고 적었습니다.[1] 플러그인 하나가 OAuth 로그인·워크스페이스 역할·도구별 권한을 다 거쳐 가므로[13][21] 신원·권한 경험이 바로 쓰입니다.",
+   "actually": {
+    "items": [
+     "**추상화 고르기 예** — 읽기와 쓰기를 한 도구로 두나 나누나. OpenAI 는 나누라고 합니다.[16] 나누면 권한 정책이 단순해지고 도구 수가 늘어납니다. {추론}",
+     "**계약 예** — 범용 실행 도구 하나 대신 좁은 도구 여럿.[18] 모델 고르기가 쉬워지고 심사도 쉬워집니다. {추론}",
+     "**신원** — OAuth 2.1·PKCE·토큰의 대상(aud)·범위(scope) 검사, 클라이언트 등록(CIMD/DCR).[13][24]",
+     "**연동 많은 시스템** — 남의 API 수십 개를 붙여 본 경험(웹훅·호출 한도·재시도).[30][31]"
+    ]
+   },
+   "how_far": "'강한 의견'은 고집이 아니라 **이유와 버린 대안을 말할 수 있는 의견**입니다. {추론} 면접에서 '왜 그렇게 설계했나, 다시 한다면'을 묻는 것에 대비합니다. {추론}",
+   "level": {
+    "basic": "REST API 를 설계하고 OAuth 로그인을 붙여 본다",
+    "work": "공개 API 의 버전·권한 범위·오류 형식을 정하고 바꿔 본다",
+    "team": "ChatGPT·Codex 양쪽이 쓰는 플러그인 형식과 권한 규칙을 정한다 {추론}"
+   },
+   "refs": [
+    1,
+    13,
+    16,
+    18,
+    19,
+    21,
+    24,
+    30,
+    31
+   ],
+   "study": [
+    "api-design-patterns",
+    "oauth-in-action"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy talking with users and developers, understanding what they’re trying to accomplish, and turning recurring problems into product and platform improvements.",
+   "short": "사용자·개발자와 직접 이야기해 진짜 하려는 일을 알아내고, 되풀이되는 문제를 제품 개선으로 바꾸는 걸 즐겨야 해서.",
+   "why": "업무의 '되풀이되는 문제를 플랫폼·도구·문서 개선으로' 줄과 짝입니다.[1] OpenAI 의 사용 사례 안내도 '실제 요청을 모으는 것'에서 시작합니다.[15]",
+   "actually": {
+    "items": [
+     "**듣기** — 파트너 통화·개발자 포럼·지원 요청에서 '무엇을 하려다 막혔나'를 묻기. {추론}",
+     "**묶기** — 비슷한 문제를 묶어 상위 원인을 세기. {추론}",
+     "**되돌려 주기** — 고친 것을 변경 기록·문서로 알리기.[12]"
+    ]
+   },
+   "how_far": "이 줄은 성격보다 **습관**을 봅니다 — 사용자 이야기를 듣고 바꾼 결정 하나를 구체적으로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    12,
+    15
+   ],
+   "study": [
+    "apps-sdk-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can move between product questions and technical details, collaborate across teams, and take an ambiguous problem through to production.",
+   "short": "제품 질문과 기술 세부를 오가며, 흐릿한 문제를 여러 팀과 함께 실제 운영까지 가져갈 수 있어야 해서.",
+   "why": "공고는 문제를 '진단·설계부터 구현·출시까지' 맡는다고 적었습니다.[1] 예를 들어 '플러그인이 잘 안 쓰인다'는 흐릿한 문제는 찾기 화면·연결 단계·모델 선택·서버 오류 중 어디가 원인인지 모릅니다. {추론}",
+   "actually": {
+    "items": [
+     "**쪼개기** — 흐릿한 문제를 잴 수 있는 질문으로 나누기(어느 단계에서 떨어지나). {추론}",
+     "**오가기** — 같은 회의에서 '사용자에게 이게 왜 중요한가'와 '토큰 만료가 몇 분인가'를 둘 다 답하기. {추론}",
+     "**운영까지** — 실험 → 작게 출시 → 지표 확인 → 넓히기. {추론}"
+    ]
+   },
+   "how_far": "끝까지 가져간 이야기 하나 — 처음엔 무엇이 흐릿했고, 무엇을 재서 범위를 정했고, 출시 뒤 무엇이 바뀌었나 — 를 준비하면 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable working across web interfaces and backend systems. Experience building applied AI systems, diagnosing model–tool interactions, and measuring reliability and quality is especially valuable.",
+   "short": "웹 화면과 백엔드를 다 다룰 수 있어야 하고, 모델과 도구가 주고받는 문제를 진단·측정해 본 경험이면 더 좋아서.",
+   "why": "팀 소개는 이 자리가 기반 인프라·백엔드와 응용 AI 사이의 플러그인 품질·제품 화면 중 하나에 집중할 수 있다고 적었습니다.[1] 세 갈래 모두 웹(디렉터리·위젯)과 백엔드(MCP 호출·권한)를 오갑니다.[5][21]",
+   "actually": {
+    "items": [
+     "**웹** — 디렉터리·설치·연결 화면, 대화 안의 위젯(iframe).[5][14]",
+     "**백엔드** — MCP 서버 호출, 권한 판정, 스캔·심사 파이프라인.[10][21]",
+     "**모델–도구 진단** — 모델이 왜 그 도구를 골랐나, 인자를 왜 틀렸나를 기록으로 추적.[15][32]",
+     "**측정** — 정밀도·재현율·k번 다 성공률 같은 숫자로 품질을 잽니다.[15][28]"
+    ]
+   },
+   "how_far": "풀스택 전부의 전문가일 필요는 없지만 **문제를 따라 층을 넘어갈 수 있어야** 합니다. {추론} 응용 AI 경험은 '우대'에 가까운 문장입니다('especially valuable').[1]",
+   "level": {
+    "basic": "웹 화면 하나와 그 API 를 혼자 만들어 배포한다",
+    "work": "LLM 이 도구를 부르는 서비스를 만들고 로그로 실패를 추적한다",
+    "team": "모델·플랫폼·파트너 서버를 오가며 실패를 나누고 채점 세트로 개선을 증명한다 {추론}"
+   },
+   "refs": [
+    1,
+    5,
+    10,
+    14,
+    15,
+    21,
+    28,
+    32
+   ],
+   "study": [
+    "ai-engineering",
+    "tau-bench",
+    "obs-eng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have built products people rely on or software that other developers use, such as an API or SDK, an open-source project, a developer platform, or internal tools with real users.",
+   "short": "남이 기대는 제품이나 다른 개발자가 쓰는 소프트웨어(API·SDK·오픈소스·사내 도구)를 만든 적이 있어야 해서.",
+   "why": "이 팀의 사용자는 일반 사용자와 **개발자** 둘입니다.[1] 개발자용 제품은 하위 호환·문서·오류 메시지가 품질의 대부분이어서[35][36], 그것을 한 번이라도 겪어 본 사람을 찾는 줄입니다. {추론}",
+   "actually": {
+    "items": [
+     "**API·SDK** — 외부 개발자가 붙는 면.",
+     "**오픈소스** — 이슈·PR 로 낯선 사용자와 소통해 본 경험. MCP 도 오픈 규격이고 이 팀이 기여합니다.[3]",
+     "**사내 도구** — '실제 사용자가 있는' 사내 도구도 인정한다고 적었습니다.[1]"
+    ]
+   },
+   "how_far": "규모보다 **실제 사용자가 있었나**가 기준입니다.[1] 사용자 요청으로 API 를 바꾸고, 그 변경을 깨지지 않게 내놓은 이야기 하나면 충분합니다. {추론}",
+   "refs": [
+    1,
+    3,
+    35,
+    36
+   ],
+   "study": [
+    "api-design-patterns",
+    "mcp-spec"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "외부 개발자가 쓰는 API·SDK·개발자 플랫폼을 만들고 몇 년 운영해 본 사람[1]",
+   "OAuth·역할 권한·연동이 많은 시스템을 설계해 본 사람[1][13]",
+   "LLM 이 도구를 부르는 서비스의 실패를 숫자로 재 본 사람[1][15]",
+   "PM·디자이너와 붙어 제품 결정을 끌어 본 사람[1]"
+  ],
+  "hard": [
+   "샌프란시스코 근무·주 3일 출근(이주 지원). 공고 머리글에는 뉴욕도 적혀 있다[2]",
+   "플랫폼 규칙이 몇 달마다 바뀌어 같은 결정을 자주 다시 한다[12] {추론}",
+   "연구·보안·신뢰와 안전 팀까지 조율할 곳이 많아 회의 비중이 크다[1] {추론}",
+   "모델을 직접 학습시키는 일을 원하는 사람에게는 맞지 않는다[1] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 쓰기 도구가 ChatGPT 에서는 확인을 묻고 Codex 에서는 안 묻습니다. 어떻게 하나로 맞추나요?",
+   "a": "관리자 정책 → 도구 성격(읽기·쓰기·되돌릴 수 없음) → 사용자 승인 모드 순서를 한 규칙으로 정하고, 확인이 권한 제한을 대신하지 않게 한다.[19][21]"
+  },
+  {
+   "q": "새 모델로 바꾼 뒤 플러그인이 덜 불린다는 신고가 늘었습니다. 무엇부터 재나요?",
+   "a": "같은 골든 세트(직접·간접·부정)로 정밀도·재현율과 k번 다 성공률을 옛 모델과 비교하고, 고르기 실패인지 실행 실패인지 나눈다.[15][28]"
+  },
+  {
+   "q": "도구에 필수 인자를 하나 더하려 합니다. 기존 사용자에게 어떻게 내놓나요?",
+   "a": "깨지는 변경이므로 선택 인자로 시작하거나 새 버전으로 내고, 옛 호출을 얼마 동안 받을지 정해 알린다.[35][36]"
+  },
+  {
+   "q": "읽기 도구와 쓰기 도구를 한 도구로 합치자는 의견이 있습니다.",
+   "a": "나눠야 관리자가 '읽기만 켜기'를 고를 수 있고 심사·모델 선택도 쉬워진다. 대신 도구 수가 늘어난다.[16][21]"
+  },
+  {
+   "q": "플러그인 연결(로그인) 단계에서 사용자가 많이 떨어집니다.",
+   "a": "단계별 전환율을 재고, 인증 요구 응답이 로그인 창을 제대로 띄우는지·만료 뒤 다시 연결 경로가 있는지 본다.[13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Principal Software Engineer, Productivity",
+   "url": "https://jobs.ashbyhq.com/openai/dd9c7c04-7181-4c65-9c6a-0e04313e3707",
+   "kind": "posting",
+   "note": "팀 소개(Connector Ecosystem)·역할·업무·이런 사람. 2026-12 수집"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 사이트 · 같은 공고(급여·복지 칸 포함)",
+   "url": "https://openai.com/careers/principal-software-engineer-productivity-new-york-city/",
+   "kind": "posting",
+   "note": "머리글은 Applied AI · New York City, 본문은 샌프란시스코 근무 · 기본급 $459K–$536K + 주식·성과 보너스 · 복지 목록 · 주 3일 출근·이주 지원"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용 · Software Engineer, Plugin Developer Platform",
+   "url": "https://openai.com/careers/software-engineer-plugin-developer-platform-san-francisco/",
+   "kind": "posting",
+   "note": "같은 영역 플랫폼 팀 — API·SDK·도구, 만들기·시험·발행·업데이트·공유, MCP 기여 · $185K–$490K + 주식"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용 · Applied AI Engineer, Plugins",
+   "url": "https://openai.com/careers/applied-ai-engineer-plugins-san-francisco/",
+   "kind": "posting",
+   "note": "같은 영역 파트너 쪽 자리 · $197K–$280K (같은 회사 앞선 풀이의 출처 재사용)"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI · Introducing apps in ChatGPT and the new Apps SDK",
+   "url": "https://openai.com/index/introducing-apps-in-chatgpt/",
+   "kind": "company",
+   "date": "2025-10-06",
+   "note": "MCP 위의 Apps SDK 미리보기·첫 파트너"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI · Developers can now submit apps to ChatGPT",
+   "url": "https://openai.com/index/developers-can-now-submit-apps-to-chatgpt/",
+   "kind": "company",
+   "date": "2025-12-17",
+   "note": "앱 제출·심사·디렉터리, 연결 끊으면 접근 해제"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI · Codex for every role, tool, and workflow",
+   "url": "https://openai.com/index/codex-for-every-role-tool-workflow/",
+   "kind": "company",
+   "date": "2026-06-02",
+   "note": "역할별 플러그인 여섯 · 앱 62·스킬 110"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI YouTube · Build Hour: Apps in ChatGPT",
+   "url": "https://www.youtube.com/watch?v=mFG-4vUJ0kI",
+   "kind": "company",
+   "date": "2026-01-23",
+   "note": "앱 구조(MCP 서버 + 위젯)·'extract, don't port' — 앞선 풀이(openai-applied-ai-engineer-plugins)에서 자막 전부 읽은 것을 재사용"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI Developers 블로그 · What makes a great ChatGPT app",
+   "url": "https://developers.openai.com/blog/what-makes-a-great-chatgpt-app",
+   "kind": "company",
+   "date": "2025-11-24",
+   "note": "알게·해 주게·보여 주게 세 기둥 (앞선 풀이의 출처 재사용)"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI Developers · Submit plugins",
+   "url": "https://developers.openai.com/plugins/deploy/submission",
+   "kind": "company",
+   "note": "신원·도메인 확인·OAuth·시험 사례 5+3·영상·매일 재스캔"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI Developers · Remote MCP server review requirements",
+   "url": "https://developers.openai.com/plugins/deploy/app-review",
+   "kind": "company",
+   "note": "흔한 반려 이유·도구 힌트 판정·새·바뀐 도구 재검사"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI Developers · Plugin UI changelog",
+   "url": "https://developers.openai.com/plugins/changelog",
+   "kind": "company",
+   "note": "2025-11 ~ 2026-11 변경 기록"
+  },
+  {
+   "n": 13,
+   "title": "OpenAI Developers · Apps SDK — Authentication",
+   "url": "https://developers.openai.com/apps-sdk/build/auth",
+   "kind": "company",
+   "note": "OAuth 2.1·PKCE·CIMD/DCR·토큰 검사"
+  },
+  {
+   "n": 14,
+   "title": "OpenAI Developers · Apps SDK — Security & privacy",
+   "url": "https://developers.openai.com/apps-sdk/guides/security-privacy",
+   "kind": "company",
+   "note": "최소 권한·동의·겹겹 방어·데이터 최소화"
+  },
+  {
+   "n": 15,
+   "title": "OpenAI Developers · Apps SDK — Optimize metadata",
+   "url": "https://developers.openai.com/apps-sdk/guides/optimize-metadata",
+   "kind": "company",
+   "note": "골든 프롬프트(직접·간접·부정)·정밀도/재현율"
+  },
+  {
+   "n": 16,
+   "title": "OpenAI Developers · Apps SDK — Define tools",
+   "url": "https://developers.openai.com/apps-sdk/plan/tools",
+   "kind": "company",
+   "note": "도구 계약·읽기/쓰기 분리·데이터/화면 도구 나누기"
+  },
+  {
+   "n": 17,
+   "title": "OpenAI Developers · Apps SDK — Test your integration",
+   "url": "https://developers.openai.com/apps-sdk/deploy/testing",
+   "kind": "company",
+   "note": "MCP Inspector·개발자 모드"
+  },
+  {
+   "n": 18,
+   "title": "OpenAI Developers · App submission guidelines",
+   "url": "https://developers.openai.com/apps-sdk/app-submission-guidelines",
+   "kind": "company",
+   "note": "범용 실행 도구 금지·재시도 안전·데이터 최소화"
+  },
+  {
+   "n": 19,
+   "title": "OpenAI Developers · Package your plugin",
+   "url": "https://developers.openai.com/plugins/build/plugins",
+   "kind": "company",
+   "note": "plugin.json(agent-plugins.org 스키마)·skills/·mcp.json·extensions.com.openai, @plugin-creator, marketplace.json·설치 정책 셋, 워크스페이스 발행·공개 제출, 도구 승인 모드, 훅은 설치해도 신뢰 안 함"
+  },
+  {
+   "n": 20,
+   "title": "OpenAI 문서 · Plugins (Codex·ChatGPT)",
+   "url": "https://learn.chatgpt.com/docs/plugins",
+   "kind": "company",
+   "note": "플러그인 = 스킬·MCP 서버·확장·훅, 디렉터리 탭(OpenAI·워크스페이스·개인), CLI /plugins, IDE 확장은 미지원"
+  },
+  {
+   "n": 21,
+   "title": "OpenAI 문서 · Plugin controls (관리자)",
+   "url": "https://learn.chatgpt.com/docs/enterprise/apps-and-connectors.md",
+   "kind": "company",
+   "note": "역할별 사용·업로드·공유·발행 권한, 설치 상태 넷, 읽기/쓰기 도구·새 도구 정책·확인 요청, 확인은 접근 제한을 대신하지 않음"
+  },
+  {
+   "n": 22,
+   "title": "OpenAI · Introducing the Admin plugin for ChatGPT Work and Codex",
+   "url": "https://openai.com/index/introducing-admin-plugin",
+   "kind": "company",
+   "date": "2026-08-25",
+   "note": "관리 콘솔 기능을 권한 인식 도구로 — 역할 안에서만, 넓은 변경은 검토 후 적용"
+  },
+  {
+   "n": 23,
+   "title": "OpenAI 도움말 · Plugins in ChatGPT and Codex",
+   "url": "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt-and-codex",
+   "kind": "company",
+   "note": "찾기(공개·워크스페이스·개인·설치됨, Verified 배지)·설치·연결, 자동 사용 또는 @ 언급, 설치로 권한을 넘지 못함"
+  },
+  {
+   "n": 24,
+   "title": "Model Context Protocol 규격 · Authorization",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization",
+   "kind": "reference",
+   "note": "MCP 인가 — OAuth 2.1·보호 자원 메타데이터·resource 지시자"
+  },
+  {
+   "n": 25,
+   "title": "Model Context Protocol 규격 · Tools",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+   "kind": "reference",
+   "note": "도구 정의·입출력 스키마·주석(readOnlyHint·destructiveHint·idempotentHint·openWorldHint)·오류 두 갈래"
+  },
+  {
+   "n": 26,
+   "title": "Model Context Protocol 규격 · Elicitation",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation",
+   "kind": "reference",
+   "note": "서버가 도중에 사용자에게 값을 되묻는 규약(수락·거절·취소)"
+  },
+  {
+   "n": 27,
+   "title": "OpenAI API 문서 · Function calling",
+   "url": "https://developers.openai.com/api/docs/guides/function-calling",
+   "kind": "company",
+   "note": "함수 이름·설명을 또렷이, enum·객체 구조로 잘못된 입력 막기"
+  },
+  {
+   "n": 28,
+   "title": "Yao 외 · τ-bench (arXiv 2406.12045)",
+   "url": "https://arxiv.org/abs/2406.12045",
+   "kind": "reference",
+   "date": "2024-06",
+   "note": "도구 쓰는 에이전트 평가, 같은 일을 k번 다 성공하는 비율 pass^k — 일반론"
+  },
+  {
+   "n": 29,
+   "title": "Berkeley Function Calling Leaderboard",
+   "url": "https://gorilla.cs.berkeley.edu/leaderboard.html",
+   "kind": "reference",
+   "note": "함수 호출 정확도·'부르지 말아야 할 때' 판정을 공개로 재는 점수판 — 일반론"
+  },
+  {
+   "n": 30,
+   "title": "AWS Builders' Library · Timeouts, retries, and backoff with jitter",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "kind": "reference",
+   "note": "지수 백오프와 지터 — 일반론"
+  },
+  {
+   "n": 31,
+   "title": "Stripe API 문서 · Idempotent requests",
+   "url": "https://docs.stripe.com/api/idempotent_requests",
+   "kind": "reference",
+   "note": "멱등 키 — 일반론"
+  },
+  {
+   "n": 32,
+   "title": "OpenTelemetry 문서 · Signals",
+   "url": "https://opentelemetry.io/docs/concepts/signals/",
+   "kind": "reference",
+   "note": "트레이스·지표·로그 — 일반론"
+  },
+  {
+   "n": 33,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "리뷰 기준(코드 건강을 낫게 하면 승인)·코멘트 쓰는 법 — 일반론"
+  },
+  {
+   "n": 34,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "note": "설계 문서의 목적·구성(목표·안 할 일·대안) — 일반론"
+  },
+  {
+   "n": 35,
+   "title": "Stripe 블로그 · APIs as infrastructure: future-proofing Stripe with versioning",
+   "url": "https://stripe.com/blog/api-versioning",
+   "kind": "reference",
+   "date": "2017-08",
+   "note": "날짜 버전·호환 변경 규칙 — 일반론"
+  },
+  {
+   "n": 36,
+   "title": "Semantic Versioning 2.0.0",
+   "url": "https://semver.org/",
+   "kind": "reference",
+   "note": "깨지는 변경은 주 버전 — 일반론"
+  },
+  {
+   "n": 37,
+   "title": "OpenAI · Terms of Use",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "note": "OpenAI OpCo, LLC · 1455 3rd Street, San Francisco, CA 94158 (앞선 풀이의 출처 재사용)"
+  },
+  {
+   "n": 38,
+   "title": "IT Brief Australia · OpenAI adds plugin extensions across ChatGPT & Codex",
+   "url": "https://itbrief.com.au/story/openai-adds-plugin-extensions-across-chatgpt-codex",
+   "kind": "news",
+   "date": "2026-10-02",
+   "note": "MCP Extensions 기반 사이드바·파일 뷰어·작성창, TS·Python SDK (앞선 풀이의 출처 재사용)"
+  },
+  {
+   "n": 39,
+   "title": "Will Larson · Staff Engineer (staffeng.com)",
+   "url": "https://staffeng.com/guides/staff-archetypes/",
+   "kind": "reference",
+   "note": "스태프+ 엔지니어의 네 갈래(테크 리드·설계자·해결사·오른팔) — 일반론"
+  }
+ ],
+ "caveat": "회사 근거는 이 공고 두 판(Ashby·openai.com), 같은 영역 공고 둘, OpenAI 발표 글 넷, 개발자·관리자·도움말 문서 열세 쪽입니다. openai.com 공고 페이지는 머리글에 뉴욕, 본문에 샌프란시스코 근무를 함께 적어 두었습니다. 이 팀(Connector Ecosystem)이 일하는 방식을 직접 설명한 발표·영상은 찾지 못해 받은 영상이 없고, Build Hour 영상과 'What makes a great ChatGPT app' 글은 같은 회사 앞선 풀이(openai-applied-ai-engineer-plugins)가 읽은 것을 다시 썼습니다. 모델의 플러그인 고르기·재시도·코드 리뷰·설계 문서·버전 규칙은 다른 곳의 공개 문서로 '보통 이런 것'을 보였습니다. 예시 코드의 값과 규칙은 가상이며 OpenAI 의 실제 구현이 아닙니다.",
+ "resources": [
+  {
+   "id": "plugin-build",
+   "title": "Package your plugin (플러그인 만들기 안내)",
+   "by": "OpenAI Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.openai.com/plugins/build/plugins",
+   "why": "매니페스트·스킬·MCP·마켓플레이스·발행까지 플러그인 한 개의 전 과정. 만들기·시험·발행·업데이트 줄의 출발점."
+  },
+  {
+   "id": "plugin-help",
+   "title": "Plugins in ChatGPT and Codex (도움말)",
+   "by": "OpenAI 도움말 센터",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt-and-codex",
+   "why": "사용자가 실제로 찾고·깔고·부르는 흐름. 찾기·설치 경험 줄을 사용자 눈으로 본다."
+  },
+  {
+   "id": "plugin-controls",
+   "title": "Plugin controls (관리자 통제)",
+   "by": "OpenAI 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.chatgpt.com/docs/enterprise/apps-and-connectors.md",
+   "why": "역할 권한·설치 상태·읽기/쓰기 도구 정책. 권한·승인·관리자 통제 줄의 현재 모습."
+  },
+  {
+   "id": "plugin-submit",
+   "title": "Submit plugins · Remote MCP server review requirements",
+   "by": "OpenAI Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/plugins/deploy/submission",
+   "why": "제출 순서와 흔한 반려 이유. 되풀이되는 문제를 도구로 바꾸는 줄의 재료."
+  },
+  {
+   "id": "apps-sdk-docs",
+   "title": "Apps SDK 문서(계획·구축·배포)",
+   "by": "OpenAI Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/apps-sdk",
+   "why": "도구 계약·인증·보안·시험의 원본. API·SDK 설계 줄을 이 규칙으로 말할 수 있게 된다."
+  },
+  {
+   "id": "apps-metadata",
+   "title": "Apps SDK — Optimize metadata",
+   "by": "OpenAI Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/apps-sdk/guides/optimize-metadata",
+   "why": "골든 프롬프트·정밀도/재현율로 도구 선택을 재는 법. 모델의 플러그인 사용 줄에 바로 쓴다."
+  },
+  {
+   "id": "apps-security",
+   "title": "Apps SDK — Security & privacy",
+   "by": "OpenAI Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/apps-sdk/guides/security-privacy",
+   "why": "최소 권한·동의·데이터 최소화 원칙. 보안·신뢰와 안전 팀과 일하는 줄의 공통 언어."
+  },
+  {
+   "id": "great-app",
+   "title": "What makes a great ChatGPT app",
+   "by": "OpenAI Developers 블로그 · 2025-11",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.openai.com/blog/what-makes-a-great-chatgpt-app",
+   "why": "'돌아가는 것'과 '쓸모 있는 것'을 가르는 OpenAI 의 기준. 제품 결정·품질 줄에."
+  },
+  {
+   "id": "build-hour-apps",
+   "title": "Build Hour: Apps in ChatGPT",
+   "by": "OpenAI · YouTube · 2026-01",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=mFG-4vUJ0kI",
+   "why": "앱이 MCP 서버 + 위젯으로 어떻게 도는지 49분에 본다. 판 전체를 처음 그릴 때."
+  },
+  {
+   "id": "mcp-spec",
+   "title": "Model Context Protocol 규격",
+   "by": "modelcontextprotocol.io",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18",
+   "why": "도구·주석·오류·인가·되묻기(elicitation)가 규약에서 어떻게 정의되나. 권한·오류·SDK 줄의 바탕."
+  },
+  {
+   "id": "tau-bench",
+   "title": "τ-bench: A Benchmark for Tool-Agent-User Interaction",
+   "by": "Yao 외 · arXiv · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2406.12045",
+   "why": "도구 쓰는 에이전트를 k번 다 성공하는 비율로 재는 이유. 신뢰성 측정 줄에."
+  },
+  {
+   "id": "ai-engineering",
+   "title": "AI Engineering",
+   "by": "Chip Huyen · O'Reilly · 2025",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+   "why": "LLM 앱의 평가·에이전트·도구 사용을 한 권에. 응용 AI·모델–도구 진단 요건의 배경."
+  },
+  {
+   "id": "api-design-patterns",
+   "title": "API Design Patterns",
+   "by": "JJ Geewax · Manning · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/api-design-patterns",
+   "why": "자원 설계·표준 메서드·버전·멱등. 'API·추상화에 대한 강한 의견'을 이유와 함께 말하게 된다."
+  },
+  {
+   "id": "oauth-in-action",
+   "title": "OAuth 2 in Action",
+   "by": "Justin Richer · Antonio Sanso · Manning · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/oauth-2-in-action",
+   "why": "클라이언트·인가 서버·자원 서버를 직접 짜며 익힌다. 신원·권한 요건과 권한 줄에."
+  },
+  {
+   "id": "obs-eng",
+   "title": "Observability Engineering",
+   "by": "Charity Majors · Liz Fong-Jones · George Miranda · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/observability-engineering/9781492076438/",
+   "why": "트레이스·지표·로그로 여러 서버에 걸친 실패를 추적하는 법. 신뢰성·진단 줄에."
+  },
+  {
+   "id": "aws-retries",
+   "title": "Timeouts, retries, and backoff with jitter",
+   "by": "AWS Builders' Library",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "why": "재시도·백오프의 기본기. 회복 경로 설계 줄에. 짧고 무료."
+  },
+  {
+   "id": "staff-eng",
+   "title": "스태프 엔지니어 (Staff Engineer)",
+   "by": "윌 라슨 · 장현희 옮김 · 길벗",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.yes24.com/Product/Search?query=%EC%8A%A4%ED%83%9C%ED%94%84%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%20%EC%9C%8C%20%EB%9D%BC%EC%8A%A8",
+   "why": "스태프+ 엔지니어가 방향을 정하고 남을 이끄는 방식. 기술 방향·지도 줄에. 원문 일부는 staffeng.com 에 무료."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/search/?q=The%20Staff%20Engineer%27s%20Path",
+   "why": "큰 그림 보기·여러 팀 과제 이끌기·수준 끌어올리기를 세 부분으로. 10년·여러 팀 과제 요건에."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl · industrialempathy.com",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "목표·안 할 일·대안 비교를 담은 설계 문서 쓰는 법. 방향 설정·여러 팀 합의 줄에."
+  },
+  {
+   "id": "code-review",
+   "title": "Google Engineering Practices — Code Review",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "리뷰 기준과 코멘트 쓰는 법. 코드 리뷰·지도 줄에."
+  },
+  {
+   "id": "docs-for-devs",
+   "title": "Docs for Developers",
+   "by": "Jared Bhatti 외 · Apress · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://link.springer.com/book/10.1007/978-1-4842-7217-6",
+   "why": "개발자용 문서 기획·작성·유지. 되풀이되는 문제를 문서로 바꾸는 줄에."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "판 읽기",
+   "time": "1주",
+   "goal": "플러그인이 무엇으로 이뤄지고(스킬·MCP 서버·확장·훅) 어떻게 찾고·깔고·불리고·심사되는지 설명할 수 있다.",
+   "resources": [
+    "build-hour-apps",
+    "plugin-help",
+    "plugin-build",
+    "great-app"
+   ],
+   "task": "`@plugin-creator` 없이 손으로 plugin.json·skills/·mcp.json 을 갖춘 가상 '할 일' 플러그인 뼈대를 만들고, 각 칸이 무엇을 위한 것인지 한 장에 적는다."
+  },
+  {
+   "title": "도구 계약과 권한",
+   "time": "2주",
+   "goal": "읽기/쓰기를 나눈 도구 계약과 OAuth 로그인, 관리자·도구·사용자 세 층의 권한 규칙을 설계한다.",
+   "resources": [
+    "mcp-spec",
+    "apps-sdk-docs",
+    "oauth-in-action",
+    "plugin-controls"
+   ],
+   "task": "가상 CRM 데이터 50건으로 MCP 서버를 만들고 도구 주석을 실제 동작대로 단 뒤, 쓰기 도구는 범위가 없으면 403 을 돌려주게 하고 위 예처럼 허용·묻기·막기 표를 만든다."
+  },
+  {
+   "title": "모델이 잘 고르게",
+   "time": "2주",
+   "goal": "골든 프롬프트로 플러그인 고르기를 재고, 설명을 고친 효과를 숫자로 보인다.",
+   "resources": [
+    "apps-metadata",
+    "tau-bench",
+    "ai-engineering"
+   ],
+   "task": "플러그인 셋(메모·일정·이슈)과 직접·간접·부정 요청 30개로 채점 세트를 만들어 정밀도·재현율·pass^k 를 재고, 설명 한 줄을 고칠 때마다 다시 잰 표를 남긴다."
+  },
+  {
+   "title": "실패해도 길을 잃지 않게",
+   "time": "1~2주",
+   "goal": "오류를 고칠 사람별로 나누고 재시도·멱등·트레이스를 갖춘다.",
+   "resources": [
+    "aws-retries",
+    "obs-eng"
+   ],
+   "task": "429·401·500 을 무작위로 내는 가짜 서버를 두고, 오류마다 메시지·다음 행동을 붙이고 재시도 로그와 구간별 지연 트레이스를 찍는다."
+  },
+  {
+   "title": "방향을 정하고 넘기기",
+   "time": "계속",
+   "goal": "여러 팀이 따를 설계 문서·API 규칙·리뷰 기준을 쓴다.",
+   "resources": [
+    "design-docs",
+    "staff-eng",
+    "staff-path",
+    "api-design-patterns",
+    "code-review",
+    "docs-for-devs"
+   ],
+   "task": "위 플러그인의 '버전 1 → 2' 설계 문서(목표·안 할 일·대안·깨지는 변경 처리)를 쓰고, 업데이트 비교 스크립트로 깨짐을 자동으로 잡게 한 뒤 동료 한 명에게 검토받는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 45만 9천 ~ 53만 6천 달러 + 주식·성과 보너스**가 적혀 있다 — 같은 영역 다른 공고보다 한 단계 위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $459,000",
+    "basis": "공고 · 2026년 · 미국",
+    "note": "OpenAI 채용 사이트의 같은 공고 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $536,000",
+    "basis": "공고 · 2026년 · 미국",
+    "note": "주식·성과 보너스는 금액 없이 언급만 [2]"
+   },
+   {
+    "label": "Software Engineer, Plugin Developer Platform",
+    "value": "연 $185,000 ~ $490,000",
+    "basis": "공고 · 2026년 · 미국 샌프란시스코",
+    "peer": true,
+    "note": "같은 영역 플랫폼 팀 공고, 주식 별도 — 범위가 넓어 직급 여럿을 묶은 것으로 보인다 {추론} [3]"
+   },
+   {
+    "label": "Applied AI Engineer, Plugins",
+    "value": "연 $197,000 ~ $280,000",
+    "basis": "공고 · 2026년 · 미국 샌프란시스코",
+    "peer": true,
+    "note": "같은 영역 파트너 쪽 자리, 경력 4~6년 [4]"
+   }
+  ],
+  "how": "숫자는 모두 미국 공고의 기본급 범위이고 주식 금액은 없다 [2][3][4]. OpenAI 는 비상장사라 사업보고서 같은 평균 급여 공시가 없다 {추론}. 한국 회사 평균 급여와는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·치과·안과, 회사가 HSA(건강 저축 계좌)에 적립"
+   },
+   {
+    "name": "세전 계좌",
+    "detail": "의료 FSA·부양가족 돌봄 FSA·통근"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k), 회사 매칭(비율 표기 없음)"
+   },
+   {
+    "name": "출산·육아 휴가",
+    "detail": "출산 부모 최대 24주, 비출산 부모 20주"
+   },
+   {
+    "name": "의료·간병 휴가",
+    "detail": "최대 8주 유급"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제직(exempt) 자율 PTO"
+   },
+   {
+    "name": "공휴일",
+    "detail": "유급 공휴일 13일 이상"
+   },
+   {
+    "name": "보험",
+    "detail": "기본 생명·장애 보험 회사 부담"
+   },
+   {
+    "name": "학습",
+    "detail": "교육·성장 지원금(금액 표기 없음)"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실 매일 식사"
+   },
+   {
+    "name": "이사",
+    "detail": "대상자 이주 지원"
+   }
+  ],
+  "note": "이 공고의 OpenAI 채용 사이트 복지 칸이다(2026년, 미국 근무자 기준) [2]."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "샌프란시스코 미션베이 {추론}",
+  "note": "공고 본문은 샌프란시스코 근무·주 3일 출근·이주 지원을 적었다(머리글에는 뉴욕도 표기) [2]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [37] — 팀이 이 건물에 앉는다는 근거는 공고에 없다 {추론}."
+ }
+}
