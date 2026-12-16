@@ -1,0 +1,1334 @@
+{
+ "id": "openai-core-network-engineering-swe",
+ "company": "OpenAI",
+ "role": "소프트웨어 엔지니어 (코어 네트워크 엔지니어링)",
+ "team": "Scaling › Compute — Core Network Engineering",
+ "jobs": [
+  "ats-ashby:OpenAI:1fec5ecd-5b7b-45bc-bc8c-ac7184565551"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "OpenAI 의 GPU 들을 잇는 **망 전체(서버 안 호스트 망·데이터센터 패브릭·세계 WAN)를 코드로 만들고 돌리는** 소프트웨어 엔지니어입니다 — 자동화·관측·준비 기준·성능 튜닝·설계 참여까지.[1]",
+  "env": "학습망은 800G 카드를 평면 8개로 쪼개 스위치 두 층으로 13만 개 넘는 GPU 를 잇고, 자체 프로토콜 MRC 가 패킷을 수백 갈래로 흩뿌려 고장 난 길을 스스로 피합니다.[2][3]",
+  "oneline": "'망이 학습의 병목이 되지 않게' — 하드웨어와 소프트웨어 경계에서 꼬리 지연과 고장 범위를 숫자로 다루는 사람. 연차는 공고에 없고 기본급은 $230K~$342K + 주식입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and operate networking systems that support large-scale AI training and inference infrastructure",
+   "short": "모델을 학습시키고 서비스하는 GPU 들을 잇는 네트워크를, 설계부터 운영까지 코드로 만든다.",
+   "why": "이 팀은 세계 WAN·엣지 연결, 데이터센터 망, GPU 서버 안팎의 고성능 호스트 망까지 OpenAI 컴퓨트를 잇는 네트워크 전체를 맡고, '네트워크가 학습 효율·클러스터 안정성·증설의 병목이 되지 않게' 하는 것이 목표라고 공고에 적었습니다.[1] 회사는 2026년 5월 자체 프로토콜 MRC 를 공개하며 가장 큰 GB200 슈퍼컴퓨터(오라클 애빌린·마이크로소프트 Fairwater)에 이미 깔았다고 밝혔습니다.[2]",
+   "actually": {
+    "intro": "이 공고에서 '네트워킹 시스템'이 가리키는 층은 셋입니다.",
+    "items": [
+     "**호스트·xPU 망** — 서버 안의 네트워크 카드(NIC)·드라이버·RDMA 처럼 GPU 가 데이터를 내보내는 쪽.[1]",
+     "**데이터센터 패브릭** — 스위치를 층층이 엮은 망. OpenAI 학습망은 800G 카드를 100G × 8 평면으로 쪼개 스위치 두 층으로 13만 개 넘는 GPU 를 잇는다.[2][3]",
+     "**WAN·엣지** — 데이터센터와 데이터센터, 인터넷을 잇는 장거리 망. 같은 조직의 WAN 공고가 이 층을 따로 뽑는다.[7]",
+     "**학습 대 추론** — 학습은 GPU 수만 개가 한 걸음씩 맞춰 주고받고, 추론은 사용자 요청을 받는 서비스 쪽이다.[4]"
+    ]
+   },
+   "how_far": "공고는 '배경과 관심에 따라' 호스트·패브릭·WAN 중 한 곳에서 일할 수 있다고 적었습니다.[1] 세 층을 다 깊게 알 필요는 없고, **한 층을 깊게 + 옆 층과 만나는 경계(카드 ↔ 스위치, 패브릭 ↔ WAN)를 설명**할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "study": [
+    "openai-mrc-blog",
+    "openai-podcast-18"
+   ],
+   "flows": [
+    {
+     "caption": "GPU 의 데이터가 나가는 길(이 팀이 맡는 층)",
+     "steps": [
+      "GPU",
+      "네트워크 카드(호스트 망)",
+      "T0 스위치(평면마다)",
+      "T1 스위치(데이터센터 패브릭)",
+      "다른 건물·인터넷(WAN·엣지)"
+     ]
+    }
+   ],
+   "mine_from": 1
+  },
+  {
+   "section": "task",
+   "quote": "Improve performance, reliability, and scalability across host networking, datacenter fabrics, and WAN systems",
+   "short": "호스트·데이터센터·장거리 망 어디서든 더 빠르고, 덜 죽고, 커져도 버티게 고친다.",
+   "why": "공고는 마이크로초 단위 지연, 꼬리 지연(가장 느린 몇 %), 망 안정성이 곧 학습 효율과 서비스 성능이라고 적었습니다.[1] 회사는 동기식 학습에서는 평균이 아니라 가장 느린 링크가 속도를 정한다며 '100번째 백분위(P100)를 보는 일'이라고 표현했습니다.[4]",
+   "actually": {
+    "intro": "세 낱말을 이 망에서 읽으면 이렇습니다.",
+    "items": [
+     "**성능** — 대역폭과 꼬리 지연. 흐름이 몇 개 안 되는 학습 트래픽은 ECMP(같은 비용의 길에 흐름을 해시로 나누기)에서 한 링크로 몰리기 쉽다.[3][4]",
+     "**안정성** — MRC 이전에는 링크 하나가 끊기면 경로를 다시 계산하는 동안 학습이 몇 초 멈추거나 작업이 죽었다.[2]",
+     "**확장성** — 스위치를 두 층으로 유지하려고 포트를 쪼개 평면을 늘렸다. 층이 하나 늘면 장비·광 모듈·지연이 같이 는다.[3]",
+     "**호스트 쪽의 예** — 2021년 7,500 노드 클러스터에서 오버레이 망(Flannel)이 처리량을 못 따라가 클라우드의 기본 파드 망으로 바꾸고 호스트 수준 처리량을 얻었다.[5]"
+    ]
+   },
+   "how_far": "무엇을 고칠지는 팀이 함께 정하지만, 개발자는 **고치기 전후를 숫자로 재는 장치**(벤치마크·지표)를 스스로 만들어야 합니다 {추론}. '평균이 아니라 꼬리'로 말하는 습관이 최소선입니다.[4]",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "study": [
+    "openai-podcast-18",
+    "openai-mrc-paper",
+    "openai-k8s-7500"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop automation for provisioning, configuration management, validation, upgrades, and lifecycle management of networking infrastructure",
+   "short": "장비를 들이고, 설정을 넣고, 검증하고, 올리고, 내보내는 일생을 사람 손 대신 코드로 돌린다.",
+   "why": "회사는 한 건물에 스위치 수천 대·광 링크 수백만 개가 있다고 말했고, 논문은 아주 작은 팀이 초대형 망을 운영할 수 있어야 한다는 점을 설계 목표로 들었습니다.[3][4] 사람이 한 대씩 만지는 방식으로는 이 규모를 못 따라갑니다 {추론}. 구글 SRE 는 규모와 함께 늘어나는 반복 수작업을 '토일'이라 부르고 줄일 대상으로 둡니다.[25]",
+   "actually": {
+    "intro": "장비 한 대의 일생을 코드로 옮기면 이렇습니다.",
+    "items": [
+     "**프로비저닝** — 새 스위치가 켜지면 스스로 설정을 받아 오게(ZTP 같은 방식) {추론}.",
+     "**설정 관리** — 원하는 상태를 Git 에 두고 템플릿으로 수백 대 설정을 찍어 낸다 {추론}.",
+     "**검증** — 넣기 전에 설정을 분석해 경로가 끊기지 않는지 본다(Batfish).[29]",
+     "**업그레이드** — 시험 장비 → 한 대 → 한 평면 → 전체로 넓힌다. 구글은 이를 카나리(일부에 먼저)라 부른다.[24]",
+     "**OpenAI 의 정적 경로** — MRC 망에서는 스위치 경로표를 처음 설치 때 정한 뒤 바꾸지 않아, '처음 넣는 설정'이 곧 경로다.[3]"
+    ]
+   },
+   "how_far": "자동화 플랫폼을 혼자 새로 짓는 자리는 아니고, **한 단계(예: 업그레이드)를 끝까지 자동으로 돌고 실패하면 멈추게** 만드는 일이 단위입니다 {추론}. 노트북의 컨테이너 스위치 여러 대로 연습할 수 있습니다.[28]",
+   "refs": [
+    3,
+    4,
+    24,
+    25,
+    28,
+    29
+   ],
+   "study": [
+    "batfish",
+    "sre-canary",
+    "containerlab"
+   ],
+   "flows": [
+    {
+     "caption": "스위치 한 대의 일생(자동화 단위)",
+     "steps": [
+      "들이기(자산 등록)",
+      "켜고 설정 받기",
+      "넣기 전 검증",
+      "인수 시험",
+      "운영·감시",
+      "업그레이드(카나리)",
+      "고장 → 교체·반품",
+      "내보내기"
+     ]
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build tooling and observability systems for network health, performance analysis, debugging, and automated remediation",
+   "short": "망 상태를 보는 눈(지표·탐침)과, 문제를 찾아 스스로 고치는 도구를 만든다.",
+   "why": "OpenAI 는 모든 노드에 에이전트(Clustermapper)를 두고 1ms 마다 모든 링크를 탐침해, 스위치 보고보다 실제에 가까운 '전달 평면의 진실'을 얻는다고 적었습니다.[3] 스위치가 켜진 채 패킷만 버리는 고장을 자동화가 잡아 재부팅했고 2분 만에 전송이 돌아왔다는 사례도 실었습니다.[3]",
+   "actually": {
+    "intro": "도구는 네 갈래입니다.",
+    "items": [
+     "**상태 지표** — 스위치가 값을 밀어 보내는 스트리밍 텔레메트리(gNMI), 이를 모으는 Prometheus.[26][27]",
+     "**능동 탐침** — 일반 패킷처럼 처리되는 탐침을 경로마다 쏘아 손실·지연을 직접 잰다. ICMP 핑은 스위치 제어부가 처리해 자주 못 보낸다.[3]",
+     "**평면 비교** — 짐이 고르게 실리게 해 두면 한 평면만 나쁠 때 그 평면의 망 문제로 읽을 수 있다.[3]",
+     "**호스트 쪽 계량** — OpenAI 는 iptables 표시 규칙으로 파드·네임스페이스별 내부/인터넷 트래픽을 세어 연구자에게 보여 줬다.[5]",
+     "**자동 조치** — 판정이 확실한 것(패킷을 버리는 스위치 재부팅, 포트가 안 올라오는 노드 빼기)만 기계가 한다.[3]"
+    ]
+   },
+   "how_far": "모든 알람에 자동 조치를 붙이는 것이 아니라, **'확실하고 되돌릴 수 있는 조치'만 기계에 맡기는 선**을 긋는 것이 이 자리의 판단입니다 {추론}. 지표 하나를 그래프·알람·조치까지 잇는 것이 최소 단위입니다.[23]",
+   "refs": [
+    3,
+    5,
+    23,
+    26,
+    27
+   ],
+   "study": [
+    "openai-mrc-paper",
+    "gnmi-spec",
+    "prometheus",
+    "sre-monitoring"
+   ],
+   "examples": [
+    {
+     "title": "평면끼리 견줘 이상한 평면 고르기",
+     "body": "짐이 고르게 실리는 다중 평면 망에서는 한 평면만 튀면 그 평면의 망 문제로 읽을 수 있습니다.[3] 가상 평면 8개의 ECN 표시 비율을 중앙값과 견줘, 3배를 넘는 평면을 자동 조치 후보로 올립니다(문턱은 예시, 직접 돌린 출력).",
+     "lang": "python",
+     "code": "from statistics import median\n# 평면마다 1분 동안 본 ECN 표시 비율(%) — 짐이 고르게 실리면 비슷해야 한다\nplanes = {\"p0\": 0.41, \"p1\": 0.39, \"p2\": 0.44, \"p3\": 2.95, \"p4\": 0.40, \"p5\": 0.42, \"p6\": 0.38, \"p7\": 0.43}\nm = median(planes.values())\nfor p, v in planes.items():\n    if v > 3 * m:\n        print(f\"{p}: {v}% (중앙값 {m}% 의 {v/m:.1f}배) → 이 평면의 스위치·링크부터 의심, 자동 조치 후보\")\nprint(\"나머지 평면은 중앙값 근처 — 정상\")",
+     "output": "p3: 2.95% (중앙값 0.415% 의 7.1배) → 이 평면의 스위치·링크부터 의심, 자동 조치 후보\n나머지 평면은 중앙값 근처 — 정상"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Optimize network performance across technologies such as RDMA, RoCE, InfiniBand, Ethernet, and high-performance GPU interconnects",
+   "short": "GPU 끼리 메모리를 바로 주고받는 기술(RDMA·RoCE·InfiniBand)의 성능을 끝까지 끌어올린다.",
+   "why": "학습은 모든 GPU 가 같은 순간에 결과를 맞추는 집단 통신이라, 망 성능이 곧 학습 속도입니다.[4] 회사는 학습망을 InfiniBand 가 아니라 이더넷 위에 짓는다고 밝혔고(모두가 쓰는 열린 표준이라서), 그 위에서 도는 MRC 를 RoCE 의 다음 단계로 소개했습니다.[2][4]",
+   "actually": {
+    "intro": "낱말과 재는 법입니다.",
+    "items": [
+     "**RDMA** — CPU 를 거치지 않고 상대 서버 메모리에 바로 읽고 쓰는 방식. 프로그램은 verbs API 로 큐를 만들어 일을 넘긴다.[14]",
+     "**InfiniBand** — RDMA 를 위해 처음부터 만든 망 규격(IBTA). **RoCE v2** 는 같은 RDMA 를 이더넷(UDP/IP) 위에 올린 것.[15][3]",
+     "**GPU 인터커넥트** — 서버 안 GPU 끼리는 NVLink, GPU 와 카드 사이는 GPUDirect 로 바로 잇는다.[5]",
+     "**재는 도구** — 카드 대 카드는 perftest(ib_write_bw·ib_send_lat), GPU 집단 통신(NCCL 의 all-reduce 등)은 nccl-tests 의 busbw.[13][16][17]",
+     "**튜닝 지점** — 큐 개수·메시지 크기·MTU·혼잡 제어. 메타는 400G 에서 DCQCN 기본값이 안 맞아 끄고 다른 방식으로 갔다.[18]"
+    ]
+   },
+   "how_far": "프로토콜을 새로 만드는 일은 아키텍처 쪽과 같이 하지만, 이 자리는 **'링크 속도 대비 실제로 몇 %를 쓰나'를 재고 그 차이의 원인을 찾는** 일을 맡습니다 {추론}. busbw 를 링크 속도와 견줘 설명할 수 있으면 출발점입니다.[16]",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "nccl-tests",
+    "perftest",
+    "rdma-manual",
+    "meta-roce"
+   ],
+   "examples": [
+    {
+     "title": "all-reduce 의 algbw 와 busbw — 카드 속도와 견주기",
+     "body": "nccl-tests 는 데이터 크기 ÷ 시간(algbw)에 all-reduce 보정 2(n−1)/n 을 곱한 busbw 를 내고, 이 값을 하드웨어 속도와 견주라고 설명합니다.[16] 가상 측정(8 GiB, 0.4초)을 GPU 수별로 바꿔 400G 카드(50 GB/s) 대비 몇 %인지 냈습니다(GPU 하나에 카드 하나로 단순화, 직접 돌린 출력).",
+     "lang": "python",
+     "code": "size = 8 * 2**30          # all-reduce 한 번에 8 GiB\nt = 0.400                 # 걸린 시간 0.4초 (가상)\nlink = 400 / 8            # 400Gb/s 카드 = 50 GB/s\nfor n in (8, 64, 1024):\n    algbw = size / t / 1e9\n    busbw = algbw * 2 * (n - 1) / n\n    print(f\"GPU {n:5d}개: algbw {algbw:5.1f} GB/s · busbw {busbw:5.1f} GB/s · 카드 대비 {busbw/link:.0%}\")",
+     "output": "GPU     8개: algbw  21.5 GB/s · busbw  37.6 GB/s · 카드 대비 75%\nGPU    64개: algbw  21.5 GB/s · busbw  42.3 GB/s · 카드 대비 85%\nGPU  1024개: algbw  21.5 GB/s · busbw  42.9 GB/s · 카드 대비 86%"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define and operationalize networking protocols, readiness criteria, and continuous validation systems",
+   "short": "새 프로토콜을 실제 운영에 들이고, '학습에 내줘도 된다'는 기준과 늘 도는 검증을 만든다.",
+   "why": "OpenAI 는 학습 작업을 시작하기 전에 모든 노드의 카드 포트가 살아 있는지 확인하고, 일이 없을 때도 탐침을 돌려 고장 난 곳을 미리 찾는다고 적었습니다.[3] 2021년 글에서는 새 노드가 '대기(preflight)' 표시를 단 채 들어와 시험을 통과해야 일반 작업을 받는다고 밝혔습니다.[5]",
+   "actually": {
+    "intro": "세 낱말을 나누면 이렇습니다.",
+    "items": [
+     "**프로토콜 운영화** — MRC 처럼 회사가 만든 전송 방식을 카드·스위치·설정에 실제로 켜고, 명세(OCP 공개)와 맞는지 확인한다.[2][22]",
+     "**준비 기준(readiness)** — 포트 수·탐침 손실·대역폭 같은 숫자 문턱. 넘기 전엔 학습에 내주지 않는다 {추론}.",
+     "**대기 표시** — 쿠버네티스 taint 로 시험 전 노드에 일반 작업이 안 오게 막고, 시험이 통과하면 표시를 뗀다.[5]",
+     "**늘 도는 검증** — 학습 중에도 1ms 마다 경로를 탐침해 나빠진 링크를 잡는다.[3]"
+    ]
+   },
+   "how_far": "기준 숫자는 팀이 정하지만, 개발자는 **그 기준을 기계가 판정하는 코드**(시험 → 판정 → 표시 떼기/수리 보내기)를 맡습니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    5,
+    22
+   ],
+   "study": [
+    "openai-k8s-7500",
+    "openai-mrc-paper",
+    "ocp-mrc",
+    "perftest"
+   ],
+   "examples": [
+    {
+     "title": "인수 시험 판정기 — 포트 수와 평면별 대역폭",
+     "body": "노드마다 '올라온 포트 수'와 '평면별 대역폭 시험 결과'를 받아 학습에 내줄지 가릅니다. OpenAI 가 학습 전에 카드 포트를 확인하고, 시험을 통과한 노드만 대기 표시를 뗀다는 흐름을 작은 코드로 옮겼습니다(기준 숫자는 예시, 직접 돌린 출력).[3][5]",
+     "lang": "python",
+     "code": "nodes = {\n  \"node-a01\": {\"ports_up\": 8, \"bw_gbps\": [97.8, 98.1, 97.9, 98.0, 97.7, 98.2, 97.9, 98.0]},\n  \"node-a02\": {\"ports_up\": 7, \"bw_gbps\": [97.9, 98.0, 0.0, 97.8, 98.1, 97.9, 98.0, 97.8]},\n  \"node-a03\": {\"ports_up\": 8, \"bw_gbps\": [97.9, 61.2, 98.0, 97.8, 98.1, 97.9, 98.0, 97.8]},\n}\nNEED_PORTS, MIN_BW = 8, 90.0   # 인수 기준(예시)\nfor name, n in nodes.items():\n    slow = [i for i, b in enumerate(n[\"bw_gbps\"]) if b < MIN_BW]\n    if n[\"ports_up\"] < NEED_PORTS:\n        verdict = \"탈락: 포트가 다 안 올라옴 → 수리로\"\n    elif slow:\n        verdict = f\"탈락: 평면 {slow} 대역폭 미달 → 광 모듈·케이블 점검\"\n    else:\n        verdict = \"통과: 대기 표시(taint) 떼고 학습에 내줌\"\n    print(name, \"→\", verdict)",
+     "output": "node-a01 → 통과: 대기 표시(taint) 떼고 학습에 내줌\nnode-a02 → 탈락: 포트가 다 안 올라옴 → 수리로\nnode-a03 → 탈락: 평면 [1] 대역폭 미달 → 광 모듈·케이블 점검"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "노드 하나가 학습에 들어가기까지",
+     "steps": [
+      "대기 표시를 단 채 클러스터 합류",
+      "포트·링크 확인",
+      "대역폭·손실 시험",
+      "기준 통과?",
+      "통과 → 표시 떼고 작업 받기 / 탈락 → 수리"
+     ]
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with compute, storage, hardware, and infrastructure teams to ensure networking scales predictably with fleet growth",
+   "short": "GPU·저장장치·하드웨어 팀과 같이 움직여, 장비가 늘어도 망이 예상대로 따라가게 한다.",
+   "why": "회사는 낮은 층 네트워크 사람은 작업(워크로드) 쪽을, 작업 쪽 사람은 스위치 안을 조금씩 이해해야 한다고 강조했습니다.[4] 하드웨어가 들어온 지 몇 달 만에 학습을 돌렸고, 다른 데이터홀 공사 때문에 링크가 수시로 오르내리는 상태에서 운영을 시작했다고도 말했습니다.[4]",
+   "actually": {
+    "intro": "같이 일하는 상대와 주고받는 것입니다.",
+    "items": [
+     "**컴퓨트** — 노드당 카드 4장, 카드 포트 → 평면 대응. 새 GPU 세대가 오면 카드 속도와 쪼개는 법이 바뀐다.[3]",
+     "**저장장치** — 데이터 읽기·체크포인트 쓰기. 2021년에는 대부분 blob 저장소에서 데이터를 흘려 받거나 체크포인트를 썼다.[5]",
+     "**하드웨어** — 카드·스위치·광 모듈. MRC 는 AMD·브로드컴·인텔·마이크로소프트·엔비디아와 같이 만들었다.[2]",
+     "**같은 조직의 다른 공고** — Compute Infrastructure 일괄 채용은 Core Network 를 여섯 팀 중 하나로 나열했다.[8]"
+    ]
+   },
+   "how_far": "'예상대로'는 **증설 계획표에 망 쪽 숫자(포트·광 모듈·평면 수)를 미리 올려 두는 것**입니다 {추론}. 다른 팀 요청을 망의 숫자로 바꿔 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    8
+   ],
+   "study": [
+    "openai-podcast-18",
+    "openai-k8s-7500"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to architecture decisions around topology design, capacity planning, failure domains, and network reliability",
+   "short": "망의 모양·용량·고장이 번지는 범위를 정하는 설계 결정에 숫자를 들고 참여한다.",
+   "why": "OpenAI 는 800G 카드를 한 덩어리로 쓰지 않고 100G × 8 평면으로 쪼갰습니다 — 51.2Tb/s 스위치가 512 포트가 되어 두 층만으로 13만 개 넘는 GPU 를 이을 수 있고, 포트 하나를 잃어도 8분의 1만 줄기 때문입니다.[2][3] 논문은 T0–T1 링크 하나가 100G 평면에서는 노드 용량의 0.4%, 800G 단일 평면에서는 3% 라고 계산했습니다.[3]",
+   "actually": {
+    "intro": "네 낱말을 이 망의 숫자로 읽으면 이렇습니다.",
+    "items": [
+     "**토폴로지** — 스위치를 몇 층으로, 몇 평면으로 엮나. 층이 하나 늘면 장비·광 모듈·지연이 같이 는다.[3]",
+     "**용량 계획** — 2층 Clos 가 잇는 포트 수는 스위치 포트 수(k)의 k²/2. 증설은 이 한계 안에서 계획한다.[20]",
+     "**고장 범위(failure domain)** — 카드 포트 하나·T0 하나·T1 하나·광 모듈 하나가 나가면 몇 %가 줄고 누구에게 영향인가.[3]",
+     "**남은 약점** — 회사가 스스로 꼽은 단일 고장점은 카드 쪽 800G 광 모듈. 나가면 그 카드의 평면이 다 끊긴다.[3]"
+    ]
+   },
+   "how_far": "결정은 아키텍처 리드가 하지만, 이 줄의 'contribute'는 **고장 하나의 영향을 계산해 표로 내미는 일**입니다 {추론}. 아래 예시 정도를 손으로 할 수 있으면 됩니다.",
+   "refs": [
+    2,
+    3,
+    20
+   ],
+   "study": [
+    "openai-mrc-paper",
+    "cloud-native-dc",
+    "rfc7938"
+   ],
+   "examples": [
+    {
+     "title": "평면 수와 고장 범위 계산",
+     "body": "512 포트 스위치로 2층을 짜면 한 평면에 카드 포트 131,072 개가 붙습니다. 평면 수에 따라 카드 포트 하나를 잃을 때 노드가 잃는 몫과, T0 위쪽 링크 하나의 몫을 냈습니다 — 논문의 0.4% 와 같은 자릿수입니다(직접 돌린 출력).[3]",
+     "lang": "python",
+     "code": "radix = 512                       # 51.2Tb/s 스위치를 100G 포트 512개로\nhosts_2tier = radix * radix // 2  # 2층 Clos: 아래 스위치는 포트 절반을 아래로, 절반을 위로\nprint(\"2층 한 평면이 잇는 카드 포트:\", f\"{hosts_2tier:,}\")\nfor planes in (8, 4, 1):\n    print(f\"평면 {planes}개 — 카드 포트 하나를 잃으면 그 노드 대역폭 {1/planes:.1%} 감소\")\nuplinks = radix // 2\nprint(f\"T0 의 위쪽 링크 {uplinks}개 중 하나 끊김 → 그 T0 를 지나는 위쪽 용량 {1/uplinks:.2%} 감소\")",
+     "output": "2층 한 평면이 잇는 카드 포트: 131,072\n평면 8개 — 카드 포트 하나를 잃으면 그 노드 대역폭 12.5% 감소\n평면 4개 — 카드 포트 하나를 잃으면 그 노드 대역폭 25.0% 감소\n평면 1개 — 카드 포트 하나를 잃으면 그 노드 대역폭 100.0% 감소\nT0 의 위쪽 링크 256개 중 하나 끊김 → 그 T0 를 지나는 위쪽 용량 0.39% 감소"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Diagnose complex distributed systems and networking issues across large heterogeneous compute environments",
+   "short": "여러 종류의 GPU·카드·스위치가 섞인 곳에서, 망 문제인지 다른 문제인지부터 가려낸다.",
+   "why": "논문의 실험 클러스터만 봐도 GB200 + ConnectX-8, AMD MI355, 엔비디아 RTX 6000 이 섞여 있고, 스위치 칩도 엔비디아 Spectrum 과 브로드컴 Tomahawk 5 를 같이 씁니다.[3] 회사는 MRC 이전에는 학습이 왜 멈췄는지 몰라 네트워크 담당자들이 곤란했던 시절이 있었다고 말했습니다.[4]",
+   "actually": {
+    "intro": "진단은 층을 내려가며 좁힙니다.",
+    "items": [
+     "**작업 쪽 증상** — 학습 한 스텝이 느려졌다, 집단 통신이 멈췄다.[4]",
+     "**어느 GPU·어느 평면인가** — 평면끼리 견주고, 느린 노드 하나를 찾는다.[3]",
+     "**어느 층인가** — 물리(광·케이블) → 링크 → 스위치 소프트웨어 → 혼잡 제어 → 호스트(드라이버·CPU) 순으로 좁힌다 {추론}.",
+     "**겉은 멀쩡한 고장** — 설정도 링크도 올라와 있는데 패킷만 안 넘기는 스위치. 제어부와 전달부가 어긋난 경우다.[3]",
+     "**사용률·포화·오류** — 자원마다 세 값을 차례로 보는 USE 방법이 빠뜨림을 줄인다.[30]"
+    ]
+   },
+   "how_far": "망만 보는 것이 아니라 **'망이 아니다'를 증명하는 것**도 이 줄의 일입니다 {추론}. 한 장애를 층별 가설 → 확인 → 배제 순서로 설명할 수 있으면 됩니다.",
+   "refs": [
+    3,
+    4,
+    30
+   ],
+   "study": [
+    "use-method",
+    "openai-mrc-paper",
+    "systems-performance"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience building or operating large-scale networking or distributed systems infrastructure",
+   "short": "대규모 네트워크나 분산 시스템 인프라를 만들거나 운영해 본 경험이 바탕이다.",
+   "why": "이 망은 한 건물에 광 링크 수백만 개 규모라 늘 어딘가가 고장 나 있고, 회사는 광 모듈 안 레이저가 GPU 수보다 한 자릿수 많다고 설명했습니다.[4] 공고는 '네트워킹 또는 분산 시스템'이라고 적어, 망 전문가가 아니어도 큰 분산 시스템을 돌려 본 사람을 열어 두었습니다.[1]",
+   "actually": {
+    "intro": "이 줄은 짧게 읽으면 됩니다.",
+    "items": [
+     "**맞는 경력** — 클라우드·포털·통신사의 데이터센터 망, 슈퍼컴퓨터 센터, 대형 분산 저장소·스케줄러 개발 {추론}.",
+     "**'대규모'의 뜻** — 고장이 예외가 아니라 일상인 규모. 사람 손이 아니라 자동화로 돌아가는 곳 {추론}."
+    ]
+   },
+   "how_far": "공고에 연차는 없습니다.[1] 기본급 범위(아래 연봉)가 같은 조직 운영 자리보다 높아 중견 이상을 뽑는 것으로 보입니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "cloud-native-dc",
+    "openai-podcast-18"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable working close to the hardware/software boundary",
+   "short": "카드·스위치·광 모듈 같은 하드웨어와 그 위 소프트웨어가 만나는 자리를 겁내지 않는다.",
+   "why": "공고는 이 자리를 '하드웨어/소프트웨어 경계 가까이서 성능이 중요한 문제를 푸는 사람'에게 맞는다고 두 번 적었습니다.[1] MRC 자체가 카드(ConnectX-8 등)·스위치 칩·호스트 소프트웨어를 함께 바꾼 일이었습니다.[2][3]",
+   "actually": {
+    "intro": "경계에서 만나는 것들입니다.",
+    "items": [
+     "**카드 펌웨어·드라이버** — 큐·인터럽트·오프로드 설정. 리눅스는 NAPI 로 인터럽트와 폴링을 섞어 수신을 처리한다.[32]",
+     "**스위치 칩 기능** — 패킷 잘라 보내기(트리밍)·ECN 표시처럼 칩이 해 줘야 하는 일. Cumulus 같은 운영체제가 켠다.[3]",
+     "**광 모듈** — 카드 쪽 800G 모듈이 통째로 나가면 그 카드의 모든 평면이 끊긴다.[3]",
+     "**PCIe·NUMA** — 카드가 어느 CPU 소켓 가까이 붙었나. 2021년 OpenAI 는 파드 하나가 노드 전체를 써서 이 경합을 스케줄링에서 고려하지 않았다.[5]"
+    ]
+   },
+   "how_far": "칩을 설계할 필요는 없고, **'이 증상은 펌웨어·드라이버 쪽인가, 내 코드 쪽인가'를 가를 도구**(카운터·로그·벤치마크)를 쓸 줄 알면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    5,
+    32
+   ],
+   "study": [
+    "linux-kernel-networking",
+    "kernel-napi",
+    "openai-mrc-paper"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience with Linux networking, kernel systems, NICs, RDMA, or performance-sensitive infrastructure software",
+   "short": "리눅스 네트워크 스택·커널·네트워크 카드·RDMA 중 하나 이상을 깊이 다뤄 봤다.",
+   "why": "GPU 서버는 리눅스 위에서 돌고, 데이터는 커널 스택(TCP/IP) 또는 커널을 건너뛰는 RDMA 로 카드에 닿습니다.[11][14] 2021년 OpenAI 는 클러스터의 파드 망을 바꾸고, 호스트 iptables 로 트래픽을 세는 등 리눅스 망을 직접 다뤘다고 적었습니다.[5]",
+   "actually": {
+    "intro": "이 줄의 낱말별 '깊이'입니다.",
+    "items": [
+     "**리눅스 망** — 수신 큐를 여러 CPU 에 나누는 RSS·RPS·RFS, 송신의 XPS. 커널 문서에 한 장으로 정리돼 있다.[11]",
+     "**커널** — NAPI 폴링, 소켓 버퍼, iptables/nftables, 네트워크 네임스페이스 {추론}.[32]",
+     "**NIC** — 다중 큐, 오프로드, 펌웨어 카운터 읽기 {추론}.",
+     "**RDMA** — verbs 로 큐 쌍(QP)을 만들고 메모리를 등록해 상대 메모리에 바로 쓴다.[14]"
+    ]
+   },
+   "how_far": "넷 다가 아니라 'or' 입니다.[1] **하나를 골라, 그 경로로 패킷 한 개가 어떻게 지나가는지 처음부터 끝까지 그릴 수** 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    11,
+    14,
+    32
+   ],
+   "study": [
+    "kernel-scaling",
+    "linux-kernel-networking",
+    "rdma-manual"
+   ],
+   "examples": [
+    {
+     "title": "흐름이 적으면 RSS 가 한 CPU 에 몰린다",
+     "body": "RSS 는 흐름마다 해시로 수신 큐 하나를 고릅니다.[11] 큐 4개에 흐름을 나눠 보면, 흐름이 적을수록 가장 바쁜 큐가 평균보다 훨씬 바쁩니다 — 흐름 수가 적은 학습 트래픽이 ECMP 에서 겪는 일과 같은 모양입니다(무작위 해시 흉내, 직접 돌린 출력).[4]",
+     "lang": "python",
+     "code": "import random\nrandom.seed(3)\n# 수신 큐 4개에 흐름을 해시로 나누는 RSS 흉내 — 흐름이 적으면 한 CPU 에 몰린다\nfor flows in (4, 16, 4096):\n    q = [0] * 4\n    for _ in range(flows):\n        q[random.randrange(4)] += 1\n    print(f\"흐름 {flows:5d}개 → 큐별 {q} · 가장 바쁜 큐 = 평균의 {max(q)/(flows/4):.2f}배\")",
+     "output": "흐름     4개 → 큐별 [0, 2, 1, 1] · 가장 바쁜 큐 = 평균의 2.00배\n흐름    16개 → 큐별 [4, 6, 1, 5] · 가장 바쁜 큐 = 평균의 1.50배\n흐름  4096개 → 큐별 [1003, 991, 1082, 1020] · 가장 바쁜 큐 = 평균의 1.06배"
+    }
+   ],
+   "level": {
+    "basic": "리눅스에서 ip·ss·ethtool 로 인터페이스·소켓·카드 카운터를 읽는다 {추론}.",
+    "work": "RSS 큐·IRQ 를 CPU 에 나누고, perftest 로 카드 대 카드 대역폭·지연을 재 튜닝 전후를 비교한다.[11][13]",
+    "team": "MRC 같은 RDMA 전송을 카드·스위치·호스트에 걸쳐 켜고, 평면별 탐침 결과로 고장을 좁힌다.[3]"
+   }
+  },
+  {
+   "section": "qualification",
+   "quote": "Have worked with high-performance networking technologies such as InfiniBand, RoCE, DPDK, or large-scale Ethernet fabrics",
+   "short": "InfiniBand·RoCE·DPDK·대규모 이더넷 패브릭 같은 고성능 망 기술 중 하나는 실제로 써 봤다.",
+   "why": "OpenAI 는 학습망을 이더넷 위에 짓고 그 위에 RoCE 를 넘어선 MRC 를 얹었습니다.[2][4] 그래도 공고가 InfiniBand 를 같이 적은 것은 이 분야 사람 다수가 InfiniBand 에서 RDMA 를 배웠기 때문으로 보입니다 {추론}.",
+   "actually": {
+    "intro": "넷의 차이입니다.",
+    "items": [
+     "**InfiniBand** — 처음부터 RDMA 용으로 만든 망. 링크 단의 흐름 제어로 패킷을 잃지 않는다.[15]",
+     "**RoCE** — 이더넷 위의 RDMA. 보통 PFC 로 무손실을 만들고 DCQCN 으로 속도를 줄인다. MRC 는 PFC 를 끄고 손실을 허용한다.[3][31]",
+     "**DPDK** — 커널을 건너뛰고 사용자 공간에서 폴링 방식 드라이버(PMD)로 패킷을 직접 처리하는 라이브러리.[12]",
+     "**대규모 이더넷 패브릭** — BGP·ECMP 로 길을 찾는 Clos 망. OpenAI 학습망은 여기서 동적 라우팅을 끄고 SRv6 정적 경로를 쓴다.[3][20][21]"
+    ]
+   },
+   "how_far": "넷 중 하나에서 **'왜 커널/스위치의 기본 경로로는 부족했나'**를 숫자로 말할 수 있으면 됩니다 {추론}. 메타가 RoCE 를 운영하며 겪은 일과 OpenAI 의 선택을 비교해 두면 면접에 쓸모 있습니다.[3][18][19]",
+   "refs": [
+    2,
+    3,
+    4,
+    12,
+    15,
+    18,
+    19,
+    20,
+    21,
+    31
+   ],
+   "study": [
+    "dpdk-guide",
+    "meta-roce",
+    "dcqcn-paper",
+    "openai-mrc-paper"
+   ],
+   "flows": [
+    {
+     "caption": "같은 혼잡을 두 방식이 다루는 법",
+     "steps": [
+      "버퍼가 찬다",
+      "기존 RoCE: PFC 로 앞 장비 멈춤 + DCQCN 으로 속도 낮춤",
+      "MRC: 손실 허용, ECN 으로 붐비는 길 피하기",
+      "MRC: 넘치면 몸통 자르고 머리만 보냄(트리밍)",
+      "받는 쪽이 바로 재전송 요청"
+     ]
+    }
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience with datacenter networking, WAN systems, or host networking stacks",
+   "short": "데이터센터 망·장거리 망·서버 쪽 망 스택 중 하나에 경험이 있다.",
+   "why": "업무 2 줄의 세 층을 경력으로 다시 적은 줄입니다.[1] 팀이 WAN·엣지부터 호스트까지 다 맡고, 배경에 따라 배치한다고 적었습니다.[1]",
+   "actually": {
+    "intro": "층마다 보는 경력입니다.",
+    "items": [
+     "**데이터센터 망** — Clos·eBGP·ECMP 설계·운영.[20]",
+     "**WAN** — 데이터센터끼리·클라우드와 잇는 회선 개통·BGP 피어링. 같은 조직 WAN 공고는 통신사 회선 개통과 장애 격리를 맡긴다.[7]",
+     "**호스트 스택** — 커널 망, 카드 드라이버, RDMA, 파드 망(CNI).[5][11]"
+    ]
+   },
+   "how_far": "'or' 이므로 **한 층의 깊이**가 기준입니다 {추론}. 다른 두 층은 용어와 경계만 알아도 됩니다.",
+   "refs": [
+    1,
+    5,
+    7,
+    11,
+    20
+   ],
+   "study": [
+    "rfc7938",
+    "cloud-native-dc",
+    "kernel-scaling"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy debugging complex systems and performance bottlenecks across multiple layers of the stack",
+   "short": "여러 층을 오가며 복잡한 고장과 성능 병목을 파는 일을 즐긴다.",
+   "why": "GPT-4.5 를 만든 시스템 쪽 사람들은 같은 모델이라도 연산·메모리·네트워크 균형을 옮겨 짤 수 있어 '무엇이 병목'이라 한마디로 말할 수 없다고 했습니다.[33] 회사는 MRC 이전에 학습이 왜 멈췄는지 몰라 곤란했던 시절을 이야기했습니다.[4]",
+   "actually": {
+    "intro": "여러 층을 오가는 예입니다.",
+    "items": [
+     "**학습 → 통신** — 한 스텝이 느려지면 집단 통신 시간부터 잰다(nccl-tests 로 기준값).[16]",
+     "**통신 → 망** — 평면별 지표와 탐침으로 어느 링크인지.[3]",
+     "**망 → 호스트** — 카드 큐·CPU 인터럽트가 한 코어에 몰렸나.[11]",
+     "**호스트 → 하드웨어** — 광 모듈 진단값, 카드 펌웨어 카운터 {추론}."
+    ]
+   },
+   "how_far": "'즐긴다'는 면접에서 **실제로 판 장애 하나를 층별로 이야기하는 것**으로 확인됩니다 {추론}.",
+   "refs": [
+    3,
+    4,
+    11,
+    16,
+    33
+   ],
+   "study": [
+    "use-method",
+    "systems-performance"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable writing production software in languages such as C++, Python, or Go",
+   "short": "C++·파이썬·Go 중 하나로 실제 운영에 쓰이는 코드를 쓸 수 있다.",
+   "why": "이 자리는 운영 엔지니어가 아니라 소프트웨어 엔지니어 공고입니다 — 같은 조직의 망 운영 공고는 파이썬 자동화를 요구하는 데 그쳤습니다.[1][6]",
+   "actually": {
+    "intro": "언어별로 맞는 자리입니다.",
+    "items": [
+     "**C++** — 카드·호스트 쪽 성능이 중요한 코드, RDMA verbs·DPDK 같은 C API 를 감싸는 일 {추론}.[12][14]",
+     "**Go** — 장비 수천 대에 붙는 에이전트·수집기·제어 서비스. gNMI 도구 다수가 Go 로 되어 있다 {추론}.",
+     "**파이썬** — 자동화·분석·검증 스크립트 {추론}."
+    ]
+   },
+   "how_far": "'production' 은 **테스트·리뷰·배포·모니터링이 붙은 코드**를 뜻합니다 {추론}. 세 언어 중 하나로 서비스를 운영해 본 경험이면 되고, 나머지는 들어가서 배워도 됩니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    12,
+    14
+   ],
+   "study": [
+    "rdma-manual",
+    "dpdk-guide"
+   ],
+   "level": {
+    "basic": "파이썬으로 장비 API·로그를 다뤄 표를 만든다 {추론}.",
+    "work": "Go 또는 C++ 로 노드마다 도는 에이전트(탐침·수집)를 테스트와 함께 배포한다 {추론}.",
+    "team": "Clustermapper 처럼 모든 노드에서 1ms 마다 경로를 탐침하는 코드와 그 결과를 쓰는 판정기.[3]"
+   }
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong systems fundamentals across networking, operating systems, distributed systems, or infrastructure engineering",
+   "short": "네트워크·운영체제·분산 시스템 기본기가 탄탄하다.",
+   "why": "공고는 문제 범위를 저수준 시스템 소프트웨어·분산 인프라·프로토콜·관측·성능·자동화까지 넓게 적었습니다.[1] 넓은 범위에서 처음 보는 문제를 풀려면 도구보다 원리가 남습니다 {추론}.",
+   "actually": {
+    "intro": "면접에서 자주 걸리는 원리입니다 {추론}.",
+    "items": [
+     "**네트워크** — TCP 흐름·혼잡 제어, ECMP 해시, BGP 수렴.[20]",
+     "**운영체제** — 인터럽트와 폴링, 메모리 고정(RDMA 등록), 스케줄링.[14][32]",
+     "**분산 시스템** — 집단 통신(all-reduce)의 꼴, 가장 느린 참가자가 전체를 정하는 이유.[4][16]",
+     "**인프라** — 고장 범위, 카나리 배포, 관측.[24]"
+    ]
+   },
+   "how_far": "원리를 **작은 계산으로 보일 수** 있으면 됩니다 — 예: 평면 수에 따른 고장 영향(업무 8 예시) {추론}.",
+   "refs": [
+    1,
+    4,
+    14,
+    16,
+    20,
+    24,
+    32
+   ],
+   "study": [
+    "netbook-ko",
+    "systems-performance",
+    "linux-kernel-networking"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are motivated by building infrastructure that directly accelerates frontier AI research and deployment",
+   "short": "최신 AI 연구와 배포를 직접 빠르게 하는 인프라를 만드는 데서 동기를 얻는다.",
+   "why": "회사는 MRC 덕분에 최근 프런티어 모델 학습 중 T1 스위치 네 대를 재부팅하면서도 학습 팀과 맞춰 볼 필요가 없었다고 밝혔습니다.[2] 망을 고친 결과가 곧 연구 속도로 이어진다는 뜻입니다 {추론}.",
+   "actually": {
+    "intro": "이 줄은 짧게 읽으면 됩니다.",
+    "items": [
+     "**성과의 모양** — 학습이 멈춘 시간이 줄었다, 같은 GPU 로 더 빨리 돌았다 {추론}.",
+     "**공개된 결과** — 회사는 MRC 명세를 OCP 에 공개해 다른 회사도 쓸 수 있게 했다.[22]"
+    ]
+   },
+   "how_far": "지원서에는 **'내 일이 누구의 무엇을 얼마나 빠르게 했나'**를 숫자로 적는 것이 이 줄에 답하는 방법입니다 {추론}.",
+   "refs": [
+    2,
+    22
+   ],
+   "study": [
+    "openai-mrc-blog",
+    "openai-podcast-18"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "카드·드라이버·스위치까지 내려가 성능 문제를 파는 게 즐거운 개발자[1]",
+   "운영 일을 코드(자동화·판정기·탐침)로 바꾸는 데서 보람을 느끼는 사람[1][3]",
+   "세계에서 가장 큰 축에 드는 AI 학습망의 설계와 운영을 같이 보고 싶은 사람[2][4]"
+  ],
+  "hard": [
+   "호스트·패브릭·WAN 중 어디에 배치될지는 배경에 따라 정해진다 — 한 곳만 원하면 미리 물어야 한다[1]",
+   "망 경력이 아니라 소프트웨어 실력(C++·파이썬·Go 운영 코드)을 함께 본다[1]",
+   "근무지는 샌프란시스코 — 한국 원격은 공고에 없다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "800G 카드를 100G × 8 평면으로 쪼갰을 때, 카드 포트 하나·T0 위쪽 링크 하나·카드 광 모듈 하나가 나가면 각각 몇 %가 줄어드나요?",
+   "a": "다중 평면의 고장 범위와 남은 단일 고장점.[3]"
+  },
+  {
+   "q": "스위치가 켜져 있고 BGP 도 살아 있는데 패킷만 안 넘깁니다. 어떻게 알아채고, 어디까지 자동으로 고치게 하겠습니까?",
+   "a": "제어부와 전달부의 어긋남, 데이터 평면 탐침, 자동 조치의 선.[3]"
+  },
+  {
+   "q": "all-reduce 가 느리다는 보고를 받았습니다. busbw 를 어떻게 읽고, 망 문제인지 아닌지 어떻게 가르나요?",
+   "a": "nccl-tests busbw 와 링크 속도 비교, 층별 배제.[16][30]"
+  },
+  {
+   "q": "RoCE 망에서 PFC 를 켜면 무엇이 좋아지고 무엇이 나빠지나요? MRC 는 왜 손실을 허용했나요?",
+   "a": "무손실 대 손실 허용, head-of-line 막힘, 패킷 트리밍.[3][18][31]"
+  },
+  {
+   "q": "흐름이 몇 개 안 되는 트래픽에서 ECMP·RSS 가 한쪽에 몰리는 이유와 줄이는 법은?",
+   "a": "흐름 해시 충돌과 패킷 흩뿌리기.[3][4][11]"
+  },
+  {
+   "q": "새 노드를 학습에 내주기 전 준비 기준을 직접 정한다면 무엇을, 어떤 순서로 재겠습니까?",
+   "a": "포트·탐침·대역폭 시험과 대기 표시(taint).[3][5]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Core Network Engineering",
+   "url": "https://jobs.ashbyhq.com/openai/1fec5ecd-5b7b-45bc-bc8c-ac7184565551",
+   "kind": "posting",
+   "date": "2026-05-06",
+   "note": "Scaling › Compute. 팀 소개(WAN·엣지·데이터센터·호스트/xPU 망 전부)·업무·이런 사람, 기본급 $230K~$342K + 주식(채용 게시판 급여 API), 근무지 샌프란시스코"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI · Supercomputer networking to accelerate large scale AI training (MRC)",
+   "url": "https://openai.com/index/mrc-supercomputer-networking",
+   "kind": "company",
+   "date": "2026-05-05",
+   "note": "MRC·다중 평면·정적 SRv6, 애빌린(OCI)·Fairwater 배치, T1 재부팅 사례, 공동 개발 회사"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 외 · Resilient AI Supercomputer Networking using MRC and SRv6 (논문)",
+   "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "토폴로지 계산, 운영 장, Clustermapper 탐침, 실험 클러스터 구성, 실제 장애 사례"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI Podcast Ep.18 · Why AI needs a new kind of supercomputer network",
+   "url": "https://www.youtube.com/watch?v=TiW96H5HmAw",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "코어 네트워킹 팀 Mark Handley·워크로드 시스템 팀 Greg Steinbrecher. 동기식 학습과 P100, 이더넷 선택, 고장률, 현장 공사 중 운영. 대본 내용은 같은 회사 풀이(openai-network-operations-ai-networking)에서 읽은 것을 다시 씀"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI · Scaling Kubernetes to 7,500 nodes",
+   "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/",
+   "kind": "company",
+   "date": "2021-01-25",
+   "note": "NVLink·GPUDirect, 전 구간 대역폭(full bisection), Flannel → 기본 파드 망(약 20만 IP), iptables 표시로 트래픽 계량, preflight taint, 파드 트래픽 조절은 미해결"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 채용 · Network Operations Engineer, AI Networking",
+   "url": "https://openai.com/careers/network-operations-engineer-ai-networking-san-francisco/",
+   "kind": "posting",
+   "date": "2026-09-15",
+   "note": "같은 Compute 조직 망 운영 자리, $157K~$302K, 미국 근무자 복지 목록"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI 채용(Ashby) · Network Infrastructure Engineer, Global Network Infra (WAN)",
+   "url": "https://jobs.ashbyhq.com/openai/9f7371c4-e306-4a45-a400-aa2843fabd85",
+   "kind": "posting",
+   "date": "2026-10-29",
+   "note": "같은 조직 WAN 자리, 회선 개통·장애 격리, $199K~$344K"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Compute Infrastructure",
+   "url": "https://jobs.ashbyhq.com/openai/ca300a6d-a2a7-4580-aad7-323fbdfee7b1",
+   "kind": "posting",
+   "note": "같은 조직 일괄 채용 — Core Network 를 여섯 팀 중 하나로 나열, $230K~$405K"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI · Data Processing Addendum(회사 주소)",
+   "url": "https://openai.com/policies/data-processing-addendum/",
+   "kind": "company"
+  },
+  {
+   "n": 10,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 한다(2023-01-01 시행)"
+  },
+  {
+   "n": 11,
+   "title": "Linux 커널 문서 · Scaling in the Linux Networking Stack",
+   "url": "https://docs.kernel.org/networking/scaling.html",
+   "kind": "reference",
+   "note": "RSS·RPS·RFS·XPS"
+  },
+  {
+   "n": 12,
+   "title": "DPDK Programmer's Guide · Overview",
+   "url": "https://doc.dpdk.org/guides/prog_guide/overview.html",
+   "kind": "reference",
+   "note": "EAL·폴링 방식 드라이버(PMD)"
+  },
+  {
+   "n": 13,
+   "title": "linux-rdma · perftest",
+   "url": "https://github.com/linux-rdma/perftest",
+   "kind": "reference",
+   "note": "ib_write_bw·ib_send_lat 등 RDMA 대역폭·지연 측정 도구"
+  },
+  {
+   "n": 14,
+   "title": "NVIDIA · RDMA Aware Networks Programming User Manual",
+   "url": "https://docs.nvidia.com/networking/display/rdmaawareprogrammingv17",
+   "kind": "reference",
+   "note": "verbs API·큐 쌍·메모리 등록"
+  },
+  {
+   "n": 15,
+   "title": "InfiniBand Trade Association · About InfiniBand",
+   "url": "https://www.infinibandta.org/about-infiniband/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "NVIDIA nccl-tests · PERFORMANCE.md",
+   "url": "https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md",
+   "kind": "reference",
+   "note": "algbw·busbw 정의, all-reduce 보정 2(n−1)/n"
+  },
+  {
+   "n": 17,
+   "title": "NVIDIA · NCCL User Guide",
+   "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Meta Engineering · RoCE networks for distributed AI training at scale",
+   "url": "https://engineering.fb.com/2024/08/05/data-center-engineering/roce-network-distributed-ai-training-at-scale/",
+   "kind": "reference",
+   "date": "2024-08-05"
+  },
+  {
+   "n": 19,
+   "title": "Meta · RDMA over Ethernet for Distributed AI Training at Meta Scale (SIGCOMM 2024)",
+   "url": "https://engineering.fb.com/wp-content/uploads/2024/08/sigcomm24-final246.pdf",
+   "kind": "reference",
+   "date": "2024-08"
+  },
+  {
+   "n": 20,
+   "title": "RFC 7938 · Use of BGP for Routing in Large-Scale Data Centers",
+   "url": "https://www.rfc-editor.org/rfc/rfc7938",
+   "kind": "reference",
+   "date": "2016-08"
+  },
+  {
+   "n": 21,
+   "title": "RFC 8986 · Segment Routing over IPv6 (SRv6) Network Programming",
+   "url": "https://www.rfc-editor.org/rfc/rfc8986",
+   "kind": "reference",
+   "date": "2021-02"
+  },
+  {
+   "n": 22,
+   "title": "Open Compute Project · Multipath Reliable Connection Specification 1.0",
+   "url": "https://www.opencompute.org/documents/ocp-mrc-1-0-pdf",
+   "kind": "reference",
+   "date": "2026-05"
+  },
+  {
+   "n": 23,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Google SRE Workbook · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "OpenConfig · gRPC Network Management Interface (gNMI) 명세",
+   "url": "https://github.com/openconfig/reference/blob/master/rpc/gnmi/gnmi-specification.md",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "containerlab · 컨테이너 네트워크 실습 환경",
+   "url": "https://containerlab.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Batfish · 오픈소스 네트워크 설정 분석 도구",
+   "url": "https://batfish.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference",
+   "note": "자원마다 사용률·포화·오류"
+  },
+  {
+   "n": 31,
+   "title": "Microsoft Research · Congestion Control for Large-Scale RDMA Deployments (DCQCN, SIGCOMM 2015)",
+   "url": "https://www.microsoft.com/en-us/research/publication/congestion-control-for-large-scale-rdma-deployments/",
+   "kind": "reference",
+   "date": "2015-08"
+  },
+  {
+   "n": 32,
+   "title": "Linux 커널 문서 · NAPI",
+   "url": "https://docs.kernel.org/networking/napi.html",
+   "kind": "reference",
+   "note": "인터럽트와 폴링을 섞는 수신 처리"
+  },
+  {
+   "n": 33,
+   "title": "OpenAI · Pre-Training GPT-4.5 (영상)",
+   "url": "https://www.youtube.com/watch?v=6nJZopACRuQ",
+   "kind": "company",
+   "note": "병목은 한마디로 말할 수 없다는 시스템 쪽 발언 — 같은 회사 풀이(openai-compute-infrastructure-swe)에서 대본을 읽은 내용을 다시 씀"
+  }
+ ],
+ "caveat": "이 팀의 내부 도구·코드·준비 기준 숫자는 공개되지 않아, 회사가 낸 MRC 글·논문·팟캐스트와 2021년 쿠버네티스 글로 '이 망이 어떻게 생겼고 무엇이 고장 나나'를 보이고, 호스트 망·RDMA·DPDK·측정 방법은 리눅스 커널·NVIDIA·DPDK·메타 공개 문서로 '보통 이런 것'을 보였습니다. 쿠버네티스 글은 2021년 기준이라 지금 구성과 다를 수 있습니다. 팟캐스트·GPT-4.5 영상의 내용은 같은 회사의 다른 풀이에서 대본을 읽은 것을 다시 썼습니다. 예시 코드의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "openai-mrc-blog",
+   "title": "Supercomputer networking to accelerate large scale AI training",
+   "by": "OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/mrc-supercomputer-networking",
+   "why": "이 팀이 만든 망과 프로토콜을 회사 말로. 지원 전 첫 읽을거리."
+  },
+  {
+   "id": "openai-podcast-18",
+   "title": "OpenAI Podcast Ep.18 · Why AI needs a new kind of supercomputer network",
+   "by": "OpenAI · 2026",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=TiW96H5HmAw",
+   "why": "코어 네트워킹 팀 사람이 직접 말하는 37분 — 왜 꼬리(P100)를 보는지, 왜 이더넷인지. 면접 대화의 바탕."
+  },
+  {
+   "id": "openai-mrc-paper",
+   "title": "Resilient AI Supercomputer Networking using MRC and SRv6",
+   "by": "OpenAI·Microsoft·AMD·Broadcom·NVIDIA · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+   "why": "토폴로지·고장 범위 계산과 운영 장. 업무 4·6·8 줄의 회사 실례가 다 여기 있다."
+  },
+  {
+   "id": "ocp-mrc",
+   "title": "Multipath Reliable Connection Specification 1.0",
+   "by": "Open Compute Project · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.opencompute.org/documents/ocp-mrc-1-0-pdf",
+   "why": "MRC 패킷 형식·경로 관리의 원문. '프로토콜을 운영화한다'는 줄을 깊게 팔 때."
+  },
+  {
+   "id": "openai-k8s-7500",
+   "title": "Scaling Kubernetes to 7,500 nodes",
+   "by": "OpenAI · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/",
+   "why": "호스트 쪽 망(파드 망·iptables 계량)과 preflight 준비 기준의 회사 실례."
+  },
+  {
+   "id": "netbook-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 외",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "L2·L3·라우팅을 한국어로. 기본기 줄의 바닥."
+  },
+  {
+   "id": "linux-kernel-networking",
+   "title": "Linux Kernel Networking: Implementation and Theory",
+   "by": "Rami Rosen · Apress · 2014",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://link.springer.com/book/10.1007/978-1-4302-6197-1",
+   "why": "커널 안에서 패킷이 지나는 길(수신·라우팅·netfilter)과 InfiniBand 장까지. 리눅스 망 줄을 깊게."
+  },
+  {
+   "id": "systems-performance",
+   "title": "Systems Performance, 2판",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "why": "여러 층을 오가며 병목을 찾는 방법론과 리눅스 도구. 진단·성능 줄 전체에."
+  },
+  {
+   "id": "cloud-native-dc",
+   "title": "Cloud Native Data Center Networking",
+   "by": "Dinesh G. Dutt · O'Reilly · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/cloud-native-data/9781492045595/",
+   "why": "Clos 패브릭·데이터센터 BGP·자동화를 운영자 눈으로. 토폴로지·용량 줄에."
+  },
+  {
+   "id": "rfc7938",
+   "title": "RFC 7938 · Use of BGP for Routing in Large-Scale Data Centers",
+   "by": "IETF · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.rfc-editor.org/rfc/rfc7938",
+   "why": "보통의 데이터센터가 길을 찾는 법. OpenAI 가 그걸 끈 이유를 이해하는 출발점."
+  },
+  {
+   "id": "kernel-scaling",
+   "title": "Scaling in the Linux Networking Stack",
+   "by": "Linux 커널 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.kernel.org/networking/scaling.html",
+   "why": "RSS·RPS·RFS·XPS — 호스트 망 성능 튜닝의 첫 장."
+  },
+  {
+   "id": "kernel-napi",
+   "title": "NAPI",
+   "by": "Linux 커널 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://docs.kernel.org/networking/napi.html",
+   "why": "카드 드라이버가 인터럽트와 폴링을 섞는 법. 하드웨어/소프트웨어 경계 줄에."
+  },
+  {
+   "id": "dpdk-guide",
+   "title": "DPDK Programmer's Guide",
+   "by": "DPDK 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://doc.dpdk.org/guides/prog_guide/overview.html",
+   "why": "커널을 건너뛰는 패킷 처리의 구조(EAL·PMD). DPDK 요건에."
+  },
+  {
+   "id": "rdma-manual",
+   "title": "RDMA Aware Networks Programming User Manual",
+   "by": "NVIDIA 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/networking/display/rdmaawareprogrammingv17",
+   "why": "verbs·큐 쌍·메모리 등록을 예제 코드로. RDMA 줄과 C++ 줄에."
+  },
+  {
+   "id": "perftest",
+   "title": "perftest",
+   "by": "linux-rdma",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/linux-rdma/perftest",
+   "why": "카드 대 카드 RDMA 대역폭·지연을 재는 표준 도구. 준비 기준·튜닝 전후 비교에."
+  },
+  {
+   "id": "nccl-tests",
+   "title": "nccl-tests · PERFORMANCE.md",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md",
+   "why": "algbw·busbw 를 왜 나눠 보는지. GPU 집단 통신 성능을 링크 속도와 견주는 법."
+  },
+  {
+   "id": "meta-roce",
+   "title": "RoCE networks for distributed AI training at scale",
+   "by": "Meta Engineering · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://engineering.fb.com/2024/08/05/data-center-engineering/roce-network-distributed-ai-training-at-scale/",
+   "why": "다른 회사가 PFC·DCQCN·ECMP 로 학습망을 돌린 경험. MRC 와 견줄 기준."
+  },
+  {
+   "id": "dcqcn-paper",
+   "title": "Congestion Control for Large-Scale RDMA Deployments (DCQCN)",
+   "by": "Yibo Zhu 외 · Microsoft Research · SIGCOMM 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.microsoft.com/en-us/research/publication/congestion-control-for-large-scale-rdma-deployments/",
+   "why": "RoCE 혼잡 제어의 원 논문."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "why": "자원마다 사용률·포화·오류를 보는 점검표. 여러 층 진단 줄에."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Site Reliability Engineering · 6장 Monitoring Distributed Systems",
+   "by": "Google · O'Reilly · 2016 (무료 공개)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "why": "무엇을 재고 언제 사람(또는 자동 조치)을 부르나. 관측 줄에."
+  },
+  {
+   "id": "sre-canary",
+   "title": "The Site Reliability Workbook · Canarying Releases",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "why": "일부에 먼저 내보내 보고 넓히는 법. 업그레이드 자동화 줄에."
+  },
+  {
+   "id": "gnmi-spec",
+   "title": "gRPC Network Management Interface (gNMI) Specification",
+   "by": "OpenConfig",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/openconfig/reference/blob/master/rpc/gnmi/gnmi-specification.md",
+   "why": "스위치 값을 구독해 받는 표준. 관측 도구를 만들 때."
+  },
+  {
+   "id": "prometheus",
+   "title": "Prometheus 문서 · Overview",
+   "by": "Prometheus 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "why": "시계열 수집·질의·알람의 구조."
+  },
+  {
+   "id": "containerlab",
+   "title": "containerlab",
+   "by": "containerlab 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://containerlab.dev/",
+   "why": "노트북에서 스위치 여러 대로 Clos 망을 띄워 자동화·고장을 연습한다."
+  },
+  {
+   "id": "batfish",
+   "title": "Batfish",
+   "by": "Batfish 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://batfish.org/",
+   "why": "설정을 넣기 전에 경로를 분석. 설정 관리·검증 자동화 줄에."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "망과 운영체제 바닥",
+   "time": "3~4주",
+   "goal": "L2·L3·BGP·ECMP 와 커널 수신 경로(인터럽트·NAPI·RSS)를 그림으로 설명할 수 있다.",
+   "resources": [
+    "netbook-ko",
+    "rfc7938",
+    "kernel-scaling",
+    "kernel-napi"
+   ],
+   "task": "containerlab 으로 스파인 2·리프 4 Clos 를 띄워 eBGP 를 맺고, 리눅스 호스트 둘 사이에 흐름 수를 바꿔 가며 iperf 를 돌려 RSS 큐별 패킷 수(ethtool -S)를 표로 남긴다."
+  },
+  {
+   "title": "RDMA 와 집단 통신 재기",
+   "time": "3주",
+   "goal": "RDMA verbs 의 큐 쌍·메모리 등록을 설명하고, perftest·nccl-tests 결과를 링크 속도와 견줘 읽는다.",
+   "resources": [
+    "rdma-manual",
+    "perftest",
+    "nccl-tests",
+    "meta-roce",
+    "dcqcn-paper"
+   ],
+   "task": "RDMA 카드가 없으면 Soft-RoCE(rxe)로 리눅스 두 대에 ib_write_bw·ib_send_lat 를 돌리고, 메시지 크기별 대역폭 곡선과 업무 5 예시의 busbw 계산을 한 장에 정리한다."
+  },
+  {
+   "title": "고성능 패킷 처리와 하드웨어 경계",
+   "time": "2~3주",
+   "goal": "커널 경로와 DPDK·RDMA 같은 우회 경로의 차이를 숫자로 말할 수 있다.",
+   "resources": [
+    "dpdk-guide",
+    "linux-kernel-networking",
+    "systems-performance"
+   ],
+   "task": "DPDK testpmd 를 가상 장치로 띄워 패킷 전달률을 재고, 같은 일을 커널 경로로 했을 때의 CPU 사용률과 나란히 둔다(USE 표로)."
+  },
+  {
+   "title": "준비 기준·관측·자동 조치",
+   "time": "3주",
+   "goal": "노드 인수 판정기와 평면 비교 알람을 코드로 만들고, 자동 조치의 선을 그을 수 있다.",
+   "resources": [
+    "openai-k8s-7500",
+    "sre-monitoring",
+    "sre-canary",
+    "gnmi-spec",
+    "prometheus",
+    "batfish"
+   ],
+   "task": "1단계 실습망의 카운터를 Prometheus 로 모아, 업무 6 예시 같은 인수 판정기와 업무 4 예시 같은 평면 비교 알람을 Go 또는 파이썬 서비스로 만들고 테스트를 붙인다. 설정 변경은 Batfish 검사를 통과해야 넣게 한다."
+  },
+  {
+   "title": "이 회사의 망 읽기",
+   "time": "1~2주",
+   "goal": "MRC 글·논문·팟캐스트로 면접 질문에 회사 사례로 답할 수 있다.",
+   "resources": [
+    "openai-mrc-blog",
+    "openai-podcast-18",
+    "openai-mrc-paper",
+    "ocp-mrc"
+   ],
+   "task": "논문의 토폴로지 계산(평면 수·고장 범위)을 업무 8 예시처럼 다시 해 보고, MRC 와 기존 RoCE 의 혼잡 처리 차이를 한 장 그림으로 그린다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $230K ~ $342K + 주식**이 적혀 있다 — 같은 Compute 조직의 망 운영($157K~$302K)·WAN($199K~$344K) 자리보다 하한이 높고, 조직 일괄 개발 채용과 하한이 같다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $230,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판 급여 정보. 주식(equity)은 금액 없이 '제공'으로만 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $342,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 범위 상한 [1]"
+   },
+   {
+    "label": "같은 조직 Software Engineer, Compute Infrastructure",
+    "value": "연 $230,000 ~ $405,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Core Network 를 포함한 여섯 팀 일괄 채용 [8]"
+   },
+   {
+    "label": "같은 조직 Network Infrastructure Engineer (WAN)",
+    "value": "연 $199,000 ~ $344,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "세계 백본·회선 개통 [7]"
+   },
+   {
+    "label": "같은 조직 Network Operations Engineer",
+    "value": "연 $157,000 ~ $302,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "데이터센터 망 운영, 5년 이상 [6]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 숫자가 공개됐다 [10]. 범위는 미국 근무 기준 기본급이고 주식은 따로라 총보상은 더 크다 [1]. 비교 줄은 모두 같은 회사의 공고 표기 기본급이다 [6][7][8]. 이 공고는 연차를 적지 않아 범위가 어느 등급에 맞는지는 알 수 없다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·성과급",
+    "detail": "주식, 자격이 되는 직원에게 성과 보너스"
+   },
+   {
+    "name": "보험",
+    "detail": "본인·가족 의료·치과·안과 보험, 회사가 HSA 적립"
+   },
+   {
+    "name": "세전 계좌",
+    "detail": "의료비 FSA·부양가족 돌봄 FSA·통근(주차·대중교통) 계좌"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k), 회사 매칭"
+   },
+   {
+    "name": "육아·돌봄 휴직",
+    "detail": "출산 부모 최대 24주·비출산 부모 최대 20주 유급 육아휴직, 최대 8주 유급 의료·돌봄 휴가"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제직(exempt)은 자율 유급휴가, 비면제직은 연 최대 15일"
+   },
+   {
+    "name": "공휴일",
+    "detail": "유급 공휴일 13일 이상, 회사 전체 휴무 며칠, 유급 병가"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강·웰니스 지원"
+   },
+   {
+    "name": "생명·장애 보장",
+    "detail": "회사 부담 기본 생명보험·장애 보장"
+   },
+   {
+    "name": "학습",
+    "detail": "연간 학습·성장 지원금"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실 매일 식사, 해당 시 식사 배달 크레딧"
+   },
+   {
+    "name": "이주",
+    "detail": "자격이 되면 이주(relocation) 지원"
+   }
+  ],
+  "note": "이 공고의 채용 게시판 본문에는 복지 목록이 없어, 같은 Compute 조직 미국 공고의 회사 채용 페이지 목록을 옮겼다(2026년, 미국 근무자 기준) [6]. 금액 한도는 적혀 있지 않다."
+ },
+ "location": {
+  "name": "OpenAI 샌프란시스코 본사",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 근무지는 샌프란시스코다 [1]. 주소는 회사 법률 문서(데이터 처리 부속서)에 적힌 회사 주소이고 [9], 이 팀 자리가 이 건물인지는 공고에 없다 {추론}. 망이 있는 곳은 텍사스 애빌린(OCI)·마이크로소프트 Fairwater 등이다 [2]."
+ }
+}
