@@ -1,0 +1,1153 @@
+{
+ "id": "spacex-starmind-materials-engineer",
+ "company": "SpaceX",
+ "role": "Materials Engineer, AI Satellites",
+ "team": "Starmind(AI 위성) 탑재체 — 궤도 데이터센터의 연산 전자 장비·메모리·네트워크를 설계하는 팀의 재료 엔지니어",
+ "jobs": [
+  "ats-greenhouse:spacex:8645074002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "우주에서 태양광으로 AI 연산을 돌리는 위성 무리 스타민드의 **AI 칩 패키지·냉각 장치·방열판에 들어가는 재료와 공정**을 고르고, 시험하고, 공급망과 양산까지 끌고 가는 자리입니다 — 그중에서도 칩 열을 건네는 **TIM(열 전달 재료)**이 중심입니다.[1][3]",
+  "env": "텍사스 배스트롭(Bastrop) 사업장입니다.[1] 같은 팀 열 공고는 연산 탑재체가 수백 kW 의 열을 낸다고 했고[4], 첫 위성 AI1 은 평균 120kW·액체 방열판 110m² 로 알려졌습니다.[7]",
+  "oneline": "소프트웨어가 아니라 **반도체 패키지 재료·공정 엔지니어 자리**입니다. 연수 조건 없는 초급 자리(선임판은 5년)지만 마이크로전자 소자 경험과 ITAR(미국 수출 통제) 신분 조건이 문을 엽니다.[1][2]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Rapidly develop high-reliability microelectronics packages, cooling systems, and radiator hardware for satellites.",
+   "short": "위성의 AI 칩 묶음(패키지)·냉각 장치·방열판을 빨리, 그러나 우주에서 오래 버티게 만드는 일.",
+   "why": "스타민드 위성은 우주에서 태양광으로 AI 연산을 돌리고, 회사는 이를 위해 연산 하드웨어·태양 전지·방열판(radiator)이 극한 환경에서 버텨야 한다고 적었습니다.[1] 같은 팀 열 공고는 연산 탑재체가 수백 kW 의 열을 내고, 이 열을 거대한 펼침형 방열판으로 우주에 버리는 것이 한계라고 밝혔습니다.[4] 첫 위성 AI1 은 평균 120kW 연산에 액체 방열판 110m² 로 알려졌습니다.[7]",
+   "actually": {
+    "items": [
+     "**마이크로전자 패키지** — 칩을 기판에 붙이고 전기·열 길을 내 주는 묶음입니다. 칩 → 접합(범프·땜납) → 패키지 기판 → 보드 순서로 층이 쌓입니다.[10]",
+     "**냉각 장치** — 칩 위에 열을 옮기는 재료(TIM)·덮개·냉각판(cold plate)을 얹고, 액체가 열을 방열판까지 나릅니다.[4]",
+     "**방열판** — 우주에는 공기가 없어 열을 **복사**(빛으로 내보내기)로만 버립니다. 그래서 표면 코팅의 방사율이 중요합니다.[20]",
+     "**재료 엔지니어의 몫** — 각 층의 재료와 만드는 공정을 고르고, 그 재료가 온도 변화·진공·방사선에서 버티는지 확인합니다.[1][20] {추론}",
+     "**빨리(rapidly)** — 첫 시제품이 2027년 초로 알려져 일정이 짧습니다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "120kW 를 버리려면 방열판이 얼마나 넓어야 하나",
+     "body": "슈테판-볼츠만 법칙(복사로 버리는 열 = 방사율 × 상수 × 면적 × 온도⁴)에 가상의 값을 넣은 첫 계산입니다(직접 돌린 출력). 방열판이 뜨거울수록 좁아도 되지만, 그러려면 칩과 방열판 사이 온도 차를 줄여야 합니다 — 그 사이를 채우는 것이 패키지·TIM·냉각판입니다 {추론}. 실제로는 햇빛·지구 복사와 양면 방열을 같이 따집니다.[20][21]",
+     "lang": "python",
+     "code": "sigma = 5.670374419e-8                # 슈테판-볼츠만 상수\nQ, eps = 120e3, 0.90                   # 버릴 열 120 kW, 방사율 0.9\nfor Tc in (20, 50, 80):\n    T = Tc + 273.15\n    A = Q / (eps * sigma * T**4)       # 우주(0 K)로만 내보내고 햇빛은 무시\n    print(f\"radiator {Tc:3d} C -> {A:6.1f} m^2 radiating area\")\n# radiator  20 C ->  318.4 m^2 radiating area\n# radiator  50 C ->  215.6 m^2 radiating area\n# radiator  80 C ->  151.2 m^2 radiating area"
+    }
+   ],
+   "how_far": "패키지 한 층, 냉각 경로 한 칸을 맡아 재료를 고르고 시험해 '이 재료로 간다'를 숫자로 말할 수 있으면 됩니다 {추론}. 열 해석은 같은 팀 열 엔지니어가, 기구 설계는 기계 엔지니어가 맡습니다.[4][5]",
+   "refs": [
+    1,
+    4,
+    5,
+    7,
+    10,
+    20,
+    21
+   ],
+   "study": [
+    "seo-pkg",
+    "tummala",
+    "nasa-ptceg"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the full lifecycle of materials specification, validation, and process development— including device modeling, characterization of performance metrics, and materials failure analysis.",
+   "short": "재료 규격을 쓰고, 그 재료가 맞는지 확인하고, 만드는 공정을 세우고, 고장 나면 원인을 캐는 일을 처음부터 끝까지 맡는 일.",
+   "why": "같은 회사 배스트롭의 전자 재료 공고에도 거의 같은 문장(장비·재료 규격 → 검증 → 공정 개발, 소자 모델링·성능 측정·고장 분석)이 있습니다.[9] 회사가 재료 엔지니어에게 '고르고 끝'이 아니라 양산·고장까지 맡기는 방식으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**규격(specification)** — 재료가 지켜야 할 숫자(열전도도·두께·순도·접착력·탈가스)를 문서로 적습니다.[11][13]",
+     "**검증(validation)** — 시편을 만들어 그 숫자를 재고, 온도 순환 같은 신뢰성 시험을 돌립니다.[18]",
+     "**소자 모델링** — 열·응력을 시뮬레이션해 재료가 버틸지 미리 봅니다. 실리콘과 구리처럼 늘어나는 정도(열팽창 계수)가 다른 재료가 붙어 있으면 온도가 바뀔 때 휘거나 갈라집니다.[31][15]",
+     "**성능 지표 측정** — 열 저항, 접합 강도, 휨(warpage), 전기 저항 같은 숫자를 잽니다 {추론}.",
+     "**고장 분석** — 단면을 잘라 현미경(SEM)·성분 분석(EDS)으로 보고, 초음파 현미경(C-SAM)으로 층이 떨어졌는지(박리) 봅니다.[8][19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "실리콘과 구리가 붙어 있을 때 생기는 어긋남",
+     "body": "열팽창 계수는 교재 값(실리콘 약 2.6, 구리 약 17 ppm/K)을 넣었습니다[31](직접 돌린 출력). 20mm 길이에 100도 차이면 둘이 29µm 어긋나려 하고, 그 힘을 접합부가 받습니다 — 온도 순환 시험이 이 피로를 봅니다.[18]",
+     "lang": "python",
+     "code": "a_si, a_cu = 2.6e-6, 17e-6            # 열팽창 계수(1/K)\nL, dT = 20e-3, 100.0                   # 20 mm 길이, 온도 차 100 K\nprint(f\"silicon vs copper over 20 mm, dT 100 K: {(a_cu - a_si) * dT * L * 1e6:.1f} um mismatch\")\n# silicon vs copper over 20 mm, dT 100 K: 28.8 um mismatch"
+    }
+   ],
+   "how_far": "재료 하나를 맡아 규격서 한 장(무엇을 어떤 방법으로 재고 합격선은 얼마)과 시험 결과, 고장 났을 때의 단면 사진 해석까지 쓸 수 있으면 됩니다 {추론}.",
+   "refs": [
+    8,
+    9,
+    11,
+    13,
+    15,
+    18,
+    19,
+    31
+   ],
+   "study": [
+    "callister",
+    "tummala",
+    "jstd035"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive system trades, requirements capture, materials selection, prototyping, manufacturing, failure analysis.",
+   "short": "선택지를 견주고, 요구 사항을 정하고, 재료를 골라 시제품·양산·고장 분석까지 앞장서서 끌고 가는 일.",
+   "why": "같은 팀 선임 패키징·선임 재료 공고에도 이 줄이 그대로 있고, 신입 화학·재료 공고에도 있습니다.[2][3][6] 스타민드 팀은 연산 전자 장비까지 거의 모든 것을 직접 개발한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**트레이드(trade)** — 예: TIM 을 그리스로 할까 액체 금속으로 할까를 열 저항·신뢰성·공정 난이도·값으로 견줍니다 {추론}.",
+     "**요구 사항 잡기** — 열 팀이 정한 온도 예산을 재료 숫자(두께·전도도)로 바꿉니다.[4] {추론}",
+     "**시제품 → 양산** — 기계 팀 공고는 이 위성을 스타링크보다 훨씬 많이 만든다고 적었습니다. 그래서 시제품 때부터 공정 수를 줄이는 쪽을 고릅니다.[5]",
+     "**고장 분석** — 시험에서 깨진 것을 되돌려 재료·공정을 고칩니다.[19]"
+    ]
+   },
+   "how_far": "선택지 두셋을 표(숫자·근거·위험)로 견주고 고른 이유를 한 장으로 남길 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    19
+   ],
+   "study": [
+    "tummala",
+    "hir-thermal"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build supply chains for build-up layers, plating chemicals, coatings, thermal interface materials, and other materials for compute and satellite manufacturing. Define incoming acceptance criteria for materials.",
+   "short": "기판 절연층·도금 약품·코팅·TIM 같은 재료를 어디서 사 올지 공급망을 세우고, 들어오는 재료의 합격 기준을 정하는 일.",
+   "why": "신입 화학·재료 공고에 따르면 배스트롭 사업장은 북미 최대 PCB 공장, 금속 도금 라인 등을 직접 돌립니다.[6] 재료를 안에서 가공하므로 들어오는 원료의 품질이 곧 제품 품질입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**빌드업 층(build-up layer)** — 패키지 기판에서 구리 배선 사이를 가르는 얇은 절연 필름입니다. 아지노모토의 ABF 가 대표적이고, 필름을 붙이고 레이저로 구멍을 낸 뒤 구리를 도금해 층을 쌓습니다.[16]",
+     "**도금 약품** — 예: 무전해 니켈 위에 금을 얇게 입히는 ENIG 는 니켈·금 두께 규격이 업계 표준(IPC-4552)에 있습니다.[17]",
+     "**코팅** — 방열판 표면의 열 제어 코팅은 방사율·흡수율이 숫자로 관리됩니다.[20]",
+     "**입고 합격 기준(incoming acceptance)** — 공급사 성적서만 믿지 않고 시료를 재서 합격·불합격을 가립니다. 우주에서 쓰는 접착제·코팅은 진공에서 가스가 빠지는 양(탈가스)을 ASTM E595 로 재고, 보통 TML 1.0%·CVCM 0.10% 를 선으로 씁니다.[13][14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "탈가스 시험 결과로 입고 합격 가리기",
+     "body": "ASTM E595 는 시편을 진공에서 125℃ 로 24시간 두고 줄어든 무게(TML)와 차가운 판에 다시 맺힌 양(CVCM)을 잽니다.[13] 가상의 무게로 계산한 결과입니다(직접 돌린 출력). 이 선은 거르는 기준이고 실제 합격선은 쓰는 쪽이 정합니다.[13]",
+     "lang": "python",
+     "code": "for name, m0, m1, c in ((\"adhesive A\", 2.0000, 1.9850, 0.0012),\n                        (\"coating B\", 2.0000, 1.9700, 0.0030)):\n    tml = (m0 - m1) / m0 * 100         # 무게가 준 비율(%)\n    cvcm = c / m0 * 100                # 차가운 판에 다시 붙은 양(%)\n    ok = tml <= 1.0 and cvcm <= 0.10\n    print(f\"{name}: TML {tml:.2f}%  CVCM {cvcm:.3f}%  -> {'pass' if ok else 'reject'}\")\n# adhesive A: TML 0.75%  CVCM 0.060%  -> pass\n# coating B: TML 1.50%  CVCM 0.150%  -> reject"
+    }
+   ],
+   "how_far": "재료 하나에 대해 '무엇을, 몇 개를, 어떤 방법으로 재서, 얼마면 합격'인 입고 검사 표를 쓰고, 공급사를 둘 이상 견줄 수 있으면 됩니다 {추론}. 구매 협상은 소싱 팀이 맡습니다 {추론}.",
+   "refs": [
+    6,
+    13,
+    14,
+    16,
+    17,
+    20
+   ],
+   "study": [
+    "nasa-outgassing",
+    "seo-pkg"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Address materials and process challenges in advanced packaging while spearheading the development of next-generation TIM materials to improve packaging performance.",
+   "short": "칩을 여러 개 붙이는 첨단 패키지의 재료·공정 문제를 풀고, 칩 열을 덜 막는 차세대 열전달 재료(TIM)를 만드는 일.",
+   "why": "칩 열은 칩 → TIM → 덮개 → TIM → 냉각판을 지나가는데, 얇은 TIM 층이 전체 열 저항에서 큰 몫을 차지합니다.[15] 같은 팀 선임 패키징 공고도 '차세대 TIM 을 포함한 통합 열 해법'을 첫 업무에 두었습니다.[3]",
+   "actually": {
+    "items": [
+     "**첨단 패키지(advanced packaging)** — 여러 칩(연산·메모리)을 한 기판·인터포저 위에 붙이는 방식입니다. 크고 뜨거워서 휨과 접합 피로가 문제입니다.[15]",
+     "**TIM(thermal interface material)** — 두 면 사이의 작은 틈(공기)을 메워 열이 잘 건너게 하는 재료입니다. 그리스·패드·상변화 재료·땜납·액체 금속이 있습니다.[15]",
+     "**TIM 의 열 저항** = 두께 ÷ 열전도도 + 양쪽 접촉 저항입니다. 그래서 전도도만큼 **얇게, 고르게** 바르는 공정이 중요합니다.[11]",
+     "**우주라서 더 따질 것** — 진공 탈가스[13], 오래 지나며 마르거나 밀려나는 현상(pump-out) {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 1kW 칩에서 TIM 이 바꾸는 온도",
+     "body": "가상의 두께·전도도로 계산했습니다(직접 돌린 출력). 전도도가 높아도 두꺼운 패드는 온도를 100도 넘게 올립니다 — 그래서 '얇게'가 재료만큼 중요합니다.[11]",
+     "lang": "python",
+     "code": "P, area = 1000.0, 8e-4                 # 칩 1 kW, 닿는 면적 8 cm^2\nfor name, blt, k, rc in ((\"grease\", 50e-6, 5.0, 0.02e-4),\n                         (\"pad\", 500e-6, 6.0, 0.10e-4),\n                         (\"liquid metal\", 30e-6, 30.0, 0.01e-4)):\n    r = blt / k + rc                   # 두께/전도도 + 접촉 저항 (m^2K/W)\n    print(f\"{name:12s}: R'' = {r*1e4:.3f} cm^2K/W -> dT = {P*r/area:5.1f} K\")\n# grease      : R'' = 0.120 cm^2K/W -> dT =  15.0 K\n# pad         : R'' = 0.933 cm^2K/W -> dT = 116.7 K\n# liquid metal: R'' = 0.020 cm^2K/W -> dT =   2.5 K"
+    }
+   ],
+   "how_far": "TIM 후보 셋을 같은 시험 방법으로 재서 열 저항을 견주고, 온도 순환 뒤 얼마나 나빠지는지까지 보여 줄 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    11,
+    13,
+    15
+   ],
+   "study": [
+    "hir-thermal",
+    "d5470",
+    "tummala"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Specify and implement in-process metrology tools for quality control. Design thermal test vehicles and test setups to evaluate material/electronic properties. Integrate simulation tools with experimental data to guide and drive targeted improvements via material or process changes.",
+   "short": "공정 중간에 재는 장비를 정해 품질을 지키고, 열 시험용 견본과 시험대를 만들고, 시뮬레이션을 실험값에 맞춰 개선 방향을 정하는 일.",
+   "why": "같은 회사 전자 재료 공고에도 같은 짜임의 문장이 있습니다(공정 중 계측 → 시험 구조 → 시뮬레이션과 실험 묶기).[9] 이 공고는 시험 대상이 '열'입니다.[1]",
+   "actually": {
+    "items": [
+     "**공정 중 계측(in-process metrology)** — 예: 도금 두께·TIM 두께·휨을 생산 중에 재서 벗어나면 멈춥니다 {추론}.",
+     "**열 시험 견본(thermal test vehicle)** — 진짜 칩 대신 발열체와 온도 센서를 심은 시험용 칩을 같은 패키지에 넣어 열 저항을 잽니다. JEDEC JESD51-4 가 이런 시험 칩의 지침입니다.[12]",
+     "**재료 물성 시험** — TIM 은 ASTM D5470 처럼 두께를 바꿔 가며 열 임피던스를 재고, 기울기로 전도도·절편으로 접촉 저항을 구합니다.[11]",
+     "**시뮬레이션 맞추기** — 측정값으로 모델의 재료 값을 고치고, 그 모델로 다음 재료·공정을 고릅니다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "두께별 측정값에서 TIM 의 전도도와 접촉 저항 구하기",
+     "body": "D5470 의 방법(두께에 대한 열 임피던스의 기울기와 절편)을 가상의 측정값 넷에 적용했습니다[11](직접 돌린 출력).",
+     "lang": "python",
+     "code": "blt = [0.10, 0.20, 0.30, 0.40]         # 시편 두께(mm)\nimp = [0.31, 0.52, 0.71, 0.92]         # 잰 열 임피던스(cm^2K/W, 가상)\nn = len(blt); mx = sum(blt) / n; my = sum(imp) / n\nslope = sum((x - mx) * (y - my) for x, y in zip(blt, imp)) / sum((x - mx) ** 2 for x in blt)\nicpt = my - slope * mx\nprint(f\"k = {0.1 / slope * 100:.2f} W/mK, contact R = {icpt:.3f} cm^2K/W\")\n# k = 4.95 W/mK, contact R = 0.110 cm^2K/W"
+    }
+   ],
+   "how_far": "시험 칩 하나로 패키지 열 저항을 재고, 시뮬레이션과의 차이를 재료 값으로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    9,
+    11,
+    12
+   ],
+   "study": [
+    "jesd51",
+    "d5470",
+    "nist-spc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with engineers from adjacent disciplines (mechanical, thermal, electrical, software, test engineering, supply chain, silicon design, etc.) to deliver tightly integrated, high-performance hardware",
+   "short": "기계·열·전기·소프트웨어·시험·공급망·칩 설계 엔지니어와 붙어 앉아 한 덩어리의 하드웨어를 내는 일.",
+   "why": "공고는 이 자리를 공정·패키징·기계·열이 만나는 곳이라고 적었습니다.[1] 같은 팀의 열 공고는 형상·재료·공정을 하드웨어 담당과 '함께 바꿔 간다'고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**열** — 열 예산과 시뮬레이션을 받아 재료 값으로 돌려줍니다.[4]",
+     "**기계** — 연산 트레이의 구조·열 접촉면·조립을 기계 엔지니어와 맞춥니다.[5]",
+     "**칩 설계·전기** — 칩 크기·전력·범프 배치가 바뀌면 패키지 재료가 바뀝니다 {추론}.",
+     "**공급망** — 재료 공급사·입고 기준을 같이 정합니다.[1]"
+    ]
+   },
+   "how_far": "내가 무엇을 받고 무엇을 넘겼는지(입력·출력)를 다른 분야 말로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    5
+   ],
+   "study": [
+    "tummala"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Challenge assumptions, question requirements, learn from your mistakes, and approach problems with an open mind",
+   "short": "당연하다는 가정과 요구 사항을 의심하고, 실수에서 배우고, 열린 마음으로 문제를 보는 태도.",
+   "why": "같은 회사의 여러 스타민드 공고에 같은 문장이 있는 회사 공통 문구입니다.[2][3]",
+   "how_far": "면접에서 '요구 사항을 바꿔서 더 나아진 경우', '내 실수와 고친 방법'을 구체적인 숫자로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    3
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage compliance risks related to materials and processes, ensuring safety and environmental compliance with industry standards.",
+   "short": "재료·공정에서 생기는 안전·환경 규정 위험을 관리하는 일.",
+   "why": "도금·식각 약품을 쓰는 라인은 화학 물질 안전과 폐수 처리가 따라옵니다. 신입 화학·재료 공고는 배스트롭에 도금·식각 라인과 폐수·약품 처리가 있다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**화학 물질 안전** — 미국 산업안전보건청(OSHA) 위험 정보 전달 기준은 물질안전보건자료(SDS)·라벨·교육을 요구합니다.[28]",
+     "**환경** — 폐수·배출을 처리하고 기록합니다.[6] {추론}",
+     "**업계 기준 맞추기** — 우주 재료는 탈가스 기준[13], 전자 조립은 IPC 같은 업계 표준을 따릅니다.[17]"
+    ]
+   },
+   "how_far": "내가 고른 약품의 SDS 를 읽고 보관·취급·폐기 조건을 공정 문서에 넣을 수 있으면 됩니다 {추론}. 사업장 전체 허가는 환경 안전 팀이 맡습니다 {추론}.",
+   "refs": [
+    6,
+    13,
+    17,
+    28
+   ],
+   "study": [
+    "osha-hazcom"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with leadership and stakeholders across all departments—including design, reliability, production, and supply chain—to integrate materials innovations into product roadmaps and ensure accountability for operations and reliability.",
+   "short": "설계·신뢰성·생산·공급망 등 모든 부서 리더와 함께 재료 개선을 제품 계획에 넣고 운영·신뢰성을 책임지는 일.",
+   "why": "같은 문장이 신입 화학·재료 공고와 전자 재료 공고에도 있습니다.[6][9] 재료가 바뀌면 생산 라인·신뢰성 시험·공급사가 함께 바뀌기 때문입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**제품 계획에 넣기** — 새 TIM 을 몇 번째 위성부터 쓸지, 그 전에 어떤 시험을 끝내야 하는지 정합니다 {추론}.",
+     "**책임** — 바꾼 재료가 생산 수율·궤도 신뢰성에 문제를 내면 재료 담당이 원인을 끝까지 캡니다.[19] {추론}"
+    ]
+   },
+   "how_far": "재료 하나를 바꾸는 계획(시험 → 생산 적용 → 확인)을 일정과 위험으로 한 장에 쓸 수 있으면 됩니다 {추론}.",
+   "refs": [
+    6,
+    9,
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in materials science, mechanical engineering, or other engineering discipline",
+   "short": "재료공학·기계공학 등 공학 학사.",
+   "why": "패키지 재료는 재료 물성과 열·응력 계산이 함께 필요해서입니다.[31][10] {추론}",
+   "how_far": "학과보다 재료 물성(열·기계)과 열전달 과목을 실제 시험에 써 본 흔적이 중요합니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    31
+   ],
+   "study": [
+    "callister"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in microelectronics device research or manufacturing",
+   "short": "마이크로전자 소자(칩·패키지·기판)를 연구하거나 만든 경험.",
+   "why": "같은 팀 선임 공고는 같은 줄에 '5년 이상'을 붙였고, 이 공고는 연수가 없습니다 — 초급 자리입니다.[1][2]",
+   "how_far": "학부·대학원 연구실의 반도체 공정·패키지 실험, 반도체·PCB 회사 인턴이면 이 줄을 채우는 것으로 읽힙니다 {추론}. 클린룸에서 공정 장비를 직접 돌려 본 경험이 있으면 좋습니다.[6] {추론}",
+   "level": {
+    "basic": "반도체·패키지 공정 순서(웨이퍼 → 범프 → 접합 → 기판 → 보드)를 설명",
+    "work": "공정 하나(도금·접합·TIM 도포)를 직접 돌리고 결과를 측정",
+    "team": "우주용 고전력 연산 패키지의 열·신뢰성 재료를 고르고 양산 공정에 넣기"
+   },
+   "refs": [
+    1,
+    2,
+    6
+   ],
+   "study": [
+    "seo-pkg",
+    "tummala"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+   "short": "중요한 일정에는 연장·주말 근무가 가능해야 한다.",
+   "why": "첫 시제품이 2027년 초로 알려져 일정이 빠듯합니다.[7]",
+   "refs": [
+    1,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Some travel may occasionally be required",
+   "short": "가끔 출장이 있다.",
+   "why": "재료 공급사·시험 기관·다른 사업장을 오갈 수 있습니다 {추론}. 같은 회사 재료 공고 중에는 공급사 방문 출장을 최대 50%로 적은 곳도 있습니다.[8]",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자여야 한다(아니면 국무부 허가).",
+   "why": "우주 장비 기술은 미국 무기 수출 통제(ITAR) 대상이라 '미국인'이 아니면 허가가 필요합니다.[29]",
+   "how_far": "한국 국적만 있으면 사실상 지원이 어렵습니다 {추론}. '미국인'의 정의는 연방 규정에 있습니다.[29]",
+   "refs": [
+    1,
+    29
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "고용 평등 선언 — 실력·자격으로만 뽑는다는 문구.",
+   "why": "미국 기업 공고에 붙는 표준 문구입니다 {추론}. 지원자가 따로 준비할 것은 없습니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 회사에 메일로 요청하라는 안내.",
+   "why": "미국 연방 계약 기업이 붙이는 안내 문구입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Master’s degree in materials science or similar field",
+   "short": "재료공학 등 석사 우대.",
+   "why": "패키지 재료 개발은 물성 측정·고장 분석 장비를 오래 다뤄 본 사람이 유리해서입니다 {추론}. 같은 팀 선임 공고는 '고급 학위'로 적었습니다.[2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Internship, co-op, or early-career experience in hardware, robotics, automation, or manufacturing environments",
+   "short": "하드웨어·로봇·자동화·제조 현장에서 인턴·코업·초기 경력을 해 본 것.",
+   "why": "배스트롭은 하루 수만 대를 만드는 라인을 설계하는 사업장이라 공장 경험이 바로 쓰입니다.[6]",
+   "how_far": "생산 라인에서 공정 하나의 불량을 줄여 본 인턴 경험이면 충분히 말할 거리가 됩니다 {추론}.",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing tooling, fixtures, or jigs for assembly or test applications",
+   "short": "조립·시험에 쓰는 지그·고정구(부품을 정해진 자리에 잡아 주는 도구)를 설계해 본 경험.",
+   "why": "TIM 두께를 고르게 하려면 누르는 힘·평행도를 지그가 잡아 줘야 합니다 {추론}. 같은 팀 선임 패키징 공고는 고정구 설계에 GD&T·공차 해석을 함께 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**조립 지그** — 덮개·냉각판을 정해진 힘과 위치로 누르고 굳히는 동안 잡아 둡니다 {추론}.",
+     "**시험 고정구** — 열 시험에서 시편을 같은 압력·같은 자리로 물려야 측정이 반복됩니다.[11]",
+     "**공차** — 도면의 기하 공차(GD&T) 표기는 ASME Y14.5 가 기준입니다.[27]"
+    ]
+   },
+   "how_far": "CAD 로 지그 하나를 그리고 만들어, 그 지그로 잰 값이 얼마나 반복되는지 보여 줄 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    11,
+    27
+   ],
+   "study": [
+    "asme-y145"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exposure to scripting or data analysis tools (e.g., Python, MATLAB, or equivalent) for process data analysis or automation",
+   "short": "공정 데이터를 Python·MATLAB 같은 도구로 분석하거나 자동화해 본 경험.",
+   "why": "공정 중 계측·시험 데이터가 쌓이면 손으로 엑셀을 넘기기 어렵습니다 {추론}. 같은 팀 열 공고도 해석 흐름을 스크립트로 자동화하라고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**분석** — 측정값을 모아 평균·산포·관리도를 그립니다.[22]",
+     "**자동화** — 장비가 내보낸 파일을 읽어 합격·불합격을 표로 만듭니다 {추론}.",
+     "**맞추기** — 측정값으로 모델 값을 회귀로 구합니다(위 D5470 예).[11]"
+    ]
+   },
+   "how_far": "가상의 공정 데이터로 관리도와 공정 능력 지수를 그리는 짧은 스크립트를 쓸 수 있으면 됩니다 {추론}.",
+   "refs": [
+    4,
+    11,
+    22
+   ],
+   "study": [
+    "nist-spc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with precision assemblies, robotic systems, or automated pick-and-place equipment",
+   "short": "정밀 조립품, 로봇, 칩을 집어 놓는 자동 장비(픽 앤 플레이스)를 다뤄 본 경험.",
+   "why": "기계 팀 공고는 연산 트레이를 아주 많이 만들 것이라 공정 단계마다 실수 방지를 넣겠다고 적었습니다.[5] 칩·부품을 집어 기판에 놓는 일은 자동 장비가 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**픽 앤 플레이스** — 부품을 집어 정해진 자리에 놓는 장비입니다. 놓는 위치 오차가 접합 품질을 정합니다 {추론}.",
+     "**TIM 도포·덮개 부착** — 디스펜서로 정량을 바르고 로봇이 덮개를 누릅니다 {추론}.",
+     "**신입 공고의 장비 목록** — 모션 시스템·디스펜서·온도 조절기·레이저 거리 센서.[6]"
+    ]
+   },
+   "how_far": "자동 장비의 위치 오차·정량 도포량을 재서 공정 결과와 이어 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    5,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with manufacturing process development methodologies (e.g., PFMEA, process capability studies, SPC)",
+   "short": "공정 FMEA(공정이 어디서 어떻게 잘못될 수 있나), 공정 능력 연구, 통계적 공정 관리(SPC)를 아는 것.",
+   "why": "새 재료를 양산에 넣으려면 공정이 규격 안에서 꾸준히 나오는지 숫자로 보여야 합니다.[22] 같은 팀 선임 패키징 공고에도 같은 줄이 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**PFMEA** — 공정 단계마다 고장 방식·영향·원인·관리 방법을 적고 위험 순위를 매깁니다. 자동차 업계 통합 핸드북이 널리 쓰입니다.[24]",
+     "**공정 능력(Cp·Cpk)** — 규격 폭에 공정 산포가 몇 번 들어가나를 봅니다.[22]",
+     "**SPC** — 관리도로 공정이 평소와 달라졌는지 실시간으로 봅니다.[22][23]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "도금 니켈 두께의 공정 능력",
+     "body": "가상의 니켈 두께 12개와 규격 3~6µm 로 Cpk 를 구했습니다[22](직접 돌린 출력). 흔히 1.33 이상을 목표로 많이 씁니다 {추론} — 이 공정은 조금 모자랍니다.",
+     "lang": "python",
+     "code": "import statistics\nni = [4.1, 4.6, 5.0, 4.8, 4.4, 5.2, 4.7, 4.9, 4.5, 5.1, 4.3, 4.8]   # 니켈 두께(um), 규격 3~6\nm, s = statistics.mean(ni), statistics.stdev(ni)\ncpk = min(6.0 - m, m - 3.0) / (3 * s)\nprint(f\"mean {m:.2f} um, sd {s:.3f} um, Cpk = {cpk:.2f}\")\n# mean 4.70 um, sd 0.333 um, Cpk = 1.30"
+    }
+   ],
+   "how_far": "공정 하나로 PFMEA 표를 쓰고, 측정 데이터로 Cpk 를 계산해 무엇을 고칠지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "aiag-fmea",
+    "nist-spc",
+    "montgomery-sqc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with or interest in production data systems, MES, or manufacturing traceability infrastructure",
+   "short": "생산 데이터 시스템·MES(생산 실행 시스템)·추적성(어느 재료가 어느 제품에 들어갔나) 기반에 대한 경험이나 관심.",
+   "why": "재료 로트가 나중에 문제로 밝혀지면 그 로트가 들어간 위성을 찾아야 합니다 {추론}. 같은 팀 선임 패키징 공고에도 같은 줄이 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**MES** — 공장 시스템 층을 나누는 국제 기준 ISA-95 에서 설비 제어와 ERP 사이 층입니다.[26]",
+     "**추적성** — 재료 로트 번호 → 공정 조건 → 부품 일련번호를 잇습니다 {추론}.",
+     "**재료 엔지니어의 몫** — 무엇을 기록해야 고장 분석이 되는지(로트·경화 시간·온도)를 정합니다 {추론}."
+    ]
+   },
+   "how_far": "재료 로트 하나가 어떤 기록을 따라 제품까지 가는지 그림으로 그리고, 빠지면 안 되는 칸을 고를 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    26
+   ],
+   "study": [
+    "isa95"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with cleanroom or controlled-environment manufacturing practices",
+   "short": "클린룸이나 온도·습도·먼지를 관리하는 환경에서 일하는 법을 아는 것.",
+   "why": "먼지 한 알이 얇은 TIM 층이나 접합면에 끼면 열 저항이 오르거나 박리가 생깁니다 {추론}. 같은 팀 선임 패키징 공고에도 같은 줄이 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**청정도 등급** — ISO 14644-1 은 공기 1m³ 속 입자 수로 등급을 나눕니다.[25]",
+     "**몸가짐** — 방진복, 반입 물품 제한, 장갑 교체 {추론}.",
+     "**재료 보관** — 습기에 약한 재료는 건조 보관하고 개봉 뒤 쓸 수 있는 시간을 지킵니다 {추론}."
+    ]
+   },
+   "how_far": "클린룸 등급의 뜻과, 내 공정에서 오염이 어디서 들어오는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    25
+   ],
+   "study": [
+    "iso14644"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "재료를 바꿔 가며 재고, 숫자로 고르는 실험이 즐거운 사람[11]",
+   "패키지 열 문제를 재료·공정 쪽에서 풀고 싶은 사람[15]",
+   "연구실 시료가 공장 양산으로 넘어가는 과정까지 맡고 싶은 사람[6]",
+   "우주 AI 데이터센터라는 새 사업을 처음부터 만들고 싶은 사람[7]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][29]",
+   "연장·주말 근무가 조건에 있다[1]",
+   "소프트웨어 경력만으로는 '마이크로전자 소자 경험' 줄을 채울 수 없다[1]",
+   "텍사스 공고라 연봉이 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "칩에서 방열판까지 열 저항 사슬을 그려 보고, TIM 을 바꾸면 칩 온도가 얼마나 바뀌는지 계산해 보세요.",
+   "a": "업무 '차세대 TIM 개발'.[11][15]"
+  },
+  {
+   "q": "TIM 후보 둘의 열전도도는 같은데 측정한 열 저항이 다릅니다. 무엇을 의심하나요?",
+   "a": "업무 '열 시험 견본·물성 시험' — 두께·접촉 저항.[11]"
+  },
+  {
+   "q": "우주에서 쓸 접착제를 입고 검사한다면 무엇을 재고 합격선은 어떻게 정하나요?",
+   "a": "업무 '입고 합격 기준' — ASTM E595 탈가스.[13]"
+  },
+  {
+   "q": "온도 순환 시험 뒤 패키지 열 저항이 올랐습니다. 원인을 어떤 순서로 찾나요?",
+   "a": "업무 '재료 고장 분석' — 초음파 현미경·단면 분석.[18][19]"
+  },
+  {
+   "q": "새 도금 공정을 양산에 넣어도 된다는 근거를 어떻게 보이나요?",
+   "a": "우대 'PFMEA·공정 능력·SPC'.[22][24]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Materials Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8645074002?gh_jid=8645074002",
+   "kind": "posting",
+   "date": "2026-12-12 갱신",
+   "note": "그린하우스 원문(영문) — 스타민드 소개(태양광으로 AI 연산, 방열판), 재료 엔지니어는 공정·패키징·기계·열의 교차점, 업무 10줄·자격 2줄·우대 8줄, 근무지 Bastrop, TX. 연봉·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Sr. Materials Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8645172002?gh_jid=8645172002",
+   "kind": "posting",
+   "date": "2026-07-22 게시",
+   "note": "같은 팀 위 등급 — 업무 문장이 같고 자격에 '5년 이상', 우대에 '고급 학위'"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Sr. Packaging Engineer - Thermal Materials, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8645200002?gh_jid=8645200002",
+   "kind": "posting",
+   "date": "2026-07-22 게시",
+   "note": "첨단 패키징 → 보드 조립 공정, 차세대 TIM 포함 통합 열 해법, 장비 규격·양산, 다이·패키지·약품 공급망. 우대에 GD&T·공차 해석, PFMEA·SPC, MES, 클린룸"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · Thermal Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8728358002?gh_jid=8728358002",
+   "kind": "posting",
+   "date": "2026-08-18 게시",
+   "note": "연산 탑재체가 수백 kW 열, 거대한 펼침형 방열판으로 버림, 이 규모 냉각은 비행한 적 없음. 냉각판·열교환기·방열판 유로 해석, 형상·재료·공정을 하드웨어 담당과 함께, 시험과 모델 맞추기, 해석 자동화"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · Mechanical Engineer, Compute & Packaging (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966138002?gh_jid=8966138002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "연산 트레이 구조·열 접촉면, 스타링크를 훨씬 넘는 생산 규모, 부품·공정 수 줄이기와 실수 방지"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · New Graduate Engineer, Chemical & Materials - '26/'27 (Starlink/Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8931175002?gh_jid=8931175002",
+   "kind": "posting",
+   "date": "2026-12-07 게시",
+   "note": "배스트롭 = 회사에서 가장 빨리 크는 사업장, 북미 최대 PCB 공장, 스타민드 팀 소개(이 공고 첫 업무와 같은 문장), 도금·식각·폐수·약품 처리 라인, DOE·통계, 하루 수만 대, 장비 목록"
+  },
+  {
+   "n": 7,
+   "title": "Notebookcheck · SpaceX lists AI1 satellite cooling specs for Starmind data center in space",
+   "url": "https://www.notebookcheck.net/SpaceX-lists-AI1-satellite-cooling-specs-for-Starmind-data-center-in-space.1340218.0.html",
+   "kind": "news",
+   "date": "2026-07-11",
+   "note": "스페이스X 스타민드 페이지 인용 — AI1 평균 120kW·최대 150kW 연산, 약 600km 궤도, 액체 방열판 110m², 첫 시제품 2027년 초"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX Careers · Materials Engineer, Applications Engineering",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8961528002?gh_jid=8961528002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "호손 — 재료 개발·인증, SEM-EDS·ICP·단면 시편 등 분석 장비, 출장 최대 50%. Level 1 $100,000~130,000 · Level 2 $115,000~160,000, 보상·복지 문구"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX Careers · Sr. Materials Engineer, Electronic Materials",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8973364002?gh_jid=8973364002",
+   "kind": "posting",
+   "date": "2026-12-08 게시",
+   "note": "배스트롭 스타링크 — 규격·검증·공정 개발, 입고 기준, 패널 레벨 패키징, 공정 중 계측·시험 구조·시뮬레이션 등 같은 짜임의 문장"
+  },
+  {
+   "n": 10,
+   "title": "Fundamentals of Device and Systems Packaging (2nd ed.)",
+   "url": "https://www.lehmanns.ch/shop/technik/37204591-9781259861550-fundamentals-of-device-and-systems-packaging-technologies-and-applications-second-edition",
+   "kind": "reference",
+   "date": "2019",
+   "note": "Rao Tummala 편, McGraw-Hill — 패키징 기초·열·신뢰성·기판·접합·3D 패키지(도서관 목록으로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "ASTM D5470 · Standard Test Method for Thermal Transmission Properties of Thermally Conductive Electrical Insulation Materials",
+   "url": "https://store.astm.org/standards/d5470",
+   "kind": "reference",
+   "date": "D5470-17(2024 재승인)",
+   "note": "정상 상태 열 임피던스, 두께별 측정의 기울기 → 겉보기 전도도, 절편 → 접촉 저항"
+  },
+  {
+   "n": 12,
+   "title": "JEDEC JESD51-4 · Thermal Test Chip Guideline",
+   "url": "https://standards.globalspec.com/std/13376195/jedec-jesd-51-4",
+   "kind": "reference",
+   "note": "열 시험 칩(발열체·온도 센서) 지침, 4A 판은 플립칩까지(목록 페이지로 확인)"
+  },
+  {
+   "n": 13,
+   "title": "ASTM E595 · Total Mass Loss and Collected Volatile Condensable Materials from Outgassing in a Vacuum Environment",
+   "url": "https://store.astm.org/e0595-15r21.html",
+   "kind": "reference",
+   "date": "E595-15(2021)",
+   "note": "125℃·진공·24시간, TML 1.00%·CVCM 0.10% 가 역사적 거르기 선, 합격선은 쓰는 쪽이 정함"
+  },
+  {
+   "n": 14,
+   "title": "NASA · Outgassing Data for Selecting Spacecraft Materials",
+   "url": "https://outgassing.nasa.gov/",
+   "kind": "reference",
+   "note": "재료별 E595 결과 데이터베이스"
+  },
+  {
+   "n": 15,
+   "title": "IEEE EPS · Heterogeneous Integration Roadmap 2023, Chapter 20: Thermal",
+   "url": "https://eps.ieee.org/images/files/HIR_2023/ch20_thermalfinal.pdf",
+   "kind": "reference",
+   "date": "2023-03",
+   "note": "이종 집적 패키지의 열 과제 — 전력 밀도 증가, TIM, 인터포저·기판 열 저항, 열·기계 모델링"
+  },
+  {
+   "n": 16,
+   "title": "Ajinomoto · ECTC 2019 발표 자료(ABF)",
+   "url": "https://www.ectc.net/files/69/ECTC2019%20Presentation%20material_Ajinomoto.pdf",
+   "kind": "reference",
+   "date": "2019",
+   "note": "패키지 기판 빌드업 절연 필름 — 적층·경화, 레이저 비아, 무전해 구리 씨앗·전해 도금(세미 애디티브)"
+  },
+  {
+   "n": 17,
+   "title": "IPC-4552B · Performance Specification for ENIG for Printed Boards",
+   "url": "https://webstore.ansi.org/standards/ipc/ipc4552b2021",
+   "kind": "reference",
+   "date": "2021",
+   "note": "무전해 니켈/치환 금 도금 두께 규격(목록·미리보기로 확인)"
+  },
+  {
+   "n": 18,
+   "title": "JEDEC JESD22-A104 · Temperature Cycling",
+   "url": "https://www.jedec.org/document_search?search_api_views_fulltext=JESD22-A104",
+   "kind": "reference",
+   "note": "부품·땜납 접합의 고온·저온 반복 시험(검색 결과로 확인)"
+  },
+  {
+   "n": 19,
+   "title": "IPC/JEDEC J-STD-035 · Acoustic Microscopy for Non-Hermetic Encapsulated Electronic Components",
+   "url": "https://www.navsea.navy.mil/Portals/103/Documents/NSWC_Crane/SD-18/Test%20Methods/jstd035.pdf",
+   "kind": "reference",
+   "note": "초음파 현미경으로 박리·균열·빈틈을 부수지 않고 찾는 절차. 최신판 J-STD-035A(2022)"
+  },
+  {
+   "n": 20,
+   "title": "NASA Passive Thermal Control Engineering Guidebook (Rev 5.1)",
+   "url": "https://ntrs.nasa.gov/citations/20220006584",
+   "kind": "reference",
+   "date": "2024",
+   "note": "방열판·열 제어 코팅(흡수율·방사율)·TIM 등 수동 열 제어"
+  },
+  {
+   "n": 21,
+   "title": "Spacecraft Thermal Control Handbook, Volume I (2nd ed.)",
+   "url": "https://www.pen-and-sword.co.uk/Spacecraft-Thermal-Control-Handbook-Volume-I-Hardback/p/54828",
+   "kind": "reference",
+   "date": "2002",
+   "note": "David G. Gilmore 편, The Aerospace Press/AIAA — 궤도 열 환경·방열판 설계"
+  },
+  {
+   "n": 22,
+   "title": "NIST/SEMATECH e-Handbook · 6.1.6 What is Process Capability?",
+   "url": "https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+   "kind": "reference",
+   "note": "Cp·Cpk 정의, 관리도"
+  },
+  {
+   "n": 23,
+   "title": "Wiley · Introduction to Statistical Quality Control (8판) — Douglas C. Montgomery",
+   "url": "https://www.wiley.com/en-us/search?pq=Introduction%20to%20Statistical%20Quality%20Control%20Montgomery",
+   "kind": "reference",
+   "note": "SPC·공정 능력의 교과서"
+  },
+  {
+   "n": 24,
+   "title": "AIAG · FMEA (AIAG & VDA FMEA Handbook)",
+   "url": "https://aiag.org/FMEA",
+   "kind": "reference",
+   "date": "2019",
+   "note": "설계·공정 FMEA 통합 핸드북"
+  },
+  {
+   "n": 25,
+   "title": "ISO 14644-1:2015 Cleanrooms — Classification of air cleanliness by particle concentration",
+   "url": "https://www.iso.org/standard/53394.html",
+   "kind": "reference",
+   "note": "입자 농도로 청정도 등급"
+  },
+  {
+   "n": 26,
+   "title": "ISA · ISA-95 Enterprise-Control System Integration",
+   "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-95-standard",
+   "kind": "reference",
+   "note": "층 0~4 — 센서 / 제어 / MES / ERP"
+  },
+  {
+   "n": 27,
+   "title": "ASME Y14.5 · Dimensioning and Tolerancing",
+   "url": "https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing",
+   "kind": "reference",
+   "date": "2018(2024 재승인)",
+   "note": "GD&T 기호·규칙"
+  },
+  {
+   "n": 28,
+   "title": "OSHA · 29 CFR 1910.1200 Hazard Communication",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200",
+   "kind": "reference",
+   "note": "라벨·물질안전보건자료(SDS)·교육"
+  },
+  {
+   "n": 29,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의"
+  },
+  {
+   "n": 30,
+   "title": "Texas Department of Licensing and Regulation · TABS 2026027619 (SpaceX, 858 FM 1209)",
+   "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2026027619",
+   "kind": "reference",
+   "date": "2026-08-12",
+   "note": "텍사스 주 건축 접근성 등록 — 소유주 SpaceX, 시설 주소 858 FM 1209, Bastrop"
+  },
+  {
+   "n": 31,
+   "title": "Callister & Rethwisch · Materials Science and Engineering: An Introduction (Wiley)",
+   "url": "https://www.wiley.com/en-us/search?pq=Callister%20Materials%20Science%20and%20Engineering",
+   "kind": "reference",
+   "note": "재료 물성 교과서 — 열팽창 계수 표 등"
+  },
+  {
+   "n": 32,
+   "title": "SpaceX Careers · Materials Engineer, Metals (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8795738002?gh_jid=8795738002",
+   "kind": "posting",
+   "note": "레드먼드 — Level 1 $100,000~135,000 · Level 2 $115,000~165,000"
+  },
+  {
+   "n": 33,
+   "title": "SpaceX Careers · Sr. Materials Engineer, Applications Engineering",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966321002?gh_jid=8966321002",
+   "kind": "posting",
+   "note": "호손 선임 재료 — $135,000~215,000"
+  }
+ ],
+ "caveat": "스타민드는 2026년에 발표된 새 사업이라 회사가 패키지 구조·TIM 종류·방열판 재료를 공개한 자료가 없습니다. 회사 근거는 이 공고와 같은 팀의 다른 공고(선임 재료·선임 패키징·열·기계·신입 화학·재료), 스타민드 소개를 옮긴 기사뿐이고, 패키징·TIM·탈가스·신뢰성 시험·공정 관리는 교재와 ASTM·JEDEC·IPC·NASA 등 공개 문서로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 텍사스 공고라 연봉이 없어 같은 회사 다른 근무지 재료 공고의 값을 참고로 실었습니다.",
+ "resources": [
+  {
+   "id": "seo-pkg",
+   "title": "반도체의 부가가치를 올리는 패키지와 테스트",
+   "by": "서민석 · 한올출판사 · 2020",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%8C%A8%ED%82%A4%EC%A7%80%EC%99%80%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%84%9C%EB%AF%BC%EC%84%9D",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "반도체 패키지 공정 순서와 재료를 한국어로 처음부터. 자격 '마이크로전자 소자 경험'과 업무 '고신뢰 패키지'의 첫걸음."
+  },
+  {
+   "id": "tummala",
+   "title": "Fundamentals of Device and Systems Packaging (2nd ed.)",
+   "by": "Rao Tummala 편 · McGraw-Hill · 2019",
+   "kind": "book",
+   "url": "https://www.lehmanns.ch/shop/technik/37204591-9781259861550-fundamentals-of-device-and-systems-packaging-technologies-and-applications-second-edition",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "기판·접합·열·신뢰성까지 패키징 전체. 업무 '첨단 패키징의 재료·공정 문제'의 기본서."
+  },
+  {
+   "id": "callister",
+   "title": "Materials Science and Engineering: An Introduction",
+   "by": "William D. Callister Jr. · David G. Rethwisch · Wiley",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/search?pq=Callister%20Materials%20Science%20and%20Engineering",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "열팽창·열전도·피로 같은 재료 물성의 기초. 자격 '재료·기계공학 학사' 수준을 다시 다진다."
+  },
+  {
+   "id": "hir-thermal",
+   "title": "Heterogeneous Integration Roadmap 2023 — Chapter 20: Thermal",
+   "by": "IEEE Electronics Packaging Society",
+   "kind": "doc",
+   "url": "https://eps.ieee.org/images/files/HIR_2023/ch20_thermalfinal.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "고전력 이종 집적 패키지의 열 과제와 TIM 의 위치. 업무 '차세대 TIM 개발'의 지도."
+  },
+  {
+   "id": "d5470",
+   "title": "ASTM D5470 — Thermal Transmission Properties of Thermally Conductive Electrical Insulation Materials",
+   "by": "ASTM International",
+   "kind": "doc",
+   "url": "https://store.astm.org/standards/d5470",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "TIM 의 열 임피던스·접촉 저항을 재는 표준 방법. 업무 '재료 물성 시험'."
+  },
+  {
+   "id": "jesd51",
+   "title": "JESD51 열 측정 표준 묶음(JESD51-4 열 시험 칩 지침)",
+   "by": "JEDEC",
+   "kind": "doc",
+   "url": "https://standards.globalspec.com/std/13376195/jedec-jesd-51-4",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "열 시험 견본(thermal test vehicle)을 만드는 공통 기준. 업무 '열 시험 견본과 시험대 설계'."
+  },
+  {
+   "id": "nasa-outgassing",
+   "title": "Outgassing Data for Selecting Spacecraft Materials",
+   "by": "NASA GSFC",
+   "kind": "doc",
+   "url": "https://outgassing.nasa.gov/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "재료별 ASTM E595 탈가스 값. 업무 '입고 합격 기준'에서 우주용 재료를 거를 때."
+  },
+  {
+   "id": "nasa-ptceg",
+   "title": "NASA Passive Thermal Control Engineering Guidebook (Rev 5.1)",
+   "by": "NASA NESC · 2024",
+   "kind": "doc",
+   "url": "https://ntrs.nasa.gov/citations/20220006584",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "방열판·열 제어 코팅·TIM 을 우주 쪽에서 본다. 업무 '냉각 장치·방열판 하드웨어'."
+  },
+  {
+   "id": "gilmore",
+   "title": "Spacecraft Thermal Control Handbook, Volume I: Fundamental Technologies (2판)",
+   "by": "David G. Gilmore 편 · The Aerospace Press/AIAA · 2002",
+   "kind": "book",
+   "url": "https://www.pen-and-sword.co.uk/Spacecraft-Thermal-Control-Handbook-Volume-I-Hardback/p/54828",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "궤도 열 환경과 방열판 설계의 표준서. 업무 '방열판 하드웨어'를 깊게."
+  },
+  {
+   "id": "jstd035",
+   "title": "IPC/JEDEC J-STD-035 — Acoustic Microscopy for Non-Hermetic Encapsulated Electronic Components",
+   "by": "IPC · JEDEC",
+   "kind": "doc",
+   "url": "https://www.navsea.navy.mil/Portals/103/Documents/NSWC_Crane/SD-18/Test%20Methods/jstd035.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "패키지 박리를 부수지 않고 찾는 법. 업무 '재료 고장 분석'."
+  },
+  {
+   "id": "nist-spc",
+   "title": "NIST/SEMATECH e-Handbook of Statistical Methods — 6장 Process or Product Monitoring and Control",
+   "by": "NIST",
+   "kind": "doc",
+   "url": "https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "관리도·Cpk 를 무료로. 우대 'SPC·공정 능력'과 'Python 공정 데이터 분석'."
+  },
+  {
+   "id": "montgomery-sqc",
+   "title": "Introduction to Statistical Quality Control (8판)",
+   "by": "Douglas C. Montgomery · Wiley",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/search?pq=Introduction%20to%20Statistical%20Quality%20Control%20Montgomery",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "SPC·공정 능력 연구를 교과서로. 우대 'PFMEA·공정 능력·SPC'."
+  },
+  {
+   "id": "aiag-fmea",
+   "title": "AIAG & VDA FMEA Handbook",
+   "by": "AIAG · VDA · 2019",
+   "kind": "doc",
+   "url": "https://aiag.org/FMEA",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "공정 FMEA 를 쓰는 업계 공통 방법. 우대 'PFMEA'."
+  },
+  {
+   "id": "iso14644",
+   "title": "ISO 14644-1:2015 Cleanrooms — Classification of air cleanliness by particle concentration",
+   "by": "ISO",
+   "kind": "doc",
+   "url": "https://www.iso.org/standard/53394.html",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "클린룸 등급의 뜻. 우대 '클린룸·관리 환경 제조'."
+  },
+  {
+   "id": "isa95",
+   "title": "ISA-95 Standard: Enterprise-Control System Integration",
+   "by": "ISA",
+   "kind": "doc",
+   "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-95-standard",
+   "lang": "en",
+   "level": "입문",
+   "why": "MES 가 공장 시스템 어디에 서나. 우대 'MES·추적성'."
+  },
+  {
+   "id": "asme-y145",
+   "title": "ASME Y14.5 — Dimensioning and Tolerancing",
+   "by": "ASME · 2018",
+   "kind": "doc",
+   "url": "https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "지그·고정구 도면의 기하 공차. 우대 '지그·고정구 설계'."
+  },
+  {
+   "id": "osha-hazcom",
+   "title": "29 CFR 1910.1200 — Hazard Communication",
+   "by": "미국 산업안전보건청(OSHA)",
+   "kind": "doc",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "약품 라벨·SDS·교육 의무. 업무 '재료·공정의 안전·환경 규정 위험 관리'."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터",
+   "time": "하루",
+   "goal": "ITAR 신분 조건과 '마이크로전자 소자 경험' 줄이 나에게 어떤 뜻인지 판단한다.",
+   "task": "자격 줄을 신분·학력·경험·근무 조건으로 나눠 내 상황을 적고, 소자 경험을 무엇(연구실·인턴)으로 말할지 한 문단으로 쓴다.",
+   "resources": [
+    "seo-pkg"
+   ]
+  },
+  {
+   "title": "패키지와 재료 물성",
+   "time": "3~4주",
+   "goal": "패키지 층(칩·범프·기판·TIM·덮개)과 각 층 재료의 열팽창·열전도를 설명한다.",
+   "task": "가상의 1kW 칩 패키지 단면을 그리고 층마다 재료와 열팽창 계수·열전도도를 표로 적어, 온도 100도 변화에서 어디가 가장 어긋나는지 계산한다.",
+   "resources": [
+    "seo-pkg",
+    "callister",
+    "tummala"
+   ]
+  },
+  {
+   "title": "열 경로와 TIM",
+   "time": "3주",
+   "goal": "칩에서 방열판까지 열 저항 사슬을 계산하고 TIM 이 차지하는 몫을 말한다.",
+   "task": "가상의 TIM 세 가지로 열 저항을 계산하고, D5470 방식(두께별 측정 → 기울기·절편)으로 가상의 측정값에서 전도도와 접촉 저항을 구하는 스크립트를 쓴다. 마지막에 120kW 방열판 면적을 온도별로 계산한다.",
+   "resources": [
+    "hir-thermal",
+    "d5470",
+    "nasa-ptceg"
+   ]
+  },
+  {
+   "title": "시험과 고장 분석",
+   "time": "2~3주",
+   "goal": "열 시험 견본·온도 순환·탈가스·초음파 현미경이 각각 무엇을 잡는지 설명한다.",
+   "task": "가상의 TIM 하나에 대해 입고 검사 표(탈가스 TML·CVCM, 두께, 열 임피던스)와 신뢰성 시험 계획(온도 순환 → 열 저항 재측정 → 박리 검사)을 한 장으로 쓴다.",
+   "resources": [
+    "jesd51",
+    "nasa-outgassing",
+    "jstd035",
+    "gilmore"
+   ]
+  },
+  {
+   "title": "양산 공정 관리",
+   "time": "2주",
+   "goal": "PFMEA·Cpk·관리도로 새 재료 공정을 양산에 넣을 근거를 만든다.",
+   "task": "가상의 TIM 도포 공정으로 PFMEA 표를 쓰고, 가상의 두께 데이터로 관리도와 Cpk 를 그리는 Python 스크립트를 만든다. 로트 추적에 필요한 기록 칸을 고른다.",
+   "resources": [
+    "aiag-fmea",
+    "nist-spc",
+    "montgomery-sqc",
+    "isa95"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "이 공고에는 연봉이 없다(텍사스) — 같은 회사 **호손 재료 엔지니어 공고는 연 10만~16만 달러**를 적었다",
+  "rows": [
+   {
+    "label": "같은 회사 Materials Engineer, Applications Engineering · Level 1",
+    "value": "연 $100,000 ~ $130,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "캘리포니아 호손 근무 기준 기본급. 직무는 금속 재료 쪽이라 참고만 [8]"
+   },
+   {
+    "label": "같은 회사 Materials Engineer, Applications Engineering · Level 2",
+    "value": "연 $115,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 위 등급 [8]"
+   },
+   {
+    "label": "같은 회사 Materials Engineer, Metals (Starlink)",
+    "value": "연 $100,000 ~ $135,000 / $115,000 ~ $165,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "워싱턴주 레드먼드 위성 쪽 재료 자리 — 두 등급 [32]"
+   },
+   {
+    "label": "같은 회사 Sr. Materials Engineer, Applications Engineering",
+    "value": "연 $135,000 ~ $215,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "호손 선임 재료 — 이 공고의 선임판(5년 이상)과 견줄 때 참고 [33]"
+   }
+  ],
+  "how": "텍사스는 공고에 급여를 적을 의무가 없어 배스트롭 스타민드 공고들에는 숫자가 없다 [1] {추론}. 위 값은 근무지가 다른 재료 엔지니어 자리의 기본급이라 배스트롭 기본급과 같다고 볼 수 없다 {추론}. 스페이스X 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적는다 [8]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 규정에 따른 유급 병가"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "이 공고에는 복지 칸이 없다 [1]. 같은 회사 호손 재료 엔지니어 공고의 보상·복지 문구를 옮겼다(2026년) [8] — 배스트롭에 같은 조건이 적용되는지는 공고로 확인할 수 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 배스트롭(Bastrop) 사업장",
+  "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+  "postal": "78602",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 배스트롭 카운티 {추론}",
+  "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [30]. 스타민드 팀의 실제 건물은 면접 때 확인한다 {추론}."
+ }
+}
