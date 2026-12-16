@@ -1,0 +1,1226 @@
+{
+ "id": "spacex-sr-it-data-engineer",
+ "company": "SpaceX",
+ "role": "선임 IT 데이터 엔지니어",
+ "team": "SpaceXSI · IT Data Engineering 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8946220002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "SpaceXSI(옛 xAI·X)의 **사내 업무 데이터** — 인사(Workday)·영업(Salesforce)·Oracle 같은 기업 시스템 — 를 정해진 ETL 패턴으로 모으고 잇는 파이프라인·연동·재사용 부품을 만들고 운영합니다.[1]",
+  "env": "고객은 회사 안의 다른 부서이고, 프로젝트마다 이해관계자가 바뀝니다.[1] 우대 기술은 Java(Spring)·Python·Vertica·MySQL·Kafka/RabbitMQ·Kong·Scala/Scalding — 옛 트위터의 데이터 도구가 섞여 있습니다.[1][6][7] 회사는 2026년 2월 SpaceX 가 xAI 를 인수해 생겼습니다.[5]",
+  "oneline": "**사내 시스템 사이의 데이터 배관공**. 대규모 제품 데이터보다 **연동·API·접근 통제·운영 안정성**이 중심이고, 경력 5년 이상입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Help lead SpaceXSI's data strategy by implementing established ETL patterns, creating and supporting dependable infrastructure, and reusable components",
+   "short": "사내 시스템 데이터를 모으는 ETL을 '정해진 틀'로 찍어 내고, 그 틀과 기반을 같이 쓰게 다듬는 일.",
+   "why": "이 팀은 사내 고객(다른 부서)이 일을 돌리게 돕는 애플리케이션을 만들고 지원하는 **IT 데이터 엔지니어링** 팀이고, 목표를 '업무가 멈추지 않게 하면서 건강한 애플리케이션 환경을 지키는 것'이라고 적었습니다.[1] 새 전략을 지어내기보다 **이미 정한 ETL 패턴(established)** 을 프로젝트마다 다시 쓰는 것이 핵심이라는 뜻입니다.[1] 같은 SpaceXSI 의 X 제품 데이터 팀이 하루 수십억 건 이벤트를 다루는 것과 달리, 이 자리는 회사 내부 업무 데이터 쪽입니다.[3] {추론}",
+   "actually": {
+    "intro": "회사가 패턴을 공개하지 않아, 데이터 엔지니어링 교과서가 말하는 '보통의 ETL 틀'로 보입니다.[29]",
+    "items": [
+     "**증분 적재(워터마크)** — 지난번에 어디까지 읽었는지(마지막 수정 시각)를 적어 두고 그 뒤 것만 가져온다.",
+     "**업서트(upsert)** — 같은 키가 오면 새로 넣지 않고 덮어써서, 같은 작업을 두 번 돌려도 결과가 같게(멱등) 한다.",
+     "**원본 그대로 → 정리 → 업무용 표** 의 3단 적재. 원본 층이 있으면 규칙이 바뀌어도 다시 계산할 수 있다.",
+     "**재사용 부품** — 'API 에서 페이지 넘기며 읽기', '실패하면 기다렸다 다시', '행 수 맞추기 검사' 같은 것을 공통 라이브러리로.",
+     "**재시작 가능한 배치** — Java 쪽이면 Spring Batch 가 실패한 지점부터 다시 돌리는 기능(job repository)을 준다.[16]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "사내 시스템 하나를 붙이는 보통의 흐름 {추론}",
+     "steps": [
+      "요청 · 업무팀이 '이 데이터가 필요하다'",
+      "원천 확인 · Workday·Salesforce·사내 DB 의 API·권한",
+      "추출 · 증분(워터마크)으로 읽기",
+      "적재 · 원본 층에 그대로",
+      "변환 · 키 맞추기·중복 제거·업서트",
+      "검증 · 행 수·합계 대조",
+      "운영 · 감시·경보·재시작"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "워터마크 + 업서트 — 두 번 돌려도 같은 결과",
+     "body": "직원 표를 증분으로 옮깁니다. 둘째 회차는 바뀐 1건만 읽고, 셋째 회차는 아무것도 읽지 않습니다. 같은 회차를 다시 돌려도 표가 망가지지 않는 것이 '믿을 수 있는(dependable)' 파이프라인의 최소선입니다. (가상 데이터)",
+     "lang": "python",
+     "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table src(id int, name text, updated_at text)\")\ndb.execute(\"create table dst(id int primary key, name text, updated_at text)\")\ndb.executemany(\"insert into src values(?,?,?)\", [\n    (1, \"Kim\", \"2026-12-01\"), (2, \"Lee\", \"2026-12-02\"), (3, \"Park\", \"2026-12-03\")])\n\ndef load(wm):\n    rows = db.execute(\"select * from src where updated_at > ?\", (wm,)).fetchall()\n    db.executemany(\"insert into dst values(?,?,?) on conflict(id) do update set \"\n                   \"name=excluded.name, updated_at=excluded.updated_at\", rows)\n    new_wm = max([r[2] for r in rows], default=wm)\n    print(f\"read {len(rows)} rows, watermark {wm} -> {new_wm}\")\n    return new_wm\n\nwm = load(\"1900-01-01\")\ndb.execute(\"update src set name='Lee2', updated_at='2026-12-05' where id=2\")\nwm = load(wm)\nwm = load(wm)          # 같은 회차를 또 돌려도\nprint(db.execute(\"select * from dst order by id\").fetchall())\n# read 3 rows, watermark 1900-01-01 -> 2026-12-03\n# read 1 rows, watermark 2026-12-03 -> 2026-12-05\n# read 0 rows, watermark 2026-12-05 -> 2026-12-05\n# [(1, 'Kim', '2026-12-01'), (2, 'Lee2', '2026-12-05'), (3, 'Park', '2026-12-03')]"
+    }
+   ],
+   "how_far": "어떤 데이터를 어디로 보낼지는 업무팀과 같이 정하고, 개발자는 **패턴을 고르고 코드·감시·문서까지** 맡습니다. 선임(Sr.) 자리라 '패턴을 새로 쓰는 사람'이 아니라 '패턴을 지키고 넓히는 사람'으로 읽힙니다. {추론}",
+   "refs": [
+    1,
+    3,
+    16,
+    29
+   ],
+   "study": [
+    "fde-ko",
+    "kimball",
+    "spring-batch"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with business and engineering teams to prioritize requests and consistently deliver excellent results against time-sensitive priorities",
+   "short": "여러 부서에서 오는 데이터 요청의 순서를 같이 정하고, 급한 것부터 약속한 날에 내놓는 일.",
+   "why": "팀 소개가 '프로젝트마다 여러 이해관계자와 함께 일한다'고 적었습니다.[1] 사내 IT 데이터 팀은 인사·재무·영업이 동시에 요청을 넣기 때문에, 무엇을 먼저 할지 정하는 것 자체가 일입니다. {추론}",
+   "actually": {
+    "items": [
+     "요청을 **한 곳(티켓)** 으로 받고 '언제까지·누가 쓰나·없으면 무엇이 멈추나'를 적게 한다. {추론}",
+     "급한 것과 중요한 것을 가른다 — 감사·급여 마감처럼 날짜가 고정된 것이 먼저. {추론}",
+     "작게 나눠 먼저 내놓는다 — 전체 통합 대신 '이번 주는 이 보고서 하나'. 스크럼의 스프린트 단위가 이런 방식이다.[17]",
+     "약속을 못 지킬 것 같으면 **미리** 말하고 범위를 줄인다. {추론}"
+    ]
+   },
+   "how_far": "우선순위의 최종 결정은 관리자·업무 책임자가 하지만, 선임 엔지니어는 **작업 크기와 위험을 숫자로 알려 결정을 돕는** 데까지 갑니다. {추론}",
+   "refs": [
+    1,
+    17
+   ],
+   "study": [
+    "scrum-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate effectively in a fast-paced environment using strong interpersonal communication skills",
+   "short": "요구가 빨리 바뀌는 곳에서 비개발자에게 데이터 상황을 짧고 분명하게 전하는 능력.",
+   "why": "SpaceXSI 는 2026년 2월 SpaceX 가 xAI(Grok·X)를 인수해 생긴 조직이라[5] 부서·시스템이 빠르게 바뀌는 중입니다. 사내 고객 대부분은 데이터 엔지니어가 아니어서, '왜 숫자가 다르냐'에 기술 용어 없이 답해야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "장애 공지 — 무엇이 늦었나, 누가 영향받나, 언제 돌아오나 세 줄. {추론}",
+     "정의 맞추기 — '직원 수'가 재직자인지 계약직 포함인지 먼저 묻는다. {추론}",
+     "변경 알림 — 원천 시스템이 바뀌면 그 데이터를 쓰는 보고서 주인에게 먼저 알린다. {추론}"
+    ]
+   },
+   "how_far": "면접에서는 '의견이 다른 이해관계자를 어떻게 설득했나'를 구체 사례로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    5
+   ],
+   "study": [
+    "scrum-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree",
+   "short": "학사 학위가 필수다. 전공은 여기선 묻지 않고, 컴퓨터공학은 우대 줄에 따로 있다.",
+   "why": "기본 자격은 전공 없이 학사만 적었고, 컴퓨터공학 학사는 우대 항목으로 따로 뒀습니다.[1]",
+   "how_far": "학위가 없으면 서류 단계에서 걸릴 수 있습니다. 전공이 달라도 5년 경력으로 메울 수 있는 구조입니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of experience in data engineering roles",
+   "short": "데이터 엔지니어로 5년 이상. 선임 자리라 혼자 파이프라인을 맡아 운영해 본 경력이어야 한다.",
+   "why": "공고 제목이 Sr. 이고 기본급 범위도 같은 회사 Palo Alto 데이터 시각화 자리(경력 1년부터, $100,000~$198,000)보다 높습니다.[1][2]",
+   "how_far": "직함보다 **무엇을 맡았나**가 중요합니다 — 원천 시스템 연동, 증분 적재, 장애 대응을 직접 해 본 기간. 백엔드 개발에서 데이터 연동을 주로 했다면 그 부분을 따로 세어 설명합니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "fde-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 받는다. 한국 국적만으로는 사실상 어렵다.",
+   "why": "ITAR 은 미국 안에 있는 외국인에게 통제 기술 자료를 보여 주는 것도 '수출'로 봅니다.[19] SpaceX 의 모든 공고에 같은 문단이 붙습니다.[1]",
+   "how_far": "비자 후원을 기대하기 어렵습니다. 국무부 허가를 받을 수 있으면 된다는 단서가 있지만 회사가 그 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    1,
+    19
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 법정 고지다. 지원자가 따로 갖출 요건은 아니다.",
+   "why": "미국 고용법은 이런 특성을 이유로 채용에서 차별하는 것을 금지합니다.[20]",
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    20
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전용사·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 이 메일로 요청하라는 안내다.",
+   "why": "연방 정부와 계약하는 회사는 장애인 고용 적극 조치 계획을 두어야 합니다(재활법 503조).[21]",
+   "how_far": "필요할 때만 씁니다.",
+   "refs": [
+    21
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working in an enterprise environment",
+   "short": "직원 수천 명 회사의 사내 시스템(인사·재무·영업)과 그 규칙 속에서 일해 봤으면.",
+   "why": "이 팀의 고객은 '사내 고객'입니다.[1] 같은 SpaceXSI 의 X IT 팀 공고는 내부 감사·규정 준수 팀과 협업을 업무로 적었고[4], SpaceX 는 상장 뒤 내부통제 보고 의무가 생겼습니다.[27]",
+   "actually": {
+    "items": [
+     "변경 승인 절차를 거쳐야 운영에 반영된다. {추론}",
+     "인사·급여 데이터는 볼 수 있는 사람이 정해져 있고, 누가 봤는지 기록이 남아야 한다.[27] {추론}",
+     "여러 상용 시스템(Workday·Salesforce·Oracle)이 각자의 API 한도와 데이터 모델을 갖고 있다.[14][15]"
+    ]
+   },
+   "how_far": "'감사 대응 때문에 무엇을 바꿨나' 같은 사례 하나면 충분합니다. {추론}",
+   "refs": [
+    1,
+    4,
+    14,
+    15,
+    27
+   ],
+   "study": [
+    "sf-integration"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Bachelor's degree in computer science",
+   "short": "학사 전공이 컴퓨터공학이면 가산점.",
+   "why": "기본 자격의 학사와 따로 우대 항목으로 적혀 있어, 전공은 필수가 아닙니다.[1]",
+   "how_far": "다른 전공이면 자료구조·DB·네트워크 기초를 경력으로 보이면 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Strong experience with databases (Vertica, MySQL, or similar) and advanced SQL",
+   "short": "열 기반 분석 DB(Vertica)와 MySQL 을 다뤄 봤고, 윈도우 함수·실행 계획까지 쓰는 SQL 실력.",
+   "why": "옛 트위터(지금의 X)는 2012년 Hadoop·Pig·**Vertica·MySQL** 로 하루 수백 TB 를 처리하는 분석 플랫폼을 발표했습니다.[7] SpaceXSI 에 X 가 들어와 있어 그 시스템이 이 팀 고객일 수 있습니다.[5] {추론}",
+   "actually": {
+    "intro": "Vertica 공식 문서가 말하는 특징입니다.[9]",
+    "items": [
+     "**열 단위 저장** — 표를 행이 아니라 열로 저장해 쿼리에 필요한 열만 읽는다. 읽기가 많은 분석에 맞다.",
+     "**프로젝션(projection)** — 표 대신 '열 묶음'을 물리적으로 저장한다. 정렬 순서·분산 방식을 쿼리에 맞게 여러 개 둘 수 있다.",
+     "**슈퍼프로젝션** — 모든 열을 가진 기본 프로젝션이 표마다 하나 있어야 한다.",
+     "**압축·인코딩** — 열마다 정렬과 값 종류에 맞는 인코딩. 정렬이 압축률과 속도를 바꾼다.",
+     "MySQL 은 반대로 **행 단위 트랜잭션** 쪽 — 원천 시스템 쪽 DB 로 자주 만난다. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "JOIN·GROUP BY·서브쿼리로 보고서용 표를 만든다.",
+    "work": "윈도우 함수(ROW_NUMBER·LAG)로 중복 제거·이력 비교, EXPLAIN 으로 느린 쿼리를 찾는다.",
+    "team": "Vertica 의 프로젝션·정렬 키를 쿼리에 맞게 고르고, 대량 적재(COPY)와 업서트(MERGE)를 설계한다. {추론}"
+   },
+   "examples": [
+    {
+     "title": "같은 직원의 최신 기록만 남기기",
+     "body": "원천에서 같은 직원이 여러 번 적재되면 ROW_NUMBER 로 가장 최근 줄만 고릅니다. 실제로 SQLite 에서 돌린 결과입니다. (가상 데이터)",
+     "lang": "sql",
+     "code": "-- 같은 직원이 여러 번 적재됐을 때 가장 최근 줄만 (SQLite 에서 실행)\nselect emp_id, dept from (\n  select *, row_number() over (partition by emp_id order by loaded_at desc) rn\n  from emp_raw\n) where rn = 1 order by emp_id;\n-- 입력: (7,'IT','2026-12-01') (7,'Data','2026-12-04') (8,'HR','2026-12-02')\n-- 결과: (7, 'Data') (8, 'HR')"
+    }
+   ],
+   "refs": [
+    5,
+    7,
+    9
+   ],
+   "study": [
+    "sql-levelup",
+    "real-mysql",
+    "vertica-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Java development experience (Spring, JEE/JSE) and proficiency in Python or other modern languages",
+   "short": "Spring 으로 연동 서비스·배치를 짤 수 있고, Python 으로 스크립트·파이프라인도 쓰면.",
+   "why": "기업용 연동은 Java·Spring 으로 만든 것이 많고, 데이터 작업은 Python 이 흔해서 둘 다 적었습니다.[1] 우대 마지막 줄에 'Java 애플리케이션 감시·장애 해결'이 따로 있어, 이 팀이 Java 서비스를 직접 운영한다는 뜻으로 읽힙니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "Spring Boot 로 원천 시스템 API 를 읽어 메시지 큐에 넣는 작은 연동 서비스. {추론}",
+     "Spring Batch 로 대량 적재 — 청크 단위 커밋, 실패 지점부터 재시작.[16]",
+     "Python 으로 일회성 이관·검증 스크립트, 데이터 품질 검사. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "Spring Boot 로 REST API 하나를 만들고 DB 에 쓴다.",
+    "work": "Spring Batch·Spring Kafka 로 재시작·재시도가 되는 작업을 짠다.",
+    "team": "JVM 메모리·스레드 문제까지 운영 중에 진단한다(우대 마지막 줄과 연결). {추론}"
+   },
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "spring-boot-wiki",
+    "spring-batch",
+    "spring-db-1"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience with integrations, APIs, and message queuing technologies (e.g., Kafka, RabbitMQ)",
+   "short": "시스템 사이를 API·메시지 큐로 잇고, 메시지가 빠지거나 두 번 오는 상황을 처리해 봤으면.",
+   "why": "트위터는 2018년 자체 메시지 시스템(EventBus)을 Kafka 로 바꾸기로 하고 그 이유를 비용과 커뮤니티로 들었습니다.[8] 사내 연동에서도 한 시스템의 변경을 여러 곳에 알리려면 큐가 필요합니다. {추론}",
+   "actually": {
+    "intro": "둘은 성격이 다릅니다.[10][11]",
+    "items": [
+     "**Kafka** — 메시지를 로그로 보관해 여러 소비자가 각자 읽고, 다시 읽을 수도 있다. 대량 이벤트·재처리에 맞다.[10]",
+     "**RabbitMQ** — 교환기(exchange)가 규칙(binding)대로 큐에 나눠 준다. 작업 분배·라우팅에 맞다.[10]",
+     "**전달 보장** — '최소 한 번'이면 같은 메시지가 두 번 올 수 있다. 소비자가 메시지 id 로 걸러야 한다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 이벤트가 두 번 오면",
+     "body": "evt-2 가 재전송돼 두 번 들어왔습니다. 그냥 더하면 270, 메시지 id 로 거르면 220 입니다. (가상 숫자)",
+     "lang": "python",
+     "code": "msgs = [(\"evt-1\", 100), (\"evt-2\", 50), (\"evt-2\", 50), (\"evt-3\", 70)]  # evt-2 가 두 번 옴\nnaive = sum(a for _, a in msgs)\nseen, safe = set(), 0\nfor mid, a in msgs:\n    if mid in seen:\n        continue\n    seen.add(mid); safe += a\nprint(\"naive sum\", naive, \"| dedup by message id\", safe)\n# naive sum 270 | dedup by message id 220"
+    }
+   ],
+   "refs": [
+    8,
+    10,
+    11
+   ],
+   "study": [
+    "kafka-book",
+    "kafka-docs",
+    "rabbit-tut",
+    "eip"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with 3rd party APIs (Salesforce, Workday, etc.)",
+   "short": "Salesforce(영업)·Workday(인사)처럼 남의 회사 시스템 API 에서 데이터를 꺼내 본 경험.",
+   "why": "사내 고객의 업무 데이터는 대부분 이런 상용 SaaS 안에 있습니다. 이 공고도 우대 줄에서 Oracle·Salesforce·Workday 를 기업 솔루션으로 꼽았습니다.[1]",
+   "actually": {
+    "items": [
+     "**Salesforce Bulk API 2.0** — 대량 조회는 작업(job)을 만들고 끝나면 결과를 받는다. GROUP BY·OFFSET 같은 일부 SOQL 은 안 된다.[14]",
+     "**Workday RaaS** — 맞춤 보고서를 웹 서비스로 켜면 URL 로 JSON·CSV 를 받는다. 표준 보고서는 Workday 가 바꿀 수 있어 맞춤 보고서를 권한다.[15]",
+     "**한도·인증** — 호출 한도를 넘으면 기다렸다가 다시(지수 백오프), 연동 전용 계정에 필요한 권한만.[15] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "한도에 걸리면 점점 길게 기다리기",
+     "body": "429(요청 과다)를 받을 때마다 대기 시간을 두 배로 늘리고 상한을 둡니다. (출력은 실제로 돌린 결과)",
+     "lang": "python",
+     "code": "for attempt in range(5):\n    wait = min(2 ** attempt, 30)\n    print(f\"try {attempt + 1}: 429 -> wait {wait}s\")\n# try 1: 429 -> wait 1s\n# try 2: 429 -> wait 2s\n# try 3: 429 -> wait 4s\n# try 4: 429 -> wait 8s\n# try 5: 429 -> wait 16s"
+    }
+   ],
+   "refs": [
+    1,
+    14,
+    15
+   ],
+   "study": [
+    "sf-trailhead",
+    "sf-integration",
+    "workday-raas"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Background working in an Agile environment",
+   "short": "짧은 주기로 만들고 보여 주고 고치는 애자일 방식으로 일해 봤으면.",
+   "why": "업무 둘째 줄의 '급한 요청을 꾸준히 내놓기'와 맞닿습니다.[1] 스크럼은 한 달 이하의 스프린트마다 쓸 수 있는 결과물을 내놓는 방식입니다.[17]",
+   "how_far": "스프린트 계획·회고에 참여해 본 정도면 됩니다. {추론}",
+   "refs": [
+    1,
+    17
+   ],
+   "study": [
+    "scrum-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with API Gateways (e.g., Kong), RAML, and REST-based APIs",
+   "short": "사내 API 앞에 관문(Kong)을 두고 인증·호출 한도를 걸며, RAML 로 API 명세를 먼저 쓰는 방식.",
+   "why": "데이터를 다른 팀에 API 로 내줄 때, 누가 얼마나 부르는지 관문에서 통제해야 원천 시스템이 버팁니다. {추론}",
+   "actually": {
+    "items": [
+     "**Kong** — 서비스 앞에서 요청을 받아 키 인증(Key Auth)·소비자별 호출 한도(예: 분당 5회·시간당 1000회) 같은 플러그인을 건다.[12]",
+     "**RAML** — YAML 로 API 의 경로·자료형·예시를 적는 명세 언어. 명세로 문서와 코드 뼈대를 만든다.[13]",
+     "**REST** — 자원을 주소로, 동작을 HTTP 메서드로. 페이지 나누기·버전·오류 코드 규칙을 지킨다."
+    ]
+   },
+   "how_far": "Kong 을 직접 설치·운영하는 것은 플랫폼팀 몫일 수 있고, 이 자리는 **자기 API 를 관문에 올리고 정책을 정하는** 쪽일 가능성이 큽니다. {추론}",
+   "refs": [
+    12,
+    13
+   ],
+   "study": [
+    "kong-docs",
+    "raml-spec",
+    "http-basic"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Designing and deploying scalable, reliable, high-volume data integrations and real-time pipelines",
+   "short": "양이 늘어도 버티고, 실패해도 데이터가 빠지거나 겹치지 않는 실시간 연동을 설계·배포해 봤으면.",
+   "why": "같은 SpaceXSI 의 X 데이터 팀은 수백 개의 실시간·배치 파이프라인으로 하루 수십억 건을 다룹니다.[3] 사내 데이터는 그보다 작지만, 같은 회사 안에서 '실시간'의 눈높이가 높다는 뜻입니다. {추론}",
+   "actually": {
+    "items": [
+     "변경분만 실시간으로 흘리기(CDC·이벤트) + 하루 한 번 전체 대조. {추론}",
+     "소비자 재시작 때 읽은 위치(offset)부터 다시 — 처리와 기록 순서가 중복·누락을 가른다.[11]",
+     "늦게 온 데이터·순서 뒤바뀐 데이터 처리 규칙. {추론}",
+     "지연·처리량·실패 건수를 지표로 두고 경보. {추론}"
+    ]
+   },
+   "refs": [
+    3,
+    11
+   ],
+   "study": [
+    "ddia-ko",
+    "kafka-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Big data technologies (Hadoop, MongoDB, HBase, Cassandra)",
+   "short": "한 대에 안 들어가는 데이터를 나눠 저장하는 시스템(Hadoop·HBase·Cassandra·MongoDB)을 써 봤으면.",
+   "why": "트위터의 분석 플랫폼은 Hadoop 위에 있었고 HBase 도 같이 썼습니다.[7] 이 넷은 저장 방식이 서로 다릅니다.",
+   "actually": {
+    "items": [
+     "**Hadoop(HDFS)** — 큰 파일을 블록으로 나눠 여러 대에 복제해 둔다. 대량 일괄 처리용.[25]",
+     "**HBase** — HDFS 위의 열 그룹(wide-column) 저장소. 키로 빠르게 읽고 쓴다.",
+     "**Cassandra** — 마스터 없는 분산 저장소. 쿼리 모양에 맞춰 표를 설계한다(조인이 없다).[24]",
+     "**MongoDB** — JSON 비슷한 문서를 그대로 저장. 스키마가 자주 바뀌는 데이터에.",
+     "IT 데이터 쪽에서는 주로 **원천이나 목적지로 만나는** 경우가 많다 — 운영보다 읽고 쓰는 법. {추론}"
+    ]
+   },
+   "refs": [
+    7,
+    24,
+    25
+   ],
+   "study": [
+    "hadoop-guide",
+    "cassandra-model",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "On-prem and cloud enterprise solutions (Oracle, Salesforce, Workday)",
+   "short": "회사 서버에 설치한 Oracle 과 클라우드 SaaS(Salesforce·Workday)를 둘 다 다뤄 봤으면.",
+   "why": "같은 회사의 X IT 팀은 자체 데이터센터(온프렘) 인프라를 운영합니다.[4] 사내 데이터는 온프렘 DB 와 클라우드 SaaS 에 나뉘어 있어서 둘을 잇는 것이 일입니다. {추론}",
+   "actually": {
+    "items": [
+     "**온프렘 Oracle** — 직접 DB 에 접속(JDBC)해 읽는다. 네트워크·방화벽·DB 계정이 관건. {추론}",
+     "**클라우드 SaaS** — DB 에 직접 못 붙고 API 로만 읽는다. 호출 한도와 API 버전을 따른다.[14][15]",
+     "Salesforce 는 연동 방식을 요청-응답·배치·이벤트 등 패턴으로 정리해 두었다.[26]"
+    ]
+   },
+   "refs": [
+    4,
+    14,
+    15,
+    26
+   ],
+   "study": [
+    "sf-integration",
+    "workday-raas"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Scala / Scalding",
+   "short": "Scala, 그리고 트위터가 만든 Hadoop 작업용 Scala 라이브러리 Scalding 을 써 봤으면.",
+   "why": "Scalding 은 트위터가 2012년 공개한 라이브러리로, 트위터는 HDFS 의 트윗 같은 대용량 데이터를 조회하는 데 썼습니다.[6] 지금도 같은 SpaceXSI 의 X 데이터 팀 공고가 배치·스트리밍 도구로 Spark/Scalding 을 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "Scalding 은 Hadoop MapReduce 작업을 Scala 코드로 쉽게 쓰게 하는 라이브러리다(Cascading 위).[28]",
+     "옛 트위터 Scalding 작업을 읽고 고치거나 Spark 로 옮길 때 필요할 수 있다. {추론}"
+    ]
+   },
+   "how_far": "우대 항목입니다. Scala 기본 문법과 map·groupBy 같은 컬렉션 연산을 읽을 수 있으면 출발선입니다. {추론}",
+   "refs": [
+    3,
+    6,
+    28
+   ],
+   "study": [
+    "scalding-gh"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep knowledge of access control and data security",
+   "short": "누가 어떤 데이터(급여·주민번호 같은 것)를 볼 수 있는지 정하고 지키는 법을 깊이 알면.",
+   "why": "사내 IT 데이터에는 인사·급여 같은 민감 정보가 모입니다. SpaceX 는 상장 회사라 재무 데이터 접근 통제가 내부통제 대상이 됩니다.[27] {추론}",
+   "actually": {
+    "items": [
+     "**역할 기반(RBAC)** — 'HR 관리자'·'IT 분석가' 같은 역할에 권한을 준다.",
+     "**속성 기반(ABAC)** — 사람·데이터·상황의 속성(부서·민감도·시간)으로 판단한다.[18]",
+     "**열 가리기·행 거르기** — 같은 표라도 역할에 따라 민감한 열을 가리고 자기 부서 행만 보이게.",
+     "**최소 권한·연동 계정 분리·접근 기록** — 파이프라인 계정은 필요한 것만 읽는다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "역할에 따라 민감한 열 가리기",
+     "body": "같은 직원 줄이 HR 관리자에게는 그대로, IT 분석가에게는 주민번호·급여가 가려져 보입니다. (가상 데이터)",
+     "lang": "python",
+     "code": "row = {\"emp_id\": 7, \"name\": \"Kim\", \"ssn\": \"123-45-6789\", \"salary\": 180000}\npolicy = {\"hr_admin\": {\"ssn\", \"salary\"}, \"it_analyst\": set()}\ndef view(r, role):\n    return {k: (\"***\" if k in (\"ssn\", \"salary\") and k not in policy[role] else v)\n            for k, v in r.items()}\nprint(view(row, \"hr_admin\"))\nprint(view(row, \"it_analyst\"))\n# {'emp_id': 7, 'name': 'Kim', 'ssn': '123-45-6789', 'salary': 180000}\n# {'emp_id': 7, 'name': 'Kim', 'ssn': '***', 'salary': '***'}"
+    }
+   ],
+   "refs": [
+    18,
+    27
+   ],
+   "study": [
+    "nist-abac"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Leading Data/BI/Analytics projects with a customer-first approach",
+   "short": "사내 고객이 실제로 쓰는 보고서·분석을 목표로 데이터·BI 프로젝트를 이끌어 봤으면.",
+   "why": "팀 소개의 중심이 '사내 고객이 일을 돌리게 돕기'입니다.[1] 같은 Palo Alto 의 데이터 시각화 자리는 BI 서버와 대시보드를 따로 맡고 있어[2], 이 자리는 그 밑의 데이터를 대는 쪽입니다. {추론}",
+   "actually": {
+    "items": [
+     "보고서를 만들기 전에 '이 숫자로 무슨 결정을 하나'를 묻는다. {추론}",
+     "사실 표·차원 표(스타 스키마)로 업무 질문에 맞는 모델을 만든다.[29]",
+     "숫자 정의를 문서로 남겨 부서마다 다른 '직원 수'가 나오지 않게. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    29
+   ],
+   "study": [
+    "kimball"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Custom ETL design, implementation, and maintenance",
+   "short": "기성 도구로 안 되는 연동을 직접 짜고, 그 뒤 몇 년이고 고치며 운영해 봤으면.",
+   "why": "업무 첫째 줄은 '정해진 패턴'을 쓰라고 했고, 이 줄은 패턴에 안 맞는 경우를 직접 짜라는 뜻입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "원천이 API 도 없이 파일·이메일로 올 때의 파서. {추론}",
+     "업무 규칙(부서 개편·코드 변경)이 바뀔 때 과거 데이터를 다시 계산하는 백필. {추론}",
+     "운영 — 실패 재시작, 원천 스키마 변경 감지, 행 수 대조 검사.[16] {추론}"
+    ]
+   },
+   "how_far": "'만든 것'보다 '1년 넘게 운영하며 무엇을 고쳤나'를 이야기할 수 있으면 강합니다. {추론}",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "fde-ko",
+    "spring-batch"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Performance monitoring, error logging, and troubleshooting Java applications",
+   "short": "운영 중인 Java 연동 서비스가 느려지거나 죽을 때 로그·지표·스레드 덤프로 원인을 찾을 수 있으면.",
+   "why": "우대 넷째 줄에서 Java(Spring) 개발을 적었고, 이 줄은 그 서비스를 운영까지 한다는 뜻입니다.[1]",
+   "actually": {
+    "items": [
+     "**로그** — 요청·작업마다 id 를 붙여 실패 하나를 끝까지 따라간다. {추론}",
+     "**지표** — 처리 건수·지연·오류율·JVM 힙·GC 시간. {추론}",
+     "**진단** — 멈춘 듯하면 스레드 덤프, 메모리가 새면 힙 덤프와 GC 로그. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "예외 스택트레이스를 읽고 원인 줄을 찾는다.",
+    "work": "GC 로그·스레드 덤프로 느려짐·멈춤의 원인을 좁힌다.",
+    "team": "지표 경보를 걸어 고객보다 먼저 안다. {추론}"
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "jvm-tuning"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "Workday·Salesforce·사내 DB 를 이어 '모두가 같은 숫자'를 보게 만드는 일이 즐거운 사람",
+   "Java(Spring) 서비스와 SQL·Python 파이프라인을 둘 다 운영해 본 사람",
+   "새 기술보다 두 번 돌려도 안 깨지는 작업을 자랑스러워하는 사람",
+   "비개발 부서와 요청 순서를 조율해 본 사람"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][19]",
+   "경력 5년 이상을 요구한다[1]",
+   "우대 기술 목록이 넓다 — 전부 갖출 필요는 없지만 어느 쪽에 강한지 분명히 말해야 한다 {추론}",
+   "급한 요청이 몰리는 사내 IT 성격상 새로 만드는 일보다 유지·지원 비중이 클 수 있다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "Workday 직원 데이터를 매일 밤 분석 DB 로 옮기는 작업이 어제 중간에 실패했습니다. 오늘 다시 돌려도 중복이 안 생기게 하려면?",
+   "a": "워터마크 + 업서트(멱등), 재시작 지점 기록.[16] 업무 첫째 줄의 '믿을 수 있는 기반'."
+  },
+  {
+   "q": "Kafka 소비자가 재시작한 뒤 같은 메시지를 두 번 처리했습니다. 왜 그렇고 어떻게 막나요?",
+   "a": "최소 한 번 전달과 오프셋 기록 순서, 메시지 id 로 걸러내기.[11]"
+  },
+  {
+   "q": "Kafka 와 RabbitMQ 중 무엇을 고르겠습니까? 사내 연동 예를 들어 설명해 보세요.",
+   "a": "보관·재처리가 필요하면 Kafka, 라우팅·작업 분배면 RabbitMQ.[10]"
+  },
+  {
+   "q": "Salesforce 에서 수백만 건을 매일 뽑아야 합니다. 일반 REST 조회와 무엇이 다른가요?",
+   "a": "Bulk API 2.0 의 작업 단위 조회와 제한(GROUP BY 등 미지원), 호출 한도.[14]"
+  },
+  {
+   "q": "급여 열이 있는 표를 IT 분석가와 HR 이 같이 씁니다. 어떻게 나눠 보이게 하나요?",
+   "a": "역할·속성 기반 접근, 열 가리기·행 거르기, 접근 기록.[18]"
+  },
+  {
+   "q": "같은 직원이 여러 번 적재된 표에서 최신 줄만 남기는 SQL 을 써 보세요.",
+   "a": "ROW_NUMBER() OVER (PARTITION BY … ORDER BY … DESC) — 우대 'advanced SQL'."
+  },
+  {
+   "q": "운영 중인 Spring 연동 서비스가 몇 시간마다 느려집니다. 무엇부터 보나요?",
+   "a": "GC 로그·힙 사용·스레드 덤프·외부 API 지연 지표 — 우대 마지막 줄."
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Sr. IT Data Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946220002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "SpaceXSI IT Data Engineering 팀 — 사내 고객용 애플리케이션 · 업무 3줄·자격 2줄·우대 16줄 · 기본급 $148,000~$246,000 · 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Data Visualization Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946222002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 SpaceXSI Palo Alto 데이터 직군 · 경력 1년부터 · 기본급 $100,000~$198,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Software Engineer, Data Engineering (X) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946069002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "X 제품 데이터 팀 · 수백 개 실시간·배치 파이프라인, 하루 수십억 이벤트 · Flink·Kafka·Spark/Scalding · 기본급 $140,000~$225,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · IT Systems Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946218002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "X IT Systems 팀 · 온프렘 Windows·VMware·SQL Server · 내부 감사·규정 준수 팀과 협업"
+  },
+  {
+   "n": 5,
+   "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+   "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+   "kind": "news",
+   "date": "2026-02-02",
+   "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"
+  },
+  {
+   "n": 6,
+   "title": "Twitter Developer Blog · Scalding",
+   "url": "https://blog.twitter.com/developer/en_us/a/2012/scalding",
+   "kind": "company",
+   "date": "2012-01-11",
+   "note": "Cascading 위의 Scala API 공개 · 트위터 안에서 HDFS 의 트윗 같은 대용량 데이터 조회에 사용"
+  },
+  {
+   "n": 7,
+   "title": "Twitter Blog · Twitter at the Hadoop Summit",
+   "url": "https://blog.twitter.com/2012/twitter-hadoop-summit",
+   "kind": "company",
+   "date": "2012",
+   "note": "발표 'Hadoop and Vertica' — Hadoop·Pig·Vertica·MySQL·ZooKeeper 로 하루 수백 TB 처리"
+  },
+  {
+   "n": 8,
+   "title": "Twitter Engineering · Twitter's Kafka adoption story",
+   "url": "https://blog.twitter.com/engineering/en_us/topics/insights/2018/twitters-kafka-adoption-story",
+   "kind": "company",
+   "date": "2018",
+   "note": "EventBus 에서 Kafka 로 · 이유는 비용과 커뮤니티"
+  },
+  {
+   "n": 9,
+   "title": "Vertica 문서 · Projections",
+   "url": "https://docs.vertica.com/25.3.x/en/admin/projections/",
+   "kind": "reference",
+   "note": "열 묶음으로 물리 저장 · 슈퍼프로젝션 · 인코딩·압축 · 최적화기가 프로젝션을 고름"
+  },
+  {
+   "n": 10,
+   "title": "RabbitMQ 문서 · RabbitMQ vs. Apache Kafka",
+   "url": "https://www.rabbitmq.com/docs/compare/kafka",
+   "kind": "reference",
+   "note": "교환기·바인딩 라우팅 · 스트림·슈퍼 스트림"
+  },
+  {
+   "n": 11,
+   "title": "Apache Kafka 문서 · Message Delivery Semantics",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Kong 문서 · Rate limit a Consumer with Kong Gateway",
+   "url": "https://developer.konghq.com/how-to/add-rate-limiting-for-a-consumer-with-kong-gateway/",
+   "kind": "reference",
+   "note": "Key Auth + 소비자별 Rate Limiting · 예시 분당 5회·시간당 1000회"
+  },
+  {
+   "n": 13,
+   "title": "RAML 1.0 명세 (raml-org/raml-spec)",
+   "url": "https://github.com/raml-org/raml-spec/blob/master/versions/raml-10/raml-10.md",
+   "kind": "reference",
+   "date": "2016 확정",
+   "note": "YAML 1.2 기반 REST API 모델링 언어"
+  },
+  {
+   "n": 14,
+   "title": "Salesforce 문서 · Bulk API 2.0 Query",
+   "url": "https://developer.salesforce.com/docs/platform/api-asynch/guide/query-bulk-api-2-0.html",
+   "kind": "reference",
+   "note": "조회 작업 생성·상태·결과 · GROUP BY·OFFSET·TYPEOF·집계 함수 미지원"
+  },
+  {
+   "n": 15,
+   "title": "Workday 관리자 안내 · Reports as a Service (RaaS)",
+   "url": "https://doc.workday.com/admin-guide/en-us/reporting-and-analytics/custom-reports-and-analytics/reports-as-a-service-raas-/dan1370796320263.html",
+   "kind": "reference",
+   "note": "맞춤 보고서를 웹 서비스로 · CSV·JSON 등 · 표준 보고서 대신 맞춤 보고서 권장"
+  },
+  {
+   "n": 16,
+   "title": "Spring Batch 문서 · Configuring a Step for Restart",
+   "url": "https://docs.spring.io/spring-batch/reference/6.0/step/chunk-oriented-processing/restart.html",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "스크럼 가이드 2020 (한국어)",
+   "url": "https://www.scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-Korean.pdf",
+   "kind": "reference",
+   "note": "한 달 이하의 스프린트마다 쓸 수 있는 결과물"
+  },
+  {
+   "n": 18,
+   "title": "NIST SP 800-162 · Guide to Attribute Based Access Control",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 20,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 22,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값"
+  },
+  {
+   "n": 23,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 임차"
+  },
+  {
+   "n": 24,
+   "title": "Apache Cassandra 문서 · Data Modeling",
+   "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Apache Hadoop 문서 · HDFS Architecture",
+   "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Salesforce Architects · Integration Patterns",
+   "url": "https://architect.salesforce.com/fundamentals/integration-patterns",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "상장 뒤 사베인스-옥슬리법 404조 내부통제 보고 의무"
+  },
+  {
+   "n": 28,
+   "title": "Scalding (GitHub · twitter/scalding)",
+   "url": "https://github.com/twitter/scalding",
+   "kind": "reference",
+   "note": "Hadoop MapReduce 작업을 쉽게 쓰게 하는 Scala 라이브러리"
+  },
+  {
+   "n": 29,
+   "title": "견고한 데이터 엔지니어링 (Fundamentals of Data Engineering 번역)",
+   "url": "https://www.oreilly.com/library/view/-/9791169211222/",
+   "kind": "reference",
+   "date": "2023",
+   "note": "조 라이스 · 맷 하우슬리 · 한빛미디어"
+  }
+ ],
+ "resources": [
+  {
+   "id": "fde-ko",
+   "title": "견고한 데이터 엔지니어링",
+   "by": "조 라이스 · 맷 하우슬리 · 한빛미디어 · 2023",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/-/9791169211222/",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "수집·적재·변환·서빙의 전체 흐름과 '믿을 수 있는 파이프라인'의 기준. 업무 첫째 줄(ETL 패턴·재사용 부품)의 지도."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "why": "복제·분할·메시지 전달 보장·스트림 처리를 원리부터. 우대 '실시간 파이프라인'과 '빅데이터 기술' 줄의 바탕."
+  },
+  {
+   "id": "kimball",
+   "title": "The Data Warehouse Toolkit (3판)",
+   "by": "Ralph Kimball · Margy Ross · Wiley · 2013",
+   "kind": "book",
+   "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "사실 표·차원 표 모델링. 우대 'Data/BI 프로젝트'에서 사내 고객 질문에 맞는 표를 짜는 법."
+  },
+  {
+   "id": "sql-levelup",
+   "title": "SQL 레벨업",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "윈도우 함수·실행 계획 중심의 SQL. 우대 'advanced SQL' 줄."
+  },
+  {
+   "id": "real-mysql",
+   "title": "Real MySQL 8.0 (1·2권)",
+   "by": "백은빈 · 이성욱 · 위키북스",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002928545",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "인덱스·잠금·복제를 한국어로. 원천 시스템으로 만나는 MySQL 을 읽고 쓰는 법."
+  },
+  {
+   "id": "vertica-docs",
+   "title": "Vertica 문서 · Projections",
+   "by": "Vertica 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.vertica.com/25.3.x/en/admin/projections/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "열 저장·프로젝션·슈퍼프로젝션. 우대 'Vertica' 를 써 보지 않았다면 여기서 개념부터."
+  },
+  {
+   "id": "spring-boot-wiki",
+   "title": "스프링 부트 — 핵심 원리와 활용 (우리 사이트 책)",
+   "kind": "internal",
+   "url": "/wiki/spring-boot",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "Spring Boot 로 연동 서비스를 띄우고 설정·감시 엔드포인트를 붙이는 법. 우대 'Java(Spring)' 줄."
+  },
+  {
+   "id": "spring-db-1",
+   "title": "스프링 DB 1편 (우리 사이트 책)",
+   "kind": "internal",
+   "url": "/wiki/spring-db-1",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "JDBC·커넥션·트랜잭션. 온프렘 DB 에서 직접 읽는 연동의 기초."
+  },
+  {
+   "id": "spring-batch",
+   "title": "Spring Batch 공식 문서",
+   "by": "Spring 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.spring.io/spring-batch/reference/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "청크 커밋·재시작·건너뛰기·재시도. 업무 첫째 줄 '믿을 수 있는' 배치와 우대 'Custom ETL 유지보수'."
+  },
+  {
+   "id": "kafka-book",
+   "title": "아파치 카프카 애플리케이션 프로그래밍 (우리 사이트 책)",
+   "kind": "internal",
+   "url": "/wiki/kafka",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "보냈다는 것과 처리됐다는 것 사이 — 오프셋·재전송·중복. 우대 '메시지 큐'와 '실시간 파이프라인'."
+  },
+  {
+   "id": "kafka-docs",
+   "title": "Apache Kafka 문서 · Message Delivery Semantics",
+   "by": "Apache Kafka",
+   "kind": "doc",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "최소 한 번·최대 한 번·정확히 한 번의 차이를 원문으로."
+  },
+  {
+   "id": "rabbit-tut",
+   "title": "RabbitMQ Tutorials",
+   "by": "RabbitMQ 공식",
+   "kind": "doc",
+   "url": "https://www.rabbitmq.com/tutorials",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "교환기·큐·라우팅을 예제로. Kafka 와 무엇이 다른지 손으로 확인."
+  },
+  {
+   "id": "eip",
+   "title": "Enterprise Integration Patterns",
+   "by": "Gregor Hohpe · Bobby Woolf",
+   "kind": "book",
+   "url": "https://www.enterpriseintegrationpatterns.com/",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "메시지 라우팅·변환·재시도 같은 기업 연동 패턴의 고전. 우대 '연동·API·메시지 큐' 줄의 공통 어휘."
+  },
+  {
+   "id": "sf-trailhead",
+   "title": "Trailhead (Salesforce 무료 학습)",
+   "by": "Salesforce",
+   "kind": "course",
+   "url": "https://trailhead.salesforce.com/ko",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "무료 개발 조직으로 Salesforce 객체·SOQL·API 를 직접 불러 본다."
+  },
+  {
+   "id": "sf-integration",
+   "title": "Salesforce Architects · Integration Patterns",
+   "by": "Salesforce",
+   "kind": "doc",
+   "url": "https://architect.salesforce.com/fundamentals/integration-patterns",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "요청-응답·배치·이벤트 연동 패턴과 언제 무엇을 쓰나. 우대 '3rd party API'와 '온프렘·클라우드' 줄."
+  },
+  {
+   "id": "workday-raas",
+   "title": "Workday 관리자 안내 · Reports as a Service (RaaS)",
+   "by": "Workday",
+   "kind": "doc",
+   "url": "https://doc.workday.com/admin-guide/en-us/reporting-and-analytics/custom-reports-and-analytics/reports-as-a-service-raas-/dan1370796320263.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "맞춤 보고서를 웹 서비스로 켜고 JSON·CSV 로 받는 법. Workday 연동의 가장 흔한 입구."
+  },
+  {
+   "id": "kong-docs",
+   "title": "Kong · Rate limit a Consumer with Kong Gateway",
+   "by": "Kong 공식 문서",
+   "kind": "doc",
+   "url": "https://developer.konghq.com/how-to/add-rate-limiting-for-a-consumer-with-kong-gateway/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "키 인증과 소비자별 호출 한도를 직접 걸어 본다. 우대 'API Gateway(Kong)' 줄."
+  },
+  {
+   "id": "raml-spec",
+   "title": "RAML 1.0 명세",
+   "by": "RAML Workgroup",
+   "kind": "doc",
+   "url": "https://github.com/raml-org/raml-spec/blob/master/versions/raml-10/raml-10.md",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "API 를 YAML 명세로 먼저 적는 법. 우대 'RAML' 줄."
+  },
+  {
+   "id": "http-basic",
+   "title": "모든 개발자를 위한 HTTP 웹 기본 지식 (우리 사이트 책)",
+   "kind": "internal",
+   "url": "/wiki/http-basic",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "REST API 의 메서드·상태 코드(429 등)·캐시를 실제 오간 요청으로."
+  },
+  {
+   "id": "hadoop-guide",
+   "title": "Hadoop: The Definitive Guide (4판)",
+   "by": "Tom White · O'Reilly · 2015",
+   "kind": "book",
+   "url": "https://www.oreilly.com/search/?q=Hadoop%20The%20Definitive%20Guide%20Tom%20White",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "HDFS·MapReduce·HBase 의 바탕. 우대 '빅데이터 기술'과 Scalding 을 읽기 위한 배경."
+  },
+  {
+   "id": "cassandra-model",
+   "title": "Apache Cassandra Docs · Data Modeling",
+   "by": "Apache Cassandra 공식 문서",
+   "kind": "doc",
+   "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "쿼리부터 정하고 표를 짜는 Cassandra 식 모델링."
+  },
+  {
+   "id": "scalding-gh",
+   "title": "Scalding (GitHub)",
+   "by": "Twitter",
+   "kind": "doc",
+   "url": "https://github.com/twitter/scalding",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "트위터가 공개한 Scala 용 Hadoop 작업 라이브러리. 우대 'Scala / Scalding' 줄 — 예제 단어 세기부터."
+  },
+  {
+   "id": "nist-abac",
+   "title": "NIST SP 800-162 · Guide to Attribute Based Access Control (ABAC) Definition and Considerations",
+   "by": "NIST",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "역할만으로 부족할 때 속성으로 접근을 정하는 법. 우대 '접근 통제·데이터 보안' 줄."
+  },
+  {
+   "id": "jvm-tuning",
+   "title": "자바 성능 튜닝 — JVM 과 GC (우리 사이트 책)",
+   "kind": "internal",
+   "url": "/wiki/jvm-tuning",
+   "lang": "ko",
+   "free": true,
+   "level": "심화",
+   "why": "GC 로그·힙 스냅숏을 읽는 법. 우대 마지막 줄 'Java 애플리케이션 장애 해결'."
+  },
+  {
+   "id": "scrum-ko",
+   "title": "스크럼 가이드 2020 (한국어)",
+   "by": "Ken Schwaber · Jeff Sutherland",
+   "kind": "doc",
+   "url": "https://www.scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-Korean.pdf",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "스프린트·백로그·회고. 우대 'Agile' 과 업무 '요청 우선순위' 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "믿을 수 있는 ETL 한 줄",
+   "time": "2~3주",
+   "goal": "증분 적재·업서트·재시작이 되는 배치를 만들고 두 번 돌려도 같은 결과임을 보인다.",
+   "task": "가상 '직원' 원천 표(1만 명, 매일 1% 변경)를 만들고, Python 과 Spring Batch 로 각각 워터마크 증분 적재를 짠다. 중간에 일부러 실패시킨 뒤 재시작해 행 수·합계가 맞는지 검사 스크립트로 확인한다.",
+   "resources": [
+    "fde-ko",
+    "spring-batch",
+    "spring-db-1"
+   ]
+  },
+  {
+   "title": "SQL 과 분석 DB",
+   "time": "2주",
+   "goal": "윈도우 함수로 중복 제거·이력 비교를 하고, 열 저장 DB 가 왜 빠른지 설명한다.",
+   "task": "1단계 표에 '부서 이동 이력'을 쌓고 직원별 최신 부서·이동 횟수·전 부서를 ROW_NUMBER·LAG 로 뽑는다. 같은 쿼리를 EXPLAIN 으로 보고 인덱스 전후를 비교한다.",
+   "resources": [
+    "sql-levelup",
+    "real-mysql",
+    "vertica-docs",
+    "kimball"
+   ]
+  },
+  {
+   "title": "메시지 큐와 실시간 연동",
+   "time": "2~3주",
+   "goal": "Kafka·RabbitMQ 로 변경 이벤트를 흘리고 중복·누락 없이 소비한다.",
+   "task": "로컬 Docker 로 Kafka 와 RabbitMQ 를 띄우고, 1단계 원천의 변경을 이벤트로 보낸다. 소비자를 처리 도중 강제로 끄고 다시 켰을 때 중복을 메시지 id 로 거르는지 확인한다.",
+   "resources": [
+    "kafka-book",
+    "kafka-docs",
+    "rabbit-tut",
+    "eip"
+   ]
+  },
+  {
+   "title": "남의 API 와 관문",
+   "time": "2주",
+   "goal": "Salesforce·Workday 식 API 에서 대량으로 읽고, 내 API 를 Kong 뒤에 RAML 명세와 함께 낸다.",
+   "task": "Salesforce 무료 개발 조직에서 Bulk API 2.0 으로 계정 1만 건을 뽑는다. 정리한 데이터를 Spring Boot API 로 내고 RAML 명세를 쓴 뒤 Kong 에 키 인증·분당 호출 한도를 걸어 429 가 나오는지 본다.",
+   "resources": [
+    "sf-trailhead",
+    "sf-integration",
+    "workday-raas",
+    "kong-docs",
+    "raml-spec",
+    "http-basic"
+   ]
+  },
+  {
+   "title": "접근 통제와 운영",
+   "time": "1~2주",
+   "goal": "역할별로 민감 열을 가리고, Java 서비스의 느려짐을 지표·덤프로 진단한다.",
+   "task": "HR·IT 두 역할을 만들어 급여 열 가리기와 부서별 행 거르기를 DB 뷰로 구현한다. 4단계 API 에 메모리 누수를 일부러 넣고 GC 로그·힙 덤프로 원인을 찾아 기록한다.",
+   "resources": [
+    "nist-abac",
+    "jvm-tuning"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **기본급 $148,000~$246,000** — 같은 Palo Alto 데이터 직군 중 상단, 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$148,000",
+    "amount": 20350,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 근무, 경력 5년 이상. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$246,000",
+    "amount": 33825,
+    "basis": "공고 · 2026년",
+    "note": "실제 수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 SpaceXSI Software Engineer, Data Engineering (X)",
+    "value": "$140,000~$225,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "X 제품 데이터 팀, 팰로앨토. 막대는 하한 [3]"
+   },
+   {
+    "label": "같은 SpaceXSI Data Visualization Engineer",
+    "value": "$100,000~$198,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 1년부터, 팰로앨토. 막대는 하한 [2]"
+   }
+  ],
+  "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. SpaceX 투자설명서류에 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [22], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [23]. IT 데이터 팀이 어느 건물에 앉는지는 확인되지 않았다 {추론}."
+ },
+ "caveat": "SpaceXSI IT 데이터 팀의 실제 패턴·도구·연동 대상은 공개 자료가 없습니다. 공고 문장, 같은 회사의 다른 공고, 옛 트위터 엔지니어링 블로그(2012·2018), 각 도구의 공식 문서로 '보통 이런 일'을 보였습니다. 트위터 시절 도구가 지금도 이 팀에 쓰인다는 확인은 없습니다. 코드 예시는 모두 가상 데이터이고 직접 돌린 출력입니다. 팀 발표 영상은 찾지 못했습니다."
+}
