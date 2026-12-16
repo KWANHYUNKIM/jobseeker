@@ -1,0 +1,1223 @@
+{
+ "id": "spacex-starshield-fpga-engineer",
+ "company": "SpaceX",
+ "role": "FPGA Engineer (Starshield)",
+ "team": "Starshield 위성 디지털 설계 팀 — 위성 안의 FPGA(안전 논리·센서·암호·RF/광 통신)를 설계부터 비행 뒤 지원까지 맡는 자리",
+ "jobs": [
+  "ats-greenhouse:spacex:8868592002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "정부 고객용 위성 사업 스타실드(Starshield)의 **위성 안에 들어가는 FPGA(프로그래밍할 수 있는 반도체 칩)의 회로를 하드웨어 언어로 설계·검증하는 자리**입니다.[1] 공고는 이 FPGA 들이 안전이 걸린 논리·센서·암호·RF/광 통신을 맡는다고 적었고, 설계한 사람이 개발·시험·지원까지 끝까지 책임진다고 했습니다.[1]",
+  "env": "캘리포니아 호손 단지의 위성 소프트웨어 조직 안에 있습니다.[1] 같은 스타실드의 임베디드 플랫폼 공고가 '보드의 CPU 와 FPGA 를 다루는 부트로더·리눅스·드라이버'를 맡는다고 적어서, 이 자리와 짝을 이루는 팀이 보입니다.[3] 항공우주 경험은 필요 없다고 공고가 밝혔습니다.[1]",
+  "oneline": "웹·앱 개발이 아니라 **디지털 회로 설계(RTL) 자리**입니다. 문을 여는 것은 Verilog·SystemVerilog·VHDL 경험이고, 우대 줄은 Xilinx SoC·고속 직렬 링크·패킷 처리·DSP 고정소수점까지 넓게 걸쳐 있습니다. 미국 최고 기밀 인가와 ITAR 신분 조건이 따로 붙습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Deliver highly reliable firmware for SpaceX-designed hardware",
+   "short": "회사가 직접 만든 위성 기판 위 FPGA 에 들어갈 회로 설계(펌웨어)를 고장 없이 돌게 만들어 넘기는 일.",
+   "why": "공고는 이 팀의 FPGA 가 안전이 걸린 논리·센서·암호·RF/광 통신을 맡는다고 적었습니다.[1] 위성은 쏘아 올린 뒤 손으로 고칠 수 없고, 궤도에서는 방사선이 칩 안의 비트를 뒤집습니다.[22] 같은 문장이 공장 장비용 랩터 FPGA 공고에도 있어 회사 FPGA 직무 공통의 첫 줄입니다.[5]",
+   "actually": {
+    "intro": "여기서 '펌웨어'는 CPU 에서 도는 코드가 아니라 FPGA 에 구울 회로 설계(HDL)입니다 {추론}. 우주용이라 보통 이런 것을 더 챙깁니다.",
+    "items": [
+     "**방사선 대비** — SRAM 기반 FPGA 의 설정 메모리는 단일 사건 뒤집힘(SEU, 방사선 입자 하나가 비트 하나를 바꾸는 것)에 매우 약합니다.[9]",
+     "**스크러빙** — 칩이 동작하는 중에 설정 메모리를 다시 써서 뒤집힌 비트를 고칩니다. 다만 전력·면적·복잡도 때문에 쉬지 않고 하지는 않고, 필요한 주기를 계산해 정합니다.[9]",
+     "**세 벌 다수결(TMR)** — 같은 회로를 셋 두고 다수결로 출력을 냅니다. 한 벌이 틀려도 결과가 맞습니다(아래 예시).[22]",
+     "**숫자 감** — NASA 발표의 시험 데이터로는 우주용 Xilinx FPGA 한 개의 설정 메모리가 저궤도에서 **하루 7.43번** 뒤집혔습니다.[9]",
+     "**결함 주입** — NASA 의 FPGA 방사선 시험 지침은 완화 설계를 평가하고 일부러 결함을 넣어 시스템 반응을 예측하는 방법을 다룹니다.[10]",
+     "**암호 기능** — 공고가 꼽은 '암호'는 AES 같은 공개 표준 알고리즘을 회로로 구현하는 경우가 많습니다.[21] 스타실드가 어떤 방식을 쓰는지는 공개되지 않았습니다 {추론}.",
+     "**검증 기준** — NASA 는 FPGA 같은 프로그래머블 논리 장치의 보증 지침을 따로 냅니다.[11] 스페이스X 가 이를 따르는지는 공개되지 않았습니다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "세 벌 다수결과 스크럽 주기 어림",
+     "body": "한 벌이 뒤집히면 다수결이 고쳐 주지만, 같은 비트가 두 벌에서 뒤집히면 틀립니다. 그래서 다음 뒤집힘이 오기 전에 스크럽으로 고쳐 둡니다. 확률은 '장치 전체에서 한 주기에 두 번 이상 뒤집힐 확률'로 넉넉하게 잡은 어림입니다(하루 7.43회 값[9] 사용).",
+     "lang": "python",
+     "code": "def vote(a, b, c):\n    return (a & b) | (b & c) | (a & c)\ngood = 0b1011_0010\na, b, c = good, good ^ 0b0000_1000, good\nprint(f\"vote={vote(a,b,c):08b} 맞음={vote(a,b,c)==good}\")\nrate = 7.43 / 86400\nfor m in (1, 10, 60):\n    lam = rate * m * 60\n    p2 = 1 - math.exp(-lam) * (1 + lam)\n    print(f\"스크럽 {m}분마다: 2번 이상 {p2:.2e}\")",
+     "output": "a=10110010 b=10111010 c=10110010 -> vote=10110010 맞음=True\n두 벌이 같은 비트에서 틀리면 vote=10111010 맞음=False\n스크럽  1분마다: 한 주기에 2번 이상 뒤집힐 확률 1.33e-05\n스크럽 10분마다: 한 주기에 2번 이상 뒤집힐 확률 1.29e-03\n스크럽 60분마다: 한 주기에 2번 이상 뒤집힐 확률 3.91e-02"
+    }
+   ],
+   "how_far": "어떤 칩을 쓰고 방사선 대책을 얼마나 할지는 방사선 팀·시스템 쪽과 같이 정합니다 — 회사에는 부품·기판 단위 방사선 분석·시험을 맡는 팀이 따로 있습니다.[6] FPGA 엔지니어는 그 결정대로 **회로를 짜고 시험으로 증명**합니다 {추론}. 지원자에게는 'SEU 가 무엇이고 TMR·스크러빙이 무엇을 막는지' 설명할 수 있는 정도가 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6,
+    9,
+    11,
+    22
+   ],
+   "study": [
+    "nasa-scrub",
+    "nasa-pld-hdbk"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with engineers across the department to develop new products, from prototype through production and flight",
+   "short": "시제품 기판에서 첫 회로를 올려 보는 단계부터 양산·실제 비행까지 같은 설계를 끌고 가는 일.",
+   "why": "공고는 '처음 만드는 것부터 시험·지원까지' 설계한 사람이 책임진다고 적었습니다.[1] 같은 스타실드 플랫폼 공고도 전기·FPGA·응용 소프트웨어 팀과 함께 기판을 시제품에서 궤도 운영까지 끌고 간다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**시제품** — 새 기판이 오면 FPGA 를 처음 올려 클럭·전원·입출력이 사는지 봅니다(브링업). 스타링크 FPGA/ASIC 공고도 '실험실 브링업과 검증'을 업무로 적었습니다.[4]",
+     "**양산** — 같은 설계를 수백·수천 대에 굽는 단계라, 제조 시험에서 걸러 낼 자가 진단 기능을 같이 넣는 경우가 많습니다 {추론}.",
+     "**비행** — 궤도에 올라간 뒤에도 원격으로 FPGA 이미지를 바꿀 수 있으면 고친 설계를 올립니다 {추론}. 스타링크 공고는 궤도에서 모은 데이터로 설계를 계속 고친다고 적었습니다.[4]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "한 FPGA 설계가 지나가는 길",
+     "steps": [
+      "요구 정리(미션·기판 팀과)",
+      "RTL 설계",
+      "시뮬레이션 검증",
+      "합성·배치배선·타이밍",
+      "실험실 브링업",
+      "양산 시험",
+      "비행·궤도 지원"
+     ]
+    }
+   ],
+   "how_far": "제품 방향은 미션 쪽이 정하고, FPGA 엔지니어는 자기 블록이 모든 단계를 통과하게 만듭니다 {추론}. 경력이 짧다면 '학교·개인 프로젝트에서 보드에 올려 실제로 돌려 본 경험'이 이 줄의 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": [
+    "zynq-book",
+    "fpga-beginners"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Take ownership of your firmware products, including verification testing and writing documentation",
+   "short": "내가 만든 FPGA 설계는 검증 시험과 문서까지 내가 끝낸다는 뜻 — 따로 검증팀이 대신해 주지 않는다.",
+   "why": "공고는 만든 설계의 '개발·시험·지원 전체 수명'을 책임진다고 적었습니다.[1] 같은 문장 꼴(전체 수명 소유)이 랩터 FPGA 공고에도 있습니다.[5]",
+   "actually": {
+    "items": [
+     "**시뮬레이션 테스트벤치** — 설계에 입력을 넣고 출력이 기대와 같은지 자동으로 비교하는 코드. SystemVerilog 가 이 일을 위한 기능을 따로 갖고 있습니다.[33]",
+     "**무료 도구** — Verilator 는 Verilog/SystemVerilog 를 C++ 로 바꿔 빠르게 돌리는 공개 시뮬레이터입니다.[33]",
+     "**실험실 검증** — 실제 보드에서 같은 시험을 다시 돌려 시뮬레이션과 맞는지 봅니다 {추론}.",
+     "**문서** — 레지스터 표(소프트웨어 팀이 읽고 쓸 주소·비트 뜻), 인터페이스 타이밍, 시험 결과. 플랫폼 공고가 '플랫폼과 상위 소프트웨어 사이 인터페이스 정의'를 자기 업무로 적어, 이 문서를 받아 쓰는 쪽이 있습니다.[3]"
+    ]
+   },
+   "how_far": "검증 계획(무엇을 어디까지 시험하나)을 스스로 세우고, 시뮬레이션과 보드 결과로 '다 됐다'를 증명하는 데까지입니다 {추론}. 큰 반도체 회사처럼 UVM 같은 큰 검증 틀까지 요구하는 문구는 이 공고에 없습니다.[1]",
+   "refs": [
+    1,
+    3,
+    5,
+    33
+   ],
+   "study": [
+    "spear-sv",
+    "verilator"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Follow the SpaceX flight software development process and write great firmware for spaceflight",
+   "short": "FPGA 설계도 비행 소프트웨어처럼 코드 리뷰·자동 시험·실제 하드웨어 시험을 거쳐 나간다는 뜻.",
+   "why": "회사 엔지니어 인터뷰에 따르면 스페이스X 는 우주선용 코드를 모두 버전 관리와 지속적 통합(CI, 바꿀 때마다 자동으로 빌드·시험) 안에서 자동 시험과 사람 리뷰를 거치게 합니다.[8]",
+   "actually": {
+    "intro": "인터뷰에서 밝힌 비행 소프트웨어 절차입니다.[8] FPGA 쪽에 같은 규칙이 얼마나 적용되는지는 공개되지 않았습니다.",
+    "items": [
+     "**리뷰 조건** — 풀 리퀘스트마다 충족해야 할 리뷰 조건이 있고, 리뷰어를 찾는 것도 작성자 몫입니다.[8]",
+     "**합친 뒤에도** — 병합 뒤 다음 메인 브랜치 시험이 통과하는지까지 작성자가 확인합니다.[8]",
+     "**규모** — CI 빌드를 한 달에 약 백만 번 돌린다고 했습니다.[8]",
+     "**HITL** — 실제 하드웨어를 연결한 시험대(hardware-in-the-loop)가 CI 에 많이 붙어 있습니다.[8]",
+     "**항공 쪽 기준** — 비행기용 전자 하드웨어 설계 보증에는 DO-254 라는 지침이 있습니다.[24] 우주 회사가 꼭 따르는 규정은 아니지만 '하드웨어 설계도 요구→설계→검증을 추적한다'는 생각의 참고서입니다 {추론}."
+    ]
+   },
+   "how_far": "절차는 회사가 정해 두었고, 개발자는 **설계 코드도 git·리뷰·자동 시험에 맞춰 낸다**가 기본입니다 {추론}. HDL 을 git 으로 관리하고 시뮬레이션을 스크립트로 자동으로 돌려 본 경험이 있으면 이 줄과 바로 이어집니다 {추론}.",
+   "refs": [
+    8,
+    24
+   ],
+   "study": [
+    "verilator",
+    "nasa-pld-hdbk"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work in close collaboration with avionics, software, and platform engineers to design and validate FPGA designs",
+   "short": "기판(항전)·소프트웨어·플랫폼 팀과 경계면을 같이 정하고 같이 시험하는 일.",
+   "why": "FPGA 는 기판 위에 있고(항전), CPU 의 소프트웨어가 그 레지스터를 읽고 씁니다. 스타실드 플랫폼 공고는 'CPU 와 FPGA 하드웨어를 제어하는 부트로더·리눅스 커널·드라이버'를 자기 일로 적었습니다.[3] 같은 스타실드 DSP 공고도 FPGA·RF/안테나·소프트웨어 엔지니어와 같이 처리 단계 전체를 설계·검증한다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**항전(기판) 팀과** — 핀 배치, 전원 순서, 클럭, 고속 선로를 같이 정합니다 {추론}.",
+     "**소프트웨어·플랫폼 팀과** — 레지스터 지도, 인터럽트, DMA(CPU 를 거치지 않고 메모리로 바로 데이터를 옮기기) 경계를 맞춥니다. 리눅스 드라이버가 이 경계를 씁니다.[3]",
+     "**DSP 팀과** — 새 변조 방식(모뎀)을 소프트웨어·FPGA 로 만드는 일이 DSP 공고 업무에 있어, 알고리즘을 FPGA 회로로 옮기는 접점이 생깁니다.[2]"
+    ]
+   },
+   "how_far": "경계 문서(레지스터 표·타이밍)를 FPGA 쪽이 쓰고 상대 팀과 같이 검증하는 데까지입니다 {추론}. 리눅스 드라이버까지 직접 쓰라는 문구는 없습니다.[1]",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "pg201",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, electrical engineering, math or other engineering discipline; OR 2+ years of professional software development experience in lieu of a degree",
+   "short": "컴퓨터·전기·수학·공학 학사, 또는 학위 대신 소프트웨어 개발 경력 2년 이상.",
+   "why": "학위 조건을 넓게 열어 두었습니다 — 소프트웨어 경력 2년으로 학위를 대신할 수 있다고 적었습니다.[1] 스타링크 FPGA/ASIC 공고는 전기·컴퓨터공학·컴퓨터과학·물리 학사와 RTL 경력 1년을 걸어, 이 자리 문이 더 넓습니다.[4]",
+   "actually": {
+    "items": [
+     "**학위** — 컴퓨터과학·전기공학·수학·그 밖의 공학.[1]",
+     "**대신** — 소프트웨어 개발 경력 2년 이상.[1] 다만 다음 줄(HDL 경험)은 따로 있어야 합니다."
+    ]
+   },
+   "how_far": "학위 줄은 열려 있지만, 실제로 거르는 것은 다음 줄의 HDL 경험입니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience using Verilog, SystemVerilog, or VHDL",
+   "short": "하드웨어 기술 언어(Verilog·SystemVerilog·VHDL) 중 하나로 회로를 짜 본 경험 — 이 자리의 진짜 문턱.",
+   "why": "FPGA 회로는 이 언어들로 씁니다. 회사의 다른 FPGA 공고 둘도 같은 세 언어를 걸었습니다(랩터는 1년 이상, 스타링크는 RTL 설계 1년 이상).[4][5]",
+   "actually": {
+    "items": [
+     "**코드가 회로다** — 줄이 위에서 아래로 실행되는 게 아니라, 모든 줄이 동시에 존재하는 회로가 됩니다. 클럭마다 레지스터 값이 바뀌는 방식(동기 설계)이 기본입니다 {추론}.",
+     "**Verilog / SystemVerilog** — 미국 업계에서 많이 씁니다. SystemVerilog 는 검증용 기능(클래스·무작위 입력·검사문)이 더해진 것입니다.[33]",
+     "**VHDL** — 유럽·방산 쪽에서 많이 쓰는 같은 역할의 언어입니다 {추론}.",
+     "**연습 거리** — 무료 웹 연습장 HDLBits 에서 문제를 풀며 결과를 바로 확인할 수 있습니다."
+    ]
+   },
+   "how_far": "'써 봤다' 수준이지만 면접에서는 블로킹/논블로킹 대입 차이, 래치가 생기는 경우, 상태 기계를 짜는 법 정도는 바로 답할 수 있어야 합니다 {추론}.",
+   "level": {
+    "basic": "카운터·FIFO·상태 기계를 Verilog 로 짜고 시뮬레이션 파형으로 확인한다.",
+    "work": "클럭 도메인이 여럿인 설계를 합성·타이밍까지 통과시켜 보드에서 돌린다.",
+    "team": "우주용 신뢰성(TMR·스크럽)과 고속 인터페이스(PS/PL·직렬 링크)를 붙인 설계를 끝까지 책임진다."
+   },
+   "refs": [
+    4,
+    5,
+    33
+   ],
+   "study": [
+    "hdlbits",
+    "harris-ddca",
+    "fpga-beginners"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+   "short": "입사 뒤 미국 정부의 최고 기밀 인가를 받아 유지해야 한다 — 못 받으면 업무 조정이나 해고까지 될 수 있다.",
+   "why": "스타실드는 정부의 국가 안보 사업입니다.[7] 기밀 정보를 다루려면 사람마다 정부 인가가 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**순서** — 입사 제안을 받은 뒤 바로 신청을 시작하라고 공고가 권했습니다. 당장 필요하지 않아도 그렇습니다.[1]",
+     "**조사** — 최고 기밀 같은 고민감 직위는 가장 높은 단계의 신원 조사를 받고 SF-86 질문서를 씁니다.[26]",
+     "**결과** — 못 받으면 업무를 바꾸거나 고용을 끝낼 수 있다고 공고가 밝혔습니다.[1]",
+     "**수당** — 같은 스타실드 DSP 공고에는 유효한 인가로 기밀 사업에 들어가면 기본급 10%(연 최대 2만 달러)를 더 준다는 문장이 있지만, 이 공고에는 그 문장이 없습니다.[1][2]"
+    ]
+   },
+   "how_far": "지원 때 이미 인가가 있을 필요는 없습니다.[1] 다만 최고 기밀 인가는 보통 미국 시민에게 나오는 것으로 알려져 있어 {추론}, 시민권이 없으면 이 줄이 사실상 문턱입니다.",
+   "refs": [
+    1,
+    2,
+    7,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 야근·주말 근무를 해야 한다는 조건.",
+   "why": "발사·위성 배포·정부 납품처럼 날짜가 정해진 일이 있어 근무 시간 밖에도 일이 생깁니다 {추론}. 같은 스타실드 플랫폼 공고와 스타링크 FPGA/ASIC 공고에도 같은 뜻의 문장이 있습니다.[3][4]",
+   "actually": {
+    "items": [
+     "**언제** — 기판 브링업 마감, 발사 전 최종 이미지, 궤도 위 이상 대응 {추론}.",
+     "**공통 문구** — 스페이스X 공고 대부분에 붙습니다.[3][4][6]"
+    ]
+   },
+   "how_far": "조건에 동의해야 지원할 수 있습니다.[1]",
+   "refs": [
+    1,
+    3,
+    4,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "우주·방산 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자와 보호 대상자가 들어갑니다.[27]",
+   "actually": {
+    "items": [
+     "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+     "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없습니다 {추론}."
+    ]
+   },
+   "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 위의 최고 기밀 인가 조건까지 겹쳐, 준비로 채울 수 있는 줄이 아닙니다.",
+   "refs": [
+    1,
+    27
+   ],
+   "study": [
+    "itar-us-person"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+   "why": "미국 연방 정부와 계약한 회사는 고용 평등과 적극 고용 의무를 집니다.[28] 스타실드처럼 정부 사업을 하는 회사 공고에 붙는 표준 문구입니다 {추론}.",
+   "actually": {
+    "items": [
+     "지원 자격이 아니라 회사의 약속입니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    28
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보거나 면접 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+   "why": "연방 계약 회사는 참전 군인·장애인 적극 고용 계획을 갖춰야 합니다.[28]",
+   "actually": {
+    "items": [
+     "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    28
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with complex digital designs",
+   "short": "블록 하나가 아니라 클럭·인터페이스·블록이 여럿 얽힌 큰 FPGA 설계를 다뤄 본 경험.",
+   "why": "이 팀의 FPGA 하나에 센서·암호·통신 같은 기능이 같이 들어가므로[1] 여러 블록을 엮는 일이 기본입니다 {추론}. 스타링크 FPGA/ASIC 공고도 '복잡한 SoC 블록과 통합'을 업무로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**여러 클럭** — 블록마다 클럭이 다르면 신호가 경계를 넘을 때 값이 잠깐 불안정해지는 메타안정(metastability)이 생깁니다. 보통 플립플롭 두 단으로 동기화합니다.[16]",
+     "**버스로 엮기** — 블록 사이를 AXI 같은 표준 버스로 잇습니다.[23]",
+     "**자원 한계** — 칩 안의 논리·메모리·DSP 블록 수가 정해져 있어 나누고 줄이는 설계가 필요합니다 {추론}."
+    ]
+   },
+   "how_far": "'복잡한'의 기준은 공고에 없습니다. 클럭 도메인 둘 이상과 버스 인터페이스가 있는 설계를 끝까지 돌려 본 정도면 이야기할 거리가 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    16,
+    23
+   ],
+   "study": [
+    "ug949",
+    "harris-ddca"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in different stages of FPGA development: RTL design, verification, synthesis, timing analysis, lab bring up/validation",
+   "short": "FPGA 개발의 다섯 단계 — 설계·검증·합성·타이밍 분석·실험실 브링업 — 를 다 거쳐 본 경험.",
+   "why": "업무 줄이 설계부터 비행 지원까지 한 사람에게 맡기므로[1] 단계마다 남에게 넘기지 않고 직접 해야 합니다 {추론}. 스타링크 FPGA/ASIC 공고도 개념 설계부터 브링업·검증까지 전체 주기를 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**RTL 설계** — 레지스터와 그 사이 논리를 HDL 로 씁니다.",
+     "**검증** — 시뮬레이션으로 기능을 확인합니다.[33]",
+     "**합성** — HDL 을 칩의 실제 부품(LUT·플립플롭)으로 바꿉니다.",
+     "**타이밍 분석** — 신호가 한 클럭 안에 다음 레지스터에 도착하는지 계산합니다. 남는 시간을 슬랙(slack)이라 하고, 음수면 실패입니다.[15] AMD 는 설계 방법론 지침에서 타이밍을 처음부터 맞추는 방법을 따로 다룹니다.[14]",
+     "**브링업/검증** — 보드에 올려 실제로 돌리고 측정합니다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "250 MHz 에서 한 경로의 슬랙 계산",
+     "body": "숫자는 가상입니다. 슬랙이 +0.07 ns 로 겨우 통과하는 경로를 레지스터 한 단으로 나누면(파이프라인) 여유가 커지는 대신 결과가 한 클럭 늦게 나옵니다.",
+     "lang": "python",
+     "code": "f = 250e6; T = 1 / f * 1e9\nclk_to_q, logic, route, setup, skew = 0.30, 1.90, 1.60, 0.08, -0.05\narrival = clk_to_q + logic + route\nrequired = T - setup + skew\nprint(f\"주기 {T:.2f} ns, 도착 {arrival:.2f} ns, 필요 {required:.2f} ns, slack {required-arrival:+.2f} ns\")\narrival2 = clk_to_q + logic / 2 + route / 2 + 0.30\nprint(f\"파이프라인 한 단 추가 후 한 구간 도착 {arrival2:.2f} ns, slack {required-arrival2:+.2f} ns, 지연 +1클럭(4 ns)\")",
+     "output": "주기 4.00 ns, 도착 3.80 ns, 필요 3.87 ns, slack +0.07 ns\n파이프라인 한 단 추가 후 한 구간 도착 2.35 ns, slack +1.52 ns, 지연 +1클럭(4 ns)"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "다섯 단계",
+     "steps": [
+      "RTL 설계",
+      "검증(시뮬레이션)",
+      "합성",
+      "타이밍 분석",
+      "실험실 브링업/검증"
+     ]
+    }
+   ],
+   "mine_from": 0,
+   "how_far": "모든 단계를 한 번씩 직접 해 보고, 타이밍 위반을 보고서에서 찾아 고쳐 본 경험이면 충분히 이야기할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    14,
+    15,
+    33
+   ],
+   "study": [
+    "ug949",
+    "verilator",
+    "zynq-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing firmware for Xilinx SoC FPGA platforms and designing high-throughput PS/PL interfaces",
+   "short": "CPU 와 FPGA 가 한 칩에 든 Xilinx SoC 에서, CPU 쪽(PS)과 FPGA 쪽(PL) 사이 데이터 길을 빠르게 짜 본 경험.",
+   "why": "스타실드 플랫폼 공고가 'ARM 또는 FPGA SoC 임베디드 시스템' 경험을 우대해, 이 위성 보드가 CPU+FPGA 한 칩 구조임을 보여 줍니다.[3] 랩터 FPGA 공고도 Xilinx SoC FPGA 경험을 같은 문구로 우대합니다.[5]",
+   "actually": {
+    "intro": "Xilinx(현재 AMD) Zynq UltraScale+ 를 예로 든 공식 문서 기준입니다.[12][13] 스타실드가 어느 칩을 쓰는지는 공개되지 않았습니다.",
+    "items": [
+     "**PS 와 PL** — PS 는 ARM 코어가 든 처리 시스템, PL 은 FPGA 논리 부분입니다.[13]",
+     "**고성능 포트** — PL 이 주인이 되어 DDR 메모리에 바로 읽고 쓰는 고성능(HP) AXI 포트가 넷 있습니다.[12]",
+     "**캐시 일관성 포트** — CPU 캐시와 맞물려 쓰는 ACP·ACE 포트가 따로 있습니다.[12]",
+     "**반대 방향** — CPU 가 PL 쪽 레지스터를 읽고 쓰는 주인 포트(HPM)도 있습니다.[12]",
+     "**고처리량** — 큰 데이터는 DMA 로 HP 포트를 거쳐 메모리로 흘리고, CPU 는 레지스터로 지시만 합니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "AXI 포트 하나가 낼 수 있는 대역폭 어림",
+     "body": "버스 폭 × 클럭이 이론 최대입니다. 효율 70% 는 가정이고, 실제 값은 칩·설정·메모리마다 다릅니다. 1 GS/s I/Q 스트림을 받으려면 포트 하나로는 빠듯하다는 감을 얻는 계산입니다.",
+     "lang": "python",
+     "code": "for width, mhz in ((64, 150), (128, 250)):\n    gbs = width / 8 * mhz * 1e6 / 1e9\n    print(f\"{width}비트 x {mhz} MHz = 이론 {gbs:.1f} GB/s, 효율 70% 가정 {gbs*0.7:.1f} GB/s\")\nneed = 1e9 * 2 * 2 / 1e9\nprint(f\"1 GS/s I/Q 16비트 스트림 = {need:.1f} GB/s 필요\")",
+     "output": "64비트 x 150 MHz = 이론 1.2 GB/s, 효율 70% 가정 0.8 GB/s\n128비트 x 250 MHz = 이론 4.0 GB/s, 효율 70% 가정 2.8 GB/s\n1 GS/s I/Q 16비트 스트림 = 4.0 GB/s 필요"
+    }
+   ],
+   "how_far": "Zynq 보드에서 PL 에 만든 블록을 AXI 로 CPU 에 붙이고, DMA 로 데이터를 메모리까지 옮겨 리눅스에서 읽어 본 정도가 좋은 출발점입니다 {추론}.",
+   "refs": [
+    3,
+    5,
+    12,
+    13
+   ],
+   "study": [
+    "zynq-book",
+    "pg201",
+    "ug1085"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with high speed serial links, including GbE, PCI-E or similar",
+   "short": "기가비트 이더넷·PCIe 처럼 선 몇 가닥으로 초당 수 기가비트를 보내는 고속 직렬 링크를 FPGA 에 붙여 본 경험.",
+   "why": "공고가 이 FPGA 의 일 가운데 RF/광 통신을 꼽았습니다.[1] 위성 안 장비끼리, 또 통신 장치와 처리 장치 사이를 빠르게 잇는 데 고속 직렬 링크를 씁니다 {추론}.",
+   "actually": {
+    "items": [
+     "**GbE** — 기가비트 이더넷. 표준은 IEEE 802.3 작업반이 만듭니다.[20]",
+     "**PCIe** — 칩과 칩을 잇는 고속 직렬 버스 {추론}.",
+     "**FPGA 쪽 할 일** — 칩의 고속 송수신기(SerDes)를 설정하고, 링크가 맞춰졌는지(정렬·학습) 보고, 오류율을 잽니다 {추론}.",
+     "**기판 쪽** — 선로 길이·임피던스가 맞지 않으면 신호가 깨져, 신호 무결성 지식이 같이 필요합니다 {추론}."
+    ]
+   },
+   "how_far": "IP(제조사가 주는 이더넷·PCIe 블록)를 설정해 링크를 올리고, 오류가 나면 기판·설정·타이밍 중 어디인지 좁혀 본 경험이면 됩니다 {추론}. 프로토콜 블록을 처음부터 다 짜라는 뜻은 아닙니다 {추론}.",
+   "refs": [
+    1,
+    20
+   ],
+   "study": [
+    "bogatin"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with networking protocols and packet processing (Ethernet 802.3, IPV4/IPV4, UDP, TCP)",
+   "short": "이더넷·IPv4·UDP·TCP 패킷을 소프트웨어가 아니라 FPGA 회로에서 바로 뜯고 만드는 경험.",
+   "why": "공고는 위성 소프트웨어 팀이 '매우 신뢰성 높은 우주 네트워크'를 만든다고 적었습니다.[1] 같은 줄이 랩터 FPGA 공고 우대에도 그대로 있어 회사 FPGA 직무 공통 요구입니다.[5] (공고 원문의 'IPV4/IPV4' 는 IPv4/IPv6 의 오타로 보입니다 {추론}.)",
+   "actually": {
+    "items": [
+     "**헤더 뜯기** — 이더넷 프레임에서 IPv4 헤더(20바이트)를 꺼내 목적지 주소·프로토콜 번호를 읽고 갈 곳을 정합니다.[18]",
+     "**UDP** — 연결 없이 데이터그램을 보내는 단순한 프로토콜이라 FPGA 에서 바로 처리하기 쉽습니다.[19]",
+     "**체크섬** — 헤더를 16비트씩 더해 검사합니다. 회로에서는 패킷이 지나가는 동안 같이 계산합니다(아래 예시).[18]",
+     "**TCP** — 재전송·순서 맞추기 상태가 있어 FPGA 에서는 훨씬 무겁습니다. 보통은 CPU 에 맡기거나 전용 IP 를 씁니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "IPv4 헤더 체크섬",
+     "body": "가상 헤더(172.16.10.99 → 172.16.10.12)의 체크섬을 계산하고, 받는 쪽처럼 다시 더해 0xffff 가 나오는지 확인합니다.",
+     "lang": "python",
+     "code": "hdr = bytes.fromhex('4500003c1c4640004006' + '0000' + 'ac100a63ac100a0c')\ns = 0\nfor i in range(0, len(hdr), 2):\n    s += (hdr[i] << 8) | hdr[i + 1]\nwhile s >> 16:\n    s = (s & 0xFFFF) + (s >> 16)\nck = ~s & 0xFFFF\nprint(f\"체크섬 = 0x{ck:04x}\")",
+     "output": "체크섬 = 0xb1e6\n받는 쪽 검사 합 = 0xffff (0xffff 면 정상)"
+    }
+   ],
+   "how_far": "UDP 패킷을 FPGA 에서 받아 헤더를 걸러 내고 체크섬을 확인하는 블록을 짜 본 정도가 좋은 출발점입니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    18,
+    19
+   ],
+   "study": [
+    "rfc791",
+    "tcpip-illustrated"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing DSP algorithms on FPGAs, including fixed point analysis and verification",
+   "short": "필터·FFT 같은 신호 처리를 FPGA 에 넣을 때, 소수를 정해진 비트의 정수로 바꿔도 결과가 충분히 맞는지 따지는 일.",
+   "why": "공고가 이 FPGA 의 일로 센서와 RF/광 통신을 꼽았고[1], 같은 스타실드 DSP 공고는 궤도·지상의 신호 처리 알고리즘과 '소프트웨어/FPGA 기반 모뎀'을 만든다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**고정소수점** — FPGA 의 곱셈기는 정수용이라 0.3 같은 값을 정해진 비트 수의 정수로 바꿉니다. Q1.15 는 부호 1비트 + 소수 15비트 꼴입니다.[17]",
+     "**분석** — 비트 수를 줄이면 자원이 줄지만 오차가 커집니다. 오차를 신호 대 양자화 잡음비(SQNR)로 재서 요구를 넘는지 봅니다 {추론}.",
+     "**누산기는 넓게** — 곱을 더하는 중간값은 넓은 비트로 두고 끝에서 한 번만 줄여야 오차가 덜 쌓입니다 {추론}.",
+     "**검증** — 파이썬 같은 부동소수점 모델의 출력과 FPGA 시뮬레이션 출력을 비트 단위로 맞춰 봅니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "5탭 FIR 필터를 Q1.15 로 옮겼을 때의 오차",
+     "body": "계수 0.1·0.25·0.3 을 정수로 바꾸면 0.3 은 0.299988 이 됩니다. 사인파를 통과시켜 부동소수점 결과와 비교한 SQNR 은 약 88 dB 입니다(가상 신호).",
+     "lang": "python",
+     "code": "coefs = [0.1, 0.25, 0.3, 0.25, 0.1]\nq = [round(c * 32768) for c in coefs]\nx = [math.sin(2 * math.pi * n / 16) * 0.9 for n in range(64)]\nxq = [max(-32768, min(32767, round(v * 32768))) for v in x]\nyf, yq = [], []\nfor n in range(4, 64):\n    yf.append(sum(coefs[k] * x[n - k] for k in range(5)))\n    acc = sum(q[k] * xq[n - k] for k in range(5))\n    yq.append((acc >> 15) / 32768)\nerr = [a - b for a, b in zip(yf, yq)]\np_s = sum(v * v for v in yf) / len(yf); p_e = sum(v * v for v in err) / len(err)\nprint(f\"SQNR = {10*math.log10(p_s/p_e):.1f} dB\")",
+     "output": "0.1   ->  3277 -> 0.100006 (오차 6.1e-06)\n0.25  ->  8192 -> 0.250000 (오차 0.0e+00)\n0.3   ->  9830 -> 0.299988 (오차 1.2e-05)\n0.25  ->  8192 -> 0.250000 (오차 0.0e+00)\n0.1   ->  3277 -> 0.100006 (오차 6.1e-06)\nSQNR = 87.9 dB, 최대 오차 3.9e-05"
+    }
+   ],
+   "how_far": "알고리즘 자체는 DSP 엔지니어가 정하고[2], FPGA 엔지니어는 그것을 비트 수·자원·타이밍에 맞게 옮기고 모델과 같은 결과임을 증명합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    17
+   ],
+   "study": [
+    "lyons-dsp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing software for embedded systems in C or C++, or significant experience in another software language",
+   "short": "FPGA 옆 CPU 에서 도는 C/C++ 임베디드 코드도 짤 수 있으면 우대 — 다른 언어 경력이 깊어도 된다.",
+   "why": "SoC 에서는 PL 회로를 CPU 의 소프트웨어가 설정·제어합니다.[13] 랩터 FPGA 공고도 C/C++ 경험을 같은 문구로 우대합니다.[5]",
+   "actually": {
+    "items": [
+     "**레지스터 드라이버** — FPGA 블록의 레지스터를 읽고 쓰는 작은 C 코드, 시험용 프로그램 {추론}.",
+     "**모델** — 알고리즘의 기준 모델을 C++ 로 짜서 회로 출력과 비교 {추론}.",
+     "**제품 드라이버** — 리눅스 드라이버·부트 코드는 플랫폼 팀의 일입니다.[3]"
+    ]
+   },
+   "how_far": "제품 드라이버까지가 아니라, 자기 회로를 시험하고 시연할 C 코드를 쓸 수 있는 정도면 됩니다 {추론}.",
+   "refs": [
+    3,
+    5,
+    13
+   ],
+   "study": [
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Scripting skills (bash, Perl, Python)",
+   "short": "툴 실행·시뮬레이션 회귀·결과 정리를 bash·Perl·Python 스크립트로 자동화하는 능력.",
+   "why": "FPGA 개발 도구는 명령줄·스크립트로 돌리는 경우가 많고, 회사 비행 소프트웨어는 모든 변경을 CI 로 자동 시험합니다.[8] 스타링크 FPGA/ASIC 공고도 Python·C/C++·Bash 능숙함을 우대합니다.[4]",
+   "actually": {
+    "items": [
+     "**시뮬레이션 회귀** — 시험 수십 개를 밤마다 돌리고 통과/실패를 모읍니다 {추론}.",
+     "**빌드 자동화** — 합성·배치배선을 스크립트로 돌리고 타이밍 보고서에서 최악 슬랙을 뽑습니다 {추론}.",
+     "**실험실** — 보드 시험을 파이썬으로 돌려 결과를 기록합니다 {추론}.",
+     "**Perl** — 오래된 하드웨어 도구 흐름에 아직 남아 있어 읽을 줄 알면 좋습니다 {추론}."
+    ]
+   },
+   "how_far": "새 언어를 배우라는 줄이 아니라, 손으로 하는 반복 작업을 스크립트로 바꿔 본 경험을 묻는 줄입니다 {추론}. 파이썬 하나를 능숙하게 쓰면 충분히 이야기할 수 있습니다 {추론}.",
+   "refs": [
+    4,
+    8
+   ],
+   "study": [
+    "verilator"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiar with common electronic components and comfortable reading circuit design schematics and contributing to hardware design discussions",
+   "short": "저항·커패시터·전원 부품을 알아보고 회로도를 읽으며, 기판 설계 회의에서 FPGA 쪽 의견을 낼 수 있으면 우대.",
+   "why": "FPGA 는 기판 위에서 전원·클럭·입출력 핀으로 다른 부품과 이어집니다. 업무 줄도 항전 엔지니어와 같이 설계·검증한다고 적었습니다.[1] 스타링크 FPGA/ASIC 공고는 오실로스코프·스펙트럼 분석기로 기판을 디버깅한 경험을 우대합니다.[4]",
+   "actually": {
+    "items": [
+     "**회로도 읽기** — FPGA 핀이 어디로 가는지, 전원·리셋·클럭이 어떻게 들어오는지 봅니다 {추론}.",
+     "**설계 회의** — 핀 배치·입출력 전압·고속 선로를 기판 쪽과 맞춥니다 {추론}.",
+     "**실험실** — 신호가 이상하면 측정기로 기판 문제인지 회로 문제인지 가릅니다.[4]"
+    ]
+   },
+   "how_far": "기판을 직접 설계하라는 줄이 아니라, 회로도를 보고 FPGA 주변 연결을 이해하고 질문할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "sparkfun-schematic",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent leadership, communication and teamwork skills",
+   "short": "여러 팀 사이 경계를 정하고 문제를 먼저 끌고 가는 협업 능력.",
+   "why": "업무 줄 다섯 중 둘이 다른 엔지니어들과 같이 일하는 내용이고, 한 사람이 설계 전 주기를 맡습니다.[1] 랩터 FPGA 공고 우대 첫 줄도 같은 문장입니다.[5]",
+   "actually": {
+    "items": [
+     "**경계 문서** — 레지스터 표·인터페이스를 써서 다른 팀이 기다리지 않게 합니다 {추론}.",
+     "**문제 끌고 가기** — 브링업 중 문제가 기판인지 회로인지 소프트웨어인지 가려 담당을 모읍니다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '다른 팀과 인터페이스를 정하다 생긴 갈등을 어떻게 풀었나' 같은 경험 하나를 구체적으로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to obtain and maintain a Top Secret or Top Secret SCI clearance",
+   "short": "최고 기밀 또는 그 위 칸막이 정보(SCI) 인가까지 받고 유지할 수 있으면 좋다.",
+   "why": "자격 줄은 최고 기밀(TS)을 조건으로 걸었고, 우대 줄은 SCI 까지 받을 수 있는 사람을 더 반깁니다.[1] SCI 는 등급이 아니라 정보원·수집 방법에 관한 정보를 따로 칸막이해 다루는 통제 체계입니다.[25]",
+   "actually": {
+    "items": [
+     "**등급** — 미국 기밀은 대외비·비밀·최고 기밀 세 단계입니다.[25]",
+     "**받을 수 있나** — 신원 조사가 국적·해외 접촉·재정·전과 등을 SF-86 질문서로 봅니다.[26]",
+     "**유지** — 인가는 받고 끝이 아니라 계속 조건을 지켜야 유지됩니다 {추론}."
+    ]
+   },
+   "how_far": "지원 때 인가가 없어도 됩니다 — '받을 수 있다'가 우대 조건입니다.[1] 개인이 혼자 신청하는 것이 아니라 고용주가 신청해 주는 것이라 준비로 채울 수 없습니다 {추론}.",
+   "refs": [
+    1,
+    25,
+    26
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "코드가 화면이 아니라 칩 안의 회로가 되는 것을 보고 싶은 사람[1]",
+   "설계부터 시험·문서·비행 지원까지 한 블록을 끝까지 맡고 싶은 사람[1]",
+   "학교·개인 프로젝트로 FPGA 보드에 무언가를 올려 실제로 돌려 본 사람",
+   "신호 처리·네트워크·암호 중 하나를 회로 수준까지 파고 싶은 사람[1]"
+  ],
+  "hard": [
+   "ITAR 와 최고 기밀 인가 때문에 미국 시민이 아니면 사실상 지원이 어렵다[1][27]",
+   "연장·주말 근무가 조건에 있다[1]",
+   "우대 줄이 디지털 설계·고속 링크·패킷·DSP·회로도까지 넓어 소프트웨어 경력만으로는 이야기할 거리가 적다[1]",
+   "기밀 사업이라 일한 내용을 밖에서 자세히 말하기 어렵다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "클럭이 다른 두 블록 사이로 1비트 신호와 32비트 값을 넘기려면 각각 어떻게 하나요?",
+   "a": "1비트는 플립플롭 두 단 동기화, 여러 비트는 핸드셰이크나 비동기 FIFO — 메타안정 때문입니다.[16]"
+  },
+  {
+   "q": "타이밍 보고서에서 슬랙이 -0.2 ns 인 경로가 나왔습니다. 무엇부터 보나요?",
+   "a": "논리 지연과 배선 지연 중 무엇이 큰지 보고, 파이프라인·배치 제약·논리 단순화를 고릅니다.[14][15]"
+  },
+  {
+   "q": "궤도에서 FPGA 설정 메모리 비트가 뒤집히면 무슨 일이 생기고, 어떻게 막나요?",
+   "a": "회로 자체가 바뀔 수 있어 스크러빙으로 고치고, 중요한 논리는 TMR 로 겹쳐 둡니다. 스크럽 주기는 뒤집힘 빈도로 정합니다.[9]"
+  },
+  {
+   "q": "FIR 계수를 16비트 고정소수점으로 바꿔도 되는지 어떻게 증명하나요?",
+   "a": "부동소수점 모델과 비트 정확 모델을 같은 입력에 돌려 SQNR·최대 오차를 요구와 비교합니다.[17]"
+  },
+  {
+   "q": "Zynq 에서 PL 이 만든 데이터를 초당 수 GB 로 리눅스 메모리에 보내려면?",
+   "a": "HP 포트와 DMA 로 DDR 에 바로 쓰고, CPU 는 레지스터와 인터럽트로 제어만 합니다.[12]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · FPGA Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8868592002?gh_jid=8868592002",
+   "kind": "posting",
+   "date": "2026-10-14",
+   "note": "그린하우스 원문(영문, 2026-12-12 갱신 — API 로 확인) — 위성 디지털 설계 팀, 안전 논리·센서·암호·RF/광 통신 FPGA, 전체 수명 책임, 업무 5줄·자격 2줄·우대 11줄·추가 조건, 연봉 L1 $125k~160k·L2 $145k~195k, 보상·복지 문구, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · DSP Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8972562002",
+   "kind": "posting",
+   "note": "같은 스타실드 — 궤도·지상 신호 처리 알고리즘, 소프트웨어/FPGA 기반 모뎀, FPGA·RF·소프트웨어 엔지니어와 협업, 연봉 같은 범위, 인가 수당 10%(최대 $20k)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Embedded Software Engineer, Platform (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8880385002",
+   "kind": "posting",
+   "date": "2026-10-08",
+   "note": "같은 스타실드 — CPU 와 FPGA 하드웨어를 제어하는 부트로더·리눅스·드라이버, 플랫폼과 상위 소프트웨어 인터페이스, ARM/FPGA SoC 우대, 전기·FPGA·응용 팀과 시제품→궤도 운영"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · FPGA/ASIC Design Engineer (Silicon Engineering)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8858634002",
+   "kind": "posting",
+   "date": "2026-09-30",
+   "note": "스타링크용 FPGA/ASIC — Verilog/SystemVerilog SoC 블록, 전체 설계 주기와 실험실 브링업, 궤도 데이터로 설계 개선, AXI, Python·C/C++·Bash, 오실로스코프·스펙트럼 분석기 기판 디버깅, 연장·주말 근무, 연봉 L1 $125k~160k·L2 $145k~195k"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · FPGA Engineer (Raptor)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8963020002",
+   "kind": "posting",
+   "note": "같은 회사 FPGA 공고(엔진 적층 제조 장비 실시간 제어) — 첫 업무 줄 같음, Verilog/SystemVerilog/VHDL 1년+, Xilinx SoC·패킷 처리·C/C++ 우대, 연봉 L1 $125k~160k·L2 $145k~195k"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · Electrical Engineer, Radiation Effects",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8726512002",
+   "kind": "posting",
+   "date": "2026-08-18",
+   "note": "회사 방사선 영향 팀 — 부품·기판·장비 단위 방사선 분석·설계·시험, 설계 팀에 완화 권고"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Starshield — Supporting National Security",
+   "url": "https://www.spacex.com/starshield",
+   "kind": "company",
+   "note": "스타링크 기술과 발사 능력을 바탕으로 정부 고객에게 지구 관측·통신·탑재체 호스팅"
+  },
+  {
+   "n": 8,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "스페이스X 소프트웨어 딜리버리 엔지니어 인터뷰 — 버전 관리·CI·사람 리뷰, PR 리뷰 조건과 병합 뒤 시험, 월 약 백만 CI 빌드, HITL 시험대"
+  },
+  {
+   "n": 9,
+   "title": "NASA GSFC · Differentiating Scrub Rates between Space-Flight Applications and Accelerated Single Event Radiation Testing (SEE-MAPLD 2013, M. Berg)",
+   "url": "https://nepp.nasa.gov/files/24438/Berg_SEE-MAPLD2013_Scrubbing.pdf",
+   "kind": "reference",
+   "date": "2013-04",
+   "note": "SRAM FPGA 설정 메모리는 SEU 에 매우 약함, 스크러빙 정의, 전력·면적·복잡도 때문에 쉬지 않고 하지 않음, XQR4VSX55 설정 메모리 LEO 7.43·GEO 4.2 회/장치·일"
+  },
+  {
+   "n": 10,
+   "title": "NASA NEPP · FPGA Single Event Effect (SEE) Test Guidelines update",
+   "url": "https://ntrs.nasa.gov/citations/20180001913",
+   "kind": "reference",
+   "date": "2018",
+   "note": "FPGA 방사선 시험 지침 — 완화 평가·결함 주입·시스템 수준 SEU 응답 예측"
+  },
+  {
+   "n": 11,
+   "title": "NASA-HDBK-4008 · Programmable Logic Devices (PLD) Handbook",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-4008",
+   "kind": "reference",
+   "note": "NASA 기술 표준 — 프로그래머블 논리 장치 개발·보증 지침"
+  },
+  {
+   "n": 12,
+   "title": "AMD PG201 · Zynq UltraScale+ Processing System — PS-PL Interfaces",
+   "url": "https://docs.amd.com/r/en-US/pg201-zynq-ultrascale-plus-processing-system/PS-PL-Interfaces",
+   "kind": "reference",
+   "note": "PL 이 주인인 HP AXI 포트 4개(DDR 로), ACP·ACE 일관성 포트, PS 가 주인인 HPM 포트"
+  },
+  {
+   "n": 13,
+   "title": "AMD UG1085 · Zynq UltraScale+ Device Technical Reference Manual",
+   "url": "https://docs.amd.com/v/u/en-US/ug1085-zynq-ultrascale-trm",
+   "kind": "reference",
+   "note": "PS(ARM Cortex-A53·R5)와 PL 구조, 인터커넥트·PL 설계 장"
+  },
+  {
+   "n": 14,
+   "title": "AMD UG949 · UltraFast Design Methodology Guide for FPGAs and SoCs",
+   "url": "https://docs.amd.com/r/en-US/ug949-vivado-design-methodology",
+   "kind": "reference",
+   "note": "설계·제약·타이밍 맞추기 방법론"
+  },
+  {
+   "n": 15,
+   "title": "Wikipedia · Static timing analysis",
+   "url": "https://en.wikipedia.org/wiki/Static_timing_analysis",
+   "kind": "reference",
+   "note": "도착 시간·필요 시간·슬랙, setup/hold"
+  },
+  {
+   "n": 16,
+   "title": "Wikipedia · Metastability (electronics)",
+   "url": "https://en.wikipedia.org/wiki/Metastability_(electronics)",
+   "kind": "reference",
+   "note": "클럭 도메인 경계의 메타안정과 동기화기"
+  },
+  {
+   "n": 17,
+   "title": "Wikipedia · Q (number format)",
+   "url": "https://en.wikipedia.org/wiki/Q_(number_format)",
+   "kind": "reference",
+   "note": "고정소수점 Qm.n 표기"
+  },
+  {
+   "n": 18,
+   "title": "RFC 791 · Internet Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc791",
+   "kind": "reference",
+   "date": "1981-09",
+   "note": "IPv4 헤더 형식과 헤더 체크섬(16비트 1의 보수 합)"
+  },
+  {
+   "n": 19,
+   "title": "RFC 768 · User Datagram Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc768",
+   "kind": "reference",
+   "date": "1980-08",
+   "note": "연결 없는 데이터그램, 최소한의 프로토콜"
+  },
+  {
+   "n": 20,
+   "title": "IEEE 802.3 Ethernet Working Group",
+   "url": "https://www.ieee802.org/3/",
+   "kind": "reference",
+   "note": "이더넷 표준 작업반"
+  },
+  {
+   "n": 21,
+   "title": "NIST FIPS 197 · Advanced Encryption Standard (AES)",
+   "url": "https://csrc.nist.gov/pubs/fips/197/final",
+   "kind": "reference",
+   "note": "공개 대칭 암호 표준 — 공고가 꼽은 FPGA 의 '암호' 기능을 이해하는 바탕"
+  },
+  {
+   "n": 22,
+   "title": "Wikipedia · Single-event upset",
+   "url": "https://en.wikipedia.org/wiki/Single-event_upset",
+   "kind": "reference",
+   "note": "방사선 입자에 의한 비트 뒤집힘, TMR 등 완화"
+  },
+  {
+   "n": 23,
+   "title": "Wikipedia · Advanced eXtensible Interface",
+   "url": "https://en.wikipedia.org/wiki/Advanced_eXtensible_Interface",
+   "kind": "reference",
+   "note": "ARM AMBA 의 AXI 버스"
+  },
+  {
+   "n": 24,
+   "title": "Wikipedia · DO-254",
+   "url": "https://en.wikipedia.org/wiki/DO-254",
+   "kind": "reference",
+   "note": "항공 전자 하드웨어 설계 보증 지침"
+  },
+  {
+   "n": 25,
+   "title": "Wikipedia · Classified information in the United States",
+   "url": "https://en.wikipedia.org/wiki/Classified_information_in_the_United_States",
+   "kind": "reference",
+   "note": "기밀 3단계, SCI 는 등급이 아니라 접근 통제 체계(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 26,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference",
+   "note": "고민감 직위 신원 조사와 SF-86(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 27,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자 등"
+  },
+  {
+   "n": 28,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference",
+   "note": "연방 계약 회사의 고용 평등·적극 고용(참전 군인·장애인) 의무"
+  },
+  {
+   "n": 29,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+  },
+  {
+   "n": 30,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 31,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지"
+  },
+  {
+   "n": 32,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 33,
+   "title": "Verilator User's Guide",
+   "url": "https://verilator.org/guide/latest/",
+   "kind": "reference",
+   "note": "Verilog/SystemVerilog 를 C++ 모델로 바꿔 돌리는 공개 시뮬레이터"
+  }
+ ],
+ "caveat": "스페이스X 는 스타실드 위성 FPGA 의 칩 종류·방사선 대책·검증 절차를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 스타실드의 DSP·임베디드 플랫폼 공고, 스타링크 FPGA/ASIC·랩터 FPGA·방사선 공고, 스타실드 소개, 비행 소프트웨어 절차 인터뷰(2021)뿐이고, 방사선·타이밍·PS/PL·고정소수점·패킷 처리의 구체 내용은 NASA·AMD·IETF 등의 공개 문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자(지연·계수·주소·대역폭 효율)는 모두 가상이고 직접 돌린 출력입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다.",
+ "resources": [
+  {
+   "id": "hdlbits",
+   "title": "HDLBits",
+   "by": "Henry Wong · 웹 연습장",
+   "kind": "course",
+   "url": "https://hdlbits.01xz.net/wiki/Main_Page",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "브라우저에서 Verilog 문제를 풀고 바로 시뮬레이션 결과를 본다. 자격 'Verilog 경험'의 첫 100문제."
+  },
+  {
+   "id": "harris-ddca",
+   "title": "Digital Design and Computer Architecture, RISC-V Edition",
+   "by": "Sarah Harris · David Harris · Morgan Kaufmann(Elsevier) · 2021",
+   "kind": "book",
+   "url": "https://www.elsevier.com/books/digital-design-and-computer-architecture-risc-v-edition/harris/978-0-12-820064-3",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "논리 게이트부터 순차 회로·타이밍·HDL·프로세서까지 한 권. 소프트웨어 출신이 '코드가 회로가 된다'는 감을 잡는 데 좋다."
+  },
+  {
+   "id": "fpga-beginners",
+   "title": "FPGA Programming for Beginners",
+   "by": "Frank Bruno · Packt · 2021",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/fpga-programming-for/9781789805413/",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "보드 하나로 SystemVerilog 설계·시뮬레이션·구현을 따라 한다. 업무 '시제품에서 비행까지'의 첫 단계인 브링업 경험을 혼자 만든다."
+  },
+  {
+   "id": "zynq-book",
+   "title": "The Zynq Book",
+   "by": "Louise Crockett 외 · Strathclyde Academic Media · 2014",
+   "kind": "book",
+   "url": "https://www.zynqbook.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "CPU+FPGA 한 칩(Zynq)의 PS·PL·AXI 를 무료로 처음부터. 우대 'Xilinx SoC·PS/PL 인터페이스'의 출발점."
+  },
+  {
+   "id": "spear-sv",
+   "title": "SystemVerilog for Verification (3판)",
+   "by": "Chris Spear · Greg Tumbush · Springer · 2012",
+   "kind": "book",
+   "url": "https://link.springer.com/book/10.1007/978-1-4614-0715-7",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "테스트벤치 짜는 법(클래스·무작위 입력·커버리지). 업무 '검증 시험까지 내가 책임진다'를 채운다."
+  },
+  {
+   "id": "verilator",
+   "title": "Verilator User's Guide",
+   "by": "verilator.org",
+   "kind": "doc",
+   "url": "https://verilator.org/guide/latest/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "무료 시뮬레이터로 회귀 시험을 스크립트·CI 에 넣어 본다. 업무 '비행 소프트웨어 절차'와 우대 '스크립트' 줄."
+  },
+  {
+   "id": "ug949",
+   "title": "UltraFast Design Methodology Guide for FPGAs and SoCs (UG949)",
+   "by": "AMD",
+   "kind": "doc",
+   "url": "https://docs.amd.com/r/en-US/ug949-vivado-design-methodology",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "제약 쓰기·타이밍 맞추기·클럭 설계의 제조사 권장 방식. 우대 '합성·타이밍 분석'과 '복잡한 설계' 줄."
+  },
+  {
+   "id": "pg201",
+   "title": "Zynq UltraScale+ Processing System — PS-PL Interfaces (PG201)",
+   "by": "AMD",
+   "kind": "doc",
+   "url": "https://docs.amd.com/r/en-US/pg201-zynq-ultrascale-plus-processing-system/PS-PL-Interfaces",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "PS 와 PL 사이 AXI 포트(HP·HPM·ACP·ACE)의 종류와 방향. 고처리량 PS/PL 인터페이스를 고를 때의 표."
+  },
+  {
+   "id": "ug1085",
+   "title": "Zynq UltraScale+ Device Technical Reference Manual (UG1085)",
+   "by": "AMD",
+   "kind": "doc",
+   "url": "https://docs.amd.com/v/u/en-US/ug1085-zynq-ultrascale-trm",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "칩 전체 설명서. 인터커넥트·PL 설계 장만 골라 읽는다."
+  },
+  {
+   "id": "nasa-scrub",
+   "title": "Differentiating Scrub Rates between Space-Flight Applications and Accelerated Single Event Radiation Testing",
+   "by": "Melanie Berg · NASA GSFC · SEE-MAPLD 2013",
+   "kind": "doc",
+   "url": "https://nepp.nasa.gov/files/24438/Berg_SEE-MAPLD2013_Scrubbing.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "궤도에서 FPGA 설정 메모리가 얼마나 자주 뒤집히고 스크럽을 얼마나 자주 해야 하나. 업무 '매우 신뢰성 높은 펌웨어'의 우주 쪽 뜻."
+  },
+  {
+   "id": "nasa-pld-hdbk",
+   "title": "NASA-HDBK-4008 · Programmable Logic Devices (PLD) Handbook",
+   "by": "NASA",
+   "kind": "doc",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-4008",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우주용 FPGA 를 개발·검증·문서화하는 NASA 의 지침. 업무 '검증 시험과 문서'를 어디까지 하나의 기준."
+  },
+  {
+   "id": "lyons-dsp",
+   "title": "Understanding Digital Signal Processing (3판)",
+   "by": "Richard G. Lyons · Pearson · 2010",
+   "kind": "book",
+   "url": "https://www.pearson.com/en-us/subject-catalog/p/understanding-digital-signal-processing/P200000000400",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "필터·FFT 와 고정소수점·양자화 오차를 그림과 예로. 우대 'DSP 알고리즘과 고정소수점 분석'."
+  },
+  {
+   "id": "bogatin",
+   "title": "Signal and Power Integrity - Simplified (3판)",
+   "by": "Eric Bogatin · Pearson",
+   "kind": "book",
+   "url": "https://www.pearson.com/en-us/subject-catalog/p/signal-and-power-integrity-simplified/P200000000140/9780137582266",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "고속 선로에서 신호가 왜 깨지나. 우대 '고속 직렬 링크' 줄의 기판 쪽 바탕."
+  },
+  {
+   "id": "rfc791",
+   "title": "RFC 791 · Internet Protocol",
+   "by": "IETF · 1981",
+   "kind": "doc",
+   "url": "https://www.rfc-editor.org/rfc/rfc791",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "IPv4 헤더 필드와 체크섬의 원문. FPGA 에서 헤더를 뜯을 때 비트 위치를 여기서 본다."
+  },
+  {
+   "id": "tcpip-illustrated",
+   "title": "TCP/IP Illustrated, Volume 1: The Protocols (2판)",
+   "by": "Kevin R. Fall · W. Richard Stevens · Addison-Wesley · 2011",
+   "kind": "book",
+   "url": "https://www.pearson.com/en-us/subject-catalog/p/tcp-ip-illustrated-volume-1-the-protocols/P200000000242",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "이더넷·IP·UDP·TCP 를 실제 패킷으로 설명한다. 우대 '네트워크 프로토콜·패킷 처리'."
+  },
+  {
+   "id": "making-embedded",
+   "title": "Making Embedded Systems (2판)",
+   "by": "Elecia White · O'Reilly · 2024",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "회로도·데이터시트 읽기와 펌웨어 구조. 우대 'C/C++ 임베디드'와 '회로도 읽기'."
+  },
+  {
+   "id": "sparkfun-schematic",
+   "title": "How to Read a Schematic",
+   "by": "SparkFun",
+   "kind": "doc",
+   "url": "https://learn.sparkfun.com/tutorials/how-to-read-a-schematic",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회로도 기호·이름 붙은 선·참조 번호 읽기. 우대 '회로도 읽기'의 출발점."
+  },
+  {
+   "id": "itar-us-person",
+   "title": "22 CFR § 120.62 — U.S. person",
+   "by": "미국 연방 규정(ITAR) · Cornell LII",
+   "kind": "doc",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "ITAR 가 말하는 '미국인'이 누구인지의 원문. 지원 전에 내가 해당하는지 판단할 때."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "디지털 회로와 HDL 기초",
+   "time": "3~6주",
+   "goal": "카운터·FIFO·상태 기계를 Verilog 로 짜고 시뮬레이션 파형으로 맞는지 확인할 수 있다.",
+   "resources": [
+    "harris-ddca",
+    "hdlbits"
+   ],
+   "task": "HDLBits 순차 회로 문제를 끝까지 풀고, UART 송신기(115200 bps)를 직접 설계해 테스트벤치로 'HELLO' 다섯 글자의 비트열을 확인한다."
+  },
+  {
+   "title": "보드에 올리기 — 다섯 단계 한 바퀴",
+   "time": "3~4주",
+   "goal": "설계·검증·합성·타이밍·브링업을 한 번씩 직접 거친다.",
+   "resources": [
+    "fpga-beginners",
+    "ug949",
+    "verilator"
+   ],
+   "task": "값싼 FPGA 보드에 UART + 클럭 도메인 두 개(비동기 FIFO)를 올린다. 시뮬레이션 회귀를 스크립트로 묶고, 클럭을 올려 타이밍 위반을 일부러 만든 뒤 파이프라인으로 고쳐 슬랙 변화를 기록한다."
+  },
+  {
+   "title": "CPU+FPGA SoC 와 고처리량 경로",
+   "time": "4~6주",
+   "goal": "PL 블록을 AXI 로 CPU 에 붙이고 DMA 로 메모리까지 데이터를 옮긴다.",
+   "resources": [
+    "zynq-book",
+    "pg201",
+    "making-embedded"
+   ],
+   "task": "Zynq 보드에서 PL 에 가상 데이터 발생기를 만들고 DMA 로 DDR 에 쓴 뒤, C 프로그램으로 읽어 초당 전송량을 재서 이론 대역폭과 비교한다."
+  },
+  {
+   "title": "패킷과 신호 처리 블록",
+   "time": "4~6주",
+   "goal": "UDP 패킷 필터와 고정소수점 FIR 필터를 FPGA 에 넣고 모델과 비트 단위로 맞춘다.",
+   "resources": [
+    "rfc791",
+    "lyons-dsp",
+    "spear-sv"
+   ],
+   "task": "① 이더넷 프레임 스트림에서 IPv4/UDP 헤더를 뜯어 포트 번호로 거르고 체크섬을 검사하는 블록. ② 파이썬 부동소수점 모델과 Q1.15 FIR 회로 출력을 같은 입력으로 비교해 SQNR 을 보고서로 남긴다."
+  },
+  {
+   "title": "우주 신뢰성 (선택)",
+   "time": "계속",
+   "goal": "SEU·TMR·스크러빙을 설명하고 작은 설계에 적용해 본다.",
+   "resources": [
+    "nasa-scrub",
+    "nasa-pld-hdbk"
+   ],
+   "task": "2단계의 상태 기계를 TMR 로 세 벌 만들고, 시뮬레이션에서 무작위로 비트를 뒤집는 결함 주입 시험을 붙여 다수결이 몇 번까지 견디는지 센다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 12만 5천~19만 5천 달러**(두 등급)가 적혀 있다 — 회사의 다른 FPGA·FPGA/ASIC 공고와 같은 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Level 1",
+    "value": "연 $125,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 연봉 · Level 2",
+    "value": "연 $145,000 ~ $195,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [1]"
+   },
+   {
+    "label": "같은 회사 FPGA Engineer (Raptor)",
+    "value": "연 $125,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $125k~160k, L2 $145k~195k — 같은 범위 [5]"
+   },
+   {
+    "label": "같은 회사 FPGA/ASIC Design Engineer (Silicon Engineering)",
+    "value": "연 $125,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "스타링크용 칩 설계 — 같은 범위 [4]"
+   },
+   {
+    "label": "같은 스타실드 DSP Engineer",
+    "value": "연 $125,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 범위에 인가 수당(기본급 10%, 연 최대 $20,000) 문장이 더 있다 [2]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [29]. 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 같은 스타실드의 DSP 공고에 있는 인가 수당 문장은 이 공고에 없다 [1][2]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 규정에 따른 유급 병가(법 기준 이상)"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "공고의 보상·복지 칸을 옮겼다(2026-12-12 갱신본) [1]. 금액·매칭 비율은 공고에 없다. 같은 회사 다른 공고에도 같은 문구가 있다 [4][5]."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [31]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [30]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [32]."
+ }
+}
