@@ -1,0 +1,904 @@
+{
+ "id": "spacex-starlink-rf-systems-analysis-regulatory",
+ "company": "SpaceX",
+ "role": "RF 시스템 분석 엔지니어 — 규제",
+ "team": "Starlink Regulatory — 법·정책 대응 팀을 돕는 RF 분석(워싱턴 DC)",
+ "jobs": [
+  "ats-greenhouse:spacex:8691059002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타링크가 나라마다 **면허와 주파수**를 얻고 지키도록, 다른 위성과의 **전파 간섭을 시뮬레이션해 숫자로 보이는** 엔지니어입니다. 결과는 규제팀이 FCC·ITU·각국 규제 기관 앞에 내는 의견과 협상의 근거가 됩니다.[1]",
+  "env": "2026년 4월 FCC 가 Ku·Ka 대역의 옛 전력 한도(EPFD)를 처리량 기준으로 바꾸는 결정을 내렸고, 그 기록에 SpaceX 실측이 실렸습니다.[2] 근무지는 정책 사무실이 있는 워싱턴 DC 입니다.[1][27]",
+  "oneline": "코드보다 **링크 버짓·궤도·간섭 시뮬레이션**이 도구이고, 결과물은 규제 문서에 들어가는 숫자다. 전자공학 신입(1년 경험, 인턴·논문 인정)에게도 열린 자리."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Support technical analyses pertaining to radio frequency interference and satellite spectrum coordination",
+   "short": "스타링크 전파가 남의 위성·지상국에 얼마나 섞이는지 숫자로 재서, 주파수를 나눠 쓰는 협상의 근거를 만든다.",
+   "why": "이 자리는 법·정책 대응을 맡는 Starlink Regulatory 팀을 돕고, 국내외 규제 기관 앞에서 스타링크의 **면허와 주파수 지위**를 넓히는 것이 목적이라고 공고가 적었습니다.[1] 위성 주파수는 먼저 ITU(국제전기통신연합)에 낸 시스템이 우선권을 갖고, 뒤에 낸 쪽은 앞선 시스템과 **조정(coordination)** — 해로운 간섭이 없음을 계산으로 보이고 합의 — 을 마쳐야 국제 등록부에 올라 보호를 받습니다.[8] 미국 안에서는 FCC 규칙이 같은 주파수를 쓰는 저궤도 시스템끼리 성실히 조정하라고 정해 두었습니다.[7]",
+   "actually": {
+    "intro": "회사 내부 분석은 공개되지 않았습니다. 아래는 ITU·FCC 절차와 조정 실무 문서가 말하는 '보통 이런 분석'입니다.[7][8][10]",
+    "items": [
+     "**조정이 필요한지 가리기** — 저궤도 시스템끼리는 주파수가 겹치기만 해도 조정 대상이 될 수 있다. ITU 가 2주마다 내는 신규 신청 목록(IFIC)을 보고 겹치는 상대를 찾는다.[8]",
+     "**상대 시스템 읽기** — 상대가 ITU 에 낸 데이터베이스(궤도면·빔·전력·지상국 안테나 패턴)를 열어 모델에 넣는다. 부족하면 FCC 신청서의 기술 설명서로 채운다.[8]",
+     "**간섭 계산** — 위성이 움직이므로 시간을 잘게 쪼개 매 순간 C/I·I/N(신호 대 간섭, 간섭 대 잡음)을 계산하고, '몇 % 시간 동안 얼마를 넘나' 분포로 본다.[8]",
+     "**기준과 비교** — 미국 규칙은 간섭 때문에 상대 수신기 잡음 온도가 **6% 넘게 오르면**(ΔT/T > 6%) 합의가 없을 때 주파수를 나눠 쓰게 한다.[7]",
+     "**완화책 제안** — 출력 낮추기, 같은 줄에 서는 순간 피하기(회피각), 지상국 떨어뜨리기, 편파·주파수 나누기 중 무엇이 서비스 손해가 가장 적은지 계산으로 비교한다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "6% 잡음 증가 = I/N −12.2 dB — 링크 버짓 한 줄",
+     "body": "550 km 위성에서 11.7 GHz 로 내려받을 때의 거리 손실과, 'ΔT/T 몇 %'가 dB 로 얼마인지입니다. 6% 가 I/N −12.2 dB 와 같은 값이라 두 기준이 문서마다 번갈아 나옵니다(직접 돌린 출력).[7][2]",
+     "lang": "python",
+     "code": "import math\nRe = 6378.1\ndef slant_km(h, el_deg):            # 땅 위 단말 → 위성까지 거리\n    el = math.radians(el_deg)\n    return -Re*math.sin(el) + math.sqrt((Re*math.sin(el))**2 + h*h + 2*Re*h)\nd = slant_km(550, 40)\nfspl = 92.45 + 20*math.log10(11.7) + 20*math.log10(d)   # GHz, km\nprint(f\"경사 거리 {d:.0f} km, 자유공간 손실 {fspl:.1f} dB\")\nfor r in (0.06, 0.10, 0.25):        # 간섭이 잡음을 몇 % 올리나(ΔT/T)\n    print(f\"ΔT/T {r*100:.0f}% = I/N {10*math.log10(r):.1f} dB\"\n          f\" -> C/(N+I) {10*math.log10(1+r):.2f} dB 손해\")\n# 출력\n# 경사 거리 812 km, 자유공간 손실 172.0 dB\n# ΔT/T 6% = I/N -12.2 dB -> C/(N+I) 0.25 dB 손해\n# ΔT/T 10% = I/N -10.0 dB -> C/(N+I) 0.41 dB 손해\n# ΔT/T 25% = I/N -6.0 dB -> C/(N+I) 0.97 dB 손해"
+    }
+   ],
+   "how_far": "협상과 서류 서명은 규제팀 변호사·정책 담당이 합니다. 이 자리는 **그 사람들이 들고 갈 숫자와 그 숫자를 만든 가정**을 책임집니다. 공고 동사가 'Support'라 처음엔 정해진 분석 틀을 돌리고 설명하는 데서 시작한다고 보는 것이 자연스럽습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    7,
+    8,
+    10
+   ],
+   "study": [
+    "transfinite-ngso",
+    "fcc-25-261",
+    "itu-br-ngso",
+    "pahl-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Model Starlink and other non-geostationary satellite’s operational topology and hardware",
+   "short": "스타링크와 경쟁 저궤도 위성들의 궤도·빔·안테나·지상국을 시뮬레이터 안에 똑같이 만들어 넣는다.",
+   "why": "간섭은 두 시스템이 실제로 어떻게 움직이는지에 달렸습니다. 큰 별자리(constellation)는 위성이 어떤 순서로 빔을 겨누는지(선택 전략)가 ITU 신청서만으로는 안 보여 FCC 기술 설명서 같은 추가 자료가 필요하다고 조정 실무 문서는 적었습니다.[8] 상대에는 아마존 카이퍼·원웹 같은 다른 저궤도 시스템이 있습니다.[8][16]",
+   "actually": {
+    "items": [
+     "**궤도(topology)** — 궤도면마다 고도·경사각·위성 위치(위상각)를 넣는다. ITU 데이터베이스의 orbit·phase 표가 이 값이다.[8]",
+     "**위성 하드웨어** — 빔마다 최대 이득·출력·대역폭, 수신 잡음 온도, 필요한 C/N.[8]",
+     "**지상 단말** — 안테나 이득 패턴(ITU-R S.465·S.580 등 권고 곡선), 최소 고도각, 위치.[8]",
+     "**운용 규칙** — 어느 위성을 고르나: 최소 고도각, 정지궤도(GSO) 띠 피하기, 상대 위성 쪽 겨누지 않기, 가장 오래 보이는 위성 잡기.[8]",
+     "**주파수 재사용** — 사용자 단말을 재사용 거리 간격의 격자로 깔아 많은 빔이 한꺼번에 내는 간섭을 흉내 낸다.[8]"
+    ]
+   },
+   "how_far": "스타링크 쪽 실제 값(빔 지향 방식·출력 제어)은 사내 자료로 받고, 상대 시스템은 공개 신청서로 짓습니다. **'우리가 모르는 값을 어떻게 가정했나'를 표로 남기는 습관**이 이 일의 최소선입니다 — 상대가 반박할 때 가장 먼저 짚는 곳이기 때문입니다. {추론}",
+   "refs": [
+    8,
+    16
+   ],
+   "study": [
+    "transfinite-ngso",
+    "itu-br-ngso",
+    "pratt-satcom"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Simulate for various scenarios considering regulatory constraints, geographic constraints, RF link budgets, constellation growth, customer growth, and coordination strategies, etc.",
+   "short": "규칙·지역·링크 버짓·위성 수·가입자 수·협상안을 바꿔 가며 같은 시뮬레이션을 수십 번 돌린다.",
+   "why": "스타링크는 FCC 에서 2세대 위성 7,500기를 먼저(2022) 받고[14], 2026년 1월에 7,500기를 더 받아 합계 15,000기가 됐습니다.[13] 회사가 2026년 ITU 행사에서 보인 숫자는 위성 11,000기 넘게 발사, 120곳 넘는 시장, 1,000만 넘는 가구·기업입니다.[12] 2025년 한 해에만 새 고객이 460만 넘게 늘었습니다.[15] 위성과 가입자가 늘면 같은 하늘에서 겹치는 순간도 늘어 지금 괜찮은 결론이 몇 년 뒤엔 틀릴 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**규제 제약** — 미국에서는 2026-04-30 FCC 결정으로 Ku·Ka 내려받기 대역(10.7–12.7·17.3–18.6·19.7–20.2 GHz)의 옛 EPFD 한도 대신 '처리량 3% 감소·불가용 0.1% 증가' 같은 성능 기준을 쓸 수 있게 됐다. 결정은 2026-05-13 관보에 실렸다. 다른 나라는 여전히 ITU 22조 EPFD 한도다.[2][3][10]",
+     "**지역 제약** — 나라마다 허가 조건·주파수가 다르고, 22조는 한 나라가 자기 영토 안에서는 EPFD 초과를 허락할 수 있게 둔다.[2]",
+     "**링크 버짓** — 거리·비 감쇠(ITU-R P.618)·안테나 이득으로 C/N 을 만든다. 높은 대역일수록 비 모델이 결과를 좌우한다.[8]",
+     "**별자리·가입자 성장** — 같은 주파수 위성 수, 단말 밀도를 늘린 경우를 따로 돌린다. 공개 문서는 같은 주파수 위성을 최대 8기까지 쓰는 경우를 다룬다.[2]",
+     "**협상안** — 회피각 3도·5도, 출력 몇 dB 낮추기, 주파수 1/n 나누기 같은 안마다 우리 손해와 상대 보호를 같이 잰다.[7][8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "시간 간격은 얼마로? — 550 km 위성의 속도",
+     "body": "빔을 지나가는 동안 표본이 5~16개 찍히게 시간 간격을 고르라는 것이 ITU 권고에 기댄 실무 규칙입니다.[8] 너무 크면 짧은 간섭 순간을 놓칩니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math\nRe, mu, h = 6378.1, 398600.0, 550\nv = math.sqrt(mu/(Re+h))                     # 원궤도 속도\nT = 2*math.pi*(Re+h)/v/60                   # 한 바퀴(분)\ntheta = math.radians(3.0)                   # 빔폭 3도\nfor n in (5, 16):                           # 빔 하나를 지나는 동안 찍을 표본 수\n    print(f\"속도 {v:.2f} km/s, 한 바퀴 {T:.1f}분, Nhits {n}: Δt {theta*h/(n*v):.2f} 초\")\n# 출력\n# 속도 7.59 km/s, 한 바퀴 95.6분, Nhits 5: Δt 0.76 초\n# 속도 7.59 km/s, 한 바퀴 95.6분, Nhits 16: Δt 0.24 초"
+    },
+    {
+     "title": "위성이 늘면 간섭이 쌓인다",
+     "body": "같은 주파수로 한 지점을 비추는 위성이 1기에서 8기로 늘면, 한 기가 주는 간섭이 작아도 합은 9 dB 커집니다(직접 돌린 출력). 그래서 '별자리 성장' 시나리오를 따로 돌립니다. {추론}",
+     "lang": "python",
+     "code": "import math\nfor n in (1, 2, 4, 8):      # 같은 주파수 위성 n 기가 각각 I/N -20 dB 를 줄 때 합\n    print(n, \"기\", round(-20 + 10*math.log10(n), 1), \"dB\")\n# 출력\n# 1 기 -20.0 dB\n# 2 기 -17.0 dB\n# 4 기 -14.0 dB\n# 8 기 -11.0 dB"
+    }
+   ],
+   "how_far": "어떤 시나리오가 협상에 필요한지는 규제팀이 정합니다. 이 자리는 **입력만 바꾸면 다시 돌아가는 시뮬레이션**과, 결과가 가정에 얼마나 민감한지(시간 간격·통계 기간)를 함께 보이는 것까지 맡습니다. 10년 평균은 통과해도 최악 30일은 넘는 경우가 있어 둘 다 보라는 것이 조정 실무 문서의 조언입니다.[8]",
+   "refs": [
+    2,
+    3,
+    7,
+    8,
+    10,
+    12,
+    13,
+    14,
+    15
+   ],
+   "study": [
+    "fcc-26-26",
+    "transfinite-ngso",
+    "itur-py",
+    "matlab-constellation"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Based on simulation results, analyze network and user experience impacts and make recommendations on satellite policy and coordination strategy",
+   "short": "결과를 '사용자 속도·끊김이 얼마나 달라지나'로 바꿔 말하고, 어떤 규칙·협상안을 밀지 권고한다.",
+   "why": "규제 논쟁은 결국 사용자 경험으로 번역됩니다. SpaceX 는 옛 EPFD 한도가 낡은 모델에 기댄 것이라며, 더 높은 전력이 허용되면 고차 변조와 대칭 기가비트 속도가 가능하다고 FCC 에 주장했습니다.[4] FCC 기록에는 SpaceX 가 낸 실측 — 빔 8개를 4도 떨어뜨려 운용했을 때 정지궤도 링크 처리량 손해 약 0.7%, 콜롬비아 시험에서 불가용 증가 약 0.05% — 이 실렸습니다.[2]",
+   "actually": {
+    "items": [
+     "**우리 쪽 손익** — 출력·고도각 제약이 바뀔 때 스타링크 단말의 평균 속도·혼잡 시간대 속도가 얼마나 달라지나. {추론}",
+     "**상대 쪽 피해** — 정지궤도 링크의 연평균 처리량 감소(적응 변조 링크 기준 3%)와 불가용 시간 증가(0.1%)로 잰다.[2]",
+     "**반대편 숫자 읽기** — 경쟁사는 같은 문제를 다른 기준(예: I/N −12.2 dB)으로 들고 온다. 같은 숫자를 두 기준으로 다시 계산해 차이가 어디서 오는지 보인다.[2]",
+     "**권고** — '이 조건이면 받아들일 수 있다/없다'와 그 근거 그림 한 장.[2][4] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 간섭, 다른 숫자 — I/N 과 처리량 감소",
+     "body": "가상의 정지궤도 링크(맑을 때 C/N 12 dB, 20% 시간은 비)에 간섭을 늘 더했을 때 연평균 처리량이 얼마나 주나입니다. I/N 기준과 처리량 기준이 어떻게 이어지는지 감을 잡는 장난감 모델이고, 실제 규칙의 계산법(시간에 따라 변하는 간섭·기준 링크 목록)과는 다릅니다(직접 돌린 출력).[2]",
+     "lang": "python",
+     "code": "import math, random\nrandom.seed(7)\ndef eff(snr_db):   # 적응 변조(ACM) 흉내: 섀넌의 75%, 상한 5 bit/s/Hz, -2 dB 밑은 끊김\n    if snr_db < -2: return 0.0\n    return min(5.0, 0.75*math.log2(1 + 10**(snr_db/10)))\n# 가상 GSO 기준 링크: 맑을 땐 C/N 12 dB, 20% 시간은 비로 몇 dB 깎인다\ncn = [12 - (random.expovariate(1/1.5) if random.random() < 0.2 else 0)\n      for _ in range(100000)]\nbase = sum(map(eff, cn)) / len(cn)\nfor i_n in (-12.2, -10.5, -6.0):\n    k = 10**(i_n/10)\n    loss = 1 - sum(eff(x - 10*math.log10(1+k)) for x in cn) / len(cn) / base\n    print(f\"I/N {i_n} dB 가 늘 있으면 평균 처리량 {loss*100:.1f}% 감소\"\n          f\" (3% 기준 {'넘음' if loss > 0.03 else '안 넘음'})\")\n# 출력\n# I/N -12.2 dB 가 늘 있으면 평균 처리량 2.0% 감소 (3% 기준 안 넘음)\n# I/N -10.5 dB 가 늘 있으면 평균 처리량 2.9% 감소 (3% 기준 안 넘음)\n# I/N -6.0 dB 가 늘 있으면 평균 처리량 7.5% 감소 (3% 기준 넘음)"
+    }
+   ],
+   "how_far": "정책 방향은 경영진·규제팀이 정합니다. 엔지니어는 **결론이 아니라 '이 숫자가 맞다'는 것과 '그 숫자가 사용자에게 무슨 뜻인가'**를 비전공자가 읽을 수 있게 정리합니다. {추론}",
+   "refs": [
+    2,
+    4
+   ],
+   "study": [
+    "fcc-26-26",
+    "braun-ngso"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help provide strategic regulatory recommendations and advocacy support to business development efforts",
+   "short": "새 나라 진출·주파수 확보 같은 사업 협상에서 '기술적으로 이렇게 하면 된다'는 근거를 대 준다.",
+   "why": "스타링크는 나라마다 면허를 받아야 서비스할 수 있습니다. 회사가 2026년 ITU 행사에서 보인 다음 단계는 에코스타(EchoStar)에서 사들인 2 GHz 이동위성 대역(1980–2010/2170–2200 MHz)의 국제 우선권과, 미국·브라질·칠레·멕시코 같은 주요 시장의 이용 허가였습니다.[12] 2026년 8월에는 경쟁사 비아샛 위성의 허가를 막거나 조건을 달라고 FCC 에 청원했습니다.[6]",
+   "actually": {
+    "items": [
+     "**시장 진입** — 어떤 나라 규제 기관이 '우리 위성·방송을 해치지 않나'를 물을 때 그 나라 지형·기존 시스템으로 계산한 답. {추론}",
+     "**주파수 확보** — 사들이거나 새로 신청하는 대역에서 이미 있는 시스템과 함께 쓸 수 있음을 보이는 공존 분석.[12] {추론}",
+     "**상대 신청에 대한 의견** — 경쟁사 신청이 스타링크에 줄 영향을 계산해 청원·의견서의 기술 부록으로 만든다. 2026년 청원은 출력 상한, 낮은 고도각 빔 가리기, 간섭이 확인되면 운용 중지를 조건으로 요구했다.[6]",
+     "**규칙 만들기** — FCC 가 2026년 성능 기준으로 바꾸기 전까지 SpaceX 는 옛 규칙을 빨리 바꿔야 한다고 기록에 남겼다. 이런 의견서의 숫자가 이 팀 몫이다.[2] {추론}"
+    ]
+   },
+   "how_far": "사업 협상 자체는 사업개발·법무가 합니다. 이 자리는 그들이 묻는 '되나 안 되나'에 **며칠 안에 근거 있는 답**을 주는 것까지입니다. 그래서 공고가 마감에 맞춘 늦은 근무·주말 근무를 조건으로 달았습니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    12
+   ],
+   "study": [
+    "fcc-26-26",
+    "itu-br-ngso"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in electrical engineering or other engineering discipline",
+   "short": "전기·전자 공학이 가장 가깝고, 다른 공학 학사도 받는다 — 전파·신호를 계산할 기초가 있으면 된다.",
+   "why": "링크 버짓·안테나 패턴·잡음 온도는 전자공학 통신 과목의 기초입니다.[8] 공고는 '다른 공학'도 열어 두었습니다.[1]",
+   "how_far": "학위 대신 경력을 받는다는 문구는 없습니다.[1] 전공이 다르면 통신 이론(잡음·dB 계산·변조)과 안테나 기초를 스스로 채웠다는 증거 — 프로젝트·논문 — 를 같이 내는 것이 안전합니다. {추론}",
+   "refs": [
+    1,
+    8
+   ],
+   "study": [
+    "pratt-satcom"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in MATLAB, Python, C++ or other tools for modeling and analyzing RF systems",
+   "short": "전파 시스템을 숫자로 흉내 내는 도구를 하나 이상 다뤄 봤어야 한다 — 언어보다 '모델을 만들어 봤나'가 핵심.",
+   "why": "위성이 움직이는 간섭은 손계산이 안 되고 시간 단계·몬테카를로 시뮬레이션이 필요합니다.[8] 전용 도구(Visualyse)도 있지만, 시나리오를 수십 개 돌리거나 새 기준(처리량 감소)을 계산하려면 직접 짠 코드가 필요할 때가 많습니다. {추론}",
+   "level": {
+    "basic": "dB 계산, 배열 연산, 그래프(누적 분포) 그리기",
+    "work": "위성 궤도 전파(propagation)·좌표 변환·시간 단계 루프, 안테나 패턴 함수, 결과를 표로 저장·비교",
+    "team": "수천 기 × 수많은 단말 × 수년 기간을 돌리는 속도(벡터화·C++), 같은 입력에 같은 결과가 나오는 재현성"
+   },
+   "actually": {
+    "items": [
+     "**MATLAB** — MathWorks 예제는 TLE(궤도 요소 파일)로 저궤도 별자리를 불러 각 위성에 송신기를 달고, 원하는 링크의 C/(N+I)와 여유를 시간별로 그린다.[17]",
+     "**Python** — 비 감쇠 같은 ITU-R P 권고를 구현한 공개 패키지(ITU-Rpy)를 쓸 수 있다.[18]",
+     "**C++** — 위 계산을 수천 기·수년 기간으로 늘릴 때 속도가 필요한 부분. {추론}"
+    ]
+   },
+   "how_far": "셋 다 잘할 필요는 없고 'or other tools'라 하나면 됩니다.[1] 면접에서는 언어보다 **'왜 시간 간격을 그렇게 골랐나, 결과가 맞는지 어떻게 확인했나'**를 물을 가능성이 큽니다. {추론}",
+   "refs": [
+    1,
+    8,
+    17,
+    18
+   ],
+   "study": [
+    "matlab-constellation",
+    "itur-py",
+    "curtis-orbital"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of research, design, development, or regulatory experience in the RF and/or antenna domain (internship, thesis, or extracurricular work is applicable)",
+   "short": "전파·안테나 쪽 1년이면 되고 인턴·졸업 논문·동아리 활동도 친다 — 신입이 들어올 수 있는 문이다.",
+   "why": "공고가 괄호로 인턴·논문·교외 활동을 인정한다고 적었습니다.[1] 경력 연수보다 전파를 직접 다뤄 본 경험을 보려는 것으로 읽힙니다. {추론}",
+   "how_far": "링크 버짓을 짜 본 위성 동아리(큐브샛), 안테나 설계·측정 졸업 과제, 간섭·공존 시뮬레이션 논문이 모두 해당합니다. **무엇을 가정했고 측정·문헌과 얼마나 맞았나**를 한 장으로 설명할 수 있으면 최소선입니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "pratt-satcom",
+    "pahl-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+   "short": "규제 기관 마감·의견 제출 기한이 정해져 있어, 그때는 늦게까지·주말에도 일한다.",
+   "why": "공고가 '추가 요건'으로 따로 적었습니다.[1] FCC 규칙 제정은 의견·반박 제출 기한이 있고, 2026년 결정 전에도 SpaceX 와 정지궤도 사업자들이 몇 주 간격으로 의견을 주고받았습니다.[4][5]",
+   "how_far": "늘 그런 것이 아니라 'as needed'입니다.[1] 기한 직전에 상대 의견서의 숫자를 다시 계산해야 하는 일이 몰릴 수 있다고 보는 것이 자연스럽습니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "우주 기술은 미국 국제무기거래규정(ITAR)의 통제를 받고, 통제 자료를 볼 수 있는 '미국인'은 시민·영주권자·보호 대상자 등으로 정해져 있습니다.[19]",
+   "how_far": "외국 국적자는 회사가 국무부 허가를 받아야 해서 사실상 문이 좁습니다.[19] {추론}",
+   "refs": [
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않고 실력·자격으로만 뽑는다는 고용 평등 안내.",
+   "why": "미국 연방법은 고용에서 이런 차별을 금지하고, 공고에 이를 밝히는 것이 관행입니다.[20]",
+   "how_far": "지원자가 따로 준비할 것은 없습니다.",
+   "refs": [
+    20
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈자·장애인 고용 계획서를 보고 싶거나 면접 편의가 필요하면 이 주소로 연락하라는 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인·보훈자 고용 계획(Affirmative Action Plan)을 두어야 합니다.[21]",
+   "how_far": "필요한 사람만 메일을 보내면 됩니다.",
+   "refs": [
+    21
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Basic understanding of satellite hardware and orbital mechanics",
+   "short": "위성이 어떻게 생겼고(안테나·출력) 어떻게 도는지(고도·속도·주기) 기본을 알면 모델을 빨리 짓는다.",
+   "why": "간섭 모델의 입력이 곧 궤도 요소와 위성 하드웨어 값입니다.[8] 사용자 단말이 빔을 전자적으로 돌리는 위상배열이라는 점이 SpaceX 가 옛 한도를 바꾸자고 한 논거의 하나였습니다.[4]",
+   "actually": {
+    "items": [
+     "550 km 원궤도 위성은 초속 약 7.59 km, 한 바퀴 약 95.6분 — 한 지점 위를 몇 분 만에 지나간다(위 시간 간격 예제의 출력).",
+     "고도·경사각이 정해지면 어느 위도를 얼마나 자주 지나는지가 정해지고, 이것이 지역별 간섭 통계를 바꾼다. {추론}",
+     "태양 동기 궤도처럼 두 시스템이 같은 박자로 돌면 특정 기간에 간섭이 몰릴 수 있다.[8]"
+    ]
+   },
+   "how_far": "궤도 설계자가 될 필요는 없습니다. 궤도 요소 6개의 뜻, 원궤도 속도·주기 계산, 고도각·경사 거리 계산을 손으로 할 수 있으면 됩니다. {추론}",
+   "refs": [
+    4,
+    8
+   ],
+   "study": [
+    "curtis-orbital",
+    "pratt-satcom"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Visualyse",
+   "short": "위성 간섭·조정 분석에 널리 쓰는 상용 시뮬레이터(Visualyse)를 써 봤으면 바로 일에 들어간다.",
+   "why": "Visualyse 는 영국 Transfinite 가 만든 전파 간섭 시뮬레이터 묶음으로, 범용 Professional, 정지궤도 조정용 GSO, ITU 의 EPFD 계산법(ITU-R S.1503)을 구현한 EPFD 가 있습니다.[9] 회사는 많은 위성 사업자가 비정지궤도 조정 분석에 쓴다고 소개하고, 스타링크·원웹 같은 대형 별자리도 모델할 수 있다고 적었습니다.[8][9]",
+   "actually": {
+    "items": [
+     "**Professional** — 안테나·빔·국·반송파·링크·간섭 경로를 조립해 시간 단계(최소 1밀리초) 또는 몬테카를로로 돌리고 C/I·I/N·EPFD·불가용·처리량 통계를 낸다.[8]",
+     "**EPFD** — ITU 가 신청서를 심사할 때 쓰는 것과 같은 S.1503 계산(내려받기·올려받기·위성 간)을 미리 돌려 본다. 위성 전력 마스크를 만드는 보조 도구도 있다.[8][11]",
+     "**GSO** — ITU 데이터베이스를 읽어 겹치는 신청을 찾고 상세 C/I 를 계산한다.[8]"
+    ]
+   },
+   "how_far": "우대사항이라 없어도 됩니다. 상용 라이선스라 개인이 써 보기 어렵습니다 — 대신 회사 백서의 예제(단일 위성 조정·회피각)를 MATLAB·Python 으로 똑같이 재현해 보는 것이 대체 경험이 됩니다. {추론}",
+   "refs": [
+    8,
+    9,
+    11
+   ],
+   "study": [
+    "transfinite-ngso",
+    "itu-s1503"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in modeling large non-geostationary satellite constellations",
+   "short": "위성 수천 기·단말 수백만 대를 한꺼번에 모델해 본 경험 — 한 기짜리 계산과는 다른 문제가 생긴다.",
+   "why": "스타링크 2세대만 FCC 허가가 15,000기입니다.[13] 큰 별자리는 정지궤도 띠 피하기, 많은 빔의 간섭 합, 위성 지향 방식, 주파수 재사용을 같이 다뤄야 한다고 조정 실무 문서는 정리했습니다.[8]",
+   "actually": {
+    "items": [
+     "**간섭 합** — 한 기씩은 작아도 여러 기가 합쳐진다. 사용자 링크는 단말 격자로, 게이트웨이 링크는 지상국이 여러 위성을 따라가게 해서 합을 만든다.[8]",
+     "**지표 바꾸기** — 위성 수가 많으면 '몇 % 시간 I/N'보다 불가용 증가·처리량 감소로 보는 편이 유용하다(ITU-R S.2131 식).[8]",
+     "**비 감쇠 상관** — Ka 대역 이상에서는 가까운 지상국이 같은 비를 맞는다는 상관까지 넣어야 한다.[8]",
+     "**계산량** — 위성 수 × 단말 수 × 시간 단계. 시간 간격을 줄이면 몇 배로 늘어 단순화(대표 단말·대표 기간)를 정당화하는 일이 생긴다. {추론}"
+    ]
+   },
+   "refs": [
+    8,
+    13
+   ],
+   "study": [
+    "transfinite-ngso",
+    "braun-ngso",
+    "itu-s1503"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in satellite network simulation development and analysis",
+   "short": "상용 도구를 쓰는 것을 넘어 위성망 시뮬레이터를 직접 짜고 결과를 해석해 본 경험.",
+   "why": "2026년 FCC 결정은 처리량 감소 같은 새 기준을 도입했는데, ITU 는 같은 계열의 Q/V 대역 기준(22.5L)을 심사할 소프트웨어가 아직 없어 신청자의 계산과 약속으로 대신하고 있습니다.[2][10] 도구가 기준을 따라오기 전에는 직접 짠 코드로 계산할 일이 생깁니다. {추론}",
+   "actually": {
+    "items": [
+     "학계 연구는 Ku 대역에서 새 저궤도 시스템과 기존 정지궤도의 공존을 시뮬레이션해, 지금 규칙이 정지궤도를 충분히 지키지 못할 수 있고 '옆으로 비켜 보기'는 큰 별자리에 유리하며 주파수 나누기는 처리량을 크게 줄인다고 보고했다.[16]",
+     "결과 검증 — 상용 도구나 ITU 계산과 같은 입력에서 같은 값이 나오는지 대조해야 의견서에 쓸 수 있다. {추론}"
+    ]
+   },
+   "how_far": "시뮬레이터 개발 경험이 있으면 우대이고, 핵심은 **결과를 규제 문장으로 바꿀 수 있나**입니다. {추론}",
+   "refs": [
+    2,
+    10,
+    16
+   ],
+   "study": [
+    "braun-ngso",
+    "matlab-constellation"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with RF topics in satellite communications, including link budgets, antenna theory and design, and interference analysis",
+   "short": "링크 버짓·안테나 이론·간섭 분석 — 이 자리 계산의 세 기둥을 깊게 알수록 좋다.",
+   "why": "링크를 설계할 때 간섭 여유(보통 1 dB)를 두면 간섭 합의 I/N 은 약 −6 dB 이고, 간섭원 4개로 나누면 하나당 약 −12 dB 가 된다는 식으로 기준이 링크 버짓에서 나옵니다.[8] 안테나 패턴(옆쪽으로 새는 전파)이 간섭 크기를 정하고, 더 좋은 패턴 곡선을 쓰는 것이 조정 수단이기도 합니다.[8]",
+   "actually": {
+    "items": [
+     "**링크 버짓** — EIRP − 거리 손실 − 비 감쇠 + 수신 이득 − 잡음 = C/N. 위 첫 예제가 그 한 줄이다.",
+     "**안테나** — 주엽 이득·빔폭·옆엽 곡선(S.465 대 S.580). 위상배열은 빔을 돌릴 때 이득·옆엽이 바뀐다. {추론}",
+     "**간섭 분석** — 단기(작은 % 시간의 큰 간섭)와 장기(긴 시간의 작은 간섭) 기준을 따로 본다.[8] 위의 간섭 여유 그림은 Transfinite 대표의 간섭 분석 교과서에서 온 것이다.[8][29]"
+    ]
+   },
+   "how_far": "세 가지를 각각 '숫자로 설명'할 수 있으면 됩니다 — dB 덧셈이 머릿속에서 돌고, 간섭 기준 하나를 링크 버짓에서 끌어낼 수 있는 정도. {추론}",
+   "refs": [
+    8,
+    29
+   ],
+   "study": [
+    "pratt-satcom",
+    "pahl-book",
+    "transfinite-ngso"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "전파 계산(dB·링크 버짓)을 좋아하고, 그 숫자가 실제 규칙을 바꾸는 걸 보고 싶은 사람[2]",
+   "시뮬레이션을 짜는 것만큼 '이 가정이 맞나'를 따지는 것이 즐거운 사람[8]",
+   "비전공자(변호사·정책 담당)에게 숫자를 설명하는 일이 괜찮은 사람[1]",
+   "전자공학 학부·대학원생 — 인턴·논문 경험도 1년으로 쳐 준다[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등이 아니면 지원이 사실상 어렵다[19]",
+   "규제 기한에 맞춘 늦은 근무·주말 근무가 조건이다[1]",
+   "결론을 정하는 사람은 규제팀이라, 분석이 정책 방향과 다를 때 긴장이 있을 수 있다 {추론}",
+   "상용 도구(Visualyse)는 개인이 미리 써 보기 어렵다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "ΔT/T 6% 는 I/N 으로 몇 dB 인가요? 그게 수신 링크에 주는 손해는?",
+   "a": "−12.2 dB, C/(N+I) 약 0.25 dB — 미국 NGSO 규칙과 경쟁사 기준이 같은 값을 다른 말로 쓴다.[2][7]"
+  },
+  {
+   "q": "550 km 별자리 간섭 시뮬레이션의 시간 간격을 어떻게 정하겠어요?",
+   "a": "빔폭·고도·속도로 빔 하나에 표본 5~16개 — 너무 크면 같은 줄에 서는 순간을 놓친다.[8]"
+  },
+  {
+   "q": "10년 통계로는 기준을 지키는데 최악 30일에는 넘는다면 어떻게 보고하겠어요?",
+   "a": "동기 궤도 같은 상황에서 실제로 생기는 일 — 통계 기간 선택이 결론을 바꾼다.[8]"
+  },
+  {
+   "q": "같은 결과를 I/N 기준과 처리량 감소 기준으로 보면 결론이 다를 수 있나요? 왜요?",
+   "a": "2026년 FCC 결정에서 SpaceX 와 정지궤도 사업자가 다툰 핵심.[2]"
+  },
+  {
+   "q": "상대 시스템의 위성 지향 방식을 모를 때 어떻게 모델하겠어요?",
+   "a": "ITU 신청서만으로는 부족해 FCC 기술 설명서로 채우고 가정을 밝힌다.[8]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · RF Systems Analysis Engineer, Regulatory (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8691059002?gh_jid=8691059002",
+   "kind": "posting",
+   "date": "2026-08-07 게시",
+   "note": "그린하우스 공개 API 로 확인(12-12 갱신). 부서 Starlink Regulatory, 근무지 Washington, DC. 팀 소개·업무 5·자격 3(+추가 요건·ITAR·고용 안내)·우대 5, Level 1·2 급여, 보상·복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "FCC 26-26 · Modernizing Spectrum Sharing for Satellite Broadband, Report and Order (SB Docket 25-157)",
+   "url": "https://docs.fcc.gov/public/attachments/FCC-26-26A1.txt",
+   "kind": "reference",
+   "date": "2026-04-30 채택",
+   "note": "Ku·Ka 내려받기 3개 대역에서 EPFD 대신 성능 기준(처리량 3%·불가용 0.1%·비ACM I/N −10.5 dB 80%·GSO 띠 3도 회피), 집합 한도는 두지 않음, SpaceX 실측 0.7%·콜롬비아 0.05%, 22.5CA. 본문 일부만 읽음"
+  },
+  {
+   "n": 3,
+   "title": "Federal Register 2026-09565 · Modernizing Spectrum Sharing for Satellite Broadband",
+   "url": "https://www.federalregister.gov/documents/2026/05/13/2026-09565/modernizing-spectrum-sharing-for-satellite-broadband",
+   "kind": "reference",
+   "date": "2026-05-13",
+   "note": "위 결정의 관보 게재(검색 결과로 확인)"
+  },
+  {
+   "n": 4,
+   "title": "SatNews · SpaceX and GSO giants clash over FCC spectrum sharing rules and power limits",
+   "url": "https://satnews.com/2026/03/22/spacex-and-gso-giants-clash-over-fcc-spectrum-sharing-rules-and-power-limits/",
+   "kind": "news",
+   "date": "2026-03-22",
+   "note": "SpaceX — 낡은 모델·빔포밍 미반영, 고차 변조·대칭 기가비트. 비아샛·SES 반론"
+  },
+  {
+   "n": 5,
+   "title": "SatNews · FCC modernizes satellite spectrum rules to unleash next-generation broadband",
+   "url": "https://satnews.com/2026/04/09/fcc-modernizes-satellite-spectrum-rules-to-unleash-next-generation-broadband/",
+   "kind": "news",
+   "date": "2026-04-09",
+   "note": "표결 예고 — 20억 달러 넘는 효익·최대 7배 용량 추정, 3월 SES·DirecTV 의견"
+  },
+  {
+   "n": 6,
+   "title": "SatNews · SpaceX petitions FCC to block Viasat satellite authorization over Starlink interference concerns",
+   "url": "https://satnews.com/2026/08/31/spacex-petitions-fcc-to-block-viasat-satellite-authorization-over-starlink-interference-concerns/",
+   "kind": "news",
+   "date": "2026-08-31",
+   "note": "출력 상한·낮은 고도각 가리기·운용 중지 조건 요구"
+  },
+  {
+   "n": 7,
+   "title": "47 CFR § 25.261 — Sharing among NGSO FSS space stations",
+   "url": "https://www.law.cornell.edu/cfr/text/47/25.261",
+   "kind": "reference",
+   "note": "성실 조정 의무, ΔT/T 6% 초과 시 기본 주파수 나누기(1/n), 앞선 처리 차수 보호 3%·0.4%"
+  },
+  {
+   "n": 8,
+   "title": "Transfinite Systems · Non-GSO Satellite Coordination (White Paper)",
+   "url": "https://download.transfinite.com/papers/Non_GSO_Satellite_Coordination.pdf",
+   "kind": "reference",
+   "note": "ITU 조정 절차·데이터베이스 구조, 시간 단계 시뮬레이션, 간섭 여유 1 dB → 단일 I/N −12 dB, 22.5L 3%, 시간 간격 식(Nhits 5~16), 완화책, 대형 별자리 고려 사항, EPFD 분석 — 23쪽 전부 읽음"
+  },
+  {
+   "n": 9,
+   "title": "Transfinite Systems · About (Visualyse 제품군)",
+   "url": "https://transfinite.com/Content/About_Transfinite_Systems",
+   "kind": "reference",
+   "note": "Professional·Interplanetary·GSO·EPFD(+PFD 마스크 도구), 영국 크로이던"
+  },
+  {
+   "n": 10,
+   "title": "ITU BR · Submission and receivability of coordination request for non-GSO networks/systems (WRS 2024 우주 워크숍)",
+   "url": "https://www.itu.int/en/ITU-R/seminars/wrs/Documents/2024/Space-Workshops/Submission%20of%20NGSO%20satellite%20systems.pdf",
+   "kind": "reference",
+   "date": "2024-12",
+   "note": "9.11A·9.21 조정, 22.2·22.5C/D/F/L, EPFD 대역 표, 22.5L 심사 소프트웨어 없음, SpaceCap·GIMS — 47쪽 읽음"
+  },
+  {
+   "n": 11,
+   "title": "Recommendation ITU-R S.1503-4 (09/2023) — EPFD 적합성 검사 소프트웨어 기능 설명",
+   "url": "https://www.itu.int/dms_pubrec/itu-r/rec/s/R-REC-S.1503-4-202309-I!!TOC-HTM-E.htm",
+   "kind": "reference",
+   "date": "2023-09",
+   "note": "목차 확인(검색 결과)"
+  },
+  {
+   "n": 12,
+   "title": "SpaceX · Starlink Direct to Cell — ITU D2D Episode (발표 자료)",
+   "url": "https://www.itu.int/space-connect/wp-content/uploads/sites/66/2026/02/4_Udrivolf-Pica_SpaceX-1.pdf",
+   "kind": "company",
+   "date": "2026-02",
+   "note": "위성 11,000+ 발사·시장 120+·가구 1,000만+, 에코스타 2 GHz MSS 우선권·미국 50 MHz·브라질·칠레·멕시코, 2027 이전 — 9장 전부 읽음"
+  },
+  {
+   "n": 13,
+   "title": "SatNews · FCC authorizes 7,500 additional Starlink Gen2 satellites",
+   "url": "https://satnews.com/2026/01/12/fcc-authorizes-7500-additional-starlink-gen2-satellites-for-global-gigabit-coverage/",
+   "kind": "news",
+   "date": "2026-01-12",
+   "note": "합계 15,000기(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 14,
+   "title": "CNBC · FCC authorizes SpaceX to begin deploying up to 7,500 next-generation Starlink satellites",
+   "url": "https://www.cnbc.com/amp/2022/12/01/fcc-authorizes-spacex-gen2-starlink-up-to-7500-satellites.html",
+   "kind": "news",
+   "date": "2022-12-01",
+   "note": "같은 회사 다른 풀이에서 가져옴"
+  },
+  {
+   "n": 15,
+   "title": "Starlink · Progress",
+   "url": "https://www.starlink.com/progress",
+   "kind": "company",
+   "note": "2025년 새 고객 460만+(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 16,
+   "title": "Braun · Voicu · Simić · Mähönen — Should We Worry About Interference in Emerging Dense NGSO Satellite Constellations? (arXiv:1909.05130)",
+   "url": "https://arxiv.org/abs/1909.05130",
+   "kind": "reference",
+   "date": "2019",
+   "note": "Ku 대역 NGSO–GSO 공존, 비켜 보기·주파수 나누기 비교(초록 기준)"
+  },
+  {
+   "n": 17,
+   "title": "MathWorks · Interference from Satellite Constellation on Communications Link",
+   "url": "https://www.mathworks.com/help/satcom/ug/interference-from-satellite-constellation-on-comms-link.html",
+   "kind": "reference",
+   "note": "TLE 로 저궤도 별자리를 간섭원으로, C/(N+I)·링크 여유, 빔포밍(검색 결과로 확인)"
+  },
+  {
+   "n": 18,
+   "title": "ITU-Rpy (itur) — ITU-R P 권고의 파이썬 구현",
+   "url": "https://pypi.org/project/itur/",
+   "kind": "reference",
+   "note": "P.618 비 감쇠 등(검색 결과로 확인)"
+  },
+  {
+   "n": 19,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "SpaceX Careers · Software Engineer, AI Infrastructure (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8861901002?gh_jid=8861901002",
+   "kind": "posting",
+   "note": "같은 워싱턴 DC 근무 — Level 1 $125k~160k · Level 2 $145k~195k"
+  },
+  {
+   "n": 23,
+   "title": "SpaceX Careers · Regulatory Affairs Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8934255002?gh_jid=8934255002",
+   "kind": "posting",
+   "note": "같은 회사 발사 쪽 규제(호손) — Level 1 $100k~130k · Level 2 $115k~160k"
+  },
+  {
+   "n": 24,
+   "title": "SpaceX Careers · Operations Engineer II, Applied AI (Starlink Regulatory)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8981935002?gh_jid=8981935002",
+   "kind": "posting",
+   "note": "같은 Starlink Regulatory 부서의 AI 도구 자리(Bastrop, TX) — 급여 문단 없음"
+  },
+  {
+   "n": 25,
+   "title": "D.C. Law 25-138 · Wage Transparency Omnibus Amendment Act of 2023",
+   "url": "https://code.dccouncil.gov/us/dc/council/laws/25-138",
+   "kind": "reference",
+   "note": "2024-06-30 부터 공고에 급여 범위 표기(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 26,
+   "title": "U.S. Senate LDA · Space Exploration Technologies Corp. 로비 등록(registrant 86595)",
+   "url": "https://lda.senate.gov/api/v1/registrants/86595/",
+   "kind": "company",
+   "note": "주소 1155 F Street NW, Suite 475, Washington DC 20004(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 27,
+   "title": "Bisnow · SpaceX Inks Office Lease Downtown: The D.C. Deal Sheet",
+   "url": "https://www.bisnow.com/washington-dc/news/deal-sheet/the-dc-deal-sheet-131536",
+   "kind": "news",
+   "note": "1155 F St. NW 에 24,100 제곱피트 임차(검색 결과로 확인)"
+  },
+  {
+   "n": 28,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "note": "회사 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 29,
+   "title": "John Pahl · Interference Analysis: Modelling Radio Systems for Spectrum Management (Wiley, 2016)",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/interference-analysis-978-1-119-06528-9",
+   "kind": "reference",
+   "date": "2016"
+  }
+ ],
+ "caveat": "Starlink Regulatory 팀이나 이 자리에 관한 회사 발표·블로그는 찾지 못했습니다(받은 영상 없음). 회사 자신의 말은 이 공고, 2026년 ITU 행사 발표 자료, FCC 26-26 결정문에 실린 SpaceX 주장·실측, 그리고 그를 옮긴 보도가 전부입니다. FCC 결정문은 길어 앞뒤 일부만 읽었습니다. 시뮬레이션 방법은 Transfinite 백서·ITU 자료로 '보통 이렇게 한다'를 보였고, 처리량 예제는 실제 규칙의 계산법이 아닌 장난감 모델입니다. 예제 코드는 모두 직접 돌렸습니다. 규칙은 2026년에도 바뀌고 있어(FCC 결정의 일부 조항은 승인 대기) 숫자가 달라질 수 있습니다.",
+ "resources": [
+  {
+   "id": "transfinite-ngso",
+   "title": "Non-GSO Satellite Coordination (White Paper)",
+   "by": "Transfinite Systems",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://download.transfinite.com/papers/Non_GSO_Satellite_Coordination.pdf",
+   "why": "23쪽에 ITU 조정 절차·데이터베이스·시간 단계 시뮬레이션·간섭 기준·완화책·대형 별자리 고려 사항이 다 있다. 업무 ①~③의 지도 한 장."
+  },
+  {
+   "id": "itu-br-ngso",
+   "title": "Submission and receivability of coordination request for non-GSO networks/systems",
+   "by": "ITU 전파통신국(BR) · WRS 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.itu.int/en/ITU-R/seminars/wrs/Documents/2024/Space-Workshops/Submission%20of%20NGSO%20satellite%20systems.pdf",
+   "why": "어떤 대역이 조정 대상이고 어떤 대역이 EPFD 한도 대상인지 표로 정리돼 있다. 규제 제약 시나리오의 출발점."
+  },
+  {
+   "id": "fcc-26-26",
+   "title": "FCC 26-26 Modernizing Spectrum Sharing for Satellite Broadband (Report and Order)",
+   "by": "FCC · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://docs.fcc.gov/public/attachments/FCC-26-26A1.txt",
+   "why": "이 팀이 가장 최근에 싸운 규칙. 처리량 3%·불가용 0.1% 기준과 SpaceX·정지궤도 사업자의 주장이 숫자와 함께 실렸다 — 정책 권고를 어떻게 쓰나의 실물."
+  },
+  {
+   "id": "fcc-25-261",
+   "title": "47 CFR § 25.261 — Sharing among NGSO FSS space stations",
+   "by": "미국 연방 규정",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.law.cornell.edu/cfr/text/47/25.261",
+   "why": "저궤도 시스템끼리 조정이 안 될 때의 기본 규칙(ΔT/T 6%·주파수 1/n). 짧아서 한 번에 읽힌다."
+  },
+  {
+   "id": "itu-s1503",
+   "title": "Recommendation ITU-R S.1503-4",
+   "by": "ITU-R · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.itu.int/dms_pubrec/itu-r/rec/s/R-REC-S.1503-4-202309-I!!TOC-HTM-E.htm",
+   "why": "ITU 가 EPFD 를 계산하는 소프트웨어의 기능 설명. Visualyse EPFD 가 구현한 바로 그 알고리즘이다."
+  },
+  {
+   "id": "pahl-book",
+   "title": "Interference Analysis: Modelling Radio Systems for Spectrum Management",
+   "by": "John Pahl · Wiley · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/interference-analysis-978-1-119-06528-9",
+   "why": "Visualyse 를 만든 회사 대표가 쓴 간섭 분석 교과서. 정적 분석부터 몬테카를로까지, 위성 장을 먼저 읽는다."
+  },
+  {
+   "id": "pratt-satcom",
+   "title": "Satellite Communications (3판)",
+   "by": "Timothy Pratt · Jeremy E. Allnutt · Wiley · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.booktopia.com.au/satellite-communications-timothy-pratt/book/9781119482178.html",
+   "why": "궤도·링크 버짓·안테나·간섭의 표준 교과서. 3판에 위성 인터넷·비정지궤도 장이 새로 들어갔다."
+  },
+  {
+   "id": "curtis-orbital",
+   "title": "Orbital Mechanics for Engineering Students (4판)",
+   "by": "Howard D. Curtis · Elsevier",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://shop.elsevier.com/books/orbital-mechanics-for-engineering-students/curtis/978-0-12-824025-0",
+   "why": "우대사항의 궤도 역학 기초. 2체 문제·궤도 요소·섭동 장만 보면 되고 MATLAB 스크립트가 부록에 있다."
+  },
+  {
+   "id": "matlab-constellation",
+   "title": "Interference from Satellite Constellation on Communications Link",
+   "by": "MathWorks · Satellite Communications Toolbox",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mathworks.com/help/satcom/ug/interference-from-satellite-constellation-on-comms-link.html",
+   "why": "TLE 로 별자리를 불러 간섭원을 달고 C/(N+I)를 시간별로 그리는 예제. 자격요건 'MATLAB 으로 RF 모델링'을 그대로 연습한다."
+  },
+  {
+   "id": "itur-py",
+   "title": "ITU-Rpy (itur)",
+   "by": "오픈소스 · PyPI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pypi.org/project/itur/",
+   "why": "비 감쇠(P.618)·대기 감쇠를 파이썬으로 계산. 링크 버짓 시나리오를 Python 으로 짤 때 쓴다."
+  },
+  {
+   "id": "braun-ngso",
+   "title": "Should We Worry About Interference in Emerging Dense NGSO Satellite Constellations?",
+   "by": "Braun · Voicu · Simić · Mähönen · 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/1909.05130",
+   "why": "Ku 대역 저궤도–정지궤도 공존을 시뮬레이션하고 완화책(비켜 보기·주파수 나누기)을 처리량으로 비교한 논문. 우대 '위성망 시뮬레이션 개발'의 본보기."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "dB 와 링크 버짓",
+   "time": "1~2주",
+   "goal": "EIRP·거리 손실·잡음 온도로 C/N 을 계산하고, I/N·ΔT/T 를 서로 바꿀 수 있다.",
+   "resources": [
+    "pratt-satcom"
+   ],
+   "task": "550 km·1,200 km 위성의 Ku 내려받기 링크 버짓을 스프레드시트와 Python 으로 각각 만들고, 고도각 25~90도에서 C/N 이 어떻게 바뀌는지 그래프로 그린다."
+  },
+  {
+   "title": "궤도와 시간 단계",
+   "time": "1~2주",
+   "goal": "궤도 요소로 위성 위치를 시간별로 계산하고, 땅 위 한 점에서 보이는 위성을 고른다.",
+   "resources": [
+    "curtis-orbital",
+    "matlab-constellation"
+   ],
+   "task": "가상 별자리(궤도면 10개 × 20기, 550 km, 53도)를 만들어 서울 한 점에서 하루 동안 보이는 위성 수와 고도각 분포를 1초 간격으로 센다."
+  },
+  {
+   "title": "간섭 시뮬레이션",
+   "time": "2~3주",
+   "goal": "움직이는 위성이 정지궤도 지상국에 주는 I/N 의 누적 분포를 만들고, 회피각이 그 분포를 어떻게 바꾸는지 보인다.",
+   "resources": [
+    "transfinite-ngso",
+    "pahl-book",
+    "itur-py"
+   ],
+   "task": "2단계 별자리 + 가상 정지궤도 단말 한 대(S.465 패턴)로 1년치 I/N CCDF 를 그리고, GSO 띠 회피각 0·3·5도를 비교한다. 시간 간격을 절반으로 줄여도 결과가 같은지 확인한다."
+  },
+  {
+   "title": "규칙 읽고 숫자로 옮기기",
+   "time": "1~2주",
+   "goal": "FCC·ITU 기준 하나를 골라 '우리 시스템이 통과하나'를 계산하고 한 장으로 설명한다.",
+   "resources": [
+    "fcc-26-26",
+    "fcc-25-261",
+    "itu-br-ngso",
+    "itu-s1503"
+   ],
+   "task": "3단계 결과를 처리량 감소(3%)와 I/N(−12.2 dB) 두 기준으로 다시 계산하고, 두 결론이 다르면 왜 다른지 비전공자용 한 쪽 메모로 쓴다."
+  },
+  {
+   "title": "시나리오와 권고 (선택)",
+   "time": "계속",
+   "goal": "위성 수·가입자 수·협상안을 바꾼 여러 시나리오를 자동으로 돌리고 권고안을 낸다.",
+   "resources": [
+    "braun-ngso",
+    "fcc-26-26"
+   ],
+   "task": "위성 수 2배·단말 밀도 2배·주파수 1/2 나누기 시나리오를 한 명령으로 돌리는 스크립트를 만들고, 결과 표를 근거로 '받아들일 협상안'을 하나 고르는 메모를 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 $125,000~$195,000**(두 등급)가 적혀 있다 — 같은 DC 근무 스타실드 소프트웨어 자리와 같고, 회사 발사 쪽 규제 엔지니어보다 높다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Level 1",
+    "value": "연 $125,000 ~ $160,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 등급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 연봉 · Level 2",
+    "value": "연 $145,000 ~ $195,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급. 막대는 하한 [1]"
+   },
+   {
+    "label": "같은 DC 근무 Software Engineer, AI Infrastructure (Starshield)",
+    "value": "연 $125,000 ~ $195,000 (L1~L2)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 도시의 같은 등급 범위. 막대는 하한 [22]"
+   },
+   {
+    "label": "같은 회사 Regulatory Affairs Engineer (호손)",
+    "value": "연 $100,000 ~ $160,000 (L1~L2)",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "발사·재진입 면허 쪽 규제 엔지니어. 막대는 하한 [23]"
+   }
+  ],
+  "how": "워싱턴 DC 는 2024-06-30 부터 모든 공고에 예상 최저·최고 급여를 적게 한다 — 그래서 숫자가 있다 [25]. L1·L2 범위가 겹치므로 등급은 면접 결과로 정해진다 [1]. 기본급 외에 회사 주식·장기 현금 보상·재량 보너스 대상이 될 수 '있다'고만 적혀 금액은 없다 [1]. 같은 Starlink Regulatory 부서의 AI 도구 자리 공고에는 급여 문단이 없다 [24]. 회사 평균 급여 공시는 찾지 못했고, 한국 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12-16 그린하우스 API 로 확인) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다."
+ },
+ "location": {
+  "name": "SpaceX 워싱턴 DC 사무실",
+  "address": "1155 F Street NW, Suite 475, Washington, DC 20004, USA",
+  "postal": "20004",
+  "map_url": "https://map.naver.com/p/search/1155%20F%20Street%20NW%20Washington%20DC",
+  "note": "공고 근무지는 'Washington, DC' 다 [1]. 주소는 회사가 상원에 낸 로비 등록 자료의 주소이고 [26], 같은 건물 24,100 제곱피트 임차 보도가 있다 [27]. 이 자리가 이 사무실에서 일하는지는 공고에 없다 {추론}. 회사 등록 본사는 텍사스 스타베이스다 [28]."
+ }
+}
