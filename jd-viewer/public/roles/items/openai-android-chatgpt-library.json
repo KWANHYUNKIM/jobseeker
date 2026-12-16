@@ -1,0 +1,658 @@
+{
+ "id": "openai-android-chatgpt-library",
+ "company": "OpenAI",
+ "role": "Android Engineer, ChatGPT Library Team",
+ "team": "Applied AI · Applied AI Engineering — ChatGPT Library 팀",
+ "jobs": [
+  "ats-ashby:OpenAI:5a1a0c32-0b82-482a-8149-e6b096c3e732"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "ChatGPT 에서 올리거나 만든 파일·그림·문서를 모아 두는 **보관함(Library)**을 안드로이드 앱에서 만드는 시니어 자리입니다. 보관함은 문서·표·발표·PDF·그림을 담고 웹·iOS·안드로이드에 다 있습니다.[1][4]",
+  "env": "Kotlin · Jetpack Compose(안드로이드의 선언형 화면 도구) 앱이고, 2026-11 부터는 Plus 사용자에게 **Space** 가 보관함 자리를 넘겨받는 중이라 화면 자체가 빠르게 바뀝니다.[1][5] 같은 회사 안드로이드 팀은 Sora 앱을 4명이 Codex 와 28일 만에 냈다고 공개했습니다.[6]",
+  "oneline": "'파일이 많은 화면을 어떤 폰에서도 빠르고 안 죽게'가 핵심인 시니어 안드로이드 자리. 시애틀, 기본급 연 $185K~$405K + 주식.[1][2]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and ship new Android experiences that help users easily access, organize, and build on the content they create with ChatGPT.",
+   "short": "ChatGPT 에서 만든 파일·그림을 찾고, 정리하고, 다시 쓰게 하는 안드로이드 화면을 만들어 내보낸다.",
+   "why": "팀 소개가 '사람들이 ChatGPT 로 만든 것을 저장·정리·다시 찾고 이어서 작업하는 곳'을 만든다고 적었습니다.[1] 보관함은 대화에서 올리거나 만든 파일을 자동으로 모으고, 안드로이드 앱에도 있습니다.[4]",
+   "actually": {
+    "intro": "도움말에 공개된 보관함의 기능입니다.",
+    "items": [
+     "**모으기** — 대화에서 올린 파일·만든 파일이 자동 저장되고, 보관함에 직접 올릴 수도 있다. 만든 그림은 '이미지' 칸에도 뜬다.[4]",
+     "**찾기** — 이름으로 검색, 종류(그림·문서·표·발표·PDF)와 출처(올림·만듦)로 거르기. 거르기는 지금 웹에만 있다.[4]",
+     "**다시 쓰기** — 입력창에서 '보관함에서 추가'로 여러 파일을 골라 새 대화에 붙인다(2026-08).[5]",
+     "**바깥 저장소** — Google Drive·Box·Dropbox·SharePoint 폴더를 보관함 안에서 훑는다. 웹이 먼저였고 모바일은 뒤따른다고 적었다.[4][5]",
+     "**지우기** — 휴지통에 최대 30일, 그 뒤 영구 삭제. 대화를 지워도 파일은 남는다.[4]"
+    ]
+   },
+   "how_far": "무엇을 만들지는 제품·디자인과 같이 정하고, 안드로이드 쪽 화면·저장·동기화는 이 자리가 맡습니다.[1] 웹에 먼저 나온 기능(거르기·바깥 저장소)을 안드로이드에 옮기는 일이 꾸준히 생길 것입니다.[4][5] {추론}",
+   "refs": [1, 4, 5],
+   "study": ["oa-library-help", "compose-course"]
+  },
+  {
+   "section": "task",
+   "quote": "Own features end to end—from early product exploration and technical design through implementation, experimentation, launch, and iteration.",
+   "short": "기능 하나를 아이디어 → 설계 → 구현 → 실험(A/B) → 출시 → 고치기까지 혼자 끌고 간다.",
+   "why": "공고가 엔지니어가 제품 개발 전 과정에 참여하고 기술 결정과 사용자 경험 둘 다에 책임을 진다고 적었습니다.[1] 같은 회사 안드로이드 팀의 Sora 글도 사람이 설계·리뷰·기기 시험·최종 품질을 맡았다고 썼습니다.[6]",
+   "actually": {
+    "items": [
+     "**설계 문서** — 바꿀 파일·상태(state)를 먼저 적고 한 단계씩 구현한다. Sora 팀은 이 계획을 Codex 에게도 먼저 쓰게 했다.[6]",
+     "**실험** — 새 화면을 일부 사용자에게만 켜고 지표를 본다 {추론}",
+     "**출시** — 사내 빌드(Sora 는 18일째) → 공개 출시(10일 뒤)처럼 단계를 둔다.[6]",
+     "**고치기** — 출시 뒤 비정상 종료율·사용 기록을 보고 다음 판을 정한다.[6][13]"
+    ]
+   },
+   "how_far": "PM·디자이너가 있지만 '무엇이 먼저냐'를 엔지니어도 같이 정하는 자리입니다.[1] 최소선은 내 기능의 설계 문서를 쓰고, 출시 뒤 숫자로 잘 됐는지 말할 수 있는 것입니다. {추론}",
+   "refs": [1, 6, 13],
+   "study": ["oa-sora-android"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop scalable, maintainable foundations that allow Libraries experiences to evolve quickly as new AI capabilities emerge.",
+   "short": "새 AI 기능이 나올 때마다 보관함 화면을 빨리 바꿀 수 있게 밑바탕(구조·공통 부품)을 짠다.",
+   "why": "보관함은 2026 한 해에만 '보관함에서 추가'·공유·바깥 저장소가 붙었고, 11월에는 Space 가 보관함 자리를 넘겨받았습니다.[5] 화면이 이렇게 자주 바뀌면 매번 새로 짜지 않게 밑바탕이 필요합니다. {추론}",
+   "actually": {
+    "items": [
+     "**층 나누기** — 화면(UI)·데이터 두 층은 꼭, 업무 규칙(domain) 층은 필요할 때. 상태는 위에서 아래로, 사용자 동작은 아래에서 위로만 흐른다(단방향 흐름).[7]",
+     "**모듈 나누기** — 기능마다 따로 빌드되는 묶음(모듈)으로 쪼개 빌드 시간을 줄이고 서로 덜 엉키게 한다. 너무 잘게도, 너무 크게도 쪼개지 않는다.[8]",
+     "**공통 부품** — 파일 카드·미리보기·거르기 막대를 한 번 만들어 여러 화면이 쓴다 {추론}",
+     "**본보기 먼저** — Sora 팀은 구조·모듈·의존성 주입·화면 이동·로그인·네트워크를 사람이 먼저 짜고, 대표 기능 몇 개를 끝까지 만든 뒤 나머지를 그 본보기대로 늘렸다.[6]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "Sora 안드로이드 글에 적힌 데이터 흐름",
+     "steps": ["API · 서버에서 받기", "Repository · 저장·캐시를 숨기는 창구", "ViewModel · 화면 상태를 만든다", "UI · Compose 로 그린다"],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "Sora 글에서 Codex 가 자주 틀린 곳이 바로 이것입니다 — 기존 ViewModel 을 늘리지 않고 새로 만들거나, 화면 층에 로직을 넣었습니다.[6] 이런 구조 규칙을 정하고 리뷰로 지키는 것이 시니어의 몫입니다. {추론}",
+   "refs": [5, 6, 7, 8],
+   "study": ["android-arch", "android-modularization", "nowinandroid", "arch-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Improve the architecture, performance, reliability, and responsiveness of content-rich experiences across a wide range of Android devices.",
+   "short": "그림·문서가 수백 개 있는 화면을 싼 폰에서도 빨리 뜨고, 버벅이지 않고, 안 죽게 만든다.",
+   "why": "보관함은 요금제에 따라 사람당 512MB 에서 100GB 까지 담고, 그림 한 장이 20MB 까지 됩니다.[4] 안드로이드는 기종이 많아 비싼 폰에서 멀쩡해도 싼 폰에서 죽을 수 있습니다. 구글 플레이는 기종별 비정상 종료율도 따로 봅니다.[13]",
+   "actually": {
+    "items": [
+     "**나눠 받기** — 목록을 한 쪽씩 받아 메모리에 두고 같은 요청을 겹쳐 보내지 않는다(Paging 3).[14]",
+     "**목록 키** — 긴 목록(LazyColumn)의 줄마다 고정 키(파일 id)를 준다. 위치 번호를 키로 쓰면 맨 위에 하나만 들어와도 전부 다시 그린다.[9]",
+     "**미리 컴파일** — 시작·스크롤 같은 자주 쓰는 길을 미리 컴파일해 두면(Baseline Profile) 첫 실행부터 약 30% 빨라진다고 구글이 적었다.[11]",
+     "**재기** — 시작 시간·프레임 시간을 실제 기기에서 잰다(Macrobenchmark, 에뮬레이터 비권장).[12]",
+     "**안 죽기** — 사용자가 느낀 비정상 종료율이 전체 1.09%, 한 기종 8% 를 넘으면 플레이가 '나쁜 동작'으로 본다. 응답 없음(ANR)은 0.47%·8%.[13] Sora 안드로이드는 99.9% 무충돌을 적었다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "위치 키 vs 파일 id 키, 그리고 기종별 문턱",
+     "body": "안드로이드 코드가 아니라 계산만 파이썬으로 옮긴 것입니다. 맨 위에 파일 하나가 들어오면 위치 키는 다섯 줄을, id 키는 한 줄만 새로 그립니다. 전체 종료율은 문턱 아래여도 저가폰 하나가 기종 문턱 8% 를 넘을 수 있습니다 — 가짜 숫자입니다.",
+     "lang": "python",
+     "code": "old = [\"보고서.pdf\", \"고양이.png\", \"예산.xlsx\", \"발표.pptx\"]\nnew = [\"새그림.png\"] + old\nby_index = sum(1 for i, x in enumerate(new) if i >= len(old) or old[i] != x)\nby_id = sum(1 for x in new if x not in old)\nprint(f\"위치 키: {by_index}줄 다시 그림 / 파일 id 키: {by_id}줄 다시 그림\")\n\nsessions = {\"Pixel 8\": (120000, 600), \"Galaxy S24\": (90000, 450), \"저가폰 A\": (8000, 760)}\ntot_u = sum(u for u, _ in sessions.values()); tot_c = sum(c for _, c in sessions.values())\nprint(f\"전체 비정상 종료율 {tot_c / tot_u * 100:.2f}% (문턱 1.09%)\")\nfor m, (u, c) in sessions.items():\n    r = c / u * 100\n    print(f\"  {m}: {r:.2f}% {'← 기종 문턱 8% 넘음' if r > 8 else ''}\")",
+     "output": "위치 키: 5줄 다시 그림 / 파일 id 키: 1줄 다시 그림\n전체 비정상 종료율 0.83% (문턱 1.09%)\n  Pixel 8: 0.50% \n  Galaxy S24: 0.50% \n  저가폰 A: 9.50% ← 기종 문턱 8% 넘음"
+    }
+   ],
+   "how_far": "최소선은 '느리다'를 숫자(시작 몇 ms, 버벅인 프레임 몇 %, 기종별 종료율)로 바꿔 말하고, 고친 뒤 같은 방법으로 다시 재는 것입니다.[12][13] {추론}",
+   "refs": [4, 6, 9, 11, 12, 13, 14],
+   "study": ["compose-perf", "baseline-profiles", "macrobenchmark", "android-vitals", "paging3"]
+  },
+  {
+   "section": "task",
+   "quote": "Thoughtfully integrate Android platform capabilities to create experiences that feel intuitive and native to mobile.",
+   "short": "사진 고르기·공유하기·화면 크기 맞추기처럼 안드로이드가 원래 주는 기능을 붙여 '폰 앱답게' 만든다.",
+   "why": "팀 소개가 안드로이드에서는 '빠르고 믿을 만하고 아주 네이티브한' 경험에 집중한다고 적었습니다.[1] 보관함은 결국 파일을 넣고 빼는 화면이라 폰의 사진·공유 기능과 맞닿습니다. {추론}",
+   "actually": {
+    "items": [
+     "**사진 고르기** — 안드로이드 11 이상에 들어 있는 사진 선택기(Photo picker). 권한 없이 고른 사진만 앱에 준다. 4.4~10 은 구글 플레이 서비스로 내려받은 판을 쓴다.[15]",
+     "**공유받기** — 다른 앱의 '공유' 메뉴에서 ChatGPT 로 파일을 보내게 하려면 ACTION_SEND·SEND_MULTIPLE 을 받겠다고 선언하고 받을 형식(image/* 등)을 좁힌다.[16]",
+     "**화면 크기** — 창 너비가 600dp 미만이면 compact, 840dp 미만이면 medium, 그 이상 expanded. 접는 폰·태블릿에서 격자 열 수를 바꾼다.[17]",
+     "**백그라운드** — 큰 파일 올리기는 앱을 닫아도 이어지게 {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "창 너비 → 크기 등급 → 격자 열 수",
+     "body": "구글이 정한 경계(600·840dp)로 등급을 나누고, 등급마다 보관함 격자 열 수를 정하는 예입니다(열 수는 가짜). 파이썬으로 계산만 옮겼습니다.",
+     "lang": "python",
+     "code": "def width_class(dp):\n    return \"compact\" if dp < 600 else \"medium\" if dp < 840 else \"expanded\"\ncols = {\"compact\": 2, \"medium\": 3, \"expanded\": 4}\nfor dp in (360, 673, 900):\n    c = width_class(dp)\n    print(f\"{dp}dp → {c} → {cols[c]}열\")",
+     "output": "360dp → compact → 2열\n673dp → medium → 3열\n900dp → expanded → 4열"
+    }
+   ],
+   "how_far": "iOS 화면을 그대로 옮기는 것이 아닙니다 — Sora 팀은 iOS 코드를 한 번에 안드로이드로 바꾸게 했더니 동작은 했지만 경험이 떨어져 버렸다고 적었습니다.[6] 같은 기능을 안드로이드 방식으로 다시 고르는 판단이 이 줄의 뜻입니다. {추론}",
+   "refs": [1, 6, 15, 16, 17],
+   "study": ["photopicker", "share-receive", "window-size"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with product, design, research, data science, and engineering teams to translate emerging AI capabilities into useful, polished products.",
+   "short": "새 AI 능력(예: 그림 생성·문서 만들기)을 PM·디자인·연구·데이터 팀과 같이 쓸모 있는 화면으로 바꾼다.",
+   "why": "팀이 '제품 엔지니어링·디자인·AI 연구가 만나는 곳'에서 일한다고 적었습니다.[1] 보관함에 쌓이는 것 자체가 AI 가 만든 그림·문서·발표라, 모델이 새 형식을 만들면 보관함이 그걸 담아야 합니다.[4][5] {추론}",
+   "actually": {
+    "items": [
+     "**연구** — 모델이 새로 만들 수 있게 된 결과물(예: 페이지·슬라이드)을 어떻게 보여 줄지 같이 정한다. Space 는 페이지·슬라이드·그림·올린 파일을 한곳에 둔다.[5]",
+     "**데이터 과학** — 실험 지표(다시 찾기·재사용 비율)를 같이 정한다 {추론}",
+     "**디자인** — 웹·iOS 와 같은 기능이되 안드로이드 화면 규칙에 맞춘다 {추론}",
+     "**다른 엔지니어** — 서버·웹 팀이 정한 API·모델을 읽고 안드로이드 쪽 계획을 세운다. Sora 팀은 iOS·서버·안드로이드 저장소를 한 환경에 두고 읽게 했다.[6]"
+    ]
+   },
+   "how_far": "모델을 고치는 자리는 아닙니다. 연구 팀이 만든 능력을 사용자가 쓰기 좋은 모양으로 바꾸는 쪽이고, 협업 상대의 말(지표·디자인 규칙·API)을 알아듣는 정도면 됩니다. {추론}",
+   "refs": [1, 4, 5, 6]
+  },
+  {
+   "section": "task",
+   "quote": "Help establish technical direction and raise the quality bar for Android development across the team.",
+   "short": "팀의 안드로이드 기술 방향을 정하고, 코드 리뷰·규칙으로 품질 기준을 끌어올린다.",
+   "why": "공고가 '시니어 안드로이드 엔지니어'를 찾는다고 적었습니다.[1] Sora 팀은 프로젝트 곳곳에 AGENTS.md(에이전트용 작업 규칙 파일)를 두고, 커밋 전 정적 검사(detekt)를 돌리지 않으면 CI 가 실패하게 했습니다.[6]",
+   "actually": {
+    "items": [
+     "**규칙 적기** — 화면·데이터 층의 본보기를 문서로 남기고 '저 화면과 같은 구조로'라고 가리킨다.[6]",
+     "**자동 검사** — 서식·정적 분석을 CI 에서 막는다.[6]",
+     "**리뷰** — 사람과 코딩 에이전트가 낸 변경을 다 읽고 합친다. Sora 팀은 Codex 리뷰가 합치기 전에 버그를 잡았다고 적었다.[6]",
+     "**성능 기준** — 시작 시간·종료율 같은 숫자를 출시 기준으로 둔다.[12][13] {추론}"
+    ]
+   },
+   "how_far": "관리자 자리가 아니라 손으로 코드를 쓰면서 기준을 세우는 시니어 개인 기여자 자리입니다.[1] {추론}",
+   "refs": [1, 6, 12, 13],
+   "study": ["oa-sora-android"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a strong track record of building and shipping high-quality Android products used at scale.",
+   "short": "많은 사람이 쓰는 안드로이드 앱을 실제로 만들어 내보낸 경력이 있다.",
+   "why": "이 팀의 화면은 '수백만 명'이 콘텐츠를 저장·정리하는 곳이라고 적었습니다.[1] 사용자가 많으면 드문 기종·드문 상황의 오류도 매일 생깁니다.[13] {추론}",
+   "actually": {
+    "items": [
+     "공고에 연차 숫자는 없다.[1][2]",
+     "기본급 폭이 $185K~$405K 로 넓다 — 여러 직급을 한 공고로 뽑는 것으로 보인다.[2] {추론}",
+     "면접에서 말할 거리: 내가 낸 기능, 그때 사용자 수, 고친 종료·성능 숫자 {추론}"
+    ]
+   },
+   "how_far": "개인 앱 하나보다 '사용자 많은 앱에서 내 기능을 내고 숫자로 고친 경험'이 이 줄의 뜻입니다. {추론}",
+   "refs": [1, 2, 13]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring deep expertise in Kotlin, Jetpack Compose, the Android SDK, and modern Android architecture and development practices.",
+   "short": "Kotlin·Jetpack Compose·Android SDK·요즘 안드로이드 구조(단방향 흐름·모듈)에 깊이 익숙하다.",
+   "why": "공고가 네 가지를 이름으로 적었습니다.[1] 구글은 Compose 와 단방향 데이터 흐름, 화면·데이터 층 나누기를 권장 구조로 둡니다.[7]",
+   "actually": {
+    "items": [
+     "**Kotlin** — 코루틴(일시 중단되는 함수로 쓰는 비동기)·Flow 로 데이터를 흘려보낸다 {추론}",
+     "**Compose 상태** — remember 로 비싼 계산을 아끼고, 상태 읽기를 늦춰 다시 그리기를 줄인다.[9]",
+     "**안정성** — Kotlin 2.0.20 부터 strong skipping 이 기본이라 '불안정한' 인자를 받는 함수도 건너뛸 수 있다.[10]",
+     "**구조** — 층·모듈 나누기, 본보기 앱(Now in Android).[7][8][20]"
+    ]
+   },
+   "level": {
+    "basic": "Compose 로 목록·상세 화면을 만들고 ViewModel 에서 상태를 내려준다.",
+    "work": "다시 그리기를 줄이는 법(키·remember·상태 읽기 늦추기)과 모듈 나누기를 설명하고 쓴다.",
+    "team": "같은 구조 규칙을 여러 엔지니어(와 코딩 에이전트)가 지키게 문서·검사로 만든다.[6]"
+   },
+   "how_far": "XML 화면만 해 왔다면 Compose 가 가장 먼저 채울 칸입니다. 공고가 Compose 를 이름으로 적었습니다.[1]",
+   "refs": [1, 6, 7, 8, 9, 10, 20],
+   "study": ["kotlin-in-action", "coroutine-book", "compose-course", "compose-perf", "nowinandroid"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Care deeply about product quality, including performance, reliability, accessibility, responsiveness, and visual polish.",
+   "short": "빠르기·안 죽기·접근성(눈이 불편한 사람도 쓰기)·반응·마감 다듬기를 다 품질로 본다.",
+   "why": "공고가 품질 다섯 가지를 나열했습니다.[1] 성능·안정성은 플레이가 숫자로 재고[13], 접근성은 구글 지침이 따로 있습니다.[18][19]",
+   "actually": {
+    "items": [
+     "**접근성** — 누를 수 있는 것은 최소 48×48dp. 겉모양이 작아도 여백으로 누르는 자리를 키운다.[18]",
+     "**화면 읽기** — Compose 의 의미 정보(semantics)로 화면 낭독기(TalkBack)가 '그림, 고양이.png, 2일 전'처럼 읽게 한다.[19] {추론}",
+     "**글자 크기** — 사용자가 글자를 키워도 화면이 안 깨지게 한다.[19]",
+     "**반응** — 응답 없음(ANR) 0.47% 를 넘지 않게 무거운 일을 화면 스레드에서 뺀다.[13]"
+    ]
+   },
+   "how_far": "접근성은 따로 검사 도구가 있습니다 — 최소선은 내 화면을 TalkBack 으로 한 번 끝까지 써 보는 것입니다.[18] {추론}",
+   "refs": [1, 13, 18, 19],
+   "study": ["a11y-apps", "android-vitals"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy owning complex product experiences across the full Android stack.",
+   "short": "화면부터 저장·네트워크·백그라운드 작업까지 안드로이드 전 층을 한 사람이 맡는 걸 즐긴다.",
+   "why": "보관함은 화면(격자·미리보기), 저장(캐시·휴지통), 네트워크(올리기·동기화), 바깥 저장소 연결이 한 기능 안에 다 있습니다.[4]",
+   "actually": {
+    "items": [
+     "**화면** — 격자·거르기·검색 {추론}",
+     "**데이터** — 받은 목록을 기기에 캐시하고 쪽 단위로 이어 받기.[14]",
+     "**네트워크** — 큰 파일(최대 512MB) 올리기와 실패 뒤 다시 시도.[4] {추론}",
+     "**권한·연결** — Google Drive 같은 바깥 저장소의 파일은 원래 자리에 남고, 보관함에서 지울 수 없다.[4]"
+    ]
+   },
+   "how_far": "서버 코드까지 쓰는 자리는 아닙니다 — '안드로이드 앱 안의 모든 층'이 범위입니다.[1] {추론}",
+   "refs": [1, 4, 14],
+   "study": ["paging3", "android-arch"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong product instincts and are energized by turning ambiguous ideas into simple, intuitive user experiences.",
+   "short": "막연한 아이디어를 단순하고 알기 쉬운 화면으로 바꾸는 제품 감각이 있다.",
+   "why": "팀이 'AI 개인 컴퓨팅이라는 완전히 새로운 분야'를 정의하는 중이라 모호함을 견뎌야 한다고 적었습니다.[1] 실제로 보관함은 1년 안에 Space 로 이름과 모양이 바뀌었습니다.[5]",
+   "actually": {
+    "items": [
+     "예: '내가 만든 걸 다시 찾기 쉽게' → 최근 순? 종류별? 대화별? 중 무엇을 첫 화면에 둘지 고른다 {추론}",
+     "웹과 다르게 폰에서는 한 손·작은 화면이 기준이다 {추론}",
+     "Codex 는 '스크롤이 이상하다'·'흐름이 헷갈린다'를 못 느낀다 — 그 판단은 사람이 기기로 써 보고 한다.[6]"
+    ]
+   },
+   "how_far": "디자이너가 있지만 엔지니어가 사용자 경험에도 책임을 집니다.[1] 면접에서는 '내가 바꾼 화면과 그 이유'를 말할 수 있으면 됩니다. {추론}",
+   "refs": [1, 5, 6]
+  },
+  {
+   "section": "qualification",
+   "quote": "Design scalable and maintainable systems that enable other engineers to move faster.",
+   "short": "다른 엔지니어가 더 빨리 일하게 해 주는, 오래 쓸 수 있는 구조를 설계한다.",
+   "why": "Sora 팀은 사람이 먼저 구조·본보기를 세우자 4명이 Codex 세션 여럿을 동시에 돌려 앱의 약 85% 를 Codex 가 썼다고 적었습니다.[6] 남이(사람이든 에이전트든) 따라 할 본보기가 있어야 속도가 납니다.",
+   "actually": {
+    "items": [
+     "기능 모듈마다 같은 꼴(화면·ViewModel·Repository)을 둔다.[6][8]",
+     "공통 UI 부품과 디자인 토큰(색·간격) {추론}",
+     "모듈을 나누면 바꾼 모듈만 다시 빌드해 빌드가 빨라진다.[8]"
+    ]
+   },
+   "how_far": "나만 아는 구조는 실패입니다 — 새 사람이 문서를 보고 같은 꼴로 화면을 하나 더 만들 수 있으면 됩니다. {추론}",
+   "refs": [6, 8],
+   "study": ["android-modularization", "nowinandroid"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Work effectively across engineering, product, design, research, and data science.",
+   "short": "엔지니어·PM·디자이너·연구자·데이터 과학자와 두루 잘 일한다.",
+   "why": "업무 줄과 같은 다섯 팀입니다.[1] 앱 기능 하나가 모델 출력(연구)·실험 지표(데이터)·화면(디자인)에 다 걸려 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "실험을 설계할 때 데이터 과학자와 '무엇을 성공으로 볼지'를 먼저 정한다 {추론}",
+     "디자인 시안을 받으면 기종·글자 크기·접는 폰에서 깨지는 곳을 먼저 짚는다.[17][19] {추론}",
+     "웹·iOS 엔지니어와 같은 API 를 쓰니 서로의 계획을 읽는다.[6]"
+    ]
+   },
+   "how_far": "협업은 면접에서 경험담으로 확인합니다 — 의견이 갈렸을 때 어떻게 정했는지를 준비합니다. {추론}",
+   "refs": [1, 6, 17, 19]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are excited to build zero-to-one experiences and adapt quickly as AI capabilities and user expectations evolve.",
+   "short": "없던 기능을 처음 만드는 일(0→1)과, AI 가 바뀔 때마다 빨리 방향을 트는 일을 즐긴다.",
+   "why": "보관함 자체가 2026 년에 새로 커진 기능이고, 11월에 Space 로 넘어가고 있습니다.[5] 같은 회사 Sora 안드로이드는 28일 만에 나왔다가 2026-04-26 서비스를 접었습니다.[6]",
+   "actually": {
+    "items": [
+     "만든 화면이 몇 달 뒤 다른 이름·모양으로 바뀔 수 있다.[5]",
+     "웹에서 먼저 실험한 기능을 안드로이드에 빨리 따라 붙인다.[4][5] {추론}",
+     "코딩 에이전트(Codex)를 쓰는 속도가 기준이 된다 — Sora 팀은 약 50억 토큰을 썼다.[6]"
+    ]
+   },
+   "how_far": "정해진 기능을 오래 다듬는 쪽을 좋아한다면 맞지 않을 수 있습니다. {추론}",
+   "refs": [4, 5, 6],
+   "study": ["oa-sora-android"]
+  }
+ ],
+ "resources": [
+  {
+   "id": "oa-library-help",
+   "title": "Using Library to manage files in ChatGPT",
+   "by": "OpenAI 도움말센터",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://help.openai.com/en/articles/20001052",
+   "why": "이 팀이 만드는 화면의 지금 모습 — 무엇을 모으고, 어떻게 거르고, 언제 지우나. 지원 전에 앱에서 직접 써 보며 같이 읽는다."
+  },
+  {
+   "id": "oa-sora-android",
+   "title": "How we used Codex to build Sora for Android in 28 days",
+   "by": "Patrick Hum · RJ Marsan (OpenAI) · 2025-12",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openai.com/index/shipping-sora-for-android-with-codex/",
+   "why": "같은 회사 안드로이드 팀이 구조·AGENTS.md·리뷰·CI 를 어떻게 했는지 직접 쓴 글. '기능을 끝까지'·'품질 기준' 줄의 바탕."
+  },
+  {
+   "id": "android-arch",
+   "title": "앱 아키텍처 가이드 (Guide to app architecture)",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.android.com/topic/architecture?hl=ko",
+   "why": "화면·데이터 층, 단방향 흐름 — '밑바탕'·'요즘 구조' 줄의 기준 문서. 한국어판이 있다."
+  },
+  {
+   "id": "android-modularization",
+   "title": "Android 앱 모듈화 가이드 (Guide to Android app modularization)",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/topic/modularization?hl=ko",
+   "why": "모듈을 어디서 자르나, 너무 잘게·너무 크게의 기준. '다른 엔지니어가 빨라지는 구조' 줄."
+  },
+  {
+   "id": "nowinandroid",
+   "title": "Now in Android (예제 앱)",
+   "by": "Google · Apache-2.0",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/android/nowinandroid",
+   "why": "Kotlin·Compose·모듈·층 나누기를 다 갖춘 구글 공식 본보기 앱. demoDebug 판은 서버 없이 돌려 볼 수 있다."
+  },
+  {
+   "id": "compose-course",
+   "title": "Jetpack Compose for Android Developers",
+   "by": "Android Developers",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.android.com/courses/jetpack-compose/course",
+   "why": "기본·레이아웃·상태·접근성/테스트/성능·폼팩터 다섯 갈래. Compose 를 이름으로 적은 요건을 채운다."
+  },
+  {
+   "id": "android-basics-compose",
+   "title": "Android Basics with Compose",
+   "by": "Android Developers",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.android.com/courses/android-basics-compose/course",
+   "why": "안드로이드가 처음이면 여기서 Kotlin·Compose 기본을 8단원으로 뗀다."
+  },
+  {
+   "id": "compose-perf",
+   "title": "Compose 성능 권장사항 (Follow best practices)",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/develop/ui/compose/performance/bestpractices",
+   "why": "remember·목록 키·상태 읽기 늦추기 — 파일이 많은 보관함 화면을 버벅이지 않게 하는 기본기."
+  },
+  {
+   "id": "baseline-profiles",
+   "title": "Baseline Profiles overview",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://developer.android.com/topic/performance/baselineprofiles/overview",
+   "why": "시작·스크롤 길을 미리 컴파일해 첫 실행부터 빠르게. '성능·반응' 줄."
+  },
+  {
+   "id": "macrobenchmark",
+   "title": "Macrobenchmark overview",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview",
+   "why": "시작 시간·프레임 시간을 실제 기기에서 재는 법. 성능을 숫자로 말하게 해 준다."
+  },
+  {
+   "id": "android-vitals",
+   "title": "Android vitals",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/topic/performance/vitals",
+   "why": "플레이가 보는 비정상 종료·ANR 문턱(전체·기종별). '여러 기기에서 안정' 줄의 기준."
+  },
+  {
+   "id": "paging3",
+   "title": "Paging 3 overview",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/topic/libraries/architecture/paging/v3-overview",
+   "why": "긴 파일 목록을 쪽 단위로 받고 캐시하는 표준 도구."
+  },
+  {
+   "id": "photopicker",
+   "title": "Photo picker",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/training/data-storage/shared/photopicker",
+   "why": "권한 없이 사진을 받는 플랫폼 기능. '플랫폼 기능 붙이기' 줄."
+  },
+  {
+   "id": "share-receive",
+   "title": "Receive simple data from other apps",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/training/sharing/receive",
+   "why": "다른 앱의 '공유'로 파일을 받는 법(ACTION_SEND)."
+  },
+  {
+   "id": "window-size",
+   "title": "Use window size classes",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/window-size-classes",
+   "why": "접는 폰·태블릿에서 화면을 바꾸는 경계(600·840dp)."
+  },
+  {
+   "id": "a11y-apps",
+   "title": "앱 접근성 높이기 (Make apps more accessible)",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.android.com/guide/topics/ui/accessibility/apps?hl=ko",
+   "why": "누르는 자리 48dp·설명 문구·대비 — 품질 줄의 '접근성'을 채운다."
+  },
+  {
+   "id": "kotlin-in-action",
+   "title": "Kotlin in Action, Second Edition",
+   "by": "Svetlana Isakova · Sebastian Aigner · Roman Elizarov 외 · Manning · 2024",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://www.manning.com/books/kotlin-in-action-second-edition",
+   "why": "Kotlin 언어와 코루틴·Flow 를 한 권으로. 'Kotlin 깊은 이해' 요건."
+  },
+  {
+   "id": "coroutine-book",
+   "title": "코틀린 코루틴의 정석",
+   "by": "조세영 · 에이콘출판 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000007956109",
+   "why": "안드로이드 비동기의 바탕인 코루틴을 한국어로 차근차근. 화면 스레드를 막지 않는(ANR) 코드의 기본."
+  },
+  {
+   "id": "arch-book",
+   "title": "아키텍처를 알아야 앱 개발이 보인다",
+   "by": "옥수환 · 비제이퍼블릭 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002986668",
+   "why": "안드로이드 앱 설계(층·의존성 주입·Jetpack)를 한국어로. 2020 년 책이라 Dagger2·RxJava 위주이니 개념만 가져오고 지금 방식은 공식 가이드로 맞춘다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Compose 와 Kotlin 바탕",
+   "time": "2~3주",
+   "goal": "Compose 로 목록·상세 화면을 만들고 ViewModel 상태로 그릴 수 있다.",
+   "task": "가짜 파일 30개(이름·종류·크기·날짜)를 격자로 보여 주고 종류 칩으로 거르는 앱을 만든다.",
+   "resources": ["android-basics-compose", "compose-course", "kotlin-in-action", "coroutine-book"]
+  },
+  {
+   "title": "구조와 모듈",
+   "time": "2주",
+   "goal": "화면·데이터 층과 기능 모듈로 나눈 구조를 설명하고 만들 수 있다.",
+   "task": "위 앱을 :feature:library · :core:data · :core:ui 세 모듈로 쪼개고, 가짜 서버(지연 1초)에서 Repository 로 받게 바꾼다.",
+   "resources": ["android-arch", "android-modularization", "nowinandroid", "arch-book"]
+  },
+  {
+   "title": "많은 파일을 빠르게",
+   "time": "2주",
+   "goal": "Paging·목록 키로 큰 목록을 버벅이지 않게 하고, 그 차이를 숫자로 보인다.",
+   "task": "가짜 파일 5,000개를 Paging 3 로 받고, 위치 키 → id 키로 바꾼 전후의 프레임 시간을 Macrobenchmark 로 재 표로 남긴다.",
+   "resources": ["paging3", "compose-perf", "macrobenchmark", "baseline-profiles"]
+  },
+  {
+   "title": "폰답게, 누구나 쓰게",
+   "time": "1~2주",
+   "goal": "사진 선택기·공유받기·창 크기·접근성을 붙일 수 있다.",
+   "task": "다른 앱의 공유 메뉴로 그림을 받아 보관함에 넣고, 접는 폰 에뮬레이터에서 열 수가 바뀌는지, TalkBack 으로 끝까지 쓰이는지 확인한다.",
+   "resources": ["photopicker", "share-receive", "window-size", "a11y-apps"]
+  },
+  {
+   "title": "출시와 품질 기준",
+   "time": "1주",
+   "goal": "출시 뒤 종료율·ANR 을 문턱과 견주고, 팀 규칙을 문서·검사로 만들 수 있다.",
+   "task": "Sora 글을 읽고 내 앱에 AGENTS.md(구조 규칙)와 정적 검사 CI 를 붙인 뒤, 가짜 종료 기록으로 기종별 종료율 표를 만든다.",
+   "resources": ["oa-sora-android", "android-vitals", "oa-library-help"]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $185K ~ $405K** 와 **주식 제공**이 적혀 있다 — 같은 조직 안드로이드 공고 중 폭이 가장 넓다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $185,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 페이지·게시판 급여 칸, 미국 달러 [2][3]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $405,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식은 '제공'으로만 적고 금액은 없다. 상여 대상일 수 있다고 적었다 [2]"
+   },
+   {
+    "label": "Android Engineer, Applied Foundations",
+    "value": "연 $230,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 조직, 샌프란시스코 [3]"
+   },
+   {
+    "label": "Android Engineer, Growth",
+    "value": "연 $266,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 조직, 샌프란시스코 하이브리드 [3]"
+   },
+   {
+    "label": "Android Engineer, Plugin Developer Platform",
+    "value": "연 $185,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 조직, 샌프란시스코 하이브리드 [3]"
+   },
+   {
+    "label": "Staff Android Software Engineer, Consumer Monetization",
+    "value": "연 $266,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "스태프 직급, 샌프란시스코 하이브리드 [3]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 고용주가 공고에 급여 범위를 적게 해서 숫자가 공개됐다 [23]. 기본급만이고 주식은 따로다. 폭이 넓은 것은 시니어부터 그 위 직급까지 한 공고로 뽑기 때문일 수 있다 {추론}. OpenAI 는 비상장사라 공시 평균 급여가 없고, 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식", "detail": "기본급과 별도의 주식, 대상자 상여"},
+   {"name": "보험", "detail": "의료·치과·안과 보험, HSA 회사 적립, 회사 부담 기본 생명·장애 보장"},
+   {"name": "세전 계좌", "detail": "의료 FSA·부양가족 FSA·통근 세전 계좌"},
+   {"name": "퇴직연금", "detail": "401(k), 회사 매칭"},
+   {"name": "육아·간병 휴가", "detail": "출산 부모 최대 24주·그 밖의 부모 20주 유급, 의료·간병 휴가 최대 8주"},
+   {"name": "휴가", "detail": "면제직 유연 PTO(비면제직 연 15일까지), 유급 공휴일 13일 이상과 회사 일괄 휴무"},
+   {"name": "마음 건강", "detail": "정신 건강 지원"},
+   {"name": "학습", "detail": "연간 학습·성장 지원금"},
+   {"name": "식사", "detail": "사무실 매일 식사, 식사 배달 지원금"},
+   {"name": "이주", "detail": "대상자 이주 지원"},
+   {"name": "그 밖의 과세 복지", "detail": "기부 매칭·웰니스 지원금 같은 것"}
+  ],
+  "note": "이 공고의 회사 채용 페이지 복지 목록이다(2026-12-16 읽음, 미국 근무자 기준) [2]. 지원 페이지(Ashby) 본문에는 복지 목록이 없다 [1]."
+ },
+ "location": {
+  "name": "OpenAI 시애틀권 사무실 (벨뷰 City Center Plaza)",
+  "address": "555 110th Ave NE, Bellevue, WA 98004, USA",
+  "postal": "98004",
+  "map_url": "https://map.naver.com/p/search/555%20110th%20Ave%20NE%20Bellevue%20WA",
+  "near": "벨뷰 도심 {추론}",
+  "note": "공고 근무지는 'Seattle' 이고 출근·원격 조건은 적혀 있지 않다 [1][2]. OpenAI 의 시애틀권 엔지니어링 사무실은 벨뷰 City Center Plaza 에 2026-03 문을 열었다 [21] — 이 자리가 그 사무실인지는 공고에 없다 {추론}. 본사는 1455 3rd Street, San Francisco, CA 94158 이다 [22]."
+ },
+ "fit": {
+  "good": [
+   "사용자 많은 안드로이드 앱에서 Compose 로 기능을 내고 성능·종료율을 숫자로 고쳐 본 사람[1][13]",
+   "사진·파일·갤러리처럼 콘텐츠가 많은 화면을 만들어 본 사람[1][4]",
+   "구조 규칙을 문서·리뷰·CI 로 팀에 퍼뜨려 본 시니어[1][6]",
+   "코딩 에이전트와 같이 일하는 방식에 거부감이 없는 사람[6]"
+  ],
+  "hard": [
+   "화면이 자주 바뀐다 — 2026-11 부터 Space 가 보관함 자리를 넘겨받는 중이다[5]",
+   "시니어 자리다 — 공고가 '시니어 안드로이드 엔지니어'라고 적었다[1]",
+   "근무지는 시애틀이고, 출근·원격 조건은 공고에 없다[1][2]",
+   "XML 화면만 해 왔다면 Compose 부터 채워야 한다[1]"
+  ]
+ },
+ "interview": [
+  {"q": "보관함 격자에 파일이 5,000개 있고 맨 위에 새 그림이 계속 들어옵니다. 스크롤이 버벅인다면 무엇부터 보겠습니까?", "a": "업무 '성능·반응' 줄 — 목록 키·나눠 받기·재는 방법.[9][12][14]"},
+  {"q": "전체 비정상 종료율은 0.8% 로 괜찮은데 한 저가 기종만 9% 입니다. 어떻게 다루겠습니까?", "a": "업무 '여러 기기' 줄 — 플레이는 기종별 8% 문턱도 본다.[13]"},
+  {"q": "웹에 먼저 나온 '종류별 거르기'를 안드로이드에 붙입니다. 그대로 옮기지 않는다면 무엇을 바꾸겠습니까?", "a": "업무 '플랫폼 기능' 줄 — 폰 화면 크기 등급과 한 손 사용.[4][17]"},
+  {"q": "여러 엔지니어와 코딩 에이전트가 같은 앱에 화면을 더합니다. 구조가 흐트러지지 않게 무엇을 두겠습니까?", "a": "업무 '품질 기준' 줄 — Sora 팀의 AGENTS.md·CI 검사·본보기 화면.[6]"},
+  {"q": "TalkBack 사용자가 그림만 가득한 격자에서 원하는 파일을 찾으려면 무엇이 필요합니까?", "a": "요건 '품질(접근성)' 줄 — 의미 정보·48dp.[18][19]"}
+ ],
+ "sources": [
+  {"n": 1, "title": "OpenAI 채용(Ashby) · Android Engineer, ChatGPT Library Team", "url": "https://jobs.ashbyhq.com/openai/5a1a0c32-0b82-482a-8149-e6b096c3e732", "kind": "posting", "date": "2026-09-09 게시", "note": "팀 소개·업무·이런 사람. Applied AI · Applied AI Engineering, 근무지 Seattle"},
+  {"n": 2, "title": "OpenAI 채용 · Android Engineer, ChatGPT Library Team (Seattle)", "url": "https://openai.com/careers/android-engineer-chatgpt-library-team-seattle/", "kind": "posting", "date": "2026-12-16 읽음", "note": "기본급 $185K–$405K+주식·상여 대상, 복지 목록, 이주 지원"},
+  {"n": 3, "title": "OpenAI 채용 게시판 API · 급여 칸", "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true", "kind": "posting", "date": "2026-12-16", "note": "같은 조직 안드로이드 공고 넷의 급여·근무 형태"},
+  {"n": 4, "title": "OpenAI 도움말 · Using Library to manage files in ChatGPT", "url": "https://help.openai.com/en/articles/20001052", "kind": "company", "date": "2026-12 갱신", "note": "저장 대상·웹/iOS/안드로이드·요금제별 용량(512MB~100GB)·파일 한도·휴지통 30일·Space·바깥 저장소"},
+  {"n": 5, "title": "OpenAI 도움말 · ChatGPT Release Notes", "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes", "kind": "company", "date": "2026", "note": "2026-08 보관함에서 추가·검색, 08~09 바깥 저장소(웹 먼저), 09 공유, 11-20 Space 가 Plus 에서 보관함을 대체"},
+  {"n": 6, "title": "OpenAI · How we used Codex to build Sora for Android in 28 days", "url": "https://openai.com/index/shipping-sora-for-android-with-codex/", "kind": "company", "date": "2025-12-12", "note": "엔지니어 4명, 10-08~11-05, 사내 빌드 18일째, 무충돌 99.9%, 약 85% Codex, AGENTS.md·detekt CI·계획 먼저·리뷰, 2026-04-26 서비스 종료 표기"},
+  {"n": 7, "title": "Android Developers · Guide to app architecture", "url": "https://developer.android.com/topic/architecture", "kind": "reference", "note": "UI·데이터 층(도메인 선택), 단방향 데이터 흐름"},
+  {"n": 8, "title": "Android Developers · Guide to Android app modularization", "url": "https://developer.android.com/topic/modularization", "kind": "reference", "note": "모듈 나누기의 이점과 너무 잘게/크게의 함정"},
+  {"n": 9, "title": "Android Developers · Compose performance — Follow best practices", "url": "https://developer.android.com/develop/ui/compose/performance/bestpractices", "kind": "reference", "note": "remember, 목록 키(위치 번호 금지), 상태 읽기 늦추기"},
+  {"n": 10, "title": "Android Developers · Strong skipping mode", "url": "https://developer.android.com/develop/ui/compose/performance/stability/strongskipping", "kind": "reference", "note": "Kotlin 2.0.20 부터 기본"},
+  {"n": 11, "title": "Android Developers · Baseline Profiles overview", "url": "https://developer.android.com/topic/performance/baselineprofiles/overview", "kind": "reference", "note": "첫 실행부터 약 30% 빠름"},
+  {"n": 12, "title": "Android Developers · Macrobenchmark overview", "url": "https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview", "kind": "reference", "note": "시작·프레임 시간, 실제 기기 권장"},
+  {"n": 13, "title": "Android Developers · Android vitals", "url": "https://developer.android.com/topic/performance/vitals", "kind": "reference", "note": "종료율 1.09%/기종 8%, ANR 0.47%/기종 8%, 28일 기준"},
+  {"n": 14, "title": "Android Developers · Paging 3 overview", "url": "https://developer.android.com/topic/libraries/architecture/paging/v3-overview", "kind": "reference"},
+  {"n": 15, "title": "Android Developers · Photo picker", "url": "https://developer.android.com/training/data-storage/shared/photopicker", "kind": "reference", "note": "안드로이드 11+ 내장, 4.4~10 은 플레이 서비스 판"},
+  {"n": 16, "title": "Android Developers · Receive simple data from other apps", "url": "https://developer.android.com/training/sharing/receive", "kind": "reference"},
+  {"n": 17, "title": "Android Developers · Use window size classes", "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/window-size-classes", "kind": "reference", "note": "너비 600·840dp 경계"},
+  {"n": 18, "title": "Android Developers · Make apps more accessible", "url": "https://developer.android.com/guide/topics/ui/accessibility/apps", "kind": "reference", "note": "누르는 자리 최소 48×48dp"},
+  {"n": 19, "title": "Android Developers · Accessibility in Jetpack Compose", "url": "https://developer.android.com/develop/ui/compose/accessibility", "kind": "reference", "note": "semantics·순서·글자 크기·테스트"},
+  {"n": 20, "title": "Now in Android (GitHub)", "url": "https://github.com/android/nowinandroid", "kind": "reference", "note": "구글 공식 Kotlin·Compose 본보기 앱"},
+  {"n": 21, "title": "Downtown Bellevue Network · OpenAI Opens New Engineering Office in Downtown Bellevue", "url": "https://downtownbellevue.com/2026/03/06/openai-opens-new-engineering-office-downtown-bellevue/", "kind": "news", "date": "2026-03-06", "note": "City Center Plaza(555 110th Ave NE)"},
+  {"n": 22, "title": "OpenAI · Terms of Use (회사 주소)", "url": "https://openai.com/policies/terms-of-use/", "kind": "company", "date": "2026-01-01"},
+  {"n": 23, "title": "Washington RCW 49.58.110 · 공고의 급여 범위 공개", "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위·복지 요약"}
+ ],
+ "caveat": "이 팀(ChatGPT Library 안드로이드)이 직접 내부 구조를 설명한 발표·글은 찾지 못했습니다. 회사 근거는 공고 둘·도움말의 보관함 설명·릴리스 노트와, 같은 회사 안드로이드 팀의 Sora 글입니다. 성능·구조·접근성의 '보통 이런 것'은 Android Developers 공식 문서로 보였습니다. 예시 코드는 계산만 파이썬으로 옮긴 것이고 숫자는 가짜입니다. 2026-12-16 기준."
+}
