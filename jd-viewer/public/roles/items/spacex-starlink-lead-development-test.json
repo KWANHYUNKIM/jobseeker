@@ -1,0 +1,734 @@
+{
+  "id": "spacex-starlink-lead-development-test",
+  "company": "SpaceX",
+  "role": "개발 시험 리드 엔지니어 — 스타링크 위성 하드웨어(열·진동·구조·유체 시험)",
+  "team": "Starlink Development Test · 배스트롭(텍사스)",
+  "jobs": [
+    "ats-greenhouse:spacex:8831263002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "배스트롭에서 스타링크 **위성 하드웨어의 개발·인증 시험**을 맡는 엔지니어 팀을 이끄는 자리입니다. 열 챔버(HALT·HASS, 나중에 열진공 TVAC)와 구조·진동·압력 시험 설비를 설계하고 켜고, 안전하게 굴러가게 하는 책임을 집니다.[1]",
+    "env": "같은 팀의 비리드 공고는 이 팀을 '차세대 하드웨어를 시험해 개발 기간을 줄이고 신뢰성을 높이는 R&D 그룹'이라고 소개합니다.[2] 시험 대상은 태양전지판·배터리·통신 장비를 실은 스타링크 위성의 부품·구조물입니다.[7] 배스트롭은 스타링크 단말 공장이 있는 곳이고, 회사는 2025년에 하루 1만 5천 대를 만든다고 밝혔습니다.[8] 공고에 급여 칸이 없고, ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][31]",
+    "oneline": "소프트웨어 자리가 아니라 **기계공학 기반 시험 설비·팀 리드** 자리입니다. 개발자에게 닿는 곳은 챔버 자동화·대시보드·데이터 수집(Python·C++·SQL·PLC) 우대 한 줄입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Lead a team of engineers enabling rapid hardware development through test — thermal, fluids, environmental chambers, structural, vibration, and dynamic test",
+      "short": "열·유체·환경 챔버·구조·진동 시험으로 하드웨어 개발을 빠르게 돌리는 엔지니어 팀을 이끄는 일.",
+      "why": "공고는 이 자리를 배스트롭에서 **위성 하드웨어의 개발 시험과 인증 시험**을 맡는 팀의 리드라고 적었습니다.[1] 같은 팀 공고는 시험 엔지니어가 시험 장비를 직접 설계·제작하고 새 구조물·부품·기구를 시험한다고 소개합니다.[2] 시험을 '마지막 확인'이 아니라 개발 속도를 올리는 수단으로 쓰겠다는 뜻입니다. {추론}",
+      "actually": {
+        "intro": "개발 시험(development test)은 설계가 굳기 전에 '이 설계가 어디서 깨지나'를 빨리 알아내는 시험입니다. 인증 시험(qualification)은 굳은 설계가 정해진 환경을 여유 있게 견디는지 증명하는 시험입니다.[17]",
+        "items": [
+          "**열** — 챔버 안에서 온도를 오르내려 부품이 언제 고장 나는지 본다(HALT·HASS·TVAC).[10][13]",
+          "**유체** — 냉각수·가스 배관에 압력을 걸어 새는지, 터지는지 본다.[2]",
+          "**구조** — 무게·힘을 정적으로 걸어 변형과 파손 하중을 잰다.[1]",
+          "**진동·동적** — 진동대(shaker)로 발사 때 흔들림을 흉내 낸다.[15]",
+          "리드는 이 시험들을 누가·언제·어느 설비로 돌릴지 정하고 막힌 곳을 푼다. {추론}"
+        ]
+      },
+      "how_far": "공고는 '팀을 이끈다'와 '기술 결정권자'를 따로 적었습니다 — 사람 관리와 기술 판단을 둘 다 맡습니다.[1] 테크니션 인사 관리는 맡지 않는다고 명시했습니다.[1]",
+      "study": ["spacex-tour", "nasa-se-hb"],
+      "refs": [1, 2, 10, 13, 15, 17]
+    },
+    {
+      "section": "task",
+      "quote": "Oversee and own development-focused thermal chambers (HASS / HALT) and, as capability stands up, TVAC — hardware, fixturing, profiles, instrumentation, controls/dashboards, safety",
+      "short": "HALT·HASS 열 챔버와 앞으로 세울 열진공(TVAC) 챔버를 장비·지그·온도 곡선·계측·제어·안전까지 통째로 맡는 일.",
+      "why": "HALT(고가속 수명 시험)는 개발 단계에서 시제품을 실제 조건보다 훨씬 세게 몰아붙여 설계 약점을 찾는 시험이고, HASS(고가속 스트레스 선별)는 HALT 에서 찾은 한계보다 낮은 수준으로 양산품을 걸러 제조 불량을 잡는 시험입니다.[10][11] 열진공(TVAC) 챔버는 우주의 진공과 온도를 지상에서 흉내 내는 방입니다.[13] 공고가 'TVAC 는 설비가 생기는 대로'라고 적은 것은 배스트롭에 이 능력을 새로 세우는 중이라는 뜻입니다.[1]",
+      "actually": {
+        "intro": "'통째로 맡는다'는 챔버 한 대를 이루는 여섯 덩어리를 다 책임진다는 뜻입니다.[1]",
+        "items": [
+          "**장비(hardware)** — 챔버 본체, 냉각(액체질소 등)·가열, 진공 펌프.[13]",
+          "**지그(fixturing)** — 시험품을 챔버 안 판에 고정하고 열을 전달하는 받침.[1]",
+          "**프로파일(profiles)** — 시간에 따른 목표 온도 곡선. 예: −40°C 에서 머무르기 → 분당 몇 도로 올리기 → +85°C 에서 머무르기 반복. {추론}",
+          "**계측(instrumentation)** — 시험품 곳곳에 붙인 열전대로 실제 온도를 잰다.[25]",
+          "**제어·대시보드** — 곡선을 따라가게 하는 제어기, 실시간 온도·알람 화면.[1]",
+          "**안전** — 과열 차단, 질소 질식 위험, 진공 용기 기준.[22]"
+        ]
+      },
+      "how_far": "HASS 의 세기는 HALT 결과(작동 한계·파괴 한계)로 정합니다 — HALT 를 제대로 하지 않은 채 HASS 를 쓰는 것은 권하지 않습니다.[10][11] 열진공 시험은 보통 베이크아웃(가열해 오염물을 빼는 단계) 뒤 고온·저온 사이클을 여러 번 돌리고 각 온도에서 기능을 확인합니다.[13][14] 이 팀의 실제 사이클 수·온도는 공개되지 않았습니다.",
+      "study": ["halt-book", "gevs"],
+      "refs": [1, 10, 11, 13, 14, 22, 25]
+    },
+    {
+      "section": "task",
+      "quote": "Oversee structural, vibration, pressure, and related mechanical test: test article and stand configuration, boundary conditions, schematics, CONOPS",
+      "short": "구조·진동·압력 시험에서 시험품과 시험대 구성, 경계 조건, 도면, 운용 개념(CONOPS)을 감독하는 일.",
+      "why": "같은 팀 공고는 시험 엔지니어가 시험대 구상·제작 도면·배선도·계측 목록을 만들고, 비행 엔지니어링 팀과 시험 요구 사항을 정한다고 적었습니다.[2] 리드는 그 결과물을 검토하고 맞는지 판단합니다.[1]",
+      "actually": {
+        "intro": "공고가 든 네 낱말은 시험 한 건을 준비할 때 만드는 문서 네 가지입니다.",
+        "items": [
+          "**시험품·시험대 구성** — 무엇을(실물·모형) 어떤 틀 위에 어떻게 올릴지.[2]",
+          "**경계 조건(boundary conditions)** — 시험품이 어디서 붙잡히고 어디로 힘이 들어오는지. 실제 위성에 붙는 방식과 다르면 결과가 틀린다. {추론}",
+          "**도면(schematics)** — 배관·배선·계측 위치 그림.[2]",
+          "**CONOPS(운용 개념)** — 시험을 누가 어떤 순서로 어떻게 돌리는지 쓰는 문서. 원래는 '쓰는 사람 눈으로 본 시스템 설명'이다.[19][20]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "진동 지그의 첫 공진이 시험 대역 안에 들어오나 (직접 돌린 출력)",
+          "body": "경계 조건을 만드는 지그가 시험 주파수 안에서 스스로 크게 흔들리면 시험품이 아니라 지그를 시험하게 됩니다. 알루미늄 외팔보(50×20mm 단면, 길이 100mm) 끝에 시험품을 단 단순 모형입니다. 숫자는 설명용입니다. 외팔보 강성 3EI/L³ 은 [37].",
+          "lang": "python",
+          "code": "import math\nE = 69e9                     # 알루미늄 탄성 계수 Pa\nb, h, L = 0.05, 0.02, 0.10   # m\nI = b * h**3 / 12\nk = 3 * E * I / L**3         # 외팔보 끝 강성\nfor mass in (0.5, 2.0):\n    f = math.sqrt(k / mass) / (2 * math.pi)\n    print(f\"tip mass {mass} kg -> first mode {f:.0f} Hz\")\n# tip mass 0.5 kg -> first mode 591 Hz\n# tip mass 2.0 kg -> first mode 296 Hz"
+        }
+      ],
+      "how_far": "임의 진동 시험 대역은 보통 20~2000Hz 입니다.[15] 위 예처럼 지그 첫 공진이 대역 안에 들어오면 지그를 더 짧고 두껍게 바꾸거나 해석으로 그 영향을 따져야 합니다. {추론} 시험 요구 사항 자체는 비행 엔지니어링 팀과 같이 정합니다.[2]",
+      "study": ["mcconnell", "nasa-se-hb"],
+      "refs": [1, 2, 15, 19, 20, 37]
+    },
+    {
+      "section": "task",
+      "quote": "Act as technical decision maker and advisor to the team",
+      "short": "팀의 기술 결정을 내리고, 막힐 때 조언하는 일.",
+      "why": "같은 회사 리드 공고들도 일 나누기와 팀 목표 설정을 리드의 몫으로 적었습니다.[39] 회사 대표는 인터뷰에서 요구 사항에는 부서가 아니라 사람 이름이 붙어야 하고, 먼저 요구 사항을 덜 어리석게 만들고 필요 없는 부품·공정을 지우라고 말했습니다.[35]",
+      "actually": {
+        "intro": "시험 팀의 기술 결정은 대개 이런 질문입니다. {추론}",
+        "items": [
+          "이 시험을 지금 할까, 해석으로 대신할까.",
+          "지그를 새로 만들까, 있는 것을 고쳐 쓸까.",
+          "시험 중 이상이 났을 때 멈출까, 계속할까(go/no-go).[39]",
+          "결과가 기준에 조금 못 미치면 다시 시험할까, 설계 팀에 넘길까."
+        ]
+      },
+      "how_far": "결정을 혼자 다 내리는 자리가 아니라 근거(해석·데이터)를 보고 정하고 그 이유를 남기는 자리입니다. {추론}",
+      "study": ["spacex-tour", "managers-path-kr"],
+      "refs": [35, 39]
+    },
+    {
+      "section": "task",
+      "quote": "Coach and develop direct reports; set clear goals",
+      "short": "직속 엔지니어를 코칭해 키우고, 분명한 목표를 정해 주는 일.",
+      "why": "공고 우대사항 마지막 줄도 '엔지니어를 멘토링하고 키우려는 강한 의지'입니다.[1] 같은 회사 리드 공고에도 팀 목표 설정이 업무로 들어 있습니다.[39]",
+      "actually": {
+        "intro": "코칭은 보통 이런 일입니다. {추론}",
+        "items": [
+          "정기 1:1 면담으로 막힌 일과 배우고 싶은 것을 듣는다.",
+          "'TVAC 챔버를 3월까지 첫 시험 가능 상태로'처럼 끝이 보이는 목표를 준다.",
+          "신입에게 작은 시험 캠페인 하나를 처음부터 끝까지 맡긴다.",
+          "설계 검토에서 질문으로 생각을 끌어낸다."
+        ]
+      },
+      "how_far": "공고가 요구하는 리드 경험은 2년 이상입니다.[1] 회사가 리드 평가 기준을 공개하지는 않았습니다.",
+      "study": ["managers-path-kr"],
+      "refs": [1, 39]
+    },
+    {
+      "section": "task",
+      "quote": "Develop, document, and implement cross-functional testing solutions (capability, coverage, safety)",
+      "short": "여러 팀이 함께 쓰는 시험 방법을 만들고 문서로 남기고 실제로 굴리는 일 — 능력·범위·안전 세 기준으로.",
+      "why": "시험 팀의 고객은 설계·제조·비행 엔지니어링 팀입니다.[2] 한 팀만 쓰는 임시 시험대보다, 여러 제품이 같이 쓰는 시험 능력을 갖추는 것이 리드의 일입니다. {추론}",
+      "actually": {
+        "intro": "괄호 안 세 낱말은 시험 해법을 평가하는 축입니다.",
+        "items": [
+          "**능력(capability)** — 어느 온도·하중·압력·주파수까지 할 수 있나.",
+          "**범위(coverage)** — 요구 사항 중 몇 개를 시험으로 확인하고, 나머지는 해석·검사·시연 중 무엇으로 확인하나.[18]",
+          "**안전** — 고압·고에너지 시험의 위험 분석과 절차.[22][23]",
+          "**문서** — 절차서·결과 보고서·운용 개념(CONOPS).[19]"
+        ]
+      },
+      "how_far": "요구 사항 확인 방법은 시험·분석·검사·시연 네 가지로 나누는 것이 일반적입니다.[18] 모든 걸 시험할 필요는 없고, 무엇을 시험으로 남길지 고르는 것이 일입니다. {추론}",
+      "study": ["nasa-se-hb"],
+      "refs": [2, 18, 19, 22, 23]
+    },
+    {
+      "section": "task",
+      "quote": "Design and implement GSE: fixtures, automated test equipment, facilities infrastructure",
+      "short": "지상 지원 장비(GSE) — 지그, 자동 시험 장비, 시설 기반(배관·전원 등)을 설계해 세우는 일.",
+      "why": "GSE(Ground Support Equipment)는 비행할 물건을 지상에서 만들고 시험하고 옮기는 데 쓰는 장비입니다. NASA 는 그 설계·제작 기준을 따로 표준으로 둡니다.[21] 같은 팀 공고도 시험 장비를 팀이 직접 설계·제작한다고 적었습니다.[2]",
+      "actually": {
+        "intro": "공고가 든 세 종류입니다.",
+        "items": [
+          "**지그(fixtures)** — 시험품을 진동대·챔버·하중 틀에 붙이는 금속 구조물.[2]",
+          "**자동 시험 장비(ATE)** — 전원·계측기·스위치를 묶어 프로그램으로 시험을 돌리는 장치.[4]",
+          "**시설 기반** — 액체질소 배관, 고압 가스 공급, 전력, 배기 같은 건물 쪽 설비. {추론}"
+        ]
+      },
+      "how_far": "NASA-STD-5005 는 GSE 를 튼튼하고 안전하고 믿을 수 있게 만드는 최소 요건과 권장 관행을 정합니다(시설 자체는 범위 밖).[21] SpaceX 가 이 표준을 따르는지는 공개되지 않았습니다 — 일반적인 설계 기준의 예로 본다.",
+      "study": ["nasa-5005", "nx"],
+      "refs": [2, 4, 21]
+    },
+    {
+      "section": "task",
+      "quote": "Operate and activate stands with engineers and technicians; partner with Development Operations for fab (you do not own technician people ops)",
+      "short": "엔지니어·테크니션과 시험대를 실제로 켜고 돌리며, 제작은 개발 운영팀과 함께 — 테크니션 인사 관리는 맡지 않는다.",
+      "why": "같은 팀 공고는 시험에 오차 여유가 거의 없어 세심함이 가장 중요하다고 적었습니다.[2] 공고는 제작(fab)을 '개발 운영(Development Operations)' 조직과 함께 한다고 적어, 사람과 공장은 그쪽이 갖고 시험 팀은 기술을 맡는 구조를 보여 줍니다.[1]",
+      "actually": {
+        "intro": "시험대 '활성화(activation)'는 새 설비를 처음 켜서 쓸 수 있는 상태로 만드는 일입니다. {추론}",
+        "items": [
+          "압력 시스템은 낮은 압력부터 단계적으로 올려 새는 곳을 확인한다.[22]",
+          "센서 영점·교정을 확인한다.[25][26]",
+          "비상 정지·인터록이 실제로 동작하는지 시험한다.[23]",
+          "첫 실제 시험은 모형(더미)으로 한다. {추론}"
+        ]
+      },
+      "how_far": "기술 결정과 시험 운영은 이 자리, 테크니션 채용·평가는 개발 운영 조직입니다.[1]",
+      "refs": [1, 2, 22, 23, 25, 26]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in mechanical engineering or other engineering discipline",
+      "short": "기계공학 또는 다른 공학 학사.",
+      "why": "업무가 구조·열·유체 설비 설계와 해석이라 기계공학을 먼저 적었습니다.[1] 같은 팀 비리드 공고는 '기계공학 학사'만 적었는데 리드 공고는 다른 공학도 받습니다.[1][2]",
+      "how_far": "컴퓨터공학 학사도 '다른 공학'에 들어가지만, 업무 대부분이 기계 설비라 구조·열 기초가 없으면 어렵습니다. {추론}",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "3+ years of hands-on design, analysis, build, and test",
+      "short": "설계·해석·제작·시험을 손으로 직접 한 경력 3년 이상.",
+      "why": "이 자리는 시험 설비를 처음 구상부터 켜는 데까지 맡아서 네 단계를 다 해 본 사람을 찾습니다.[1]",
+      "how_far": "같은 팀 비리드 자리는 1년 이상(학생 팀 경험도 인정)입니다.[2] 리드는 3년이고 학생 팀 인정 문구가 없습니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "2+ year leading a product development, manufacturing engineering, or project team",
+      "short": "제품 개발·제조 엔지니어링·프로젝트 팀을 2년 이상 이끈 경험.",
+      "why": "업무에 직속 부하 코칭과 목표 설정이 있어서입니다.[1]",
+      "how_far": "공식 관리자 직함이 아니어도 '팀을 이끈' 경험이면 됩니다 — 공고는 프로젝트 팀도 인정합니다.[1] 면접에서 이끈 사람 수·결정한 것·결과를 묻는 것이 보통입니다. {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Willing to work weekends and extended hours as needed",
+      "short": "필요하면 주말·연장 근무를 해야 한다.",
+      "why": "같은 회사 시험·통합 공고 다수에 같은 요건이 있습니다.[2][4] 시험 일정이 생산·발사 일정에 묶여 있어서입니다. {추론}",
+      "how_far": "얼마나 자주인지는 공고에 없습니다.",
+      "refs": [1, 2, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+      "why": "ITAR(미국 국제무기거래규정)는 방산 관련 기술을 외국인에게 보여 주는 것도 수출로 봅니다.[31] 그래서 공고는 미국 시민·영주권자 등이거나 국무부 허가를 받을 수 있어야 한다고 적었습니다.[1]",
+      "how_far": "외국인에게 기술을 보여 주려면 국무부 방산 무역 통제국(DDTC)의 허가가 필요합니다.[32] 회사가 그 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+      "refs": [1, 31, 32]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+      "why": "미국 연방 계약 회사가 공고에 붙이는 평등 고용 문구입니다. 자격 요건이 아닙니다.[33]",
+      "refs": [33]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+      "why": "미국 연방 계약 회사는 참전 군인·장애인 고용 계획을 두게 되어 있어 공고에 연락처를 붙입니다.[33]",
+      "refs": [33]
+    },
+    {
+      "section": "preference",
+      "quote": "2+ years of experience with CAD, FEA, and/or FEM",
+      "short": "CAD(3D 설계)와 FEA·FEM(유한 요소 해석)을 2년 이상 써 본 경험.",
+      "why": "지그·시험대를 그리고(CAD), 시험 전에 견딜지 계산해야(FEA) 해서입니다.[1][2] 유한 요소법(FEM)은 복잡한 물체를 작은 조각(요소)으로 나눠 응력·변형·고유 진동수를 근사 계산하는 방법이고, FEA 는 그 방법으로 하는 해석입니다.[36]",
+      "actually": {
+        "intro": "시험 팀이 해석으로 확인하는 것들입니다. {추론}",
+        "items": [
+          "지그의 첫 고유 진동수가 시험 대역 밖에 있나(위 진동 지그 예).[37]",
+          "하중 틀이 시험 하중의 몇 배까지 버티나(안전 계수).",
+          "압력 용기·배관 두께가 충분한가.[22]"
+        ]
+      },
+      "how_far": "같은 팀 공고는 지멘스 NX 를 적었습니다.[2] 해석 결과를 시험 데이터와 비교해 모델을 고치는 데까지 하면 우대 수준입니다. {추론}",
+      "study": ["nx"],
+      "refs": [1, 2, 22, 36, 37]
+    },
+    {
+      "section": "preference",
+      "quote": "Professional test experience (development test, environmental test, qual, or I&T)",
+      "short": "개발 시험·환경 시험·인증 시험·통합 시험(I&T) 중 하나를 직업으로 해 본 경험.",
+      "why": "네 가지는 하드웨어가 거치는 시험 단계입니다. 인증 시험은 설계가 정해진 환경을 여유 있게 견디는지 증명하고, 인수 시험은 비행할 개체의 제작 불량을 걸러 냅니다.[17] I&T(통합·시험)는 부품을 합쳐 위성 전체로 시험하는 단계입니다.[5]",
+      "how_far": "학교 연구실 시험보다는 절차서·합격 기준·보고서가 있는 시험을 해 본 경험을 뜻합니다. {추론}",
+      "study": ["gevs"],
+      "refs": [5, 17]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with thermal HASS and/or HALT chambers (ran, specified, or owned campaigns)",
+      "short": "HASS·HALT 열 챔버 시험을 돌려 봤거나, 조건을 정했거나, 캠페인 전체를 맡아 본 경험.",
+      "why": "업무 둘째 줄이 바로 이 챔버를 맡는 일입니다.[1] 같은 배스트롭의 AI 위성(Starmind) 시험 공고와 호손의 스타실드 항전 시험 공고도 HALT·HASS·열·진동·TVAC 경험을 우대합니다.[3][4]",
+      "actually": {
+        "intro": "HALT 캠페인은 보통 이렇게 갑니다.[10][11]",
+        "items": [
+          "저온 단계 시험 — 온도를 계단식으로 내리며 각 단계에서 기능 확인, 고장 나는 온도를 찾는다.",
+          "고온 단계 시험 — 같은 방식으로 올린다.",
+          "급속 온도 변화 — 위아래를 빠르게 오간다.",
+          "진동 단계 — 진동 세기를 계단식으로 올린다.",
+          "복합 — 온도와 진동을 같이 건다.",
+          "찾은 작동 한계·파괴 한계로 HASS 조건을 정한다."
+        ]
+      },
+      "how_far": "'돌려 봤다 → 조건을 정했다 → 캠페인을 맡았다' 세 단계를 공고가 나눠 적었습니다.[1] 리드라면 마지막이 기대치입니다. {추론} 미국 국방부 보고서는 HALT·HASS 를 기준 충족을 보이는 시험이 아니라 약점을 찾는 '발견' 시험으로 설명합니다.[12]",
+      "study": ["halt-book"],
+      "refs": [1, 3, 4, 10, 11, 12]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with structural and/or vibration testing (static, dynamic, vibe, or equivalent)",
+      "short": "구조·진동 시험(정하중·동하중·진동 등) 경험.",
+      "why": "업무 셋째 줄이 구조·진동·압력 시험 감독입니다.[1] 위성은 발사 때 로켓이 주는 진동을 견뎌야 해서, NASA 고다드의 일반 환경 검증 표준(GEVS)도 부품 임의 진동 시험 수준을 정해 둡니다.[15]",
+      "actually": {
+        "intro": "임의 진동 시험 조건은 주파수별 세기 곡선(PSD, g²/Hz)으로 주고, 전체 세기는 그 곡선 아래 넓이의 제곱근(Grms)입니다.[16]",
+        "items": [
+          "**정하중** — 정해진 힘을 천천히 걸어 변형을 잰다.",
+          "**사인 진동** — 한 주파수씩 훑으며 공진을 찾는다. {추론}",
+          "**임의 진동** — 여러 주파수를 한꺼번에 PSD 곡선대로 건다.[15][16]",
+          "**충격** — 분리 장치 작동 같은 짧고 센 충격. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "PSD 곡선에서 Grms 계산 (직접 돌린 출력)",
+          "body": "GEVS 의 22.7kg 이하 부품 인증 수준 곡선(20Hz 0.026 → 50~800Hz 0.16 → 2000Hz 0.026 g²/Hz)을 꺾은점끼리 로그-로그 직선으로 보고 넓이를 더했습니다.[15][16] 표준이 적은 14.1 Grms 와 같은 값이 나옵니다.",
+          "lang": "python",
+          "code": "import math\npts = [(20, 0.026), (50, 0.16), (800, 0.16), (2000, 0.026)]\narea = 0.0\nfor (f1, a1), (f2, a2) in zip(pts, pts[1:]):\n    if a1 == a2:\n        area += a1 * (f2 - f1); continue\n    m = math.log10(a2 / a1) / math.log10(f2 / f1)   # 로그-로그 기울기\n    area += a1 * f1 / (m + 1) * ((f2 / f1) ** (m + 1) - 1)\n    print(f\"{f1}-{f2} Hz slope {10*m*math.log10(2):+.1f} dB/oct\")\nprint(f\"area {area:.1f} g^2 -> {math.sqrt(area):.1f} Grms\")\n# 20-50 Hz slope +6.0 dB/oct\n# 800-2000 Hz slope -6.0 dB/oct\n# area 199.8 g^2 -> 14.1 Grms"
+        }
+      ],
+      "how_far": "진동대 제어 소프트웨어가 Grms 를 계산해 주지만, 조건표를 읽고 지그·가속도계 위치를 정할 줄 아는 것이 기대치입니다. {추론}",
+      "study": ["gevs", "vr-rms", "mcconnell"],
+      "refs": [1, 15, 16]
+    },
+    {
+      "section": "preference",
+      "quote": "TVAC / thermal-vacuum campaigns (owned or operated)",
+      "short": "열진공(TVAC) 시험 캠페인을 맡았거나 돌려 본 경험.",
+      "why": "공고는 TVAC 를 '설비가 생기는 대로' 맡는다고 적었습니다 — 새 설비를 세울 사람이 필요합니다.[1] 대기압에서만 열 시험을 하면 결과가 현실과 크게 다를 수 있어 진공에서 다시 봅니다.[14]",
+      "actually": {
+        "intro": "열진공 캠페인의 보통 순서입니다.[13][14]",
+        "items": [
+          "빈 챔버 베이크아웃 — 챔버 자체가 깨끗한지 확인.",
+          "시험품 베이크아웃 — 가열해 오염물(가스)을 뺀다.",
+          "열 사이클 — 고온·저온 구간을 여러 번 오가며 각 구간에서 기능 시험.",
+          "열 평형 시험 — 한 온도에 고정해 시험품이 평형에 이르게 하고 열 모델과 비교."
+        ]
+      },
+      "how_far": "NASA MMS 위성은 베이크아웃 뒤 고온·저온 사이클을 네 번 돌렸습니다.[14] 횟수·온도는 사업마다 다르고 이 팀의 값은 공개되지 않았습니다.",
+      "study": ["gevs"],
+      "refs": [1, 13, 14]
+    },
+    {
+      "section": "preference",
+      "quote": "Both thermal-chamber and structural/vibe campaigns (not only one)",
+      "short": "열 챔버와 구조·진동 시험을 둘 다 해 본 경험 — 하나만이 아니라.",
+      "why": "이 리드가 두 종류 시험 팀을 다 맡기 때문입니다.[1] 공고가 괄호로 '하나만이 아니라'를 덧붙여 강조했습니다.[1]",
+      "how_far": "한쪽은 깊게, 다른 쪽은 캠페인 하나라도 끝까지 해 본 정도면 설명할 거리가 됩니다. {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Design, build, and activation of fluids, thermal, vacuum, structural, or electromechanical systems",
+      "short": "유체·열·진공·구조·전기기계 시스템을 설계하고 만들고 켜 본 경험.",
+      "why": "업무가 시험 '설비'를 세우는 일이라서입니다.[1] 같은 팀 공고도 유압·열·구조·전기기계·고압·진공 시스템 경험을 우대합니다.[2]",
+      "how_far": "다섯 중 하나라도 처음부터 켜는 데까지 해 본 경험이면 됩니다 — 공고가 'or' 로 묶었습니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "preference",
+      "quote": "Full-cycle ownership of a hardware or test campaign from concept through implementation",
+      "short": "하드웨어나 시험 캠페인 하나를 구상부터 실행까지 끝까지 맡아 본 경험.",
+      "why": "공고 첫 문단이 '큰 프로젝트를 초기 검토부터 구현까지 끌고 간다'입니다.[1] 같은 팀 비리드 공고에도 같은 우대가 있습니다.[2]",
+      "how_far": "'참여했다'가 아니라 처음 요구 사항부터 마지막 보고서까지 자기 이름이 붙은 일 하나를 말할 수 있어야 합니다. {추론}",
+      "refs": [1, 2]
+    },
+    {
+      "section": "preference",
+      "quote": "Hazardous systems (high pressure, high energy, fluids)",
+      "short": "고압·고에너지·유체 같은 위험 시스템을 다뤄 본 경험.",
+      "why": "압력 시험과 고압 가스는 한 번 터지면 큰 에너지가 풀립니다. NASA 는 지상 압력 용기·가압 시스템 기준을 따로 둡니다.[22] 미국 노동안전보건청(OSHA)은 정비 중 위험 에너지(전기·압력 등)를 잠그고 표시하는 절차(LOTO)를 규정합니다.[23]",
+      "examples": [
+        {
+          "title": "고압 질소 병 하나에 든 에너지 (직접 돌린 출력)",
+          "body": "50L 용기에 3000psi 질소가 차 있을 때, 대기압까지 단열 팽창하며 낼 수 있는 일을 계산했습니다. TNT 1kg = 4.184MJ 로 환산한 설명용 숫자입니다. {추론}",
+          "lang": "python",
+          "code": "P = 3000 * 6894.76    # 3000 psi -> Pa\nPa = 101325\nV = 0.050             # 50 L\ng = 1.4               # 질소 비열비\nE = P * V / (g - 1) * (1 - (Pa / P) ** ((g - 1) / g))\nprint(f\"N2 50 L at 3000 psi: {E/1e6:.1f} MJ = {E/4.184e6:.1f} kg TNT\")\n# N2 50 L at 3000 psi: 2.0 MJ = 0.5 kg TNT"
+        }
+      ],
+      "how_far": "위험 분석, 차폐·거리 두기, 감압 절차, LOTO 를 직접 짜 본 경험이 기대치입니다. {추론} 같은 팀 공고는 최대 30,000psi 유체 시스템을 적었습니다.[2]",
+      "study": ["osha-loto"],
+      "refs": [2, 22, 23]
+    },
+    {
+      "section": "preference",
+      "quote": "Chamber automation, profiles, fixturing, DAQ (strain, PT, load, TC), NCR closure",
+      "short": "챔버 자동화·온도 곡선·지그·데이터 수집(스트레인·압력·하중·온도 센서), 부적합 보고(NCR) 마감 경험.",
+      "why": "업무 둘째 줄의 챔버 여섯 덩어리를 경험으로 다시 적은 줄입니다.[1]",
+      "actually": {
+        "intro": "괄호 속 센서 넷과 NCR 입니다.",
+        "items": [
+          "**strain** — 스트레인 게이지. 늘어나면 저항이 바뀌는 것으로 변형률을 잰다.[26]",
+          "**PT** — 압력 변환기(pressure transducer).[2]",
+          "**load** — 로드셀. 힘을 잰다.[2]",
+          "**TC** — 열전대(thermocouple). 두 금속 접점의 전압으로 온도를 잰다.[25]",
+          "**NCR** — 부적합 보고서. 도면·사양과 다른 것이 나오면 기록하고, 재검토 위원회(MRB)가 그대로 쓰기·재작업·수리·폐기 중 무엇을 할지 정한다.[24]"
+        ]
+      },
+      "how_far": "NASA 마셜 센터 절차는 '수리'나 '그대로 쓰기' 처분에 MRB 승인을 요구합니다.[24] NCR 마감은 처분 결정·조치·재발 방지까지 닫는 것입니다. {추론}",
+      "study": ["ni-strain", "ni-temp", "nidaqmx"],
+      "refs": [1, 2, 24, 25, 26]
+    },
+    {
+      "section": "preference",
+      "quote": "Automation / scripting (Python, C++, SQL, PLC)",
+      "short": "Python·C++·SQL·PLC 로 시험을 자동화하고 스크립트를 짜 본 경험.",
+      "why": "챔버 프로파일 실행, 데이터 수집, 대시보드를 사람이 손으로 하면 느리고 틀립니다.[1] 같은 배스트롭의 AI 위성 시험 공고는 시험 장비·시험품을 다루는 Python 자동화를 업무로 적었습니다.[4]",
+      "actually": {
+        "intro": "언어마다 쓰는 자리가 다릅니다. {추론}",
+        "items": [
+          "**Python** — 계측기 제어, 데이터 수집, 결과 그래프·보고서.[4]",
+          "**C++** — 빠른 실시간 수집·제어.",
+          "**SQL** — 시험 결과를 DB 에 쌓고 시험품 이력별로 꺼내 보기.",
+          "**PLC** — 밸브·히터·인터록 같은 설비 제어. 국제 표준 IEC 61131-3 이 래더(LD)·구조화 텍스트(ST) 등 언어를 정한다.[27]"
+        ]
+      },
+      "level": {
+        "basic": "Python 으로 CSV 를 읽고 기준을 넘으면 멈추는 스크립트를 짠다.",
+        "work": "계측기·DAQ 를 프로그램으로 읽고 결과를 DB 에 쌓아 대시보드로 본다.",
+        "team": "공고는 우대로만 적었다 — 리드가 직접 짜기보다 팀이 짠 자동화를 판단할 수준이면 된다. {추론}"
+      },
+      "how_far": "소프트웨어 개발자 수준을 요구하지 않습니다 — 기본 요건에는 언어가 없습니다.[1]",
+      "study": ["nidaqmx", "iec61131"],
+      "refs": [1, 4, 27]
+    },
+    {
+      "section": "preference",
+      "quote": "NX, SolidWorks, EPLAN",
+      "short": "지멘스 NX·솔리드웍스(3D 기계 설계)와 EPLAN(전기 도면) 사용 경험.",
+      "why": "NX 와 솔리드웍스는 3D 기계 CAD 이고[29][30], EPLAN Electric P8 은 기계·제어반·설비의 전기 도면을 그리고 부품 목록을 자동으로 뽑는 도구입니다.[28] 시험대는 기계와 배선이 같이 들어가서 둘 다 적었습니다. {추론}",
+      "how_far": "같은 팀 공고는 NX 만 적었습니다.[2] 다른 CAD 를 쓸 줄 알면 옮겨 가는 데 큰 문제는 없다는 것이 업계 통념입니다. {추론}",
+      "study": ["nx", "eplan"],
+      "refs": [2, 28, 29, 30]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong desire to mentor and develop engineers",
+      "short": "엔지니어를 멘토링하고 키우고 싶은 마음.",
+      "why": "업무에 직속 부하 코칭이 있습니다.[1]",
+      "how_far": "후배를 가르쳐 그 사람이 혼자 시험 캠페인을 끝낸 사례 하나를 말할 수 있으면 됩니다. {추론}",
+      "study": ["managers-path-kr"],
+      "refs": [1]
+    }
+  ],
+  "resources": [
+    {
+      "id": "spacex-tour",
+      "title": "Starbase Tour with Elon Musk [PART 1 // Summer 2021]",
+      "by": "Everyday Astronaut · 2021",
+      "kind": "video",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+      "why": "회사 대표가 말하는 설계 순서(요구 사항 덜 어리석게 → 지우기 → 단순화 → 빠르게 → 자동화)를 듣는다. '기술 결정권자' 줄에서 이 회사가 무엇을 좋은 결정으로 보는지 감을 잡는다."
+    },
+    {
+      "id": "halt-book",
+      "title": "HALT, HASS, and HASA Explained: Accelerated Reliability Techniques (Revised Edition)",
+      "by": "Harry W. McLean · ASQ Quality Press · 2009",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://asq.org/quality-press/display-item?item=E1365",
+      "why": "HALT 로 한계를 찾고 그 결과로 HASS 조건을 정하는 흐름을 한 권으로. HASS·HALT 챔버를 '맡는' 우대사항의 바탕."
+    },
+    {
+      "id": "mcconnell",
+      "title": "Vibration Testing: Theory and Practice (2nd ed.)",
+      "by": "Kenneth G. McConnell, Paulo S. Varoto · Wiley · 2008",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.wiley-vch.de/de/fachgebiete/ingenieurwesen/vibration-testing-978-0-471-66651-6",
+      "why": "가진기·센서가 실제 시험에서 어떻게 동작하는지, 현장 진동을 실험실로 옮기는 법. 구조·진동 시험 감독 줄과 경계 조건 판단에."
+    },
+    {
+      "id": "gevs",
+      "title": "GSFC-STD-7000B General Environmental Verification Standard (GEVS)",
+      "by": "NASA Goddard · 2021",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://standards.nasa.gov/sites/default/files/standards/GSFC/B/0/gsfc-std-7000b_signature_cycle_04_28_2021_fixed_links.pdf",
+      "why": "위성 부품의 진동·열진공 시험 수준과 순서를 공개 표준으로 본다. 인증 시험·TVAC 우대사항의 기준표."
+    },
+    {
+      "id": "vr-rms",
+      "title": "Random RMS Calculator Tutorial",
+      "by": "Vibration Research",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://vibrationresearch.com/resources/random-rms-calculator/",
+      "why": "PSD 꺾은점에서 Grms 를 계산하는 식. 진동 조건표를 읽는 첫걸음."
+    },
+    {
+      "id": "nasa-se-hb",
+      "title": "NASA Systems Engineering Handbook (SP-2016-6105 Rev 2)",
+      "by": "NASA · 2016",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf",
+      "why": "검증 방법(시험·분석·검사·시연)과 운용 개념(CONOPS) 쓰는 법. '시험 범위'와 CONOPS 줄을 위해."
+    },
+    {
+      "id": "nasa-5005",
+      "title": "NASA-STD-5005 Standard for the Design and Fabrication of Ground Support Equipment",
+      "by": "NASA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-5005",
+      "why": "GSE(지그·시험 장비)를 안전하고 튼튼하게 설계하는 최소 요건. GSE 설계 업무 줄을 위해."
+    },
+    {
+      "id": "osha-loto",
+      "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
+      "by": "OSHA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+      "why": "고압·고에너지 설비를 정비할 때 에너지를 잠그는 절차의 법 기준. 위험 시스템 우대사항을 위해."
+    },
+    {
+      "id": "ni-temp",
+      "title": "열전쌍, RTD, 써미스터로 온도 측정하기",
+      "by": "NI",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.ni.com/ko/shop/data-acquisition/sensor-fundamentals/measuring-temperature-with-thermocouples-rtds-and-thermistors.html",
+      "why": "챔버 계측의 기본인 열전대(TC)를 한국어로. DAQ 우대사항의 TC 부분."
+    },
+    {
+      "id": "ni-strain",
+      "title": "Measuring Strain with Strain Gages",
+      "by": "NI",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.ni.com/white-paper/document/tut-7130",
+      "why": "구조 시험의 스트레인 게이지 원리와 배선. DAQ 우대사항의 strain 부분."
+    },
+    {
+      "id": "nidaqmx",
+      "title": "nidaqmx Python 문서",
+      "by": "NI",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://nidaqmx-python.readthedocs.io/en/latest/",
+      "why": "Python 으로 센서 채널을 읽고 출력을 켜는 공식 예제. 자동화·스크립팅 우대사항을 위해."
+    },
+    {
+      "id": "iec61131",
+      "title": "IEC 61131-3",
+      "by": "Wikipedia",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://en.wikipedia.org/wiki/IEC_61131-3",
+      "why": "PLC 언어(래더·구조화 텍스트 등)의 큰 그림. 'PLC' 우대를 위해 무엇을 배워야 하는지 고른다."
+    },
+    {
+      "id": "nx",
+      "title": "Siemens NX CAD",
+      "by": "Siemens",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://plm.sw.siemens.com/en-US/nx/cad-online",
+      "why": "같은 팀이 쓰는 CAD. 지그·시험대 설계 줄과 NX 우대사항을 위해."
+    },
+    {
+      "id": "eplan",
+      "title": "Eplan Electric P8",
+      "by": "EPLAN",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.eplan.com/us-en/products/eplan-electric-p8/",
+      "why": "시험대 전기 도면 도구. EPLAN 우대사항을 위해 무엇을 하는 도구인지 본다."
+    },
+    {
+      "id": "managers-path-kr",
+      "title": "개발 7년차, 매니저 1일차",
+      "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+      "why": "엔지니어가 처음 사람을 맡을 때 1:1·목표 설정·멘토링을 어떻게 하나. 소프트웨어 조직 책이지만 '코칭·목표' 업무 줄에 그대로 쓴다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "시험 단계와 기준 읽기",
+      "time": "2주",
+      "goal": "개발·인증·인수 시험과 HALT·HASS·TVAC 가 각각 무엇을 증명하는지 설명할 수 있다.",
+      "resources": ["gevs", "nasa-se-hb", "halt-book"],
+      "task": "가상의 위성 부품(무게 5kg 전자 상자) 하나를 정하고, 받아야 할 시험 목록·순서·합격 기준을 한 장짜리 표로 만든다."
+    },
+    {
+      "title": "진동 조건과 지그",
+      "time": "2~3주",
+      "goal": "PSD 조건표에서 Grms 를 계산하고, 지그 첫 공진이 대역 밖에 있는지 손 계산으로 판단할 수 있다.",
+      "resources": ["vr-rms", "mcconnell", "nx"],
+      "task": "GEVS 부품 곡선을 Python 으로 그리고 Grms 를 계산한다. 같은 상자를 받칠 알루미늄 지그를 CAD 로 그리고 외팔보 근사로 첫 고유 진동수를 계산한다."
+    },
+    {
+      "title": "센서와 데이터 수집",
+      "time": "2~3주",
+      "goal": "열전대·스트레인·압력·하중 값을 물리량으로 바꾸고, 기준을 넘으면 멈추는 기록기를 짤 수 있다.",
+      "resources": ["ni-temp", "ni-strain", "nidaqmx"],
+      "task": "가짜 센서 네 채널(TC·strain·PT·load)을 1초마다 만들어 SQLite 에 쌓고, 온도 곡선(−40↔+85°C)을 따라가는지·초과하면 멈추는지 보여 주는 대시보드를 만든다."
+    },
+    {
+      "title": "위험 설비와 문서",
+      "time": "2주",
+      "goal": "고압 설비의 저장 에너지를 계산하고, LOTO·CONOPS·NCR 문서를 쓸 수 있다.",
+      "resources": ["osha-loto", "nasa-5005", "iec61131"],
+      "task": "가상 압력 시험대(질소 병·조절기·릴리프 밸브)의 저장 에너지를 계산하고, 운용 개념(누가·어떤 순서로)과 감압·잠금 절차, 시험 중 누설을 발견했을 때의 NCR 한 건을 쓴다."
+    },
+    {
+      "title": "팀 이끌기",
+      "time": "2주",
+      "goal": "1:1·목표 설정·결정 기록을 한 사이클 돌려 볼 수 있다.",
+      "resources": ["managers-path-kr", "spacex-tour"],
+      "task": "위 세 과제를 '팀 계획'으로 묶어, 사람 세 명에게 나눠 줄 목표·마감·결정 기록(왜 시험 대신 해석을 골랐나 등)을 한 장으로 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "배스트롭 공고에는 급여 칸이 없다. 같은 회사 위성 시험 리드 공고(호손)는 기본급 **연 $155,000~$230,000** 사이다",
+    "rows": [
+      {
+        "label": "같은 회사 Lead Integration & Test Engineer (Starshield), 호손",
+        "value": "연 $155,000 ~ $215,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "위성 통합·시험 리드 [5]"
+      },
+      {
+        "label": "같은 회사 Lead Avionics Test Engineer (Starshield), 호손",
+        "value": "연 $165,000 ~ $230,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "항전 시험 리드 [6]"
+      },
+      {
+        "label": "같은 회사 Sr. Avionics Test Engineer (Starshield), 호손",
+        "value": "연 $165,000 ~ $230,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "HALT·HASS·TVAC 우대가 같은 선임 시험 자리 [3]"
+      },
+      {
+        "label": "주식·보너스",
+        "value": "금액 없음(대상일 수 있음)",
+        "basis": "공고 · 2026년",
+        "note": "호손 리드 공고는 장기 인센티브(주식·장기 현금)·재량 보너스·직원 주식 할인 구매 대상일 수 있다고만 적었다 [5]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 호손 공고에는 숫자가 있다 [34]. 배스트롭(텍사스) 공고에는 그 칸이 없어 이 자리의 실제 범위가 같은지는 알 수 없다 {추론}. 위 숫자는 다른 자리·다른 근무지의 공고 값이다. SpaceX 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "장기 인센티브", "detail": "회사 주식 또는 장기 현금 보상 대상일 수 있음"},
+      {"name": "보너스", "detail": "재량 보너스 가능"},
+      {"name": "직원 주식 구매", "detail": "Employee Stock Purchase Plan — 할인가로 주식 구매"},
+      {"name": "건강 보험", "detail": "의료·안과·치과 보험"},
+      {"name": "퇴직 연금", "detail": "401(k)"},
+      {"name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "육아 휴직", "detail": "유급 육아 휴직"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 규정에 따른 유급 병가"}
+    ],
+    "note": "배스트롭 공고에는 복지 칸이 없다. 같은 회사 호손 시험 리드 공고의 '보상·복지' 칸을 옮겼다(2026-12) [5]. 텍사스 근무에 그대로 적용되는지는 지원 과정에서 확인한다 {추론}."
+  },
+  "location": {
+    "name": "SpaceX 배스트롭 시설(스타링크 공장)",
+    "address": "858 FM 1209, Bastrop, TX, USA",
+    "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+    "near": "오스틴 동쪽, FM 1209 도로 [9]",
+    "note": "공고 근무지는 'Bastrop, TX' 다 [1]. 주소는 텍사스 면허규제국 신고를 옮긴 지역 언론 기사의 SpaceX 배스트롭 시설 주소다 [9]. 시험실이 이 건물 안인지는 공고에 없다 {추론}."
+  },
+  "fit": {
+    "good": [
+      "열 챔버와 진동대 시험을 둘 다 끝까지 맡아 본 기계 엔지니어[1]",
+      "새 시험 설비를 처음부터 세워 켜는 일을 좋아하는 사람[1]",
+      "후배 엔지니어를 키우는 데서 보람을 찾는 사람[1]",
+      "시험 데이터를 Python·SQL 로 모으고 대시보드로 보는 게 익숙한 사람[1][4]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][31]",
+      "소프트웨어 개발 자리가 아니다 — 공학 학사 + 설계·해석·제작·시험 3년 + 리드 2년이 기본 요건이다[1]",
+      "주말·연장 근무 요건이 있고 공고에 급여 범위가 없다[1]"
+    ]
+  },
+  "interview": [
+    {"q": "HALT 결과로 HASS 조건을 어떻게 정하나요?", "a": "작동 한계·파괴 한계를 찾고, 양산품을 상하게 하지 않을 만큼 낮춘 수준으로 선별.[10][11]"},
+    {"q": "진동 시험 지그의 첫 공진이 시험 대역 안에 있으면 어떻게 하나요?", "a": "지그를 더 단단하게 바꾸거나, 해석·가속도계로 그 영향을 따져 시험 조건을 고친다.[15][37]"},
+    {"q": "대기압 열 시험 결과를 왜 그대로 믿으면 안 되나요?", "a": "진공에서는 공기 대류가 없어 열이 다르게 흐른다 — 열진공에서 다시 본다.[14]"},
+    {"q": "고압 시험대를 처음 켤 때 무엇을 먼저 확인하나요?", "a": "저장 에너지·차폐 거리, 낮은 압력부터 단계 가압, 릴리프·비상 정지·LOTO.[22][23]"},
+    {"q": "시험 중 사양과 다른 결과가 나왔을 때 NCR 은 어떻게 닫나요?", "a": "기록 → MRB 처분(그대로 쓰기·재작업·수리·폐기) → 조치·재발 방지.[24]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · Lead Development Test Engineer (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8831263002?gh_jid=8831263002", "kind": "posting", "date": "2026-12-08", "note": "이 공고 — 배스트롭, 위성 하드웨어 개발·인증 시험 팀 리드. 업무 8·자격 4·우대 13줄, 급여 칸 없음. 날짜는 우리 크롤러가 처음 본 날"},
+    {"n": 2, "title": "SpaceX 채용 · Development Test Engineer (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8831170002?gh_jid=8831170002", "kind": "posting", "note": "같은 팀 비리드 자리(배스트롭) — 팀 소개(차세대 하드웨어 시험 R&D 그룹), 시험대 구상·도면·계측 목록, NX·FEA, 30,000psi 유체 시스템, 센서 목록"},
+    {"n": 3, "title": "SpaceX 채용 · Sr. Avionics Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8945292002?gh_jid=8945292002", "kind": "posting", "note": "호손, HALT·HASS·TVAC 우대, 기본급 $165k~230k"},
+    {"n": 4, "title": "SpaceX 채용 · Electrical Test Engineer, AI Satellites (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8857314002?gh_jid=8857314002", "kind": "posting", "note": "배스트롭, 자동 시험 장비·Python 자동화, HALT/HASS·열·진동·TVAC 우대, 연장·주말 근무"},
+    {"n": 5, "title": "SpaceX 채용 · Lead Integration & Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8653850002?gh_jid=8653850002", "kind": "posting", "note": "호손 위성 통합·시험 리드, 기본급 $155k~215k, 보상·복지 문구"},
+    {"n": 6, "title": "SpaceX 채용 · Lead Avionics Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8788215002?gh_jid=8788215002", "kind": "posting", "note": "호손 항전 시험 리드, 기본급 $165k~230k"},
+    {"n": 7, "title": "Starlink · Technology", "url": "https://starlink.com/technology", "kind": "company", "note": "스타링크 위성 구성"},
+    {"n": 8, "title": "Space.com · Watch how SpaceX makes 15,000 Starlink satellite internet kits a day", "url": "https://www.space.com/space-exploration/tech/watch-how-spacex-makes-15-000-starlink-satellite-internet-kits-a-day-video", "kind": "news", "date": "2025-03", "note": "회사 영상을 옮긴 기사 — 배스트롭 공장 하루 1만 5천 대(검색 결과로 확인)"},
+    {"n": 9, "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop", "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop", "kind": "news", "date": "2026-01-13", "note": "텍사스 면허규제국 신고 기준 시설 주소 858 FM 1209, Bastrop"},
+    {"n": 10, "title": "Wikipedia · Highly accelerated life test", "url": "https://en.wikipedia.org/wiki/Highly_accelerated_life_test", "kind": "reference", "note": "HALT 는 개발 단계, HASS 는 HALT 한계보다 낮춘 양산 선별"},
+    {"n": 11, "title": "ESPEC · HALT/HASS Definitions (Glossary of Reliability Terms)", "url": "https://espec.com/na/chamber_faq/answer/halthassdefinitions", "kind": "reference", "note": "챔버 제조사 용어집"},
+    {"n": 12, "title": "미국 국방부 · HALT/HASS Report to Congress (2016-07)", "url": "https://webarchive.library.unt.edu/web/20161108154518/http:/www.acq.osd.mil/dte-trmc/docs/HALT%20HASS%20Report%20to%20Congress%20July%202016.pdf", "kind": "reference", "date": "2016-07", "note": "HALT·HASS 는 준수 시험이 아니라 발견 시험"},
+    {"n": 13, "title": "NASA Goddard · Thermal Vacuum Chambers (T2D2 Facility)", "url": "https://thermal.gsfc.nasa.gov/T2D2_Facility/Vacuum_Chambers.html", "kind": "reference", "note": "열진공 챔버 용도, 베이크아웃"},
+    {"n": 14, "title": "NASA SSRI Knowledge Base · Integration and Test > Thermal Testing", "url": "https://s3vi.ndc.nasa.gov/ssri-kb/topics/59", "kind": "reference", "note": "대기압 열 시험만으로는 비현실적 결과, 열 사이클·열 평형, MMS 위성 4 사이클(검색 결과로 확인)"},
+    {"n": 15, "title": "NASA · GSFC-STD-7000B General Environmental Verification Standard", "url": "https://standards.nasa.gov/sites/default/files/standards/GSFC/B/0/gsfc-std-7000b_signature_cycle_04_28_2021_fixed_links.pdf", "kind": "reference", "date": "2021-04-28", "note": "부품 임의 진동 인증 수준(22.7kg 이하) 20~2000Hz, 14.1 Grms"},
+    {"n": 16, "title": "Vibration Research · Random RMS Calculator Tutorial", "url": "https://vibrationresearch.com/resources/random-rms-calculator/", "kind": "reference", "note": "꺾은점 사이 넓이 합 = 평균 제곱 가속도, 제곱근 = Grms"},
+    {"n": 17, "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles", "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/", "kind": "reference", "date": "2014-09-05", "note": "인증 시험(설계 검증)과 인수 시험(제작 불량 걸러 내기)"},
+    {"n": 18, "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "kind": "reference", "date": "2016", "note": "검증 방법 — 시험·분석·검사·시연"},
+    {"n": 19, "title": "NASA · Appendix S: Concept of Operations Annotated Outline", "url": "https://www.nasa.gov/reference/appendix-s-concept-of-operations-annotated-outline", "kind": "reference", "note": "운용 개념 문서의 목차"},
+    {"n": 20, "title": "Wikipedia · Concept of operations", "url": "https://en.wikipedia.org/wiki/Concept_of_operations", "kind": "reference", "note": "쓰는 사람 관점에서 시스템을 설명하는 문서, IEEE 1362"},
+    {"n": 21, "title": "NASA-STD-5005 · Design and Fabrication of Ground Support Equipment", "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-5005", "kind": "reference", "note": "GSE 최소 요건·권장 관행, 시설은 범위 밖"},
+    {"n": 22, "title": "NASA-STD-8719.17 · Requirements for Ground-Based Pressure Vessels and Pressurized Systems", "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-871917", "kind": "reference", "note": "지상 압력 용기·가압 시스템 기준"},
+    {"n": 23, "title": "OSHA · 29 CFR 1910.147 The control of hazardous energy (lockout/tagout)", "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147", "kind": "reference", "note": "정비 중 위험 에너지 잠금·표시"},
+    {"n": 24, "title": "NASA MSFC · Material Review System (Rev I)", "url": "https://dml.msfc.nasa.gov/documents/20124/34213/MSFC+Material+Review+System-With+Change+1+%286-29-22%29_REV_I-1_20220629154912.pdf", "kind": "reference", "date": "2022-06-29", "note": "부적합 처분 — 수리·그대로 쓰기는 MRB 승인 필요"},
+    {"n": 25, "title": "NI · 열전쌍, RTD, 써미스터로 온도 측정하기", "url": "https://www.ni.com/ko/shop/data-acquisition/sensor-fundamentals/measuring-temperature-with-thermocouples-rtds-and-thermistors.html", "kind": "reference"},
+    {"n": 26, "title": "NI · Measuring Strain with Strain Gages", "url": "https://www.ni.com/white-paper/document/tut-7130", "kind": "reference"},
+    {"n": 27, "title": "Wikipedia · IEC 61131-3", "url": "https://en.wikipedia.org/wiki/IEC_61131-3", "kind": "reference", "note": "PLC 언어 표준 — LD·FBD·ST·SFC"},
+    {"n": 28, "title": "EPLAN · Eplan Electric P8", "url": "https://www.eplan.com/us-en/products/eplan-electric-p8/", "kind": "reference", "note": "기계·제어반·설비 전기 도면, 도면에서 목록·보고서 자동 생성"},
+    {"n": 29, "title": "Siemens · NX CAD", "url": "https://plm.sw.siemens.com/en-US/nx/cad-online", "kind": "reference"},
+    {"n": 30, "title": "Dassault Systèmes · SOLIDWORKS", "url": "https://www.solidworks.com/", "kind": "reference", "note": "3D 기계 CAD"},
+    {"n": 31, "title": "eCFR · 22 CFR Subchapter M (ITAR)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M", "kind": "reference"},
+    {"n": 32, "title": "미국 국무부 DDTC(방산 무역 통제국)", "url": "https://www.pmddtc.state.gov/", "kind": "reference", "note": "ITAR 허가를 맡는 곳"},
+    {"n": 33, "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference"},
+    {"n": 34, "title": "California Labor Code § 432.3", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"},
+    {"n": 35, "title": "Everyday Astronaut · Starbase Tour with Elon Musk [PART 1 // Summer 2021]", "url": "https://www.youtube.com/watch?v=t705r8ICkRw", "kind": "company", "date": "2021-08-04", "note": "회사 대표 인터뷰 — 5단계(요구 사항 덜 어리석게·지우기·단순화·주기 단축·자동화), 요구 사항에는 사람 이름. 같은 회사 다른 풀이에서 대본을 다 읽은 기록을 다시 씀(이번 회차에 새로 받지 않음)"},
+    {"n": 36, "title": "Wikipedia · Finite element method", "url": "https://en.wikipedia.org/wiki/Finite_element_method", "kind": "reference"},
+    {"n": 37, "title": "Wikipedia · Deflection (engineering)", "url": "https://en.wikipedia.org/wiki/Deflection_(engineering)", "kind": "reference", "note": "외팔보 끝 처짐 FL³/3EI → 강성 3EI/L³"},
+    {"n": 38, "title": "Vibration Research · GEVS 부품 임의 진동 시험 예", "url": "https://vibrationresearch.com/?p=20548", "kind": "reference", "note": "GSFC-STD-7000B 표 2.4-3 곡선 재현(20Hz 0.026·50~800Hz 0.16·2000Hz 0.026 g²/Hz, 14.1 Grms)"},
+    {"n": 39, "title": "SpaceX 채용 · Lead Avionics Integration & Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8818984002?gh_jid=8818984002", "kind": "posting", "note": "같은 회사 시험 리드 — 일 나눠 맡기기, 팀 목표 설정, go/no-go"}
+  ],
+  "caveat": "스타링크 개발 시험 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 팀 비리드 공고, 같은 회사의 다른 시험 공고들, 회사 대표 인터뷰입니다. HALT·HASS·열진공·진동 시험과 GSE·압력 안전·NCR 은 NASA·미 국방부·OSHA 의 공개 기준과 장비 업체 자료로 '보통 이런 것'을 보였고, 이 팀이 실제로 어느 기준·수준을 쓰는지는 확인하지 않았습니다. 급여·복지는 배스트롭 공고에 없어 호손의 다른 리드 공고 값을 비교로 실었습니다. 진동 Grms 계산은 GEVS 곡선으로 직접 돌려 표준 값(14.1)과 맞는 것을 확인했습니다[15][38]."
+}
