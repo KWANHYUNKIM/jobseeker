@@ -1,0 +1,1333 @@
+{
+ "id": "spacex-sre-infrastructure-virtualization-compute",
+ "company": "SpaceX",
+ "role": "Site Reliability Engineer — 인프라·가상화·컴퓨트",
+ "team": "Information Technology Infrastructure 팀 · 멤피스",
+ "jobs": [
+  "ats-greenhouse:spacex:8931114002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "회사 엔지니어·생산·임무 업무가 올라가는 **사내 서버·가상머신·저장소**(하이퍼바이저 클러스터, NAS·SAN·오브젝트 스토리지)를 짓고, 늘리고, 고장 나도 버티게 지킵니다.[1]",
+  "env": "멤피스는 2026년 SpaceX 가 xAI 를 인수하면서 넘어온[6] AI 슈퍼컴퓨터 Colossus 가 있는 곳이고[5], 이 자리는 그 옆에서 **회사 업무용 IT 인프라**(VMware 같은 가상화와 엔터프라이즈 저장소)를 맡는 IT 팀입니다.[1][3] 같은 멤피스 IT 팀에 쿠버네티스 SRE·리눅스 시스템 엔지니어 자리가 따로 있습니다.[2][4]",
+  "oneline": "클라우드를 쓰는 쪽이 아니라 **회사 안의 클라우드를 직접 운영하는** 엔지니어. 리눅스·가상화·스토리지 기본기와 자동화가 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, install, operate, scale, and optimize enterprise compute, virtualization, and storage platforms, including hypervisor clusters, purpose-built servers, and high-performance storage (NAS, SAN, and object storage).",
+   "short": "서버를 묶은 가상화 클러스터와 세 종류의 저장소(파일·블록·오브젝트)를 설계부터 운영·확장까지 맡는 일.",
+   "why": "공고는 이 사람을 IT 인프라 팀의 가상화·컴퓨트 전문가로 뽑아 '핵심 업무'를 받친다고 적었습니다.[1] 호손의 같은 계열 공고는 VMware 환경과 고성능·용량·보관·백업 저장소 계층을 함께 맡긴다고 더 자세히 적었습니다.[3]",
+   "actually": {
+    "intro": "세 덩어리입니다. 회사가 어느 제품을 쓰는지는 공고에 나온 이름까지만 알 수 있습니다.",
+    "items": [
+     "**하이퍼바이저 클러스터** — 실물 서버 여러 대에 VMware ESXi(또는 KVM·Hyper-V)를 깔고 vCenter 로 묶어 가상머신(VM)을 올린다. 한 대가 죽으면 VM 이 다른 서버에서 다시 뜬다(HA).[11][16][17]",
+     "**NAS** — 파일을 네트워크 폴더로 나눠 주는 저장소. 리눅스는 NFS, 윈도는 SMB 로 붙는다.[26][27]",
+     "**SAN** — 디스크를 '블록'(가상 하드디스크) 단위로 서버에 붙이는 저장소. iSCSI·Fibre Channel·NVMe-oF 로 연결한다.[25][28][29]",
+     "**오브젝트 스토리지** — 파일을 HTTP 주소가 붙은 '객체'로 담는 저장소(S3 방식). 로그·영상·백업처럼 큰 데이터를 싸게 쌓는다.[30]",
+     "**purpose-built servers** — 일반 VM 으로 안 되는 일(큰 메모리·GPU·로컬 NVMe)을 위해 사양을 맞춘 전용 서버.{추론}"
+    ]
+   },
+   "how_far": "제품을 처음부터 다 알 필요는 없습니다. **하이퍼바이저가 VM 에 CPU·메모리·디스크를 어떻게 나눠 주는지**, 파일·블록·오브젝트가 무엇이 다른지 설명하고, 한 가지 플랫폼(vSphere 나 KVM)을 직접 세워 본 정도가 출발선입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    11,
+    16,
+    17,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "study": [
+    "vsphere-docs",
+    "ibm-san",
+    "how-linux-works"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with SpaceX engineers to gather requirements and to design, deploy, and support resilient, high-performance systems for engineering, production, and mission workloads.",
+   "short": "설계·생산·임무 팀이 원하는 걸 듣고 '어떤 서버·VM·저장소를 줄지' 정해 만들어 주는 일.",
+   "why": "IT 인프라의 손님은 사내 엔지니어입니다. 같은 IT 리눅스 팀 공고도 SpaceX 엔지니어와 요구를 모으고, 조사·평가·설계·배포·지원까지 한다고 적었습니다.[4] 호손 공고는 시뮬레이션·텔레메트리(비행 데이터)처럼 동시에 많이 읽고 쓰는 일을 예로 들었습니다.[3]",
+   "actually": {
+    "items": [
+     "**요구를 숫자로 바꾸기** — \"빠르게\"를 vCPU 수·메모리·IOPS·지연(ms)·용량·보관 기간으로 받아 적는다.{추론}",
+     "**배치 고르기** — 일반 VM 인지, 전용 서버인지, 컨테이너 플랫폼(같은 팀의 쿠버네티스)인지.[2]",
+     "**고장 대비 수준 정하기** — 몇 분 멈춰도 되는지(RTO), 몇 분 치 데이터를 잃어도 되는지(RPO)를 정해 HA·복제·백업 수준을 맞춘다.[32]",
+     "**넘긴 뒤 지원** — 느려졌다는 신고를 받으면 VM·호스트·저장소 중 어디가 막혔는지 찾는다.[10]"
+    ]
+   },
+   "how_far": "요구를 받아 '이 사양으로 이렇게 준다'를 문서로 쓰고, 왜 그 사양인지 숫자로 말할 수 있으면 됩니다. 업무 시스템마다 어느 수준의 고장 대비가 필요한지는 그 팀과 같이 정합니다.{추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    10,
+    32
+   ],
+   "study": [
+    "sre-book",
+    "aws-dr"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform capacity planning and performance engineering, and implement high-availability, backup, replication, and disaster recovery for virtual machines, datastores, and storage arrays.",
+   "short": "자원이 모자라기 전에 미리 늘리고, 서버·저장소가 죽거나 데이터가 지워져도 되살릴 수 있게 만드는 일.",
+   "why": "공장·발사장의 업무 시스템이 멈추면 일이 멈춥니다. 공고는 용량 계획·성능과 함께 HA·백업·복제·재해 복구를 VM·데이터스토어(가상 디스크를 담는 저장 공간)·스토리지 어레이 세 층에 다 걸었습니다.[1] 구글 SRE 책도 용량 계획을 사람이 손으로 하지 말고 도구로 하라고 권합니다.[50]",
+   "actually": {
+    "items": [
+     "**용량 계획** — 클러스터의 CPU·메모리·저장소 사용 추세를 보고, 호스트 한 대가 빠져도(N+1) 버틸 여유를 남긴 채 언제 서버를 더 사야 할지 계산한다.[11]",
+     "**HA** — 호스트가 죽으면 그 VM 을 다른 호스트에서 다시 켠다. 그러려면 다른 호스트에 자리를 미리 비워 둬야 한다(admission control).[11]",
+     "**백업** — VM·파일을 다른 장비에 주기적으로 떠 둔다. 지워졌을 때 되살리는 용도.[32]",
+     "**복제** — 다른 건물·사이트의 저장소로 데이터를 계속 베껴 둔다(동기는 손실 0 이지만 느리고, 비동기는 빠르지만 몇 분 치를 잃을 수 있다).[31][32]",
+     "**재해 복구(DR)** — 사이트 하나가 통째로 꺼졌을 때 다른 곳에서 업무를 다시 여는 절차와 정기 연습.[32]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "N+1 — 한 대가 죽어도 되려면 몇 대분을 쓸 수 있나",
+     "body": "메모리 1TB 호스트 8대 클러스터에서 한 대가 죽어도 모든 VM 이 다시 떠야 한다면, 쓸 수 있는 건 7대분입니다(HA admission control 의 생각).[11] 64GB VM 이면 128개가 아니라 **112개**가 한계입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "hosts, ram_per_host_gb, vm_ram_gb = 8, 1024, 64\nusable = (hosts - 1) * ram_per_host_gb\nprint(\"usable RAM with 1 host failure:\", usable, \"GB of\", hosts * ram_per_host_gb)\nprint(\"max 64GB VMs:\", usable // vm_ram_gb, \"(not\", hosts * ram_per_host_gb // vm_ram_gb, \")\")\n# usable RAM with 1 host failure: 7168 GB of 8192\n# max 64GB VMs: 112 (not 128 )"
+    }
+   ],
+   "how_far": "얼마나 잃어도 되는지(RPO·RTO)는 업무 팀이 정합니다. 이 자리는 그 숫자를 **실제로 지키는 구성**을 만들고, 복구를 실제로 해 봐서 되는지 확인하는 데까지입니다. 백업은 되살려 봐야 백업입니다.[32]",
+   "refs": [
+    1,
+    11,
+    31,
+    32,
+    50
+   ],
+   "study": [
+    "vsphere-docs",
+    "aws-dr",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Install, configure, patch, and decommission servers, hypervisor hosts, and storage systems, and contribute to hardware and platform standards.",
+   "short": "서버·하이퍼바이저·저장 장비를 들여와 설치하고, 보안 패치를 하고, 수명이 다하면 데이터를 지워 내보내는 일.",
+   "why": "장비는 들어오고(설치), 계속 고쳐지고(패치), 언젠가 나갑니다(폐기). 같은 계열 호스트 공고도 데이터센터 배치와 가끔의 물리 설치 지원을 맡긴다고 적었습니다.[3]",
+   "flows": [
+    {
+     "caption": "장비 한 대의 수명 {추론}",
+     "steps": [
+      "표준 사양 정하기 · CPU·메모리·NIC·HBA",
+      "랙 설치·배선 · 시설·네트워크 팀과",
+      "OS·하이퍼바이저 설치 · 템플릿·자동화",
+      "클러스터 편입 · 감시 등록",
+      "정기 패치 · VM 을 옮겨 두고 한 대씩",
+      "폐기 · VM 비우기 → 데이터 지우기 → 목록에서 빼기"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "actually": {
+    "items": [
+     "**무중단 패치** — 하이퍼바이저 호스트를 패치할 때는 VM 을 켠 채로 다른 호스트로 옮기고(vMotion) 정비 모드로 넣은 뒤 한 대씩 돌린다.[12][13]",
+     "**표준 만들기** — 같은 역할의 서버는 같은 사양·같은 펌웨어로 맞춰야 고장 원인 찾기와 교체가 쉽다.[1]",
+     "**폐기** — 저장 장치의 데이터를 지우고 자산 목록·감시 대상에서 뺀다.{추론}"
+    ]
+   },
+   "how_far": "\"contribute to standards\"라 표준을 혼자 정하는 게 아니라 의견을 내는 자리입니다.[1] 최소선은 서버 한 대를 OS 설치부터 패치·교체까지 끝까지 해 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    12,
+    13
+   ],
+   "study": [
+    "vsphere-docs",
+    "how-linux-works"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automate provisioning, patching, and day-to-day operations with scripting, templates, and infrastructure as code to reduce toil.",
+   "short": "VM 만들기·패치·반복 점검을 손으로 하지 않게 스크립트·템플릿·코드로 바꾸는 일.",
+   "why": "구글 SRE 책은 손으로 반복하고, 자동화할 수 있고, 오래 남는 가치가 없는 일을 '토일(toil)'이라 부르고 SRE 시간의 절반을 넘지 않게 하라고 합니다.[8] 공고도 'to reduce toil'을 그대로 썼습니다.[1]",
+   "actually": {
+    "items": [
+     "**템플릿** — 깨끗한 OS 이미지를 템플릿으로 만들어 두고 복제로 VM 을 찍어 낸다. 첫 부팅 설정은 cloud-init.[36]",
+     "**인프라를 코드로** — Terraform vSphere 공급자로 \"VM 몇 대, 이 사양, 이 네트워크\"를 파일로 적고 그대로 만든다.[33]",
+     "**설정 맞추기** — Ansible 로 여러 서버에 같은 패키지·설정·패치를 한 번에.[34]",
+     "**누르면 도는 작업** — AWX 나 Jenkins 에 작업을 걸어 두고 다른 팀이 직접 실행.[35][37]"
+    ]
+   },
+   "how_far": "모든 걸 코드로 바꿀 필요는 없습니다. 자주 하고 실수가 잦은 일부터 하나씩 없애고, 줄인 시간을 숫자로 말할 수 있으면 충분합니다.[8]",
+   "refs": [
+    1,
+    8,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "study": [
+    "sre-book",
+    "terraform-vsphere",
+    "ansible-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Document standards and best practices, and partner with network, facilities, security, and application teams on connectivity, power and cooling, access, and workload placement.",
+   "short": "운영 방식을 문서로 남기고, 네트워크·전력·냉각·보안·앱 팀과 '어디에 무엇을 둘지' 맞추는 일.",
+   "why": "서버 한 대를 들이려면 랙 자리, 전력·냉각, 스위치 포트, 접근 권한이 다 맞아야 합니다. 멤피스에는 거대한 데이터센터 시설이 있고 SpaceXAI 는 변전소까지 투자했습니다.[5] 같은 회사 호스트 공고도 컴퓨트·네트워크·앱 팀과 가상화·저장소 전략을 맞추라고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**네트워크** — VLAN·포트·저장소 전용망(iSCSI·NFS 망을 업무망과 나누기).[14]",
+     "**전력·냉각(시설)** — 새 랙이 전기를 몇 kW 먹는지, 열을 뺄 수 있는지 미리 알린다.{추론}",
+     "**보안** — 관리 화면(vCenter·저장 장비) 접근을 누구에게 줄지, 패치 기한.{추론}",
+     "**워크로드 배치** — 서로 백업인 VM 두 대를 같은 호스트에 두지 않기(분리 규칙) 같은 배치 결정.[12]"
+    ]
+   },
+   "how_far": "다른 팀이 읽고 그대로 따라 할 수 있는 운영 문서(설치 절차·장애 대응서)를 쓸 수 있으면 됩니다.{추론}",
+   "refs": [
+    3,
+    5,
+    12,
+    14
+   ],
+   "study": [
+    "vsphere-docs",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in Computer Science or a STEM discipline and 1+ years of systems engineering experience; OR 3+ years of systems engineering experience in lieu of a degree.",
+   "short": "컴퓨터·이공계 학사 + 시스템 엔지니어 경력 1년, 또는 학위 없이 경력 3년.",
+   "why": "학위 대신 경력 3년도 받는 공고입니다.[1] 호손의 비슷한 가상화·저장소 자리는 학사+3년(또는 5년)과 저장소 경력 5년을 요구해, 이 멤피스 자리가 문턱이 더 낮습니다.[3]",
+   "how_far": "\"시스템 엔지니어링 경험\"은 서버·가상화·저장소·네트워크를 운영한 경력으로 읽힙니다. 앱 개발만 한 경력은 이 칸을 채우기 약할 수 있습니다.{추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience deploying and supporting Linux servers in physical and virtualized environments (e.g. VMware via automation).",
+   "short": "실물 서버와 VMware 가상머신 위의 리눅스를 자동화로 깔고 돌본 경험.",
+   "why": "이 팀이 돌보는 서버 대부분이 리눅스이고, 그중 상당수가 VMware 위의 VM 입니다.[1] 같은 멤피스 IT 리눅스 팀 공고도 실물·가상 환경의 리눅스 서버 경험을 기본 요건으로 둡니다.[4]",
+   "level": {
+    "basic": "리눅스 설치·systemd·패키지·사용자·디스크·네트워크 기본 명령",
+    "work": "VMware 템플릿·복제로 VM 을 찍고 Ansible 로 같은 상태로 맞추기",
+    "team": "실물 + 가상 혼합 환경에서 서버 수명(설치 → 패치 → 교체)을 코드로"
+   },
+   "actually": {
+    "items": [
+     "**가상** — vSphere 템플릿에서 VM 을 Terraform 으로 찍어 내기.[33]",
+     "**실물** — 서버 관리 칩으로 원격 설치하고 펌웨어를 맞추기.{추론}",
+     "**공통** — 커널·패키지 업데이트, 디스크·네트워크 설정, 자원 감시.[45]"
+    ]
+   },
+   "how_far": "\"via automation\"이 붙어 있어 손으로 한 대씩 깐 경험보다 **여러 대를 코드로 똑같이** 맞춘 경험을 봅니다.[1]",
+   "refs": [
+    1,
+    4,
+    33,
+    45
+   ],
+   "study": [
+    "how-linux-works",
+    "ansible-docs",
+    "terraform-vsphere"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with the Linux shell as well as configuring and extending Linux instances (e.g. kernel modules, cgroups, pki, iptables, interfaces).",
+   "short": "리눅스 셸에 익숙하고, 커널 모듈·cgroups·인증서·방화벽·네트워크 인터페이스를 직접 설정해 본 경험.",
+   "why": "서버가 이상하면 결국 커널·네트워크 설정까지 내려가 봐야 합니다. 저장소를 붙일 때도 드라이버(커널 모듈)와 네트워크 인터페이스 설정이 먼저입니다.{추론}",
+   "actually": {
+    "items": [
+     "**커널 모듈** — 저장소·네트워크 드라이버를 modprobe 로 올리고 옵션을 준다(예: iSCSI·NVMe-oF 연결용 모듈).[20]",
+     "**cgroups** — 프로세스 묶음마다 CPU·메모리·I/O 한도를 거는 커널 기능. 요즘은 v2.[19]",
+     "**pki** — 서버·관리 화면의 TLS 인증서를 만들고, 사내 인증기관을 믿게 하고, 만료를 챙긴다.[22]",
+     "**iptables** — 서버의 방화벽 규칙을 읽고 쓴다.[21]",
+     "**interfaces** — 여러 네트워크 카드 묶기(본딩)·VLAN·저장소 전용 포트 설정.[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "cgroups v2 로 한 묶음의 메모리 한도 보기",
+     "body": "리눅스 커널 문서의 v2 인터페이스 파일 이름입니다.[19] 실제 서버에서는 root 로 실행합니다.",
+     "lang": "bash",
+     "code": "cat /sys/fs/cgroup/cgroup.controllers      # 쓸 수 있는 컨트롤러: cpu io memory pids ...\nmkdir /sys/fs/cgroup/demo\necho 512M > /sys/fs/cgroup/demo/memory.max  # 이 묶음은 메모리 512MB 까지\necho $$ > /sys/fs/cgroup/demo/cgroup.procs  # 지금 셸을 묶음에 넣기"
+    }
+   ],
+   "how_far": "다섯 가지를 다 깊게 알 필요는 없고, 각각 '무엇이고 어디 파일·명령을 보면 되는지'를 알고 하나쯤은 장애를 고쳐 본 경험이면 좋습니다.{추론}",
+   "refs": [
+    14,
+    19,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "how-linux-works",
+    "sysperf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "급할 때 연장 근무·주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "업무 시스템을 받치는 인프라라 장애·정비가 업무 시간 밖에 생깁니다. 같은 계열 호스트 공고는 on-call·정기 정비·업무 시간 밖 대응을 명시했습니다.[3]",
+   "how_far": "기술 요건이 아니라 근무 조건입니다. 이 공고에는 on-call 이 적혀 있지 않으니 실제 빈도는 면접에서 확인합니다.{추론}",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만(또는 국무부 허가) 지원할 수 있다는 조건.",
+   "why": "ITAR(국제 무기 거래 규정)은 방산 관련 기술 자료를 미국 안의 외국인에게 보여 주는 것도 수출로 봅니다.[47] SpaceX 공고 대부분에 같은 문단이 붙습니다.[3][4]",
+   "how_far": "한국 국적만 있고 영주권이 없으면 지원이 사실상 어렵습니다. 국무부 허가 경로가 적혀 있지만 회사가 그 절차를 밟아 줄지는 공고에 없습니다.{추론}",
+   "refs": [
+    3,
+    4,
+    47
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 등으로 차별하지 않고 능력으로만 뽑는다는 평등 고용 문구.",
+   "why": "미국 연방법은 이런 특성을 이유로 한 채용 차별을 금지합니다.[48]",
+   "how_far": "지원자가 준비할 것은 없습니다.",
+   "refs": [
+    48
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "재향군인·장애인 적극 고용 계획을 보거나, 면접 편의(장애 지원)를 요청하는 연락처 안내.",
+   "why": "연방 정부와 계약하는 회사는 장애인 고용 적극 조치 계획을 두도록 되어 있습니다(Section 503).[49]",
+   "how_far": "편의가 필요하면 공고의 이메일로 요청합니다.",
+   "refs": [
+    49
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in creating repeatable, reliable, scalable systems architectures, with high availability, fault tolerance, performance tuning, monitoring, and statistics/metrics collection.",
+   "short": "똑같이 다시 만들 수 있고, 고장에 버티고, 늘리기 쉽고, 숫자로 감시되는 구조를 짜 본 경험.",
+   "why": "같은 문장이 SpaceX IT 리눅스·쿠버네티스 공고에도 그대로 있습니다 — IT 인프라 팀 공통의 기준입니다.[2][4]",
+   "actually": {
+    "items": [
+     "**반복 가능** — 같은 클러스터를 코드·템플릿으로 다시 세울 수 있다.[33]",
+     "**고장 내성** — 호스트·디스크·스위치 하나가 죽어도 서비스가 계속된다(이중화·다중 경로).[11][14]",
+     "**성능 튜닝** — 자원마다 사용률·포화·오류를 보고 병목을 찾는다(USE 방법).[10]",
+     "**지표 수집** — 그 판단을 할 숫자를 평소에 모아 둔다.[9]"
+    ]
+   },
+   "refs": [
+    2,
+    4,
+    9,
+    10,
+    11,
+    14,
+    33
+   ],
+   "study": [
+    "sre-book",
+    "use-method"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience operating production virtualization platforms such as VMware vSphere/vCenter (clustering, HA, DRS, vMotion, datastore design) and/or Hyper-V or KVM.",
+   "short": "VMware(또는 Hyper-V·KVM)를 실제 운영해 본 것 — 클러스터·HA·DRS·vMotion·데이터스토어 설계.",
+   "why": "이 자리의 중심 플랫폼입니다. 호손의 같은 계열 공고도 첫 업무로 확장 가능한 VMware 환경 운영을 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**클러스터** — ESXi 호스트 여러 대를 vCenter 에서 하나로 묶어 자원을 같이 쓴다.[13]",
+     "**HA** — 호스트가 죽으면 VM 을 다른 호스트에서 자동으로 다시 켠다.[11]",
+     "**DRS** — 호스트 사이 부하가 기울면 VM 을 알아서 옮겨 고르게 한다. 분리·묶음 규칙도 여기서.[12]",
+     "**vMotion** — 켜진 VM 을 멈추지 않고 다른 호스트로 옮긴다. 호스트 정비의 기본기.[13]",
+     "**데이터스토어 설계** — VM 디스크를 담을 공간을 VMFS(블록)·NFS 중 무엇으로, 몇 개로 나눌지, 경로를 몇 개로 이중화할지.[14]",
+     "**Hyper-V·KVM** — 윈도 서버와 리눅스 커널에 들어 있는 다른 하이퍼바이저. KVM 은 보통 libvirt 로 다룬다.[16][17][18]"
+    ]
+   },
+   "how_far": "\"production\" — 실습실이 아니라 실제 사용자가 있는 환경을 운영해 본 경험을 봅니다.[1] 경험이 없다면 집에서 호스트 두세 대(중첩 가상화도 가능)로 클러스터·HA·이동을 직접 해 보는 것이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "vsphere-docs",
+    "libvirt-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience architecting and operating enterprise storage, including protocols and platforms such as NFS, SMB/CIFS, iSCSI, Fibre Channel, NVMe-oF, NetApp, Pure Storage, and object storage.",
+   "short": "회사용 저장 장비(NetApp·Pure Storage·오브젝트)와 연결 방식(NFS·SMB·iSCSI·FC·NVMe-oF)을 설계·운영해 본 것.",
+   "why": "호손의 같은 계열 공고는 NetApp·Pure FlashArray/FlashBlade·Cohesity·Scality 와 NFS·SMB·iSCSI 를 운영한다고 적었습니다 — 회사가 실제로 쓰는 제품 목록입니다.[3]",
+   "actually": {
+    "intro": "연결 방식은 '파일로 주나, 블록으로 주나'로 갈립니다.",
+    "items": [
+     "**파일(NAS)** — NFS 는 리눅스·VMware, SMB(CIFS)는 윈도 쪽의 네트워크 파일 공유 규약.[26][27]",
+     "**블록(SAN)** — iSCSI 는 일반 이더넷 위로, Fibre Channel 은 전용 광 네트워크와 HBA(전용 카드)로 디스크를 붙인다.[25][29]",
+     "**NVMe-oF** — 빠른 NVMe SSD 명령을 네트워크 너머로 보내 지연을 줄이는 새 방식.[28]",
+     "**오브젝트** — S3 방식 HTTP API 로 넣고 꺼낸다.[30]",
+     "**장비 운영** — 볼륨·공유 만들기, 접근 권한, 스냅숏·복제 정책(NetApp ONTAP 등).[31]"
+    ]
+   },
+   "how_far": "여러 제품을 다 다뤄 볼 필요는 없습니다. 프로토콜 차이와 '어떤 일에 어떤 저장소'를 설명하고, 리눅스 서버에 NFS·iSCSI 를 직접 붙여 본 정도가 출발선입니다.{추론}",
+   "refs": [
+    3,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   "study": [
+    "ibm-san",
+    "rhel-storage",
+    "ontap-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise generating server and host design specifications (CPU, memory, NIC, HBA, local vs. shared storage) to meet defined performance, availability, and density requirements.",
+   "short": "'이 성능·가용성·집적도를 내려면 서버에 무엇을 넣나'를 CPU·메모리·네트워크 카드·HBA·저장소까지 사양서로 쓰는 것.",
+   "why": "업무④의 '하드웨어·플랫폼 표준'이 바로 이 사양서입니다.[1] 사양을 잘못 고르면 몇 년 동안 그 장비로 버텨야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**CPU** — 코어 수 대 클럭. VM 을 많이 올릴지(코어), 한 프로그램이 빨라야 할지(클럭).{추론}",
+     "**메모리** — 가상화는 보통 메모리가 먼저 찬다. N+1 여유까지 계산한다.[11]",
+     "**NIC** — 업무망·저장소망·vMotion 망을 나눌 포트 수와 속도.[14]",
+     "**HBA** — Fibre Channel 저장소를 붙이는 카드. 경로 이중화를 위해 보통 두 개.[29]",
+     "**로컬 vs 공유 저장소** — 로컬 NVMe 는 빠르지만 호스트가 죽으면 VM 을 옮길 수 없고, 공유 저장소는 HA·vMotion 이 된다.[11][14]",
+     "**집적도(density)** — 한 랙·한 호스트에 VM 을 몇 개 올릴 수 있나 — 전력·냉각과 같이 본다.{추론}"
+    ]
+   },
+   "how_far": "\"Deep expertise\"라 우대 중에서도 높은 요구입니다. 지원자라면 '왜 이 사양인가'를 숫자로 설명하는 연습부터 합니다.{추론}",
+   "refs": [
+    1,
+    11,
+    14,
+    29
+   ],
+   "study": [
+    "sysperf",
+    "vsphere-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with array- and hypervisor-based snapshots, replication, and backup integration for virtual machine and storage recovery.",
+   "short": "저장 장비 쪽과 하이퍼바이저 쪽 스냅숏·복제를 백업 도구와 엮어 VM·데이터를 되살려 본 것.",
+   "why": "업무③의 백업·복제·DR 을 실제로 받치는 기술입니다.[1] 같은 계열 공고도 백업·복구·재해 복구 계층을 따로 맡깁니다.[3]",
+   "actually": {
+    "items": [
+     "**하이퍼바이저 스냅숏** — VM 한 대의 지금 상태를 찍어 둔다. 오래 두면 디스크가 커지고 느려져 '백업 대신'으로 쓰지 않는다.[14]",
+     "**어레이 스냅숏** — 저장 장비가 볼륨 전체를 순간에 찍는다. 많은 VM 을 한 번에.[31]",
+     "**복제** — 그 스냅숏을 다른 사이트 장비로 보낸다.[31]",
+     "**백업 연동** — 백업 소프트웨어가 스냅숏을 이용해 VM 을 멈추지 않고 떠 간다.{추론}"
+    ]
+   },
+   "how_far": "어느 층에서 찍은 것으로 무엇을 되살릴 수 있나(파일 하나·VM 하나·볼륨 전체·사이트 전체)를 구분해 말할 수 있으면 됩니다.[32]",
+   "refs": [
+    1,
+    3,
+    14,
+    31,
+    32
+   ],
+   "study": [
+    "ontap-docs",
+    "aws-dr"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven ability to diagnose compute and storage performance issues (IOPS, latency, queue depth, CPU ready/co-stop, datastore contention, fabric/pathing).",
+   "short": "'VM 이 느리다'를 받으면 CPU 대기·디스크 지연·큐·경로 중 어디가 막혔는지 숫자로 찾아내는 능력.",
+   "why": "가상화에서는 VM 여러 개가 같은 호스트·같은 저장소를 나눠 쓰므로, 한 VM 이 느린 원인이 옆 VM 일 수 있습니다.[12][15]",
+   "actually": {
+    "items": [
+     "**IOPS·지연·큐 깊이** — 셋은 묶여 있다: 동시에 걸린 I/O 수 = IOPS × 지연(리틀의 법칙).[24] 리눅스에서는 iostat 으로 본다.[23]",
+     "**CPU ready** — VM 이 돌 준비는 됐는데 실물 CPU 가 비지 않아 기다린 시간.[15]",
+     "**co-stop** — vCPU 가 많은 VM 이 vCPU 끼리 박자를 맞추느라 멈춘 시간. vCPU 를 너무 많이 준 VM 에서 커진다.[12]",
+     "**데이터스토어 경합** — 한 데이터스토어에 바쁜 VM 이 몰리면 모두 느려진다.[14]",
+     "**fabric/pathing** — 저장소로 가는 경로 하나가 끊기거나 한쪽으로만 몰리는 문제(다중 경로 설정).[14][51]",
+     "**순서** — 자원마다 사용률·포화·오류를 차례로 본다(USE 방법).[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "큐 깊이·지연·IOPS 는 한 식으로 묶인다",
+     "body": "지연이 같으면 동시에 거는 I/O 를 늘려야 IOPS 가 오르고, 같은 큐에서 지연이 8배 늘면 IOPS 는 8분의 1 이 됩니다(리틀의 법칙[24], 직접 돌린 출력).",
+     "lang": "python",
+     "code": "def iops(queue_depth, latency_ms):\n    return queue_depth / (latency_ms / 1000)\n\nfor qd, lat in [(1, 0.5), (32, 0.5), (32, 4.0)]:\n    print(f\"QD={qd:>2} latency={lat}ms -> {iops(qd, lat):>8,.0f} IOPS\")\n# QD= 1 latency=0.5ms ->    2,000 IOPS\n# QD=32 latency=0.5ms ->   64,000 IOPS\n# QD=32 latency=4.0ms ->    8,000 IOPS"
+    },
+    {
+     "title": "CPU ready 를 백분율로",
+     "body": "vCenter 실시간 차트는 20초 구간의 대기 시간 합(ms)을 보여 줍니다.[15] vCPU 하나당 몇 % 기다렸나로 바꿔야 VM 끼리 비교됩니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "def ready_pct(ready_ms, vcpus, interval_s=20):\n    return ready_ms / (interval_s * 1000 * vcpus) * 100\n\nprint(f\"ready 1600ms, 4 vCPU -> {ready_pct(1600, 4):.1f}% per vCPU\")\n# ready 1600ms, 4 vCPU -> 2.0% per vCPU"
+    }
+   ],
+   "how_far": "\"Proven\"이라 실제로 원인을 찾아 고친 사례를 이야기할 수 있어야 합니다. 면접에서 '느리다는 신고 하나'를 처음부터 끝까지 풀어 보게 할 가능성이 큽니다.{추론}",
+   "refs": [
+    10,
+    12,
+    14,
+    15,
+    23,
+    24,
+    51
+   ],
+   "study": [
+    "use-method",
+    "sysperf",
+    "vsphere-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing configuration management, provisioning, and workflow automation via infrastructure as code and CI/CD (e.g. Ansible, AWX/Tower, Puppet, cloud-init, Jenkins).",
+   "short": "설정·서버 만들기·작업 흐름을 코드로 적고, 바꿀 때마다 자동으로 검사·적용되게 해 본 것.",
+   "why": "업무⑤의 자동화를 하는 도구 목록입니다.[1] 같은 멤피스 IT 리눅스 팀도 Puppet·Ansible 과 코드형 인프라를 우대합니다.[4]",
+   "actually": {
+    "items": [
+     "**Ansible** — 서버 목록과 플레이북으로 여러 대에 같은 설정을.[34]",
+     "**AWX/Tower** — Ansible 작업을 웹 화면·권한·일정으로 돌리는 도구.[35]",
+     "**Puppet** — 서버가 늘 정해진 상태를 유지하게 하는 다른 설정 관리 도구.[38]",
+     "**cloud-init** — VM 이 처음 켜질 때 이름·네트워크·사용자를 넣는다.[36]",
+     "**Jenkins** — 코드가 바뀌면 검사하고 적용하는 파이프라인.[37]"
+    ]
+   },
+   "how_far": "도구 이름을 다 쓸 줄 알 필요는 없습니다. 한 가지 도구로 '코드 변경 → 검토 → 자동 적용' 흐름을 만들어 본 경험이면 됩니다.{추론}",
+   "refs": [
+    1,
+    4,
+    34,
+    35,
+    36,
+    37,
+    38
+   ],
+   "study": [
+    "ansible-docs",
+    "terraform-vsphere"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with programming and scripting languages such as Python, PowerShell, or Golang to automate day-to-day tasks and integrate with external systems through RESTful APIs.",
+   "short": "Python·PowerShell·Go 로 매일 하는 일을 자동화하고, 다른 시스템과 REST API 로 주고받게 만든 것.",
+   "why": "VMware·저장 장비는 거의 다 REST API 를 줍니다. 손으로 화면을 누르는 대신 API 로 VM 목록·용량을 뽑고 다른 시스템(티켓·감시)과 잇는 일이 많습니다.{추론}",
+   "actually": {
+    "items": [
+     "**Python** — pyVmomi 로 vCenter 에 붙어 VM·호스트 정보를 읽고 작업을 건다.[39]",
+     "**PowerShell** — 윈도·VMware 관리에 널리 쓰는 셸·스크립트 언어.[40]",
+     "**Go** — 단일 실행 파일로 만들기 쉬워 운영 도구·exporter 에 많이 쓴다.[41]",
+     "**REST 연동** — 저장 장비 API 로 용량을 모아 대시보드·경보로 보낸다.{추론}"
+    ]
+   },
+   "how_far": "한 언어로 API 를 불러 JSON 을 읽고 결과를 표·경보로 바꾸는 작은 도구를 만들 수 있으면 됩니다.{추론}",
+   "refs": [
+    39,
+    40,
+    41
+   ],
+   "study": [
+    "pyvmomi",
+    "go-tour"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing proactive alert and monitoring workflows and dashboards for Linux systems and virtualization platforms using Prometheus, Grafana, InfluxDB, or similar technologies.",
+   "short": "리눅스와 가상화 플랫폼에 문제가 터지기 전에 알리는 경보와 대시보드를 Prometheus·Grafana·InfluxDB 로 만든 것.",
+   "why": "\"proactive\"는 사용자가 신고하기 전에 먼저 안다는 뜻입니다.[1] 구글 SRE 책은 사람을 깨우는 경보는 꼭 필요한 것만 두라고 합니다.[9] Prometheus 문서도 원인보다 증상에 경보를 걸라고 권합니다.[42]",
+   "actually": {
+    "items": [
+     "**리눅스 지표** — node_exporter 로 CPU·메모리·디스크·네트워크.[45]",
+     "**가상화 지표** — 호스트·데이터스토어 사용률, CPU ready, 저장소 지연을 API 로 모은다.[15]",
+     "**대시보드** — Grafana 로 클러스터·저장소별 화면.[43]",
+     "**시계열 저장** — InfluxDB 같은 다른 시계열 DB 도 '또는 비슷한 것'으로 열어 두었다.[1][44]",
+     "**미리 알기** — 데이터스토어가 몇 주 뒤 찰지 추세로 경보.{추론}"
+    ]
+   },
+   "refs": [
+    1,
+    9,
+    15,
+    42,
+    43,
+    44,
+    45
+   ],
+   "study": [
+    "prometheus-docs",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting and scaling containerized applications in Linux environments.",
+   "short": "리눅스에서 컨테이너 앱을 돌보고 사용량에 맞춰 늘려 본 것.",
+   "why": "같은 멤피스 IT 팀에 쿠버네티스 SRE 자리가 따로 있고[2], 호손 계열 공고도 VMware 와 함께 쿠버네티스 컨테이너 인프라 지원을 적었습니다.[3] 컨테이너 플랫폼의 노드가 이 자리가 만드는 VM·서버입니다.{추론}",
+   "actually": {
+    "items": [
+     "**자원 나누기** — 컨테이너도 결국 cgroups 로 CPU·메모리 한도를 건다.[19]",
+     "**늘리기** — 앱이 커지면 노드(VM)를 더 만들어 붙인다.[46]",
+     "**저장소 붙이기** — 컨테이너가 쓸 영구 저장소를 NFS·블록 저장소로 준다.{추론}"
+    ]
+   },
+   "refs": [
+    2,
+    3,
+    19,
+    46
+   ],
+   "study": [
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience using automation frameworks (e.g. Ansible, Terraform) to manage provisioning and post-provisioning lifecycles of infrastructure and Kubernetes installations.",
+   "short": "Ansible·Terraform 으로 인프라와 쿠버네티스 설치를 '만들기'부터 '만든 뒤 관리'까지 코드로 해 본 것.",
+   "why": "같은 문장이 멤피스·텍사스의 쿠버네티스 SRE 공고에도 있습니다 — 이 팀이 VM 을 만들고 그 위에 쿠버네티스를 까는 일까지 이어서 하기 때문입니다.[2]",
+   "flows": [
+    {
+     "caption": "만들기와 만든 뒤 {추론}",
+     "steps": [
+      "Terraform · VM 만들기(사양·네트워크·디스크)",
+      "cloud-init · 첫 부팅 설정",
+      "Ansible · OS 설정·보안 기준",
+      "Ansible · 쿠버네티스 설치·노드 합류",
+      "Ansible · 정기 패치·버전 올리기"
+     ]
+    }
+   ],
+   "actually": {
+    "items": [
+     "**provisioning** — Terraform vSphere 공급자로 VM 을 만든다.[33]",
+     "**post-provisioning** — 만든 뒤 설정·패치·업그레이드는 Ansible 로 계속 맞춘다.[34]"
+    ]
+   },
+   "refs": [
+    2,
+    33,
+    34
+   ],
+   "study": [
+    "terraform-vsphere",
+    "ansible-docs",
+    "k8s-docs"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "서버·저장 장비를 직접 만지는 게 즐거운 사람",
+   "'느리다'는 말을 숫자로 바꿔 원인을 찾는 걸 좋아하는 사람",
+   "같은 일을 두 번 손으로 하기 싫어하는 사람[8]",
+   "학위 없이 경력 3년으로도 지원할 수 있는 길을 찾는 사람[1]"
+  ],
+  "hard": [
+   "연장·주말 근무 조건이 있다[1]",
+   "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1]",
+   "클라우드 콘솔이 아니라 실물 장비·전력·냉각·배선까지 신경 쓴다[1]",
+   "공고에 급여 표기가 없어 처우를 미리 가늠하기 어렵다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "호스트 8대 클러스터에서 한 대가 죽어도 되려면 VM 을 몇 개까지 올릴 수 있나요?",
+   "a": "용량 계획과 HA 여유 — 업무③의 기본 계산.[11]"
+  },
+  {
+   "q": "VM 이 느리다는 신고가 왔습니다. 무엇부터 보나요?",
+   "a": "CPU ready·co-stop·디스크 지연·큐 깊이·경로를 차례로 — 우대 '진단' 줄 그대로.[10][15]"
+  },
+  {
+   "q": "NFS 데이터스토어와 iSCSI·FC 데이터스토어는 무엇이 다른가요?",
+   "a": "파일 대 블록, 그리고 다중 경로 — 저장소 줄.[14][25][26]"
+  },
+  {
+   "q": "VM 스냅숏을 백업 대신 써도 되나요?",
+   "a": "스냅숏과 백업·복제의 차이.[14][32]"
+  },
+  {
+   "q": "하이퍼바이저 호스트 40대를 서비스 중단 없이 패치하려면?",
+   "a": "vMotion·정비 모드·한 대씩·자동화.[13][34]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Infrastructure, Virtualization, & Compute) (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8931114002?gh_jid=8931114002",
+   "kind": "posting",
+   "date": "2026-11-05",
+   "note": "이 공고. 급여·복리후생 문단 없음(2026-12-16 확인)"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Kubernetes (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8930994002",
+   "kind": "posting",
+   "note": "같은 멤피스 IT 팀의 쿠버네티스 자리"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · IT Infrastructure Engineer, Virtualization & Storage (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8875925002",
+   "kind": "posting",
+   "date": "2026-10-07",
+   "note": "같은 계열(가상화·저장소) 호손 공고 — 쓰는 제품 이름·급여·복리후생"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · IT Linux Systems Engineer (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8930419002",
+   "kind": "posting",
+   "date": "2026-11-04",
+   "note": "같은 멤피스 IT 리눅스 인프라 팀"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX · Memphis Local Impact Report",
+   "url": "https://content.spacex.com/cms-assets/sites-assets/Memphis-Local-Impact-Report.pdf",
+   "kind": "company",
+   "note": "Colossus I·II 규모, 투자·변전소·인력"
+  },
+  {
+   "n": 6,
+   "title": "TechCrunch · SpaceX officially acquires xAI",
+   "url": "https://techcrunch.com/2026/02/02/elon-musk-spacex-acquires-xai-data-centers-space-merger/",
+   "kind": "news",
+   "date": "2026-02-02"
+  },
+  {
+   "n": 7,
+   "title": "CoStar · xAI 의 옛 일렉트로룩스 공장 임차(3231 Paul R. Lowry Road)",
+   "url": "https://www.costar.com/article/7380752/xai-lease-of-delta-industrial-park",
+   "kind": "news"
+  },
+  {
+   "n": 8,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 9,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference"
+  },
+  {
+   "n": 10,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "VMware vSphere 8.0 · vSphere Availability (HA·admission control)",
+   "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability.html",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "VMware vSphere 8.0 · vSphere Resource Management (DRS·CPU 스케줄링)",
+   "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management.html",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "VMware vSphere 8.0 · vCenter Server and Host Management (클러스터·vMotion·정비 모드)",
+   "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management.html",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "VMware vSphere 8.0 · vSphere Storage (데이터스토어·다중 경로·스냅숏)",
+   "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage.html",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "VMware vSphere 8.0 · vSphere Monitoring and Performance",
+   "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-monitoring-and-performance.html",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "KVM (Kernel-based Virtual Machine)",
+   "url": "https://linux-kvm.org/page/Main_Page",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Microsoft Learn · Hyper-V virtualization in Windows Server and Windows",
+   "url": "https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/hyper-v-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "libvirt: The virtualization API",
+   "url": "https://libvirt.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Linux kernel · Control Group v2",
+   "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "modprobe(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/modprobe.8.html",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "netfilter.org · iptables project",
+   "url": "https://www.netfilter.org/projects/iptables/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "OpenSSL 문서 · openssl-x509",
+   "url": "https://docs.openssl.org/master/man1/openssl-x509/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "iostat(1) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man1/iostat.1.html",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Wikipedia · Little's law",
+   "url": "https://en.wikipedia.org/wiki/Little%27s_law",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "RFC 7143 · iSCSI Protocol (Consolidated)",
+   "url": "https://www.rfc-editor.org/rfc/rfc7143",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "RFC 8881 · NFS Version 4 Minor Version 1",
+   "url": "https://www.rfc-editor.org/rfc/rfc8881",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Microsoft · [MS-SMB2] SMB Protocol Versions 2 and 3",
+   "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/5606ad47-5ee0-437a-817e-70c366052962",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "NVM Express · Specifications (NVMe over Fabrics 포함)",
+   "url": "https://nvmexpress.org/specifications/",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "IBM Redbooks · Introduction to Storage Area Networks",
+   "url": "https://www.redbooks.ibm.com/abstracts/sg245470.html",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "AWS · What is Amazon S3?",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+   "kind": "reference",
+   "note": "오브젝트 스토리지의 대표 API"
+  },
+  {
+   "n": 31,
+   "title": "NetApp · ONTAP 9 documentation",
+   "url": "https://docs.netapp.com/us-en/ontap/",
+   "kind": "reference",
+   "note": "스냅숏·SnapMirror 복제·NFS/SMB/iSCSI 설정"
+  },
+  {
+   "n": 32,
+   "title": "AWS 백서 · Disaster recovery options in the cloud (RPO·RTO)",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Terraform Registry · vSphere provider",
+   "url": "https://registry.terraform.io/providers/vmware/vsphere/latest/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Ansible documentation",
+   "url": "https://docs.ansible.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "Ansible AWX documentation",
+   "url": "https://ansible.readthedocs.io/projects/awx/en/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "cloud-init documentation",
+   "url": "https://cloudinit.readthedocs.io/en/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "Jenkins User Documentation",
+   "url": "https://www.jenkins.io/doc/",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "Puppet Documentation",
+   "url": "https://www.puppet.com/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 39,
+   "title": "vmware/pyvmomi — VMware vSphere API Python Bindings",
+   "url": "https://github.com/vmware/pyvmomi",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "Microsoft Learn · What is PowerShell?",
+   "url": "https://learn.microsoft.com/en-us/powershell/scripting/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "A Tour of Go",
+   "url": "https://go.dev/tour/",
+   "kind": "reference"
+  },
+  {
+   "n": 42,
+   "title": "Prometheus · Alerting best practices",
+   "url": "https://prometheus.io/docs/practices/alerting/",
+   "kind": "reference"
+  },
+  {
+   "n": 43,
+   "title": "Grafana documentation",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 44,
+   "title": "InfluxData documentation (InfluxDB)",
+   "url": "https://docs.influxdata.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 45,
+   "title": "prometheus/node_exporter",
+   "url": "https://github.com/prometheus/node_exporter",
+   "kind": "reference"
+  },
+  {
+   "n": 46,
+   "title": "Kubernetes · Production environment",
+   "url": "https://kubernetes.io/docs/setup/production-environment/",
+   "kind": "reference"
+  },
+  {
+   "n": 47,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 48,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 49,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 50,
+   "title": "Google SRE Book · Software Engineering in SRE (Auxon 용량 계획 사례)",
+   "url": "https://sre.google/sre-book/software-engineering-in-sre/",
+   "kind": "reference"
+  },
+  {
+   "n": 51,
+   "title": "Red Hat · Managing storage devices (RHEL 9) — iSCSI·NVMe-oF·다중 경로",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_storage_devices/index",
+   "kind": "reference"
+  },
+  {
+   "n": 52,
+   "title": "SpaceX 채용 · Site Reliability Engineer (High Performance Computing) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8831632002",
+   "kind": "posting",
+   "note": "급여 비교용"
+  },
+  {
+   "n": 53,
+   "title": "SpaceX 채용 · Sr. IT Site Reliability Engineer (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8975213002",
+   "kind": "posting",
+   "date": "2026-12-08",
+   "note": "급여 비교용 — 같은 IT 부서 선임판"
+  }
+ ],
+ "caveat": "SpaceX 는 IT 인프라 팀의 구성·제품·규모를 발표한 적이 없어, 공고와 같은 회사의 다른 IT 공고에 나온 제품 이름까지만 회사 근거로 썼습니다. 가상화·저장소의 동작은 VMware·리눅스·표준 문서로 '보통 이런 것'을 보였습니다. 멤피스 팀이 Colossus 건물에 앉는지, 회사 업무 시스템을 맡는지 AI 클러스터 주변을 맡는지는 공고에 나와 있지 않습니다.",
+ "resources": [
+  {
+   "id": "vsphere-docs",
+   "title": "VMware vSphere 문서",
+   "by": "Broadcom",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere.html",
+   "why": "HA·DRS·vMotion·데이터스토어·성능 차트의 공식 설명 — 업무①③④와 가상화·진단 우대 줄을 이 문서 몇 권(Availability·Resource Management·Storage)으로 채운다."
+  },
+  {
+   "id": "libvirt-docs",
+   "title": "libvirt: The virtualization API",
+   "by": "libvirt 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://libvirt.org/",
+   "why": "VMware 없이 집에서 KVM 으로 가상화 클러스터 감을 잡을 때 — 우대 줄의 'Hyper-V or KVM'."
+  },
+  {
+   "id": "ibm-san",
+   "title": "Introduction to Storage Area Networks",
+   "by": "IBM Redbooks",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.redbooks.ibm.com/abstracts/sg245470.html",
+   "why": "블록 저장소·Fibre Channel·HBA·존(zoning)·다중 경로를 처음부터. 저장소 우대 줄과 사양서 줄의 HBA."
+  },
+  {
+   "id": "rhel-storage",
+   "title": "Managing storage devices (RHEL 9)",
+   "by": "Red Hat",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_storage_devices/index",
+   "why": "리눅스 서버 쪽에서 iSCSI·NVMe-oF·다중 경로·NFS 를 붙이는 법 — 저장소·진단 줄을 손으로 해 본다."
+  },
+  {
+   "id": "ontap-docs",
+   "title": "ONTAP 9 documentation",
+   "by": "NetApp",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.netapp.com/us-en/ontap/",
+   "why": "공고에 이름이 나온 NetApp 의 스냅숏·복제·NFS/SMB 설정 — 스냅숏·복제 우대 줄."
+  },
+  {
+   "id": "aws-dr",
+   "title": "Disaster Recovery of Workloads on AWS (백서)",
+   "by": "AWS",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+   "why": "RPO·RTO 와 백업·복제·대기 사이트의 단계를 그림으로. 클라우드 문서지만 사내 DR 설계 말을 익히기에 좋다 — 업무③."
+  },
+  {
+   "id": "how-linux-works",
+   "title": "How Linux Works, 3rd Edition",
+   "by": "Brian Ward · No Starch Press · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://nostarch.com/howlinuxworks3",
+   "why": "부팅·커널·장치·네트워크·디스크가 어떻게 맞물리나 — 자격요건의 리눅스 두 줄(커널 모듈·인터페이스)을 위한 바닥."
+  },
+  {
+   "id": "sysperf",
+   "title": "Systems Performance (2nd ed.)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "why": "CPU·메모리·디스크·네트워크 성능 분석의 정본. IOPS·지연·큐를 재는 법 — 진단 우대 줄과 사양서 줄."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "why": "'서버가 느리다'를 자원 × 사용률·포화·오류로 쪼개는 순서. 진단 줄의 첫 걸음."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (무료 웹판)",
+   "by": "Google · O'Reilly · 2016 (한국어판: 사이트 신뢰성 엔지니어링 · 제이펍 · 2018)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "토일 줄이기·감시·용량 계획 장 — 업무②③⑤와 감시 우대 줄의 말과 기준."
+  },
+  {
+   "id": "terraform-vsphere",
+   "title": "Terraform vSphere provider",
+   "by": "HashiCorp · Terraform Registry",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://registry.terraform.io/providers/vmware/vsphere/latest/docs",
+   "why": "vSphere VM 을 코드로 만드는 법 — 업무⑤와 자동화·Kubernetes 설치 우대 줄."
+  },
+  {
+   "id": "ansible-docs",
+   "title": "Ansible documentation",
+   "by": "Red Hat · Ansible 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.ansible.com/",
+   "why": "인벤토리·플레이북·롤로 여러 서버에 같은 설정·패치 — 자격요건 'via automation'과 자동화 우대 줄."
+  },
+  {
+   "id": "pyvmomi",
+   "title": "pyVmomi — VMware vSphere API Python Bindings",
+   "by": "VMware(GitHub)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/vmware/pyvmomi",
+   "why": "Python 으로 vCenter 에 붙어 VM·호스트 정보를 읽는 예제 모음 — 스크립트·REST 우대 줄."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 팀",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "공고가 Python·PowerShell 과 함께 든 Go 의 입문 — 작은 운영 도구를 단일 실행 파일로."
+  },
+  {
+   "id": "prometheus-docs",
+   "title": "Prometheus Overview",
+   "by": "Prometheus",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "why": "지표 모으기·질의·경보 규칙의 구조 — 감시·대시보드 우대 줄."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "Kubernetes 문서 · Production environment",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/docs/setup/production-environment/",
+   "why": "VM 위에 쿠버네티스를 설치·운영할 때 결정할 것들 — 컨테이너·Kubernetes 설치 우대 두 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스 서버 바닥",
+   "time": "2~3주",
+   "goal": "리눅스 서버를 설치하고 디스크·네트워크·방화벽·인증서·cgroups 를 직접 설정할 수 있다.",
+   "resources": [
+    "how-linux-works",
+    "use-method"
+   ],
+   "task": "VM 두 대에 리눅스를 깔고, 본딩한 네트워크·iptables 규칙·자체 서명 인증서를 붙인 웹 서버를 만든다. cgroups v2 로 한 프로세스의 메모리를 묶어 넘치면 무슨 일이 생기는지 기록한다."
+  },
+  {
+   "title": "가상화 클러스터 세우기",
+   "time": "2~4주",
+   "goal": "호스트 여러 대로 클러스터를 만들고 HA·라이브 이동·정비 모드를 설명하고 시연할 수 있다.",
+   "resources": [
+    "vsphere-docs",
+    "libvirt-docs"
+   ],
+   "task": "집 PC 에 중첩 가상화로 하이퍼바이저 호스트 3대(ESXi 평가판 또는 KVM)를 만들고, 공유 저장소 위 VM 을 다른 호스트로 켠 채 옮긴다. 호스트 하나를 강제로 꺼서 VM 이 다른 곳에서 다시 뜨는 시간을 잰다."
+  },
+  {
+   "title": "저장소 붙이고 되살리기",
+   "time": "2~3주",
+   "goal": "NFS·iSCSI 를 서버에 붙이고, 스냅숏·백업으로 지운 데이터를 되살릴 수 있다.",
+   "resources": [
+    "ibm-san",
+    "rhel-storage",
+    "ontap-docs",
+    "aws-dr"
+   ],
+   "task": "리눅스 VM 하나를 NFS 서버·iSCSI 대상으로 만들어 2단계 클러스터에 데이터스토어로 붙인다. 가상 업무 VM 의 파일을 지운 뒤 스냅숏·백업으로 되살리고, 걸린 시간과 잃은 데이터 양(RTO·RPO)을 표로 적는다."
+  },
+  {
+   "title": "코드로 만들고 숫자로 지키기",
+   "time": "3~4주",
+   "goal": "VM 만들기·설정·패치를 코드로 돌리고, 성능 문제를 지표로 찾아낸다.",
+   "resources": [
+    "terraform-vsphere",
+    "ansible-docs",
+    "pyvmomi",
+    "prometheus-docs",
+    "sysperf"
+   ],
+   "task": "Terraform 으로 VM 5대를 만들고 Ansible 로 설정·패치를 자동화한다. Prometheus·Grafana 로 CPU·디스크 지연 대시보드를 만들고, fio 로 한 VM 에 I/O 부하를 걸어 옆 VM 의 지연이 오르는 것을 그래프로 보이고 원인을 짧은 보고서로 쓴다."
+  },
+  {
+   "title": "운영 습관 (계속)",
+   "time": "계속",
+   "goal": "토일을 찾아 줄이고, 용량 계획과 장애 대응서를 쓸 수 있다.",
+   "resources": [
+    "sre-book",
+    "k8s-docs",
+    "go-tour"
+   ],
+   "task": "지금까지 손으로 한 일 목록을 만들어 가장 잦은 것 하나를 스크립트로 바꾸고, 클러스터 사용 추세로 'N+1 을 지키려면 언제 호스트를 더 사야 하나'를 계산한 한 쪽짜리 용량 계획서를 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "이 멤피스 공고에는 급여가 없다 — 같은 계열 호손 '가상화·저장소' 공고는 **기본급 연 $130,000~$175,000**, 같은 IT 부서 선임 SRE 는 Level 3 **$165,000~$265,000**",
+  "rows": [
+   {
+    "label": "이 공고 (Memphis, TN)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여·복리후생 문단이 없다 [1]"
+   },
+   {
+    "label": "IT Infrastructure Engineer, Virtualization & Storage (호손)",
+    "value": "연 $130,000 ~ $175,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사, 업무가 가장 가까운 자리(학사+3년, 저장소 경력 5년). 막대는 하한, 1달러 1,375원 가정 [3]"
+   },
+   {
+    "label": "Site Reliability Engineer (HPC, 호손) · Level 1",
+    "value": "연 $125,000 ~ $160,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사 인프라 SRE, Level 2 는 $145,000~$195,000. 막대는 Level 1 하한 [52]"
+   },
+   {
+    "label": "Sr. IT Site Reliability Engineer (호손) · Level 3",
+    "value": "연 $165,000 ~ $265,000",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 IT 부서 선임판. 막대는 하한 [53]"
+   }
+  ],
+  "how": "SpaceX 는 실제 직급과 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적습니다 [3]. 비교 줄은 급여 공개 의무가 있는 캘리포니아 공고라 테네시와 생활비·시장이 다르고 {추론}, 이 자리는 학사+1년부터 열려 있어 선임판보다 낮은 레벨에서 시작할 가능성이 큽니다 {추론}. 기본급 밖에 주식·장기 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [3]. 회사 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식·스톡옵션 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 회사 규정에 따른 유급 병가"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 멤피스 공고에는 복리후생 문단이 없어 [1], 같은 계열 호손 공고의 '보상과 복리후생' 문단(2026-12-16 확인)을 옮겼다 [3]. 테네시 근무자에게 같은 조건인지는 공고에 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceXAI Colossus I (멤피스)",
+  "address": "3231 Paul R. Lowry Road, Memphis, TN, USA",
+  "map_url": "https://map.naver.com/p/search/3231%20Paul%20R.%20Lowry%20Road%20Memphis%20TN",
+  "near": "옛 일렉트로룩스 공장 자리, 남부 멤피스 [7]",
+  "note": "공고 근무지는 'Memphis, TN' 뿐이다 [1]. 주소는 멤피스의 대표 시설인 Colossus I 건물(CoStar 보도)이다 [7]. 멤피스에는 Colossus II(Macrohard·Minihard)도 있어 [5] 이 팀 자리가 어느 건물인지는 확인하지 못했다 {추론}."
+ }
+}
