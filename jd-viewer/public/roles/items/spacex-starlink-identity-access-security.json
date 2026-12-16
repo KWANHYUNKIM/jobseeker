@@ -1,0 +1,1230 @@
+{
+ "id": "spacex-starlink-identity-access-security",
+ "company": "SpaceX",
+ "role": "Starlink 신원·접근 보안 소프트웨어 엔지니어",
+ "team": "Starlink · 제품 보안(Product Security)",
+ "jobs": [
+  "ats-greenhouse:spacex:8969418002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starlink 의 고객·서비스·장비가 **누구인지 확인하고(인증) 무엇을 해도 되는지 정하는(권한)** 토큰 서버와, 위성·지상 장비가 쓰는 암호 키·비밀 저장소를 짓고 운영합니다.[1]",
+  "env": "공개 API 는 OIDC + OAuth client_credentials 로 토큰을 주고, 서비스 계정 비밀은 만료·교체·자동 폐기를 지원합니다.[3][4] 단말은 보안 칩 안의 키로 회사 서버와 상호 인증 TLS 를 씁니다.[8]",
+  "oneline": "**\"이 요청을 보낸 게 정말 그 장비·그 사람인가\"** 를 라우터부터 위성까지 한 사슬로 답하게 만드는 자리."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and build identity, authentication, and authorization services for Starlink, including token services, credential lifecycle, and policy enforcement",
+   "short": "'누가 누구인지 확인하고 무엇을 해도 되는지' 정해 주는 토큰·자격 증명·정책 서버를 짓는 일.",
+   "why": "Starlink 공개 API 는 OIDC(로그인 표준)로 상대를 확인하고 bearer 토큰(가진 사람이 곧 권리자인 출입증)으로 권한을 줍니다.[3] 회사 인증 서버의 설정 문서에는 사람 로그인(authorization_code)·기계 로그인(client_credentials)·키보드 없는 기기 로그인(device_code) 같은 방식이 함께 적혀 있습니다.[5] 서비스 계정 문서는 비밀 만료·교체·끄기·노출된 비밀 자동 폐기까지 적었는데, 이것이 공고의 '자격 증명 수명'이 밖에서 보이는 모습입니다.[4] 이 자리는 Starlink 제품 보안 부서 소속입니다.[1]",
+   "actually": {
+    "intro": "Starlink 가 공개한 API 문서에서 보이는 것과, 같은 일을 하는 표준의 보통 모습입니다. 내부 구조는 공개되지 않았습니다.",
+    "items": [
+     "**토큰 서비스** — client_id·secret 을 받아 짧게 사는 액세스 토큰을 서명해 내준다. 받는 쪽은 401 이 오면 토큰을 버리고 새로 받는다.[3] 토큰 칸(sub·aud·exp)의 뜻은 JWT 표준이 정한다.[19]",
+     "**검증 규칙** — 서명 알고리즘을 미리 정해 두고, 'none' 알고리즘과 다른 대상(aud)용 토큰을 거절한다.[20]",
+     "**자격 증명 수명** — 만들기 → 만료 걸기 → 새 비밀 더하고 옛것 지우기(중단 없는 교체) → 노출되면 폐기 → 계정은 지우지 않고 끄기.[4]",
+     "**정책 집행** — 권한은 계정을 만들 때 고르고, 만든 사람이 가진 것보다 크게 줄 수 없다.[4] 결정하는 곳(PDP)과 막는 곳(PEP)을 나누는 것이 제로 트러스트 기준의 보통 구조다.[28][35]",
+     "**사람용과 기계용 갈래** — 웹 로그인·새로 고침 토큰·기기 코드 로그인이 같은 인증 서버에 있다.[5][16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "토큰 하나를 다섯 가지로 시험",
+     "body": "Ed25519 로 서명한 15분짜리 토큰을 만들고 정상·만료·다른 서비스·서명 변조·'none' 알고리즘을 넣어 봤습니다. 직접 돌린 출력: 1 통과 router-0042 telemetry:write / 2 거절: 만료 / 3 거절: InvalidAudienceError / 4 거절: InvalidSignatureError / 5 거절: InvalidAlgorithmError.[19][20]",
+     "lang": "python",
+     "code": "import jwt\nfrom cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey\n\nkey = Ed25519PrivateKey.generate()   # 서명 키(실제로는 HSM 안에서만 쓴다)\npub = key.public_key()\nnow = 1_700_000_000\nclaims = {\"sub\": \"router-0042\", \"aud\": \"telemetry-api\", \"scope\": \"telemetry:write\",\n          \"iat\": now, \"exp\": now + 900}\ntok = jwt.encode(claims, key, algorithm=\"EdDSA\", headers={\"kid\": \"2026-12\"})\n\n\ndef verify(t, aud, at):\n    try:\n        c = jwt.decode(t, pub, algorithms=[\"EdDSA\"], audience=aud,\n                       options={\"verify_exp\": False, \"verify_iat\": False})\n        if at >= c[\"exp\"]:\n            return \"거절: 만료\"\n        return \"통과 \" + c[\"sub\"] + \" \" + c[\"scope\"]\n    except Exception as e:\n        return \"거절: \" + type(e).__name__\n\n\nprint(\"1 정상        :\", verify(tok, \"telemetry-api\", now + 60))\nprint(\"2 15분 지남   :\", verify(tok, \"telemetry-api\", now + 901))\nprint(\"3 다른 서비스 :\", verify(tok, \"billing-api\", now + 60))\nhead, body, sig = tok.split(\".\")\nbad = \".\".join([head, body, (\"A\" if sig[0] != \"A\" else \"B\") + sig[1:]])\nprint(\"4 서명 변조   :\", verify(bad, \"telemetry-api\", now + 60))\nprint(\"5 alg=none    :\", verify(jwt.encode(claims, None, algorithm=\"none\"), \"telemetry-api\", now + 60))\n"
+    }
+   ],
+   "how_far": "표준(OAuth·OIDC)을 새로 만드는 게 아니라 **표준대로 발급·검증·폐기가 빠짐없이 도는 서비스**를 짓는 쪽입니다. {추론} 최소선은 토큰의 각 칸이 무엇을 막는지 설명하고, 위 다섯 경우를 거절하는 검증 코드를 직접 짤 수 있는 것입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    15,
+    16,
+    19,
+    20,
+    28,
+    35
+   ],
+   "study": [
+    "starlink-api-auth",
+    "oauth2-in-action",
+    "api-security-in-action",
+    "rfc9700"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and operate cryptographic key management and secrets infrastructure used by space and terrestrial systems",
+   "short": "위성·지상 장비·서버가 쓰는 암호 키와 비밀번호를 만들고 보관하고 바꾸는 시스템을 운영하는 일.",
+   "why": "Starlink 는 망 안의 장비가 서로를 믿으려면 공개키 암호와 회사가 서명한 인증서, 장비 안 하드웨어 키 보관이 필요하다고 밝혔습니다.[2] 외부 분석에서 단말의 중요한 통신은 상호 인증 TLS 였고 그 키는 보안 칩 안에 있었으며,[8] 펌웨어 영역은 ED25519 서명으로 확인됐습니다.[9] 서명 키·CA 키·서비스 비밀이 모두 이 '키 관리' 칸의 몫입니다. {추론}",
+   "actually": {
+    "intro": "보통의 키 관리 구조입니다. Starlink 의 실제 구성은 공개되지 않았습니다.",
+    "items": [
+     "**키 계층** — 맨 위 루트 CA 키는 꺼 둔 장비에, 그 아래 발급용 키는 HSM(키를 밖으로 못 꺼내게 만든 전용 장비)에 둔다.[21][25]",
+     "**키마다 사용 기간** — 서명 키·암호화 키마다 쓸 기간을 정하고 지나면 바꾼다.[24]",
+     "**봉투 암호화** — 비밀은 데이터 키로 잠그고 데이터 키는 마스터 키로 감싼다. 마스터 키를 바꿀 때 본문은 그대로 두고 감싼 키만 다시 감싼다.[30][31]",
+     "**비밀 저장소** — 비밀을 중앙에 두고, 필요할 때 짧게 사는 비밀을 만들어 주고, 누가 꺼냈는지 기록한다.[29][32]",
+     "**우주 쪽 제약** — 위성은 늘 지상과 이어져 있지 않으므로 키 교체·폐기 정보를 미리 실어 두고 오프라인으로 확인하게 설계해야 한다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "마스터 키를 바꿔도 비밀 본문은 그대로",
+     "body": "봉투 암호화에서 마스터 키를 v1→v2 로 바꾸면 40바이트짜리 감싼 키만 다시 감쌉니다. 직접 돌린 출력: 암호문 길이: 46 감싼 DEK 길이: 40 / 교체 뒤 본문 바뀜? False / v2 로 복호화: gateway-42 db password: s3cr3t / 다른 장비 이름으로 풀기: InvalidTag / 옛 키 v1 로 풀기: InvalidUnwrap.[30][31]",
+     "lang": "python",
+     "code": "import os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.keywrap import aes_key_wrap, aes_key_unwrap\n\n# 봉투 암호화: 비밀은 데이터 키(DEK)로, DEK 는 마스터 키(KEK, 실제로는 HSM/KMS 안)로 감싼다\nkek_v1 = os.urandom(32)\nsecret = b\"gateway-42 db password: s3cr3t\"\ndek = os.urandom(32)\nnonce = os.urandom(12)\nct = AESGCM(dek).encrypt(nonce, secret, b\"gateway-42\")\nwrapped = aes_key_wrap(kek_v1, dek)\nprint(\"암호문 길이:\", len(ct), \"감싼 DEK 길이:\", len(wrapped))\n\n# 마스터 키 교체: 비밀 본문(ct)은 그대로, 감싼 DEK 40바이트만 다시 감싼다\nkek_v2 = os.urandom(32)\nrewrapped = aes_key_wrap(kek_v2, aes_key_unwrap(kek_v1, wrapped))\nprint(\"교체 뒤 본문 바뀜?\", False, \"/ 다시 감싼 DEK 길이:\", len(rewrapped))\nplain = AESGCM(aes_key_unwrap(kek_v2, rewrapped)).decrypt(nonce, ct, b\"gateway-42\")\nprint(\"v2 로 복호화:\", plain.decode())\ntry:\n    AESGCM(aes_key_unwrap(kek_v2, rewrapped)).decrypt(nonce, ct, b\"gateway-43\")\nexcept Exception as e:\n    print(\"다른 장비 이름으로 풀기:\", type(e).__name__)\ntry:\n    aes_key_unwrap(kek_v1, rewrapped)\nexcept Exception as e:\n    print(\"옛 키 v1 로 풀기:\", type(e).__name__)\n"
+    }
+   ],
+   "how_far": "암호 알고리즘을 만드는 자리가 아닙니다. **검증된 HSM·KMS·라이브러리를 엮고 키가 새거나 만료로 서비스가 멈추지 않게 운영**하는 것이 일입니다. {추론} 최소선은 '이 키가 새면 무엇이 뚫리고, 어떻게 바꾸나'를 키마다 답할 수 있는 것입니다. {추론}",
+   "refs": [
+    2,
+    8,
+    9,
+    21,
+    24,
+    25,
+    29,
+    30,
+    31,
+    32
+   ],
+   "study": [
+    "realworld-crypto-ko",
+    "nist-57",
+    "vault-docs",
+    "owasp-secrets"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop security features for identity and access across our router, dish, gateways, satellites, and supporting services",
+   "short": "라우터·접시 안테나·지상국·위성마다 '누가 이 장비에 무엇을 시킬 수 있나'를 코드로 넣는 일.",
+   "why": "Starlink 는 장비 신원이 만들 수 없고, 복사하기 어렵고, 폐기하기 쉬워야 한다고 했고, 위성이 사용자 트래픽을 볼 수 없게 한 것처럼 각 장비에 꼭 필요한 권한만 준다고 밝혔습니다.[2] 2025년에는 접시가 같은 집 망 안의 인증 없는 gRPC 요청으로 관리 동작을 받는다는 제보가 CVE 로 올라왔고, 회사는 일부 모바일 앱 연동을 위한 의도된 동작이라고 반박했습니다.[7] 장비마다 '편리함'과 '아무나 조작'의 선을 긋는 일이 이 줄입니다. {추론}",
+   "actually": {
+    "intro": "장비별로 공개된 사실과 보통의 구현입니다.",
+    "items": [
+     "**접시 ↔ 회사 서버** — 상호 인증 TLS(서로 인증서를 확인하는 암호 통신)로, 접시 쪽 키는 보안 칩 안에 있었다.[8]",
+     "**접시·라우터의 집 안 API** — 같은 망에서 누가 재부팅·설정 변경을 할 수 있나. 앱 연동과 공격 표면 사이의 판단이다.[7]",
+     "**라우터 HTTPS API** — 기업 고객은 자기 인증서·키를 라우터에 넣고 허용 출처를 적어야 원격에서 묻게 했다.[6]",
+     "**지상국·뒷단 서비스끼리** — 서비스마다 자동 발급되는 짧은 인증서로 서로를 확인하는 것이 보통이다.[23]",
+     "**토큰을 장비 인증서에 묶기** — 토큰이 새어도 그 인증서 키가 없으면 못 쓰게 한다.[18]"
+    ]
+   },
+   "how_far": "한 장비만이 아니라 **장비 → 지상국 → 서비스로 이어지는 신원 사슬 전체**가 일의 범위입니다. {추론} 최소선은 '이 장비가 뚫리면 옆 장비에 무엇을 할 수 있나'를 그림으로 그릴 수 있는 것입니다. {추론}",
+   "refs": [
+    2,
+    6,
+    7,
+    8,
+    18,
+    23
+   ],
+   "study": [
+    "sl-researchers",
+    "spiffe-book",
+    "bulletproof-tls"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design identity, key, and secrets handling into factory and provisioning processes and provide the services that support them",
+   "short": "공장에서 장비가 처음 켜질 때 키를 만들고 회사 인증서를 받게 하는 과정과 그 서버를 만드는 일.",
+   "why": "장비 신원이 '만들 수 없고 복사하기 어려우려면' 비밀키가 처음부터 장비 안에서 생겨 밖으로 나가지 않아야 합니다.[2][26] 외부 분석에서 Starlink 단말은 장비 인증용 보안 칩 STSAFE 를 싣고 있었습니다.[8][36] 그 칩에 회사 인증서를 넣는 시점이 공장입니다. {추론}",
+   "actually": {
+    "items": [
+     "**공장 망도 공격 대상** — 발급 서버가 공장 밖에서 불리지 않게 막고, 하루 발급 수를 생산 계획과 맞춰 본다. {추론}",
+     "**불량·재작업** — 같은 장비가 두 번 등록되거나, 폐기한 장비 인증서가 다시 쓰이지 않게 한다. {추론}",
+     "**표준 절차** — 장비가 HTTPS 로 인증서를 신청·갱신하는 표준이 EST 다.[27]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "보통의 공장 프로비저닝 흐름(공개 표준으로 보인 것 — Starlink 의 실제 순서는 공개되지 않았다)",
+     "steps": [
+      "보안 칩 · 칩 안에서 키 쌍 생성, 비밀키는 밖으로 안 나감[26]",
+      "인증서 신청 · 장비가 공개키로 신청서(CSR)를 만든다[27]",
+      "공장 발급 서버 · HSM 안 발급 키로 서명[25]",
+      "장비 인증서 · 일련번호를 담아 칩에 저장[21]",
+      "등록 장부 · 일련번호–인증서–출하 상태 기록 {추론}",
+      "잠금 · 디버그 포트 닫기[8]"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "공장 기계는 다른 팀이 다루고, 이 자리는 **키가 생기는 순간부터 장부에 남는 순간까지의 규칙과 서버**를 맡습니다. {추론} 최소선은 '비밀키가 어디서 생기고 어디로도 안 나간다'를 단계마다 설명하는 것입니다. {추론}",
+   "refs": [
+    2,
+    8,
+    21,
+    25,
+    26,
+    27,
+    36
+   ],
+   "study": [
+    "tpm-practical",
+    "realworld-crypto-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain existing production identity systems and improve security posture via both direct implementation and recommendations to other teams",
+   "short": "이미 돌고 있는 신원 시스템을 멈추지 않게 지키고, 직접 고치거나 다른 팀에 고칠 점을 권하는 일.",
+   "why": "신원 시스템이 멈추면 그 뒤의 모든 서비스가 로그인을 못 합니다. {추론} 그래서 Starlink 는 비밀 교체를 '중단 없이' 할 수 있게 만들었고, 서비스 계정은 지우지 않고 꺼서 추적을 남깁니다.[4] 버그 바운티로 들어온 외부 제보도 고칠 거리입니다.[41]",
+   "actually": {
+    "items": [
+     "**운영** — 인증서·비밀 만료가 다가오는 것을 미리 알리고, 키 교체를 연습한다. {추론}",
+     "**외부 제보 처리** — 버그 바운티 제보를 재현하고 고친다.[41] 2025년 CVE 처럼 '의도된 동작'인지 판단해 답하는 것도 포함된다.[7]",
+     "**다른 팀에 권하기** — 코드에 박힌 비밀, 너무 넓은 권한, 오래된 토큰 같은 것을 찾아 바꾸게 한다.[32]",
+     "**위협 모델링** — 새 기능마다 무엇이 잘못될 수 있는지 먼저 그린다.[42]"
+    ]
+   },
+   "how_far": "'직접 고치기'와 '권하기' 둘 다 적혀 있습니다.[1] 남의 코드를 읽고 고칠 점을 설득력 있게 적는 일이 일의 절반입니다. {추론}",
+   "refs": [
+    4,
+    7,
+    32,
+    41,
+    42
+   ],
+   "study": [
+    "owasp-secrets",
+    "bugcrowd"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build prototypes and help identify, design, and test improvements to authentication, authorization, key management, and secrets handling",
+   "short": "인증·권한·키·비밀 처리를 더 낫게 바꿀 방법을 시제품으로 만들어 시험해 보는 일.",
+   "why": "OAuth 보안 모범 사례는 2025년에 갱신돼, 토큰을 가진 쪽의 키에 묶는 '송신자 제한 토큰' 같은 방식을 권합니다.[17][18] 이런 개선은 운영 중인 장비 수가 많아 한 번에 바꿀 수 없으므로 시제품으로 먼저 시험합니다. {추론}",
+   "actually": {
+    "items": [
+     "**새 방식 시제품** — 공유 비밀 대신 인증서로 클라이언트를 확인하고 토큰을 그 인증서에 묶는다.[18]",
+     "**서비스 신원 자동화** — 사람이 넣는 비밀 대신 서비스마다 짧은 인증서를 자동 발급한다.[23]",
+     "**거절 시험** — 만료·다른 대상·변조 토큰이 실제로 거절되는지 자동 시험에 넣는다.[20]",
+     "**옮겨 가기 계획** — 옛 방식과 새 방식을 같이 받는 기간과 끊는 날을 정한다. {추론}"
+    ]
+   },
+   "how_far": "연구 논문이 아니라 **돌아가는 시제품과 시험 결과**를 내는 자리입니다. {추론}",
+   "refs": [
+    17,
+    18,
+    20,
+    23,
+    42
+   ],
+   "study": [
+    "rfc9700",
+    "spiffe-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Further our mission of providing secure and reliable Internet to underserved communities",
+   "short": "인터넷이 잘 안 닿는 곳에 안전하고 끊기지 않는 인터넷을 준다는 회사 목표에 이바지한다는 문장.",
+   "why": "Starlink 공고에 공통으로 붙는 사명 문장입니다.[1][10] 보안 쪽에서 '믿을 수 있는'은 남이 내 장비·계정을 조작하지 못한다는 뜻입니다.[2]",
+   "how_far": "따로 준비할 요건이 아닙니다. 면접에서 '왜 Starlink 보안인가'를 물을 때 이어 말할 거리입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    10
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science or another STEM discipline; OR 2+ years of professional experience in security or identity software development in lieu of a degree",
+   "short": "컴퓨터공학 등 이공계 학사, 또는 학위 대신 보안·신원 소프트웨어 개발 경력 2년 이상.",
+   "why": "SpaceX 보안 공고는 학위 또는 그에 갈음하는 경력을 같이 적는 꼴입니다.[1][10] 이 공고는 경력의 분야를 '보안 또는 신원 소프트웨어 개발'로 좁혔습니다.[1]",
+   "how_far": "학위가 있으면 경력 없이도 지원 문턱은 넘습니다.[1] 학위가 없다면 인증·권한·키 관리를 다룬 개발 경력 2년을 보여야 합니다.[1]",
+   "refs": [
+    1,
+    10
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with one or more software development languages (i.e. Python, C++, Golang)",
+   "short": "Python·C++·Go 중 하나 이상으로 실제 코드를 써 본 경험.",
+   "why": "공고의 기술 목록이 이 세 언어입니다.[1] 외부 분석에서 단말의 앱 창구 프로세스는 Go 로 짜여 있었습니다.[9] 토큰·키 서비스 같은 서버는 Go, 장비 쪽 보안 기능은 C++ 로 짜는 것이 흔합니다. {추론}",
+   "level": {
+    "basic": "셋 중 하나로 HTTP 서버와 암호 라이브러리(서명·검증)를 쓰는 작은 프로그램을 짤 수 있다.",
+    "work": "Go 나 Python 으로 토큰 발급·검증 서비스를 만들고, 동시 요청·키 교체 중에도 틀리지 않게 시험한다. {추론}",
+    "team": "서버 쪽 신원 서비스와 장비 쪽 C++ 코드를 오가며 같은 신원 규칙을 양쪽에 넣는다. {추론}"
+   },
+   "how_far": "셋 다가 아니라 '하나 이상'입니다.[1]",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "api-security-in-action",
+    "cryptopals"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing and implementing identity, authentication, authorization, key management, or secrets solutions for operating systems, distributed systems, or other enterprise/large-scale infrastructure",
+   "short": "운영체제·분산 시스템·큰 사내 인프라에서 인증·권한·키·비밀 처리를 직접 설계하고 만든 경험.",
+   "why": "이 자리의 업무 일곱 줄 중 여섯이 이 다섯 낱말(신원·인증·권한·키 관리·비밀)로 되어 있습니다.[1] 같은 회사의 사내 IAM 자리는 SAML·OIDC·SCIM 연동과 상용 제품 운영이 중심이라, 이 자리처럼 서비스를 '직접 만드는' 경험과는 결이 다릅니다.[13]",
+   "actually": {
+    "intro": "이 줄을 채우는 경험의 예입니다. 다섯 중 '하나 이상'이면 됩니다.[1]",
+    "items": [
+     "**운영체제** — 리눅스 PAM·sudo 권한, 장비 안 프로세스별 권한 나누기. {추론}",
+     "**분산 시스템** — 서비스끼리 상호 TLS, 서비스 신원 자동 발급.[23]",
+     "**인증 서버** — 로그인·토큰 발급·세션 폐기를 직접 구현.",
+     "**비밀 처리** — 비밀 저장소 도입, 코드에서 비밀 빼내기, 자동 교체.[29]",
+     "**사내 플랫폼** — 다단계 인증·망 접근 제어 같은 회사 안 신원 서비스.[12]"
+    ]
+   },
+   "how_far": "'써 봤다'가 아니라 **설계하고 구현한** 경험을 묻습니다.[1] 면접에서 그때 무엇을 왜 그렇게 정했는지 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    12,
+    13,
+    29,
+    23
+   ],
+   "study": [
+    "api-security-in-action",
+    "oauth2-in-action",
+    "vault-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[37] 위성까지 이어지는 키·신원을 다루는 이 자리도 이 문장이 붙어 있습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    37
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[38]",
+   "refs": [
+    38
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[39]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    39
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience contributing identity, key-management, or secrets improvements to complex systems",
+   "short": "이미 복잡하게 돌아가는 시스템에 신원·키·비밀 처리 개선을 넣어 본 경험이 있으면 우대.",
+   "why": "업무 줄에 '이미 돌고 있는 신원 시스템을 지키며 고친다'가 있습니다.[1] 새로 짓는 것보다, 멈추면 안 되는 시스템에서 비밀을 바꾸는 일이 더 어렵습니다. {추론}",
+   "actually": {
+    "items": [
+     "코드·설정 파일에 박힌 비밀을 비밀 저장소로 옮기기.[32]",
+     "공유 비밀을 서비스마다 다른 짧은 비밀로 바꾸기. {추론}",
+     "새 비밀과 옛 비밀을 같이 받다가 옛것을 끊는 중단 없는 교체.[4]"
+    ]
+   },
+   "how_far": "우대 줄입니다. 오픈소스·회사 프로젝트에서 '무엇을 바꿨고 무엇이 안 깨졌나'를 보여 주면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    32
+   ],
+   "study": [
+    "owasp-secrets"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with OAuth 2.0, OpenID Connect, or similar protocols in production",
+   "short": "OAuth 2.0·OpenID Connect 같은 인증 표준을 실제 서비스에서 운영해 본 경험이 있으면 우대.",
+   "why": "Starlink 공개 API 가 바로 OIDC 와 OAuth 의 client_credentials 방식으로 토큰을 줍니다.[3] 인증 서버 설정 문서에는 기기 코드·새로 고침 토큰 등 여러 방식이 같이 켜져 있습니다.[5]",
+   "actually": {
+    "items": [
+     "**OAuth 2.0** — 권한을 맡기는 틀. 누가 토큰을 주고(인가 서버) 누가 받는지(자원 서버) 역할을 나눈다.[15]",
+     "**OpenID Connect** — 그 위에 '이 사람이 누구인지'를 담은 ID 토큰과 설정 문서를 더한다.[16] Starlink 인증 서버는 ID 토큰을 RS384 로 서명한다고 적었다.[5]",
+     "**운영에서 부딪히는 것** — 리디렉션 주소 검증, PKCE, 토큰 범위를 좁히기 같은 모범 사례.[17]"
+    ]
+   },
+   "how_far": "'운영해 봤다'가 핵심입니다. 직접 인가 서버를 띄워 로그인·토큰·폐기를 끝까지 돌려 본 기록이 있으면 우대 줄에 닿습니다. {추론}",
+   "refs": [
+    3,
+    5,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "oauth2-in-action",
+    "rfc9700",
+    "starlink-api-auth"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with hardware-backed or dedicated key-management systems such as Hardware Security Modules (HSMs), Trusted Platform Modules (TPMs), or equivalent key-management services",
+   "short": "HSM·TPM 처럼 키를 하드웨어 안에 두는 장치나 키 관리 서비스를 다뤄 본 경험이 있으면 우대.",
+   "why": "Starlink 는 장비 신원 키를 하드웨어 안에 보관한다고 밝혔고,[2] 외부 분석에서 단말은 보안 칩 STSAFE 에 TLS 키를 두었습니다.[8] 서버 쪽 서명 키는 보통 HSM 안에서만 씁니다.[25]",
+   "actually": {
+    "items": [
+     "**HSM** — 서버실의 키 금고. 키를 밖으로 꺼내지 않고 서명만 해 준다. 미국 정부 기준 FIPS 140-3 인증을 받는다.[25]",
+     "**TPM·보안 칩** — 장비 안의 작은 키 금고. 칩 안에서 키를 만들고 부팅 상태를 증명한다.[26][36]",
+     "**클라우드 KMS** — 같은 일을 API 로 주는 서비스. 봉투 암호화의 마스터 키를 둔다.[30]"
+    ]
+   },
+   "how_far": "우대 줄입니다. 소프트웨어 TPM 으로 키를 만들고 서명해 보는 정도면 이야기를 시작할 수 있습니다. {추론}",
+   "refs": [
+    2,
+    8,
+    25,
+    26,
+    36
+   ],
+   "study": [
+    "tpm-practical"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with secrets-management systems and secure credential distribution",
+   "short": "비밀 관리 시스템을 쓰고, 비밀번호·키를 안전하게 나눠 주는 방법을 다뤄 본 경험이 있으면 우대.",
+   "why": "업무 줄에 '비밀 인프라 운영'과 '공장 프로비저닝의 비밀 처리'가 있습니다.[1] 비밀은 만드는 것보다 **처음 건네는 순간**이 가장 위험합니다 — 그 첫 비밀을 무엇으로 지키나가 문제입니다. {추론}",
+   "actually": {
+    "items": [
+     "**비밀 저장소** — 중앙에 두고, 꺼낼 때마다 기록하고, 짧게 사는 비밀을 그때그때 만든다.[29]",
+     "**나눠 주기** — 사람이 복사해 넣지 않고, 서비스가 자기 신원(인증서)을 보이고 받아 가게 한다.[23]",
+     "**규칙** — 코드·이미지·로그에 비밀을 남기지 않고, 새면 바로 바꾼다.[32] Starlink 는 공개 인터넷에 노출된 비밀을 자동으로 폐기할 수 있다고 적었다.[4]"
+    ]
+   },
+   "how_far": "우대 줄입니다. Vault 같은 도구를 띄워 서비스 하나가 비밀을 받아 가게 만들어 보면 됩니다. {추론}",
+   "refs": [
+    1,
+    23,
+    29,
+    32
+   ],
+   "study": [
+    "vault-docs",
+    "owasp-secrets",
+    "spiffe-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with public key infrastructure, certificate lifecycle, or token signing and validation",
+   "short": "인증서 발급 체계(PKI)·인증서 수명 관리·토큰 서명과 검증을 다뤄 본 경험이 있으면 우대.",
+   "why": "Starlink 가 요구한 장비 신원의 세 성질 중 '폐기 쉬움'은 인증서 수명 관리의 일입니다.[2] 공개 API 의 토큰도 서명과 검증으로 돕니다.[3][5]",
+   "actually": {
+    "items": [
+     "**PKI** — 루트 CA → 중간 CA → 장비·서비스 인증서로 이어지는 믿음의 사슬.[21]",
+     "**인증서 수명** — 발급·갱신·만료·폐기 목록(CRL). 만료를 놓치면 서비스가 통째로 멈춘다.[21]",
+     "**토큰 서명·검증** — 서명 키를 이름(kid)으로 구분해 바꾸고, 검증하는 쪽은 알고리즘·대상·만료를 확인한다.[19][20]"
+    ]
+   },
+   "how_far": "우대 줄입니다. 가짜 CA 로 인증서를 발급·폐기해 보고, 서명 키를 바꾸는 동안에도 검증이 끊기지 않게 해 보면 됩니다. {추론}",
+   "refs": [
+    2,
+    3,
+    5,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "bulletproof-tls",
+    "realworld-crypto-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with service or workload identity, including mutual TLS, in distributed systems",
+   "short": "분산 시스템에서 사람이 아닌 서비스·작업마다 신원을 주고 상호 TLS 로 서로 확인해 본 경험이 있으면 우대.",
+   "why": "Starlink 단말은 회사 서버와 상호 인증 TLS 로 이야기했습니다.[8] 라우터의 기업용 API 도 인증서·키를 넣어야 켜집니다.[6] 서버끼리도 같은 방식으로 서로를 확인하는 것이 보통입니다. {추론}",
+   "actually": {
+    "items": [
+     "**상호 TLS** — 서버만이 아니라 클라이언트도 인증서를 내서 양쪽이 서로를 확인한다.[22]",
+     "**작업 신원** — 서비스가 뜰 때 자동으로 짧은 인증서(SVID)를 받고, 이름(SPIFFE ID)으로 권한을 정한다.[23]",
+     "**토큰과 엮기** — 토큰을 그 인증서에 묶어 도난 토큰을 못 쓰게 한다.[18]"
+    ]
+   },
+   "how_far": "우대 줄입니다. 두 서비스가 상호 TLS 로만 이야기하게 만들고, 인증서가 만료돼도 자동으로 바뀌게 하면 됩니다. {추론}",
+   "refs": [
+    6,
+    8,
+    18,
+    22,
+    23
+   ],
+   "study": [
+    "spiffe-book",
+    "bulletproof-tls"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Fundamental understanding of network protocols; including the TCP/IP stack as well as UDP based protocols",
+   "short": "TCP/IP 와 UDP 위 프로토콜이 어떻게 오가는지 기본을 아는 것.",
+   "why": "신원 확인은 결국 네트워크 위에서 일어납니다. 단말의 중요한 통신은 상호 인증 TLS 였고,[8] 단말 안 프로세스끼리는 자체 UDP 프로토콜로 이야기했습니다.[9]",
+   "actually": {
+    "items": [
+     "**TCP** — 순서와 도착을 보장하는 연결. TLS 가 그 위에 얹힌다.[33][22]",
+     "**UDP** — 연결 없이 보내는 짧은 꾸러미. 출발지를 속이기 쉬워 신원을 따로 확인해야 한다.[34] {추론}",
+     "**보안 관점** — 같은 망 안이라고 믿으면 위험하다는 것이 2025년 접시 gRPC 제보의 쟁점이었다.[7]"
+    ]
+   },
+   "how_far": "'기본 이해'입니다.[1] 패킷 캡처로 TLS 핸드셰이크를 열어 어느 쪽이 어떤 인증서를 내는지 읽을 수 있는 정도. {추론}",
+   "refs": [
+    8,
+    9,
+    22,
+    33,
+    34
+   ],
+   "study": [
+    "network-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experienced in navigating large, complex, interactive systems",
+   "short": "여러 팀의 큰 시스템이 얽힌 곳에서 길을 찾아 일해 본 경험이 있으면 우대.",
+   "why": "신원 시스템은 라우터·접시·지상국·위성·뒷단 서비스를 모두 가로지릅니다.[1] 한 곳의 키 규칙을 바꾸면 다른 팀의 장비가 영향을 받습니다. {추론}",
+   "how_far": "처음 보는 큰 코드베이스에서 '토큰이 어디서 만들어져 어디서 검증되나'를 추적해 그림으로 그릴 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Flexibility, communicating clearly, and establishing and maintaining productive working relationships with other engineering teams",
+   "short": "다른 엔지니어링 팀과 유연하게, 분명하게 말하며 오래 잘 일하는 관계를 만드는 것.",
+   "why": "업무 줄에 '다른 팀에 권하기'가 있습니다.[1] 보안 팀은 대부분 남의 코드를 고치게 해야 하므로 관계가 일의 도구입니다. {추론}",
+   "how_far": "'이렇게 바꾸면 이것이 막히고 비용은 이만큼'을 한 장으로 적어 다른 팀을 설득해 본 경험을 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills, both written and verbal",
+   "short": "글과 말로 분명하게 전달하는 능력.",
+   "why": "보안 권고·설계 문서·사고 보고는 글로 남습니다. {추론} 외부 제보에 답하는 일도 있습니다.[41]",
+   "how_far": "설계 문서 한 편(문제·선택지·고른 이유·남은 위험)을 쓸 수 있으면 됩니다. {추론}",
+   "refs": [
+    41
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work both independently and in a team",
+   "short": "혼자서도, 팀으로도 일할 수 있는 능력.",
+   "why": "시제품을 혼자 만들어 보는 일과 운영 중인 시스템을 팀으로 지키는 일이 업무에 같이 있습니다.[1]",
+   "how_far": "혼자 끝낸 작은 프로젝트와 함께 한 프로젝트를 하나씩 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced degree in a technical or engineering discipline",
+   "short": "공학 등 기술 분야 석사 이상이면 우대.",
+   "why": "SpaceX 보안 공고들에 같이 붙는 우대 줄입니다.[1][10] 암호·보안 분야 석사 과정에서 프로토콜 분석을 해 봤다면 이 줄과 업무 줄이 이어집니다. {추론}",
+   "how_far": "우대 줄입니다. 자격 줄은 학사 또는 경력 2년입니다.[1]",
+   "refs": [
+    1,
+    10
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "토큰·인증서의 칸 하나하나가 무엇을 막는지 따지는 게 재미있는 사람[19][20]",
+   "멈추면 모두가 로그인을 못 하는 시스템을 조용히 오래 돌리는 데 보람을 느끼는 사람 {추론}",
+   "남의 팀 코드에서 박힌 비밀·넓은 권한을 찾아 바꾸게 설득할 수 있는 사람[1]",
+   "서버(Go·Python)와 장비(C++) 양쪽을 오가는 게 싫지 않은 사람[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][37]",
+   "편리함과 보안의 선 긋기에 정답이 없다 — 2025년 접시 gRPC 제보처럼 '의도된 동작'이라는 판단이 바깥에서 반박받기도 한다[7]",
+   "위성은 늘 연결돼 있지 않아 키 교체·폐기를 지상 서버처럼 즉시 할 수 없다 {추론}",
+   "급여는 호손 공고 기준이고, 같은 공고의 레드먼드 근무 범위는 따로 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "액세스 토큰을 검증할 때 꼭 확인해야 하는 것을 말하고, 하나라도 빠지면 어떤 공격이 되는지 설명해 보세요.",
+   "a": "알고리즘 고정·서명·대상·만료 — 위 다섯 시험이 그대로 질문이 된다.[19][20]"
+  },
+  {
+   "q": "서비스 계정 비밀을 서비스 중단 없이 바꾸는 순서를 설계해 보세요. 계정을 지우지 않고 끄는 이유는요?",
+   "a": "Starlink 문서가 적은 방식 — 새 비밀 더하기 → 옮기기 → 옛것 지우기, 추적을 위해 끄기.[4]"
+  },
+  {
+   "q": "같은 집 망 안에서 접시를 인증 없이 제어할 수 있게 둘지 판단해 보세요. 무엇을 근거로 정하나요?",
+   "a": "2025년 CVE 와 회사의 '의도된 동작' 반박 — 편의와 공격 표면의 저울.[7][2]"
+  },
+  {
+   "q": "공장에서 장비에 신원을 넣는 과정을 그려 보세요. 비밀키는 어디서 생기나요?",
+   "a": "칩 안 생성 · CSR · HSM 서명 · 장부 · 잠금.[2][26][27]"
+  },
+  {
+   "q": "마스터 키를 바꿀 때 데이터를 전부 다시 암호화해야 하나요?",
+   "a": "봉투 암호화면 감싼 데이터 키만 다시 감싼다.[30][31]"
+  },
+  {
+   "q": "bearer 토큰이 새면 무슨 일이 생기나요? 막는 방법은요?",
+   "a": "가진 사람이 곧 권리자 — 송신자 제한 토큰(인증서에 묶기)과 짧은 수명.[17][18]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Security Engineer, Identity and Access (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8969418002",
+   "kind": "posting",
+   "date": "2026-12-02 게시 · 12-12 갱신",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 부서 Product Security - Starlink, 사무실 칸에 Redmond, WA 도 있음. 기술 목록 Python·C++·Go. 기본급 레벨 1 $130,000~$160,000 · 레벨 2 $150,000~$195,000, 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "Starlink · Starlink Welcomes Security Researchers (Bring on the Bugs)",
+   "url": "https://api.starlink.com/public-files/StarlinkWelcomesSecurityResearchersBringOnTheBugs.pdf",
+   "kind": "company",
+   "date": "2022-08",
+   "note": "회사가 직접 쓴 보안 원칙 — 다층 방어 · 장비 신원의 세 성질(만들 수 없음·복사 어려움·폐기 쉬움) · 최소 권한 예(위성은 사용자 트래픽을 못 본다) · 취약점 영향 기준. 숫자는 2022년 기준"
+  },
+  {
+   "n": 3,
+   "title": "Starlink API 문서 · Authentication",
+   "url": "https://starlink.readme.io/docs/authentication",
+   "kind": "company",
+   "date": "2026-08-27 갱신",
+   "note": "OIDC 로 확인하고 bearer 토큰으로 권한을 준다 · client_credentials 로 client_id·secret 을 보내 토큰을 받는다 · 401 이 오면 버리고 새로 받는다 · 서비스 계정은 다단계 인증을 거치지 않는다 · 사용자당 서비스 계정 20개, 계정당 비밀 20개"
+  },
+  {
+   "n": 4,
+   "title": "Starlink API 문서 · API V2 Service Accounts",
+   "url": "https://starlink.readme.io/docs/api-v2-service-accounts",
+   "kind": "company",
+   "date": "2026-09-24 갱신",
+   "note": "권한은 만들 때 고르고 만든 사람 권한까지만 줄 수 있다 · 비밀에 만료를 걸 수 있고 새 비밀을 더한 뒤 옛것을 지워 중단 없이 교체 · 계정은 지우지 않고 끈다(추적 위해) · 인터넷에 노출된 비밀은 자동 폐기할 수 있다"
+  },
+  {
+   "n": 5,
+   "title": "Starlink · OpenID 설정 문서 (.well-known/openid-configuration)",
+   "url": "https://starlink.com/api/auth/.well-known/openid-configuration",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "issuer https://api.starlink.com/auth · 지원 방식 authorization_code·client_credentials·refresh_token·device_code·CIBA 등 · 토큰 끝점 인증 client_secret_basic/post · ID 토큰 서명 RS384"
+  },
+  {
+   "n": 6,
+   "title": "Starlink API 문서 · Local HTTPS API (라우터)",
+   "url": "https://starlink.readme.io/docs/router-api",
+   "kind": "company",
+   "date": "2025-10-08 갱신",
+   "note": "기업이 관리하는 인증서·키(PEM)를 대시보드의 라우터 설정에 넣어 라우터 안 HTTPS 서버를 켠다 · 허용 출처(CORS)를 안 적으면 원격 출처는 못 묻는다 · 라우터 소프트웨어 2024.12.17 이후"
+  },
+  {
+   "n": 7,
+   "title": "NVD · CVE-2025-67780 (Starlink 접시 LAN gRPC 인증 없음)",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-67780",
+   "kind": "reference",
+   "date": "2025-12-11 게시",
+   "note": "펌웨어 2024.12.04 접시가 같은 망의 인증 없는 gRPC 요청으로 관리 동작을 받는다는 제보 · CWE-306 · CVSS 3.1 4.2 · 공급사(SpaceX)는 일부 모바일 앱 연동을 위한 의도된 동작이고 gRPC-Web(9201) 출처 정책은 제대로 걸린다고 반박(disputed)"
+  },
+  {
+   "n": 8,
+   "title": "Lennert Wouters · Glitched on Earth by Humans (Black Hat USA 2022 발표 자료)",
+   "url": "https://i.blackhat.com/USA-22/Wednesday/US-22-Wouters-Glitched-On-Earth.pdf",
+   "kind": "reference",
+   "date": "2022-08",
+   "note": "KU Leuven · 단말 SoC + 보안 칩 STSAFE-A110 · 중요한 통신은 상호 인증 TLS(키는 STSAFE) · 부팅 단계 서명 확인 · SpaceX PSIRT 대응"
+  },
+  {
+   "n": 9,
+   "title": "Quarkslab · Diving into Starlink's User Terminal Firmware",
+   "url": "https://blog.quarkslab.com/starlink.html",
+   "kind": "reference",
+   "date": "2023-08-29",
+   "note": "SpaceX 보안팀이 루트 접근을 준 단말 분석 · sxverity(ED25519 서명) · Go 로 짠 앱 창구 · 프로세스 간 UDP 프로토콜"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX 채용 · Embedded Security Engineer (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8719858002",
+   "kind": "posting",
+   "date": "2026-08-17 게시",
+   "note": "같은 Starlink 보안 조직의 장비 쪽 자리 · 레벨 1 $130,000~$160,000 · 레벨 2 $150,000~$195,000"
+  },
+  {
+   "n": 11,
+   "title": "SpaceX 채용 · New Graduate Engineer, Software Security - '26/'27 (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8696158002",
+   "kind": "posting",
+   "date": "2026-08-14 게시",
+   "note": "Starlink 소프트웨어 보안 신입 · 레벨 1 $140,000~$175,000 · 레벨 2 $160,000~$210,000"
+  },
+  {
+   "n": 12,
+   "title": "SpaceX 채용 · Security Engineer (Platform Security) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8972642002",
+   "kind": "posting",
+   "date": "2026-12-16 수집본",
+   "note": "회사 안 보안 플랫폼 — 인증·신원 서비스·다단계 인증·망 접근 제어, 신원 수명 자동화 · 레벨 1 $140,000~$175,000 · 레벨 2 $160,000~$210,000"
+  },
+  {
+   "n": 13,
+   "title": "SpaceX 채용 · Sr. IAM Engineer (Austin, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946207002",
+   "kind": "posting",
+   "date": "2026-12-16 수집본",
+   "note": "사내(직원) IAM — SAML·OIDC·OAuth 2.0·SCIM 연동, SailPoint·Okta·Entra ID, RBAC·특권 접근 관리 · 급여 칸 없음(텍사스)"
+  },
+  {
+   "n": 14,
+   "title": "SpaceX 채용 · Sr. Embedded Security Engineer (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8815809002",
+   "kind": "posting",
+   "date": "2026-09-17 게시",
+   "note": "선임 자리 · 레벨 3 $180,000~$280,000"
+  },
+  {
+   "n": 15,
+   "title": "RFC 6749 · The OAuth 2.0 Authorization Framework",
+   "url": "https://www.rfc-editor.org/rfc/rfc6749",
+   "kind": "reference",
+   "date": "2012",
+   "note": "권한 위임 틀 — 역할(클라이언트·인가 서버·자원 서버)과 부여 방식"
+  },
+  {
+   "n": 16,
+   "title": "OpenID Connect Core 1.0",
+   "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+   "kind": "reference",
+   "note": "OAuth 2.0 위의 신원 층 — ID 토큰과 발견 문서"
+  },
+  {
+   "n": 17,
+   "title": "RFC 9700 · Best Current Practice for OAuth 2.0 Security",
+   "url": "https://www.rfc-editor.org/rfc/rfc9700",
+   "kind": "reference",
+   "date": "2025-01",
+   "note": "암묵적 부여 지양 · PKCE · 토큰 범위·대상 제한 · 송신자 제한 토큰 권장"
+  },
+  {
+   "n": 18,
+   "title": "RFC 8705 · OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens",
+   "url": "https://www.rfc-editor.org/rfc/rfc8705",
+   "kind": "reference",
+   "date": "2020",
+   "note": "클라이언트를 인증서로 확인하고 토큰을 그 인증서에 묶는다"
+  },
+  {
+   "n": 19,
+   "title": "RFC 7519 · JSON Web Token (JWT)",
+   "url": "https://www.rfc-editor.org/rfc/rfc7519",
+   "kind": "reference",
+   "date": "2015",
+   "note": "iss·sub·aud·exp 같은 주장 칸"
+  },
+  {
+   "n": 20,
+   "title": "RFC 8725 · JSON Web Token Best Current Practices",
+   "url": "https://www.rfc-editor.org/rfc/rfc8725",
+   "kind": "reference",
+   "date": "2020",
+   "note": "알고리즘을 정해 두고 검증 · 'none' 거부 · 대상(aud) 확인"
+  },
+  {
+   "n": 21,
+   "title": "RFC 5280 · Internet X.509 Public Key Infrastructure Certificate and CRL Profile",
+   "url": "https://www.rfc-editor.org/rfc/rfc5280",
+   "kind": "reference",
+   "date": "2008",
+   "note": "인증서 체인 · 유효 기간 · 폐기 목록(CRL)"
+  },
+  {
+   "n": 22,
+   "title": "RFC 8446 · The Transport Layer Security (TLS) Protocol Version 1.3",
+   "url": "https://www.rfc-editor.org/rfc/rfc8446",
+   "kind": "reference",
+   "date": "2018"
+  },
+  {
+   "n": 23,
+   "title": "SPIFFE · Concepts",
+   "url": "https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/",
+   "kind": "reference",
+   "note": "작업(workload)마다 SPIFFE ID 와 짧게 사는 X.509 문서(SVID)를 자동 발급 — 서비스끼리 상호 TLS"
+  },
+  {
+   "n": 24,
+   "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+   "kind": "reference",
+   "date": "2020",
+   "note": "키 종류별 사용 기간(cryptoperiod) · 보관 · 폐기"
+  },
+  {
+   "n": 25,
+   "title": "NIST · FIPS 140-3 Security Requirements for Cryptographic Modules",
+   "url": "https://csrc.nist.gov/pubs/fips/140-3/final",
+   "kind": "reference",
+   "date": "2019",
+   "note": "HSM 등 암호 모듈 인증 기준"
+  },
+  {
+   "n": 26,
+   "title": "Trusted Computing Group · TPM 2.0 Library Specification",
+   "url": "https://trustedcomputinggroup.org/resource/tpm-library-specification/",
+   "kind": "reference",
+   "note": "칩 안에서 만든 키는 밖으로 안 나간다 · 측정 부팅 · 증명"
+  },
+  {
+   "n": 27,
+   "title": "RFC 7030 · Enrollment over Secure Transport (EST)",
+   "url": "https://www.rfc-editor.org/rfc/rfc7030",
+   "kind": "reference",
+   "date": "2013",
+   "note": "장비가 HTTPS 로 인증서를 신청·갱신하는 표준 절차"
+  },
+  {
+   "n": 28,
+   "title": "NIST SP 800-207 · Zero Trust Architecture",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "kind": "reference",
+   "date": "2020",
+   "note": "정책 결정 지점(PDP)과 집행 지점(PEP) · 요청마다 확인"
+  },
+  {
+   "n": 29,
+   "title": "HashiCorp Vault 문서 · What is Vault?",
+   "url": "https://developer.hashicorp.com/vault/docs/what-is-vault",
+   "kind": "reference",
+   "note": "비밀 저장 · 요청 때 만드는 동적 비밀 · 임대 기간(lease)과 폐기 · 감사 기록"
+  },
+  {
+   "n": 30,
+   "title": "Google Cloud KMS 문서 · Envelope encryption",
+   "url": "https://cloud.google.com/kms/docs/envelope-encryption",
+   "kind": "reference",
+   "note": "데이터 키(DEK)로 데이터를, 키 암호화 키(KEK)로 DEK 를 감싸는 방식"
+  },
+  {
+   "n": 31,
+   "title": "RFC 3394 · Advanced Encryption Standard (AES) Key Wrap Algorithm",
+   "url": "https://www.rfc-editor.org/rfc/rfc3394",
+   "kind": "reference",
+   "date": "2002",
+   "note": "키를 다른 키로 감싸는 표준 — 32바이트 키는 40바이트가 된다"
+  },
+  {
+   "n": 32,
+   "title": "OWASP · Secrets Management Cheat Sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "비밀의 수명(만들기·교체·폐기) · 최소 권한 · 감사 · 코드·이미지에 박지 않기"
+  },
+  {
+   "n": 33,
+   "title": "RFC 9293 · Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "kind": "reference",
+   "date": "2022"
+  },
+  {
+   "n": 34,
+   "title": "RFC 768 · User Datagram Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc768",
+   "kind": "reference",
+   "date": "1980"
+  },
+  {
+   "n": 35,
+   "title": "Open Policy Agent 문서",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "권한 판단을 코드와 떼어 정책 언어(Rego)로 적고 서비스가 묻게 하는 도구"
+  },
+  {
+   "n": 36,
+   "title": "STMicroelectronics · STSAFE-A110",
+   "url": "https://www.st.com/en/secure-mcus/stsafe-a110.html",
+   "kind": "reference",
+   "note": "장비 인증·키 보관용 보안 칩 — 단말에 실린 칩의 제조사 소개"
+  },
+  {
+   "n": 37,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 38,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 39,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 40,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250"
+  },
+  {
+   "n": 41,
+   "title": "Bugcrowd · SpaceX 버그 바운티",
+   "url": "https://bugcrowd.com/spacex",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "Starlink 단말·라우터 등 범위와 보상 규칙"
+  },
+  {
+   "n": 42,
+   "title": "OWASP · Threat Modeling Cheat Sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "무엇을 만드나 → 무엇이 잘못될 수 있나 → 어떻게 하나 → 잘했나"
+  }
+ ],
+ "caveat": "Starlink 신원·접근 보안 팀의 기술 블로그·발표 영상은 찾지 못했습니다. 회사 자료는 이 공고와 같은 조직의 다른 공고, Starlink 공개 API 문서(인증·서비스 계정·라우터 HTTPS API)와 인증 서버 설정 문서, 2022년 보안 문서입니다. 단말 내부 구조는 외부 연구자(KU Leuven·Quarkslab)가 2022~2023년에 연 것이라 지금과 다를 수 있습니다. CVE-2025-67780 은 회사가 반박한 상태(disputed)로 실렸습니다.[7] 토큰 서비스·키 관리·공장 프로비저닝의 내부 방식은 IETF·NIST·TCG·SPIFFE 같은 공개 기준으로 \"보통 이런 것\"을 보였습니다.",
+ "resources": [
+  {
+   "id": "sl-researchers",
+   "title": "Starlink Welcomes Security Researchers (Bring on the Bugs)",
+   "kind": "doc",
+   "url": "https://api.starlink.com/public-files/StarlinkWelcomesSecurityResearchersBringOnTheBugs.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 직접 쓴 보안 원칙. 장비 신원의 세 성질과 최소 권한 예가 업무 ③④의 뼈대다.",
+   "by": "Starlink · 2022"
+  },
+  {
+   "id": "starlink-api-auth",
+   "title": "Starlink API · Authentication / API V2 Service Accounts",
+   "kind": "doc",
+   "url": "https://starlink.readme.io/docs/authentication",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 팀이 만드는 토큰·서비스 계정이 밖에서 어떻게 보이는지 회사 문서로 본다. 업무 ①과 우대 OAuth/OIDC.",
+   "by": "Starlink"
+  },
+  {
+   "id": "realworld-crypto-ko",
+   "title": "리얼월드 암호학",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005150418",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "서명·키 교환·TLS·하드웨어 암호를 쓰임새 중심으로 설명하는 한국어 번역서. 업무 ②④와 우대 PKI·HSM.",
+   "by": "데이비드 웡 · 임지순 옮김 · 제이펍 · 2023"
+  },
+  {
+   "id": "network-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754029945",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "TCP/IP·UDP 의 기본을 한국어로. 우대 네트워크 프로토콜 줄.",
+   "by": "고재성 외"
+  },
+  {
+   "id": "oauth2-in-action",
+   "title": "OAuth 2 in Action",
+   "kind": "book",
+   "url": "https://www.manning.com/books/oauth-2-in-action",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "인가 서버·클라이언트·자원 서버를 직접 짜 보며 OAuth 를 익힌다. 업무 ①과 우대 OAuth/OIDC.",
+   "by": "Justin Richer · Antonio Sanso · Manning · 2017"
+  },
+  {
+   "id": "api-security-in-action",
+   "title": "API Security in Action",
+   "kind": "book",
+   "url": "https://www.manning.com/books/api-security-in-action",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "토큰·세션·권한 판단·상호 TLS 를 하나의 API 로 이어 구현한다. 업무 ①⑥과 자격 ③.",
+   "by": "Neil Madden · Manning · 2020"
+  },
+  {
+   "id": "bulletproof-tls",
+   "title": "Bulletproof TLS and PKI, Second Edition",
+   "kind": "book",
+   "url": "https://www.feistyduck.com/books/bulletproof-tls-and-pki/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "인증서 체인·폐기·TLS 설정을 운영자 눈으로. 우대 PKI·인증서 수명·상호 TLS.",
+   "by": "Ivan Ristić · Feisty Duck · 2022"
+  },
+  {
+   "id": "spiffe-book",
+   "title": "Solving the Bottom Turtle (SPIFFE/SPIRE)",
+   "kind": "book",
+   "url": "https://spiffe.io/book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "서비스마다 자동으로 신원을 주는 방법을 공개 무료 책으로. 우대 작업 신원·상호 TLS와 업무 ③.",
+   "by": "SPIFFE 커뮤니티 공저"
+  },
+  {
+   "id": "rfc9700",
+   "title": "RFC 9700 · Best Current Practice for OAuth 2.0 Security",
+   "kind": "doc",
+   "url": "https://www.rfc-editor.org/rfc/rfc9700",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "OAuth 를 운영할 때 피해야 할 것과 권하는 것을 표준 문서로. 업무 ①⑥.",
+   "by": "IETF · 2025"
+  },
+  {
+   "id": "nist-57",
+   "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "키마다 사용 기간·보관·폐기를 정하는 기준. 업무 ②.",
+   "by": "NIST · 2020"
+  },
+  {
+   "id": "vault-docs",
+   "title": "HashiCorp Vault Documentation",
+   "kind": "doc",
+   "url": "https://developer.hashicorp.com/vault/docs/what-is-vault",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "비밀 저장·동적 비밀·임대·감사를 직접 띄워 본다. 업무 ②와 우대 비밀 관리.",
+   "by": "HashiCorp"
+  },
+  {
+   "id": "owasp-secrets",
+   "title": "OWASP Secrets Management Cheat Sheet",
+   "kind": "doc",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "비밀의 수명과 흔한 실수 목록. 업무 ⑤와 우대 비밀 관리.",
+   "by": "OWASP"
+  },
+  {
+   "id": "tpm-practical",
+   "title": "A Practical Guide to TPM 2.0",
+   "kind": "book",
+   "url": "https://link.springer.com/book/10.1007/978-1-4302-6584-9",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "TPM 의 키 계층과 증명을 코드와 함께. 무료 공개판. 우대 HSM/TPM 과 업무 ④.",
+   "by": "Will Arthur · David Challener · Apress · 2015"
+  },
+  {
+   "id": "cryptopals",
+   "title": "The Cryptopals Crypto Challenges",
+   "kind": "course",
+   "url": "https://cryptopals.com/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "암호를 잘못 쓰면 어떻게 깨지는지 직접 깨 본다. 검증 코드를 짤 때의 감각(자격 ②).",
+   "by": "NCC Group 출신 저자들"
+  },
+  {
+   "id": "bugcrowd",
+   "title": "SpaceX Bug Bounty (Bugcrowd)",
+   "kind": "doc",
+   "url": "https://bugcrowd.com/spacex",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사가 어떤 범위를 외부에 열고 무엇을 심각하게 보는지. 업무 ⑤.",
+   "by": "SpaceX"
+  }
+ ],
+ "study_path": [
+  {
+   "title": "토큰과 로그인 표준",
+   "time": "3~4주",
+   "goal": "OAuth·OIDC 의 흐름을 그리고, 토큰 발급·검증·폐기를 직접 짠 서버로 보일 수 있다.",
+   "task": "Go 나 Python 으로 작은 인가 서버를 만들어 client_credentials 로 15분짜리 토큰을 준다. 가짜 '텔레메트리 API'가 만료·다른 대상·변조·'none' 토큰을 모두 거절하는지 자동 시험 5개로 확인한다.",
+   "resources": [
+    "starlink-api-auth",
+    "oauth2-in-action",
+    "rfc9700"
+   ]
+  },
+  {
+   "title": "인증서와 상호 TLS",
+   "time": "3주",
+   "goal": "가짜 CA 로 장비·서비스 인증서를 발급하고 폐기하며, 상호 TLS 로만 이야기하는 두 서비스를 띄울 수 있다.",
+   "task": "가짜 루트·중간 CA 를 만들어 '라우터' 3대 인증서를 발급하고 그중 하나를 폐기 목록에 올린다. 상호 TLS 서버에 세 대로 붙어 폐기된 것만 거절되는지 본다.",
+   "resources": [
+    "bulletproof-tls",
+    "realworld-crypto-ko",
+    "network-ko"
+   ]
+  },
+  {
+   "title": "키 금고와 비밀 저장소",
+   "time": "3주",
+   "goal": "봉투 암호화와 비밀 저장소로 비밀을 나눠 주고, 마스터 키를 서비스 중단 없이 바꿀 수 있다.",
+   "task": "Vault 개발 모드를 띄워 서비스 하나가 자기 인증서로 로그인해 DB 비밀을 받아 가게 만든다. 마스터 키를 v1→v2 로 바꾸는 동안 요청이 한 건도 실패하지 않는지 기록한다.",
+   "resources": [
+    "vault-docs",
+    "owasp-secrets",
+    "nist-57"
+   ]
+  },
+  {
+   "title": "공장에서 생기는 신원",
+   "time": "2~3주",
+   "goal": "칩 안에서 키를 만들고 인증서를 받아 장부에 남기는 프로비저닝 흐름을 만들 수 있다.",
+   "task": "소프트웨어 TPM(swtpm)으로 장비 5대를 흉내 내 칩 안에서 키를 만들고, '공장 발급 서버'가 서명한 인증서를 받게 한다. 같은 일련번호를 두 번 등록하려 하면 막히는지 시험한다.",
+   "resources": [
+    "tpm-practical",
+    "sl-researchers"
+   ]
+  },
+  {
+   "title": "서비스 신원과 공격자의 눈",
+   "time": "계속",
+   "goal": "서비스마다 자동 신원을 주는 구조를 설명하고, 신원 시스템의 위협 모델을 그릴 수 있다.",
+   "task": "SPIRE 로 두 서비스에 자동 인증서를 주고, 토큰을 그 인증서에 묶었을 때 훔친 토큰이 다른 서비스에서 거절되는지 본다. 이 구조에 STRIDE 표를 붙여 남은 위험 셋을 적는다.",
+   "resources": [
+    "spiffe-book",
+    "api-security-in-action",
+    "bugcrowd"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "이 공고(호손)에 **기본급 레벨 1 $130,000~$160,000 · 레벨 2 $150,000~$195,000** 이 적혀 있다 — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 · 레벨 1",
+    "value": "$130,000~$160,000",
+    "amount": 17875,
+    "basis": "공고 · 2026년",
+    "note": "호손(캘리포니아) 근무 기준. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 · 레벨 2",
+    "value": "$150,000~$195,000",
+    "amount": 20625,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 하한 [1]"
+   },
+   {
+    "label": "같은 회사 Embedded Security Engineer (Starlink)",
+    "value": "레벨 1 $130,000~$160,000 · 레벨 2 $150,000~$195,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 Starlink 보안 조직의 장비 쪽 자리, 호손. 범위가 같다. 막대는 레벨 1 하한 [10]"
+   },
+   {
+    "label": "같은 회사 Security Engineer (Platform Security)",
+    "value": "레벨 1 $140,000~$175,000 · 레벨 2 $160,000~$210,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "사내 인증·신원 서비스 자리, 팰로앨토. 막대는 레벨 1 하한 [12]"
+   },
+   {
+    "label": "같은 회사 Starlink 소프트웨어 보안 신입",
+    "value": "레벨 1 $140,000~$175,000 · 레벨 2 $160,000~$210,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "New Graduate Engineer, Software Security, 팰로앨토. 막대는 레벨 1 하한 [11]"
+   },
+   {
+    "label": "같은 회사 Sr. Embedded Security Engineer (Starlink)",
+    "value": "$180,000~$280,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "선임 자리(레벨 3), 팰로앨토. 막대는 하한 [14]"
+   }
+  ],
+  "how": "급여는 이 공고의 호손 근무 기준입니다 [1]. 팰로앨토 공고들은 범위가 한 칸 높게 적혀 있어 지역 차이로 보입니다 {추론}. 공고 사무실 칸에 레드먼드(워싱턴)도 있지만 그 지역 범위는 따로 적혀 있지 않습니다 [1]. 회사 평균 급여 공시는 찾지 못해 회사 평균 줄은 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 게시) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [40]. 공고 근무지는 'Hawthorne, CA'이고 사무실 칸에 Redmond, WA 도 있다 [1]. 이 팀이 어느 건물에 앉는지는 확인하지 않았다 {추론}."
+ }
+}
