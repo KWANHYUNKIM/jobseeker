@@ -1,0 +1,1170 @@
+{
+ "id": "spacex-it-network-administrator",
+ "company": "SpaceX",
+ "role": "IT 네트워크 관리자",
+ "team": "IT Networking 팀 · 스타베이스",
+ "jobs": [
+  "ats-greenhouse:spacex:8859658002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십을 만들고 쏘는 스타베이스의 **사무·공장 캠퍼스 망과 데이터센터 망**을 현장에서 깔고 고치고 지킵니다 — 스위치·무선 AP·UPS를 설치하고, 무선 음영을 찾고, 층별 통신실(IDF)을 만들고, 장애를 처리합니다.[1]",
+  "env": "시스코 Catalyst·주니퍼·아리스타 스위치, 시스코 무선 컨트롤러, 광섬유·WDM, 접속 통제(NAC), 사내·외부 감시 도구, 일을 기록하는 티켓 시스템.[1]",
+  "oneline": "설계보다 **설치·운영·장애 처리**가 중심인 현장 네트워크 관리자. 학위 대신 실무 3년을 봅니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Procure, configure, and install network hardware: switches, access points, UPS, and PDUs.",
+   "short": "스위치·무선 AP·무정전 전원(UPS)·랙 전원 분배기(PDU)를 사서, 설정하고, 직접 다는 일.",
+   "why": "이 팀은 로켓·우주선·위성의 설계·제조·발사를 받치는 캠퍼스와 데이터센터 망을 맡고, 공고는 '건설 중인 데이터센터'까지 지원한다고 적었습니다.[1] 같은 사업장의 IT 네트워크 엔지니어 공고에도 똑같은 줄이 있어, 장비를 고르고 다는 일이 팀 공통 몫입니다.[2]",
+   "actually": {
+    "items": [
+     "**스위치** — 층마다 사용자 PC·전화·AP가 꽂히는 액세스 스위치(전원까지 주는 PoE형), 그 위의 집선·코어 스위치.[1]",
+     "**AP** — 천장에 다는 무선 접속 장치. 무선 컨트롤러에 등록해야 설정을 받는다.[1][13]",
+     "**UPS** — 정전 때 배터리로 몇 분~몇십 분 버텨 장비가 꺼지지 않게 하는 장치. 장비 소비전력 합으로 크기를 고른다 {추론}.",
+     "**PDU** — 랙 안에서 전원을 나눠 주는 멀티탭. 원격으로 콘센트별 전원을 끄고 켜는 관리형이 있다 {추론}.",
+     "**설정** — 장비 이름·관리 주소·VLAN·감시 등록을 넣고 표준 설정을 덮는다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "UPS 크기 — 장비 전력 합에 여유",
+     "body": "통신실 하나의 장비 소비전력을 더하고 여유를 둡니다. 전력값과 25% 여유는 가정입니다 — 실제는 각 장비 데이터시트의 최대 소비전력과 회사 기준으로 정합니다 {추론}.\n\n출력(직접 돌림):\n부하 합 2270 W\n여유 25% 더해 2838 W 이상인 UPS",
+     "lang": "python",
+     "code": "gear = {\"액세스 스위치 48포트 PoE\": 2 * 740, \"집선 스위치\": 2 * 350, \"광 장비\": 90}\nw = sum(gear.values())\nprint(f\"부하 합 {w} W\")\nprint(f\"여유 25% 더해 {w * 1.25:.0f} W 이상인 UPS\")"
+    }
+   ],
+   "how_far": "모델 표준과 구매 결재는 선임·관리자 쪽이 정하고, 관리자는 **표준 모델을 주문하고 받아서 설정·설치·등록까지 끝내는** 몫입니다 {추론}. 35파운드(약 16kg)를 혼자 들라는 조건이 이 줄 때문입니다.[1]",
+   "refs": [
+    1,
+    2,
+    13
+   ],
+   "study": [
+    "hoony-cisco",
+    "it-net-intro"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Troubleshoot and resolve network issues.",
+   "short": "'인터넷이 안 돼요'부터 링크 끊김까지, 망 장애의 원인을 좁혀 고치는 일.",
+   "why": "공고 머리말이 '장애를 막도록 문제를 해결하는' 사람을 원한다고 적었고, 일을 티켓 시스템에 기록하라고 했습니다.[1]",
+   "actually": {
+    "items": [
+     "**아래층부터** — 케이블·광 불빛(1층) → 포트가 맞는 VLAN인가·MAC을 배웠나(2층) → 주소·게이트웨이·경로(3층) → DNS·앱 순서로 좁힌다.[24] {추론}",
+     "**흔한 원인** — 주소를 못 받음(DHCP), 이름을 못 찾음(DNS), 포트 보안에 걸려 포트가 꺼짐, AP 음영 {추론}.",
+     "**어디 꽂혔나 찾기** — 스위치의 이웃 정보(CDP·LLDP)와 MAC 표로 사용자 PC가 어느 포트에 있는지 찾는다.[23]",
+     "**기록** — 증상·원인·조치를 티켓에 남긴다.[1] 기록은 사람 탓이 아니라 무엇이 실수를 못 막았나를 쓴다.[27]"
+    ]
+   },
+   "how_far": "큰 장애의 원인 보고서와 구조 변경은 엔지니어 쪽이 더 깊게 맡습니다 — 같은 팀 OT 엔지니어 공고는 원인 분석 보고서와 회고까지 적었습니다.[3] 관리자는 **흔한 장애를 혼자 끝내고, 못 끝내면 무엇까지 확인했는지 적어 넘기는** 수준이 출발선입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    23,
+    24,
+    27
+   ],
+   "study": [
+    "it-net-intro",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Plan and coordinate network outage windows with stakeholders for software updates, hardware refreshes, and general network maintenance.",
+   "short": "장비 업데이트·교체 때 망을 잠깐 끊어야 하니, 언제 끊을지 쓰는 팀들과 날짜를 맞추는 일.",
+   "why": "제조·시험·발사가 쉬지 않고 돌아 '아무 때나'는 없습니다. 같은 회사 OT 시스템 공고는 업그레이드·정비를 중요한 작업 사이, 저녁·주말에 한다고 적었습니다.[6] 이 공고의 '연장·주말 근무' 조건과 이어집니다.[1]",
+   "actually": {
+    "items": [
+     "**영향 범위 적기** — 이 스위치를 끄면 어느 층·어느 팀이 몇 분 끊기나 {추론}.",
+     "**알리기** — 쓰는 팀에 날짜·시간·영향을 알리고 동의를 받는다 {추론}.",
+     "**되돌리기 계획** — 업데이트가 실패하면 옛 버전으로 돌아가는 절차를 미리 쓴다 {추론}.",
+     "**확인** — 끝난 뒤 AP·전화·PC가 다시 붙었는지 감시 화면으로 본다 {추론}."
+    ]
+   },
+   "how_far": "날짜는 현장 운영 쪽과 같이 정하고, 관리자는 **영향을 정확히 알리고 그 시간 안에 끝내는** 몫입니다 {추론}.",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform wireless surveys to determine coverage gaps and implement solutions.",
+   "short": "건물을 돌며 무선 신호 세기를 재서 안 터지는 곳을 찾고, AP를 더하거나 옮겨 메우는 일.",
+   "why": "공장·창고는 금속 구조물과 장비가 전파를 막아 사무실보다 음영이 많습니다 {추론}. 같은 회사 무선 엔지니어 공고도 공장·발사대·임시 공사 현장까지 가서 측정한다고 적었습니다.[8]",
+   "actually": {
+    "items": [
+     "**측정 기준** — 시스코 측정 안내는 음성용으로 최소 -67dBm(신호 세기)과 신호 대 잡음비 25dB를 권한다.[12]",
+     "**새 기준** — 시스코 무선 참고서는 요즘 단말에는 -66dBm을 기준으로 흔히 쓴다고 적었다.[13]",
+     "**겹침** — 음성은 어느 자리에서든 AP 두 대 이상이 -67dBm 넘게 들려야 끊기지 않고 옮겨 간다.[12]",
+     "**메우기** — AP 추가·위치 이동·출력·채널 조정, 안테나 바꾸기 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "측정 결과에서 음영 찾기",
+     "body": "자리별로 잰 신호 세기를 -67dBm 기준[12]과 비교합니다. 자리 이름과 값은 가상입니다.\n\n출력(직접 돌림):\nA동 입구        -58 dBm  OK\nA동 창고 안쪽     -74 dBm  음영 → AP 추가·위치 조정\nB동 조립장 중앙    -66 dBm  OK\nB동 북쪽 벽      -71 dBm  음영 → AP 추가·위치 조정\nC동 사무실       -55 dBm  OK",
+     "lang": "python",
+     "code": "points = {\"A동 입구\": -58, \"A동 창고 안쪽\": -74, \"B동 조립장 중앙\": -66, \"B동 북쪽 벽\": -71, \"C동 사무실\": -55}\nfor spot, rssi in points.items():\n    print(f\"{spot:<10} {rssi:>4} dBm  {'OK' if rssi >= -67 else '음영 → AP 추가·위치 조정'}\")"
+    }
+   ],
+   "how_far": "무선 설계(채널 계획·밀집 구역)는 무선 엔지니어가 더 깊게 맡고[8], 관리자는 **측정 도구로 재고, 결과를 지도에 표시하고, AP를 더해 다시 재서 메워졌음을 보이는** 데까지입니다 {추론}.",
+   "refs": [
+    8,
+    12,
+    13
+   ],
+   "study": [
+    "cisco-survey",
+    "cisco-rf-ref"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Configure and troubleshoot network access control (NAC) and other security features.",
+   "short": "허가된 기기·사람만 망에 붙게 하는 접속 통제(NAC)와 스위치 보안 기능을 설정하고 막힌 것을 푸는 일.",
+   "why": "로켓을 만드는 회사라 아무 기기나 벽 콘센트에 꽂아 사내망에 붙으면 안 됩니다 {추론}. 수출 통제(ITAR) 대상 기술 자료가 다뤄지는 회사입니다.[1][33]",
+   "actually": {
+    "items": [
+     "**802.1X** — 포트에 기기를 꽂으면 스위치가 인증을 물어, 통과해야 포트를 연다. 표준은 IEEE 802.1X.[14]",
+     "**인증 서버** — 시스코 ISE 같은 서버가 '누구·어떤 기기·어디서'를 보고 접속을 허용하고 VLAN을 정해 준다.[15]",
+     "**인증 못 하는 기기** — 프린터·카메라처럼 802.1X를 못 하는 기기는 MAC 주소로 따로 허용한다 {추론}.",
+     "**포트 보안** — 포트당 허용 MAC 수를 묶어 엉뚱한 기기가 붙으면 막거나 포트를 끈다.[17]",
+     "**장애 처리** — '꽂았는데 안 돼요'의 상당수가 인증 실패라, 인증 서버 기록부터 본다 {추론}."
+    ]
+   },
+   "how_far": "접속 정책(누구를 어디에 넣나)은 보안 쪽과 선임이 정하고, 관리자는 **스위치 포트에 정책을 걸고, 막힌 사용자를 기록으로 찾아 푸는** 몫입니다 {추론}.",
+   "refs": [
+    1,
+    14,
+    15,
+    17,
+    33
+   ],
+   "study": [
+    "cisco-port-sec",
+    "ccna"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform job walks with customers, vendors, and contractors to gather network requirements and create implementation plans.",
+   "short": "사내 팀·업체·시공사와 현장을 같이 걸으며 무엇이 필요한지 듣고 설치 계획을 세우는 일.",
+   "why": "같은 회사 발사장 인프라 공고에도 같은 문장이 있고, 케이블 경로·함체·랙까지 현장의 물리 조건을 다룹니다.[5]",
+   "actually": {
+    "items": [
+     "**현장 확인** — 장비 놓을 자리, 전원, 케이블 트레이·관로, 통신실까지 거리 {추론}.",
+     "**요구 듣기** — 몇 명·몇 대가 붙나, 유선인가 무선인가, 언제까지 {추론}.",
+     "**계획** — 자재 목록·작업 순서·일정을 써서 시공사와 맞춘다.[5]"
+    ]
+   },
+   "how_far": "여기서 '고객'은 사내 팀(시설·생산·사무)이 대부분입니다 {추론}. 관리자는 **듣고, 재고, 자재와 순서를 한 장으로 쓰는** 수준이면 됩니다 {추론}.",
+   "refs": [
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and maintain IDF rooms across campus in accordance with network standards.",
+   "short": "건물·층마다 있는 통신실(IDF)에 랙·스위치·케이블을 회사 표준대로 꾸미고 관리하는 일.",
+   "why": "IDF(층 배선실)는 층의 PC·AP 케이블이 모이고 건물 사이 광 백본에 이어지는 곳입니다.[16] 캠퍼스가 넓고 건물이 계속 늘어서 통신실을 같은 표준으로 지어야 관리가 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**표준의 바탕** — 통신실·배선 경로의 크기·위치·환경 요건은 미국 TIA-569(통신 경로와 공간) 표준이 다룬다.[16]",
+     "**랙 꾸미기** — 패치 패널·스위치·광 단자함·UPS·PDU 순서, 케이블 정리 {추론}.",
+     "**이름표** — 케이블 양끝·포트·패널에 같은 규칙으로 이름을 붙인다 {추론}.",
+     "**환경** — 온도·전원·잠금 확인. 2022년 보완판에서 통신실 온습도 요건이 바뀌었다.[16]"
+    ]
+   },
+   "how_far": "회사 표준 문서는 선임·엔지니어가 쓰고, 관리자는 **표준대로 짓고, 어긋난 통신실을 찾아 바로잡는** 몫입니다 {추론}.",
+   "refs": [
+    16
+   ],
+   "study": [
+    "tia-569",
+    "foa-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitor network health using in-house and third-party tools.",
+   "short": "사내 도구와 외부 감시 도구로 장비·링크 상태를 지켜보고, 경보가 울리면 먼저 움직이는 일.",
+   "why": "같은 팀 자동화 공고는 감시·경보 도구를 따로 만드는 자리입니다.[4] 관리자는 그 도구를 매일 쓰는 쪽입니다.[1]",
+   "actually": {
+    "items": [
+     "**수집** — SNMP로 장비의 사용률·오류·온도 같은 값을 주기적으로 읽는다. SNMP 구조는 RFC 3411.[22]",
+     "**모으고 그리기** — snmp_exporter 같은 도구가 SNMP 값을 그래프·경보 시스템으로 옮긴다.[28]",
+     "**경보 다루기** — 장비 꺼짐·포트 오류 증가·AP 떨어짐 경보를 받아 티켓으로 처리한다 {추론}."
+    ]
+   },
+   "how_far": "감시 도구의 설치·개발은 자동화 쪽 몫이고[4], 관리자는 **경보를 보고 원인을 확인해 조치하고, 쓸모없는 경보를 알려 주는** 몫입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    22,
+    28
+   ],
+   "study": [
+    "snmp-exporter"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create and update network documentation.",
+   "short": "망 구성도·포트 배치·절차서를 만들고, 바꿀 때마다 같이 고치는 일.",
+   "why": "공고 머리말이 '티켓 시스템에 일을 기록할 줄 아는' 사람을 원한다고 적었고, 우대 줄에 '문서화와 절차에 따른 설치'가 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**구성도** — 건물·통신실·스위치·광 경로를 한 장으로.",
+     "**포트 배치** — 어느 포트에 무엇이 꽂혔나, VLAN은 무엇인가.",
+     "**절차서** — 장비 교체·AP 등록·통신실 점검을 다른 사람이 따라 할 수 있게 단계로 {추론}."
+    ]
+   },
+   "how_far": "처음 온 동료가 문서만 보고 그 통신실의 장비를 찾아 바꿀 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "netbox"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage network hardware inventory.",
+   "short": "어떤 장비가 어디에 몇 대 있고, 예비품이 얼마고, 언제 지원이 끝나는지 장부로 관리하는 일.",
+   "why": "장비를 직접 사고 다는 자리라[1] 재고가 맞아야 장애 때 예비품을 바로 꺼내고, 지원 끝난 장비를 미리 바꿉니다 {추론}.",
+   "actually": {
+    "items": [
+     "**장부** — 장비 이름·모델·시리얼·위치·구입일·지원 종료일 {추론}.",
+     "**한곳에 두기** — NetBox 같은 도구는 장비·랙·케이블·IP를 한 장부에 둔다.[29]",
+     "**교체 계획** — 지원 종료가 다가오는 장비를 골라 정비 창에 넣는다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "장부에서 교체 대상·예비품 찾기",
+     "body": "지원 종료일이 지난 장비와 창고의 예비품을 뽑습니다. 장비 이름·날짜는 가상입니다.\n\n출력(직접 돌림):\n교체 대상 idf-a1-sw1 (C3850-48P, 지원 종료 2025-10-31)\n예비: spare-01",
+     "lang": "python",
+     "code": "inv = [\n    {\"name\": \"idf-b2-sw1\", \"model\": \"C9300-48P\", \"eos\": \"2028-10-31\", \"site\": \"B동 2층 IDF\"},\n    {\"name\": \"idf-a1-sw1\", \"model\": \"C3850-48P\", \"eos\": \"2025-10-31\", \"site\": \"A동 1층 IDF\"},\n    {\"name\": \"spare-01\", \"model\": \"C9300-48P\", \"eos\": \"2028-10-31\", \"site\": \"창고\"},\n]\ntoday = \"2026-12-16\"\nfor d in inv:\n    if d[\"eos\"] < today:\n        print(f\"교체 대상 {d['name']} ({d['model']}, 지원 종료 {d['eos']})\")\nprint(\"예비:\", \", \".join(d[\"name\"] for d in inv if d[\"site\"] == \"창고\"))"
+    }
+   ],
+   "how_far": "장부를 늘 실제와 맞게 두는 것이 이 줄의 전부입니다 — 장비를 옮기거나 바꿀 때마다 그 자리에서 고칩니다 {추론}.",
+   "refs": [
+    1,
+    29
+   ],
+   "study": [
+    "netbox"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "High school diploma or equivalency certificate.",
+   "short": "고등학교 졸업(또는 검정고시 같은 동등 자격)이면 된다는 학력 조건.",
+   "why": "같은 사업장 IT 네트워크 엔지니어 공고는 이공계 학사 + 3년 또는 학위 없이 5년을 요구합니다.[2] 이 자리는 학위 칸을 두지 않고 실무 경력으로 봅니다.[1]",
+   "actually": {
+    "items": [
+     "대학 학위는 요건이 아니다.[1]"
+    ]
+   },
+   "how_far": "학력보다 다음 줄의 '네트워크 관리 실무 3년'이 실제 문턱입니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of professional network administration experience.",
+   "short": "회사에서 네트워크 장비를 직접 운영·관리한 경력 3년 이상.",
+   "why": "업무가 장비 설치·장애 처리·NAC·무선 측정처럼 바로 현장에 투입되는 일이라서입니다.[1]",
+   "actually": {
+    "items": [
+     "**인정될 만한 경력** — 사내 망 운영, 통신실 구축, 스위치·AP 설정, 헬프데스크의 네트워크 담당 {추론}.",
+     "**어려운 경력** — 서버나 PC 지원만 한 경력은 이 줄을 채우기 어렵다 {추론}."
+    ]
+   },
+   "how_far": "이력서에 '몇 대의 장비, 몇 개 건물, 어떤 장애를 어떻게 고쳤나'를 숫자로 씁니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role requires you to be onsite. Hybrid or remote work will not be considered.",
+   "short": "재택·혼합 근무 없이 스타베이스 현장에서 일해야 한다는 조건.",
+   "why": "장비 설치·통신실·무선 측정이 다 현장 일이라서입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "스타베이스는 텍사스 남쪽 끝 멕시코 국경 가까운 해안이다 {추론}."
+    ]
+   },
+   "how_far": "조건 줄입니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "필요하면 연장·주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "정비 창이 저녁·주말에 잡히고 발사·시험 일정이 평일에만 있지 않아서입니다.[6] {추론}",
+   "actually": {
+    "items": [
+     "정비 창과 큰 장애 때 몰린다 {추론}."
+    ]
+   },
+   "how_far": "조건 줄입니다.",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift heavy objects up to 35 lbs. unassisted.",
+   "short": "약 16kg(35파운드)까지 혼자 들 수 있어야 한다는 조건.",
+   "why": "스위치·UPS·케이블 묶음을 직접 옮기고 랙에 거는 일이 있어서입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "35파운드는 약 15.9kg이다.",
+     "같은 팀 OT 엔지니어·자동화 엔지니어 공고에도 같은 줄이 있다 — 팀 공통 조건이다.[3][4]"
+    ]
+   },
+   "how_far": "조건 줄입니다.",
+   "refs": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+   "why": "발사체 기술은 미국 국제 무기 거래 규정(ITAR)의 통제 대상이라, 규정이 정한 '미국인'만 기술 자료를 볼 수 있습니다.[33]",
+   "actually": {
+    "items": [
+     "**미국인의 뜻** — 시민뿐 아니라 영주권자, 보호 대상자(난민·망명자)를 포함한다.[33]",
+     "**한국 국적자** — 위 신분이 아니면 국무부 허가가 있어야 하는데, 현실적으로 이 줄이 가장 큰 문턱이다 {추론}."
+    ]
+   },
+   "how_far": "지원 전에 이 줄부터 확인합니다.",
+   "refs": [
+    33
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 평등 고용 안내.",
+   "why": "미국 공고에 붙는 평등 고용 문구입니다.[1][34]",
+   "actually": {
+    "items": [
+     "자격 요건이 아니라 회사의 약속이다 {추론}."
+    ]
+   },
+   "how_far": "준비할 것이 없는 안내 줄입니다.",
+   "refs": [
+    1,
+    34
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈·장애인 적극 고용 계획을 보거나 지원·면접 편의가 필요하면 회사 담당 메일로 연락하라는 안내.",
+   "why": "연방 계약 기업에 붙는 적극 고용 안내 문구입니다.[1][35]",
+   "actually": {
+    "items": [
+     "면접 장소 접근성 같은 편의를 미리 요청할 수 있다.[1]"
+    ]
+   },
+   "how_far": "준비할 것이 없는 안내 줄입니다.",
+   "refs": [
+    1,
+    35
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of the OSI model and network standards.",
+   "short": "네트워크를 7개 층(OSI)으로 나눠 생각하고, 표준(RFC·IEEE)을 찾아 읽을 줄 아는 것.",
+   "why": "장애를 아래층부터 좁혀 가려면 층 개념이 필요합니다.[24] 이 공고의 다른 우대 줄(DHCP·ARP·LLDP)이 다 표준 문서로 정해진 프로토콜입니다.[18][20][23]",
+   "actually": {
+    "items": [
+     "**1층** — 케이블·광모듈. **2층** — 스위칭·VLAN·MAC·ARP. **3층** — IP·라우팅.[24]",
+     "**표준 읽기** — DHCP는 RFC 2131, ARP는 RFC 826처럼 원문이 정답이다.[18][20]"
+    ]
+   },
+   "level": {
+    "basic": "7층 이름과 각 층의 장비·주소",
+    "work": "장애를 층별로 좁히기, 패킷 캡처 읽기",
+    "team": "캠퍼스·데이터센터 망에서 어느 층 문제인지 바로 가르기"
+   },
+   "refs": [
+    18,
+    20,
+    23,
+    24
+   ],
+   "study": [
+    "it-net-intro",
+    "hoony-cisco"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Cisco Catalyst, Juniper, and Arista data center-class switches.",
+   "short": "시스코 Catalyst와 주니퍼·아리스타 데이터센터급 스위치를 직접 다뤄 본 경험.",
+   "why": "같은 팀·같은 회사 네트워크 공고들이 이 세 회사를 함께 적습니다 — 여러 회사 장비가 섞인 환경입니다.[2][3][7]",
+   "actually": {
+    "items": [
+     "**Catalyst** — 시스코의 캠퍼스용 스위치 계열. 층 액세스 스위치에 많이 쓴다 {추론}.",
+     "**명령어가 다르다** — 시스코 IOS, 아리스타 EOS, 주니퍼 Junos는 같은 일을 다른 문법으로 한다 {추론}.",
+     "**데이터센터급** — 높은 포트 밀도·이중 전원, 코어·서버 자리 {추론}."
+    ]
+   },
+   "how_far": "하나는 깊게, 나머지는 같은 개념(VLAN·트렁크·포트 상태)을 그 문법으로 옮길 줄 아는 수준이면 됩니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    7
+   ],
+   "study": [
+    "hoony-cisco",
+    "jncis"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Cisco wireless LAN controllers or other wireless technologies.",
+   "short": "여러 AP를 한곳에서 설정·관리하는 시스코 무선 컨트롤러(WLC)나 다른 무선 기술 경험.",
+   "why": "업무에 AP 설치와 무선 측정이 있습니다.[1] 넓은 캠퍼스의 AP 수백 대를 한 대씩 설정하지 않고 컨트롤러가 묶어 관리합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**컨트롤러** — AP가 컨트롤러에 붙어 설정(무선 이름·보안·VLAN)을 받는다. 시스코 9800 계열의 무선 설계 기준은 RF 참고서에 정리돼 있다.[13]",
+     "**채널·출력** — 옆 AP와 채널이 겹치지 않게, 출력이 너무 세지 않게 {추론}.",
+     "**로밍** — 단말이 AP 사이를 옮겨 갈 때 끊기지 않게 신호가 겹치도록 둔다.[12]"
+    ]
+   },
+   "refs": [
+    1,
+    12,
+    13
+   ],
+   "study": [
+    "cisco-rf-ref",
+    "cisco-survey"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Wave Division Multiplexing and fiber optics.",
+   "short": "광섬유 한 가닥에 여러 파장을 실어 회선을 늘리는 WDM과 광케이블 지식.",
+   "why": "넓은 부지에서 건물·통신실을 잇는 데 광섬유가 쓰이고, 가닥이 모자라면 파장으로 늘립니다.[25] 같은 회사 발사장 인프라 공고는 광·구리 케이블이 극한 환경을 견뎌야 한다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**CWDM·DWDM** — 파장 간격이 넓은 것(싸다)과 촘촘한 것(많이 싣는다). DWDM 채널은 ITU 격자에 맞춘다.[25]",
+     "**손실 예산** — 거리·커넥터·융착 접속마다 손실이 쌓인다. 광모듈이 견디는 손실보다 크면 링크가 안 뜬다.[26]",
+     "**단일모드·다중모드** — 건물 사이처럼 먼 거리는 단일모드.[26]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "광 손실 예산",
+     "body": "단일모드 1310nm 3.2km, 커넥터 4개, 융착 6개를 FOA 안내의 값(광섬유 0.4dB/km, TIA 최대 커넥터 0.75dB·융착 0.3dB)으로 더합니다.[26] 모듈 예산 6dB는 가정입니다.\n\n출력(직접 돌림):\n광섬유 1.28 + 커넥터 3.00 + 융착 1.80 = 6.08 dB\n모듈 예산 6.0 dB → 여유 -0.08 dB 부족",
+     "lang": "python",
+     "code": "km, conns, splices = 3.2, 4, 6\nloss = km * 0.4 + conns * 0.75 + splices * 0.3   # 단일모드 1310nm · TIA 커넥터·융착 최대값\nbudget = 6.0                                     # 가상의 광모듈 예산(데이터시트에서 읽는 값)\nprint(f\"광섬유 {km*0.4:.2f} + 커넥터 {conns*0.75:.2f} + 융착 {splices*0.3:.2f} = {loss:.2f} dB\")\nprint(f\"모듈 예산 {budget} dB → 여유 {budget-loss:.2f} dB {'OK' if budget-loss >= 1 else '부족'}\")"
+    }
+   ],
+   "how_far": "관리자는 **광 패치 코드를 맞게 꽂고, 수신 세기를 읽어 문제 링크를 가려내는** 수준이면 됩니다. WDM 설계는 엔지니어 쪽입니다 {추론}.",
+   "refs": [
+    5,
+    25,
+    26
+   ],
+   "study": [
+    "foa-guide"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "DNS, DHCP, SNMP, IP helpers, ARP, CDP, LLDP.",
+   "short": "이름 찾기(DNS)·주소 주기(DHCP)·감시(SNMP)·DHCP 중계(IP helper)·주소 풀기(ARP)·이웃 찾기(CDP·LLDP).",
+   "why": "'PC가 망에 붙는다'는 일이 이 프로토콜들의 연쇄라서, 장애 대부분이 이 중 하나에서 끊깁니다 {추론}.",
+   "actually": {
+    "items": [
+     "**DNS** — 이름을 IP 주소로 바꾼다.[21]",
+     "**DHCP** — 기기가 켜지면 주소·게이트웨이·DNS를 받아 간다.[18]",
+     "**IP helper** — DHCP 요청은 방송이라 라우터를 못 넘는다. 게이트웨이가 요청을 받아 다른 망의 DHCP 서버로 중계한다(BOOTP 릴레이).[19]",
+     "**ARP** — 같은 망 안에서 IP 주소로 MAC 주소를 찾는다.[20]",
+     "**CDP·LLDP** — 스위치가 옆에 꽂힌 장비의 이름·포트를 알린다. LLDP는 IEEE 표준, CDP는 시스코 전용이다.[23]",
+     "**SNMP** — 장비 상태 값을 읽는 감시 프로토콜.[22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "DHCP 서버가 다른 망에 있을 때",
+     "body": "클라이언트 VLAN의 게이트웨이에 IP helper를 걸면, 게이트웨이가 자기 주소(giaddr)를 적어 서버로 보내고 서버는 그 주소로 어느 풀에서 줄지 고릅니다.[18][19] 주소는 가상입니다.\n\n출력(직접 돌림):\n클라이언트 망: 10.20.30.0/24 / 서버가 같은 망? False\n게이트웨이에 ip helper-address 10.0.5.10\n서버는 giaddr 10.20.30.1 를 보고 10.20.30.0/24 풀에서 준다",
+     "lang": "python",
+     "code": "import ipaddress\ngw = ipaddress.ip_interface(\"10.20.30.1/24\")   # 클라이언트 VLAN 게이트웨이 = 릴레이\nsrv = ipaddress.ip_address(\"10.0.5.10\")\nprint(\"클라이언트 망:\", gw.network, \"/ 서버가 같은 망?\", srv in gw.network)\nprint(\"게이트웨이에 ip helper-address\", srv)\nprint(\"서버는 giaddr\", gw.ip, \"를 보고\", gw.network, \"풀에서 준다\")"
+    }
+   ],
+   "level": {
+    "basic": "각 프로토콜이 무엇을 하나 한 줄로",
+    "work": "'주소를 못 받는다'를 DHCP·helper·VLAN 순으로 좁히기",
+    "team": "CDP·LLDP·MAC 표로 넓은 캠퍼스에서 기기 위치를 바로 찾기"
+   },
+   "refs": [
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "it-net-intro",
+    "ccna"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Switch port security features.",
+   "short": "포트에 붙을 수 있는 기기 수를 묶고, 어기면 막거나 포트를 끄는 스위치 보안 기능.",
+   "why": "업무의 'NAC와 그 밖의 보안 기능' 줄을 스위치에서 구현하는 기능입니다.[1]",
+   "actually": {
+    "items": [
+     "**허용 MAC 수** — 포트당 몇 대까지 붙을지 정한다. 음성 VLAN이 있으면 2로 두라고 시스코 안내가 권한다.[17]",
+     "**어겼을 때** — 버리기(protect)·버리고 기록(restrict)·포트 끄기(shutdown) 중 고른다.[17]",
+     "**꺼진 포트 살리기** — err-disable 상태를 풀거나 자동 복구를 건다.[17]",
+     "**함께 쓰는 것** — 엉뚱한 스위치를 막는 BPDU 가드, 가짜 DHCP 서버를 막는 DHCP 스누핑 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    17
+   ],
+   "study": [
+    "cisco-port-sec",
+    "hoony-cisco"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Network monitoring tools.",
+   "short": "장비 상태를 모아 그래프·경보로 보여 주는 감시 도구를 써 본 경험.",
+   "why": "업무의 '사내·외부 도구로 망 상태 감시' 줄에 쓰입니다.[1]",
+   "actually": {
+    "items": [
+     "**SNMP 기반** — 장비 카운터를 주기적으로 읽어 사용률·오류로 바꾼다.[22][28]",
+     "**경보** — 장비 꺼짐·포트 오류·온도 같은 문턱을 건다 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    22,
+    28
+   ],
+   "study": [
+    "snmp-exporter"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Documentation and procedural installation.",
+   "short": "문서를 남기고, 정해진 절차서를 따라 설치하는 습관.",
+   "why": "IDF를 '네트워크 표준에 맞춰' 짓는 일과 문서 업무 줄이 이것을 전제로 합니다.[1]",
+   "actually": {
+    "items": [
+     "**절차서대로** — 표준 랙 배치·이름 규칙·설정 순서를 그대로 따른다 {추론}.",
+     "**설치 뒤 기록** — 사진·포트 배치·시리얼을 장부와 문서에 바로 남긴다.[29] {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    29
+   ],
+   "study": [
+    "netbox"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Linux/Windows system administration.",
+   "short": "리눅스·윈도우 서버를 관리할 줄 아는 것.",
+   "why": "DNS·DHCP·감시 서버가 리눅스·윈도우 위에서 돌아서입니다 {추론}. 같은 회사 OT 시스템 공고도 윈도우·리눅스 서버와 Active Directory를 다룬다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**리눅스** — 감시·로그(syslog)·장비 설정 백업 서버 {추론}.",
+     "**윈도우** — 윈도우 DHCP·DNS 서버와 Active Directory 계정 {추론}."
+    ]
+   },
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industry-standard certifications such as CCNA, CCNP, JNCIA, JNCIS, or JNCIP.",
+   "short": "시스코(CCNA·CCNP)·주니퍼(JNCIA·JNCIS·JNCIP) 네트워크 자격증.",
+   "why": "학위 대신 경력을 보는 자리라 실력을 객관적으로 보이는 방법이 됩니다 {추론}. 필수가 아니라 우대입니다.[1]",
+   "actually": {
+    "items": [
+     "**CCNA** — 시스코 입문 단계, 기초 네트워크 전반.[31]",
+     "**JNCIS-ENT** — 주니퍼 기업 라우팅·스위칭 전문가 단계.[32]",
+     "JNCIA는 주니퍼 입문, CCNP·JNCIP는 그 위 단계 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    31,
+    32
+   ],
+   "study": [
+    "ccna",
+    "jncis"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "케이블과 장비를 직접 만지고 통신실을 꾸미는 현장 일을 좋아하는 사람[1]",
+   "학위는 없어도 사내 망 운영 경력이 3년 넘는 사람[1]",
+   "티켓에 한 일을 꼼꼼히 남기는 사람[1]",
+   "'안 돼요' 신고를 층별로 좁혀 끝까지 고치는 사람{추론}"
+  ],
+  "hard": [
+   "재택 없이 현장 상주, 연장·주말 근무가 있다[1]",
+   "ITAR 때문에 미국 시민·영주권자 등이 아니면 지원이 어렵다[1][33]",
+   "16kg 장비를 혼자 들고 옮기는 몸 쓰는 일이 섞여 있다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "사용자가 '노트북이 유선에서 주소를 못 받는다'고 합니다. 무엇부터 보나요?",
+   "a": "포트 상태·VLAN → NAC 인증 기록 → DHCP·IP helper 순.[15][18][19]"
+  },
+  {
+   "q": "창고 안쪽에서 무선 전화가 자꾸 끊깁니다. 어떻게 하겠어요?",
+   "a": "측정으로 -67dBm·AP 두 대 겹침 확인, AP 추가·위치 조정.[12]"
+  },
+  {
+   "q": "포트가 갑자기 꺼졌고 상태가 err-disabled 입니다. 왜일까요?",
+   "a": "포트 보안 위반·BPDU 가드 — 위반 모드와 복구 방법.[17]"
+  },
+  {
+   "q": "어느 포트에 그 PC가 꽂혔는지 모릅니다. 어떻게 찾나요?",
+   "a": "ARP·MAC 표·CDP/LLDP 이웃 정보.[20][23]"
+  },
+  {
+   "q": "스위치 20대 업데이트를 하룻밤에 해야 합니다. 계획을 말해 보세요.",
+   "a": "영향 범위·알림·되돌리기·확인 — 정비 창 줄.[6]"
+  },
+  {
+   "q": "새 통신실을 지을 때 무엇을 확인하나요?",
+   "a": "공간·전원·UPS·온도·케이블 경로·이름표 — TIA-569·회사 표준.[16]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · IT Network Administrator (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8859658002",
+   "kind": "posting",
+   "date": "2026-12-07",
+   "note": "그린하우스 원문(영문) — 업무 10줄·자격 2줄+조건·우대 10줄, 급여·복리후생 문단 없음. 날짜는 우리 크롤러가 처음 본 날"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · IT Network Engineer (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8859573002",
+   "kind": "posting",
+   "note": "같은 사업장 짝 자리 — 업무·우대 줄이 거의 같고 학력 조건만 다르다(이공계 학사+3년 또는 학위 없이 5년)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · IT Network Engineer (OT) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8859652002",
+   "kind": "posting",
+   "note": "같은 사업장 OT 망 자리 — 원인 분석 보고서·회고, 35파운드 조건"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Sr. IT Network Automation Engineer (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8859569002",
+   "kind": "posting",
+   "note": "같은 팀 자동화 자리 — 설정·백업·업데이트·감시·경보 도구"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · IT Network Infrastructure Engineer, Launch (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8933928002",
+   "kind": "posting",
+   "note": "같은 현장 답사(job walk) 줄 — 케이블 경로·함체·랙, 극한 발사 환경"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · OT Systems Engineer, Propellant Generation & Industrial Systems (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8815160002",
+   "kind": "posting",
+   "note": "정비는 중요 작업 사이·저녁·주말, 윈도우·리눅스 서버와 Active Directory"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Sr. IT Network Engineer (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8757406002",
+   "kind": "posting",
+   "note": "같은 IT 네트워크 직군, Level 3 기본급과 보상·복지 문단"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Sr. IT Wireless Network Engineer (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8818989002",
+   "kind": "posting",
+   "note": "공장·발사대·임시 공사 현장 무선 측정·개통"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX 채용 · Network Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8784089002",
+   "kind": "posting",
+   "note": "Level 1·2 기본급"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX 채용 · Network Engineer, AI Infrastructure (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808150002",
+   "kind": "posting",
+   "note": "Level 1·2 기본급"
+  },
+  {
+   "n": 11,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "note": "등록 회사 주소"
+  },
+  {
+   "n": 12,
+   "title": "Cisco · Understand Site Survey Guidelines for WLAN Deployment",
+   "url": "https://www.cisco.com/c/en/us/support/docs/wireless/5500-series-wireless-controllers/116057-site-survey-guidelines-wlan-00.html",
+   "kind": "reference",
+   "note": "음성 최소 -67dBm·SNR 25dB, AP 두 대 이상 겹침"
+  },
+  {
+   "n": 13,
+   "title": "Cisco · Wireless RF Reference Guide (Catalyst 9800)",
+   "url": "https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/technical-reference/wireless-rf-reference-guide.html",
+   "kind": "reference",
+   "note": "측정 기준으로 -66dBm을 흔히 쓴다"
+  },
+  {
+   "n": 14,
+   "title": "IEEE 802.1X-2020 · Port-Based Network Access Control",
+   "url": "https://standards.ieee.org/ieee/802.1X/7345/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "Cisco Identity Services Engine (ISE)",
+   "url": "https://www.cisco.com/c/en/us/products/security/identity-services-engine/index.html",
+   "kind": "reference",
+   "note": "NAC 인증·정책 서버 제품 소개"
+  },
+  {
+   "n": 16,
+   "title": "TIA-569 · Telecommunications Pathways and Spaces",
+   "url": "https://tiaonline.org/standard/tia-569/",
+   "kind": "reference",
+   "note": "현행 569-E(2019), 2022 보완판에서 통신실 온습도 요건 개정. 본문은 유료"
+  },
+  {
+   "n": 17,
+   "title": "Cisco · Catalyst 9300 Security Configuration Guide (IOS XE 17.9) · Port Security",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/sec/b_179_sec_9300_cg/port_security.html",
+   "kind": "reference",
+   "note": "위반 모드 protect·restrict·shutdown, 음성 VLAN이면 최대 2"
+  },
+  {
+   "n": 18,
+   "title": "RFC 2131 · Dynamic Host Configuration Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc2131",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "RFC 1542 · Clarifications and Extensions for the Bootstrap Protocol (릴레이)",
+   "url": "https://www.rfc-editor.org/rfc/rfc1542",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "RFC 826 · An Ethernet Address Resolution Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc826",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "RFC 1034 · Domain Names - Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "RFC 3411 · An Architecture for Describing SNMP Management Frameworks",
+   "url": "https://www.rfc-editor.org/rfc/rfc3411",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "IEEE 802.1AB · Station and Media Access Control Connectivity Discovery (LLDP)",
+   "url": "https://standards.ieee.org/ieee/802.1AB/6047/",
+   "kind": "reference",
+   "note": "2016판 페이지 — 2026판으로 대체됨"
+  },
+  {
+   "n": 24,
+   "title": "ITU-T X.200 · OSI Basic Reference Model (ISO/IEC 7498-1 과 같은 글)",
+   "url": "https://www.itu.int/rec/T-REC-X.200",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "ITU-T G.694.1 · DWDM frequency grid",
+   "url": "https://www.itu.int/rec/T-REC-G.694.1",
+   "kind": "reference",
+   "note": "기준 193.1THz"
+  },
+  {
+   "n": 26,
+   "title": "The Fiber Optic Association · Calculating Fiber Optic Loss Budgets",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "kind": "reference",
+   "note": "단일모드 1310nm 0.4dB/km, TIA-568 최대 커넥터 0.75dB·융착 0.3dB"
+  },
+  {
+   "n": 27,
+   "title": "Google SRE Book · Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Prometheus · snmp_exporter",
+   "url": "https://github.com/prometheus/snmp_exporter",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "NetBox Documentation",
+   "url": "https://netboxlabs.com/docs/netbox/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Cisco · CCNA certification",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Juniper · JNCIS-ENT certification",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncis-ent.html",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "스페이스X IT 네트워크 팀의 발표·기술 블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 팀·같은 사업장의 네트워크 공고들(2026-12 그린하우스 — 특히 업무 줄이 같은 IT Network Engineer 공고)이고, 무선 측정·NAC·포트 보안·통신실·DHCP 같은 구체적 방법은 시스코 공식 문서·IEEE·IETF RFC·TIA·FOA 공개 문서로 '보통 이런 것'을 보였습니다. 스타베이스 망의 실제 구조·장비 구성은 공개되지 않았습니다.",
+ "resources": [
+  {
+   "id": "it-net-intro",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=IT%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A5%BC%20%EC%9C%84%ED%95%9C%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%20%EC%9E%85%EB%AC%B8",
+   "why": "OSI 층·스위칭·DHCP·DNS·무선·데이터센터 망을 현업 눈으로 묶었다. 장애 처리 줄과 프로토콜 우대 줄의 바탕."
+  },
+  {
+   "id": "hoony-cisco",
+   "title": "후니의 쉽게 쓴 시스코 네트워킹",
+   "by": "진강훈 · 성안당",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%9B%84%EB%8B%88%EC%9D%98%20%EC%89%BD%EA%B2%8C%20%EC%93%B4%20%EC%8B%9C%EC%8A%A4%EC%BD%94%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9",
+   "why": "스위치 VLAN·스패닝 트리·포트 설정을 시스코 명령어로 따라 한다. Catalyst·포트 보안 우대 줄 준비."
+  },
+  {
+   "id": "ccna",
+   "title": "CCNA",
+   "by": "Cisco",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "why": "우대 자격증의 첫 단계. 시험 범위가 이 공고의 DHCP·ARP·무선·포트 보안 줄과 거의 겹친다."
+  },
+  {
+   "id": "jncis",
+   "title": "JNCIS-ENT",
+   "by": "Juniper Networks",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncis-ent.html",
+   "why": "주니퍼 Junos로 기업 라우팅·스위칭. 여러 회사 장비 경험을 보이는 방법."
+  },
+  {
+   "id": "cisco-survey",
+   "title": "Understand Site Survey Guidelines for WLAN Deployment",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.cisco.com/c/en/us/support/docs/wireless/5500-series-wireless-controllers/116057-site-survey-guidelines-wlan-00.html",
+   "why": "무선 측정을 언제·어떻게·어떤 기준(-67dBm·SNR)으로 하나. 업무 '무선 측정' 줄."
+  },
+  {
+   "id": "cisco-rf-ref",
+   "title": "Wireless RF Reference Guide",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/technical-reference/wireless-rf-reference-guide.html",
+   "why": "채널·출력·셀 크기 같은 무선 설계 기본을 9800 컨트롤러 기준으로. WLC 우대 줄."
+  },
+  {
+   "id": "cisco-port-sec",
+   "title": "Catalyst 9300 Security Configuration Guide · Port Security",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/sec/b_179_sec_9300_cg/port_security.html",
+   "why": "포트 보안 설정·위반 모드·err-disable 복구를 예제로. 포트 보안·NAC 줄."
+  },
+  {
+   "id": "tia-569",
+   "title": "TIA-569 · Telecommunications Pathways and Spaces",
+   "by": "TIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://tiaonline.org/standard/tia-569/",
+   "why": "통신실·배선 경로의 기준이 되는 표준. 본문은 유료라 소개 페이지로 범위만 잡고, 회사 표준을 읽는 눈을 기른다."
+  },
+  {
+   "id": "foa-guide",
+   "title": "FOA Guide To Fiber Optics",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.thefoa.org/tech/ref/contents.html",
+   "why": "광섬유 종류·손실 예산·시험을 무료로. WDM·광 우대 줄과 IDF 광 단자함."
+  },
+  {
+   "id": "netbox",
+   "title": "NetBox Documentation",
+   "by": "NetBox Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://netboxlabs.com/docs/netbox/",
+   "why": "장비·랙·케이블·IP를 한 장부에. 재고 관리·문서 줄을 직접 해 보기."
+  },
+  {
+   "id": "snmp-exporter",
+   "title": "prometheus/snmp_exporter",
+   "by": "Prometheus",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/prometheus/snmp_exporter",
+   "why": "스위치 카운터를 모아 그래프·경보로. 감시 줄을 집에서 해 보기."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering · Postmortem Culture",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "why": "사람 탓 없이 장애를 기록하는 법. 장애 처리·정비 창 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "층과 기본 프로토콜",
+   "time": "2~3주",
+   "goal": "OSI 1~3층으로 장애를 좁히고, DHCP·DNS·ARP·LLDP가 PC 한 대를 망에 붙이는 과정을 설명할 수 있다.",
+   "task": "가상 장비 실습(GNS3·Containerlab 등)으로 VLAN 두 개와 라우터 하나를 만들고, DHCP 서버를 다른 VLAN에 둔 뒤 IP helper로 주소를 받게 한다. 패킷 캡처로 DHCP 네 단계를 확인한다.",
+   "resources": [
+    "it-net-intro",
+    "hoony-cisco",
+    "ccna"
+   ]
+  },
+  {
+   "title": "스위치 보안과 접속 통제",
+   "time": "1~2주",
+   "goal": "포트 보안·위반 모드·err-disable 복구를 설정하고, 802.1X가 포트를 여는 흐름을 안다.",
+   "task": "실습 스위치에 포트당 MAC 2개 제한을 걸고 세 번째 기기를 꽂아 restrict·shutdown 동작을 비교한 뒤, 복구 절차를 한 쪽 문서로 쓴다.",
+   "resources": [
+    "cisco-port-sec",
+    "ccna"
+   ]
+  },
+  {
+   "title": "무선 측정",
+   "time": "1~2주",
+   "goal": "신호 세기·SNR 기준으로 음영을 찾고 AP 배치를 고칠 수 있다.",
+   "task": "집이나 학교 건물의 평면도에 자리 10곳을 정해 휴대폰 무선 측정 앱으로 신호 세기를 재고, -67dBm 밑 자리를 표시한 지도와 AP 추가 제안서를 만든다.",
+   "resources": [
+    "cisco-survey",
+    "cisco-rf-ref"
+   ]
+  },
+  {
+   "title": "통신실·광·재고",
+   "time": "1~2주",
+   "goal": "통신실 랙 배치와 광 손실 예산을 이해하고, 장비를 장부로 관리한다.",
+   "task": "가상 건물 3동의 IDF 랙 배치도와 광 링크 손실 예산 표를 만들고, 장비 20대를 NetBox에 넣어 지원 종료 장비를 뽑아 본다.",
+   "resources": [
+    "tia-569",
+    "foa-guide",
+    "netbox"
+   ]
+  },
+  {
+   "title": "감시와 정비",
+   "time": "계속",
+   "goal": "경보를 받아 조치하고, 정비 창 계획과 장애 기록을 쓴다.",
+   "task": "snmp_exporter로 실습 장비의 포트 상태를 모아 '포트 꺼짐' 경보를 건 뒤, 일부러 포트를 끄고 경보 → 조치 → 한 쪽 장애 기록까지 해 본다.",
+   "resources": [
+    "snmp-exporter",
+    "sre-book"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "스타베이스(텍사스) 공고에는 급여가 없다 — 같은 IT 네트워크 직군 선임(호손) **Level 3 $155,000~$215,000**, 다른 팀 네트워크 엔지니어 Level 1 **$125,000~** 이 참고선이다. 이 자리는 학위 없는 관리자 자리라 그보다 낮을 수 있다 {추론}",
+  "rows": [
+   {
+    "label": "이 공고 (Starbase, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여 칸이 없다 [1]"
+   },
+   {
+    "label": "같은 IT 네트워크 직군 Sr. IT Network Engineer · Level 3 (호손)",
+    "value": "$155,000~$215,000",
+    "amount": 21313,
+    "basis": "공고 · 2026년",
+    "note": "선임 엔지니어 자리라 이 공고보다 여러 단계 위다. 막대는 하한, 1달러 1,375원 가정 [7]"
+   },
+   {
+    "label": "Network Engineer, AI Infrastructure (Starshield) · 호손",
+    "value": "L1 $125,000~$160,000 · L2 $145,000~$195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사 다른 팀 네트워크 엔지니어. 막대는 Level 1 하한 [10]"
+   },
+   {
+    "label": "Network Engineer (Starlink) · 레드먼드",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사 다른 팀 네트워크 엔지니어. 막대는 Level 1 하한 [9]"
+   }
+  ],
+  "how": "텍사스 공고에는 급여 칸이 없고[1], 급여 공개를 요구하는 주(캘리포니아·워싱턴)의 공고에만 있다[7][9][10] {추론}. 비교 줄은 모두 '엔지니어' 직함이라 '관리자(Administrator)'인 이 자리와 수준이 다르다 {추론}. 수준(Level)과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다[7]. 회사 투자설명서에 직원 평균 급여가 없어 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "법정 기준에 따라 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "같은 IT 네트워크 직군 Sr. IT Network Engineer(호손) 공고의 보상·복리후생 문단이다(2026 게시) [7]. 스타베이스 공고에는 이 문단이 없다 [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [7]."
+ },
+ "location": {
+  "name": "SpaceX 본사 · Starbase (텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "공고 근무지가 Starbase, TX 이고 [1], 주소는 SEC 에 등록된 회사 주소다 [11]. 공고에 건물 주소는 따로 없다."
+ }
+}
