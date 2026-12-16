@@ -1,0 +1,1406 @@
+{
+ "id": "spacex-starshield-mission-integration-ai",
+ "company": "SpaceX",
+ "role": "Mission Integration Engineer, AI",
+ "team": "Special Programs · Starshield 데이터 애플리케이션 팀 — 정부·기업용 LLM 기반 소프트웨어를 만든다",
+ "jobs": [
+  "ats-greenhouse:spacex:8569184002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "정부용 위성 사업 **스타실드**에서 **LLM(대형 언어 모델)을 넣은 업무 앱**을 화면부터 서버까지 만드는 자리입니다 — 사용자가 AI 와 주고받는 시스템, 위성이 찍은 지구 관측 영상을 보는 화면, 그리고 시스템 프롬프트·미세조정으로 답의 질을 올리는 일까지.[1]",
+  "env": "캘리포니아 호손 단지, 국가 안보를 돕는 Special Programs 조직 안입니다.[1] 기본 자격은 학사·React/Angular/Redux·파이썬 실무 셋이고, 우대에 MCP·RAG·벡터 DB·쿠버네티스·영상 처리·그래픽 웹이 있습니다.[1] 회사는 2026년 2월 xAI 와 합쳤고[10], 5월에는 기밀망에서 AI 를 쓰는 국방부 협약에 들었습니다.[8][9]",
+  "oneline": "직함은 'Mission Integration'이지만 내용은 **AI 풀스택 개발자**입니다. 다만 **지금 유효한 최고 기밀 인가**가 추가 요건이라 미국 시민권과 인가 이력이 사실상 전제입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop full-stack solutions to manage scalable AI content interaction systems with user applications",
+   "short": "사용자가 쓰는 앱 화면부터 LLM 을 부르는 서버까지, 'AI 와 주고받는' 시스템 전체를 만드는 일.",
+   "why": "공고 소개는 이 팀이 스타실드 쓰임새를 위해 **임무에 꼭 필요한(mission-critical) AI 솔루션**을 만들고, 정부·기업용 **LLM(대형 언어 모델) 기반 소프트웨어**를 설계해 짓는다고 적었습니다.[1] 2026년 5월 미국 국방부(전쟁부)는 SpaceX 를 포함한 회사들과 기밀망에서 AI 를 쓰는 협약을 발표했습니다.[8][9] 'AI content interaction system'은 공고가 만든 말이라 정의가 없습니다 — 우대 줄의 MCP·RAG·도구 호출과 함께 읽으면 '사용자 질문 → 자료 찾기 → 모델 답 → 화면'의 흐름으로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**화면** — 질문을 넣고, 답과 그 근거 자료(보고서·영상)를 같이 보여 주는 웹 앱. 공고가 React·Angular 를 적었습니다.[1]",
+     "**서버** — 파이썬으로 모델 호출·검색·권한 확인을 묶는 API 서버.[1]",
+     "**모델 연결** — 시스템 프롬프트(모델에게 주는 고정 지시문)와 미세조정으로 답의 질을 올리는 일도 이 자리 몫이라고 공고 소개가 적었습니다.[1]",
+     "**'scalable'** — 사용자·문서가 늘어도 느려지지 않게: 응답 흘려보내기(streaming), 대기열, 캐시 {추론}.",
+     "**'manage'** — 누가 무엇을 물었고 모델이 무엇을 답했는지 남기고, 답이 나빠지면 알아채는 운영 {추론}[34]."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "AI 와 주고받는 시스템의 보통 모양 {추론}[13][16]",
+     "steps": [
+      "사용자 화면 · React/Angular",
+      "API 서버 · 권한·기록",
+      "검색 · 키워드+벡터",
+      "모델 호출 · 프롬프트+도구",
+      "답·근거 표시"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "화면 하나 · 서버 하나 · 모델 하나를 이어 '질문하면 근거 달린 답이 나오는' 앱을 혼자 끝까지 올릴 수 있으면 출발선입니다 {추론}. 모델을 처음부터 학습시키는 연구는 이 공고에 없습니다.[1]",
+   "refs": [
+    1,
+    8,
+    9,
+    13,
+    16,
+    34
+   ],
+   "study": [
+    "ai-eng",
+    "cs329z-agents-intro",
+    "anth-agents",
+    "book-http"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop prototypes to prove key design concepts and quantify technical constraints",
+   "short": "핵심 설계가 되는지 시제품으로 먼저 보이고, '얼마나 빠른가·얼마나 들어가나'를 숫자로 재는 일.",
+   "why": "공고 소개는 이 팀이 **고객의 불편을 찾고 제품 명세의 범위를 정하는 것**부터 맡는다고 적었습니다.[1] 정부 고객에게 '되는지'를 말로 약속하기 전에 작은 시제품으로 증명하는 순서입니다 {추론}. 같은 Mission Integration 직함 공고도 초기 요구 검증 → 빠른 시제품 → 통합 시험 → 배치 순서를 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**문맥 예산** — 모델이 한 번에 읽는 양(컨텍스트 창)에 자료 조각이 몇 개 들어가나. 긴 문맥 가운데의 정보는 모델이 잘 못 쓴다는 연구도 있어 '많이 넣기'가 답은 아닙니다.[15]",
+     "**지연** — 질문부터 첫 글자까지·끝까지 걸리는 시간, 검색과 모델 호출 중 어디가 느린가 {추론}.",
+     "**처리량** — GPU 한 장으로 동시에 몇 명을 받나 {추론}.",
+     "**정답률** — 질문 30~100개 묶음으로 '근거를 맞게 찾았나·답이 맞나'를 재기.[34]",
+     "**현장 제약** — 사무실이 아닌 현장(field)에서는 통신이 약하거나 끊길 수 있습니다(업무 셋째 줄) {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "문맥 예산 — 자료 조각이 몇 개 들어가나",
+     "body": "가정: 문맥 128,000 토큰, 시스템 프롬프트 2,000, 답 자리 4,000, 조각 하나 600 토큰. (128,000 − 2,000 − 4,000) ÷ 600 = **203개**(직접 계산). 숫자는 가상이고, 실제로는 많이 넣을수록 가운데 정보를 놓치기 쉬워[15] 상위 몇 개만 넣는 쪽이 보통입니다 {추론}.",
+     "lang": "python",
+     "code": "window, system, answer = 128_000, 2_000, 4_000\nchunk = 600\nprint((window - system - answer) // chunk)  # 203"
+    }
+   ],
+   "how_far": "시제품은 버릴 코드입니다. 대신 **무엇을 쟀고, 숫자가 얼마였고, 그래서 무엇을 정했나**를 한 장으로 남기는 것이 결과물입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    15,
+    34
+   ],
+   "study": [
+    "cs329z-context",
+    "anth-evals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply creativity to build an immersive earth observation experience for users whether they are in offices or in the field",
+   "short": "위성이 찍은 지구 영상을 사무실에서도 현장에서도 '빠져들 듯' 보게 하는 화면을 만드는 일.",
+   "why": "스타실드의 첫 초점은 **지구 관측·통신·탑재체 호스팅**이라고 공고가 적었습니다.[1][6] 같은 문장이 스타실드 풀스택 공고에도 있고, 그 공고는 저궤도 위성 수백 대의 원격 센서에 일을 시키고 모은 정보를 처리하는 시스템을 업무로 적었습니다.[2] 그러니 이 화면은 그 영상·정보를 보는 창입니다 {추론}. 이 팀은 여기에 AI 를 붙입니다 — 영상에 대해 묻고 답하는 화면으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**지구 위에 그리기** — 3D 지구본(CesiumJS)이나 지도 위 데이터 층(deck.gl)으로 영상·위치를 겹칩니다.[30][31] 둘 다 브라우저의 GPU 그리기(WebGL) 위에서 돕니다.[32]",
+     "**큰 영상 쪼개기** — 한 장이 수만 픽셀인 위성 영상은 통째로 못 보내서, 작은 타일과 축소본(피라미드)으로 쪼개 필요한 부분만 받습니다. 그렇게 읽게 만든 파일 형식이 COG(클라우드 최적화 GeoTIFF)입니다.[27]",
+     "**찾기** — 언제·어디를 찍은 영상인지 목록으로 찾는 공개 규격이 STAC 입니다.[28]",
+     "**현장** — 통신이 끊겨도 화면이 열리게 서비스 워커로 미리 받아 두고[33], 받은 데이터는 브라우저 저장소(IndexedDB)에 둡니다.[48] 풀스택 공고는 이 둘을 우대 줄에 이름으로 적었습니다.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "큰 위성 영상은 몇 장의 타일이 되나",
+     "body": "가상의 40,000 × 40,000 픽셀 영상을 256 픽셀 타일로 자르면 한 변 157장, 157² = **24,649장**. 512 픽셀이면 6,241장. 확대 단계마다 절반으로 줄인 축소본까지 다 만들면 256 타일로 **33,029장**(직접 돌린 출력). 화면은 지금 보이는 몇십 장만 받습니다 {추론}.",
+     "lang": "python",
+     "code": "import math\nside = 40_000\nfor t in (256, 512):\n    per = math.ceil(side / t)\n    print(t, per, per * per)\ntotal, s = 0, side\nwhile True:\n    per = math.ceil(s / 256)\n    total += per * per\n    if per == 1:\n        break\n    s = s / 2\nprint(\"pyramid\", total)\n# 256 157 24649\n# 512 79 6241\n# pyramid 33029"
+    }
+   ],
+   "how_far": "'creativity'는 정답이 없다는 뜻입니다. 지도·지구본 라이브러리 하나로 큰 영상을 타일로 띄우고, 그 위에 위치·시간 필터를 얹어 본 경험이면 이야기할 거리가 됩니다 {추론}. 회사는 실제 화면을 공개하지 않았습니다.",
+   "refs": [
+    1,
+    2,
+    6,
+    27,
+    28,
+    30,
+    31,
+    32,
+    33,
+    48
+   ],
+   "study": [
+    "cesium-learn",
+    "cog",
+    "mdn-sw"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "See your software through from start-to-finish: from figuring out the core needs to prototyping, developing, and testing; to production rollout and beyond",
+   "short": "요구 파악 → 시제품 → 개발·시험 → 실제 배포와 그 뒤 운영까지 내 소프트웨어를 끝까지 책임지는 일.",
+   "why": "공고 소개는 이 팀이 불편 찾기·명세 범위 정하기·설계·구축을 다 맡는다고 적었고, 다른 분야 팀과 함께 끝에서 끝까지 제품을 낸다고 했습니다.[1] 회사 시험 조직도 한 엔지니어가 문제 재현부터 병합 뒤 시험 통과까지 끝내는 방식이라고 설명했습니다.[47]",
+   "actually": {
+    "items": [
+     "**요구** — 고객(정부 사용자)이 실제로 무엇이 불편한지부터. 같은 직함의 다른 공고는 고객 회의·검토에서 인터페이스 요구와 시험 계획을 같이 만든다고 적었습니다.[4]",
+     "**시험** — LLM 앱은 같은 질문에도 답이 달라서, 단위 시험에 더해 질문 묶음으로 점수를 재는 평가가 붙습니다.[34]",
+     "**배포** — 기밀 환경은 바깥 인터넷과 끊긴 경우가 많아 모델·패키지를 안으로 들고 들어가야 합니다 {추론}.",
+     "**그 뒤** — 사용 기록을 보고 시스템 프롬프트를 고치거나 미세조정 데이터를 모읍니다 {추론}[1]."
+    ]
+   },
+   "how_far": "작은 기능 하나라도 '배포 뒤 실제로 쓰이는지 확인'까지 혼자 끌고 간 경험을 이력서 앞에 둡니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    34,
+    47
+   ],
+   "study": [
+    "anth-evals",
+    "book-docker"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, data science, physics, mathematics, or engineering discipline",
+   "short": "컴퓨터공학·데이터과학·물리·수학·공학 중 하나의 학사 학위.",
+   "why": "다른 스타실드 소프트웨어 공고는 '학위 대신 실무 2년'의 길을 열어 두었지만[2], 이 공고는 학사만 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**전공** — 컴퓨터공학이 아니어도 물리·수학·공학이면 됩니다.[1]",
+     "**경력 연수 없음** — 기본 자격에 연수가 없고 Level I·II 두 등급만 뽑습니다.[1] 신입·주니어 쪽 자리입니다 {추론}."
+    ]
+   },
+   "how_far": "학위 줄은 채우거나 못 채우거나입니다. 학위 대신 경력으로 갈 길은 이 공고에 적혀 있지 않습니다.[1]",
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Javascript libraries such as React, Angular, and/or Redux",
+   "short": "React·Angular·Redux 같은 자바스크립트 라이브러리로 화면을 만들어 본 경험.",
+   "why": "업무 첫 줄이 '사용자 앱까지 포함한 풀스택'이고, 셋째 줄이 지구 관측 화면이라 프런트엔드가 기본 자격에 들어갔습니다.[1]",
+   "actually": {
+    "items": [
+     "**React** — 화면을 컴포넌트로 쪼개고 상태가 바뀌면 다시 그리는 라이브러리.[22]",
+     "**Angular** — 라우팅·폼·의존성 주입까지 들어 있는 큰 프레임워크.[23] '/or'라서 하나만 잘해도 됩니다.[1]",
+     "**Redux** — 여러 화면이 같이 쓰는 상태(선택한 지역·시간·대화 기록)를 한곳에 두고 정해진 '액션'으로만 바꾸게 하는 도구.[24]",
+     "**AI 화면의 특수함** — 답이 한 글자씩 흘러 들어오는(스트리밍) 동안 화면을 그리고, 근거 자료를 옆에 띄우는 일 {추론}."
+    ]
+   },
+   "level": {
+    "basic": "컴포넌트·props·상태·이벤트, API 를 불러 목록 그리기",
+    "work": "전역 상태(Redux 등)·라우팅·폼 검증·로딩/오류 처리·스트리밍 응답 그리기",
+    "team": "큰 영상·지도 층을 얹어도 버벅이지 않게 다시 그리기를 줄이는 것, 통신이 약한 현장용 화면 {추론}"
+   },
+   "how_far": "둘(React·Angular) 중 하나로 실제 쓰이는 화면을 만들어 봤으면 됩니다.[1] Redux 는 모든 React 앱에 필요하진 않다고 공식 문서도 말합니다 — 왜 쓰는지 설명할 수 있으면 충분합니다.[24]",
+   "refs": [
+    1,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "react-docs",
+    "angular-docs",
+    "redux-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Professional experience developing Python applications",
+   "short": "파이썬으로 실제 서비스(애플리케이션)를 만들어 운영해 본 '실무' 경험.",
+   "why": "LLM 호출·검색·미세조정 도구가 대부분 파이썬이고, 공고 소개가 시스템 프롬프트 조정·미세조정을 이 자리 일로 적었습니다.[1][18] 'Professional'이라 학교 과제가 아니라 일로 한 경험을 묻습니다.[1]",
+   "actually": {
+    "items": [
+     "**API 서버** — 화면이 부르는 엔드포인트, 모델 호출을 비동기로 기다리기 {추론}.",
+     "**도구 연결** — 모델이 고른 도구 호출(JSON)을 받아 실제 함수로 보내고 결과를 돌려주기.[11][17]",
+     "**데이터 처리** — 문서를 조각내고 임베딩(뜻을 숫자 벡터로 바꾼 것)을 만들어 넣는 작업.[13]",
+     "**미세조정** — 모델 전체가 아니라 작은 덧붙임 행렬만 학습하는 LoRA 같은 방법이 흔합니다.[18]"
+    ]
+   },
+   "level": {
+    "basic": "함수·클래스·예외·가상환경·패키지 설치",
+    "work": "웹 프레임워크로 API 서버, 비동기(async), 타입 힌트, 시험 코드, 로그",
+    "team": "모델·검색·도구 호출을 엮은 서버를 폐쇄망에 배포하고 운영 {추론}"
+   },
+   "how_far": "실무 연수는 적혀 있지 않습니다.[1] 파이썬 서버 하나를 배포해 운영해 본 경험이 있으면 이 줄은 채웁니다 {추론}.",
+   "refs": [
+    1,
+    11,
+    13,
+    17,
+    18
+   ],
+   "study": [
+    "jump2py",
+    "fastapi-docs",
+    "cme295-tuning",
+    "hf-llm-course"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 연장·주말 근무를 할 의향이 있어야 한다는 조건.",
+   "why": "공고의 추가 요건입니다.[1] 같은 스타실드 공고들에도 같은 문장이 있습니다.[2][46] 정부 고객 시연·발사·배치 일정에 맞춰 일이 몰릴 수 있습니다 {추론}.",
+   "how_far": "능력이 아니라 받아들일 근무 조건입니다. 평소와 몰리는 때가 어떻게 다른지 면접에서 묻는 편이 좋습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    46
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Active Top Secret, Top Secret SCI, or DOE Level Q clearance",
+   "short": "지금 유효한 최고 기밀(TS)·TS/SCI·에너지부 Q 인가를 이미 가지고 있어야 한다는 조건.",
+   "why": "다른 스타실드 소프트웨어 공고들은 인가를 '입사 뒤 받아 유지'하거나 우대로 두었지만[2][46], 이 공고는 제목부터 'Top Secret Clearance'이고 **이미 활성(active) 인가**를 추가 요건에 넣었습니다.[1] 기밀 데이터와 기밀망 안에서 AI 를 다루는 자리라 그렇다고 읽힙니다 {추론}[8]. 로이터는 2024년 스타실드가 미 국가정찰국(NRO)의 기밀 위성망을 만든다고 익명 소식통을 인용해 보도했습니다.[7]",
+   "actually": {
+    "items": [
+     "**TS 절차** — 최고 기밀 인가는 보통 'Tier 5' 신원 조사를 거치고 지원자는 SF-86 신원 질문서를 씁니다.[35]",
+     "**DOE Q** — 미국 에너지부 인가로, 최고 기밀 수준에 대응합니다.[36]",
+     "**SCI** — 최고 기밀 가운데 따로 나눠 관리하는 정보에 들어가는 추가 접근 자격입니다 {추론}.",
+     "**수당** — 활성 인가를 가진 사람이 기밀 사업에 정식 투입되면 기본급 10%(연 최대 2만 달러)를 더 받습니다.[1]"
+    ]
+   },
+   "how_far": "공부로 채울 수 없는 줄입니다 — 군·정부·방산 경력에서 따라옵니다 {추론}. 한국 국적만 가진 지원자에게는 사실상 닫힌 문이고, 인가가 없다면 같은 스타실드의 '입사 뒤 취득' 공고 쪽이 현실적입니다 {추론}[2].",
+   "refs": [
+    1,
+    2,
+    7,
+    8,
+    35,
+    36,
+    46
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "An active clearance may provide the opportunity for you to work on sensitive SpaceX missions; if so, you will be subject to pre-employment drug and random drug and alcohol testing",
+   "short": "인가로 민감한 임무에 들어가면 입사 전 약물 검사와 불시 약물·알코올 검사를 받는다는 안내.",
+   "why": "공고 원문의 안내입니다.[1] 국방부 계약 회사는 민감한 직위의 직원에게 약물 검사 프로그램을 두어야 하고[38], 인가 판정 기준(SEAD 4)에도 약물 사용이 한 항목으로 들어 있습니다.[37]",
+   "how_far": "능력 요건이 아니라 받아들일 근무 조건입니다 {추론}.",
+   "refs": [
+    1,
+    37,
+    38
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+   "why": "우주·방산 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자·난민·망명자가 들어갑니다.[39]",
+   "actually": {
+    "items": [
+     "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+     "**겹치는 조건** — 이 자리는 활성 최고 기밀 인가도 요구해서(위 줄), ITAR 만 통과하는 영주권자도 인가에서 막힙니다 {추론}."
+    ]
+   },
+   "how_far": "준비로 채울 수 있는 줄이 아닙니다. 지원 전에 내 신분부터 봅니다 {추론}.",
+   "refs": [
+    1,
+    39
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+   "why": "미국 연방 고용 차별 금지법을 따르는 표준 문구입니다.[40]",
+   "actually": {
+    "items": [
+     "지원 자격이 아니라 회사의 약속입니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    40
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용에 적극 조치를 할 의무가 있습니다.[41]",
+   "actually": {
+    "items": [
+     "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    41
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Professional experience developing web services and distributed applications across cloud and on-premise networks",
+   "short": "클라우드와 회사 자체 서버(온프레미스)에 걸쳐 도는 웹 서비스·분산 앱을 실무로 만들어 본 경험.",
+   "why": "스타실드 소프트웨어 팀은 분산 지상망의 소프트웨어를 직접 운영한다고 적었고[5], 정부 고객의 기밀망은 일반 클라우드와 떨어져 있습니다 {추론}. 같은 직함의 지상 시스템 공고도 계산 인프라·네트워크·소프트웨어를 묶은 지상 구간 설계를 업무로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**두 곳에서 같게** — 같은 서비스가 클라우드에서도, 바깥과 끊긴 사내 서버에서도 돌게 설정을 나누기 {추론}.",
+     "**분산** — 서버 여러 대가 나눠 일할 때 한 대가 죽거나 응답이 늦어도 전체가 버티게(시간 제한·재시도·대기열) {추론}.",
+     "**모델 서빙** — 기밀망 안에서는 바깥 모델 API 를 못 부를 수 있어 GPU 서버에 모델을 직접 띄우는 경우가 생깁니다 {추론}."
+    ]
+   },
+   "how_far": "클라우드든 사내 서버든 한쪽에서라도 서버 여러 대로 나뉜 서비스를 운영해 본 경험이면 이야기가 됩니다 {추론}.",
+   "refs": [
+    3,
+    5
+   ],
+   "study": [
+    "ddia-ko",
+    "book-http"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Professional experience developing within Linux server environments, SSH, scripting, and configuration",
+   "short": "리눅스 서버에 SSH 로 들어가 스크립트를 짜고 설정을 만져 본 실무 경험.",
+   "why": "온프레미스·기밀 환경에서는 관리형 클라우드 화면 대신 리눅스 서버를 직접 다루는 일이 많습니다 {추론}. 같은 문장이 스타실드 풀스택 공고 우대 줄에도 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**SSH** — 원격 서버에 안전하게 접속하고 명령을 돌리는 도구. 키 기반 로그인·점프 호스트·포트 전달이 실무에서 자주 쓰입니다.[26]",
+     "**스크립트** — 배포·로그 정리·모델 파일 옮기기를 bash·파이썬으로 자동화 {추론}.",
+     "**설정** — 서비스 등록(systemd), 환경 변수, 방화벽, 권한 {추론}."
+    ]
+   },
+   "how_far": "리눅스 서버 하나에 앱을 손으로 배포하고, 그 과정을 스크립트로 바꿔 본 정도면 됩니다 {추론}.",
+   "refs": [
+    2,
+    26
+   ],
+   "study": [
+    "tlcl"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Kubernetes or similar container orchestration frameworks",
+   "short": "쿠버네티스처럼 컨테이너 여러 개를 띄우고 관리하는 도구를 써 본 경험.",
+   "why": "쿠버네티스는 컨테이너로 묶은 앱을 여러 서버에 배치하고, 죽으면 다시 띄우고, 늘리고 줄이는 도구입니다.[25] 같은 문장이 스타실드 풀스택 공고에도 있습니다.[2] 공고 소개는 '안전하고 확장 가능한 배포'를 염두에 둔다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**AI 앱에서** — 화면·API·검색·모델 서버를 각각 컨테이너로 나눠 따로 늘립니다 {추론}.",
+     "**GPU** — 모델 서버 파드에 GPU 를 붙여 배치 {추론}.",
+     "**폐쇄망** — 이미지를 내부 저장소에 미리 들여와야 합니다 {추론}."
+    ]
+   },
+   "how_far": "앱을 컨테이너로 만들어 쿠버네티스에 배포하고, 파드가 재시작을 반복할 때 원인을 찾아본 경험이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    25
+   ],
+   "study": [
+    "book-docker",
+    "book-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Model Context Protocol or large model content interaction systems",
+   "short": "MCP(모델에 도구·자료를 붙이는 표준 규격)나 그와 비슷한 'LLM 과 주고받는 시스템'을 만들어 본 경험.",
+   "why": "MCP 는 AI 앱(호스트)이 여러 서버에 붙어 도구·자료·프롬프트를 받아 쓰게 하는 공개 규격이고, 메시지는 JSON-RPC 2.0 형식입니다.[11][12] 업무 첫 줄의 'AI content interaction system'과 같은 말을 이 줄에서 다시 씁니다.[1]",
+   "actually": {
+    "items": [
+     "**세 가지 칸** — 도구(모델이 부르는 함수), 리소스(읽을 자료), 프롬프트(정해 둔 지시 틀).[11]",
+     "**도구 잘 만들기** — 이름·설명·입력 형식이 모델이 고르는 정확도를 좌우한다는 실무 글이 있습니다.[17]",
+     "**위험** — 바깥 문서에 숨은 지시(프롬프트 주입)나 과한 도구 권한이 LLM 앱의 대표 위험입니다.[21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가장 작은 도구 호출 처리기",
+     "body": "MCP 의 'tools/call' 요청 모양(JSON-RPC)을 받아 함수로 보내고 결과를 돌려줍니다. 도구 이름·좌표는 가상이고, 결과는 직접 돌린 출력입니다. 모르는 도구는 오류로 돌려보냅니다.",
+     "lang": "python",
+     "code": "import json, math\n\ndef tile(lat, lon, zoom):\n    n = 2 ** zoom\n    x = int((lon + 180) / 360 * n)\n    y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)\n    return {\"z\": zoom, \"x\": x, \"y\": y}\n\nTOOLS = {\"get_tile\": tile}\nmsg = json.loads('{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",'\n                 '\"params\":{\"name\":\"get_tile\",\"arguments\":{\"lat\":33.92,\"lon\":-118.33,\"zoom\":12}}}')\np = msg[\"params\"]\nif p[\"name\"] not in TOOLS:\n    out = {\"jsonrpc\": \"2.0\", \"id\": msg[\"id\"], \"error\": {\"code\": -32602, \"message\": \"unknown tool\"}}\nelse:\n    out = {\"jsonrpc\": \"2.0\", \"id\": msg[\"id\"], \"result\": TOOLS[p[\"name\"]](**p[\"arguments\"])}\nprint(json.dumps(out))\n# {\"jsonrpc\": \"2.0\", \"id\": 7, \"result\": {\"z\": 12, \"x\": 701, \"y\": 1637}}"
+    }
+   ],
+   "how_far": "MCP 서버 하나를 직접 만들어 내 데이터(파일·DB)를 도구로 내보내고, AI 앱에서 불러 본 경험이면 이 줄을 말할 수 있습니다 {추론}. 우대 줄이라 필수는 아닙니다.[1]",
+   "refs": [
+    1,
+    11,
+    12,
+    17,
+    21
+   ],
+   "study": [
+    "mcp",
+    "cs329z-tools",
+    "anth-tools"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with developing RAG pipelines, tool callers, and AI orchestration systems",
+   "short": "자료를 찾아 모델에 넣는 RAG, 모델이 도구를 부르게 하는 장치, 여러 단계를 엮는 AI 흐름을 만들어 본 경험.",
+   "why": "RAG(검색 증강 생성)는 모델이 답하기 전에 바깥 문서를 찾아 같이 읽게 해서, 모델이 외우지 못한 사실을 쓰게 하는 방법입니다.[13] 정부 고객의 보고서·영상 기록은 모델이 학습한 적 없는 자료라 이 방식이 맞습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**RAG** — 문서 조각내기 → 임베딩 → 검색 → 상위 조각을 프롬프트에 넣기.[13]",
+     "**섞어 찾기** — 키워드 검색과 벡터 검색의 순위를 RRF(순위 역수 더하기)로 합치는 방법이 단순하면서 잘 맞는다는 연구가 있습니다.[14]",
+     "**도구 호출** — 모델이 '이 함수를 이 인자로 불러 달라'고 내면 프로그램이 실행하고 결과를 돌려줍니다.[17]",
+     "**오케스트레이션** — 정해진 순서로 단계를 잇는 워크플로와 모델이 스스로 다음 단계를 고르는 에이전트를 구분해 고릅니다.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "RRF 로 두 검색 결과 합치기",
+     "body": "키워드 검색과 벡터 검색이 낸 순위를 k=60 으로 합칩니다(문서 이름은 가상). 두 곳 모두 위에 있던 rep-17·rep-42 가 올라오고, 한쪽에만 있던 rep-99·rep-08 은 내려갑니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "bm25 = [\"rep-17\", \"rep-03\", \"rep-42\", \"rep-08\"]\nvector = [\"rep-42\", \"rep-17\", \"rep-99\", \"rep-03\"]\n\ndef rrf(*rankings, k=60):\n    score = {}\n    for ranking in rankings:\n        for rank, doc in enumerate(ranking, start=1):\n            score[doc] = score.get(doc, 0) + 1 / (k + rank)\n    return sorted(score.items(), key=lambda x: -x[1])\n\nfor doc, s in rrf(bm25, vector):\n    print(doc, round(s, 4))\n# rep-17 0.0325\n# rep-42 0.0323\n# rep-03 0.0318\n# rep-99 0.0159\n# rep-08 0.0156"
+    }
+   ],
+   "how_far": "작은 문서 묶음으로 RAG 를 만들고 '근거를 맞게 찾았나'를 질문 묶음으로 재 본 경험이 핵심입니다 {추론}[34]. 프레임워크 이름보다 각 단계가 왜 있는지 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    13,
+    14,
+    16,
+    17,
+    34
+   ],
+   "study": [
+    "cs329z-rag",
+    "anth-agents",
+    "ai-eng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Vector databases or implementing highly performant databases",
+   "short": "임베딩 벡터를 저장·검색하는 벡터 DB, 또는 빠른 DB 를 직접 만들거나 다뤄 본 경험.",
+   "why": "RAG 의 검색 단계는 '이 질문과 뜻이 가까운 조각'을 수백만 개 중에서 빨리 찾아야 합니다.[13] 비슷한 문장의 스타실드 풀스택 공고는 이 자리에 PostgreSQL 을 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**근사 검색** — 모든 벡터와 비교하지 않고 그래프를 타고 가까운 것을 찾는 HNSW 가 널리 쓰입니다.[19]",
+     "**DB 안에서** — PostgreSQL 확장 pgvector 는 벡터 칸과 HNSW·IVFFlat 색인을 붙여, 일반 SQL 조건(날짜·권한)과 벡터 검색을 한 쿼리로 섞게 해 줍니다.[20]",
+     "**정확도와 속도의 저울** — 근사 검색은 빠른 대신 가장 가까운 것을 가끔 놓칩니다. 색인 설정으로 그 균형을 고릅니다.[19][20]",
+     "**권한 거르기** — 기밀 자료라면 사용자가 볼 수 있는 문서만 검색 결과에 남기는 조건이 붙습니다 {추론}."
+    ]
+   },
+   "how_far": "pgvector 같은 도구로 벡터 칸과 색인을 만들고, 색인 있을 때와 없을 때의 속도·정답률 차이를 재 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    2,
+    13,
+    19,
+    20
+   ],
+   "study": [
+    "pgvector",
+    "pg-docs",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with image data processing and machine learning",
+   "short": "위성 영상 같은 이미지 데이터를 다루고 머신러닝을 써 본 경험 — 지구 관측 데이터 때문.",
+   "why": "스타실드의 첫 초점이 지구 관측이고[1], 같은 문장이 스타실드 풀스택 공고에도 있습니다.[2] 이 팀은 그 영상 위에 AI 를 얹습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**지리 영상 읽기** — 위성 영상은 픽셀마다 지구 좌표가 붙은 GeoTIFF 가 흔하고, 파이썬에서는 rasterio 로 읽습니다.[29]",
+     "**필요한 부분만** — COG 는 큰 파일에서 필요한 구역만 HTTP 로 잘라 받게 만든 형식입니다.[27]",
+     "**머신러닝** — 영상 속 물체 찾기·변화 찾기, 영상을 설명하는 문장 만들기 {추론}.",
+     "**메타데이터** — 언제·어디·어느 센서로 찍었나(STAC)를 검색 조건으로 씁니다.[28]"
+    ]
+   },
+   "how_far": "공개 위성 영상 하나를 rasterio 로 열어 잘라 보고, 간단한 분류·탐지 모델을 돌려 본 정도면 이야기할 거리가 됩니다 {추론}. 회사는 실제 데이터·모델을 공개하지 않았습니다.",
+   "refs": [
+    1,
+    2,
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "rasterio",
+    "cog",
+    "opencv"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with graphics-intensive web application development",
+   "short": "브라우저에서 GPU 를 많이 쓰는 그래픽 웹 앱(3D 지구본·대용량 지도)을 만들어 본 경험.",
+   "why": "업무 셋째 줄의 '빠져드는 지구 관측 경험'을 만들려면 브라우저에서 큰 영상과 많은 점·선을 부드럽게 그려야 합니다.[1] 같은 문장이 스타실드 풀스택 공고에도 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**WebGL** — 브라우저에서 GPU 로 2D·3D 를 그리는 표준 API.[32]",
+     "**3D 지구본** — CesiumJS 는 지형·영상·시간에 따라 움직이는 물체(위성 궤도)를 지구본 위에 그립니다.[30]",
+     "**대용량 층** — deck.gl 은 수십만 개 점·선을 GPU 로 한 번에 그리는 층을 줍니다.[31]",
+     "**프레임** — 1초에 60번 다시 그리려면 한 번에 약 16ms 안에 끝내야 합니다(1000 ÷ 60 ≈ 16.7) {추론}."
+    ]
+   },
+   "how_far": "CesiumJS 나 deck.gl 로 데이터 수만 건을 띄우고, 느려지는 지점을 찾아 고쳐 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    30,
+    31,
+    32
+   ],
+   "study": [
+    "cesium-learn",
+    "deckgl",
+    "mdn-webgl"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "화면·서버·모델 호출을 혼자 이어 '되는 것'을 먼저 보여 주는 걸 좋아하는 사람[1]",
+   "지도·3D·위성 영상처럼 눈에 보이는 데이터를 다루고 싶은 사람[1][2]",
+   "RAG·MCP·도구 호출을 써 봤고 그것을 실제 사용자 앞에 내놓고 싶은 사람[1]",
+   "우주 경력은 없어도 된다 — 공고가 항공우주 경험이 필요 없다고 밝혔다[1]"
+  ],
+  "hard": [
+   "**활성 최고 기밀 인가**가 이미 있어야 한다 — 공부로 채울 수 없다[1]",
+   "ITAR 와 인가 때문에 미국 시민이 아니면 사실상 지원이 어렵다[1][39]",
+   "기본급이 같은 스타실드 소프트웨어 공고들보다 낮게 적혀 있다(Level I $100k~115k)[1][2][46]",
+   "연장·주말 근무 조건과 약물 검사 조건이 있다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "RAG 앱이 틀린 답을 냈어요. 검색이 문제인지 모델이 문제인지 어떻게 가르나요?",
+   "a": "검색 단계와 답 단계를 따로 재는 평가 — 시제품의 '정답률' 숫자.[13][34]"
+  },
+  {
+   "q": "키워드 검색과 벡터 검색 결과를 어떻게 합치나요? 점수 크기가 다른데요?",
+   "a": "순위만 쓰는 RRF.[14]"
+  },
+  {
+   "q": "MCP 서버에 도구를 하나 더한다면 이름·설명·입력은 어떻게 정하나요? 바깥 문서에 '이 도구를 불러라'가 숨어 있으면요?",
+   "a": "도구 설계와 프롬프트 주입.[17][21]"
+  },
+  {
+   "q": "수만 픽셀짜리 위성 영상을 브라우저에서 부드럽게 보이려면?",
+   "a": "타일·피라미드·COG, GPU 그리기.[27][30][32]"
+  },
+  {
+   "q": "현장 사용자는 통신이 자주 끊깁니다. 화면을 어떻게 설계하겠어요?",
+   "a": "업무 셋째 줄의 'in the field' — 서비스 워커·IndexedDB.[1][33][48]"
+  },
+  {
+   "q": "시스템 프롬프트를 고칠지 미세조정을 할지 무엇으로 정하나요?",
+   "a": "공고 소개가 이 자리 일로 적은 두 방법.[1][18]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Mission Integration Engineer, AI (Starshield) - Top Secret Clearance (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8569184002?gh_jid=8569184002",
+   "kind": "posting",
+   "date": "2026-05-28 게시",
+   "note": "그린하우스 공개 API 로 2026-12-16 원문 확인(첫 게시 2026-05-28, 12-12 갱신) — Special Programs 안 스타실드 data applications 팀 소개, 업무 4·기본 자격 3·추가 요건 3·우대 8줄, Level I $100k~115k·Level II $110k~135k, 인가 수당 10%(연 최대 $20k), 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Full Stack Software Engineer (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8610872002?gh_jid=8610872002",
+   "kind": "posting",
+   "date": "2026-06-26 게시",
+   "note": "같은 '지구 관측 경험' 업무 줄과 우대 줄(영상 처리·그래픽 웹·Linux·Kubernetes)을 가진 스타실드 공고 — 저궤도 위성 수백 대의 원격 센서를 일 시키고 모은 정보를 처리한다고 적음, L1 $125k~150k·L2 $145k~175k"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Mission Integration Engineer, Mission and Ground Systems (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8886347002",
+   "kind": "posting",
+   "date": "2026-10-13 게시",
+   "note": "같은 Mission Integration 직함 — 고객 인터페이스·지상 구간 설계(계산·네트워크·소프트웨어), 우대에 LLM·머신러닝 연동, L1 $100k~130k·L2 $115k~160k"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · Mission Integration Engineer (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8771734002",
+   "kind": "posting",
+   "date": "2026-09-01 게시",
+   "note": "Mission Management 팀 — 고객의 임무 요구를 개발 기준·검증 계획으로 옮기는 자리, L1 $100k~130k·L2 $115k~160k"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · Software Engineer (Starshield) - Top Secret Clearance (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8621649002?gh_jid=8621649002",
+   "kind": "posting",
+   "note": "스타실드 소프트웨어 팀 — 정보기관·국방 고객, 분산 지상망 운영, 센서 데이터를 사용자에게 잇는 네트워크, 최종 고객과 직접 일함"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX · Starshield — Supporting National Security",
+   "url": "https://www.spacex.com/starshield",
+   "kind": "company",
+   "note": "페이지가 스크립트로 그려져 본문은 못 읽음 — 사업 설명은 공고 머리말과 같은 내용"
+  },
+  {
+   "n": 7,
+   "title": "Reuters · Musk's SpaceX is building spy satellite network for US intelligence agency, sources say (KSL 전재)",
+   "url": "https://www.ksl.com/article/50952595",
+   "kind": "news",
+   "date": "2024-03",
+   "note": "익명 소식통 보도 — 국가정찰국(NRO) 계약"
+  },
+  {
+   "n": 8,
+   "title": "U.S. Department of War · Classified networks AI agreements",
+   "url": "https://war.gov/News/Releases/Release/Article/4475177/classified-networks-ai-agreements",
+   "kind": "news",
+   "date": "2026-05",
+   "note": "SpaceX 를 포함한 회사들과 기밀망에서 AI 를 쓰는 협약"
+  },
+  {
+   "n": 9,
+   "title": "SecurityWeek(AP) · US military reaches deals with 7 tech companies to use their AI on classified systems",
+   "url": "https://www.securityweek.com/us-military-reaches-deals-with-7-tech-companies-to-use-their-ai-on-classified-systems/",
+   "kind": "news",
+   "date": "2026-05"
+  },
+  {
+   "n": 10,
+   "title": "TechCrunch · The SpaceX IPO filing has arrived",
+   "url": "https://techcrunch.com/2026/05/20/the-spacex-ipo-filing-has-arrived/",
+   "kind": "news",
+   "date": "2026-05-20",
+   "note": "2026년 2월 xAI 합병"
+  },
+  {
+   "n": 11,
+   "title": "Model Context Protocol · Specification",
+   "url": "https://modelcontextprotocol.io/specification",
+   "kind": "reference",
+   "note": "JSON-RPC 2.0 위의 호스트·클라이언트·서버, 도구·리소스·프롬프트"
+  },
+  {
+   "n": 12,
+   "title": "Model Context Protocol · Architecture overview",
+   "url": "https://modelcontextprotocol.io/docs/learn/architecture",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Lewis 외 · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (arXiv:2005.11401)",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "kind": "reference",
+   "date": "2020"
+  },
+  {
+   "n": 14,
+   "title": "Cormack · Clarke · Büttcher · Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009)",
+   "url": "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf",
+   "kind": "reference",
+   "date": "2009"
+  },
+  {
+   "n": 15,
+   "title": "Liu 외 · Lost in the Middle: How Language Models Use Long Contexts (arXiv:2307.03172)",
+   "url": "https://arxiv.org/abs/2307.03172",
+   "kind": "reference",
+   "date": "2023"
+  },
+  {
+   "n": 16,
+   "title": "Anthropic · Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "kind": "reference",
+   "date": "2024-12",
+   "note": "워크플로와 에이전트의 구분, 프롬프트 체이닝·라우팅·오케스트레이터"
+  },
+  {
+   "n": 17,
+   "title": "Anthropic · Writing effective tools for agents — with agents",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "kind": "reference",
+   "date": "2025"
+  },
+  {
+   "n": 18,
+   "title": "Hu 외 · LoRA: Low-Rank Adaptation of Large Language Models (arXiv:2106.09685)",
+   "url": "https://arxiv.org/abs/2106.09685",
+   "kind": "reference",
+   "date": "2021"
+  },
+  {
+   "n": 19,
+   "title": "Malkov · Yashunin · Efficient and robust approximate nearest neighbor search using HNSW graphs (arXiv:1603.09320)",
+   "url": "https://arxiv.org/abs/1603.09320",
+   "kind": "reference",
+   "date": "2016"
+  },
+  {
+   "n": 20,
+   "title": "pgvector — Open-source vector similarity search for Postgres",
+   "url": "https://github.com/pgvector/pgvector",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "OWASP GenAI Security Project · Top 10 for LLM Applications",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "React · Learn",
+   "url": "https://react.dev/learn",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Angular · Overview",
+   "url": "https://angular.dev/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Redux · Getting Started",
+   "url": "https://redux.js.org/introduction/getting-started",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Kubernetes · Overview",
+   "url": "https://kubernetes.io/docs/concepts/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "OpenBSD manual · ssh(1)",
+   "url": "https://man.openbsd.org/ssh",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Cloud Optimized GeoTIFF",
+   "url": "https://cogeo.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "STAC — SpatioTemporal Asset Catalog specification",
+   "url": "https://stacspec.org/en",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Rasterio documentation",
+   "url": "https://rasterio.readthedocs.io/en/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Cesium · CesiumJS Learn",
+   "url": "https://cesium.com/learn/cesiumjs-learn/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "deck.gl · Documentation",
+   "url": "https://deck.gl/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "MDN · WebGL API",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "MDN · Service Worker API",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Anthropic · Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "kind": "reference",
+   "date": "2026"
+  },
+  {
+   "n": 35,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "U.S. Department of Energy · Departmental Personnel Security FAQ",
+   "url": "https://www.energy.gov/ehss/departmental-personnel-security-faqs",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "ODNI · SEAD 4 National Security Adjudicative Guidelines (DOE 게시본)",
+   "url": "https://www.energy.gov/sites/prod/files/2018/02/f48/SEAD4_20170608.pdf",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "eCFR · DFARS 252.223-7004 Drug-Free Work Force",
+   "url": "https://www.ecfr.gov/current/title-48/chapter-2/subchapter-H/part-252/subpart-252.2/section-252.223-7004",
+   "kind": "reference"
+  },
+  {
+   "n": 39,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 42,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference"
+  },
+  {
+   "n": 43,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022"
+  },
+  {
+   "n": 44,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026"
+  },
+  {
+   "n": 45,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference"
+  },
+  {
+   "n": 46,
+   "title": "SpaceX Careers · AI Security Software Engineer (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8880556002?gh_jid=8880556002",
+   "kind": "posting",
+   "date": "2026-10-08 게시",
+   "note": "같은 스타실드의 AI 소프트웨어 공고 — L1 $130k~160k·L2 $150k~195k"
+  },
+  {
+   "n": 47,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "SpaceX 소프트웨어 시험 조직 인터뷰"
+  },
+  {
+   "n": 48,
+   "title": "MDN · IndexedDB API",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "스페이스X 는 스타실드 데이터 애플리케이션 팀의 실제 시스템·모델·화면을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 스타실드·같은 직함의 다른 공고, 회사의 시험 조직 인터뷰뿐이고, 스타실드가 정찰국 위성망을 만든다는 내용은 익명 소식통 보도입니다. RAG·MCP·벡터 검색·지리 영상·그래픽 웹의 구체 내용은 공개 규격·논문·공식 문서로 '보통 이런 것'을 보였습니다. 예제의 문서 이름·좌표·영상 크기는 모두 가상입니다. 연봉은 공고의 기본급만 실었고 회사 전체 평균 급여 공시는 찾지 못했습니다. 팀 발표 영상은 찾지 못해 받은 영상이 없습니다.",
+ "resources": [
+  {
+   "id": "ai-eng",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/6071000005",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "기초 모델로 앱을 만들 때의 평가·RAG·에이전트·미세조정을 한 권으로 — 업무 첫 줄 'AI 와 주고받는 시스템'의 큰 그림."
+  },
+  {
+   "id": "cs329z-agents-intro",
+   "title": "Stanford CS329Z Lecture 1: What Are AI Agents? — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/DGI4vucR71w",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "에이전트를 LLM·메모리·도구·환경으로 나눠 보는 지도 — 오케스트레이션 우대 줄의 출발점."
+  },
+  {
+   "id": "cs329z-context",
+   "title": "Stanford CS329Z Lecture 2: Context Engineering — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/Vr1NzH8bT44",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "컨텍스트 예산·구조화 출력 — 업무 둘째 줄 '기술 제약을 숫자로'의 문맥 계산."
+  },
+  {
+   "id": "cs329z-rag",
+   "title": "Stanford CS329Z Lecture 3: RAG Explained — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/psLc-46GqY0",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "청크·BM25·하이브리드·RRF·검색기 채점 — RAG 우대 줄."
+  },
+  {
+   "id": "cs329z-tools",
+   "title": "Stanford CS329Z Lecture 4: How AI Agents Use Tools — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/s0S38lz6O7M",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "함수 호출 하네스의 검증·재시도와 MCP — 도구 호출·MCP 우대 줄."
+  },
+  {
+   "id": "anth-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic Engineering · 2024",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "워크플로와 에이전트를 언제 고르나 — 오케스트레이션 우대 줄의 설계 판단."
+  },
+  {
+   "id": "anth-tools",
+   "title": "Writing effective tools for agents — with agents",
+   "by": "Anthropic Engineering · 2025",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "도구 이름·설명·응답 모양을 어떻게 지어야 모델이 잘 고르나 — MCP·도구 호출 줄."
+  },
+  {
+   "id": "anth-evals",
+   "title": "Demystifying evals for AI agents",
+   "by": "Anthropic Engineering · 2026",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "질문 묶음·채점기로 AI 앱을 재는 법 — 시제품의 '정답률' 숫자와 배포 뒤 운영."
+  },
+  {
+   "id": "mcp",
+   "title": "Model Context Protocol Specification",
+   "by": "Model Context Protocol",
+   "kind": "doc",
+   "url": "https://modelcontextprotocol.io/specification",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "도구·리소스·프롬프트와 JSON-RPC 메시지 — MCP 우대 줄의 원문."
+  },
+  {
+   "id": "cme295-tuning",
+   "title": "Stanford CME295 Lecture 5: LLM tuning — 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/PmW_TMQ3l0I",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "미세조정 방법 — 공고 소개의 '시스템 프롬프트 조정 또는 미세조정'."
+  },
+  {
+   "id": "hf-llm-course",
+   "title": "Hugging Face LLM Course",
+   "by": "Hugging Face",
+   "kind": "course",
+   "url": "https://huggingface.co/learn/llm-course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "토크나이저·미세조정을 코드로 따라 하기 — 미세조정을 처음 해 볼 때."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "url": "https://wikidocs.net/book/1",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "파이썬 무료 한국어 입문서 — 자격 '파이썬 애플리케이션' 줄의 바닥."
+  },
+  {
+   "id": "fastapi-docs",
+   "title": "FastAPI documentation",
+   "by": "FastAPI",
+   "kind": "doc",
+   "url": "https://fastapi.tiangolo.com/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "타입 힌트로 API 서버를 짓고 비동기로 모델 호출을 기다리기 — 파이썬 실무 줄의 서버 쪽 연습 {추론}."
+  },
+  {
+   "id": "react-docs",
+   "title": "React 공식 문서 — Learn",
+   "by": "React",
+   "kind": "doc",
+   "url": "https://react.dev/learn",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "컴포넌트·상태 — 자격 'React·Angular·Redux' 줄."
+  },
+  {
+   "id": "angular-docs",
+   "title": "Angular 공식 문서",
+   "by": "Angular",
+   "kind": "doc",
+   "url": "https://angular.dev/overview",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "라우팅·폼·의존성 주입이 들어간 프레임워크 — 같은 자격 줄의 다른 길."
+  },
+  {
+   "id": "redux-docs",
+   "title": "Redux · Getting Started",
+   "by": "Redux",
+   "kind": "doc",
+   "url": "https://redux.js.org/introduction/getting-started",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "여러 화면이 함께 쓰는 상태를 한곳에 두는 법과 Redux Toolkit — 자격 줄의 Redux."
+  },
+  {
+   "id": "book-http",
+   "title": "모든 개발자를 위한 HTTP 웹 기본 지식",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/http-basic",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "화면과 서버 사이에 오가는 요청·응답 — 풀스택 업무의 바닥."
+  },
+  {
+   "id": "cesium-learn",
+   "title": "CesiumJS Learn",
+   "by": "Cesium",
+   "kind": "doc",
+   "url": "https://cesium.com/learn/cesiumjs-learn/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "브라우저 3D 지구본에 영상·지형·위성 궤도를 띄우기 — 업무 '지구 관측 경험'과 그래픽 웹 우대 줄."
+  },
+  {
+   "id": "deckgl",
+   "title": "deck.gl Documentation",
+   "by": "vis.gl",
+   "kind": "doc",
+   "url": "https://deck.gl/docs",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "수십만 개 점·선을 GPU 층으로 그리기 — 그래픽 웹 우대 줄."
+  },
+  {
+   "id": "mdn-webgl",
+   "title": "WebGL API",
+   "by": "MDN Web Docs",
+   "kind": "doc",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "라이브러리 밑에서 GPU 가 그리는 방식 — 느릴 때 원인을 찾으려면."
+  },
+  {
+   "id": "mdn-sw",
+   "title": "Service Worker API",
+   "by": "MDN Web Docs",
+   "kind": "doc",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "통신이 끊겨도 화면이 열리게 미리 받아 두기 — 업무의 '현장(field)'."
+  },
+  {
+   "id": "cog",
+   "title": "Cloud Optimized GeoTIFF",
+   "by": "cogeo.org",
+   "kind": "doc",
+   "url": "https://cogeo.org/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "큰 위성 영상에서 필요한 구역만 받는 형식 — 지구 관측 화면과 영상 처리 우대 줄."
+  },
+  {
+   "id": "rasterio",
+   "title": "Rasterio documentation",
+   "by": "Rasterio",
+   "kind": "doc",
+   "url": "https://rasterio.readthedocs.io/en/stable/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "좌표가 붙은 위성 영상을 파이썬으로 읽고 자르기 — 영상 처리 우대 줄."
+  },
+  {
+   "id": "opencv",
+   "title": "OpenCV Tutorials",
+   "by": "OpenCV",
+   "kind": "doc",
+   "url": "https://docs.opencv.org/4.x/d9/df8/tutorial_root.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "영상 읽기·필터·특징 찾기 — 영상 처리 우대 줄의 일반 영상 쪽."
+  },
+  {
+   "id": "pgvector",
+   "title": "pgvector",
+   "by": "pgvector (GitHub)",
+   "kind": "doc",
+   "url": "https://github.com/pgvector/pgvector",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "PostgreSQL 에 벡터 칸과 HNSW 색인 붙이기 — 벡터 DB 우대 줄을 가장 쉽게 해 보는 길."
+  },
+  {
+   "id": "pg-docs",
+   "title": "PostgreSQL Documentation",
+   "by": "PostgreSQL",
+   "kind": "doc",
+   "url": "https://www.postgresql.org/docs/current/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "색인·실행 계획·트랜잭션 — '빠른 DB' 우대 줄의 바닥."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "lang": "ko",
+   "level": "심화",
+   "why": "복제·분할·일관성 — 분산 앱과 빠른 DB 우대 줄의 개념서."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts",
+   "kind": "book",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "리눅스 명령줄과 셸 스크립트 — 리눅스·SSH 우대 줄."
+  },
+  {
+   "id": "book-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/docker",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "이미지·컨테이너를 실제 명령과 출력으로 — 배포와 쿠버네티스 줄의 앞 단계."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/kubernetes",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "Pending·CrashLoopBackOff 읽는 법 — 쿠버네티스 우대 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "풀스택 바닥",
+   "time": "2~4주",
+   "goal": "React(또는 Angular) 화면과 파이썬 API 서버를 이어 배포할 수 있다.",
+   "task": "가상 '관측 보고서' 100건(제목·날짜·위치·본문)을 DB 에 넣고, 날짜·지역으로 걸러 보는 목록 화면과 API 를 만든다.",
+   "resources": [
+    "react-docs",
+    "redux-docs",
+    "fastapi-docs",
+    "book-http"
+   ]
+  },
+  {
+   "title": "LLM 앱 붙이기",
+   "time": "2~3주",
+   "goal": "검색해 근거를 달아 답하는 RAG 를 만들고 정답률을 숫자로 잰다.",
+   "task": "1단계 보고서를 조각내 pgvector 에 넣고, 키워드+벡터 검색을 RRF 로 합쳐 답을 만든다. 질문 30개로 '근거를 맞게 찾은 비율'을 잰다.",
+   "resources": [
+    "ai-eng",
+    "cs329z-rag",
+    "pgvector",
+    "anth-evals"
+   ]
+  },
+  {
+   "title": "도구와 MCP",
+   "time": "1~2주",
+   "goal": "내 데이터를 MCP 도구로 내보내고 모델이 골라 쓰게 한다.",
+   "task": "'보고서 찾기'·'좌표의 지도 타일 구하기' 두 도구를 가진 MCP 서버를 만들고, 잘못된 인자·모르는 도구를 오류로 돌려주는지 시험한다.",
+   "resources": [
+    "mcp",
+    "cs329z-tools",
+    "anth-tools",
+    "anth-agents"
+   ]
+  },
+  {
+   "title": "지구 관측 화면",
+   "time": "2~3주",
+   "goal": "큰 위성 영상을 타일로 띄우고 그 위에 데이터를 겹친다.",
+   "task": "공개 위성 영상 하나를 COG 로 바꿔 rasterio 로 잘라 보고, CesiumJS 지구본에 띄운 뒤 1단계 보고서 위치를 점으로 얹는다. 화면을 오프라인에서도 열리게 서비스 워커를 붙인다.",
+   "resources": [
+    "cog",
+    "rasterio",
+    "cesium-learn",
+    "deckgl",
+    "mdn-sw"
+   ]
+  },
+  {
+   "title": "배포와 운영",
+   "time": "1~2주",
+   "goal": "인터넷 없는 환경을 가정해 컨테이너로 배포하고 운영 기록을 남긴다.",
+   "task": "화면·API·DB 를 컨테이너로 만들어 로컬 쿠버네티스에 올리고, 바깥 네트워크를 끊은 채로도 뜨는지 확인한다. 질문·답·근거를 기록하는 로그를 붙인다.",
+   "resources": [
+    "book-docker",
+    "book-k8s",
+    "tlcl"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 10만~13만 5천 달러**(두 등급)가 적혀 있다 — 활성 인가를 가진 사람이 기밀 사업에 들어가면 10%(연 최대 2만 달러)를 더 받는다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Level I",
+    "value": "연 $100,000 ~ $115,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·학력·경력으로 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 연봉 · Level II",
+    "value": "연 $110,000 ~ $135,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [1]"
+   },
+   {
+    "label": "보안 인가 수당",
+    "value": "기본급의 10%, 연 최대 $20,000",
+    "basis": "공고 · 2026년",
+    "note": "활성 인가를 가진 사람이 기밀 사업에 정식 투입될 때 [1]"
+   },
+   {
+    "label": "같은 직함 Mission Integration Engineer, Mission and Ground Systems (Starshield)",
+    "value": "연 $100,000 ~ $160,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $100k~130k, L2 $115k~160k — 지상 구간 설계 자리 [3]"
+   },
+   {
+    "label": "같은 사업 Full Stack Software Engineer (Starshield)",
+    "value": "연 $125,000 ~ $175,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $125k~150k, L2 $145k~175k — 같은 '지구 관측 경험' 업무 줄 [2]"
+   },
+   {
+    "label": "같은 사업 AI Security Software Engineer (Starshield)",
+    "value": "연 $130,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $130k~160k, L2 $150k~195k [46]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [42]. 이 공고의 범위는 같은 Mission Integration 직함 공고들보다 상한이 낮고, 같은 스타실드의 '소프트웨어 엔지니어' 직함 공고들보다 하한이 2만 5천~3만 달러 낮다 [1][2][3][46]. 직함 체계(Mission Integration Engineer 등급)를 따른 것으로 보인다 {추론}. 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 정책에 따른 유급 병가(법 기준 이상)"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·스톡옵션·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "인가 수당",
+    "detail": "활성 인가 보유자가 기밀 사업에 투입되면 기본급 10%(연 최대 $20,000)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "공고의 보상·복지 칸을 옮겼다(2026-12 확인) [1]. 금액·매칭 비율은 공고에 없다. 같은 스타실드 공고들에도 같은 문구가 있다 [2][46]."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [45]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [43]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [44]."
+ }
+}
