@@ -1,0 +1,739 @@
+{
+  "id": "spacex-starlink-power-optimization-software",
+  "company": "SpaceX",
+  "role": "Software Engineer, Power Optimization",
+  "team": "Starlink Power Optimization 팀 · 워싱턴주 레드먼드",
+  "jobs": [
+    "ats-greenhouse:spacex:8647459002",
+    "ats-greenhouse:spacex:8832619002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "Starlink 위성 1만 기 넘게가 **전기와 열의 한도 안에서 통신(탑재체)을 얼마나 돌릴지**를 매 순간 정하는 소프트웨어를 만든다 — 하루 수십억 번의 운영 결정을 내리는 고성능·안전 필수 코드입니다.[1] 위성의 전력·열 거동을 물리 법칙부터 세운 모델로 만들고, 에너지·열 제약 아래에서 탑재체 사용을 최적화합니다.[1]",
+    "env": "지상 소프트웨어와 위성에 올라가는 소프트웨어 둘 다 맡고[1], 언어는 C/C++ 또는 Rust 같은 시스템 언어입니다.[1] 같은 레드먼드에 위성 전력 흐름의 제어·추정을 맡는 GNC 자리, 위성 열 설계 자리, 전력 변환기 하드웨어 자리가 따로 있어 이 팀은 그 사이에서 '운영 중 결정'을 맡는 쪽으로 보입니다.[3][4][5] {추론}",
+    "oneline": "물리 모델 + 최적화 알고리즘 + 빠른 C++/Rust 를 한 사람이 다 쥐는 자리 — 연 $125,000~$200,000(등급 둘, Principal 은 $210,000~$345,000), 미국 시민·영주권자 등만 지원 가능(ITAR)."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Write highly reliable ground and vehicle software to control thousands of satellites in low Earth orbit.",
+      "short": "저궤도 위성 수천 기를 다루는 지상·위성 소프트웨어를 '틀리면 안 되는' 수준으로 짠다.",
+      "why": "이 팀 코드는 1만 기 넘는 위성의 운영 결정을 하루 수십억 번 내립니다.[1] Starlink 는 위성이 스스로 움직이고 지상이 망 전체를 계산해 내려보내는 구조라서[8], 전력 결정도 지상 계산과 위성 안 판단 두 곳에 나뉩니다.[1] {추론}",
+      "actually": {
+        "intro": "'ground and vehicle' 은 두 군데 코드를 다 쓴다는 뜻입니다.",
+        "items": [
+          "지상: 위성별 내일 궤도·햇빛·사용자 수요를 받아 '몇 시에 탑재체를 얼마나 켤지' 계획을 계산해 올리는 서비스 {추론}.",
+          "위성: 올라온 계획을 따르되 실제 전지 잔량·온도가 예상과 다르면 스스로 출력을 줄이는 안전 규칙 {추론}.",
+          "Starlink 위성은 리눅스 컴퓨터로 돌고 대략 매주 소프트웨어가 바뀐다고 회사 쪽 사람이 공개 질의응답에서 말했습니다.[13]",
+          "위성 소프트웨어는 몇 기에 먼저 올리고 문제가 없으면 넓히며, 이상하면 되돌린다고 팀 리드가 설명했습니다.[8]",
+          "같은 Starlink 조직은 지연을 줄이려 반년 남짓 동안 위성 소프트웨어 빌드 193개를 배포·시험했다고 썼습니다.[10]"
+        ]
+      },
+      "how_far": "위성 비행 코드 경험은 없어도 됩니다 — 같은 조직 공고가 항공 경험 불필요를 밝혔습니다.[8] 대신 '틀린 입력이 와도 안전한 쪽으로 멈추는' 코드를 짜 본 경험을 말할 수 있어야 합니다 {추론}.",
+      "refs": [1, 8, 10, 13],
+      "study": ["so-starlink", "learncpp"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop constellation optimization algorithms, working with engineers across many disciplines to understand satellite operational requirements and physical constraints.",
+      "short": "위성 무리 전체의 최적화 알고리즘을 만든다 — 다른 분야 엔지니어에게 물리 제약을 묻는 것까지.",
+      "why": "본문은 이 팀이 위성을 안전하게 날리면서 **망 가치를 최대로** 하는 알고리즘을 만든다고 적었습니다.[1] 제약을 정하는 사람은 따로 있습니다 — 전지·태양 전지판·변환기 상태 추정은 GNC 쪽[3], 부품 온도 한계는 열 엔지니어[4], 변환기 정격은 전력전자 팀[5]이 맡습니다.",
+      "actually": {
+        "intro": "'최적화'는 보통 이런 꼴입니다(공개된 다른 위성 자료와 일반 최적화 교과서 기준).",
+        "items": [
+          "목표: 사용자 수요가 큰 곳·시간에 탑재체 출력을 몰아 준다 — 가치 = 수요 × 출력 같은 식 {추론}.",
+          "제약: 전지 잔량이 하한 밑으로 내려가면 안 된다(그림자 구간을 버텨야 하므로).[14]",
+          "제약: 부품 온도가 상한을 넘으면 안 된다 — 열은 바로 빠지지 않고 쌓인다.[4]",
+          "회사 자료의 실제 예: 밝기를 줄이려 지구 밤낮 경계 근처에서 태양 전지판을 해에서 돌리면 쓸 수 있는 전력이 25% 준다고 밝혔습니다.[6]",
+          "같은 문서: 전지판 셀 사이 재료를 어둡게 바꾸면 패널 온도가 올라 성능이 떨어진다 — 전력과 열이 한 문제로 얽힌 예입니다.[6]",
+          "이런 문제는 선형 계획·동적 계획·볼록 최적화로 풀며, 위성 수가 많으면 근사와 속도가 관건입니다.[16] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "잔량·온도를 지키며 탑재체 출력 고르기(가상 숫자)",
+          "body": "한 바퀴를 10분 칸 9개로 나누고(뒤 3칸은 그림자), 칸마다 출력 0~5kW 를 고릅니다. 늘 최대로 켜면 세 번째 칸에서 온도가 48.9도로 상한 45도를 넘습니다. 상태(잔량·온도)별 최선만 남기는 동적 계획은 [0, 2, 5, 5, 2, 0, 4, 3, 2] kW 를 골라 가치 162, 끝 잔량 2.50kWh(하한 1.5kWh 위)·최고 온도 안쪽으로 끝냅니다. 수요가 큰 칸 앞에서 일부러 식혀 두는 것이 보입니다.",
+          "lang": "python",
+          "code": "def step(soc, temp, i, p):\n    net = (GEN * sun[i] - BUS - p) * DT\n    soc = min(CAP, soc + net)\n    temp = temp + HEAT * p - COOL * (temp - T0)\n    return soc, temp\n\nstates = {None: (0.0, [], CAP * 0.6, T0)}\nfor i in range(9):\n    nxt = {}\n    for val, plan, soc, temp in states.values():\n        for p in LEVELS:\n            s2, t2 = step(soc, temp, i, p)\n            if not ok(s2, t2):\n                continue\n            key = (round(s2, 2), round(t2, 1))\n            cand = (val + demand[i] * p, plan + [p], s2, t2)\n            if key not in nxt or cand[0] > nxt[key][0]:\n                nxt[key] = cand\n    states = nxt\n# 늘 최대: 가치 80 에서 칸 2 온도 48.9도로 깨짐\n# 최적: [0, 2, 5, 5, 2, 0, 4, 3, 2] kW, 가치 162, 끝 잔량 2.50kWh 온도 43.7도"
+        }
+      ],
+      "how_far": "최적화 이론을 새로 만드는 자리는 아닙니다 {추론}. 문제를 '목표 하나 + 제약 몇 개'로 적고, 어떤 풀이법이 시간 안에 돌지 고르고, 다른 분야 엔지니어에게 제약 숫자의 근거를 물어볼 수 있으면 됩니다.[1][16] {추론}",
+      "refs": [1, 3, 4, 5, 6, 14, 16],
+      "study": ["brightness", "boyd-cvx", "nasa-power"]
+    },
+    {
+      "section": "task",
+      "quote": "Design future satellite constellations: define requirements and build simulations for rapid iteration on hardware and software trades.",
+      "short": "앞으로 쏠 위성 무리를 설계한다 — 요구사항을 쓰고, 하드웨어·소프트웨어 맞바꿈을 빨리 돌려 볼 시뮬레이션을 만든다.",
+      "why": "'더 큰 전지 vs 더 영리한 운영'처럼 하드웨어로 풀지 소프트웨어로 풀지를 숫자로 비교해야 다음 위성 설계가 정해집니다.[1] {추론} 실제로 V2 Mini 는 앞 세대보다 사용자 용량이 네 배이고[7], 회사는 25% 전력 손실을 감당하도록 2세대 위성을 일부러 설계했다고 밝혔습니다.[6]",
+      "actually": {
+        "items": [
+          "고도를 바꾸면 주기와 그림자 시간이 달라진다 — 회사는 2026년에 550km 위성 4,400기를 480km 로 내린다고 했습니다.[12]",
+          "전지 용량·패널 면적·탑재체 소비 전력을 바꿔 가며 '하루 평균 서비스 가능량'이 어떻게 변하는지 그리는 시뮬레이터 {추론}.",
+          "시뮬레이터는 빨리 돌아야 여러 안을 하루에 비교할 수 있다 — 그래서 성능 우대 줄이 붙는다.[1] {추론}",
+          "결과는 하드웨어 팀에게 '이 정도면 된다'는 요구사항 문장으로 넘긴다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "고도별 그림자 시간과 25% 손실의 크기(가정값으로 직접 계산)",
+          "body": "원궤도·최악 각도(태양이 궤도면 안)로 보면 480km 는 주기 94.2분 중 그림자 38.0%(35.8분), 550km 는 95.6분 중 37.2%(35.6분)입니다. 햇빛 출력 10kW·기본 부하 2kW 를 가정하면 한 바퀴 탑재체 몫이 평균 4.20kW 인데, 한 바퀴 내내 25% 가 준다고 치면 2.65kW 로 떨어집니다 — 실제로는 경계 근처 구간에서만 줄어듭니다.[6]",
+          "lang": "python",
+          "code": "import math\nMU, RE = 398600.4418, 6378.137\ndef orbit(h):\n    a = RE + h\n    T = 2 * math.pi * math.sqrt(a**3 / MU)\n    ecl = math.asin(RE / a) / math.pi\n    return T, ecl\nT, f = orbit(480)\nfor k in (1.0, 0.75):\n    gen = 10.0 * k * T * (1 - f) / 3600\n    room = gen - 2.0 * T / 3600\n    print(round(room / (T / 3600), 2))\n# 4.2\n# 2.65"
+        }
+      ],
+      "how_far": "궤도 역학 전문가일 필요는 없습니다. 주기·그림자·에너지 수지를 손으로 셀 수 있고, 그 계산을 바꿔 끼울 수 있는 시뮬레이터 구조로 짤 수 있으면 됩니다.[15] {추론}",
+      "refs": [1, 6, 7, 12, 15],
+      "study": ["nasa-bsf", "smad", "nasa-power"]
+    },
+    {
+      "section": "task",
+      "quote": "Own the complete lifecycle of your code, including development, testing, verification, rollout, and monitoring.",
+      "short": "내 코드를 만들고·시험하고·검증하고·위성에 내보내고·지켜보는 데까지 혼자 끝까지 맡는다.",
+      "why": "SpaceX 시험 조직은 문제를 찾은 엔지니어가 재현·수정·리뷰·병합 뒤 시험까지 책임지는 방식을 설명했습니다.[9] Starlink 는 위성 몇 기에 먼저 올린 뒤 넓히고, 이상하면 되돌립니다.[8]",
+      "actually": {
+        "items": [
+          "개발: 모델·알고리즘 코드와 단위 시험을 같이 쓴다.[9]",
+          "검증: 비행 컴퓨터를 붙인 시험대(HITL)와 망 전체 시뮬레이션에서 돌려 본다.[8][9]",
+          "배포: 몇 기 → 더 많이 → 전체 순서로 넓힌다.[8][20]",
+          "감시: 실제 위성의 잔량·온도 텔레메트리가 모델 예측과 맞는지 본다 — 같은 조직 GNC 공고도 '함대 텔레메트리로 추정이 맞는지 확인'을 업무로 적었습니다.[3]"
+        ],
+        "intro": ""
+      },
+      "flows": [
+        {
+          "caption": "전력 최적화 코드 한 번 바꾸기 {추론}",
+          "steps": [
+            "요구 · 열·전력 엔지니어와 제약 숫자 맞추기",
+            "개발 · 모델·알고리즘 + 단위 시험",
+            "검증 · 시뮬레이션·HITL 시험대에서 돌리기",
+            "배포 · 몇 기 먼저, 문제 없으면 넓히기",
+            "감시 · 텔레메트리와 예측 비교, 어긋나면 되돌리기"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "CI·단계 배포·되돌리기·지표 대시보드를 내 서비스에 직접 붙여 운영해 본 경험이면 이 줄을 채웁니다 {추론}.",
+      "refs": [3, 8, 9, 20],
+      "study": ["so-testing", "sre-canary", "fowler-ci"]
+    },
+    {
+      "section": "task",
+      "quote": "Participate in code reviews for others, and maintain a high standard for code quality.",
+      "short": "남의 코드를 리뷰하고, 코드 품질 기준을 높게 지킨다.",
+      "why": "안전 필수 코드라서 한 사람의 실수가 위성 여러 기의 전지·온도로 번질 수 있습니다.[1] {추론} SpaceX 시험 조직도 수정은 리뷰를 거쳐 병합된다고 설명했습니다.[9]",
+      "actually": {
+        "items": [
+          "리뷰에서 볼 것: 단위(kW·kWh·초)가 섞였나, 경계값(잔량 0·온도 상한)에서 안전한 쪽으로 가나 {추론}.",
+          "구글의 공개 리뷰 지침은 '코드 전체 건강을 조금이라도 낫게 하면 승인'을 기준으로 둡니다.[19]",
+          "비행체 C++ 에서 무엇을 금지하나의 공개 예(동적 할당·예외 제한)가 있습니다 — SpaceX 규칙은 공개되지 않았습니다.[31]"
+        ]
+      },
+      "how_far": "리뷰 댓글을 '왜'와 함께 쓰고, 리뷰를 받을 때 근거로 답할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 9, 19, 31],
+      "study": ["google-review", "jsf"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in computer science, engineering, math, or STEM discipline OR 3+ years of experience in software development.",
+      "short": "컴퓨터·공학·수학 등 이공계 학사, 또는 소프트웨어 개발 3년 이상 — 둘 중 하나.",
+      "why": "Level 1·2 자리의 출발선입니다.[1] 'OR' 라서 학위 없이 실무 3년으로도 들어갈 수 있게 열어 뒀습니다.[1]",
+      "actually": {
+        "items": [
+          "전공은 컴퓨터만이 아니라 수학·물리 같은 이공계 전체다.[1]",
+          "같은 팀 Principal 공고는 학위 + 8년, 또는 학위 없이 10년을 요구한다 — 등급이 다른 같은 일이다.[2]"
+        ]
+      },
+      "how_far": "학위가 있으면 바로 지원선이고, 없으면 '소프트웨어 개발 3년'을 경력으로 보여야 합니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in computer science, engineering, math, or STEM discipline and 8+ years of professional experience in software development / solving optimization problems; OR 10+ years of professional experience in software development / solving optimization problems in lieu of a degree",
+      "short": "(Principal 공고만) 이공계 학사 + 소프트웨어·최적화 실무 8년 이상, 또는 학위 없이 10년 이상.",
+      "why": "같은 팀·같은 업무의 윗 등급 공고입니다.[2] 경력 칸에 '최적화 문제 풀이'가 소프트웨어 개발과 나란히 들어가 있어, 운영 연구·제어 쪽 경력도 센다는 뜻으로 읽힙니다.[2] {추론}",
+      "actually": {
+        "items": [
+          "Level 3 하나만 열려 있고 기본급 범위가 $210,000~$345,000 이다.[2]",
+          "업무·우대 문장은 일반 공고와 한 글자도 다르지 않다 — 기대치의 차이는 경력 줄에만 적혀 있다.[1][2]"
+        ]
+      },
+      "how_far": "물류·전력망·광고 입찰 같은 다른 업계의 최적화 시스템을 오래 운영했다면 이 줄에 맞습니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proficiency in C/C++ or another systems programming language (e.g. Rust).",
+      "short": "C/C++ 또는 Rust 같은 시스템 언어를 능숙하게 쓴다.",
+      "why": "이 팀 코드는 하루 수십억 번 결정을 내리는 고성능 코드이고 위성에도 올라갑니다.[1] Starlink 소프트웨어는 거의 C++ 이고 파이썬은 시제품에 쓴다고 팀 리드가 말했습니다.[8]",
+      "actually": {
+        "items": [
+          "메모리를 직접 다루는 언어 — 실행 중 할당을 피하고 크기가 정해진 자료 구조를 쓰는 것이 비행 코드의 흔한 규칙이다.[8][31]",
+          "공고가 Rust 를 예로 든 것은 C++ 와 같은 급의 언어면 받는다는 뜻이다.[1]",
+          "위성 쪽과 지상 쪽 둘 다 같은 언어 계열로 짜는 것으로 보인다.[1] {추론}"
+        ]
+      },
+      "level": {
+        "basic": "포인터·참조·값 복사의 차이, RAII(객체가 사라질 때 자원을 돌려주는 방식), 표준 컨테이너.",
+        "work": "할당 없는 주기 루프, 고정 폭 숫자 형식, 시험 붙은 라이브러리를 리눅스에서 빌드·배포.",
+        "team": "물리 모델 계산을 빠르고 결정적으로(같은 입력 → 같은 출력) 돌리는 수준 — 비행 코드에 올라갈 만큼 {추론}."
+      },
+      "how_far": "C++ 하나를 깊게 쓰는 것이 우선입니다. 면접은 보통 그 언어로 자료 구조·성능 질문을 받는다고 보면 됩니다 {추론}.",
+      "refs": [1, 8, 31],
+      "study": ["learncpp", "modoocode", "effective-modern-cpp", "rust-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원 가능(또는 국무부 허가).",
+      "why": "SpaceX 의 위성 사업은 ITAR(국제 무기 거래 규정)와 EAR 을 받는다고 투자설명서에 적었습니다.[27] ITAR 의 '미국인'은 시민·영주권자·법이 정한 보호 대상자입니다.[21]",
+      "actually": {
+        "items": [
+          "미국 안에서라도 외국인에게 통제 기술 자료를 보여 주면 수출로 본다.[21]",
+          "한국 국적으로 취업 비자만 있으면 이 공고에는 보통 지원할 수 없다 {추론}."
+        ]
+      },
+      "how_far": "한국에서 지원하는 개발자에게 **가장 큰 관문**입니다 {추론}. 국무부 허가 길이 적혀 있지만 회사가 그 허가를 받아 줄지는 공개되지 않았습니다.[1]",
+      "refs": [1, 21, 27]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+      "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지하고, 미국 회사 공고 끝에 이 문장이 붙는 것이 보통입니다.[22]",
+      "how_far": "지원자가 채울 요건이 아닙니다.[1] 위 ITAR 줄의 국적 조건은 차별이 아니라 수출 법규에서 온 것입니다.[21] {추론}",
+      "refs": [1, 21, 22]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "요건이 아니라 안내 — 장애 등으로 면접에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+      "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획을 두게 돼 있고[23], SpaceX 는 미국 정부와 큰 계약을 맺고 있습니다.[27]",
+      "how_far": "지원자가 채울 요건이 아닙니다. 맞춤 조정을 물을 창구가 있다는 안내입니다.[1]",
+      "refs": [1, 23, 27]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with production software environments where reliability and correctness guarantees are essential.",
+      "short": "신뢰성과 정확성이 꼭 보장돼야 하는 운영 환경에서 소프트웨어를 돌려 본 경험.",
+      "why": "본문이 이 코드를 '안전 필수(safety-critical)'라고 불렀습니다.[1] 잘못된 전력 결정은 전지를 너무 깊게 쓰거나 부품을 과열시켜 위성 수명을 깎을 수 있습니다.[3][4] {추론}",
+      "actually": {
+        "items": [
+          "결제·의료·제어처럼 '틀리면 되돌릴 수 없는' 시스템 경험이 가장 가깝다 {추론}.",
+          "SpaceX 는 비행 컴퓨터를 세 벌 두고 서로 다른 답이 나오면 걸러 내는 설계를 써 왔다.[8]",
+          "위성 충돌 회피도 자동으로 돌며 24시간 운영 팀이 지켜본다 — 같은 위성 운영 소프트웨어의 신뢰 기준을 보여 주는 회사 문서다.[11]"
+        ]
+      },
+      "how_far": "장애가 났을 때 원인 → 재발 방지까지 직접 끝낸 사례 하나를 숫자와 함께 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 3, 4, 8, 11],
+      "study": ["gnc-memo", "so-starlink"]
+    },
+    {
+      "section": "preference",
+      "quote": "Deep understanding of software performance, and ability to write fast, performance-oriented code. Experience with profilers, vectorization/SIMD, runtime, and memory optimization is a plus.",
+      "short": "성능을 깊이 이해하고 빠른 코드를 짠다 — 프로파일러·SIMD 벡터화·메모리 최적화 경험이면 더 좋다.",
+      "why": "위성 1만 기 × 하루 수십억 번 결정을 계산해야 하고[1], 앞날을 여러 안으로 시뮬레이션하려면 한 번 돌리는 시간이 짧아야 합니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "프로파일러: 어디서 시간이 새는지 잰다(리눅스 perf 등).[17]",
+          "벡터화/SIMD: CPU 명령 하나로 숫자 여러 개를 한 번에 계산 — 위성 여러 기의 같은 계산을 묶기 좋다.[17][18]",
+          "메모리: 위성 하나의 모든 값을 한 덩어리로 두기보다 '잔량은 잔량끼리' 배열로 모으면 캐시를 잘 쓴다.[17]",
+          "실행 중 할당을 줄이는 것은 비행 코드에서도 흔한 규칙이다.[8]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "위성 10,000기 × 100칸 잔량 갱신 — 한 줄씩 vs 배열 통째로",
+          "body": "같은 계산을 파이썬 반복문으로 돌리면 166ms, 배열 연산(NumPy, 안에서 SIMD 를 쓴다)으로 돌리면 1ms 였습니다(이 PC, 한 번 잰 값). 결과(하한 밑 위성 6,727기, 가상 숫자)는 같습니다. C++ 에서도 '값끼리 모은 배열 + 분기 없는 루프'가 컴파일러 자동 벡터화의 출발점입니다.[17]",
+          "lang": "python",
+          "code": "def vec():\n    soc = np.full(N, cap * 0.6)\n    for k in range(K):\n        soc = np.minimum(cap, soc + (gen * sun[k] - load) * dt)\n    return int((soc < cap * 0.3).sum())\n# loop: 하한 밑 위성 6727기, 166ms\n# vec: 하한 밑 위성 6727기, 1ms"
+        }
+      ],
+      "how_far": "'느린 곳을 재서 찾고, 고치고, 다시 재서 몇 배 빨라졌는지' 한 사례를 보이면 됩니다. SIMD 는 '있으면 좋다'입니다.[1]",
+      "refs": [1, 8, 17, 18],
+      "study": ["perf-book", "agner"]
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding of version control, testing, continuous integration, builds, deployment, and monitoring.",
+      "short": "버전 관리·시험·CI·빌드·배포·감시를 이해한다.",
+      "why": "업무 줄의 '끝까지 책임'을 실제로 하려면 이 도구들이 필요합니다.[1] SpaceX 시험 조직은 사내 CI 가 매달 아주 많은 빌드를 돌린다고 설명했습니다.[9]",
+      "actually": {
+        "items": [
+          "버전 관리·코드 리뷰 → CI 에서 빌드·단위 시험 → 시뮬레이션 시험 → 단계 배포 → 텔레메트리 감시.[8][9]",
+          "CI 의 원칙: 자주 합치고 매번 자동으로 빌드·시험한다.[30]",
+          "단계 배포(카나리): 일부에 먼저 내보내 지표를 보고 넓힌다.[20]"
+        ]
+      },
+      "how_far": "내 저장소에 CI·자동 시험·배포 스크립트·지표 하나를 붙여 본 경험이면 됩니다 {추론}.",
+      "refs": [1, 8, 9, 20, 30],
+      "study": ["fowler-ci", "sre-canary"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong math and physics knowledge.",
+      "short": "수학·물리를 잘한다 — 전력·열 모델을 직접 세워야 해서.",
+      "why": "본문이 '위성 전력·열 거동을 물리 법칙부터 세운 모델'을 만든다고 했습니다.[1]",
+      "actually": {
+        "items": [
+          "궤도: 주기·그림자 시간 — 위 예제의 공식 몇 줄.[15]",
+          "전력: 태양 전지판 출력은 해와의 각도·온도에 따라 바뀐다(해에서 돌리면 25% 감소 예).[6][14]",
+          "전지: 충전·방전으로 잔량이 바뀌고, 깊게 쓸수록 수명이 준다는 것이 일반적인 위성 전지 지식이다.[14]",
+          "열: 열이 들어오고 나가는 속도의 차이로 온도가 천천히 따라간다(1차 시스템).[4] {추론}",
+          "수학: 선형대수·미분방정식·최적화 — 같은 조직 GNC 공고는 칼만 필터 같은 추정 기법도 적었다.[3]"
+        ]
+      },
+      "how_far": "대학 물리(역학·열)와 선형대수·미분방정식을 코드로 옮길 수 있으면 됩니다 {추론}.",
+      "refs": [1, 3, 4, 6, 14, 15],
+      "study": ["nasa-bsf", "nasa-power", "smad"]
+    },
+    {
+      "section": "preference",
+      "quote": "First-principles thinking and willingness to push systems to their objective physical limit.",
+      "short": "기존 관례 대신 물리 원리부터 따지고, 시스템을 물리적 한계까지 밀어붙이려는 태도.",
+      "why": "전력 여유를 넉넉히 남기면 안전하지만 그만큼 사용자에게 덜 쓴다는 뜻입니다.[1] {추론} 이 팀의 목표가 '안전하게 + 망 가치 최대'라 여유를 물리 한계 근처까지 줄이는 것이 일입니다.[1]",
+      "actually": {
+        "items": [
+          "'관례상 20% 여유'가 아니라 '이 부품의 실제 온도 한계는 몇 도인가'를 열 엔지니어에게 묻는 식이다.[4] {추론}",
+          "회사는 밝기 문제 때문에 25% 전력 손실을 받아들이도록 설계를 바꾼 적이 있다 — 한계가 어디인지 알아야 이런 맞바꿈을 할 수 있다.[6]"
+        ]
+      },
+      "how_far": "면접에서 '그 숫자는 어디서 왔나'를 끝까지 파고드는 답을 할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 4, 6]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong sense of ownership and attention to detail.",
+      "short": "맡은 것을 끝까지 책임지고, 세부를 놓치지 않는다.",
+      "why": "업무 줄이 개발부터 감시까지 전부를 맡긴다고 적었습니다.[1] SpaceX 시험 조직도 문제를 찾은 사람이 끝까지 고친다고 설명했습니다.[9]",
+      "how_far": "내가 시작해 운영까지 끝낸 기능 하나를 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 9]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent writing, speaking, and listening skills.",
+      "short": "글·말·듣기를 잘한다.",
+      "why": "최적화 제약은 다른 분야 엔지니어에게 듣고 정해야 하고[1], 같은 조직 GNC 공고도 설계 문서·리뷰·발표·변경 설득을 업무로 적었습니다.[3]",
+      "how_far": "설계 문서 한 편(목표·안 하는 것·대안·결정)을 쓸 수 있으면 됩니다.[29] 영어로 일하는 자리입니다.[1]",
+      "refs": [1, 3, 29],
+      "study": ["design-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to communicate with experts from other engineering disciplines and know your audience.",
+      "short": "다른 분야 전문가와 통하고, 듣는 사람에 맞춰 말한다.",
+      "why": "전력 제약은 전력전자[5], 온도는 열[4], 추정은 GNC[3], 사용자 수요는 망 쪽이 압니다 — 이 팀은 그 사이에서 숫자를 모읍니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "열 엔지니어에게는 '어느 부품이 몇 도에서 문제인가', 운영 팀에게는 '그래서 서비스가 얼마나 줄어드나'로 같은 결과를 다르게 설명한다 {추론}."
+        ]
+      },
+      "how_far": "다른 직군과 요구사항을 맞춰 기능을 낸 경험 하나면 됩니다 {추론}.",
+      "refs": [1, 3, 4, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to thrive in a fast-paced, dynamic environment and manage multiple priorities effectively.",
+      "short": "빠르게 바뀌는 환경에서 여러 우선순위를 다룬다.",
+      "why": "발사마다 위성 구성이 바뀌고 소프트웨어가 자주 배포됩니다.[8][13] 회사가 고도를 내리는 결정처럼 운영 조건도 큰 폭으로 바뀝니다.[12]",
+      "how_far": "급한 일과 중요한 일을 어떻게 나눴는지 사례로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [8, 12, 13]
+    },
+    {
+      "section": "preference",
+      "quote": "Passion for working with satellites and advancing the commercial space industry.",
+      "short": "위성 일과 민간 우주 산업에 대한 열정.",
+      "why": "Starlink 는 160개 넘는 나라에서 1,200만 가구 넘게 쓰는 세계 최대 위성망이라고 공고가 소개합니다.[1]",
+      "how_far": "궤도 계산이나 위성 데이터를 직접 만져 본 작은 프로젝트 하나가 말보다 낫습니다 {추론}.",
+      "refs": [1]
+    }
+  ],
+  "resources": [
+    {
+      "id": "so-starlink",
+      "title": "Network protocols in orbit: Building a space-based ISP",
+      "by": "Stack Overflow Blog · 2021 (Starlink 소프트웨어 리드 인터뷰)",
+      "kind": "doc",
+      "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Starlink 사람이 직접 말한 일하는 방식 — C++ 주력·파이썬 시제품, 몇 기 먼저 배포, 망 시뮬레이션. 업무 다섯 줄을 읽기 전에 먼저."
+    },
+    {
+      "id": "so-testing",
+      "title": "Testing software so it's reliable enough for space",
+      "by": "Stack Overflow Blog · 2021 (SpaceX 시험 조직 인터뷰)",
+      "kind": "doc",
+      "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "HITL 시험대·CI·책임 엔지니어 방식. 업무 '코드 끝까지 책임' 줄을 위해."
+    },
+    {
+      "id": "brightness",
+      "title": "Brightness Mitigation Best Practices for Satellite Operators",
+      "by": "SpaceX",
+      "kind": "doc",
+      "url": "https://api.starlink.com/public-files/BrightnessMitigationBestPracticesSatelliteOperators.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사가 직접 쓴 '전력·열·자세가 얽힌 맞바꿈'의 실제 예(전지판 비켜 돌리기 = 전력 25% 감소, 어두운 재료 = 패널 온도 상승). 업무 '최적화 알고리즘' 줄의 감을 잡기에."
+    },
+    {
+      "id": "gnc-memo",
+      "title": "Starlink Conjunction Avoidance with Crewed Space Stations (GNC Technical Memo)",
+      "by": "SpaceX · 2022",
+      "kind": "doc",
+      "url": "https://starlink.com/public-files/space_station_conjunction_avoidance.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "위성 무리를 자동으로 운영하는 소프트웨어의 신뢰 기준을 회사가 직접 쓴 메모. 우대 '신뢰성·정확성' 줄을 위해."
+    },
+    {
+      "id": "nasa-power",
+      "title": "State-of-the-Art of Small Spacecraft Technology — 3. Power",
+      "by": "NASA Small Spacecraft Systems Virtual Institute",
+      "kind": "doc",
+      "url": "https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "태양 전지·전지·전력 관리가 위성에서 어떻게 엮이는지 한 장으로. 우대 '수학·물리' 줄과 전력 모델을 세우는 첫걸음."
+    },
+    {
+      "id": "nasa-bsf",
+      "title": "Basics of Space Flight",
+      "by": "NASA",
+      "kind": "doc",
+      "url": "https://science.nasa.gov/learn/basics-of-space-flight/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "궤도·궤도 역학을 처음부터. 업무 '미래 위성 무리 설계' 줄의 주기·그림자 계산을 위해."
+    },
+    {
+      "id": "smad",
+      "title": "Space Mission Engineering: The New SMAD",
+      "by": "James R. Wertz · David F. Everett · Jeffery J. Puschell 엮음 · Microcosm Press · 2011",
+      "kind": "book",
+      "url": "https://search.worldcat.org/oclc/747731146",
+      "lang": "en",
+      "level": "심화",
+      "why": "위성 임무 설계의 표준 교과서 — 전력 예산·열·궤도 맞바꿈을 한 권에. 업무 '하드웨어·소프트웨어 맞바꿈' 줄을 깊게 보려면. 도서관 목록 링크입니다."
+    },
+    {
+      "id": "boyd-cvx",
+      "title": "Convex Optimization",
+      "by": "Stephen Boyd · Lieven Vandenberghe · Cambridge University Press · 2004",
+      "kind": "book",
+      "url": "https://web.stanford.edu/~boyd/cvxbook/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "목표 + 제약으로 문제를 적고 푸는 법. 업무 '최적화 알고리즘' 줄의 바닥. 저자가 PDF 를 공개한다."
+    },
+    {
+      "id": "learncpp",
+      "title": "Learn C++",
+      "by": "learncpp.com",
+      "kind": "doc",
+      "url": "https://www.learncpp.com/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "C++ 기초부터 RAII·스마트 포인터까지 무료로. 자격 'C/C++ 능숙' 줄을 위해."
+    },
+    {
+      "id": "modoocode",
+      "title": "씹어먹는 C++",
+      "by": "모두의 코드",
+      "kind": "doc",
+      "url": "https://modoocode.com/135",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "한국어로 C++ 를 처음부터 끝까지 읽는 무료 강좌. 위 Learn C++ 와 같은 목적의 한국어판 길."
+    },
+    {
+      "id": "effective-modern-cpp",
+      "title": "이펙티브 모던 C++",
+      "by": "스콧 마이어스 · 인사이트",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+      "lang": "ko",
+      "level": "실무",
+      "why": "C++11/14 의 이동·스마트 포인터·람다를 '언제 왜' 쓰나. 자격 'C/C++ 능숙'을 실무 수준으로. 서점 검색 링크입니다."
+    },
+    {
+      "id": "rust-book",
+      "title": "The Rust Programming Language",
+      "by": "Steve Klabnik · Carol Nichols",
+      "kind": "doc",
+      "url": "https://doc.rust-lang.org/book/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "공고가 예로 든 Rust 의 공식 책. C++ 대신 Rust 로 자격 줄을 채우려면."
+    },
+    {
+      "id": "perf-book",
+      "title": "Performance Analysis and Tuning on Modern CPUs",
+      "by": "Denis Bakhvalov",
+      "kind": "book",
+      "url": "https://github.com/dendibakh/perf-book",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "프로파일러로 재고, 캐시·벡터화로 고치는 법. 우대 '성능·SIMD·메모리' 줄을 위해. 저자가 무료로 공개했다."
+    },
+    {
+      "id": "agner",
+      "title": "Software optimization resources (Optimizing software in C++ 외)",
+      "by": "Agner Fog",
+      "kind": "doc",
+      "url": "https://www.agner.org/optimize/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "C++ 에서 벡터화·메모리 배치를 손으로 다루는 고전 자료. 우대 '벡터화/SIMD' 줄을 깊게."
+    },
+    {
+      "id": "google-review",
+      "title": "Google Engineering Practices — Code Review",
+      "by": "Google",
+      "kind": "doc",
+      "url": "https://google.github.io/eng-practices/review/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "리뷰어·작성자가 각각 무엇을 보나. 업무 '코드 리뷰' 줄을 위해."
+    },
+    {
+      "id": "jsf",
+      "title": "Joint Strike Fighter Air Vehicle C++ Coding Standards",
+      "by": "Lockheed Martin · 2005",
+      "kind": "doc",
+      "url": "https://www.stroustrup.com/JSF-AV-rules.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "비행체 C++ 에서 무엇을 금지하나의 공개 예. 업무 '높은 코드 품질' 줄의 감을 잡기에."
+    },
+    {
+      "id": "fowler-ci",
+      "title": "Continuous Integration",
+      "by": "Martin Fowler",
+      "kind": "doc",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "자주 합치고 매번 자동 빌드·시험하는 원칙. 우대 'CI·빌드·배포' 줄을 위해."
+    },
+    {
+      "id": "sre-canary",
+      "title": "The Site Reliability Workbook — Canarying Releases",
+      "by": "Google",
+      "kind": "doc",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "일부에 먼저 내보내고 지표로 판단해 넓히는 법. 업무 '배포·감시'와 몇 기 먼저 배포하는 Starlink 방식을 이해하기."
+    },
+    {
+      "id": "design-docs",
+      "title": "Design Docs at Google",
+      "by": "Malte Ubl · 2020",
+      "kind": "doc",
+      "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "목표·안 하는 것·대안·결정을 남기는 설계 문서 쓰기. 우대 '글·말' 줄을 위해."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "지원 가능한지부터, 그리고 문제 감 잡기",
+      "time": "하루~사흘",
+      "goal": "ITAR 신분 조건이 맞는지 판단하고, 이 팀이 푸는 문제를 내 말로 설명한다.",
+      "task": "공고 자격 줄을 '신분·학력/경력·언어' 세 칸으로 나눠 내 상황을 적고, 회사의 밝기 완화 문서에서 '전력·열이 얽힌 맞바꿈' 두 가지를 찾아 한 문단씩 요약한다.",
+      "resources": ["so-starlink", "brightness"]
+    },
+    {
+      "title": "궤도와 에너지 수지를 손으로",
+      "time": "2주",
+      "goal": "고도별 주기·그림자 시간과 한 바퀴 발전량·전지 잔량 변화를 계산한다.",
+      "task": "가상 위성(패널 출력·기본 부하·전지 용량을 직접 정한다)의 한 바퀴 잔량 곡선을 1분 간격으로 그리는 파이썬 시제품을 만들고, 고도 480km·550km 와 '경계 근처 25% 감소'를 넣었을 때 탑재체에 쓸 수 있는 평균 전력을 표로 비교한다.",
+      "resources": ["nasa-bsf", "nasa-power"]
+    },
+    {
+      "title": "제약 있는 최적화",
+      "time": "3~4주",
+      "goal": "잔량 하한·온도 상한을 지키며 수요가 큰 시간에 출력을 몰아 주는 계획을 계산한다.",
+      "task": "위 시제품에 1차 열 모델(들어오는 열 − 빠지는 열)을 붙이고, 칸마다 출력을 고르는 동적 계획과 선형 계획 두 가지로 풀어 결과·실행 시간을 비교한다. '늘 최대'가 어디서 깨지는지 그래프로 남긴다.",
+      "resources": ["boyd-cvx", "smad"]
+    },
+    {
+      "title": "C++ 로 옮기고 빠르게",
+      "time": "6~8주",
+      "goal": "같은 계산을 C++(또는 Rust)로 옮겨 위성 1만 기 규모에서 재고 빠르게 만든다.",
+      "task": "가상 위성 10,000기의 잔량 갱신을 C++ 로 짜서 파이썬 결과와 같은지 시험(GoogleTest 등)으로 확인하고, 프로파일러로 잰 뒤 '구조체 배열 → 값끼리 모은 배열'로 바꿔 몇 배 빨라졌는지 기록한다.",
+      "resources": ["learncpp", "modoocode", "effective-modern-cpp", "perf-book", "agner"]
+    },
+    {
+      "title": "끝까지 맡아 보기",
+      "time": "2주",
+      "goal": "내 변경이 시험을 통과해 '몇 개 먼저 → 전체'로 나가고, 지표로 되돌릴지 정한다.",
+      "task": "저장소에 CI(빌드·단위 시험·시뮬레이션 시험)를 붙이고, 가짜 '위성' 프로세스 20개에 새 판을 2 → 6 → 20개로 넓히다 잔량 예측 오차가 기준을 넘으면 되돌리는 스크립트와 짧은 설계 문서를 만든다.",
+      "resources": ["fowler-ci", "sre-canary", "so-testing", "design-docs"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 기본급 **Level 1 연 $125,000~$165,000**, **Level 2 연 $145,000~$200,000**, 같은 팀 Principal 은 **Level 3 연 $210,000~$345,000** 이 적혀 있다 — 주식·보너스는 따로",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 Level 1",
+        "value": "연 $125,000 ~ $165,000",
+        "amount": 17188,
+        "basis": "공고 · 2026년",
+        "note": "막대는 하한을 원화(1달러 1,375원 가정)로 바꾼 길이 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 Level 2",
+        "value": "연 $145,000 ~ $200,000",
+        "amount": 19938,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 다음 등급 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 Level 3 (Principal 공고)",
+        "value": "연 $210,000 ~ $345,000",
+        "amount": 28875,
+        "basis": "공고 · 2026년",
+        "note": "같은 팀·같은 업무, 경력 8년+(학위 없으면 10년+) [2]"
+      },
+      {
+        "label": "GNC Engineer, Satellite Power Systems (Starlink) · 레드먼드",
+        "value": "연 $125,000 ~ $200,000 (등급 둘)",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "위성 전력 흐름의 제어·추정 자리, 범위가 같다 [3]"
+      },
+      {
+        "label": "Thermal Engineer, Satellites (Starlink) · 레드먼드",
+        "value": "연 $100,000 ~ $165,000 (등급 둘)",
+        "amount": 13750,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "위성 열 설계 자리, 하한이 더 낮다 [4]"
+      },
+      {
+        "label": "Power Electronics Engineer, Satellites (Starlink) · 레드먼드",
+        "value": "연 $105,000 ~ $175,000 (등급 둘)",
+        "amount": 14438,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "위성 전력 변환기 하드웨어 자리 [5]"
+      }
+    ],
+    "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 워싱턴주는 직원 15명 이상 회사 공고에 급여 범위와 복리후생 개요를 적게 해서 금액이 나와 있습니다.[24] 회사 전체 평균 급여는 투자설명서에 없어 싣지 않았습니다.[27] 같은 레드먼드 위성 조직에서 소프트웨어·GNC 자리가 열·전력전자 하드웨어 자리보다 범위가 높게 적혀 있습니다.[3][4][5]"
+  },
+  "benefits": {
+    "items": [
+      { "name": "장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다" },
+      { "name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다" },
+      { "name": "건강보험", "detail": "의료·안과·치과 보장" },
+      { "name": "퇴직연금", "detail": "401(k) 제도" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직" },
+      { "name": "병가", "detail": "워싱턴주 직원은 주법·연방법에 따라 유급 병가를 적립" },
+      { "name": "통근 셔틀", "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 월~금 왕복 셔틀" }
+    ],
+    "note": "모두 이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. Principal 공고도 같은 문단이다 [2]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+  },
+  "location": {
+    "name": "SpaceX 레드먼드 (Starlink) — 이 공고 근무지",
+    "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+    "postal": "98053",
+    "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+    "note": "레드먼드 사업장 주소는 워싱턴주 생태부 시설 기록이다 [25]. 레드먼드 시설은 Starlink 위성 개발·제조의 본거지로 보도됐다 [28]. 공고 근무지는 'Redmond, WA' 이고 시애틀에서 통근 셔틀이 다닌다 [1]. 회사 등록 본사는 1 Rocket Road, Starbase, TX 78521 이다 [26]."
+  },
+  "fit": {
+    "good": [
+      "물리 모델을 세우고 그걸 빠른 코드로 옮기는 두 가지를 다 즐기는 사람[1]",
+      "'목표 + 제약'으로 문제를 적고 최적화로 푸는 것이 재미있는 사람[1][16]",
+      "성능을 재고 몇 배 빨라졌는지 숫자로 보는 것을 좋아하는 사람[1][17]",
+      "열·전력·GNC 엔지니어에게 숫자의 근거를 끝까지 묻는 사람[1][3][4]",
+      "미국 시민권·영주권(또는 난민·망명 지위)이 있는 사람[1][21]"
+    ],
+    "hard": [
+      "미국 시민·영주권자 등만 지원할 수 있어 한국 국적만으로는 보통 어렵다[1][21] {추론}",
+      "웹·앱 개발만 해 왔다면 물리·최적화 쪽 공부가 따로 필요하다[1] {추론}",
+      "안전 필수 코드라 '빨리 내고 나중에 고치기'가 통하지 않는다[1] {추론}",
+      "팀의 실제 모델·알고리즘은 공개되지 않아 들어가기 전에 알 수 있는 것이 적다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "고도 480km 원궤도 위성의 한 바퀴 그림자 시간을 어림해 보세요. 그 동안 탑재체를 어떻게 돌리겠어요?",
+      "a": "궤도 주기·그림자 비율 계산(위 예제 약 36분)과 잔량 하한 — 업무 '물리 모델' 줄과 회사의 480km 고도 변경.[1][12][15]"
+    },
+    {
+      "q": "수요가 가장 큰 시간대 직전에 출력을 일부러 줄이는 계획이 나왔습니다. 버그일까요?",
+      "a": "온도가 쌓이는 1차 열 모델 때문에 미리 식혀 두는 것이 최적일 수 있다 — 위 동적 계획 예제.[1][4]"
+    },
+    {
+      "q": "위성 1만 기의 잔량을 매 초 갱신하는 코드가 느립니다. 어떤 순서로 보겠어요?",
+      "a": "먼저 프로파일러로 재고, 자료 배치(값끼리 배열)·벡터화·할당 제거 순으로 — 우대 '성능' 줄.[1][17]"
+    },
+    {
+      "q": "밝기를 줄이려 전지판을 해에서 돌리면 전력이 25% 줄어듭니다. 이 제약을 알고리즘에 어떻게 넣겠어요?",
+      "a": "경계 근처 구간의 발전량을 낮춘 입력으로 — 회사 문서의 실제 맞바꿈.[6]"
+    },
+    {
+      "q": "새 전력 모델을 전체 위성에 내보내기 전 무엇을 확인하겠어요?",
+      "a": "시뮬레이션·시험대 → 몇 기 먼저 → 텔레메트리와 예측 오차 → 넓히거나 되돌리기 — 업무 '끝까지 책임' 줄.[8][9][20]"
+    }
+  ],
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · Software Engineer, Power Optimization (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8647459002", "kind": "posting", "date": "2026-07-28 첫 게시 · 12-12 갱신 · Greenhouse 공개 API 로 확인(12-16)", "note": "레드먼드 · 1만 기+ 위성에 하루 수십억 번 운영 결정, 전력·열 물리 모델, 에너지·열 제약 아래 탑재체 최적화 · 업무 5·자격 2·우대 10·ITAR · Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000 · 복리후생·셔틀" },
+    { "n": 2, "title": "SpaceX 채용 · Principal Software Engineer, Power Optimization (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8832619002", "kind": "posting", "date": "2026-09-23 첫 게시 · API 로 확인(12-16)", "note": "같은 팀·같은 업무·우대 문장 · 학사 + 소프트웨어/최적화 8년 또는 학위 없이 10년 · Level 3 $210,000~$345,000" },
+    { "n": 3, "title": "SpaceX 채용 · GNC Engineer, Satellite Power Systems (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8950343002", "kind": "posting", "date": "2026-11-20 게시 · API 로 확인(12-16)", "note": "레드먼드 GNC 팀 — 태양 전지판·전지·변환기의 전력 흐름 제어·추정, 고충실도 시뮬레이션, 지상·위성 상태 추정기와 함대 텔레메트리 확인, 이상 재현, 설계 문서·리뷰·발표 · 칼만 필터·최적화 우대 · Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000" },
+    { "n": 4, "title": "SpaceX 채용 · Thermal Engineer, Satellites (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8925479002", "kind": "posting", "date": "2026-11-03 게시 · API 로 확인(12-16)", "note": "레드먼드 — 위성 부품·자체 칩의 열 설계·시험·궤도 데이터 검증, 축소 열 모델 · Level 1 $100,000~$135,000 · Level 2 $115,000~$165,000" },
+    { "n": 5, "title": "SpaceX 채용 · Power Electronics Engineer, Satellites (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8788378002", "kind": "posting", "date": "2026-10-04 게시 · API 로 확인(12-16)", "note": "레드먼드 — 위성 전력 변환·제어(1W~수 kW, 태양 전지 MPPT·전지·추진·레이저 링크), 전력 시스템 맞바꿈과 요구사항 · Level 1 $105,000~$145,000 · Level 2 $120,000~$175,000" },
+    { "n": 6, "title": "SpaceX · Brightness Mitigation Best Practices for Satellite Operators", "url": "https://api.starlink.com/public-files/BrightnessMitigationBestPracticesSatelliteOperators.pdf", "kind": "company", "date": "2022 · 12-16 전부 읽음", "note": "셀 사이 재료를 어둡게 → 패널 온도 상승·성능 감소, 2세대는 밤낮 경계에서 전지판을 비켜 돌리는 '터미네이터 추적' → 가용 전력 25% 감소를 감당하도록 설계, 궤도 상승 중에는 발전 최대화로 비켜 돌리기 불가, 평평한 위성 구조" },
+    { "n": 7, "title": "SpaceX · Second Generation Starlink Satellites", "url": "https://starlink.com/public-files/Gen2StarlinkSatellites.pdf", "kind": "company", "date": "2023 · 12-16 전부 읽음", "note": "V2 Mini 는 앞 세대보다 사용자 용량 4배, 신뢰도 약 99%, 600km 아래 운용, 경계 근처 전지판 비켜 돌리기 설계" },
+    { "n": 8, "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP", "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/", "kind": "company", "date": "2021-05-11", "note": "Starlink 소프트웨어 리드 인터뷰 — 위성 자율 이동, 지상이 망 계산, 거의 C++·파이썬 시제품, 몇 기 먼저 배포·되돌리기, 세 벌 컴퓨터, CI 안 망 시뮬레이션, 메모리 초기화 때 할당, 항공 경험 불필요(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 9, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05-11", "note": "HITL 시험대, 사내 CI 대량 빌드, 책임 엔지니어(재현→수정→리뷰→병합 뒤 시험)(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 10, "title": "Starlink · Improving Starlink's Latency", "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf", "kind": "company", "date": "2024-03", "note": "연초 이후 위성 소프트웨어 빌드 193개 배포·시험(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 11, "title": "SpaceX GNC Technical Memo · Starlink Conjunction Avoidance with Crewed Space Stations", "url": "https://starlink.com/public-files/space_station_conjunction_avoidance.pdf", "kind": "company", "date": "2022-04-23", "note": "위성 자동 충돌 회피, 24시간 운영 팀(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 12, "title": "Space.com · SpaceX lowering orbits of 4,400 Starlink satellites for safety's sake", "url": "https://www.space.com/space-exploration/satellites/spacex-lowering-orbits-of-4-400-starlink-satellites-for-safetys-sake", "kind": "news", "date": "2026-01", "note": "550km 위성 4,400기를 2026년 동안 480km 로(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 13, "title": "Silicon UK · SpaceX Starlink Satellites 'Run Linux Computers In Space'", "url": "https://silicon.co.uk/workspace/spacex-starlink-linux-345634", "kind": "news", "date": "2020-06-09", "note": "Starlink 소프트웨어 책임자 공개 질의응답 보도 — 리눅스, 대략 매주 업데이트. 2020년 숫자(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 14, "title": "NASA · State-of-the-Art of Small Spacecraft Technology — Power Subsystems", "url": "https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems", "kind": "reference", "note": "다른 기관 — 태양 전지(다접합)·리튬이온 전지·전력 관리의 일반 지식. SpaceX 위성 사양 아님" },
+    { "n": 15, "title": "NASA · Basics of Space Flight", "url": "https://science.nasa.gov/learn/basics-of-space-flight/", "kind": "reference", "note": "원궤도 주기·속도 입문" },
+    { "n": 16, "title": "Boyd · Vandenberghe · Convex Optimization", "url": "https://web.stanford.edu/~boyd/cvxbook/", "kind": "reference", "date": "2004", "note": "목표·제약으로 적는 최적화 문제와 풀이" },
+    { "n": 17, "title": "Denis Bakhvalov · Performance Analysis and Tuning on Modern CPUs", "url": "https://github.com/dendibakh/perf-book", "kind": "reference", "date": "2판 2024", "note": "프로파일링·캐시·벡터화, 저자 무료 공개" },
+    { "n": 18, "title": "Agner Fog · Software optimization resources", "url": "https://www.agner.org/optimize/", "kind": "reference", "note": "C++ 최적화·벡터화 안내서" },
+    { "n": 19, "title": "Google Engineering Practices · Code Review", "url": "https://google.github.io/eng-practices/review/", "kind": "reference", "note": "코드 전체 건강을 낫게 하면 승인" },
+    { "n": 20, "title": "Google SRE Workbook · Canarying Releases", "url": "https://sre.google/workbook/canarying-releases/", "kind": "reference", "note": "일부에 먼저 배포하고 지표로 판단" },
+    { "n": 21, "title": "22 CFR § 120.62 — U.S. person (ITAR)", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "kind": "reference", "note": "ITAR 의 '미국인' 정의" },
+    { "n": 22, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference" },
+    { "n": 23, "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 업체의 장애인 적극 고용 의무" },
+    { "n": 24, "title": "Washington L&I · Equal Pay and Opportunities Act", "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/", "kind": "reference", "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기" },
+    { "n": 25, "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND", "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352", "kind": "reference", "note": "22630 NE Marketplace Dr, Redmond WA 98053 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 26, "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412", "kind": "company", "note": "등록 주소 1 Rocket Road, Starbase, TX 78521" },
+    { "n": 27, "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm", "kind": "company", "date": "2026-06-12", "note": "정부 고객, ITAR/EAR, 직원 평균 급여 없음(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 28, "title": "GeekWire · SpaceX leases new 125,000-square-foot complex in Seattle area as Starlink operation grows", "url": "https://www.geekwire.com/2021/spacex-leases-new-125000-square-foot-complex-seattle-area-starlink-satellite-operation-grows/", "kind": "news", "date": "2021", "note": "레드먼드가 Starlink 위성 개발·제조 본거지(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 29, "title": "Design Docs at Google (Malte Ubl)", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "kind": "reference", "date": "2020" },
+    { "n": 30, "title": "Martin Fowler · Continuous Integration", "url": "https://martinfowler.com/articles/continuousIntegration.html", "kind": "reference" },
+    { "n": 31, "title": "Lockheed Martin · Joint Strike Fighter Air Vehicle C++ Coding Standards", "url": "https://www.stroustrup.com/JSF-AV-rules.pdf", "kind": "reference", "date": "2005", "note": "다른 곳 — 비행체 C++ 에서 동적 할당·예외 등을 제한하는 공개 규칙" }
+  ],
+  "caveat": "SpaceX 는 Power Optimization 팀의 실제 전력·열 모델, 최적화 기법, 위성의 패널 출력·전지 용량을 공개하지 않았습니다. 팀 업무는 공고 둘과 같은 레드먼드 위성 조직의 GNC 전력·열·전력전자 공고, 회사의 밝기 완화·2세대 위성 문서(전력 25% 감소 같은 실제 맞바꿈)로 보였고, 전력·열 일반 지식은 NASA 자료로 채웠습니다. 예제의 출력·용량·온도 계수는 모두 가상이고, 그림자 계산은 원궤도·최악 각도 근사입니다. 회사 발표 영상은 찾지 못했고, 2022년 Rubin 워크숍의 SpaceX 발표 자료는 내려받기가 막혀 읽지 못했습니다."
+}
