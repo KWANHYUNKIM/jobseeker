@@ -1,0 +1,1229 @@
+{
+ "id": "spacex-akoustis-software-engineer",
+ "company": "SpaceX",
+ "role": "Software Engineer",
+ "team": "Starlink · Akoustis (RF 필터 반도체 공장)",
+ "jobs": [
+  "ats-greenhouse:spacex:8696779002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starlink 위성·단말에 들어가는 **RF 필터**(원하는 주파수만 통과시키는 반도체 부품)를 만드는 뉴욕주 캐넌데이과의 웨이퍼 공장 Akoustis 에서, 생산·엔지니어링이 쓰는 **사내 소프트웨어**를 만드는 풀스택 자리입니다 — 장비와 붙는 공정 자동화, 데이터 시스템, 수율·생산 보고서(대시보드).[1] Akoustis 는 2025년 5월 SpaceX 가 파산 절차에서 약 3,020만 달러에 사들인 회사입니다.[4][5]",
+  "env": "공장 현장 근무만 되고(원격 불가), 필요하면 늦게·주말에도 일합니다.[1] 우대 기술은 C#·.NET·Python·Go·Java, Blazor·Angular·React, MariaDB·MySQL, Docker, Power BI, 그리고 반도체 장비 통신 규격 **SECS/GEM** 과 공장 운영 시스템 **MES**·ERP 입니다.[1]",
+  "oneline": "**공장 장비·데이터·사람 사이를 소프트웨어로 잇는 자리.** 기본 요건은 학사 + 풀스택 1년(학위 없으면 3년)으로 낮지만, 본문은 '선임 개발자'를 찾는다고 적었고 급여도 Level 1·2 두 단계입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop highly reliable software solutions that are used across Akoustis production and engineering",
+   "short": "웨이퍼 공장의 생산·엔지니어링 사람들이 매일 쓰는 소프트웨어를, 멈추지 않게 만드는 일.",
+   "why": "Akoustis 는 Starlink 에 RF 필터를 대고, 공고는 이 공장이 수율(멀쩡하게 나온 칩의 비율)·원가·생산량에 늘 집중한다고 적었습니다.[1] 공장은 2027년부터 교대 근무로 넘어갈 계획이라 밤에도 장비와 사람이 돕니다.[7][8] 그 시간에 소프트웨어가 멈추면 웨이퍼가 공정 사이에서 기다립니다.{추론}",
+   "actually": {
+    "intro": "같은 공장의 다른 공고가 적은 '현장에서 소프트웨어로 하는 일'입니다.",
+    "items": [
+     "**생산 기술자** — 공정·장비 데이터를 입력하고 SPC 관리도(측정값이 정상 범위에 있나 보는 그래프)를 보며, 벗어나면 정해진 조치를 따른다.[8]",
+     "**공정 엔지니어** — 작업장별 SPC 차트를 검토하고, 데이터로 공정 이탈과 근본 원인을 찾는다.[7]",
+     "**생산 교대 감독자** — 주간 KPI 를 보고하고, 공정 사이에 쌓인 재공품(WIP, 아직 다 만들어지지 않은 웨이퍼)과 시정 조치(CAPA)를 관리한다.[6]",
+     "이 사람들이 쓰는 입력 화면·차트·보고서·알림이 이 자리가 만드는 '소프트웨어 솔루션'이다.{추론}"
+    ]
+   },
+   "how_far": "'아주 믿을 만한'은 화려한 기술보다 **입력이 빠지거나 두 번 들어가지 않고, 장애가 나면 바로 알고 되돌리는 것**입니다.{추론} SpaceX 사내 앱 조직은 코드를 쓴 엔지니어가 시험까지 책임지는 방식을 말해 왔습니다.[3]",
+   "refs": [
+    1,
+    3,
+    6,
+    7,
+    8
+   ],
+   "study": [
+    "so-blog-build",
+    "so-blog-test"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create new applications that improve how Akoustis production operates",
+   "short": "생산이 더 잘 돌아가게 하는 새 앱을 만든다 — 종이·엑셀로 하던 일을 화면과 DB 로 옮기는 일이 많다.",
+   "why": "공고는 이 자리가 '사업·엔지니어링 절차를 여러 이해관계자와 이야기해 설계하고, 그것을 소프트웨어로 구현한다'고 적었습니다.[1] SpaceX 사내 앱 팀도 공장 사람들 옆에서 그들의 일을 앱으로 바꿔 왔다고 말했습니다.[2]",
+   "actually": {
+    "items": [
+     "**작업 기록** — 어떤 웨이퍼 묶음(로트)이 어느 장비에서 언제 어떤 조건으로 처리됐는지 남기는 화면.{추론}",
+     "**재고** — 공정에 쓰는 화학 약품 재고가 정확해야 생산이 끊기지 않는다(감독자 공고의 업무).[6]",
+     "**교대 인수인계** — 교대 근무가 시작되면 앞 교대의 상태를 다음 교대가 이어받아야 한다.[7]{추론}",
+     "**설계 문서** — 공고는 시스템이 어떻게 돌고 아래 데이터 시스템·보고서와 어떻게 주고받는지 정의하고 문서로 남기는 것까지 설계 업무라고 적었다.[1]"
+    ]
+   },
+   "how_far": "무엇을 만들지는 생산·엔지니어링과 같이 정합니다.[1] 개발자는 **절차를 듣고 화면·표·흐름으로 옮겨, 쓰는 사람이 확인할 수 있는 글로 남기는 것**까지 맡습니다.[1]",
+   "refs": [
+    1,
+    2,
+    6,
+    7
+   ],
+   "study": [
+    "so-blog-build",
+    "isa95"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build prototypes to prove out key design concepts and quantify technical constraints",
+   "short": "본격적으로 짓기 전에 작은 시제품으로 '되는지·얼마나 빠른지·어디서 막히는지'를 숫자로 확인한다.",
+   "why": "공장 장비는 회사마다·모델마다 지원하는 통신 기능이 달라, 붙여 보기 전에는 무엇이 되는지 모릅니다 — SECS-II 메시지는 범위가 넓어 장비 대부분이 그 일부만 지원합니다.[14]",
+   "actually": {
+    "items": [
+     "장비 한 대에 연결해 초당 몇 건의 이벤트가 오는지, 끊겼다 붙을 때 무엇을 잃는지 재 본다.{추론}",
+     "보고서 쿼리를 실제 크기의 가짜 데이터로 돌려 몇 초 걸리는지 잰다.{추론}",
+     "'측정한 숫자'를 남겨야 다음 설계가 짐작이 아니라 근거로 정해진다 — 공고가 'quantify(숫자로)'를 적은 이유다.[1]{추론}"
+    ]
+   },
+   "how_far": "시제품은 버릴 각오로 짓되 **무엇을 확인했고 숫자가 얼마였는지 한 장으로 남기는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    14
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deep dive into users’ problems to find and create efficient solutions",
+   "short": "공장 사람들이 실제로 어디서 시간을 버리는지 현장에서 보고, 그걸 줄이는 방법을 만든다.",
+   "why": "SpaceX Application Software 매니저들은 사용자와 가까이 있으려고 개발자 자리를 조립 라인 옆으로 옮긴 사례를 말했습니다.[2] 이 자리도 현장 근무만 됩니다.[1]",
+   "actually": {
+    "items": [
+     "같은 값을 두 화면에 옮겨 적는 일, 엑셀로 손으로 합치는 주간 보고처럼 반복되는 손일을 찾는다.{추론}",
+     "감독자 공고가 '사이클 타임(웨이퍼 한 묶음이 공정을 다 지나는 데 걸리는 시간) 줄이기'를 업무로 적었다 — 소프트웨어가 줄일 수 있는 기다림이 어디인지 본다.[6]"
+    ]
+   },
+   "how_far": "요청서를 받아 만드는 자리가 아닙니다.{추론} **사용자의 말보다 일하는 모습을 보고 진짜 병목을 찾는 습관**이 핵심입니다.[2]{추론}",
+   "refs": [
+    1,
+    2,
+    6
+   ],
+   "study": [
+    "so-blog-build"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Integrate production automation software with manufacturing equipment",
+   "short": "식각·증착 같은 반도체 장비와 공장 소프트웨어를 이어, 장비 상태·결과를 자동으로 받고 명령을 보낸다.",
+   "why": "반도체 공장에서는 장비와 공장 컴퓨터(호스트)가 SEMI 의 공통 규격으로 대화합니다.[12][15] 이 공고가 우대사항에 SECS/GEM 을 이름으로 적었습니다.[1]",
+   "actually": {
+    "intro": "SpaceX 가 장비 연결 구조를 공개하지 않아, 공개 규격이 정한 '보통 이런 것'입니다.",
+    "items": [
+     "**SECS-II(SEMI E5)** — 장비와 호스트가 주고받는 메시지와 데이터 항목을 정한 사전이다.[14]",
+     "**GEM(SEMI E30)** — 그 메시지를 언제·어떻게 쓰는지 정한 공통 장비 모형이다. 온라인/오프라인 상태, 이벤트 보고, 알람, 원격 명령 같은 것.[13]",
+     "**HSMS(SEMI E37)** — 그 메시지를 TCP/IP 로 실어 나르는 방법. 옛 장비는 직렬선(SECS-I)을 쓴다.[15]",
+     "공장 쪽은 장비가 보낸 '공정 끝' 이벤트를 받아 로트 기록에 붙이고, 레시피(공정 조건 묶음)를 골라 보낸다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "SECS-II 메시지 한 개를 바이트로 — 로트 번호와 웨이퍼 수",
+     "body": "목록(L) 안에 글자(A) 'LOT-0412' 와 4바이트 정수(U4) 25를 담았습니다. 항목마다 '형식 코드 + 길이' 머리가 붙습니다(직접 돌린 출력). 실제 일에서는 공개 라이브러리(secsgem 등)나 상용 드라이버가 이걸 대신합니다.[16]",
+     "lang": "python",
+     "code": "import struct\ndef item(fmt_code, payload):\n    return bytes([(fmt_code << 2) | 1, len(payload)]) + payload  # 길이 바이트 1개\ndef L(*xs): return bytes([(0o00 << 2) | 1, len(xs)]) + b\"\".join(xs)\ndef A(s):  return item(0o20, s.encode(\"ascii\"))\ndef U4(v): return item(0o54, struct.pack(\">I\", v))\n\nmsg = L(A(\"LOT-0412\"), U4(25))\nprint(msg.hex(\" \"))\nprint(\"바이트 수:\", len(msg))\n# 01 02 41 08 4c 4f 54 2d 30 34 31 32 b1 04 00 00 00 19\n# 바이트 수: 18"
+    }
+   ],
+   "how_far": "규격 문서를 다 외울 필요는 없습니다.{추론} **이벤트·알람·원격 명령이 무엇인지 알고, 연결이 끊겼다 붙어도 기록이 빠지거나 두 번 들어가지 않게 받는 것**이 최소선입니다.{추론}",
+   "level": {
+    "basic": "TCP 소켓, 바이트·정수 인코딩, 메시지 큐",
+    "work": "장비 이벤트를 받아 DB 에 멱등하게 쌓기, 재접속, 시간 제한",
+    "team": "SECS/GEM 장비 여러 종을 MES 와 잇고, 레시피·원격 명령을 안전하게 내리기"
+   },
+   "refs": [
+    1,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "semi-e30",
+    "semi-e5",
+    "secsgem"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Display ownership throughout and following the release process for applications",
+   "short": "앱을 내보내는 과정과 내보낸 뒤까지 내 일로 책임진다 — 배포하고 손 떼지 않는다.",
+   "why": "SpaceX 소프트웨어 조직은 별도 QA 팀 대신 코드를 쓴 엔지니어가 시험과 결과를 책임지는 방식을 말해 왔습니다.[3]",
+   "actually": {
+    "items": [
+     "배포 전 시험·리뷰를 통과시키고, 배포 뒤 오류율·느려짐을 지켜본다.[3][17]",
+     "공장 앱은 교대 중간에 바꾸면 현장이 혼란스럽다 — 언제 내보내고 어떻게 되돌릴지 정한다.{추론}",
+     "사용자에게 무엇이 바뀌었는지 알린다.{추론}"
+    ]
+   },
+   "how_far": "최소선은 **내 앱에 문제가 생기면 가장 먼저 알고, 되돌리고, 원인을 적는 사람**이 되는 것입니다.{추론}",
+   "refs": [
+    3,
+    17
+   ],
+   "study": [
+    "sre-book-ko",
+    "so-blog-test"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and maintain the infrastructure used to execute internal and external operations",
+   "short": "사내 앱·데이터 시스템이 도는 서버·DB·배포 환경을 직접 세우고 돌본다.",
+   "why": "Akoustis 는 SpaceX 의 자회사로 따로 운영되고, 공고는 '안팎의 운영'에 쓰이는 인프라를 이 자리가 맡는다고 적었습니다.[1] 우대사항에 Docker 배포와 MariaDB·MySQL 이 함께 적혀 있습니다.[1]",
+   "actually": {
+    "items": [
+     "앱을 Docker 이미지로 묶어 공장 서버에 올린다.[22]",
+     "DB 백업·복구, 권한, 디스크가 차기 전 알림.{추론}",
+     "'바깥(external)' 운영은 고객사에 보내는 출하·품질 자료 같은 것으로 보인다 — 공고가 구체적으로 적지 않았다.{추론}"
+    ]
+   },
+   "how_far": "공장 규모가 작아 인프라 전담 팀이 없을 수 있습니다.{추론} **내 앱이 도는 서버·DB 를 혼자 되살릴 수 있게 설정을 글과 코드로 남기는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "docker-book",
+    "real-mysql"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with the engineering and operations team to validate software effectiveness",
+   "short": "만든 소프트웨어가 정말 효과가 있었는지 엔지니어·생산 팀과 함께 숫자로 확인한다.",
+   "why": "공장의 목표가 수율·원가·생산량이라[1], 소프트웨어도 그 숫자를 움직였는지로 평가받습니다.{추론}",
+   "actually": {
+    "items": [
+     "도입 전후로 손입력 시간, 사이클 타임, 입력 오류 수를 잰다.{추론}",
+     "생산 기술자가 SPC 관리도 이탈 시 조치를 따르는데[8], 알림이 늦거나 틀리면 그 조치가 늦어진다 — 알림이 맞게 울렸는지 같이 본다.{추론}"
+    ]
+   },
+   "how_far": "**'잘 쓰고 있다'가 아니라 전후 숫자 하나**를 보여 줄 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely to develop highly efficient systems, tools, and dashboards",
+   "short": "수율·장비 가동·재공품을 한눈에 보는 대시보드와 도구를 현장과 붙어 만든다.",
+   "why": "공고 본문은 이 자리가 '소프트웨어 데이터 시스템과 보고(reporting)' 분야를 이끈다고 적었고, 우대사항에 Power BI 가 있습니다.[1] 감독자는 주간 KPI 보고와 장비 가동률 개선을 맡습니다.[6]",
+   "actually": {
+    "items": [
+     "**수율** — 로트·웨이퍼·장비별로 통과한 칩의 비율. 한 장비만 떨어지면 그 장비를 먼저 본다(아래 예).{추론}",
+     "**SPC** — 측정값을 평균 ± 3 표준편차 같은 관리 한계와 비교해 공정이 흔들리는지 본다.[18]",
+     "**장비 가동** — 장비가 돌고 있나, 멈췄나, 고장 대기인가.[6]",
+     "**재공품(WIP)** — 작업장마다 기다리는 웨이퍼 수.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "장비별·로트별 수율 — 어느 장비가 떨어졌나",
+     "body": "가상 다이(웨이퍼 위 칩 하나) 시험 결과 1,800개로 장비·로트별 수율을 셌습니다(직접 돌린 출력). ETCH-02 를 지난 로트만 낮습니다.",
+     "lang": "python",
+     "code": "import sqlite3, random\nrandom.seed(7)\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE die_test (lot TEXT, wafer INT, tool TEXT, passed INT)\")\nrows = []\nfor lot, tool, p in [(\"LOT-0411\",\"ETCH-01\",0.93),(\"LOT-0412\",\"ETCH-02\",0.81),(\"LOT-0413\",\"ETCH-01\",0.94)]:\n    for w in range(1, 4):\n        for d in range(200):\n            rows.append((lot, w, tool, 1 if random.random() < p else 0))\ndb.executemany(\"INSERT INTO die_test VALUES (?,?,?,?)\", rows)\nfor r in db.execute(\"\"\"SELECT tool, lot, COUNT(*) AS dies,\n       ROUND(100.0*SUM(passed)/COUNT(*),1) AS yield_pct\nFROM die_test GROUP BY tool, lot ORDER BY yield_pct\"\"\"):\n    print(r)\n# ('ETCH-02', 'LOT-0412', 600, 79.7)\n# ('ETCH-01', 'LOT-0411', 600, 92.3)\n# ('ETCH-01', 'LOT-0413', 600, 94.7)"
+    },
+    {
+     "title": "SPC 관리 한계 — 벗어난 측정값에 알림",
+     "body": "기준 측정 10개(가상 막 두께)로 평균 ± 3 표준편차를 잡고 새 측정값을 견줍니다(직접 돌린 출력). 실제 관리도는 이 밖에도 연속으로 한쪽에 몰리는 것 같은 규칙을 더 씁니다.[18]",
+     "lang": "python",
+     "code": "import statistics as st\nbase = [10.02, 9.98, 10.01, 9.99, 10.03, 10.00, 9.97, 10.02, 10.01, 9.98]\nm, s = st.mean(base), st.stdev(base)\nucl, lcl = m + 3*s, m - 3*s\nprint(f\"중심 {m:.3f}  상한 {ucl:.3f}  하한 {lcl:.3f}\")\nfor i, x in enumerate([10.01, 9.99, 10.09, 10.00], 1):\n    print(i, x, \"정상\" if lcl <= x <= ucl else \"관리 이탈 → 알림\")\n# 중심 10.001  상한 10.062  하한 9.940\n# 1 10.01 정상\n# 2 9.99 정상\n# 3 10.09 관리 이탈 → 알림\n# 4 10.0 정상"
+    }
+   ],
+   "how_far": "통계 이론을 새로 만들 일은 없습니다.{추론} **엔지니어가 정한 계산을 정확히 옮기고, 데이터가 늦거나 빠졌을 때 화면이 그걸 숨기지 않게 하는 것**이 개발자 몫입니다.{추론}",
+   "refs": [
+    1,
+    6,
+    18
+   ],
+   "study": [
+    "nist-spc",
+    "powerbi-docs",
+    "real-mysql"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Follow and maintain high software standards and software engineering best practices",
+   "short": "코드 리뷰·시험·버전 관리 같은 좋은 개발 습관을 지키고, 작은 팀에서 그 기준을 세운다.",
+   "why": "SpaceX 소프트웨어 조직은 리뷰와 자동 시험을 거쳐야 코드를 합치게 한다고 말했습니다.[3] 이 공장의 소프트웨어 팀은 공고상 따로 기준을 세워야 할 만큼 작은 것으로 보입니다.{추론}",
+   "actually": {
+    "items": [
+     "**코드 리뷰** — '완벽'이 아니라 코드베이스 건강을 낫게 하면 승인한다.[21]",
+     "**자동 시험과 CI** — 합칠 때마다 빌드·시험이 돈다.[19]",
+     "**버전 관리** — 브랜치·커밋 기록으로 누가 왜 바꿨는지 남긴다.[20]"
+    ]
+   },
+   "how_far": "**내 저장소에 리뷰·자동 시험·배포 절차를 갖추고 다른 사람이 따라 하게 만드는 것**까지입니다.{추론}",
+   "refs": [
+    3,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "google-cr",
+    "pro-git"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, or a STEM discipline and 1+ years of experience building full-stack software; OR 3+ years of professional experience building full-stack software in lieu of a degree (internship experience is applicable)",
+   "short": "컴퓨터·공학·이공계 학사 + 풀스택 1년, 또는 학위 없이 풀스택 3년 — 인턴 경력도 센다.",
+   "why": "화면·서버·DB 를 한 사람이 묶어 만들어야 하는 자리입니다 — 업무에 앱·인프라·대시보드가 함께 적혀 있습니다.[1] 다만 본문은 '선임 개발자'를 찾는다고 적었고, 급여도 Level 1·2 두 단계로 열어 두었습니다.[1]",
+   "how_far": "요건은 낮지만 **한 기능을 화면·API·표·배포까지 혼자 완성해 운영해 본 경험**을 보여 줘야 합니다.{추론} 경력이 길면 Level 2 쪽으로 협상할 여지가 있습니다.[1]{추론}",
+   "level": {
+    "basic": "한 언어로 웹 API, 프레임워크 하나로 화면, SQL 로 표 만들기",
+    "work": "인증·권한, 시험, 배포까지 한 앱을 운영",
+    "team": "장비 데이터·생산 기록·보고서를 하나로 묶는 공장 앱"
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "book-http",
+    "aspnet-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work long hours and weekends as needed",
+   "short": "필요하면 늦게까지·주말에도 일할 수 있다는 조건.",
+   "why": "공장은 2026년까지 낮 근무로 생산 라인을 세우고, 2027년쯤부터 교대(야간 포함)로 넘어갈 계획이라고 같은 공장 공고가 적었습니다.[7][8] 공장이 밤에도 돌면 소프트웨어 장애도 밤에 납니다.{추론}",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.[1] 야간 지원 당번이 있는지 면접에서 묻는 것이 좋습니다.{추론}",
+   "refs": [
+    1,
+    7,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work onsite, remote work not considered",
+   "short": "캐넌데이과 공장 현장 근무만 — 원격은 받지 않는다.",
+   "why": "장비 연결은 장비 옆에서 해야 하고, 사용자인 생산·엔지니어링 사람들이 공장에 있습니다.[1] SpaceX 사내 앱 팀도 사용자 옆에 앉는 방식을 말했습니다.[2]",
+   "how_far": "타협이 없는 조건입니다.[1] 근무지는 로체스터 남동쪽 작은 도시입니다.[11]",
+   "refs": [
+    1,
+    2,
+    11
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 봅니다.[23] 이 공장은 Starlink 와 함께 늘어나는 국방 통신 쪽에도 필터를 댑니다.[6]",
+   "how_far": "그 밖에는 미국 국무부 허가를 받을 수 있어야 합니다.[1] 회사가 그 절차를 밟아 줄지는 공고에 없습니다.{추론}",
+   "refs": [
+    1,
+    6,
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지합니다.[24]",
+   "refs": [
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities",
+   "short": "참전 군인·장애인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 — 요건이 아니다.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[25]",
+   "how_far": "면접에 편의가 필요하면 공고에 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    25
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Software development experience in C#, .NET, Python, Go, Java or similar object-oriented language",
+   "short": "C#·.NET 을 맨 앞에 — 공장 사내 앱은 윈도우·.NET 쪽이 많고, 파이썬·Go·자바도 된다.",
+   "why": "SpaceX Application Software 팀은 C#·.NET 으로 사내 앱을 만들어 왔다고 말했습니다.[2] 이 공고가 화면 쪽에 Blazor(C# 으로 짜는 웹 화면)를 맨 앞에 둔 것도 C# 중심임을 보여 줍니다.[1][26]",
+   "how_far": "**하나를 깊게, 나머지는 읽고 고칠 정도**면 됩니다.{추론}",
+   "level": {
+    "basic": "객체·인터페이스·예외 처리, 웹 API 하나",
+    "work": "비동기 처리, 의존성 주입, 단위 시험",
+    "team": "C#·.NET 으로 장비 연결 서비스와 웹 화면을 한 언어로 잇기"
+   },
+   "refs": [
+    1,
+    2,
+    26
+   ],
+   "study": [
+    "aspnet-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Front-end experience in Blazor, Angular, React, or similar JavaScript framework",
+   "short": "Blazor·Angular·React 가운데 하나로 웹 화면을 만들어 본 경험.",
+   "why": "공장 사람들이 쓰는 입력 화면·대시보드가 웹 화면입니다.[1] SpaceX 사내 앱 팀은 Angular 를 써 왔습니다.[2]",
+   "actually": {
+    "items": [
+     "**Blazor** — 자바스크립트 대신 C# 으로 웹 화면 부품을 짜는 .NET 의 화면 틀이다.[26]",
+     "**Angular·React** — 자바스크립트(TypeScript) 화면 틀. 상태를 어디에 두나가 핵심이다.[27][28]",
+     "공장 화면은 장갑 낀 손·큰 화면·바코드 입력처럼 사무실 앱과 다른 조건이 많다.{추론}"
+    ]
+   },
+   "how_far": "프레임워크 하나로 **입력 검증·저장 실패 표시가 있는 입력 화면과 목록·차트 화면**을 만들어 봤다면 충분합니다.{추론}",
+   "refs": [
+    1,
+    2,
+    26,
+    27,
+    28
+   ],
+   "study": [
+    "blazor-docs",
+    "react-docs",
+    "angular-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in SECS/GEM semiconductor manufacturing automationDeep understanding of version control, testing, continuous integration, build, deployment & monitoring",
+   "short": "반도체 장비 통신 규격 SECS/GEM 경험, 그리고 버전 관리·시험·CI·빌드·배포·감시를 깊이 아는 것 — 공고에서 두 줄이 붙어 있다.",
+   "why": "앞부분은 업무 다섯째 줄(장비 연결)의 기술 이름이고[1], SECS/GEM 은 반도체 장비와 공장 호스트가 대화하는 SEMI 의 공통 규격입니다.[12][13] 뒷부분은 SpaceX 소프트웨어 조직이 리뷰·자동 시험·CI 를 묶어 운영한다는 것과 짝입니다.[3]",
+   "actually": {
+    "items": [
+     "**SECS/GEM** — GEM 장비는 상태(온라인·오프라인), 수집 이벤트, 알람, 원격 명령을 공통 방식으로 내놓는다. 호스트는 필요한 이벤트 보고를 '구독'해 받는다.[13][15]",
+     "**버전 관리** — 브랜치·리뷰로 변경을 합친다.[20]",
+     "**CI** — 합칠 때마다 자동으로 빌드·시험해 깨진 것을 바로 안다.[19]",
+     "**감시** — 사용자가 겪는 증상(느림·오류율) 기준으로 알림을 건다.[17]"
+    ]
+   },
+   "how_far": "SECS/GEM 은 반도체 공장 밖에서는 배울 일이 거의 없어 **우대**에 그칩니다.{추론} 공개 파이썬 구현(secsgem)으로 가상 장비와 호스트를 붙여 본 정도면 대화가 됩니다.[16]{추론} CI·배포·감시는 **내 저장소에서 실제로 돌려 본 경험**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    12,
+    13,
+    15,
+    16,
+    17,
+    19,
+    20
+   ],
+   "study": [
+    "semi-e30",
+    "secsgem",
+    "pro-git",
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Skill in writing SQL and database schema design, preferably in MariaDB or MySQL",
+   "short": "SQL 을 쓰고 표를 설계할 줄 알 것 — 이 공장의 DB 는 MariaDB·MySQL 이다.",
+   "why": "공고 본문은 시스템이 '아래 데이터 시스템·보고서'와 어떻게 주고받는지 설계하는 것을 업무로 적었습니다.[1] 로트·웨이퍼·장비·측정값처럼 서로를 가리키는 데이터라 표 설계가 앱의 뼈대입니다.{추론}",
+   "actually": {
+    "items": [
+     "**표 설계** — 로트 → 웨이퍼 → 공정 단계 → 측정값. 한 웨이퍼가 같은 공정을 다시 지나는 재작업(rework)도 기록할 수 있어야 한다.[6]{추론}",
+     "**집계 쿼리** — 장비·로트·기간별 수율과 SPC 값(업무 아홉째 줄의 예).",
+     "**인덱스** — 측정값 표는 빨리 커진다. 자주 거르는 칸(장비·시각)에 인덱스를 둔다.[29]",
+     "MariaDB 는 MySQL 에서 갈라져 나온 DB 라 SQL 이 거의 같다.[30]"
+    ]
+   },
+   "how_far": "DB 관리자 수준은 필요 없습니다. **보고서 쿼리가 느릴 때 실행 계획을 보고 인덱스·표를 고칠 수 있는 것**이 최소선입니다.{추론}",
+   "level": {
+    "basic": "JOIN·GROUP BY·서브쿼리, 기본키·외래키",
+    "work": "인덱스 설계, 실행 계획(EXPLAIN) 읽기, 트랜잭션",
+    "team": "커지는 측정값 표의 보관·분할, 보고서용 요약 표"
+   },
+   "refs": [
+    1,
+    6,
+    29,
+    30
+   ],
+   "study": [
+    "real-mysql",
+    "mysql-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Docker application deployment or related technology",
+   "short": "앱을 Docker 로 묶어 서버에 내보내 본 경험.",
+   "why": "업무에 인프라를 직접 세우고 돌보는 일이 있습니다.[1] SpaceX 사내 앱 팀도 컨테이너 위로 옮겨 왔다고 말했습니다.[2]",
+   "actually": {
+    "items": [
+     "Dockerfile 로 앱과 필요한 것을 한 이미지로 묶는다.[22]",
+     "같은 이미지를 시험 서버와 공장 서버에 똑같이 올린다.[22]",
+     "DB 같은 상태 있는 것은 데이터를 컨테이너 밖에 둔다.{추론}"
+    ]
+   },
+   "how_far": "**내 앱의 Dockerfile·실행 설정을 직접 쓰고, 문제가 나면 로그를 읽어 고치는 것**이면 됩니다.{추론}",
+   "refs": [
+    1,
+    2,
+    22
+   ],
+   "study": [
+    "docker-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with Microsoft Power BI or similar Business Intelligence platforms",
+   "short": "Power BI 같은 BI 도구(데이터를 끌어와 표·차트 보고서를 만드는 도구)를 써 본 경험.",
+   "why": "공고 본문은 이 자리가 '데이터 시스템과 보고' 분야를 이끈다고 적었습니다.[1] 모든 보고서를 웹 앱으로 짤 수는 없어, 자주 바뀌는 보고는 BI 도구로 만듭니다.{추론}",
+   "actually": {
+    "items": [
+     "DB 에 연결해 데이터를 모으고, 표·차트를 끌어 놓아 보고서를 만들고 공유한다.[31]",
+     "개발자는 보고서가 읽을 **깨끗한 요약 표(뷰)**를 DB 쪽에 만들어 준다 — 보고서마다 복잡한 계산을 반복하지 않게.{추론}"
+    ]
+   },
+   "how_far": "BI 전문가일 필요는 없습니다. **보고서가 믿을 수 있는 데이터를 받도록 DB 쪽을 정리하는 것**이 개발자 몫입니다.{추론}",
+   "refs": [
+    1,
+    31
+   ],
+   "study": [
+    "powerbi-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with MES, ERP, or related enterprise systems",
+   "short": "MES(공장 생산 실행 시스템)·ERP(회사 전체 자원 관리 시스템) 같은 업무 시스템 경험.",
+   "why": "공장 소프트웨어는 위로는 ERP(주문·구매·재고), 아래로는 장비 제어와 이어집니다. ISA-95 는 이 층을 나누고, MES 를 그 가운데 층(레벨 3)에 둡니다.[32] SpaceX 사내 앱 팀은 공급망·제조·재고를 다루는 사내 ERP 를 직접 만들어 쓴다고 말했습니다.[2]",
+   "actually": {
+    "items": [
+     "**MES** — 어느 로트가 지금 어느 공정에 있나, 누가 어떤 장비·레시피로 처리했나를 기록하고 다음 공정으로 넘긴다.[32]{추론}",
+     "**ERP** — 주문·구매·재고·원가. 공장에서 다 만든 필터가 출하·재고로 넘어가는 지점이 MES 와 ERP 의 경계다.[32]{추론}",
+     "MES·ERP 를 상용 제품으로 쓰는지 직접 만드는지는 이 공장이 공개하지 않았다.{추론}"
+    ]
+   },
+   "how_far": "제품 하나를 깊이 알 필요는 없습니다.{추론} **'로트를 따라가는 기록'과 '돈·재고 기록'이 어디서 만나고 어디서 어긋나는지** 이해하면 됩니다.{추론}",
+   "refs": [
+    2,
+    32
+   ],
+   "study": [
+    "isa95"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in designing software systems",
+   "short": "기능 하나가 아니라 여러 부분이 맞물린 시스템을 설계할 줄 알 것.",
+   "why": "공고는 시스템 동작과 데이터 시스템·보고서와의 관계를 정의하고 문서로 남기는 것이 설계 업무라고 적었습니다.[1] 장비 연결·생산 기록·보고서가 한 흐름으로 이어집니다.{추론}",
+   "actually": {
+    "items": [
+     "장비 이벤트 → 수집 서비스 → DB → 보고서·알림으로 흐르는 그림을 그리고, 어디가 끊기면 무엇을 잃는지 적는다.{추론}",
+     "어떤 데이터는 실시간(알람)이고 어떤 데이터는 하루 한 번(보고서)이면 되는지 가른다.{추론}"
+    ]
+   },
+   "how_far": "**설계 문서 한 장에 구성도·데이터 흐름·장애 때 동작을 적어 본 경험**이 있으면 됩니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong written, verbal, and organizational communication skills",
+   "short": "글·말·정리 능력 — 사용자가 개발자가 아니라 공정 엔지니어와 생산 현장 사람들이다.",
+   "why": "이 자리는 여러 이해관계자와 이야기해 절차를 설계하고 문서로 남깁니다.[1]",
+   "how_far": "**개발 용어 없이 시스템이 어떻게 도는지 한 장으로 설명할 수 있는 것**이 기준입니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to lead teams and successful in completing projects on time.",
+   "short": "팀을 이끌고 프로젝트를 제때 끝내 본 경험 — 본문은 이 자리가 개발 프로젝트를 '이끈다'고 적었다.",
+   "why": "공고 본문은 선임 개발자를 찾으며 공정 자동화 소프트웨어 프로젝트를 이끈다고 적었습니다.[1] 공장은 새 장비를 들이며 생산 라인을 세우는 중이라 일정이 촘촘합니다.[7]{추론}",
+   "how_far": "직함보다 **일정·범위를 정하고 끝까지 끌고 간 프로젝트 하나를 숫자로 설명할 수 있는 것**이 중요합니다.{추론}",
+   "refs": [
+    1,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to collaborate with teams to define specifications and deliverables",
+   "short": "여러 팀과 무엇을 언제까지 만들지(명세·산출물)를 같이 정하는 능력.",
+   "why": "공고는 이해관계자와의 대화로 절차를 설계한다고 적었습니다.[1] 공정·장비·생산 팀이 원하는 것이 서로 다를 수 있습니다.{추론}",
+   "how_far": "**합의한 내용을 글로 남기고, 바뀌면 다시 맞추는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong focus and interest in designing, architecting, and implementing excellent, bug-free software",
+   "short": "설계부터 구현까지, 버그 없는 소프트웨어를 만드는 데 진심일 것.",
+   "why": "공장 소프트웨어의 버그는 잘못된 로트 기록이나 놓친 알람이 되어 웨이퍼 손실로 이어질 수 있습니다.{추론} SpaceX 는 자동 시험과 리뷰를 개발 절차에 묶어 둡니다.[3]",
+   "how_far": "'버그 없음'은 시험으로 보이는 것입니다 — **내 코드의 자동 시험과 그 시험이 잡아낸 버그 이야기**를 준비하면 됩니다.{추론}",
+   "refs": [
+    3
+   ],
+   "study": [
+    "so-blog-test"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "웹 화면보다 공장 장비·데이터가 실제로 움직이는 걸 보는 게 즐거운 사람[1]",
+   "C#·.NET 과 SQL 로 사내 업무 시스템을 처음부터 끝까지 만들어 본 사람[1]",
+   "공정 엔지니어 옆에서 '이걸 왜 손으로 하세요?'를 묻고 바꾸는 게 좋은 사람[2]",
+   "작은 공장 소프트웨어 팀에서 기준과 프로젝트를 이끌고 싶은 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][23]",
+   "뉴욕주 캐넌데이과 공장 현장 근무만, 필요하면 늦게·주말에도[1]",
+   "SECS/GEM·MES 는 반도체 공장 밖에서 배우기 어렵다{추론}",
+   "공장의 실제 소프트웨어 구조는 공개되지 않아 면접 전까지 공고 문장으로 짐작할 뿐이다{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "장비가 '공정 끝' 이벤트를 보냈는데 그 순간 네트워크가 끊겼습니다. 다시 붙었을 때 기록이 빠지거나 두 번 들어가지 않게 하려면?",
+   "a": "업무⑤ 장비 연결 — 이벤트 재전송과 멱등 저장.[13][15]"
+  },
+  {
+   "q": "로트·웨이퍼·공정 단계·측정값을 담는 표를 그려 보세요. 재작업으로 같은 공정을 두 번 지나면 어떻게 기록하나요?",
+   "a": "우대 SQL·스키마 설계.[1][6]"
+  },
+  {
+   "q": "어느 장비 탓에 수율이 떨어졌는지 보여 주는 대시보드를 만든다면 어떤 쿼리·화면부터?",
+   "a": "업무⑨ 대시보드 — 장비·로트별 수율, SPC.[6][18]"
+  },
+  {
+   "q": "MES 와 ERP 의 경계는 어디인가요? 우리 공장에서 둘이 어긋나면 무엇이 문제가 되나요?",
+   "a": "우대 MES·ERP — ISA-95 의 층.[32]"
+  },
+  {
+   "q": "야간 교대 중에 내 앱이 멈췄다는 연락이 왔습니다. 무엇부터 하나요?",
+   "a": "업무⑥ 배포 뒤 책임, 추가 요건 '늦게·주말'.[1][17]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer (Starlink/Akoustis) (Canandaigua, NY)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8696779002?gh_jid=8696779002",
+   "kind": "posting",
+   "note": "우리 수집본으로 읽음 — Akoustis 소개(XBAW RF 필터, 수율·원가·생산량), 선임 개발자·데이터 시스템과 보고, 업무 10·자격 1+추가 2·우대 13, Level 1·2 기본급, 복리후생 문단, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "Application Software 매니저 인터뷰 — 사내 ERP, C#·.NET·Angular, 컨테이너, 조립 라인 옆 자리"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "책임 엔지니어 방식, 리뷰·자동 시험·CI"
+  },
+  {
+   "n": 4,
+   "title": "Payload · SpaceX closes rare acquisition of component manufacturer",
+   "url": "https://payloadspace.com/spacex-closes-rare-acquisition-of-component-manufacturer/",
+   "kind": "news",
+   "date": "2025-05",
+   "note": "자회사 Tune Holdings 를 통해 파산 절차의 Akoustis 인수 완료"
+  },
+  {
+   "n": 5,
+   "title": "Aviation Week · SpaceX Buys Bankrupt Akoustis' Assets For $30.2m",
+   "url": "https://aviationweek.com/space/commercial-space/spacex-buys-bankrupt-akoustis-assets-302m",
+   "kind": "news",
+   "date": "2025-05",
+   "note": "약 3,020만 달러 현금 인수, BAW RF 필터"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Production Shift Supervisor (Starlink/Akoustis) (Canandaigua, NY)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8574247002",
+   "kind": "posting",
+   "date": "2026-12-16 열람",
+   "note": "같은 공장 — Starlink·국방 통신용 필터, 주간 KPI·WIP·CAPA·수율·재작업·장비 가동, $100,000~$135,000"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Process Engineer (Starlink/Akoustis) - Day Shift (Canandaigua, NY)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8891413002",
+   "kind": "posting",
+   "date": "2026-12-16 열람",
+   "note": "같은 공장 — SPC 차트 검토·근본 원인, 장비 설치, 2027년쯤 교대 전환, Level I $100,000~$140,000 · Level II $115,000~$170,000"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Production Technician (Starlink/Akoustis) (Canandaigua, NY)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8624122002",
+   "kind": "posting",
+   "date": "2026-12-16 열람",
+   "note": "같은 공장 — 데이터 입력·SPC 관리도 감시·이탈 시 조치, 교대 전환, 시급 $22~$38"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX 채용 · Equipment Reliability Engineer (Starlink/Akoustis) (Canandaigua, NY)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8884186002",
+   "kind": "posting",
+   "date": "2026-12-16 열람",
+   "note": "같은 공장 — Level I $100,000~$130,000 · Level II $115,000~$160,000"
+  },
+  {
+   "n": 10,
+   "title": "Akoustis · Contact",
+   "url": "https://www.akoustis.com/contact/",
+   "kind": "company",
+   "note": "캐넌데이과 사업장 주소 5450 Campus Drive, Canandaigua, NY 14424"
+  },
+  {
+   "n": 11,
+   "title": "eeNews Europe · BAW firm buys New York MEMS wafer fab",
+   "url": "https://www.eenewseurope.com/en/baw-firm-buys-new-york-mems-wafer-fab-2/",
+   "kind": "news",
+   "date": "2017-06",
+   "note": "Akoustis 가 로체스터 근처 캐넌데이과의 MEMS 웨이퍼 공장(150mm, 클래스 100/1000 청정실)을 사들임"
+  },
+  {
+   "n": 12,
+   "title": "SEMI · E30 Specification for the Generic Model for Communications and Control of Manufacturing Equipment (GEM)",
+   "url": "https://store-us.semi.org/products/e03000-semi-e30-specification-for-the-generic-model-for-communications-and-control-of-manufacturing-equipment-gem",
+   "kind": "reference",
+   "note": "GEM 규격 원문(유료) — 참조 규격 E4·E5·E37"
+  },
+  {
+   "n": 13,
+   "title": "PDF Solutions · Introduction to the SEMI E30 Standard",
+   "url": "https://www.pdf.com/standards/semi-e30/",
+   "kind": "reference",
+   "note": "GEM 이 정하는 장비 동작 — 상태·이벤트·알람·원격 명령 — 다른 회사의 해설"
+  },
+  {
+   "n": 14,
+   "title": "PDF Solutions · Introduction to the SEMI E5 Standard",
+   "url": "https://www.pdf.com/standards/semi-e5/",
+   "kind": "reference",
+   "note": "SECS-II 메시지·데이터 항목, 장비 대부분은 일부만 지원"
+  },
+  {
+   "n": 15,
+   "title": "SEMI Standards Watch · Intro to SEMI Communication Standards",
+   "url": "https://semi.org/en/standards-watch-2022-Sept/intro-to-semi-communication-standards",
+   "kind": "reference",
+   "date": "2022-09",
+   "note": "SECS-I·HSMS·SECS-II·GEM 의 관계"
+  },
+  {
+   "n": 16,
+   "title": "secsgem · Python SECS/GEM implementation (PyPI)",
+   "url": "https://pypi.org/project/secsgem/",
+   "kind": "reference",
+   "note": "공개 파이썬 구현 — HSMS(E37)만 지원"
+  },
+  {
+   "n": 17,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "증상 기준 알림"
+  },
+  {
+   "n": 18,
+   "title": "NIST/SEMATECH e-Handbook of Statistical Methods · Univariate and Multivariate Control Charts",
+   "url": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc3.htm",
+   "kind": "reference",
+   "note": "관리도·관리 한계"
+  },
+  {
+   "n": 19,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Pro Git (한국어판)",
+   "url": "https://git-scm.com/book/ko/v2",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Google Engineering Practices · Code Review Developer Guide",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Docker Docs · What is Docker?",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 24,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 26,
+   "title": "Microsoft Learn · ASP.NET Core Blazor",
+   "url": "https://learn.microsoft.com/ko-kr/aspnet/core/blazor/",
+   "kind": "reference",
+   "note": "C# 으로 짜는 웹 화면 부품"
+  },
+  {
+   "n": 27,
+   "title": "React 공식 문서(한국어)",
+   "url": "https://ko.react.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Angular Documentation",
+   "url": "https://angular.dev/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "MySQL 8.0 Reference Manual · Optimization and Indexes",
+   "url": "https://dev.mysql.com/doc/refman/8.0/en/optimization-indexes.html",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "MariaDB Documentation",
+   "url": "https://mariadb.com/docs/",
+   "kind": "reference",
+   "note": "MySQL 에서 갈라져 나온 DB"
+  },
+  {
+   "n": 31,
+   "title": "Microsoft Learn · Power BI 설명서",
+   "url": "https://learn.microsoft.com/ko-kr/power-bi/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "ISA · ISA-95 Series of Standards: Enterprise-Control System Integration",
+   "url": "https://www.isa.org/isa-95-series-of-standards",
+   "kind": "reference",
+   "note": "업무(ERP)·생산 운영(MES, 레벨 3)·제어 층 나누기 — 국제 기준"
+  },
+  {
+   "n": 33,
+   "title": "New York State Labor Law § 194-B (급여 범위 공개)",
+   "url": "https://www.nysenate.gov/legislation/laws/LAB/194-B",
+   "kind": "reference",
+   "note": "직원 4명 이상 고용주는 공고에 급여 범위를 적는다(2023-09-17 시행)"
+  },
+  {
+   "n": 34,
+   "title": "SpaceX 채용 · Full Stack Software Engineer (Components - Software Tools) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8974631002",
+   "kind": "posting",
+   "date": "2026-12-08 처음 수집",
+   "note": "다른 사업장(호손)의 같은 등급 풀스택 — Level 1 $125,000~$160,000 · Level 2 $145,000~$195,000"
+  }
+ ],
+ "caveat": "Akoustis 공장의 소프트웨어 팀이 직접 말한 자료는 이 공고 문단이 전부이고, 회사가 직접 말한 소프트웨어 개발 방식은 2021년 Stack Overflow Blog 인터뷰(다른 SpaceX 팀)입니다. 같은 공장의 다른 공고(감독자·공정 엔지니어·기술자)로 현장이 무엇을 하는지를 보였습니다. 발표 영상은 찾지 못해 받은 영상이 없습니다. 장비 연결·MES 구조는 공개되지 않아 SEMI 규격 해설·ISA-95 로 '보통 이런 것'을 보였습니다. 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다.",
+ "resources": [
+  {
+   "id": "so-blog-build",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "SpaceX 사내 앱 팀이 공장 사람 옆에서 일하는 방식과 쓰는 기술(C#·.NET)을 직접 말한 글. 업무①②④의 배경."
+  },
+  {
+   "id": "so-blog-test",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "코드를 쓴 사람이 시험·배포 뒤까지 책임지는 이 회사의 방식 — 업무⑥⑩의 기준."
+  },
+  {
+   "id": "semi-e30",
+   "title": "Introduction to the SEMI E30 Standard (GEM)",
+   "by": "PDF Solutions",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.pdf.com/standards/semi-e30/",
+   "why": "우대 SECS/GEM 줄의 입구. 장비가 내놓는 상태·이벤트·알람·원격 명령이 무엇인지 — 업무⑤의 장비 연결."
+  },
+  {
+   "id": "semi-e5",
+   "title": "Introduction to the SEMI E5 Standard (SECS-II)",
+   "by": "PDF Solutions",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.pdf.com/standards/semi-e5/",
+   "why": "장비와 주고받는 메시지 형식. 업무⑤ 예시의 바이트가 어디서 왔는지."
+  },
+  {
+   "id": "secsgem",
+   "title": "secsgem — Python SECS/GEM implementation",
+   "by": "오픈소스(PyPI · GitHub bparzella/secsgem)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://secsgem.readthedocs.io",
+   "why": "장비 없이 가상 장비와 호스트를 붙여 SECS/GEM 을 손으로 해 보는 방법 — 우대 SECS/GEM 줄."
+  },
+  {
+   "id": "isa95",
+   "title": "ISA-95 Series of Standards",
+   "by": "ISA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.isa.org/isa-95-series-of-standards",
+   "why": "MES·ERP·장비 제어가 어느 층에서 무엇을 맡는지 — 우대 MES/ERP 줄과 업무②."
+  },
+  {
+   "id": "nist-spc",
+   "title": "NIST/SEMATECH e-Handbook — Process or Product Monitoring and Control",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.itl.nist.gov/div898/handbook/pmc/pmc.htm",
+   "why": "공장 대시보드의 SPC 관리도가 무엇을 계산하는지 — 업무⑨에서 엔지니어가 정한 계산을 정확히 옮기려면."
+  },
+  {
+   "id": "real-mysql",
+   "title": "Real MySQL 8.0 (1·2권)",
+   "by": "백은빈·이성욱 · 위키북스 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ridibooks.com/books/1160000042",
+   "why": "인덱스·실행 계획·트랜잭션을 MySQL 기준으로 — 우대 MariaDB/MySQL 줄과 보고서 쿼리 튜닝."
+  },
+  {
+   "id": "mysql-docs",
+   "title": "MySQL 8.0 Reference Manual — Optimization and Indexes",
+   "by": "MySQL 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://dev.mysql.com/doc/refman/8.0/en/optimization-indexes.html",
+   "why": "커지는 측정값 표에 인덱스를 어떻게 거나."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "장비 이벤트 → DB → 보고서 흐름에서 데이터가 빠지거나 겹치지 않게 — 우대 '시스템 설계' 줄."
+  },
+  {
+   "id": "aspnet-docs",
+   "title": "ASP.NET Core 설명서",
+   "by": "Microsoft Learn (한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/ko-kr/aspnet/core/",
+   "why": "우대 언어 맨 앞의 C#·.NET 으로 웹 API 를 만드는 법 — 풀스택 요건의 서버 쪽."
+  },
+  {
+   "id": "blazor-docs",
+   "title": "ASP.NET Core Blazor",
+   "by": "Microsoft Learn (한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/ko-kr/aspnet/core/blazor/",
+   "why": "우대 화면 줄 맨 앞의 Blazor — C# 하나로 화면까지."
+  },
+  {
+   "id": "react-docs",
+   "title": "React 공식 문서",
+   "by": "react.dev (한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://ko.react.dev/",
+   "why": "자바스크립트 쪽 화면 틀을 고른다면 — 우대 화면 줄."
+  },
+  {
+   "id": "angular-docs",
+   "title": "Angular Documentation",
+   "by": "Angular 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://angular.dev/overview",
+   "why": "SpaceX 사내 앱 팀이 써 온 화면 틀 — 우대 화면 줄."
+  },
+  {
+   "id": "powerbi-docs",
+   "title": "Power BI 설명서",
+   "by": "Microsoft Learn (한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/ko-kr/power-bi/",
+   "why": "우대 BI 줄 — DB 를 연결해 보고서를 만드는 흐름을 알면 개발자가 어떤 표를 준비해야 하는지 보인다."
+  },
+  {
+   "id": "docker-book",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "앱을 컨테이너로 묶는 것부터 — 우대 Docker 줄과 업무⑦."
+  },
+  {
+   "id": "book-http",
+   "title": "모든 개발자를 위한 HTTP 웹 기본 지식",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/http-basic",
+   "why": "REST API·상태 코드 — 풀스택 요건의 화면과 서버를 잇는 말."
+  },
+  {
+   "id": "pro-git",
+   "title": "Pro Git (한국어판)",
+   "by": "Scott Chacon·Ben Straub",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://git-scm.com/book/ko/v2",
+   "why": "우대 '버전 관리' — 브랜치·병합·기록 읽기."
+  },
+  {
+   "id": "google-cr",
+   "title": "Code Review Developer Guide",
+   "by": "Google Engineering Practices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "업무⑩ — 작은 팀에서 리뷰 기준을 세울 때."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "감시·장애 대응 장만 먼저 — 업무⑥과 우대 '배포·감시'."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "반도체 공장의 말 알기",
+   "time": "1~2주",
+   "goal": "로트·웨이퍼·수율·SPC·WIP·MES 가 무엇인지 공정 엔지니어의 말로 설명할 수 있다.",
+   "resources": [
+    "so-blog-build",
+    "isa95",
+    "nist-spc"
+   ],
+   "task": "가상 공장(공정 4단계, 장비 6대, 로트 20개)의 데이터를 만들고, 업무⑨ 예시처럼 장비·로트별 수율과 측정값 관리 한계를 계산해 본다."
+  },
+  {
+   "title": "C#·.NET 풀스택 앱 하나",
+   "time": "3~4주",
+   "goal": "ASP.NET Core + MySQL(또는 MariaDB) + Blazor(또는 React)로 로트 추적 앱을 만들어 Docker 로 배포한다.",
+   "resources": [
+    "aspnet-docs",
+    "blazor-docs",
+    "react-docs",
+    "real-mysql",
+    "docker-book",
+    "book-http"
+   ],
+   "task": "로트를 공정 단계마다 '넘기는' 화면과 API, 재작업 기록이 되는 표를 만든다. 측정값 10만 건을 넣고 보고서 쿼리를 EXPLAIN 으로 보며 인덱스로 빠르게 만든다."
+  },
+  {
+   "title": "장비와 붙어 보기",
+   "time": "2주",
+   "goal": "가상 장비와 호스트를 SECS/GEM(HSMS)으로 붙여, 이벤트를 받아 DB 에 빠짐·겹침 없이 쌓는다.",
+   "resources": [
+    "semi-e30",
+    "semi-e5",
+    "secsgem",
+    "ddia"
+   ],
+   "task": "secsgem 으로 가상 장비가 '공정 끝' 이벤트를 보내게 하고, 호스트가 받아 2단계 앱의 로트 기록에 붙인다. 중간에 연결을 끊었다 붙여도 기록 수가 맞는지 확인한다."
+  },
+  {
+   "title": "보고서와 운영",
+   "time": "계속",
+   "goal": "대시보드·알림을 만들고, 리뷰·CI·감시가 갖춰진 저장소로 운영한다.",
+   "resources": [
+    "powerbi-docs",
+    "pro-git",
+    "google-cr",
+    "sre-book-ko",
+    "so-blog-test"
+   ],
+   "task": "Power BI(또는 앱 안 차트)로 장비별 수율·WIP 대시보드를 만들고, 관리 한계를 벗어나면 알림이 가게 한다. 저장소에 자동 시험·CI 를 붙이고 '장애 때 할 일' 한 장을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **Level 1 $100,000~$160,000 · Level 2 $115,000~$195,000** — 같은 공장 엔지니어 공고들과 하한이 같다, 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level 1",
+    "value": "$100,000~$160,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 하한, 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level 2",
+    "value": "$115,000~$195,000",
+    "amount": 15813,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한. 상한 $195,000 은 약 2억 6,800만 원 [1]"
+   },
+   {
+    "label": "같은 공장 Process Engineer · Level I",
+    "value": "$100,000~$140,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Level II 는 $115,000~$170,000. 막대는 하한 [7]"
+   },
+   {
+    "label": "같은 공장 Equipment Reliability Engineer · Level I",
+    "value": "$100,000~$130,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Level II 는 $115,000~$160,000. 막대는 하한 [9]"
+   },
+   {
+    "label": "같은 공장 Production Shift Supervisor",
+    "value": "$100,000~$135,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [6]"
+   },
+   {
+    "label": "호손 Full Stack Software Engineer (Components) · L1",
+    "value": "$125,000~$160,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "다른 사업장(캘리포니아)의 같은 등급 풀스택 — 하한이 더 높다. 막대는 하한 [34]"
+   }
+  ],
+  "how": "뉴욕주 법이 직원 4명 이상 고용주에게 공고에 급여 범위를 적게 해서 범위가 공개돼 있다 [33]. 같은 공장 엔지니어 공고들과 하한은 같고 상한은 이 자리가 가장 높다 [1][6][7][9]. 캘리포니아 호손의 같은 등급 풀스택보다 하한이 낮은데, 사업장 지역이 다르다는 점 말고 이유는 공고에 없다 {추론}. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 법 기준 이상의 유급 병가"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. Akoustis 는 SpaceX 의 자회사지만 공고는 SpaceX 의 같은 복리후생 문단을 쓴다 [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "Akoustis 캐넌데이과 웨이퍼 공장 (Canandaigua, 뉴욕주)",
+  "address": "5450 Campus Drive, Canandaigua, NY 14424, USA",
+  "postal": "14424",
+  "map_url": "https://map.naver.com/p/search/5450%20Campus%20Drive%20Canandaigua%20NY",
+  "near": "로체스터 남동쪽의 작은 도시 — 2017년 Akoustis 가 사들인 MEMS 웨이퍼 공장(150mm 웨이퍼, 청정실)이다 [11]",
+  "note": "주소는 Akoustis 연락처 페이지의 캐넌데이과 사업장 주소다 [10]. 공고 근무지는 'Canandaigua, NY'다 [1]. 2025년 SpaceX 인수 뒤 주소가 바뀌었다는 자료는 찾지 못했다."
+ }
+}
