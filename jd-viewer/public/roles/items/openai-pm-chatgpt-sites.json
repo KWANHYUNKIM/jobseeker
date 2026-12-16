@@ -1,0 +1,882 @@
+{
+ "id": "openai-pm-chatgpt-sites",
+ "company": "OpenAI",
+ "role": "Product Manager, ChatGPT Sites",
+ "team": "Applied AI · ChatGPT 팀",
+ "jobs": [
+  "ats-ashby:OpenAI:d6870f09-938d-4fc8-bdbe-7f557b3c659c"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "ChatGPT 에게 \"웹사이트 만들어 줘\"라고 하면 코드를 짜고, 미리 보여 주고, 주소(URL)를 붙여 올려 주는 기능 **ChatGPT Sites** 의 방향과 출시를 책임지는 **기술 PM** 자리입니다.[1][3]",
+  "env": "Sites 는 2026-06 Codex 에서 시작해[5] 지금은 Plus·Pro·Business·Enterprise 에서 쓰고[3], DB·파일 저장소·공유 권한·관리자 설정까지 딸린 **풀스택 호스팅**입니다.[4][6] 호스팅 요금은 2027-02-01 부터 붙습니다.[7]",
+  "oneline": "코드를 짜 본 사람이 하는 PM. 화면보다 **로그인·저장소·권한·배포·기업 관리**의 맞바꿈을 엔지니어와 같은 말로 따지는 일이 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Own the product strategy, roadmap, and execution for ChatGPT Sites.",
+   "short": "Sites 에 무엇을 언제 왜 넣을지 정하고, 그걸 실제로 출시까지 끌고 가는 일.",
+   "why": "Sites 는 2026-06 Codex 데스크톱 앱의 기능으로 소개됐고[5], 지금은 ChatGPT 웹·데스크톱에서 `@Sites` 로 부르는 기능입니다.[3] 아직 자라는 중이라 공식 문서에 \"아직 없음·예정\"이 많습니다 — 그 빈칸들 중 무엇을 먼저 채울지 정할 사람이 이 자리입니다. {추론}",
+   "actually": {
+    "intro": "공식 문서에 '아직 안 됨·예정'으로 적힌 것들입니다. 이 중 무엇을 언제 할지는 공개되지 않았습니다 — 로드맵 후보가 어떤 모양인지 보여 주는 예입니다.",
+    "items": [
+     "**요금 시작 준비** — 호스팅은 2027-01-31 까지 무료, 2027-02-01 부터 월 한도를 넘는 사용에 요금. 그 전에(2027-01-01 예정) 앱 안에서 사용량을 보여 준다.[7]",
+     "**도메인** — 사용자 지정 도메인은 되지만 Enterprise 워크스페이스에는 출시 때 빠졌다.[9]",
+     "**사설망 연결** — 회사 내부망으로 가는 터널은 '대상 워크스페이스에 순차 적용 중'.[3]",
+     "**되돌리기의 빈칸** — 예전 버전으로 돌리면 코드만 돌아가고 DB·올린 파일은 안 돌아간다. DB+파일 통째 백업도 없다.[3]",
+     "**관측** — 분석 화면은 방문자 수·페이지뷰뿐이고 애플리케이션 로그를 보는 화면은 문서에 없다.[9]"
+    ]
+   },
+   "how_far": "전략 문서·우선순위·출시 판단이 PM 몫이고 구현은 엔지니어 몫입니다. 줄 끝에 **execution** 이 있어 일정·위험 관리와 출시 뒤 지표 확인까지 맡는다고 읽힙니다. {추론}",
+   "refs": [
+    3,
+    5,
+    7,
+    9
+   ],
+   "study": [
+    "sites-help",
+    "sites-docs",
+    "inspired"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with engineering, research, design, safety, security, data, go-to-market, and customer-facing teams to build robust product experiences.",
+   "short": "만드는 팀·막는 팀·파는 팀 여덟 갈래를 한 방향으로 묶어서.",
+   "why": "사이트 하나에 코드 생성(연구·Codex), 호스팅(엔지니어링), 공개 게시 규칙(안전), 비밀값·DB 접근(보안), 사용량 과금(데이터·영업)이 다 걸려 있습니다.[3][7] 한 팀이 혼자 정할 수 있는 결정이 거의 없습니다. {추론}",
+   "actually": {
+    "intro": "팀마다 Sites 에서 실제로 걸리는 것입니다.",
+    "items": [
+     "**연구** — 모델이 사이트를 얼마나 잘 만드느냐가 제품 모양을 정한다. OpenAI CPO 는 모델이 60% 맞히는지 99.5% 맞히는지에 따라 제품을 다르게 설계해야 한다며 **평가(eval, 모델 성능을 재는 시험)** 를 PM 의 핵심 기술로 꼽았다.[10]",
+     "**안전** — 공개 사이트에서 막는 것: 진료 정보(PHI)·카드 번호 직접 처리, 13세 미만 대상, 악성코드, 피싱, 사칭. 신고·삭제·이의 제기 절차가 있다.[3]",
+     "**보안** — 편집 권한을 받은 사람은 라이브 DB 를 들여다보고, 비밀값을 쓰는 코드를 배포할 수 있다고 문서가 경고한다.[3]",
+     "**영업·고객** — Enterprise 는 공개 게시가 기본 꺼짐이고 관리자가 켠다.[4]",
+     "**데이터** — 방문 분석은 따로 SDK 를 넣지 않아도 자동으로 쌓인다.[9]"
+    ]
+   },
+   "how_far": "결정은 각 팀이 하고, PM 은 맞바꿈을 글로 정리해 결정할 자리를 만듭니다. 팀마다 무엇을 걱정하는지 먼저 말해 줄 수 있으면 충분합니다. {추론}",
+   "refs": [
+    3,
+    4,
+    7,
+    9,
+    10
+   ],
+   "study": [
+    "lenny-weil",
+    "sites-help",
+    "sites-admin"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define product requirements for a full-stack product surface, including user experience, backend capabilities, identity, storage, reliability, permissions, and enterprise readiness.",
+   "short": "화면부터 로그인·저장소·권한·기업용 설정까지 \"무엇이 돼야 하나\"를 요구사항으로 적는 일.",
+   "why": "Sites 가 다루는 범위는 정적 페이지부터 **JavaScript·TypeScript 풀스택 앱**까지입니다.[6] 그래서 요구사항이 화면에서 끝나지 않고 DB·로그인·권한까지 내려갑니다.",
+   "flows": [
+    {
+     "caption": "사이트 한 개의 일생 — 공식 문서 기준[3][8][9]",
+     "steps": [
+      "요청 · @Sites 또는 'website' 를 넣어 부탁",
+      "미리보기 · 대화로 고치기",
+      "버전 저장 · 배포할 판을 만듦",
+      "배포 · URL 을 받음",
+      "공유 범위 · 나만/초대/워크스페이스/공개",
+      "운영 · 분석·비밀값·소유권 이전",
+      "삭제 · 되돌릴 수 없음"
+     ]
+    }
+   ],
+   "actually": {
+    "intro": "공고가 꼽은 칸마다 지금 문서에 적힌 모습입니다.",
+    "items": [
+     "**저장소** — 구조화 데이터는 D1(SQLite 와 호환되는 DB, 사이트당 최대 10GB), 파일 바이트는 R2 객체 저장소. 메타데이터는 D1, 파일은 R2 에 두라고 권한다.[3][6]",
+     "**신원(identity)** — 사이트가 자체 로그인을 가질 수 있고, 'Sign in with ChatGPT'(ChatGPT 계정으로 로그인)도 붙일 수 있다.[3][13]",
+     "**권한** — 공유는 나만·초대한 사람·워크스페이스·공개 네 단계, 협업자는 편집/보기로 나뉜다.[3][8]",
+     "**비밀값** — API 키는 사이트 설정에 넣고, 프롬프트·첨부 파일·사이트 내용에는 넣지 않는다.[6][9]",
+     "**신뢰성** — 배포가 실패해도 일부 변경이 남을 수 있고, 배포 과정이 새 판이 뜨기 전에 DB 를 바꿀 수 있다.[3]",
+     "**기업용 준비** — 역할 기반 권한(RBAC)으로 만들기·게시·외부 초대를 따로 주고, 나가는 네트워크 허용 목록(최대 1,024개), 미국·EU 데이터 위치를 고른다.[4]"
+    ]
+   },
+   "how_far": "요구사항은 **무엇을·왜·성공 기준**까지이고 '어떻게'는 엔지니어가 정합니다. 칸마다 \"되는 것 / 안 되는 것 / 실패하면 사용자가 보는 것\"을 적을 수 있으면 최소선입니다. {추론}",
+   "refs": [
+    3,
+    4,
+    6,
+    8,
+    9,
+    13
+   ],
+   "study": [
+    "sites-docs",
+    "sites-admin",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with engineering to reason through technical tradeoffs across architecture, scalability, performance, reliability, and user experience.",
+   "short": "\"이걸 넣으면 무엇을 잃나\"를 엔지니어와 숫자로 따지는 일.",
+   "why": "Sites 문서에는 이미 내려진 맞바꿈의 흔적이 그대로 보입니다 — 무엇을 쉽게 하고 무엇을 포기했는지가 적혀 있습니다.[3][4][7][9]",
+   "actually": {
+    "items": [
+     "**되돌리기 범위** — 버전을 돌리면 코드만 돌아가고 DB·파일은 그대로다. 단순하지만, DB 구조를 바꾼 배포는 되돌려도 안 돌아간다.[3]",
+     "**비밀값 반영 시점** — 지역 호스팅 사이트는 기존 비밀값을 바꾸면 다시 배포하지 않아도 라이브에 바로 반영되고, 키를 더하거나 빼면 배포가 필요하다.[3]",
+     "**네트워크** — HTTP·HTTPS·웹소켓은 되고 원시 TCP 연결은 안 된다. 관리자가 나가는 목적지를 제한하면 원시 TCP 는 꺼진다.[4][9]",
+     "**비용 구조** — 저장소 없는 사이트는 월 0 크레딧, 빈 DB 라도 있으면 월 25 크레딧. 요청 10만 건당 15, DB 1GiB 당 150, 파일 1GiB 당 3.75. 페이지 한 번 열면 보통 요청 30~50 건.[7]",
+     "**분석 권한** — 분석 화면은 Enterprise 에서도 사이트 소유자만 본다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 사이트, 공개되면 비용이 어떻게 바뀌나 (직접 돌린 출력)",
+     "body": "공식 표의 대략 값[7]으로 어림한 것입니다. 사내 대시보드(월 3,000번 열림)는 **80.5 크레딧**, 같은 사이트가 공개돼 월 30만 번 열리면 **1,862.5**, 저장소 없는 정적 페이지는 **18.0**. 트래픽이 커지면 DB 보다 요청 수가 비용을 정합니다. 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "RATE = {\"storage_site\": 25, \"per_100k_req\": 15, \"db_gib\": 150, \"file_gib\": 3.75}\n\ndef monthly_credits(visits, req_per_visit, db_gib, file_gib, has_storage=True):\n    req = visits * req_per_visit\n    c = RATE[\"storage_site\"] if has_storage else 0\n    c += req / 100_000 * RATE[\"per_100k_req\"]\n    c += db_gib * RATE[\"db_gib\"] + file_gib * RATE[\"file_gib\"]\n    return round(c, 1)\n\nprint(monthly_credits(3_000, 40, 0.2, 2))      # 80.5\nprint(monthly_credits(300_000, 40, 0.2, 2))    # 1862.5\nprint(monthly_credits(3_000, 40, 0, 0, False)) # 18.0"
+    }
+   ],
+   "how_far": "설계를 직접 하지는 않지만, 설계 문서를 읽고 \"이 선택이 비용·지연·실패율에서 무엇을 바꾸나\"를 물을 수 있어야 합니다. 결정의 근거는 의견이 아니라 숫자로. {추론}",
+   "refs": [
+    3,
+    4,
+    7,
+    9
+   ],
+   "study": [
+    "sites-docs",
+    "ddia",
+    "sre-slo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build for a wide range of users, from consumers creating their first software-powered experience to enterprises adopting AI-assisted development workflows.",
+   "short": "처음 사이트를 만드는 개인과 수천 명 회사가 같은 기능을 쓰게 하는 일 — 기본값이 갈린다.",
+   "why": "Plus·Pro 개인과 Business·Enterprise 가 같은 Sites 를 씁니다.[3] 그런데 기본값이 다릅니다: Enterprise 는 공개 게시가 꺼져 있고[3][4], 방문자가 자기 연결 앱(플러그인)을 쓰는 것은 Business 기본 허용·Enterprise 기본 꺼짐입니다.[4]",
+   "actually": {
+    "items": [
+     "**개인** — 개인 계정 사이트 주소에는 기본으로 무작위 식별자가 붙는다. 월 호스팅 한도 Plus 125·Pro 375 크레딧.[3][7]",
+     "**팀(Business)** — 한도가 좌석당 125 크레딧, 만든 사람이 기존 권한으로 외부 사람을 초대한다.[4][7]",
+     "**기업(Enterprise)** — 관리 콘솔에 '이 워크스페이스의 사이트' 목록, 소유권 이전, 계약한 크레딧·금액에서 차감.[4][7]",
+     "**쓰임새 예** — 공식 사용 사례가 든 것은 온보딩 안내, 영업 지원 허브, 지표 대시보드, 출시 일정표, 행사 계획 같은 **사내 도구**다.[6]"
+    ]
+   },
+   "how_far": "같은 기능에서 \"기본값을 누구에게 맞추나\"를 정하는 것이 PM 의 일입니다. 개인에게 편한 기본값이 기업에서는 사고가 될 수 있습니다(예: 공개 게시). {추론}",
+   "refs": [
+    3,
+    4,
+    6,
+    7
+   ],
+   "study": [
+    "sites-admin",
+    "inspired"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop product capabilities that help users create, modify, deploy, and manage software more effectively with AI.",
+   "short": "만들기·고치기·배포·관리 네 단계를 AI 가 맡아 주는 기능을 늘리는 일.",
+   "why": "Sites 는 \"설명하면 Codex 가 만들고, 배포하면 URL 이 나온다\"는 흐름으로 설계됐습니다.[5][6] 네 단계마다 사람이 손으로 하던 일을 줄이는 것이 기능 목록입니다.",
+   "flows": [
+    {
+     "caption": "공고의 네 동사와 지금 있는 기능[3][6][9]",
+     "steps": [
+      "create · 프롬프트에 @Sites, 데스크톱은 Codex 에서 시작",
+      "modify · 같은 대화로 고치기, 남의 사이트를 Remix",
+      "deploy · 버전 저장 → 배포, Git 커밋과 묶임",
+      "manage · 설정·비밀값·예약 작업·분석·소유권"
+     ]
+    }
+   ],
+   "actually": {
+    "items": [
+     "**만들기** — 프롬프트에 'website' 를 넣거나 `@Sites` 를 부른다. 만들기·고치기는 플랜의 Codex 사용량으로 센다.[3]",
+     "**고치기** — 남의 사이트를 Remix(복제해 고치기)하면 내용은 복사되지만 비밀값·DB 기록·파일은 안 복사된다.[3]",
+     "**배포** — 로컬 소스 프로젝트는 저장한 버전이 빌드에 쓴 Git 커밋과 묶인다.[9]",
+     "**관리** — 사이트의 예약 작업은 클라우드에서 돌고, 플러그인 연결도 예약으로 돌릴 수 있다. 소스는 Codex 에게 내보내 달라고 한다.[3][6]"
+    ]
+   },
+   "how_far": "새 기능의 후보는 \"사용자가 지금 Sites 밖으로 나가서 하는 일\"입니다(예: DB 백업, 로그 보기). 그걸 찾아 묶는 것까지가 이 줄입니다. {추론}",
+   "refs": [
+    3,
+    5,
+    6,
+    9
+   ],
+   "study": [
+    "sites-docs",
+    "codex-safely"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate ambiguous technical possibilities into clear product direction, milestones, and success metrics.",
+   "short": "\"모델이 이제 이것도 되네\"를 '언제까지 무엇을, 무엇으로 성공을 재나'로 바꾸는 일.",
+   "why": "AI 제품은 모델이 좋아지면 할 수 있는 일이 바뀝니다. OpenAI CPO 는 deep research 를 평가와 기능을 처음부터 같이 설계한 예로 들었습니다.[10] 가능성이 흐릿할수록 마일스톤과 지표가 또렷해야 팀이 움직입니다. {추론}",
+   "actually": {
+    "items": [
+     "**지표 틀** — 구글 HEART: 만족(Happiness)·참여(Engagement)·채택(Adoption)·유지(Retention)·과업 성공(Task success). 목표 → 신호 → 지표 순서로 정한다.[11]",
+     "**깔때기** — 만들어 달라고 함 → 미리보기 → 배포 → 남이 실제로 열어 봄. 어디서 많이 빠지는지가 다음 마일스톤이 된다(아래 예).",
+     "**신뢰성 목표** — '잘 돈다'를 SLO(서비스 수준 목표, 예: 요청의 99.9% 성공)로 숫자로 적고, 남는 여유(오류 예산)로 출시 속도를 조절한다.[12]",
+     "**범위부터 자르기** — 기간을 먼저 정하고 그 안에 들어갈 만큼만 일감을 깎는 방식(Shape Up 의 appetite).[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "성공 지표 깔때기 (가상 숫자, 직접 돌린 출력)",
+     "body": "배포까지 간 비율(29.0%)보다 **배포 뒤 남이 열어 본 비율**(전 단계의 37.9%)이 '쓸모 있는 사이트를 만들었나'에 가깝습니다.[11] 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "steps = [(\"만들어 달라고 함\", 10_000), (\"미리보기까지 감\", 7_200),\n         (\"배포해 URL 받음\", 2_900), (\"7일 안에 남이 열어 봄\", 1_100)]\nfirst = prev = steps[0][1]\nfor name, n in steps:\n    print(f\"{name:<14} {n:>6}  전 단계 {n/prev:6.1%}  처음 대비 {n/first:6.1%}\")\n    prev = n\n# 만들어 달라고 함       10000  전 단계 100.0%  처음 대비 100.0%\n# 미리보기까지 감         7200  전 단계  72.0%  처음 대비  72.0%\n# 배포해 URL 받음       2900  전 단계  40.3%  처음 대비  29.0%\n# 7일 안에 남이 열어 봄    1100  전 단계  37.9%  처음 대비  11.0%"
+    }
+   ],
+   "how_far": "지표 하나만 고르면 그것만 좋아지게 일하게 됩니다. 주 지표 하나 + 깨지면 안 되는 지표(신고·삭제 건수, 배포 실패율)를 같이 정하는 수준이 기대됩니다. {추론}",
+   "refs": [
+    10,
+    11,
+    12,
+    20
+   ],
+   "study": [
+    "heart",
+    "sre-slo",
+    "shapeup",
+    "lenny-weil"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Represent user needs across developer experience, enterprise administration, safety, security, and usability.",
+   "short": "만드는 사람·관리자·방문자의 서로 부딪히는 요구를 회의에서 대신 말해 주는 일.",
+   "why": "Sites 에는 사용자가 셋입니다 — 만드는 사람, 워크스페이스 관리자, 사이트에 들어오는 방문자. 셋의 요구가 자주 반대 방향입니다(빨리 공개하고 싶다 ↔ 공개를 통제하고 싶다). {추론}",
+   "actually": {
+    "items": [
+     "**만드는 사람(개발 경험)** — 배포본을 Codex 내장 브라우저로는 못 열어 보고 크롬에서 확인하라고 안내한다.[5]",
+     "**관리자** — 켜져 있나, 누가 만들고 공유하나, 어떤 사이트가 있나, 누가 들어가나, 언제 지우나를 점검하라고 한다.[5]",
+     "**방문자** — 초대받은 외부 방문자는 초대받은 그 계정으로 로그인해야 하고 보기만 된다.[3]",
+     "**안전** — 신고는 신고 양식에 사이트 전체 URL 을 넣는다.[3]",
+     "**보안** — 비밀값을 프롬프트·파일에 넣지 말라는 안내가 사용 사례 첫머리에 있다.[6]"
+    ]
+   },
+   "how_far": "\"사용자가 원한다\"가 아니라 **어떤 사용자가 무엇을 하다 막혔는지**로 말하는 것. 그러려면 셋 중 누구의 문제인지 먼저 가르는 습관이 필요합니다. {추론}",
+   "refs": [
+    3,
+    5,
+    6
+   ],
+   "study": [
+    "sites-admin",
+    "sites-help"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help establish the quality, trust, and operational standards needed for AI-assisted software creation at scale.",
+   "short": "AI 가 만든 사이트가 아주 많아져도 안전하고 믿을 만하게 굴러가게 하는 기준을 세우는 일.",
+   "why": "누구나 몇 분 만에 공개 사이트를 올릴 수 있으면 피싱·사칭 페이지도 쉽게 만들어집니다. 그래서 Sites 에는 금지 목록과 삭제·이의 제기 절차가 있습니다.[3] OpenAI 는 자기 회사 안에서도 Codex 를 샌드박스·승인 정책·네트워크 허용 목록·감사 로그 아래서 돌린다고 밝혔습니다.[19]",
+   "actually": {
+    "items": [
+     "**품질** — 시작 프롬프트 예에 \"공개·공유·권한 변경·연락은 묻기 전에 하지 말 것\"이 들어 있다. 에이전트가 사람 몰래 바깥으로 나가지 않게 하는 기준.[6]",
+     "**신뢰** — 새 사이트는 기본 비공개, 공개는 Enterprise 에서 관리자가 켜야 한다.[3][4]",
+     "**운영** — 정책 위반 위험이 있으면 OpenAI 가 사이트를 내리거나 제한하고, 이의 제기 경로가 있다.[3]",
+     "**데이터** — Business·Enterprise 대화는 기본으로 학습에 안 쓰이고, 개인 플랜은 설정에 따른다. 미국·EU 데이터 위치는 새 사이트에만 적용된다.[3][4]",
+     "**숫자로 된 기준** — 운영 기준은 보통 SLO 와 오류 예산으로 적는다(Sites 의 실제 목표치는 공개되지 않았다).[12]"
+    ]
+   },
+   "how_far": "기준을 혼자 정하는 게 아니라 안전·보안팀과 **기본값과 막는 선**을 합의하고 제품에 넣는 것까지입니다. {추론}",
+   "refs": [
+    3,
+    4,
+    6,
+    12,
+    19
+   ],
+   "study": [
+    "codex-safely",
+    "sites-help",
+    "sre-slo"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have 5+ years of experience across product management, software engineering, technical leadership, founder/operator roles, or equivalent hands-on product-building experience.",
+   "short": "제품을 만들어 본 햇수 5년 이상 — PM 경력만이 아니라 개발·리드·창업 경력도 같이 센다.",
+   "why": "공고는 이 자리에 '빌더', 즉 실제 시스템을 만들어 내보내 본 사람이 이상적이라고 적었습니다.[1] 그래서 PM 직함 햇수보다 무엇을 만들어 봤는지를 봅니다. {추론}",
+   "how_far": "\"5년\"은 직함이 아니라 제품을 끝까지 내보낸 경험의 합으로 읽힙니다. 개발자라면 기능 하나를 기획부터 운영까지 맡아 본 이야기가 그 증거가 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "inspired"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have a software engineering background or meaningful hands-on experience building and shipping production software.",
+   "short": "엔지니어와 같은 말을 쓰려고 — 운영 중인 소프트웨어를 직접 만들어 내보낸 경험.",
+   "why": "공고는 이 PM 이 백엔드·인증·저장소·앱 구조·배포 흐름·기업 요구·개발 경험을 편하게 따질 수 있어야 한다고 적었습니다.[1] Sites 자체가 그런 것들을 대신해 주는 제품이라, 그것을 손으로 해 본 사람이 빈칸을 알아봅니다. {추론}",
+   "how_far": "\"production\" 이 핵심입니다 — 장난감 프로젝트가 아니라 실제 사용자가 쓰고, 장애를 겪고, 고쳐 본 경험. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ddia",
+    "sre-slo"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Are comfortable discussing system design, APIs, authentication, storage, deployment, observability, reliability, and enterprise requirements with engineering teams.",
+   "short": "설계 회의에서 질문할 수 있는 수준 — 직접 설계하지 않아도 맞바꿈을 알아들어야 해서.",
+   "why": "이 여덟 낱말이 그대로 Sites 의 칸입니다: 저장소(D1·R2)[6], 인증(자체 로그인·Sign in with ChatGPT)[3][13], 배포(버전 저장·배포)[9], 관측(분석)[9], 기업 요구(RBAC·네트워크·데이터 위치)[4].",
+   "level": {
+    "basic": "API·인증(OAuth 로그인 흐름)·관계형 DB·배포·로그가 무엇인지 말로 설명",
+    "work": "설계 문서를 읽고 \"실패하면? 되돌리면? 비용은?\"을 묻기 · SLO 읽기",
+    "team": "Sites 의 빈칸(코드만 되돌아가는 롤백, 로그 화면 없음, Enterprise 도메인)을 짚고 우선순위를 말하기"
+   },
+   "actually": {
+    "items": [
+     "**관측(observability)** — 시스템 안을 밖에서 들여다보는 능력. 보통 지표·로그·추적 세 가지로 나눈다. Sites 문서에는 방문 분석만 있다.[9]",
+     "**신뢰성** — '얼마나 자주 실패해도 되나'를 SLO 로 정하는 것부터.[12]",
+     "**기업 요구** — 누가 무엇을 할 수 있나(RBAC), 데이터가 어디 저장되나(데이터 위치), 어디로 나갈 수 있나(네트워크 허용 목록).[4]"
+    ]
+   },
+   "refs": [
+    3,
+    4,
+    6,
+    9,
+    12,
+    13
+   ],
+   "study": [
+    "ddia",
+    "sre-slo",
+    "sites-admin"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have a strong product judgement and can turn technically complex systems into simple useful user experiences.",
+   "short": "DB·권한·배포 같은 복잡한 것을 사용자에게는 버튼 하나·문장 하나로 보이게 해서.",
+   "why": "Sites 의 사용자는 \"웹사이트 만들어 줘\" 한 문장으로 시작합니다.[3] 그 뒤의 DB·호스팅·권한을 사용자가 몰라도 되게 접는 것이 제품의 핵심 가치입니다. {추론}",
+   "actually": {
+    "items": [
+     "**공유** — 복잡한 접근 제어를 '나만 / 초대한 사람 / 워크스페이스 / 공개' 네 가지로 접었다.[3][8]",
+     "**분석** — SDK 를 심지 않아도 방문자·페이지뷰가 자동으로 쌓인다.[9]",
+     "**배포** — 터미널 명령 대신 대화에서 \"배포해 줘\" → URL.[5]"
+    ]
+   },
+   "refs": [
+    3,
+    5,
+    8,
+    9
+   ],
+   "study": [
+    "inspired",
+    "sites-help"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Are excited by developer tools, AI assisted coding, DevOps, infrastructure, and the future of software development.",
+   "short": "Sites 가 개발 도구(Codex)와 호스팅 인프라 위에 서 있는 제품이라서.",
+   "why": "Sites 로 만들고 고치는 일은 Codex 사용량으로 계산되고[3], 호스팅은 따로 크레딧을 씁니다.[7] 코딩 에이전트와 배포 인프라 둘 다가 이 제품의 재료입니다.",
+   "how_far": "관심을 말로만이 아니라 써 본 경험으로 — Codex 같은 코딩 에이전트로 작은 앱을 만들어 배포해 보고 막힌 곳을 말할 수 있으면 좋습니다. {추론}",
+   "refs": [
+    3,
+    7
+   ],
+   "study": [
+    "sites-docs",
+    "codex-safely"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Can operate from first principles in ambiguous, fast moving environments.",
+   "short": "문서끼리도 말이 다를 만큼 빨리 바뀌는 제품이라, 정답 대신 원리에서 출발해야 해서.",
+   "why": "2026-06 Academy 글은 \"Sites 는 아직 실시간 데이터에 바로 연결할 수 없다\"고 했는데[5], 지금 도움말은 연결된 앱·사설망 터널을 설명합니다.[3] 반년 사이에 전제가 바뀝니다.",
+   "how_far": "\"남들은 어떻게 하나\" 대신 \"사용자가 무엇을 하려 하고, 무엇이 막나\"부터 다시 따지는 습관입니다. {추론}",
+   "refs": [
+    3,
+    5
+   ],
+   "study": [
+    "shapeup",
+    "lenny-weil"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have experience building products for both individual users and enterprise customers.",
+   "short": "개인과 기업에 같은 기능을 다른 기본값으로 내야 하는 제품이라서.",
+   "why": "같은 Sites 가 개인 플랜과 Enterprise 에서 공개 게시·플러그인·요금 방식이 다르게 동작합니다.[3][4][7] 두 쪽을 다 만들어 본 사람은 어느 기본값이 어디서 문제가 되는지 압니다. {추론}",
+   "refs": [
+    3,
+    4,
+    7
+   ],
+   "study": [
+    "sites-admin"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Are highly collaborative and can align engineering, research, design, safety, security, and business stakeholders around clear product priorities.",
+   "short": "여러 팀이 각자 옳은 말을 할 때 우선순위 하나로 모으는 힘.",
+   "why": "업무 둘째 줄의 여덟 팀과 같은 이야기입니다 — 안전은 막고 싶고, 영업은 열고 싶고, 연구는 모델 성능에 맞추고 싶습니다.[3][4][10]",
+   "how_far": "합의가 안 될 때 \"무엇을 포기하나\"를 글로 적어 결정할 사람에게 올리는 것까지. {추론}",
+   "refs": [
+    3,
+    4,
+    10
+   ],
+   "study": [
+    "inspired",
+    "shapeup"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Care deeply about craft, reliability, trust, and making powerful technical systems accessible to broad audiences.",
+   "short": "누구나 쓰는 도구일수록 한 번의 실수(데이터 유출·피싱 사이트)가 크게 번져서.",
+   "why": "Sites 는 코드를 모르는 사람도 공개 사이트를 올릴 수 있게 합니다. 그래서 기본 비공개, 금지 목록, 삭제 절차 같은 신뢰 장치가 같이 붙어 있습니다.[3][4]",
+   "refs": [
+    3,
+    4
+   ],
+   "study": [
+    "sites-help",
+    "codex-safely"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "개발자로 일하다가 \"무엇을 만들지\"를 정하는 쪽으로 옮기고 싶은 사람[1]",
+   "로그인·DB·배포를 손으로 해 봐서 그 귀찮음을 아는 사람",
+   "개인용 도구와 기업용 도구를 둘 다 만들어 본 사람",
+   "빨리 바뀌는 초기 제품에서 빈칸을 직접 채우고 싶은 사람"
+  ],
+  "hard": [
+   "PM 이지만 코드·시스템 설계 이야기를 피하고 싶은 사람에게는 맞지 않는다[1]",
+   "안전·보안·영업 등 이해관계자가 많아 결정이 느릴 수 있다[1] {추론}",
+   "샌프란시스코 근무(주 3일 출근) — 해외 이주가 필요하다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "버전을 되돌리면 코드만 돌아가고 DB 는 그대로입니다. 사용자가 DB 구조를 바꾼 배포를 되돌리려 할 때 제품에서 무엇을 해야 할까요?",
+   "a": "Sites 문서에 실제로 적힌 빈칸.[3]"
+  },
+  {
+   "q": "개인에게는 공개 게시를 쉽게, 기업에는 통제를 — 같은 기능의 기본값을 어떻게 나누겠어요?",
+   "a": "Enterprise 공개 게시 기본 꺼짐·플러그인 기본값 차이.[3][4]"
+  },
+  {
+   "q": "Sites 의 성공 지표를 하나 고른다면? 그 지표만 쫓을 때 깨질 수 있는 것은?",
+   "a": "HEART 와 가드레일 지표.[11]"
+  },
+  {
+   "q": "모델이 사이트를 70% 확률로 제대로 만든다면, 99% 일 때와 제품을 어떻게 다르게 설계하겠어요?",
+   "a": "OpenAI CPO 가 PM 핵심 기술로 든 평가 이야기.[10]"
+  },
+  {
+   "q": "호스팅 요금이 붙기 시작하면 사용자에게 무엇을 먼저 보여 줘야 할까요?",
+   "a": "2027-01 사용량 표시, 2027-02 과금 일정.[7]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Product Manager, ChatGPT Sites",
+   "url": "https://jobs.ashbyhq.com/openai/d6870f09-938d-4fc8-bdbe-7f557b3c659c",
+   "kind": "posting",
+   "date": "2026-12-04",
+   "note": "팀 소개·역할(기술 PM, 빌더)·업무 9줄·이런 사람 9줄 · 샌프란시스코 주 3일 출근·이주 지원"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 급여·부서 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "이 공고: 부서 Applied AI · 기본급 $347K–$445K + 주식(금액 없음) · 게시 2026-12-04. 비교 PM 공고의 급여"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 도움말 · Creating and using ChatGPT Sites",
+   "url": "https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites",
+   "kind": "company",
+   "date": "2026-12",
+   "note": "만들기(@Sites)·DB 10GB·로그인·공유 4단계·편집자 경고·버전(코드만 되돌림)·플랜·금지 항목·삭제·이의 제기·학습 기본값"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 도움말 · Managing ChatGPT Sites for your workspace",
+   "url": "https://help.openai.com/en/articles/20001338",
+   "kind": "company",
+   "date": "2026-12",
+   "note": "관리자 — 켜기, RBAC(만들기·게시·외부 초대), 공개 게시 기본 꺼짐, 네트워크 허용 목록 1,024개, 사이트 목록, 소유권 이전, 미국·EU 데이터 위치"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI Academy · ChatGPT Sites",
+   "url": "https://openai.com/academy/chatgpt-sites",
+   "kind": "company",
+   "date": "2026-06-02",
+   "note": "Codex 에서 만들고 배포·공유, 관리자 점검 항목, '아직 실시간 데이터에 바로 연결 못함', 배포본은 크롬에서 확인"
+  },
+  {
+   "n": 6,
+   "title": "ChatGPT 사용 사례 · Build and deploy internal apps",
+   "url": "https://learn.chatgpt.com/use-cases/build-and-deploy-internal-apps",
+   "kind": "company",
+   "note": "정적 사이트~JS/TS 풀스택, D1(SQLite 호환)·R2, 비밀값은 설정에, 공유 범위, 사내 도구 예시, 시작 프롬프트"
+  },
+  {
+   "n": 7,
+   "title": "Sites 문서 · Usage and cost",
+   "url": "https://learn.chatgpt.com/docs/sites/usage-and-cost",
+   "kind": "company",
+   "note": "월 한도(Plus 125·Pro 375·Business 좌석당 125 크레딧), 항목별 대략 크레딧, 방문당 요청 30~50, 2027-01-31 까지 무료·2027-02-01 과금"
+  },
+  {
+   "n": 8,
+   "title": "Sites 문서 · Publishing and sharing",
+   "url": "https://learn.chatgpt.com/docs/sites/publishing-and-sharing",
+   "kind": "company",
+   "note": "버전 저장과 배포 두 단계, 공유 범위·권한"
+  },
+  {
+   "n": 9,
+   "title": "Sites 문서 · Managing a site",
+   "url": "https://learn.chatgpt.com/docs/sites/managing-a-site",
+   "kind": "company",
+   "note": "비밀값·환경 변수 설정, 버전과 Git 커밋, 자동 방문 분석(소유자만), Enterprise 사용자 지정 도메인 출시 때 제외, HTTP·웹소켓만"
+  },
+  {
+   "n": 10,
+   "title": "Lenny's Podcast · OpenAI's CPO on how AI changes must-have skills (Kevin Weil)",
+   "url": "https://www.lennysnewsletter.com/p/kevin-weil-open-ai",
+   "kind": "company",
+   "date": "2025-04",
+   "note": "OpenAI CPO 인터뷰 — 평가(eval)를 PM 핵심 기술로, 60% 와 99.5% 의 제품 설계 차이, deep research. 쇼노트·요약으로 확인"
+  },
+  {
+   "n": 11,
+   "title": "Rodden 외 · Measuring the User Experience on a Large Scale (Google HEART)",
+   "url": "https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/",
+   "kind": "reference",
+   "date": "2010",
+   "note": "HEART 다섯 축과 목표 → 신호 → 지표 — 일반론"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "SLI·SLO·오류 예산 — 일반론"
+  },
+  {
+   "n": 13,
+   "title": "OpenAI 도움말 · Sign in with ChatGPT",
+   "url": "https://help.openai.com/en/articles/20001410",
+   "kind": "company",
+   "date": "2026-12",
+   "note": "같은 회사 앞선 풀이(openai-applied-ai-engineer-sign-in-with-chatgpt)의 출처 재사용"
+  },
+  {
+   "n": 14,
+   "title": "OpenAI Careers · Benefits",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "note": "회사 전체 복지 목록 (앞선 풀이의 출처 재사용)"
+  },
+  {
+   "n": 15,
+   "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+   "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+   "kind": "news",
+   "date": "2023"
+  },
+  {
+   "n": 16,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 17,
+   "title": "OpenAI 채용(Ashby) · Product Manager, Enterprise Identity",
+   "url": "https://jobs.ashbyhq.com/openai/83f6d415-9462-4afc-a539-ca8d996e011a",
+   "kind": "posting",
+   "date": "2026-09-21",
+   "note": "같은 회사 PM 공고 — 급여 비교용 $347K–$490K [2]"
+  },
+  {
+   "n": 18,
+   "title": "OpenAI 채용(Ashby) · Product Manager, Healthcare",
+   "url": "https://jobs.ashbyhq.com/openai/7f925a0c-c808-40ab-8daf-bbd5ea2aae2b",
+   "kind": "posting",
+   "date": "2026-12-01",
+   "note": "같은 부서(Applied AI) PM 공고 — 급여 비교용 $401K–$510K [2]"
+  },
+  {
+   "n": 19,
+   "title": "OpenAI · Running Codex safely at OpenAI",
+   "url": "https://openai.com/index/running-codex-safely/",
+   "kind": "company",
+   "date": "2026-05-08",
+   "note": "샌드박스·승인 정책·관리형 설정·네트워크 허용 목록·감사 로그 (같은 회사 앞선 풀이의 출처 재사용)"
+  },
+  {
+   "n": 20,
+   "title": "Basecamp · Shape Up (Ryan Singer)",
+   "url": "https://basecamp.com/shapeup",
+   "kind": "reference",
+   "note": "기간(appetite)을 먼저 정하고 범위를 깎는 방식 — 일반론"
+  }
+ ],
+ "caveat": "회사 근거는 이 공고·급여 칸과 Sites 공식 도움말·문서(2026-06 ~ 2026-12)입니다. Sites 팀의 내부 로드맵·지표·목표치는 공개되지 않아, 문서에 '예정·아직 안 됨'으로 적힌 것을 로드맵 후보의 예로 보였고 지표·신뢰성 기준은 일반론(HEART·SRE)으로 보였습니다. 문서끼리 날짜가 달라(6월 Academy 와 12월 도움말) 기능 설명이 어긋나는 곳은 최신 도움말을 따랐습니다. 공고의 'You might thrive' 아홉 줄은 같은 회사 앞선 풀이처럼 '잘 맞는 사람'으로 보고 우대(preference) 칸에 두었습니다. 예시의 숫자는 모두 가상이고 크레딧은 공식 표의 '대략' 값입니다.",
+ "resources": [
+  {
+   "id": "sites-help",
+   "title": "Creating and using ChatGPT Sites",
+   "by": "OpenAI 도움말",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites",
+   "why": "이 제품이 지금 무엇을 하고 무엇을 못 하는지 한 장에. 면접 전에 직접 사이트 하나를 만들어 보며 읽는다."
+  },
+  {
+   "id": "sites-docs",
+   "title": "ChatGPT Sites 문서 (Usage and cost · Publishing and sharing · Managing a site)",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.chatgpt.com/docs/sites",
+   "why": "요금 구조·배포 단계·비밀값·분석 — 업무 줄 '맞바꿈 따지기'와 '요구사항 적기'의 재료."
+  },
+  {
+   "id": "sites-admin",
+   "title": "Managing ChatGPT Sites for your workspace",
+   "by": "OpenAI 도움말",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://help.openai.com/en/articles/20001338",
+   "why": "기업 관리자가 보는 Sites — RBAC·네트워크 허용 목록·데이터 위치. 'enterprise readiness' 가 실제로 무엇인지."
+  },
+  {
+   "id": "inspired",
+   "title": "인스파이어드 (개정판)",
+   "by": "마티 케이건 · 황진수 옮김 · 제이펍 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000006337874",
+   "why": "PM 이 무엇을 책임지나(가치·사용성·실현 가능성·사업성), 엔지니어와 함께 발견하는 방식 — 개발자가 PM 쪽으로 옮길 때 첫 책."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "저장소·신뢰성·확장성의 맞바꿈을 설명하는 책. 1~3장만 읽어도 설계 회의에서 질문할 거리가 생긴다."
+  },
+  {
+   "id": "sre-slo",
+   "title": "Site Reliability Engineering · Service Level Objectives",
+   "by": "Google SRE Book",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "why": "'신뢰할 수 있다'를 숫자(SLO·오류 예산)로 적는 법 — 품질·운영 기준 줄을 위해."
+  },
+  {
+   "id": "heart",
+   "title": "Measuring the User Experience on a Large Scale: User-Centered Metrics for Web Applications",
+   "by": "Kerry Rodden · Hilary Hutchinson · Xin Fu · CHI 2010",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/",
+   "why": "성공 지표를 목표 → 신호 → 지표로 고르는 짧은 논문. '성공 지표' 줄을 위해."
+  },
+  {
+   "id": "shapeup",
+   "title": "Shape Up",
+   "by": "Ryan Singer · Basecamp",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://basecamp.com/shapeup",
+   "why": "흐릿한 아이디어를 기간이 정해진 일감으로 '모양 잡기' — 마일스톤 줄을 위해. 웹에서 무료로 읽는다."
+  },
+  {
+   "id": "lenny-weil",
+   "title": "OpenAI's CPO on how AI changes must-have skills (Kevin Weil)",
+   "by": "Lenny's Podcast · 2025",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.lennysnewsletter.com/p/kevin-weil-open-ai",
+   "why": "이 회사 제품 조직의 책임자가 말하는 AI 제품 PM — 평가(eval)를 왜 PM 이 알아야 하나."
+  },
+  {
+   "id": "codex-safely",
+   "title": "Running Codex safely at OpenAI",
+   "by": "OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openai.com/index/running-codex-safely/",
+   "why": "코딩 에이전트를 안전하게 돌리는 회사 자신의 기준(샌드박스·승인·허용 목록·감사 로그) — '신뢰 기준' 줄의 출발점."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "제품을 직접 써 보기",
+   "time": "1주",
+   "goal": "Sites 로 무엇을 할 수 있고 어디서 막히는지 직접 겪어 말할 수 있다.",
+   "resources": [
+    "sites-help",
+    "sites-docs"
+   ],
+   "task": "가상 팀의 '행사 신청 페이지'를 Sites 로 만들어 DB 에 신청을 받고, 공유 범위를 바꿔 보고, 버전을 되돌려 DB 가 그대로인 것을 확인한다. 막힌 곳 5개를 적는다."
+  },
+  {
+   "title": "PM 이 하는 일",
+   "time": "1~2주",
+   "goal": "개발자 관점이 아니라 '무엇을 왜 만들지' 관점으로 문서를 쓸 수 있다.",
+   "resources": [
+    "inspired",
+    "shapeup",
+    "lenny-weil"
+   ],
+   "task": "1단계에서 적은 막힌 곳 하나를 골라 한 장짜리 제안서(문제·누구의 문제·안 할 일·기간)를 쓴다."
+  },
+  {
+   "title": "맞바꿈과 기업 요구",
+   "time": "2~3주",
+   "goal": "저장소·인증·권한·배포의 맞바꿈과 기업 관리자가 원하는 것을 설명할 수 있다.",
+   "resources": [
+    "ddia",
+    "sites-admin"
+   ],
+   "task": "'DB 와 파일을 같이 되돌리는 백업' 기능의 선택지 두 개를 비용·복잡도·사용자 경험으로 비교한 표를 만든다(위 크레딧 계산기를 써서 저장 비용도 어림)."
+  },
+  {
+   "title": "지표와 신뢰 기준",
+   "time": "1~2주",
+   "goal": "성공 지표와 깨지면 안 되는 지표, SLO 를 숫자로 정할 수 있다.",
+   "resources": [
+    "heart",
+    "sre-slo",
+    "codex-safely"
+   ],
+   "task": "가상 데이터로 만들기 → 배포 → 방문 깔때기를 그리고, 주 지표 하나·가드레일 지표 둘·배포 성공률 SLO 하나를 정해 근거를 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $347K ~ $445K + 주식**이 적혀 있다 — 같은 회사 PM 공고들과 비슷한 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $347,000",
+    "amount": 50662,
+    "basis": "공고 · 2026년 · 미국 샌프란시스코",
+    "note": "채용 게시판의 급여 칸, 미국 달러·연봉. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $445,000",
+    "amount": 64970,
+    "basis": "공고 · 2026년 · 미국 샌프란시스코",
+    "note": "같은 칸의 상한. 주식은 '제공'으로만 적고 금액이 없다 [2]"
+   },
+   {
+    "label": "Product Manager, Enterprise Identity",
+    "value": "연 $347,000 ~ $490,000",
+    "basis": "공고 · 2026년 · 미국 샌프란시스코",
+    "peer": true,
+    "note": "같은 회사 기업 신원 PM 공고 [2][17]"
+   },
+   {
+    "label": "Product Manager, Healthcare",
+    "value": "연 $401,000 ~ $510,000",
+    "basis": "공고 · 2026년 · 미국 샌프란시스코",
+    "peer": true,
+    "note": "같은 부서(Applied AI) PM 공고 [2][18]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 범위가 공개됐다 [16]. 기본급만이고 주식은 따로라 총보상은 이보다 크다 {추론}. OpenAI 는 비상장사라 평균 급여 공시가 없고, 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "근무 지역에 맞춘 건강·웰빙 보험, 정신 건강 지원"
+   },
+   {
+    "name": "출산·육아 휴가",
+    "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 휴가 뒤 최대 4주 재택"
+   },
+   {
+    "name": "가족",
+    "detail": "생명·상해 보험, 난임 치료·가족계획 지원"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수는 적혀 있지 않음)"
+   },
+   {
+    "name": "퇴직",
+    "detail": "회사 후원 퇴직연금"
+   },
+   {
+    "name": "성장",
+    "detail": "연간 학습·성장 지원금"
+   },
+   {
+    "name": "식사",
+    "detail": "매일 아침·점심·저녁"
+   },
+   {
+    "name": "이주",
+    "detail": "새로 오는 직원에게 이주 지원 — 이 공고에도 적혀 있다"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 회사 전체 복지 목록이다 [14]. 이 공고 자체에는 이주 지원만 적혀 있다 [1]. 금액이 적힌 항목은 없다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고 근무지는 샌프란시스코, 주 3일 출근이다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥을 빌렸다는 보도의 주소이고 [15], 이 팀이 이 건물에서 일하는지는 공고에 없다 {추론}."
+ }
+}
