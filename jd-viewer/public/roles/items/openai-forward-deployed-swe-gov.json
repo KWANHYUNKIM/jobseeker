@@ -1,0 +1,577 @@
+{
+  "id": "openai-forward-deployed-swe-gov",
+  "company": "OpenAI",
+  "role": "Forward Deployed Software Engineer, Gov",
+  "team": "OpenAI for Government · 워싱턴 DC(시애틀·샌프란시스코 가능)",
+  "jobs": [
+    "ats-ashby:OpenAI:db5a708d-1d7a-4aa3-8dd3-0d0423b6b69f"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "국방·정보기관·연방 부처 같은 정부 고객 **안에 들어가서(embed)** OpenAI 모델로 돌아가는 앱을 직접 짜고, 시제품에서 안정된 운영까지 끌고 가는 엔지니어 자리입니다. 한 사람이 여러 기관의 배포를 동시에 맡습니다.[1]",
+    "env": "OpenAI 는 2026-02 국방부와 기밀망 배포에 합의하면서 '보안 인가를 받은 OpenAI 현장 배치 엔지니어가 정부를 돕는다'고 적었습니다.[4] 그래서 이 공고는 **TS/SCI 인가**를 요구하고, 출장이 최대 50% 이며 고객 현장 근무가 섞입니다.[1] 상용 클라우드의 FedRAMP 환경(ChatGPT Enterprise·API)과 Azure 정부·기밀 클라우드의 Azure OpenAI 가 주 무대입니다.[13][15]",
+    "oneline": "'고객사에 상주하는 풀스택 개발자 + 배포 책임자'입니다 — 코드도 짜지만, 무엇을 먼저 할지·막힌 것을 누가 풀지 정하는 일이 같은 무게입니다.[1][5] {추론}"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Own technical delivery across multiple government deployments, from first prototype to stable production.",
+      "short": "여러 정부 기관의 배포를 맡아, 첫 시제품부터 안정된 운영까지 기술 쪽 결과를 책임지는 일.",
+      "why": "OpenAI FDE 책임자는 팀의 첫 원칙을 '결과부터 정하고, 될 때까지 하고, 그다음에 넓힌다'로 적었습니다 — 멋진 시연이 아니라 운영에서 버티는 수준이 기준입니다.[5] 정부 쪽에서는 시제품과 운영 사이에 보안 인가(ATO, 기관이 시스템 사용을 공식 허가하는 절차)·인가 환경 이전이 끼어서 그 사이가 특히 깁니다.[19][18] {추론}",
+      "actually": {
+        "items": [
+          "'multiple' — 한 기관만 깊게 파는 게 아니라 동시에 여러 배포를 굴린다.[1]",
+          "OpenAI 는 고객 일을 업무 지도 그리기 → 성공 정의 → 운영에서 증명 → 되는 것 넓히기 순서로 설명한다.[6]",
+          "한 반도체 고객 사례에서 FDE 약 15명이 10개 넘는 쓰임새를 3~6개월 안에 모두 운영에 올렸다고 밝혔다 — '운영까지'가 이 팀이 재는 단위다.[5]",
+          "모건 스탠리 사례 — 기술 파이프라인은 6~8주, 현업이 결과를 믿고 쓰기까지 4개월이 더 걸렸다.[7]",
+          "정부 배포는 데이터 등급(공개·CUI·기밀)에 맞는 인가 환경으로 옮기는 단계가 따로 있다.[13][15][18] {추론}"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "정부 배포 하나의 흐름 {추론}",
+          "steps": [
+            "발굴 · 기관 임무 담당자와 문제·성공 기준 합의",
+            "데이터 등급 확인 · 공개·CUI·기밀 — 쓸 수 있는 환경이 갈린다",
+            "시제품 · 비민감 데이터로 빠르게 만들어 보여 주기",
+            "평가 · 현업과 만든 정답셋으로 '운영에 충분한가' 재기",
+            "인가 환경 이전 · FedRAMP·IL5/IL6 환경, 기관 ATO",
+            "운영 · 관측(로그·지표)·장애 대응",
+            "넓히기 · 다른 부서·기관으로, 되풀이되는 부분은 도구로"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "기관이 '이제 우리 일에 쓴다'고 말할 때까지가 이 자리의 몫입니다. 계약·가격은 영업(Federal Account Director)이, 전 기관 전략은 Applied AI Architect 가 맡는 구조로 보입니다.[2][9][10] {추론}",
+      "refs": [1, 2, 5, 6, 7, 9, 10, 13, 15, 18, 19],
+      "study": ["oai-fde-means", "oai-for-gov"]
+    },
+    {
+      "section": "task",
+      "quote": "Deeply embed with public sector customers to design and build novel applications powered by OpenAI models.",
+      "short": "공공 고객 조직 안에 들어가 함께 일하며, OpenAI 모델로 돌아가는 새 앱을 설계하고 만드는 일.",
+      "why": "OpenAI FDE 는 '고객 팀 옆에 앉아 일하는 방식을 관찰하고' 만든다고 소개합니다.[6] 정부 고객은 데이터를 밖으로 내보낼 수 없는 경우가 많아서 엔지니어가 그 망·그 건물로 들어가야 합니다.[4][8] {추론}",
+      "actually": {
+        "items": [
+          "같은 조직의 사이버 공고는 '기밀 환경을 포함한 DMV(워싱턴·메릴랜드·버지니아) 고객·협력사 시설'에 자주 나가 일한다고 적었다.[8]",
+          "'novel' — 정답이 없는 문제가 많다. FDE 책임자는 '정답(ground truth)도 플레이북도 없는' 일이 흔하다고 했다.[5]",
+          "FDE 들은 첫날부터 그 산업을 몰라도 되지만 배우는 것은 본인 책임이라고 했다 — 반도체 고객에선 남는 시간에 칩 설계를 공부했다.[5]",
+          "국방부 시범은 장병 의료 행정·조달 데이터·사이버 방어 같은 행정·지원 업무가 대상이었다.[11]"
+        ]
+      },
+      "how_far": "그 기관의 업무 용어로 문제를 다시 설명할 수 있을 만큼 배우고, 그 위에 돌아가는 앱을 내는 것까지입니다.[5] 무엇을 만들지 최종 결정은 기관이 합니다. {추론}",
+      "refs": [4, 5, 6, 8, 11],
+      "study": ["oai-fde-means", "palantir-fdse"]
+    },
+    {
+      "section": "task",
+      "quote": "Enable successful deployments across customer environments by delivering observable systems spanning infrastructure through applications.",
+      "short": "고객마다 다른 환경에서도 돌아가도록, 인프라부터 앱까지 상태가 보이는(관측 가능한) 시스템을 넘기는 일.",
+      "why": "정부 고객 환경은 상용 FedRAMP 클라우드, Azure 정부 클라우드, 비밀(Secret)·일급비밀(Top Secret) 클라우드로 제각각입니다.[13][15] 엔지니어가 늘 옆에 있을 수 없는 망에서는 **로그와 지표만 보고도** 무엇이 고장인지 알 수 있어야 합니다. {추론} 관측 가능성(observability)은 시스템이 내보내는 신호만으로 내부 상태를 알아내는 능력을 말합니다.[22]",
+      "actually": {
+        "items": [
+          "구글 SRE 책은 사용자 쪽 시스템이라면 지연·트래픽·오류·포화 네 가지(golden signals)부터 재라고 권한다.[21]",
+          "LLM 앱은 여기에 **토큰 수**(비용)와 모델 응답 품질을 더 잰다 — OneGov 2.0 부터 사용량에 값을 매겨서 토큰이 곧 돈이다.[12] {추론}",
+          "OpenTelemetry 는 로그·지표·추적(trace)을 한 형식으로 내보내는 공개 표준이다 — 고객 망의 기존 모니터링에 붙이기 쉽다.[22]",
+          "'infrastructure through applications' — 쿠버네티스 파드 상태, 게이트웨이, 앱 응답까지 한 줄로 이어 볼 수 있어야 한다.[1][28] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "LLM 앱 로그에서 경로별 p95 지연·오류율·토큰 재기 (직접 돌린 출력)",
+          "body": "가상 요청 1,000건입니다. 목표(SLO)는 p95 3초·오류 2% 로 가정했습니다. 긴 문서 요약 경로가 지연·오류(429 = 사용량 한도) 둘 다 넘었습니다 — 이런 표가 고객 운영팀에 넘기는 '보이는 시스템'의 최소선입니다. {추론}",
+          "lang": "python",
+          "code": "import random, statistics\nrandom.seed(7)\nlogs = []\nfor i in range(1000):\n    route = random.choice([\"/ask\", \"/ask\", \"/ask\", \"/summarize\"])\n    lat = random.lognormvariate(7.0 if route == \"/ask\" else 7.6, 0.4)\n    status = 200 if random.random() > (0.01 if route == \"/ask\" else 0.04) else random.choice([429, 500])\n    tokens = random.randint(800, 2500) if route == \"/ask\" else random.randint(6000, 12000)\n    logs.append((route, lat, status, tokens))\n\ndef p95(xs):\n    xs = sorted(xs)\n    return xs[int(len(xs) * 0.95) - 1]\n\nSLO_P95_MS, SLO_ERR = 3000, 0.02\nfor route in [\"/ask\", \"/summarize\"]:\n    rows = [r for r in logs if r[0] == route]\n    lat = [r[1] for r in rows]\n    err = sum(r[2] != 200 for r in rows) / len(rows)\n    tok = statistics.mean(r[3] for r in rows)\n    flag = \"OK\" if p95(lat) <= SLO_P95_MS and err <= SLO_ERR else \"경보\"\n    print(f\"{route:11s} 요청 {len(rows):4d} | p95 {p95(lat):6.0f}ms | 오류 {err:5.1%} | 평균 토큰 {tok:6.0f} | {flag}\")",
+          "output": "/ask        요청  773 | p95   2064ms | 오류  0.6% | 평균 토큰   1637 | OK\n/summarize  요청  227 | p95   3759ms | 오류  5.7% | 평균 토큰   9153 | 경보"
+        }
+      ],
+      "how_far": "고객 운영팀이 대시보드와 경보만 보고 1차 대응을 할 수 있게 넘기는 것까지입니다. 고객 망 자체의 모니터링 체계는 고객 IT·SI 가 운영합니다. {추론}",
+      "refs": [1, 12, 13, 15, 21, 22, 28],
+      "study": ["sre-book", "otel", "k8s-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Prototype and build full-stack systems using Python, JavaScript, or comparable stacks that deliver real mission impact.",
+      "short": "Python·JavaScript 같은 스택으로 화면부터 서버까지 직접 짜서, 기관 임무에 실제로 도움 되는 시스템을 만드는 일.",
+      "why": "같은 이름의 일반 FDSE 공고도 '실험 위주로 반복하며 풀스택 해법을 설계·구현'하라고 적었습니다.[9] 정부 일은 '이익'이 아니라 '임무(mission)'로 성과를 잽니다 — 그래서 문구가 mission impact 입니다.[1][11]",
+      "actually": {
+        "items": [
+          "백엔드 — Python 으로 모델 호출·문서 검색(RAG)·도구 호출을 묶는다. OpenAI Agents SDK 가 그 뼈대를 준다.[30]",
+          "프런트엔드 — 공무원이 쓰는 웹 화면(JavaScript/TypeScript). 근거 문서를 같이 보여 줘야 믿고 쓴다.[7] {추론}",
+          "데이터 — 일반 FDSE 공고는 Postgres·MySQL 같은 관계형 DB 경험을 따로 적었다.[9]",
+          "펜실베이니아 주정부 시범은 하루 평균 95분 절약을 숫자로 냈다 — '임무 효과'를 이렇게 잰다.[20]",
+          "FDE 책임자는 '결정적으로 할 수 있으면 코드로, 모호한 판단만 모델에게'를 원칙으로 든다.[7]"
+        ]
+      },
+      "how_far": "혼자서 쓸 만한 시제품을 며칠~몇 주 안에 내고, 운영 품질까지 다듬을 수 있어야 합니다.[1][9] 큰 기관 시스템 통합은 SI 협력사와 나눕니다.[10]",
+      "refs": [1, 7, 9, 10, 11, 20, 30],
+      "study": ["oai-agents-sdk", "oai-agents-guide", "ai-engineering"]
+    },
+    {
+      "section": "task",
+      "quote": "Proactively guide customers on maximizing business and operational value from their applications.",
+      "short": "고객이 만든 앱에서 업무·운영 가치를 최대로 뽑도록 먼저 나서서 안내하는 일.",
+      "why": "OpenAI FDE 는 비용 절감·시간 절약·고객 경험·매출 중 무엇을 만들지 '성공'부터 정의한다고 밝힙니다.[6] OneGov 2.0 부터 정부 라이선스비가 0원이고 사용량에 값을 매기므로, 쓰이지 않는 앱은 기관에도 OpenAI 에도 가치가 없습니다.[12] {추론}",
+      "actually": {
+        "items": [
+          "쓰는 양을 본다 — 활성 사용자, 업무별 호출 수, 꺾이는 부서.[12] {추론}",
+          "효과를 잰다 — 절약 시간·처리량·정확도. OpenAI 사례(T-Mobile 상담 55% 사람 없이 처리)도 이런 숫자로 말한다.[6]",
+          "'proactively' — 고객이 묻기 전에 '이 부서는 이 기능을 안 쓴다'를 먼저 짚는다.[1] {추론}",
+          "고영향 AI(사람의 권리·안전에 닿는 판단)는 연방 지침상 추가 관행이 붙어 '가치를 키우는' 방향에도 선이 있다.[19]"
+        ]
+      },
+      "how_far": "숫자로 '이 앱이 무엇을 바꿨나'를 기관 담당자가 위에 보고할 수 있게 만드는 것까지입니다. 연수·활성화 프로그램은 같은 조직의 Enablement 팀이 따로 있습니다.[2] {추론}",
+      "refs": [1, 2, 6, 12, 19],
+      "study": ["oai-enterprise", "onegov2"]
+    },
+    {
+      "section": "task",
+      "quote": "Forge and manage relationships with customer leadership and stakeholders, ensuring successful deployment and scale.",
+      "short": "고객 기관 간부·이해관계자와 관계를 만들고 이어 가며, 배포가 성공하고 넓어지게 하는 일.",
+      "why": "공고 소개는 국방·정보·연방 이해관계자의 '기술 생각 파트너(thought partner)'가 되라고 적었습니다.[1] 정부 배포는 보안 책임자(CISO)·임무 책임자·SI 가 다 승인해야 움직여서, 한 사람이라도 반대하면 멈춥니다. {추론}",
+      "actually": {
+        "items": [
+          "상대 — 기관 CAIO(AI 책임관)·CIO·CISO, 임무 부서장, SI 협력사 리드.[19][10] {추론}",
+          "팔란티어의 같은 직함 공고는 하루에 아키텍처 토론·데이터 정리·웹앱 코딩·고객 간부 대화가 다 섞인다고 적었다 — '스타트업 CTO 와 비슷하다'는 비유를 쓴다.[26]",
+          "넓히기 — 한 부서 성공을 다른 부서·기관으로 옮기려면 그 간부가 직접 말해 줘야 한다. {추론}"
+        ]
+      },
+      "how_far": "기술 쪽 창구로서 신뢰를 얻는 수준입니다. 계약·매출 관계는 영업 담당이 주인입니다.[2][10] {추론}",
+      "refs": [1, 2, 10, 19, 26],
+      "study": ["trusted-advisor"]
+    },
+    {
+      "section": "task",
+      "quote": "Scope work, sequence delivery, and remove blockers early—making trade-offs between scope, speed, and quality.",
+      "short": "일의 범위를 정하고 순서를 짜며, 막힐 것을 일찍 치우고, 범위·속도·품질 사이에서 고르는 일.",
+      "why": "일반 FDSE 공고도 시제품과 운영 배포의 작업 범위서(scope of work)·계획을 직접 쓰라고 적었습니다.[9] 정부 일에서는 데이터 등급 판정·인가 환경 계정·보안 검토처럼 **바깥 승인 대기**가 가장 길어서, 그걸 첫날 요청하느냐가 일정을 가릅니다. {추론}",
+      "actually": {
+        "items": [
+          "범위 — '무엇을 하지 않나'까지 적는다. Shape Up 은 기간을 고정하고 범위를 깎는 방식을 권한다.[25]",
+          "순서 — 의존 관계가 있는 일감을 늘어놓고, 바깥 대기가 긴 것을 앞에 둔다(아래 예시). {추론}",
+          "막힌 것 — 인가·계정·데이터 접근. 공무원 쪽 담당자를 알아야 풀린다.[13][18] {추론}",
+          "고르기 — 시제품은 비민감 데이터로 빨리, 운영은 인가 환경에서 제대로.[13][15] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "바깥 승인을 언제 요청하느냐로 바뀌는 끝나는 날 (직접 돌린 출력)",
+          "body": "일감·일수는 가정값입니다. 데이터 등급 확인(10일 대기)과 인가 환경 계정(15일 대기)을 첫날 요청하면 31일, 시제품·평가를 다 만든 뒤 요청하면 37일입니다. 개발 일은 같은데 순서만 바꿨습니다. {추론}",
+          "lang": "python",
+          "code": "tasks = {\n    \"데이터 등급 확인(CUI?)\":    (2, [], 10),\n    \"인가 환경 계정 발급\":        (1, [\"데이터 등급 확인(CUI?)\"], 15),\n    \"문서 검색 시제품\":           (5, [], 0),\n    \"정답셋 50문항 만들기\":       (3, [], 0),\n    \"평가 돌리기\":               (1, [\"문서 검색 시제품\", \"정답셋 50문항 만들기\"], 0),\n    \"인가 환경에 올리기\":         (3, [\"인가 환경 계정 발급\", \"평가 돌리기\"], 0),\n}\nfinish = {}\ndef end(name):\n    if name in finish:\n        return finish[name]\n    days, deps, wait = tasks[name]\n    start = max([end(d) for d in deps], default=0)\n    finish[name] = start + wait + days\n    return finish[name]\n\nfor t in tasks:\n    end(t)\nfor name, day in sorted(finish.items(), key=lambda x: x[1]):\n    wait = tasks[name][2]\n    note = f\"  ← 바깥 대기 {wait}일, 첫날 요청\" if wait else \"\"\n    print(f\"{day:3d}일째 끝 | {name}{note}\")\nfirst = end(\"인가 환경에 올리기\")\ntasks[\"데이터 등급 확인(CUI?)\"] = (2, [\"평가 돌리기\"], 10)\nfinish.clear()\nprint(f\"승인 요청을 첫날 넣으면 {first}일, 시제품·평가 뒤에 넣으면 {end('인가 환경에 올리기')}일\")",
+          "output": "  3일째 끝 | 정답셋 50문항 만들기\n  5일째 끝 | 문서 검색 시제품\n  6일째 끝 | 평가 돌리기\n 12일째 끝 | 데이터 등급 확인(CUI?)  ← 바깥 대기 10일, 첫날 요청\n 28일째 끝 | 인가 환경 계정 발급  ← 바깥 대기 15일, 첫날 요청\n 31일째 끝 | 인가 환경에 올리기\n승인 요청을 첫날 넣으면 31일, 시제품·평가 뒤에 넣으면 37일"
+        }
+      ],
+      "how_far": "한 장짜리 범위서와 주 단위 순서표를 쓰고, 고객과 '이번엔 이것만'을 합의하는 것까지입니다.[9][25] 큰 프로그램 일정은 같은 조직의 Strategic Delivery Lead 같은 자리가 따로 있습니다.[2] {추론}",
+      "refs": [2, 9, 13, 15, 18, 25],
+      "study": ["shape-up"]
+    },
+    {
+      "section": "task",
+      "quote": "Contribute directly in the code when clarity or momentum depends on it.",
+      "short": "말로 정리가 안 되거나 일이 멈췄을 때, 직접 코드를 써서 길을 여는 일.",
+      "why": "이 자리는 여러 배포를 맡아서 늘 직접 코딩만 하지는 않습니다.[1] 그래도 FDE 책임자는 한 FDE 가 앱을 Codex 위로 다시 짜 본 것이 프로젝트마다 맞춤 코드의 약 90% 를 걷어 낸 계기였다고 썼습니다 — 직접 짜 보는 것이 방향을 정합니다.[5]",
+      "actually": {
+        "items": [
+          "'clarity' — 요구가 흐릴 때 작은 시제품을 보여 주고 '이거 맞나요'를 묻는다. {추론}",
+          "'momentum' — 고객 개발자나 SI 가 막혔을 때 그 저장소에 직접 고쳐 넣는다.[9] {추론}",
+          "일반 FDSE 공고는 고객 기술팀과 나란히 앉아 고객 인프라 위에서 같이 코딩한다고 적었다.[9]"
+        ]
+      },
+      "how_far": "남의 코드베이스에 들어가 하루 안에 의미 있는 수정을 낼 수 있는 수준이 기대치로 보입니다. {추론} 그 코드를 오래 맡는 것은 고객 쪽입니다.[8]",
+      "refs": [1, 5, 8, 9],
+      "study": ["oai-fde-means"]
+    },
+    {
+      "section": "task",
+      "quote": "Codify working patterns into tools, playbooks, or building blocks others can use.",
+      "short": "현장에서 통한 방식을 도구·플레이북·부품으로 정리해 다른 사람도 쓰게 하는 일.",
+      "why": "OpenAI FDE 의 목표는 '다음 고객이 더 나은 출발점에서 시작하게' 하는 것입니다 — 같은 종류의 문제에 다음엔 FDE 가 필요 없으면 잘한 것이라고 적었습니다.[5] 첫 고객 일은 20% 쯤 재사용되고 두세 번 하면 50% 쯤이 된다는 설명도 있습니다.[7]",
+      "actually": {
+        "items": [
+          "반도체 사례 — 쓰임새별 맞춤 앱을 Codex 공통 하네스 위의 플러그인·스킬로 바꿔, 두 번째 팀 확장이 두 달에서 하루로 줄었다.[5]",
+          "고객센터 에이전트 일이 Swarm → Agents API → OpenAI Presence 제품으로 이어졌다.[5]",
+          "정부 쪽 '부품' 예 — 인가 환경 배포 템플릿(Terraform 모듈), CUI 문서 차단 가드레일, 기관용 평가 세트. {추론}",
+          "책임자가 꼽은 큰 실수는 **너무 일찍 일반화하기**다 — 문제 없이 일반 해법부터 들고 가면 잘 안 됐다.[7]"
+        ]
+      },
+      "how_far": "두세 번 되풀이된 것만 부품으로 만들고, 다른 FDE 가 문서만 보고 쓸 수 있게 남기는 것까지입니다.[7] 제품으로 만드는 것은 제품팀 몫입니다.[5]",
+      "refs": [5, 7],
+      "study": ["oai-fde-means", "terraform-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Share field feedback with Research and Product to influence model and product development.",
+      "short": "현장에서 본 모델·제품의 부족한 점을 연구·제품팀에 전해, 다음 모델과 제품을 바꾸는 일.",
+      "why": "OpenAI 는 FDE 가 연구팀에 구체적인 문제를 준다고 설명합니다 — 모델로 되는 것은 제품과 함께 반복 가능하게, 안 되는 것은 연구와 함께 빈틈을 정의합니다.[5] 공고 소개도 '현장 신호(field signal)가 로드맵에 영향을 준다'고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "통신사 음성 상담 사례 — 핵심 평가에서 모델이 약 60% 였고, 연구팀과 반년 동안 80% → 90% 넘게 올렸다.[5]",
+          "전하는 형식은 '느낌'이 아니라 **재현되는 평가 문항**이다 — 그래야 다음 모델 스냅숏으로 다시 잴 수 있다.[5] {추론}",
+          "정부 쪽 빈틈 예 — 기밀망처럼 인터넷이 없는 환경에서 도구 호출, 정부 문서 형식, 보안 규정 질문. {추론}"
+        ]
+      },
+      "how_far": "'이 문항 셋에서 모델이 이렇게 틀린다'를 데이터와 함께 넘기는 것까지입니다. 모델을 고치는 것은 연구팀입니다.[5] 기밀 데이터 자체는 밖으로 못 가져오니, 일반화한 예로 바꿔 전하는 판단이 필요합니다.[4] {추론}",
+      "refs": [1, 4, 5],
+      "study": ["oai-evals", "oai-fde-means"]
+    },
+    {
+      "section": "task",
+      "quote": "Keep teams moving through clarity, judgment, and consistent follow-through.",
+      "short": "분명한 정리·판단·끝까지 챙기기로, 고객 팀과 내부 팀이 멈추지 않게 하는 일.",
+      "why": "이 자리는 고객 팀, SI, OpenAI 영업·연구·제품·보안 사이에 있습니다.[1][8] 여러 팀이 걸린 일은 누가 다음에 무엇을 하는지 적어 두지 않으면 쉽게 멈춥니다. {추론}",
+      "actually": {
+        "items": [
+          "회의마다 결정·담당·날짜를 한 줄로 남긴다. {추론}",
+          "사이버 공고는 성공 기준을 세우고 '분명한 운영 인계'로 끝내라고 적었다.[8]",
+          "같은 조직에 배포를 묶는 Strategic Delivery Lead 공고가 따로 있다 — 큰 판은 그쪽이, 배포 하나의 박자는 이 자리가 잡는다.[2] {추론}"
+        ]
+      },
+      "how_far": "자기가 맡은 배포들에서 '다음에 뭘 하지?'라는 질문이 안 나오게 하는 수준입니다. 사람을 관리하는 자리는 아닙니다.[1] {추론}",
+      "refs": [1, 2, 8],
+      "study": ["shape-up"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bring 5+ years of engineering or technical deployment experience, ideally in customer-facing or government environments.",
+      "short": "엔지니어링이나 기술 배포 경력 5년 이상 — 고객 대면이나 정부 환경 경험이면 더 좋다.",
+      "why": "같은 이름의 일반 FDSE(샌프란시스코) 공고는 7년 이상을 요구하고,[9] 같은 조직의 Applied AI Engineer, Government 도 7년 이상입니다.[10] 이 공고는 5년으로 문턱이 조금 낮고 급여 하한도 낮아서 여러 직급을 한 공고로 받는 것으로 보입니다.[2] {추론}",
+      "actually": {
+        "items": [
+          "'technical deployment' — 순수 개발만이 아니라 고객사에 시스템을 설치·연동해 본 경력도 센다.[1]",
+          "정부 환경 — 국방·정보 계약 업체(SI)에서 일해 봤다면 인가·보안 절차를 이미 안다.[1] {추론}",
+          "고객 대면 — 일반 FDSE 공고도 '고객 대면 경험이 매우 바람직하다'고 적었다.[9]"
+        ]
+      },
+      "how_far": "연차보다 '고객 앞에서 시스템을 운영까지 올려 본 사례'를 한두 개 깊게 말할 수 있는지가 핵심으로 보입니다. {추론}",
+      "refs": [1, 2, 9, 10],
+      "study": ["palantir-fdse"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Active TS/SCI clearance or equivalent",
+      "short": "지금 유효한 미국 일급비밀·특수정보(TS/SCI) 보안 인가나 그에 준하는 인가가 있어야 한다.",
+      "why": "OpenAI 는 국방부 기밀망 배포 합의에서 '보안 인가를 받은 OpenAI 현장 배치 엔지니어가 정부를 돕고, 인가받은 안전·정렬 연구자도 함께한다'고 밝혔습니다.[4] 기밀 환경에 들어가려면 인가가 있어야 하므로 이 줄이 붙습니다. {추론}",
+      "actually": {
+        "items": [
+          "TS 는 Top Secret(일급비밀), SCI 는 Sensitive Compartmented Information(정보 출처·방법처럼 별도 칸막이로 다루는 정보)이다 — SCI 는 TS 위에 따로 얹는 자격이다.[17]",
+          "미 국방정보국(DIA) 안내 기준으로 TS/SCI 는 미국 시민(이중국적은 가능할 수 있음), 신원 조사, 마약 검사, 방첩 거짓말 탐지 검사가 따른다.[17]",
+          "'Active' — 본인이 신청할 수 없고 인가가 필요한 자리를 가진 기관·업체가 신청한다. 그래서 이미 인가가 살아 있는 사람을 찾는다.[17] {추론}",
+          "Azure OpenAI 는 2025 년에 비밀 클라우드(IL6)와 일급비밀 클라우드에서 쓰도록 인가됐다 — 그런 망 안의 일에 인가가 필요하다.[15]",
+          "같은 조직의 Applied AI Engineer, Government 공고도 TS/SCI 를 필수로 적었다.[10]"
+        ]
+      },
+      "how_far": "한국 국적 지원자는 사실상 지원이 어렵습니다 — 미국 시민권이 전제이고, 인가가 없는 사람이 이 자리로 새로 받기는 어렵습니다.[17] {추론} 'or equivalent' 가 무엇을 뜻하는지는 공고가 밝히지 않았습니다.[1]",
+      "refs": [1, 4, 10, 15, 17],
+      "study": ["dia-clearance", "dod-srg"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have scoped and delivered complex systems in fast-moving or ambiguous contexts.",
+      "short": "빠르게 바뀌거나 답이 흐린 상황에서 복잡한 시스템의 범위를 정하고 끝까지 내 본 경험.",
+      "why": "공고 소개가 이 자리를 '모델 성능이 중요하고, 일정이 급하고, 모호함이 기본값인' 고객과 일하는 자리로 그렸습니다.[1] FDE 책임자도 정답도 플레이북도 없는 일이 흔하다고 했습니다.[5]",
+      "actually": {
+        "items": [
+          "'scoped' — 처음 요구가 '우리 문서에 AI 를 붙여 달라'처럼 넓을 때 첫 한 달짜리로 줄여 본 경험.[25] {추론}",
+          "'delivered' — 시연이 아니라 사람이 매일 쓰는 데까지 간 경험.[5]",
+          "'fast-moving' — 모델이 몇 달마다 바뀐다. 책임자는 Codex 가 몇 달 만든 쓰임새를 한 번에 해낼 수 있게 된 일을 예로 들었다.[5]"
+        ]
+      },
+      "how_far": "면접에서 '처음엔 무엇이었고, 무엇을 뺐고, 왜 뺐나'를 한 사례로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 5, 25],
+      "study": ["shape-up", "oai-fde-means"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Write and review production-grade code across frontend and backend, using Python, JavaScript, or similar stacks.",
+      "short": "Python·JavaScript 같은 스택으로 프런트·백엔드 모두에서 운영 수준의 코드를 쓰고 리뷰할 수 있어야 한다.",
+      "why": "이 자리는 시제품만 내지 않고 '안정된 운영'까지 책임져서 코드 품질이 그대로 운영 품질이 됩니다.[1] 'review' 가 붙은 것은 고객·SI 개발자의 코드를 보는 일이 많아서로 보입니다.[8][9] {추론}",
+      "actually": {
+        "items": [
+          "운영 수준 — 테스트, 오류 처리, 재시도·시간 제한, 비밀값 관리, 로그. {추론}",
+          "LLM 호출은 실패가 흔하다 — 사용량 한도(429)·시간 초과에 재시도·대기열을 붙인다.[21] {추론}",
+          "일반 FDSE 공고는 관계형 DB(Postgres/MySQL)를 따로 꼽았다.[9]"
+        ]
+      },
+      "level": {
+        "basic": "Python 웹 서버(FastAPI 등)와 React 같은 화면으로 CRUD·로그인·파일 업로드를 혼자 만든다. {추론}",
+        "work": "테스트·CI·컨테이너 배포까지 갖춘 서비스를 운영해 보고, 남의 PR 에서 보안·성능 문제를 짚는다. {추론}",
+        "team": "LLM 호출·문서 검색·도구 호출이 섞인 앱을 고객 인가 환경에 올리고, 고객 개발자에게 넘길 수 있게 쓴다.[1][8] {추론}"
+      },
+      "how_far": "언어보다 '운영에 올린 코드를 남이 이어받을 수 있게' 쓰는 습관이 기준입니다. {추론}",
+      "refs": [1, 8, 9, 21],
+      "study": ["oai-agents-sdk", "docker-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are familiar with cloud deployment models (Azure, AWS), Kubernetes, Terraform, and related infrastructure.",
+      "short": "Azure·AWS 클라우드 배포 방식, 쿠버네티스, Terraform 같은 인프라에 익숙해야 한다.",
+      "why": "정부 고객은 대개 상용 클라우드가 아니라 **정부 전용 리전**에 있습니다 — Azure Government·Azure 비밀/일급비밀 클라우드, AWS GovCloud.[15][16] ChatGPT Gov 도 고객이 Azure 상용 또는 Azure Government 에 직접 올리는 방식이었습니다.[14] 그래서 '고객 클라우드에 배포'를 직접 할 줄 알아야 합니다.",
+      "actually": {
+        "items": [
+          "Azure — Azure OpenAI 가 FedRAMP High·IL4·IL5(2024-09), 일급비밀 클라우드, IL6 비밀 클라우드(2025-02) 순으로 인가됐다.[15]",
+          "AWS — GovCloud(US) 는 미국 정부 규정을 위한 격리 리전이다.[16]",
+          "쿠버네티스 — 앱을 컨테이너로 여러 대에 띄우고, 죽으면 다시 살리는 운영 도구.[28]",
+          "Terraform — 인프라를 코드로 적어 같은 환경을 여러 기관에 되풀이 만들 수 있게 한다. 인터넷이 없는 망에서는 모듈·공급자 파일을 미리 들고 가야 한다.[27] {추론}",
+          "배포 모델 — 기관이 관리형 서비스(SaaS)를 쓰나, 자기 클라우드 구독에 올리나에 따라 맡는 범위가 달라진다.[13][14] {추론}"
+        ]
+      },
+      "how_far": "'familiar' 입니다 — 클러스터를 처음부터 운영할 필요는 없지만, 고객 플랫폼팀과 같은 말로 배포 구조를 정하고 Terraform·매니페스트를 읽고 고칠 수 있어야 합니다. {추론}",
+      "refs": [13, 14, 15, 16, 27, 28],
+      "study": ["k8s-book", "docker-book", "terraform-docs", "azure-gov-aoai"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have experience building or deploying systems powered by LLMs or generative models, and understand how model behavior affects product experience.",
+      "short": "LLM·생성 모델로 돌아가는 시스템을 만들거나 배포해 봤고, 모델의 행동이 사용 경험을 어떻게 바꾸는지 알아야 한다.",
+      "why": "같은 코드라도 모델·지시문이 바뀌면 답의 정확도·거절·말투가 바뀌고, 사용자는 그걸 '제품이 바뀌었다'로 느낍니다. {추론} FDE 팀은 현업과 정답셋을 만들고 모델이 좋아지면 같은 평가를 다시 돌리는 '평가 주도 개발'을 씁니다.[7][23]",
+      "actually": {
+        "items": [
+          "모델 행동 예 — 근거 인용 여부, 모를 때 거절하나 지어내나, 응답 길이·지연.[23] {추론}",
+          "평가 — 문항·기대 답을 고정해 두고 지시문·모델 판마다 점수를 비교한다(아래 예시).[23]",
+          "가드레일 — 에이전트가 기관 시스템을 바꾸는 일에는 위험 등급과 사람 승인을 붙인다.[24]",
+          "LLM 보안 — 프롬프트 인젝션·민감정보 노출·과도한 권한을 점검한다.[31]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "지시문 두 판을 같은 정답셋으로 비교하기 (직접 돌린 출력)",
+          "body": "가상 결과 8문항입니다. 정답률만이 아니라 거절률·근거 인용률을 같이 봐야 '사용 경험'이 보입니다 — 공무원은 근거가 붙은 답을 더 믿고 씁니다. {추론}",
+          "lang": "python",
+          "code": "golden = [\"규정 3조\", \"출장비 한도\", \"보안 교육 주기\", \"CUI 표시법\", \"휴가 이월\", \"조달 문턱\", \"개인정보 파기\", \"회의록 보관\"]\nv1 = list(zip(golden, [1,1,0,1,0,1,1,0], [0,0,0,0,1,0,0,1], [0,1,0,0,0,1,0,0]))\nv2 = list(zip(golden, [1,1,1,1,0,1,1,1], [0,0,0,0,1,0,0,0], [1,1,1,1,0,1,1,1]))\n\ndef score(rows):\n    n = len(rows)\n    return (sum(r[1] for r in rows) / n, sum(r[2] for r in rows) / n, sum(r[3] for r in rows) / n)\n\nfor name, rows in [(\"v1 지시문\", v1), (\"v2 '근거 먼저'\", v2)]:\n    acc, refuse, cite = score(rows)\n    print(f\"{name:14s} 정답 {acc:.0%} | 거절 {refuse:.0%} | 근거 인용 {cite:.0%}\")\nchanged = [q for (q, a, *_), (_, b, *_) in zip(v1, v2) if a != b]\nprint(\"바뀐 문항:\", \", \".join(changed))",
+          "output": "v1 지시문         정답 62% | 거절 25% | 근거 인용 25%\nv2 '근거 먼저'     정답 88% | 거절 12% | 근거 인용 88%\n바뀐 문항: 보안 교육 주기, 회의록 보관"
+        }
+      ],
+      "how_far": "LLM 앱을 하나 이상 실제 사용자에게 내 보고, 모델을 바꿀 때 무엇이 나빠졌는지 숫자로 잡아 본 경험이면 됩니다. {추론}",
+      "refs": [7, 23, 24, 31],
+      "study": ["oai-evals", "ai-engineering", "owasp-llm"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Simplify complexity, make fast, sound decisions under pressure, and communicate clearly across technical and non-technical audiences.",
+      "short": "복잡한 것을 쉽게 풀고, 압박 속에서도 빠르고 바른 결정을 하며, 개발자·비개발자 모두에게 분명히 말한다.",
+      "why": "이 자리의 상대는 개발자만이 아니라 장교·정책 담당자·보안 책임자입니다.[1] FDE 책임자는 LLM 개발에서는 대개 가장 단순한 해법이 가장 낫다(오컴의 면도날)고 말합니다.[5]",
+      "actually": {
+        "items": [
+          "같은 내용을 두 번 쓴다 — 간부용 한 장(무엇이 바뀌나·위험·결정할 것)과 개발자용 구조도. {추론}",
+          "'under pressure' — 시연 전날 장애, 보안 검토에서 막힘 같은 순간에 무엇을 빼고 갈지 정한다. {추론}",
+          "단순하게 — 규칙으로 되는 일은 코드로, 모호한 판단만 모델에게.[7]"
+        ]
+      },
+      "how_far": "기술을 모르는 기관 간부가 내 설명을 듣고 '그럼 이걸 승인하면 되나요'라고 되물을 수 있으면 충분합니다. {추론}",
+      "refs": [1, 5, 7],
+      "study": ["trusted-advisor"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Spot risks early, adjust without slowing down, and model calm judgment when stakes are high.",
+      "short": "위험을 일찍 알아채고, 속도를 잃지 않으며 방향을 고치고, 판이 클 때 침착하게 판단하는 모습을 보인다.",
+      "why": "정부·국방 배포는 실수의 무게가 큽니다. OpenAI 는 국방부 합의에 대량 국내 감시·자율 무기 지휘·고위험 자동 결정에 쓰지 않는다는 세 선을 적었고, 이 선을 자기 안전 장치와 인가받은 인력으로 지킨다고 했습니다.[4] 현장 엔지니어가 그 선에 닿는 요청을 가장 먼저 봅니다. {추론}",
+      "actually": {
+        "items": [
+          "위험 예 — CUI 를 인가 안 된 환경에 넣으려는 요청, 사람 검토 없이 자동 판정하려는 설계.[4][19] {추론}",
+          "연방 지침은 사람의 권리·안전에 닿는 '고영향 AI'에 추가 관행(위험 평가·사람 검토 등)을 요구한다.[19]",
+          "기술 위험 — 사용량 한도, 모델 판 교체로 생기는 품질 변화, 인가 대기. {추론}"
+        ]
+      },
+      "how_far": "위험을 혼자 결정하지 않고, 회사의 안전·법무·보안 쪽으로 제때 올리는 판단까지가 이 자리의 몫으로 보입니다.[4] {추론}",
+      "refs": [4, 19],
+      "study": ["omb-m2521", "nist-ai-rmf"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are humble, collaborative, and eager to help others with empathy.",
+      "short": "겸손하고 협력하며, 상대 처지를 헤아려 기꺼이 돕는 사람.",
+      "why": "현장 배치 엔지니어는 고객 조직 안의 '손님'입니다. 고객 개발자의 일을 대신 해 주는 게 아니라 그들이 계속 만들 수 있게 해야 합니다.[6] OpenAI FDE 소개는 고객 팀이 도구와 전문성을 갖춰 계속 넓혀 가게 하는 것을 목표로 적었습니다.[6]",
+      "actually": {
+        "items": [
+          "고객 팀과 '한 팀처럼' 만든다 — OpenAI 가 FDE 소개 첫 줄에 쓴 표현이다.[6]",
+          "넘겨줄 때 고객 개발자가 혼자 고칠 수 있게 문서·짝 코딩을 남긴다.[8] {추론}",
+          "팔란티어의 같은 직함 공고도 협업·신뢰를 원칙으로 적었다 — 이 직군 공통의 요구다.[26]"
+        ]
+      },
+      "how_far": "면접에서 '내 공이 아니라 고객 팀이 해낸 것'으로 사례를 말할 수 있으면 충분합니다. {추론}",
+      "refs": [6, 8, 26],
+      "study": ["trusted-advisor"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Operate with high horsepower, thrive in dynamic environments, and can ruthlessly prioritize across multiple projects.",
+      "short": "일을 많이 빠르게 해내고, 상황이 자주 바뀌어도 잘 버티며, 여러 프로젝트 사이에서 냉정하게 우선순위를 정한다.",
+      "why": "이 자리는 여러 정부 배포를 동시에 맡고 출장이 최대 50% 입니다.[1] FDE 팀은 한 해 안에 2명에서 39명으로 늘었다고 했을 만큼 빠르게 바뀌는 조직입니다.[7]",
+      "actually": {
+        "items": [
+          "'ruthlessly' — 모든 기관 요청을 다 받지 않는다. 책임자는 돈이 되지만 전략에 안 맞는 일을 거절하는 게 어렵다고 했다.[7]",
+          "주마다 배포별로 '이번 주 꼭 할 것 하나'를 고른다. {추론}",
+          "고객 현장·사무실(주 3일)·출장이 섞인 일정을 스스로 짠다.[1]"
+        ]
+      },
+      "how_far": "여러 고객을 동시에 맡아 본 경험이 있으면 좋고, 없으면 '무엇을 미뤘고 왜'를 설명할 수 있어야 합니다. {추론}",
+      "refs": [1, 7],
+      "study": ["shape-up"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "미국 시민권과 살아 있는 TS/SCI 인가가 있는 개발자[1][17]",
+      "국방·정보 SI·방산 소프트웨어 회사에서 고객 현장 개발을 해 본 사람[1][26] {추론}",
+      "스타트업에서 제품을 처음부터 만들고 고객 앞에 직접 서 본 풀스택 개발자[9]",
+      "LLM 앱을 운영에 올리고 평가로 품질을 관리해 본 사람[7][23]"
+    ],
+    "hard": [
+      "TS/SCI 가 필수라 미국 시민이 아니면 사실상 지원이 어렵다[1][17] {추론}",
+      "출장이 최대 50%, 고객 현장·기밀 시설 근무가 섞인다[1][8]",
+      "워싱턴 DC·시애틀·샌프란시스코 사무실 주 3일 출근 하이브리드다(이주 지원 있음)[1]",
+      "코딩만 하고 싶은 사람에겐 범위 정하기·관계·조율 비중이 크다[1] {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "기관이 '석 달 안에 운영'을 원하는데 인가 환경 계정이 아직 없습니다. 첫 주에 무엇을 하나요?",
+      "a": "범위·순서 줄 — 바깥 승인부터 첫날 요청하고 시제품은 비민감 데이터로.[13][25] {추론}"
+    },
+    {
+      "q": "시연은 좋았는데 운영 두 달째 사용이 줄고 있습니다. 무엇을 보나요?",
+      "a": "관측·가치 안내 줄 — 경로별 지연·오류·쓰임새와 효과 숫자.[6][21]"
+    },
+    {
+      "q": "새 모델로 바꾸자 답이 길어지고 거절이 늘었다는 민원이 왔습니다. 어떻게 하나요?",
+      "a": "모델 행동 줄 — 같은 정답셋으로 판끼리 비교.[23][7]"
+    },
+    {
+      "q": "세 번째 기관에서 같은 연동을 또 짜고 있습니다. 무엇을 하나요?",
+      "a": "패턴 정리 줄 — 두세 번 되풀이된 것을 부품으로, 이른 일반화는 피한다.[5][7]"
+    },
+    {
+      "q": "현장에서 모델이 정부 문서 형식을 자꾸 틀립니다. 기밀 데이터는 못 가져옵니다. 연구팀에 어떻게 전하나요?",
+      "a": "현장 피드백 줄 — 일반화한 재현 문항으로 바꿔 전달.[4][5] {추론}"
+    }
+  ],
+  "sources": [
+    { "n": 1, "title": "OpenAI 채용(Ashby) · Forward Deployed Software Engineer, Gov", "url": "https://jobs.ashbyhq.com/openai/db5a708d-1d7a-4aa3-8dd3-0d0423b6b69f", "kind": "posting", "date": "2025-09-03", "note": "팀 소개·역할·업무 11줄·이런 사람 10줄. 워싱턴 DC·시애틀·샌프란시스코, 주 3일 출근 하이브리드, 이주 지원, 출장 최대 50%(고객 현장 포함)" },
+    { "n": 2, "title": "OpenAI 채용 게시판 API · 이 공고와 같은 조직 공고의 급여 칸", "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true", "kind": "posting", "date": "2026-12-16", "note": "이 공고: 부서·팀 OpenAI for Gov · Hybrid · 기본급 $145.8K–$280K + 주식, 2025-09-03 게시. 같은 조직의 Applied AI Engineer·Enablement·Strategic Delivery Lead·Federal Account Director 공고와 급여" },
+    { "n": 3, "title": "OpenAI 채용 · Forward Deployed Software Engineer, Gov (openai.com 채용 페이지)", "url": "https://openai.com/careers/forward-deployed-software-engineer-gov-washington-dc/", "kind": "posting", "date": "2026-12", "note": "같은 공고 — 급여·성과 보너스·복지 목록(의료·401(k)·육아휴직·식사·이주 등)" },
+    { "n": 4, "title": "OpenAI · Our agreement with the Department of War", "url": "https://openai.com/index/our-agreement-with-the-department-of-war/", "kind": "company", "date": "2026-02-28", "note": "기밀 환경 배포 합의, 2026-03-02 갱신. 세 선(대량 국내 감시·자율 무기 지휘·고위험 자동 결정 금지), 클라우드 전용·자체 안전 장치, 인가받은 현장 배치 엔지니어와 안전·정렬 연구자 참여" },
+    { "n": 5, "title": "OpenAI · What FDE means at OpenAI (Colin Jarvis)", "url": "https://openai.com/index/forward-deployed-engineering-means/", "kind": "company", "date": "2026-10-22", "note": "FDE 책임자 글 — 네 원칙(결과부터·반복 가능하게·지능 빈틈 메우기·더 어려운 문제), 반도체 FDE 15명·10+ 쓰임새·3~6개월, 맞춤 코드 약 90% 제거·확장 두 달→하루, 통신 음성 60→90%+, 2025 초 팀 창설" },
+    { "n": 6, "title": "OpenAI · Forward Deployed Engineering (사업 소개)", "url": "https://openai.com/business/forward-deployed-engineering/", "kind": "company", "note": "업무 지도 → 성공 정의 → 운영에서 증명 → 넓히기, 고객 팀과 한 팀으로, T-Mobile 상담 55% 사람 없이 처리" },
+    { "n": 7, "title": "Altimeter · Colin Jarvis, Head of Forward Deployed Engineering at OpenAI", "url": "https://www.youtube.com/watch?v=cBD7_R-Cizg", "kind": "company", "date": "2025-11", "note": "같은 회사 앞선 풀이(엔터프라이즈 매니저)에서 자막 전부 읽음 — Morgan Stanley 6~8주+4개월, 재사용 20%→50%, 이른 일반화, 결정적 규칙은 코드로, 평가 주도 개발, 팀 2명→39명, 전략에 안 맞는 일 거절" },
+    { "n": 8, "title": "OpenAI 채용 · Applied AI Engineer, Cyber, Government", "url": "https://jobs.ashbyhq.com/openai/be7b1bf5-37ab-40f7-9ec1-e9732244f12a", "kind": "posting", "date": "2026-09-01", "note": "같은 조직 — DMV 고객·협력사 시설(기밀 환경 포함) 현장, 평가 설계, 성공 기준·분명한 운영 인계, $211K–$335K + 주식" },
+    { "n": 9, "title": "OpenAI 채용 · Forward Deployed Software Engineer - SF", "url": "https://jobs.ashbyhq.com/openai/00207abc-49b7-465c-a219-f7c1140f8047", "kind": "posting", "date": "2025-11-15", "note": "일반 FDE 조직의 같은 직함 — 실험 위주 풀스택, 시제품·운영 작업 범위서, 고객 인프라에서 나란히 코딩, 7년 이상, Postgres/MySQL, $185K–$325K + 주식" },
+    { "n": 10, "title": "OpenAI 채용 · Applied AI Engineer, Government", "url": "https://jobs.ashbyhq.com/openai/485cda77-5d8f-4aaa-bca5-916b011477e6", "kind": "posting", "date": "2026-09-08", "note": "같은 조직 기술 리드 — 연방·주·지방, SI·구현 협력사, TS/SCI 필수, 7년 이상, $211K–$302K" },
+    { "n": 11, "title": "OpenAI · Introducing OpenAI for Government", "url": "https://openai.com/global-affairs/introducing-openai-for-government/", "kind": "company", "date": "2025-06-16", "note": "정부 사업 통합, 국방부 CDAO 시범(의료 행정·조달 데이터·사이버 방어)" },
+    { "n": 12, "title": "OpenAI · Expanding AI access for the U.S. government (OneGov 2.0)", "url": "https://openai.com/index/expanding-ai-access-us-government/", "kind": "company", "date": "2026-09-10", "note": "같은 회사 앞선 풀이에서 읽음 — 라이선스 $0·사용량 50% 할인, 주·지방 정부 확대" },
+    { "n": 13, "title": "OpenAI · OpenAI available at FedRAMP Moderate", "url": "https://openai.com/index/openai-available-at-fedramp-moderate/", "kind": "company", "date": "2026-04-27", "note": "같은 회사 앞선 풀이에서 읽음 — ChatGPT Enterprise·API 플랫폼 FedRAMP 20x Moderate, 별도 FedRAMP 환경" },
+    { "n": 14, "title": "OpenAI · Introducing ChatGPT Gov", "url": "https://openai.com/global-affairs/introducing-chatgpt-gov", "kind": "company", "date": "2025-01-28", "note": "기관이 Azure 상용·Azure Government 에 직접 올리는 방식. 지금은 판매 종료 안내가 붙어 있어 과거 사실로만 씀" },
+    { "n": 15, "title": "Microsoft Azure Government 블로그 · Azure OpenAI Service now authorized for all U.S. Government data classification levels", "url": "https://devblogs.microsoft.com/azuregov/azure-openai-authorization/", "kind": "reference", "date": "2025-04-16", "note": "2024-09 FedRAMP High·IL4·IL5, 일급비밀 클라우드(ICD 503), 2025-02 IL6 비밀 클라우드 — 다른 회사(Microsoft)의 공개 글" },
+    { "n": 16, "title": "AWS GovCloud (US)", "url": "https://aws.amazon.com/govcloud-us/", "kind": "reference", "note": "미국 정부 규정용 격리 리전 — 일반론" },
+    { "n": 17, "title": "U.S. Intelligence Community careers · DIA Security Clearance Process", "url": "https://www.intelligencecareers.gov/DIA/security-clearance-process", "kind": "reference", "note": "TS/SCI — 미국 시민(이중국적 가능할 수 있음), 신원 조사, 마약 검사, 방첩 거짓말 탐지, 조건부 합격 뒤 시작. 다른 곳(미 정부)의 공개 문서" },
+    { "n": 18, "title": "DoD Cyber Exchange · Cloud Computing Security Requirements Guide", "url": "https://public.cyber.mil/dccs/dccs-documents/", "kind": "reference", "note": "국방 클라우드 Impact Level(IL2·4·5·6) 기준 — 일반론" },
+    { "n": 19, "title": "OMB · M-25-21 Accelerating Federal Use of AI through Innovation, Governance, and Public Trust", "url": "https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf", "kind": "reference", "date": "2025-04-03", "note": "기관 CAIO·고영향 AI 최소 관행 — 다른 곳(미국 정부)의 공개 문서" },
+    { "n": 20, "title": "Pennsylvania Office of Administration · Shapiro Administration leads the way in responsible, ethical use of generative AI", "url": "https://www.pa.gov/agencies/oa/newsroom/shapiro-administration-leads-the-way-in-responsible--ethical-use", "kind": "news", "date": "2025-03-21", "note": "ChatGPT Enterprise 시범 14개 기관 175명, 하루 평균 95분 절약" },
+    { "n": 21, "title": "Google SRE Book · Monitoring Distributed Systems", "url": "https://sre.google/sre-book/monitoring-distributed-systems/", "kind": "reference", "note": "네 가지 황금 신호(지연·트래픽·오류·포화) — 일반론" },
+    { "n": 22, "title": "OpenTelemetry · Observability primer", "url": "https://opentelemetry.io/docs/concepts/observability-primer/", "kind": "reference", "note": "관측 가능성의 뜻, 로그·지표·추적 — 일반론" },
+    { "n": 23, "title": "OpenAI API 문서 · Evals 안내", "url": "https://platform.openai.com/docs/guides/evals", "kind": "reference" },
+    { "n": 24, "title": "OpenAI · A practical guide to building agents", "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", "kind": "company", "note": "같은 회사 앞선 풀이에서 읽은 것을 다시 씀 — 가드레일·위험 등급·사람 개입" },
+    { "n": 25, "title": "Basecamp · Shape Up (Ryan Singer)", "url": "https://basecamp.com/shapeup", "kind": "reference", "note": "기간을 고정하고 범위를 깎는 방식 — 일반론, 무료 공개 책" },
+    { "n": 26, "title": "Palantir 채용(Lever) · Forward Deployed Software Engineer - US Government", "url": "https://jobs.lever.co/palantir/5b0f37e6-8569-4a62-9e38-c5a4edc67dcf", "kind": "reference", "note": "다른 회사의 같은 직함 — '스타트업 CTO 와 비슷', 하루에 아키텍처·데이터·웹앱·간부 대화, 고객 현장, 협업·신뢰 원칙" },
+    { "n": 27, "title": "HashiCorp · Terraform 튜토리얼", "url": "https://developer.hashicorp.com/terraform/tutorials", "kind": "reference" },
+    { "n": 28, "title": "Kubernetes 공식 문서 · Overview", "url": "https://kubernetes.io/docs/concepts/overview/", "kind": "reference" },
+    { "n": 29, "title": "Propmodo · Tech companies turn Washington offices into public engagement hubs", "url": "https://propmodo.com/tech-companies-turn-washington-offices-into-public-engagement-hubs/", "kind": "news", "date": "2026-05-18", "note": "같은 회사 앞선 풀이에서 확인 — OpenAI DC 사무실 'The Workshop', 901 F Street NW 갤럽 빌딩 5층" },
+    { "n": 30, "title": "OpenAI Agents SDK 문서(파이썬)", "url": "https://openai.github.io/openai-agents-python/", "kind": "reference" },
+    { "n": 31, "title": "OWASP · Top 10 for LLM Applications", "url": "https://genai.owasp.org/llm-top-10/", "kind": "reference", "note": "프롬프트 인젝션·민감정보 노출·과도한 권한 — 일반론" }
+  ],
+  "caveat": "이 팀(OpenAI for Government 의 FDSE)이 일하는 방식을 직접 설명한 발표 영상은 찾지 못했습니다(받은 영상 없음). FDE 책임자 글의 '라이브 방송' 링크는 로그인형 OpenAI Forum 행사여서 읽지 않았고, Altimeter 인터뷰는 같은 회사 앞선 풀이에서 자막을 다 읽은 내용을 다시 썼습니다. 회사 근거는 공고·같은 조직 공고·국방부 합의 글·FDE 글이고, 정부 쪽 인가·보안 규칙(TS/SCI·IL·FedRAMP·M-25-21)과 관측·범위 정하기 방법은 OpenAI 가 아닌 곳(미 정부·Microsoft·AWS·Google·Basecamp·Palantir)의 공개 문서로 '보통 이런 것'을 보였습니다. 공고에 '수집 데이터상 Remote'로 들어왔지만 본문은 주 3일 출근입니다. 예시 코드의 숫자(지연·대기 일수·정답셋)는 모두 가정값입니다. 'or equivalent' 인가가 무엇인지는 공고가 밝히지 않았습니다.",
+  "resources": [
+    { "id": "oai-fde-means", "title": "What FDE means at OpenAI", "by": "Colin Jarvis · OpenAI · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/forward-deployed-engineering-means/", "why": "이 직무의 일하는 방식(결과부터·반복 가능하게·연구에 빈틈 전하기)을 회사가 직접 쓴 글 — 업무 줄 거의 전부의 바탕." },
+    { "id": "oai-for-gov", "title": "Introducing OpenAI for Government", "by": "OpenAI · 2025-06", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/global-affairs/introducing-openai-for-government/", "why": "이 조직이 어떤 기관과 무슨 일을 하는지 — 정부 배포 줄의 출발점." },
+    { "id": "onegov2", "title": "Expanding AI access for the U.S. government (OneGov 2.0)", "by": "OpenAI · 2026-09", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/expanding-ai-access-us-government/", "why": "사용량에 값을 매기는 계약 조건 — 가치 안내·관측(토큰) 줄의 바탕." },
+    { "id": "oai-enterprise", "title": "AI in the Enterprise", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cdn.openai.com/business-guides-and-resources/ai-in-the-enterprise.pdf", "why": "효과를 숫자로 말하는 법 — '업무·운영 가치 안내' 줄에." },
+    { "id": "palantir-fdse", "title": "Forward Deployed Software Engineer - US Government (채용 공고)", "by": "Palantir", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://jobs.lever.co/palantir/5b0f37e6-8569-4a62-9e38-c5a4edc67dcf", "why": "같은 직함이 시작된 회사의 정부 공고 — 고객 현장 개발자의 하루가 어떤지 비교해 본다." },
+    { "id": "sre-book", "title": "Site Reliability Engineering · Monitoring Distributed Systems", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/monitoring-distributed-systems/", "why": "'관측 가능한 시스템' 줄 — 무엇을 재고 언제 경보를 울리나의 기본." },
+    { "id": "otel", "title": "OpenTelemetry 문서 · Observability primer", "by": "OpenTelemetry", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://opentelemetry.io/docs/concepts/observability-primer/", "why": "로그·지표·추적을 표준 형식으로 내보내는 법 — 고객 망 모니터링에 붙이는 줄에." },
+    { "id": "k8s-book", "title": "쿠버네티스 입문", "by": "우리 사이트 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/kubernetes", "why": "쿠버네티스 요건 — Pending·CrashLoopBackOff 를 읽는 법까지, 고객 클러스터에서 막힐 때 바로 쓰인다." },
+    { "id": "docker-book", "title": "개발자를 위한 도커", "by": "우리 사이트 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/docker", "why": "운영 수준 코드·클라우드 배포 요건의 첫걸음 — 앱을 컨테이너로 묶어 어디서나 같게 띄운다." },
+    { "id": "terraform-docs", "title": "Terraform 튜토리얼", "by": "HashiCorp", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://developer.hashicorp.com/terraform/tutorials", "why": "Terraform 요건 — 같은 배포 환경을 여러 기관에 되풀이 만드는 모듈을 직접 써 본다." },
+    { "id": "azure-gov-aoai", "title": "Azure OpenAI Service now authorized for all U.S. Government data classification levels", "by": "Microsoft Azure Government 블로그 · 2025-04", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://devblogs.microsoft.com/azuregov/azure-openai-authorization/", "why": "정부 클라우드에서 어떤 인가 등급까지 OpenAI 모델을 쓰나 — 클라우드 배포 모델 줄에." },
+    { "id": "dia-clearance", "title": "Security Clearance Process (DIA)", "by": "U.S. Intelligence Community careers", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.intelligencecareers.gov/DIA/security-clearance-process", "why": "TS/SCI 가 무엇을 거쳐 나오는지 — 인가 요건을 읽는 법." },
+    { "id": "dod-srg", "title": "Cloud Computing Security Requirements Guide", "by": "DoD Cyber Exchange", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://public.cyber.mil/dccs/dccs-documents/", "why": "국방 고객의 IL 등급 — 어떤 데이터를 어느 환경에 둘 수 있나." },
+    { "id": "omb-m2521", "title": "OMB M-25-21 Accelerating Federal Use of AI", "by": "미국 관리예산처 · 2025-04", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf", "why": "고영향 AI 규칙 — 위험을 일찍 알아채는 요건에." },
+    { "id": "nist-ai-rmf", "title": "AI Risk Management Framework", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.nist.gov/itl/ai-risk-management-framework", "why": "연방 기관과 위험을 이야기할 공통 언어." },
+    { "id": "shape-up", "title": "Shape Up", "by": "Ryan Singer · Basecamp", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://basecamp.com/shapeup", "why": "범위·속도·품질 사이 고르기 요건 — 기간을 고정하고 범위를 깎는 법을 무료로 읽는다." },
+    { "id": "oai-agents-guide", "title": "A practical guide to building agents", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", "why": "LLM 시스템 구조·가드레일·사람 승인의 뼈대." },
+    { "id": "oai-agents-sdk", "title": "OpenAI Agents SDK (Python) 문서", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://openai.github.io/openai-agents-python/", "why": "풀스택 시제품의 백엔드 — 에이전트·도구·추적을 코드로." },
+    { "id": "oai-evals", "title": "OpenAI Evals 안내", "by": "OpenAI API 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://platform.openai.com/docs/guides/evals", "why": "모델 행동이 제품을 어떻게 바꾸나 재는 법 — 정답셋으로 판끼리 비교, 현장 피드백을 재현 문항으로." },
+    { "id": "owasp-llm", "title": "OWASP Top 10 for LLM Applications", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://genai.owasp.org/llm-top-10/", "why": "LLM 앱 보안 점검표 — 기관 보안 책임자 앞에서 답할 것." },
+    { "id": "ai-engineering", "title": "AI Engineering", "by": "Chip Huyen · O'Reilly · 2025", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/ai-engineering/9781098166298/", "why": "LLM·RAG·에이전트·평가를 한 권에 — LLM 시스템 경험 요건의 기본기. 한국어판 『AI 엔지니어링』(2025-10)도 있다." },
+    { "id": "trusted-advisor", "title": "The Trusted Advisor", "by": "David Maister · Charles Green · Robert Galford", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.simonandschuster.com/search/books/_/N-/Ntt-the%20trusted%20advisor", "why": "고객 간부와 관계 만들기·비개발자에게 설명하기 요건을 위해." }
+  ],
+  "study_path": [
+    {
+      "title": "직무와 시장 읽기",
+      "time": "1주",
+      "goal": "FDE 가 무엇을 재고(운영·결과) 정부 고객이 어떤 인가 환경에서 OpenAI 를 쓰는지 설명할 수 있다.",
+      "resources": ["oai-fde-means", "oai-for-gov", "azure-gov-aoai", "dia-clearance"],
+      "task": "가상 연방 기관 하나를 정해 '어느 계약으로, 어느 클라우드·인가 등급에서, 어떤 데이터까지' 쓸 수 있는지 한 장 표로 쓴다."
+    },
+    {
+      "title": "LLM 풀스택 시제품",
+      "time": "2~3주",
+      "goal": "문서 검색이 붙은 질의응답 앱을 Python 백엔드 + 웹 화면으로 만들고 근거 문서를 같이 보여 준다.",
+      "resources": ["oai-agents-sdk", "oai-agents-guide", "ai-engineering"],
+      "task": "가상 규정 문서 20개로 '규정 도우미'를 만든다 — 답마다 근거 문단 표시, 모를 땐 거절."
+    },
+    {
+      "title": "평가로 모델 행동 재기",
+      "time": "1~2주",
+      "goal": "정답셋으로 지시문·모델 판을 비교하고, 바뀐 문항을 찾아 설명할 수 있다.",
+      "resources": ["oai-evals", "owasp-llm"],
+      "task": "위 앱에 질문 30개 정답셋을 붙이고 지시문 두 판의 정답·거절·근거 인용률 표를 낸다. 프롬프트 인젝션 문항 5개도 넣는다."
+    },
+    {
+      "title": "고객 환경에 배포하고 보이게 만들기",
+      "time": "2~3주",
+      "goal": "컨테이너·쿠버네티스·Terraform 으로 같은 환경을 두 번 만들고, 지연·오류·토큰 대시보드를 넘길 수 있다.",
+      "resources": ["docker-book", "k8s-book", "terraform-docs", "sre-book", "otel"],
+      "task": "로컬 쿠버네티스(kind 등)에 앱을 올리는 Terraform 모듈을 쓰고 '기관 A'·'기관 B' 두 환경을 만든 뒤, OpenTelemetry 로 경로별 p95·오류율·토큰을 내보낸다."
+    },
+    {
+      "title": "범위 정하기와 넘겨주기",
+      "time": "계속",
+      "goal": "한 장짜리 범위서·순서표·인계 문서를 쓰고, 되풀이된 것을 부품으로 정리한다.",
+      "resources": ["shape-up", "omb-m2521", "trusted-advisor"],
+      "task": "위 과제 전체를 '6주 배포'로 가정해 범위서(하지 않을 것 포함)·바깥 승인 순서표·고객 운영팀 인계 문서를 쓰고, 두 번 쓴 코드를 모듈 하나로 뺀다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 $145,800 ~ $280,000 + 주식**이 적혀 있다 — 같은 조직 Applied AI Engineer(7년 이상)보다 하한이 낮아 여러 직급을 한 공고로 받는 것으로 보인다",
+    "rows": [
+      { "label": "공고 표기 기본급 (하한)", "value": "연 $145,800", "amount": 21287, "basis": "공고 · 2026년", "note": "채용 게시판 API 와 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [2][3]" },
+      { "label": "공고 표기 기본급 (상한)", "value": "연 $280,000", "amount": 40880, "basis": "공고 · 2026년", "note": "주식(equity)과 성과 보너스는 금액 없이 따로 적었다 [3]" },
+      { "label": "일반 FDE 조직 Forward Deployed Software Engineer (샌프란시스코)", "value": "연 $185K ~ $325K + 주식", "basis": "공고 · 2026년", "peer": true, "note": "같은 직함, 7년 이상. 뉴욕·시애틀판은 $153K ~ $325K [2][9]" },
+      { "label": "같은 조직 Applied AI Engineer, Government", "value": "연 $211K ~ $302K + 주식", "basis": "공고 · 2026년", "peer": true, "note": "TS/SCI 필수·7년 이상 기술 리드 [2][10]" },
+      { "label": "같은 조직 Applied AI Engineer, Cyber, Government", "value": "연 $211K ~ $335K + 주식", "basis": "공고 · 2026년", "peer": true, "note": "사이버 보안 전문 [2][8]" }
+    ],
+    "how": "미국 공고는 주 법에 따라 기본급 범위를 적는다 [2]. 범위가 넓은 것은 여러 직급을 한 공고로 받기 때문으로 보인다 {추론}. OpenAI 는 비상장이라 공시된 직원 평균 급여가 없다. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "건강", "detail": "본인·가족 의료·치과·시력 보험, HSA 회사 적립, 의료·부양가족 FSA, 정신 건강 지원" },
+      { "name": "퇴직", "detail": "401(k) 회사 매칭" },
+      { "name": "출산·육아 휴가", "detail": "출산한 부모 최대 24주, 그 밖의 부모 최대 20주 유급 — 의료·돌봄 휴가 최대 8주" },
+      { "name": "휴가", "detail": "면제직(exempt)은 자율 유급 휴가, 비면제직은 연 15일까지 — 공휴일 13일 이상 + 회사 휴무, 법정 병가" },
+      { "name": "보험", "detail": "회사가 내는 기본 생명·장애 보험" },
+      { "name": "성장", "detail": "연간 학습 지원금" },
+      { "name": "식사·통근", "detail": "사무실 매일 식사·식사 배달 크레딧, 통근비(주차·대중교통) 세전 계좌" },
+      { "name": "이주", "detail": "대상 직원 이주 지원(금액 표기 없음)" }
+    ],
+    "note": "OpenAI 채용 페이지의 이 공고에 적힌 미국 직원 복지다(2026-12 확인) [3]. 기부 매칭·웰니스 지원금 같은 과세 복지가 더 있을 수 있다고 적었다 [3]."
+  },
+  "location": {
+    "name": "OpenAI 워싱턴 DC 사무실 'The Workshop' (갤럽 빌딩 5층)",
+    "address": "901 F Street NW, Washington, DC 20004, USA",
+    "postal": "20004",
+    "map_url": "https://map.naver.com/p/search/901%20F%20Street%20NW%20Washington%20DC",
+    "near": "지하철 갤러리 플레이스–차이나타운역 근처 {추론}",
+    "note": "OpenAI 의 DC 사무실이다 [29]. 공고는 근무지를 워싱턴 DC·시애틀·샌프란시스코로 적었고 이 자리가 이 사무실인지는 적지 않았다 [1] {추론}. 수집 데이터에는 'Washington, DC (Remote)'로 들어왔지만 본문은 주 3일 출근이고, 출장(고객 현장 포함)이 최대 50% 다 [1]."
+  }
+}
