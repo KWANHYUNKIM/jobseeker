@@ -14,7 +14,9 @@
   "ats-greenhouse:spacex:8639573002",
   "ats-greenhouse:spacex:8837547002",
   "greenhouse:spacex:8943586002",
-  "ats-greenhouse:spacex:8943586002"
+  "ats-greenhouse:spacex:8943586002",
+  "ats-greenhouse:spacex:8763487002",
+  "ats-greenhouse:spacex:8637755002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -265,6 +267,39 @@
   },
   {
    "section": "task",
+   "quote": "Deliver expert level TypeScript React code for modern browsers",
+   "short": "고객이 Starlink 를 설치·확인·관리하는 웹 화면을 TypeScript + React 로 능숙하게 짠다.",
+   "why": "이 팀(UXSW)은 수백만 Starlink 고객이 쓰는 모바일 앱과 웹 — 설치, 장애 확인, 서비스 관리, 지원 문의 — 을 만든다고 적었습니다.[58] 같은 묶음의 다른 공고는 'TypeScript, HTML, CSS' 라고 적었는데 이 공고는 화면 기술을 **React** 로 못 박았습니다.[42][58]",
+   "actually": {
+    "items": [
+     "**props·상태에 타입** — 컴포넌트가 받는 값과 useState 값에 타입을 붙여, 잘못된 값을 넘기면 편집기에서 바로 빨간 줄이 뜨게 한다.[62]",
+     "**API 응답 모양** — 단말 상태·요금제·청구 같은 서버 응답을 타입으로 적고, 화면은 그 타입만 믿고 그린다.{추론}",
+     "**고객 화면 상태** — 불러오는 중·실패·빈 목록을 화면마다 따로 그린다. 장애 중에도 앱이 상태를 보여 줘야 해서다.[59][60]",
+     "**최신 브라우저** — 옛 브라우저용 우회 코드 없이 표준 기능을 쓴다는 뜻으로 읽힌다.{추론}"
+    ]
+   },
+   "level": {
+    "basic": "함수 컴포넌트·props·useState/useEffect, props 타입 정의",
+    "work": "strict 모드, 서버 응답 타입, 로딩·오류·빈 상태 처리, 컴포넌트 테스트",
+    "team": "수백만 고객이 쓰는 화면이라 첫 화면 속도·접근성·여러 나라 언어까지 재고 고치기{추론}"
+   },
+   "how_far": "React 화면 하나를 strict TypeScript 로 오류 없이 만들고, 로딩·실패 상태까지 그린 것이 기본선입니다.[62]{추론} 'expert' 는 성능 도구로 느린 렌더를 찾아 고친 경험을 보일 때 가까워집니다.[33]",
+   "refs": [
+    33,
+    42,
+    58,
+    59,
+    60,
+    62
+   ],
+   "study": [
+    "react-ts",
+    "react-docs",
+    "ts-handbook"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Full stack application development (our system is a .NET Core micro-service architecture running in Kubernetes with a React and Angular frontend)",
    "short": "Kubernetes 위 .NET Core 마이크로서비스와 React·Angular 화면을 오가며 기능을 끝까지 만든다.",
    "why": "공고가 스택을 직접 적었습니다.[42] 팀은 예전 AngularJS·C#·MSSQL 단일 앱에서 출발해 컨테이너·마이크로서비스로 옮기고 새 앱은 Angular 로 만든다고 말했습니다.[2] React 와 Angular 가 같이 적힌 것은 앱마다 프레임워크가 다르거나 옛 앱과 새 앱이 섞여 있다는 뜻일 수 있습니다.{추론}",
@@ -288,6 +323,88 @@
     "k8s-docs",
     "angular-docs",
     "react-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Full stack application development (our system is a .NET micro-service architecture running in Kubernetes)",
+   "short": "Kubernetes 위 .NET 마이크로서비스와 React 화면을 오가며 고객 기능을 끝까지 만든다.",
+   "why": "공고가 스택을 직접 적었습니다 — Kubernetes 에서 도는 .NET 마이크로서비스.[58] 같은 Starlink 풀스택 공고는 같은 문장에 'React 와 Angular 화면'을 덧붙였고, 이 UX 공고는 화면을 React 로 적었습니다.[42][58]",
+   "actually": {
+    "items": [
+     "**.NET 서비스 하나** — ASP.NET Core 웹 API 를 컨테이너 이미지로 만들어 Kubernetes 에 올린다.[48]",
+     "**서비스마다 제 데이터** — 계정·단말·청구처럼 일을 나눠 서비스마다 자기 저장소를 갖고, HTTP 나 메시지로 잇는다.[48]{추론}",
+     "**준비·생존 검사** — 준비 안 된 파드에는 요청을 안 보내고, 멈춘 컨테이너는 다시 띄운다.[50]",
+     "**풀스택** — 고객 화면 한 칸을 고치면서 그 뒤 API·DB 까지 같이 바꾼다. 팀에 프로젝트 매니저가 없어 개발자가 끝까지 맡는다.[58]"
+    ]
+   },
+   "how_far": "우대 줄이 C#·.NET 말고도 Python·Go·Java 같은 '비슷한 객체지향 언어'를 받아 주므로 C# 은 옮겨 갈 수 있습니다.[58] 최소선은 .NET API 하나를 Docker 이미지로 만들어 로컬 Kubernetes 에 올리고 React 화면에서 불러 본 것입니다.{추론}",
+   "refs": [
+    42,
+    48,
+    50,
+    58
+   ],
+   "study": [
+    "ms-dotnet-micro",
+    "k8s-docs",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Focus on continuous monitoring and alerting to foster data-driven business decisions and improve the quality and observability of our systems.",
+   "short": "서비스가 잘 도는지 늘 숫자로 지켜보고, 이상하면 알림이 오게 만들어 그 숫자로 결정한다.",
+   "why": "이 팀이 만드는 앱 자체가 고객에게 속도·가동 시간·장애·경보를 보여 주는 도구입니다.[58][59] 고객에게 '장애'를 알려 주는 앱이 정작 자기 장애를 모르면 안 되니, 우리 서비스도 같은 수준으로 지켜봐야 합니다.{추론} 'data-driven business decisions' 는 기능을 넣을지 말지를 이용 숫자로 정한다는 뜻으로 읽힙니다.{추론}",
+   "actually": {
+    "items": [
+     "**네 가지 신호** — 지연·요청 수·오류율·포화도(얼마나 꽉 찼나)를 서비스마다 잰다.[16]",
+     "**평균 말고 백분위** — 느린 요청 몇 개는 평균에 묻힌다. p95·p99 를 본다.[16]",
+     "**증상으로 알림** — CPU 가 높다가 아니라 '고객 요청이 실패한다'에 알림을 건다.[16]",
+     "**한 규격으로 모으기** — .NET 서비스와 브라우저 화면의 지표·추적을 OpenTelemetry 같은 표준으로 내보낸다.[63]",
+     "**결정용 숫자** — 설치를 끝까지 마친 비율, 지원 문의 전에 챗봇에서 해결된 비율 같은 제품 지표.[58]{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균은 괜찮아 보이는데 p95 는 2초 (파이썬, 가상 데이터)",
+     "body": "5분 동안 '단말 상태 보기' 요청 20건 중 2건이 2초 넘게 걸리고 실패했습니다. 직접 돌린 출력은 `p50 111.0 ms / p95 2410 ms / 평균 350 ms` 와 `오류율 10% -> 알림` 입니다. 절반은 0.1초인데 스무 명 중 한 명은 2초 넘게 기다립니다 — 평균 하나로는 이 꼬리가 안 보여 백분위를 봅니다.[16] 알림 문턱(여기서는 5%)은 팀이 정하는 값입니다.{추론}",
+     "lang": "python",
+     "code": "import statistics\nlat = [120, 95, 130, 110, 105, 98, 2400, 115, 101, 125, 97, 140, 108, 99, 2600, 112, 118, 103, 96, 121]\nerr = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]\nq = statistics.quantiles(lat, n=20, method='inclusive')\nprint('p50', statistics.median(lat), 'ms / p95', round(q[18]), 'ms / 평균', round(statistics.mean(lat)), 'ms')\nratio = sum(err) / len(err)\nprint('오류율', f'{ratio:.0%}', '-> 알림' if ratio > 0.05 else '-> 조용')"
+    }
+   ],
+   "how_far": "처음에는 내가 만든 API 에 지연·오류율 지표와 대시보드 하나, '오류율이 몇 % 넘으면 알림' 규칙 하나를 다는 것이 기본선입니다.[16]{추론} 무엇을 사업 지표로 삼을지는 내부 파트너와 같이 정합니다 — 팀에 프로젝트 매니저가 없어 개발자가 그 대화에 직접 들어갑니다.[58]",
+   "refs": [
+    16,
+    58,
+    59,
+    63
+   ],
+   "study": [
+    "sre-book",
+    "otel-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with internal partners to drive successful outcomes for the business",
+   "short": "지원 상담·운영 같은 사내 부서와 붙어 일하며, 그들이 바라는 결과가 나올 때까지 만든다.",
+   "why": "이 팀은 고객 화면 말고도 Starlink 지원 상담원이 쓰는 도구와, 고객이 문의하기 전에 문제를 풀어 주는 LLM 챗봇을 만든다고 적었습니다.[58] 상담원 도구의 사용자는 사내 사람이라, 그 부서가 곧 '내부 파트너' 입니다.{추론} 팀에 프로젝트 매니저가 없어 요구를 듣고 정리하는 일도 개발자 몫입니다.[58]",
+   "actually": {
+    "items": [
+     "**상담원 도구** — 상담원이 고객 단말 상태·경보 기록을 한 화면에서 보게 만든다. 고객 앱에도 이벤트 기록과 경보 목록이 있다.[59][60][58]",
+     "**챗봇** — 자주 오는 문의(설치·장애·결제)를 챗봇이 먼저 풀게 하고, 넘어온 문의 수를 같이 본다.[58]{추론}",
+     "**요구 정리** — 파트너가 말한 불편을 화면·API 변경 몇 개로 쪼개고, 끝나면 숫자로 됐는지 확인한다.{추론}"
+    ]
+   },
+   "how_far": "처음에는 사용자(상담원·운영 담당)를 직접 만나 지금 쓰는 방식을 보고, 작은 개선을 빨리 내놓은 뒤 반응을 듣는 것부터입니다.{추론}",
+   "refs": [
+    58,
+    59,
+    60
+   ],
+   "study": [
+    "swe-google"
    ]
   },
   {
@@ -334,6 +451,32 @@
    "study": [
     "eng-review",
     "swe-google"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with other engineering teams across Starlink to advance our engineering process in architecture, design, and code reviews",
+   "short": "Starlink 안의 다른 개발팀들과 구조·설계·코드 리뷰 방식을 같이 다듬는다.",
+   "why": "고객 앱이 보여 주는 속도·장애·경보는 단말·네트워크 쪽 팀이 만든 데이터입니다.[59][60] 화면 팀 혼자 정할 수 없는 일이 많아 팀 경계를 넘는 설계 논의가 잦을 것으로 보입니다.{추론} 같은 공고 아래 'Bring your voice…' 줄은 팀 안, 이 줄은 Starlink 전체로 범위를 넓혔습니다.[58]",
+   "actually": {
+    "items": [
+     "**설계 문서 먼저** — 여러 팀에 걸친 변경은 코드보다 짧은 설계 문서로 먼저 맞춘다.[32]",
+     "**API 약속** — 다른 팀이 주는 데이터의 모양·바뀔 때 알리는 방식을 정한다. Starlink 공개 API 는 폐기 60일 전에 알린다는 규칙을 적어 두었다.[47]",
+     "**리뷰 기준 맞추기** — 무엇을 보면 승인하는지 팀끼리 기준을 같게 한다.[55]"
+    ]
+   },
+   "how_far": "입사 초기에는 다른 팀의 설계 문서를 읽고 질문을 남기는 데서 시작하고, 내 변경이 다른 팀 데이터에 닿으면 그 팀 리뷰를 먼저 받는 습관이면 충분합니다.[55]{추론}",
+   "refs": [
+    32,
+    47,
+    55,
+    58,
+    59,
+    60
+   ],
+   "study": [
+    "swe-google",
+    "eng-review"
    ]
   },
   {
@@ -411,6 +554,25 @@
    "refs": [
     1,
     42
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, or a STEM discipline and 1+ years of experience building full-stack software; OR 3+ years of professional experience building full-stack software in lieu of a degree (internship experience is applicable)",
+   "short": "이공계 학사 + 풀스택 개발 1년(인턴 인정), 또는 학위 없이 풀스택 실무 3년.",
+   "why": "같은 묶음의 Starlink 풀스택 공고는 '개발 경험 1년(인턴·프로젝트 인정)'이었는데, 이 UX 공고는 1년을 **풀스택** 경험으로 좁히고 괄호 안에 인턴만 적었습니다.[42][58]",
+   "actually": {
+    "items": [
+     "**STEM** — 컴퓨터공학·공학 말고도 과학·기술·수학 전공이면 된다.[58]",
+     "**1년** — 화면·서버를 같이 만든 경험 1년. 인턴 경력을 쳐 준다고 적었고, 개인 프로젝트를 친다는 말은 없다.[58]",
+     "**학위 없이** — 풀스택 소프트웨어 실무 3년.[58]",
+     "**시작 단계** — 급여가 Level I·II 두 범위라 경력에 따라 시작 단계가 갈린다.[58]"
+    ]
+   },
+   "how_far": "신입이라면 인턴에서 화면과 API 를 둘 다 만졌다는 것을 이력서에 기간·맡은 층(화면/API/DB)으로 적어 두는 것이 좋습니다.{추론} 프로젝트만 있는 경우는 공고 문장상 1년으로 인정되는지 분명하지 않습니다.[58]{추론}",
+   "refs": [
+    42,
+    58
    ]
   },
   {
@@ -898,6 +1060,31 @@
     "pg-docs",
     "ddia"
    ]
+  },
+  {
+   "section": "preference",
+   "quote": "A drive to deliver exceptional user experiences for customers and willingness to own all outcomes",
+   "short": "고객 경험을 끝까지 좋게 만들려는 의지와, 결과가 좋든 나쁘든 내 일로 떠안는 태도.",
+   "why": "팀 소개가 프로젝트 매니저 없이 엔지니어가 '우주에서 오는 최고의 인터넷 경험'을 직접 책임진다고 적었습니다.[58] 고객은 상자를 열고 몇 분 안에 연결하는 사람들이고[58], 앱이 설치·장애 확인·경보를 맡으므로 화면의 작은 실수가 곧 지원 문의가 됩니다.[59][60]{추론}",
+   "actually": {
+    "items": [
+     "**설치 흐름** — 처음 켜는 고객이 막히는 단계를 찾아 줄인다.[58]{추론}",
+     "**장애 때 화면** — 서비스가 내려간 지역의 고객에게 무엇이 왜 안 되는지 분명히 보여 준다. 앱에는 이미 '서비스 장애' 경보가 있다.[60]",
+     "**오류 막기·빠져나오기** — 잘못 누르기 어렵게, 잘못 눌렀으면 되돌리기 쉽게.[56]",
+     "**결과까지 맡기** — 배포 뒤 지표를 보고 안 좋아졌으면 스스로 되돌리고 고친다.[16]{추론}"
+    ]
+   },
+   "how_far": "면접에서는 '내가 만든 기능을 사용자가 실제로 어떻게 썼고, 숫자를 보고 무엇을 바꿨나'를 한 가지 이야기로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    16,
+    56,
+    58,
+    59,
+    60
+   ],
+   "study": [
+    "wcag"
+   ]
   }
  ],
  "fit": {
@@ -1349,6 +1536,49 @@
    "url": "https://docs.github.com/en/actions",
    "kind": "reference",
    "note": "저장소에 YAML 로 빌드·테스트·배포 흐름을 적는 CI/CD 도구"
+  },
+  {
+   "n": 58,
+   "title": "SpaceX 채용 · Software Engineer, Starlink UX (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8637755002?gh_jid=8637755002",
+   "kind": "posting",
+   "note": "2026-12-14 처음 봄 · 공고 원문(12-16 확인). UXSW 팀 소개 — 수백만 Starlink 고객의 모바일 앱·웹(설치·장애 확인·서비스 관리·지원 문의), 지원 상담원 도구, LLM 챗봇, 프로젝트 매니저 없음. 업무 10·자격 1·우대 10, 급여 Level I $125,000~$150,000 · Level II $145,000~$175,000, 시애틀-레드먼드 셔틀"
+  },
+  {
+   "n": 59,
+   "title": "Starlink Help Center · How can I monitor my Starlink's performance?",
+   "url": "https://starlink.com/support/article/8d137188-3031-ab18-7789-edad95f1bb22",
+   "kind": "company",
+   "note": "앱에서 속도·가동 시간·지연·장애·경보를 본다(라우터에 직접 붙지 않아도 된다)"
+  },
+  {
+   "n": 60,
+   "title": "Starlink Help Center · What are the alerts on my Starlink App?",
+   "url": "https://starlink.com/support/article/5483745b-f8f0-d9c4-4d57-17c35a7c233a",
+   "kind": "company",
+   "note": "앱 경보 목록 — '서비스 장애' 경보는 그 지역의 Starlink 서비스나 starlink.com 이 내려갔다는 뜻"
+  },
+  {
+   "n": 61,
+   "title": "GeekWire · SpaceX leases new 125,000-square-foot complex in Seattle area as Starlink operation grows",
+   "url": "https://www.geekwire.com/2021/spacex-leases-new-125000-square-foot-complex-seattle-area-starlink-satellite-operation-grows/",
+   "kind": "news",
+   "date": "2021",
+   "note": "레드먼드 리지(Redmond Ridge) 시설이 Starlink 위성 개발·제조의 본거지"
+  },
+  {
+   "n": 62,
+   "title": "React 문서 · Using TypeScript",
+   "url": "https://react.dev/learn/typescript",
+   "kind": "reference",
+   "note": "props·Hook(useState·useReducer·useContext)·이벤트에 타입 붙이기"
+  },
+  {
+   "n": 63,
+   "title": "OpenTelemetry · What is OpenTelemetry?",
+   "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+   "kind": "reference",
+   "note": "추적(trace)·지표(metric)·로그 세 신호를 한 규격으로 모으는 공개 표준, .NET·JavaScript 지원"
   }
  ],
  "caveat": "공고 본문은 Application Software 팀 공통 문구라 'Spaceport Experience' 팀이 맡는 앱은 적혀 있지 않습니다. 같은 회사 Spaceport 운영·교통·식음 공고(2026-11~12)와 스타베이스 시 출입 안내문으로 '이 조직이 무엇을 운영하나'를 보였고, 거기서 앱이 필요한 자리는 {추론} 으로 표시했습니다. 팀이 직접 말한 자료는 2021년 Stack Overflow Blog 인터뷰 두 편이 거의 전부입니다(발표 영상은 찾지 못해 받은 영상 없음). 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다. 급여·복리후생은 같은 조직의 캘리포니아 공고에서 옮긴 것입니다. 2026-12-11 에 Starlink 풀스택 공고(팰로앨토)를 묶으면서 그 공고에만 있는 업무 7줄·자격 1줄·우대 3줄을 더했습니다 — Starlink 쪽 근거는 공고 본문과 Starlink 공개 API 문서이고, 팀이 직접 말한 자료는 같은 2021년 인터뷰뿐입니다.",
@@ -1627,6 +1857,28 @@
    "level": "입문",
    "url": "https://google.github.io/eng-practices/review/",
    "why": "업무 '동료와 설계·코드 리뷰' 줄 — 리뷰어·작성자 양쪽에서 무엇을 보나."
+  },
+  {
+   "id": "react-ts",
+   "title": "Using TypeScript",
+   "by": "React 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://react.dev/learn/typescript",
+   "why": "업무 'TypeScript React 코드' 줄 — 컴포넌트 props·상태·이벤트에 타입을 붙이는 공식 방법."
+  },
+  {
+   "id": "otel-docs",
+   "title": "OpenTelemetry Documentation",
+   "by": "OpenTelemetry (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://opentelemetry.io/docs/",
+   "why": "업무 '지속적인 모니터링·알림' 줄 — .NET 서비스와 브라우저 화면에서 지표·추적을 같은 규격으로 내보내는 법."
   }
  ],
  "study_path": [
@@ -1743,6 +1995,22 @@
     "peer": true,
     "basis": "공고 · 2026년",
     "note": "같은 공고의 다음 단계. 막대는 하한 [42]"
+   },
+   {
+    "label": "Software Engineer, Starlink UX · 레드먼드 Level I",
+    "value": "연 $125,000 ~ $150,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 풀이에 묶인 Starlink 고객 앱·웹(UXSW) 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [58]"
+   },
+   {
+    "label": "Software Engineer, Starlink UX · 레드먼드 Level II",
+    "value": "연 $145,000 ~ $175,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [58]"
    }
   ],
   "how": "SpaceX 공고는 직급(Level)마다 범위를 적고 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [4]. 이 스타베이스 공고에는 금액이 없어 같은 팀 문구를 쓰는 캘리포니아 공고들을 비교로 실었습니다 — 캘리포니아는 생활비가 높아 텍사스 제안과 다를 수 있습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [4]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
@@ -1776,9 +2044,13 @@
    {
     "name": "그 밖",
     "detail": "여러 할인과 혜택"
+   },
+   {
+    "name": "통근 셔틀(레드먼드)",
+    "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 월~금 왕복 회사 셔틀 — Starlink UX 공고에만 적힌 조건"
    }
   ],
-  "note": "이 스타베이스 공고에는 복리후생 문단이 없어 [1], 같은 팀 문구를 쓰는 Application Software Engineer, Employee Experience(호손) 공고(2026-10)의 보상·복리후생 문단을 옮겼다 [4]. 스타베이스의 직원 숙소·셔틀은 Spaceport 조직이 운영한다고 다른 공고에 적혀 있지만 [7][8], 이 자리의 조건인지는 공고에 없다."
+  "note": "이 스타베이스 공고에는 복리후생 문단이 없어 [1], 같은 팀 문구를 쓰는 Application Software Engineer, Employee Experience(호손) 공고(2026-10)의 보상·복리후생 문단을 옮겼다 [4]. 스타베이스의 직원 숙소·셔틀은 Spaceport 조직이 운영한다고 다른 공고에 적혀 있지만 [7][8], 이 자리의 조건인지는 공고에 없다. 레드먼드 셔틀은 같은 풀이에 묶인 Starlink UX 공고(2026-12)의 복리후생 문단에 있다 — 워싱턴주 직원은 주·연방 법에 따른 유급 병가를 적립한다는 문장도 같이 있다 [58]."
  },
  "location": {
   "name": "SpaceX 스타베이스 (Starbase, Texas)",
@@ -1786,7 +2058,7 @@
   "postal": "78521",
   "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
   "near": "브라운즈빌·사우스 파드레 아일랜드 근처 [13]",
-  "note": "주소는 SEC 에 등록된 회사 주소다 [12]. 공고 근무지는 'Starbase, TX' [1]. 스타베이스는 2025년 시가 됐고 인구 약 600명이다 [11]. 팀 자리가 같은 건물인지는 확인하지 않았다 {추론}. 같은 풀이에 묶인 케이프커내버럴 공고는 근무지가 'Cape Canaveral, FL'(플로리다 발사장 쪽)이고 사무실 주소는 공고에 없다 [36]. 같은 풀이에 묶인 Starlink 풀스택 공고는 근무지가 'Palo Alto, CA' 이고 사무실 주소는 공고에 없다 [42]."
+  "note": "주소는 SEC 에 등록된 회사 주소다 [12]. 공고 근무지는 'Starbase, TX' [1]. 스타베이스는 2025년 시가 됐고 인구 약 600명이다 [11]. 팀 자리가 같은 건물인지는 확인하지 않았다 {추론}. 같은 풀이에 묶인 케이프커내버럴 공고는 근무지가 'Cape Canaveral, FL'(플로리다 발사장 쪽)이고 사무실 주소는 공고에 없다 [36]. 같은 풀이에 묶인 Starlink 풀스택 공고는 근무지가 'Palo Alto, CA' 이고 사무실 주소는 공고에 없다 [42]. 같은 풀이에 묶인 Starlink UX 공고는 근무지가 'Redmond, WA' 이고 사무실 주소는 공고에 없다 [58]. 레드먼드에는 2021년 Starlink 위성 개발·제조 본거지로 보도된 레드먼드 리지 시설이 있다 [61]."
  },
- "updated_at": "2026-12-11"
+ "updated_at": "2026-12-16"
 }
