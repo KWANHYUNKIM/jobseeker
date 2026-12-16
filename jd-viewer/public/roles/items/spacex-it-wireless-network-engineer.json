@@ -1,0 +1,1074 @@
+{
+ "id": "spacex-it-wireless-network-engineer",
+ "company": "SpaceX",
+ "role": "IT 무선 네트워크 엔지니어",
+ "team": "IT Networking 팀 · 스타베이스",
+ "jobs": [
+  "ats-greenhouse:spacex:8859575002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십을 만드는 스타베이스의 **캠퍼스와 짓고 있는 데이터센터 무선망**을 설계하고(어디에 AP를 몇 대), 현장에서 재서 고치고, 업그레이드·재고·감시·문서까지 운영합니다.[1]",
+  "env": "시스코 무선 컨트롤러·Catalyst Center(구 DNA Center), Ekahau 설계·측정 도구, 와이파이가 안 맞는 곳의 CBRS 사설 LTE/5G. 사무실만이 아니라 공장·하이베이·발사대·실외.[1][3]",
+  "oneline": "도면 위 예측과 현장 측정을 오가는 **현장형 와이파이 엔지니어**. 전파(RF) 감각과 시스코 컨트롤러 운영이 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design access point placements for new wireless network deployments.",
+   "short": "새로 무선을 까는 건물·현장마다 AP(무선 공유기 역할의 장비)를 어디에 몇 대 둘지 정하는 일.",
+   "why": "이 자리는 스타베이스의 캠퍼스와 **짓고 있는 데이터센터** 무선을 설계·구축한다고 적었습니다.[1] 같은 직군 선임 공고는 사무실만이 아니라 공장·하이베이(천장이 높은 조립동)·클린룸·발사대·실외·임시 공사 현장까지 설계한다고 밝혔습니다 — '카펫 깔린 사무실 와이파이 일이 아니다'라고 직접 썼습니다.[3]",
+   "actually": {
+    "items": [
+     "**도면에 미리 놓아 보기(예측 설계)** — 건물 도면에 벽 재질을 입히고 AP를 놓아 신호 지도를 그린다. 선임 공고가 '예측 설계와 현장 측정'을 함께 적었다.[3][14]",
+     "**커버리지 목표** — 시스코 문서는 구역 어디서나 -67dBm 이상을 주는 5GHz 셀이 둘 이상 있게 하라고 권한다(음성·이동 단말 기준).[8]",
+     "**용량 계산** — 넓이만이 아니라 한 AP에 붙을 단말 수로도 센다. 둘 중 큰 쪽이 답이다 {추론}.",
+     "**안테나·채널** — 선임 공고는 AP 위치와 함께 안테나 고르기·채널 계획·RF 표준을 정한다고 적었다.[3]",
+     "**주파수마다 다른 거리** — 같은 거리에서도 주파수가 높을수록 손실이 커서 6GHz 셀은 2.4GHz보다 작다.[17][20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "주파수별 자유공간 손실",
+     "body": "벽이 하나도 없어도 거리와 주파수만으로 신호가 약해집니다(ITU-R P.525 식). 6GHz는 같은 30m에서 2.4GHz보다 약 8dB 더 잃습니다 — 그래서 6GHz 셀이 작습니다.\n\n출력(직접 돌림):\n2437MHz  10m 60.2dB  30m 69.7dB\n5500MHz  10m 67.2dB  30m 76.8dB\n6105MHz  10m 68.2dB  30m 77.7dB",
+     "lang": "python",
+     "code": "import math\ndef fspl(d_m, f_mhz):          # ITU-R P.525 자유공간 손실(dB)\n    return 20*math.log10(d_m/1000) + 20*math.log10(f_mhz) + 32.44\nfor f in (2437, 5500, 6105):    # 2.4GHz 6번, 5GHz 100번 근처, 6GHz 근처\n    print(f\"{f}MHz  10m {fspl(10, f):.1f}dB  30m {fspl(30, f):.1f}dB\")"
+    },
+    {
+     "title": "커버리지 대수 vs 용량 대수",
+     "body": "넓이로 센 대수와 사람 수로 센 대수 중 큰 쪽을 씁니다. 숫자는 가정입니다.\n\n출력(직접 돌림):\n커버리지 기준 35대, 용량 기준 15대 → 35대",
+     "lang": "python",
+     "code": "import math\narea = 12000          # 하이베이 면적(m2)\ncover = 350           # AP 한 대가 -67dBm 이상을 주는 넓이(m2, 측정 가정)\nusers = 600; per_ap = 40\nn_cov = math.ceil(area / cover); n_cap = math.ceil(users / per_ap)\nprint(f\"커버리지 기준 {n_cov}대, 용량 기준 {n_cap}대 → {max(n_cov, n_cap)}대\")"
+    }
+   ],
+   "how_far": "어디에 설치할지 그림과 근거(예측 지도·대수 계산)를 내는 데까지가 이 자리입니다. 천장 배관·전원 같은 시공 조건은 인프라 팀과 맞춥니다.[1] 3년 차라면 사무 공간은 혼자, 하이베이·실외는 선임과 같이 설계하는 수준이 출발선입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    8,
+    14,
+    17,
+    20
+   ],
+   "study": [
+    "cwna-guide",
+    "ekahau-ecse",
+    "c9800-bp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with the network infrastructure team to ensure access points are deployed in the desired locations and to standard.",
+   "short": "설계한 자리에 AP가 표준대로 달렸는지 설치 팀과 맞추고 확인하는 일.",
+   "why": "케이블을 깔고 AP를 거는 일은 네트워크 인프라 팀이 하고, 이 자리는 그것이 설계대로 됐는지 책임집니다.[1] 선임 공고도 '설치가 설계와 맞도록' 인프라 팀과 일한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**설치 기준** — 높이·방향·안테나 각도·실외 함체 같은 사내 표준을 설치 팀과 공유한다 {추론}.",
+     "**설치 후 확인** — AP가 컨트롤러에 붙었는지, 맞는 사이트·RF 설정(태그)을 받았는지 본다.[6]",
+     "**준공 도면(as-built)** — 실제 설치 위치를 도면에 다시 찍는다. 선임 공고가 as-built를 문서 항목으로 적었다.[3]",
+     "**어긋남 고치기** — 배관·구조물 때문에 자리를 옮겼으면 신호 지도를 다시 돌려 영향을 본다 {추론}."
+    ]
+   },
+   "how_far": "직접 사다리에 오를 일도 있지만 주 몫은 **설계 의도를 설치 팀이 그대로 옮길 수 있게 전하고, 결과를 검수하는 것**입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    6
+   ],
+   "study": [
+    "c9800-bp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform wireless surveys to identify coverage gaps and performance concerns, and implement remediation.",
+   "short": "현장을 걸으며 신호를 재서 약한 곳·느린 곳을 찾고, AP 추가·이동·설정 변경으로 고치는 일.",
+   "why": "예측 설계는 가정이라 실제 건물에서 재야 맞는지 압니다.[14][15] 선임 공고는 '측정 결과를 설계 변경과 개선으로 바꾸는' 경험을 우대로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**측정 장비** — 노트북·태블릿에 측정기(예: Ekahau Sidekick 2)를 달고 도면 위를 걸으며 2.4/5/6GHz를 잰다.[15]",
+     "**보는 값** — 신호 세기(RSSI), 잡음 대비 신호(SNR), 같은 채널을 쓰는 이웃 AP 수, 실제 속도 {추론}.",
+     "**판정** — 목표 -67dBm 아래인 칸을 찾는다.[8]",
+     "**고치기** — AP 추가·옮기기, 송신 세기·채널 조정, 지향성 안테나로 바꾸기 {추론}.",
+     "**특수 현장** — 금속이 많은 공장·발사대는 반사(다중 경로)가 심해 사무실보다 측정이 중요하다.[3] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "측정점에서 빈 곳 찾기",
+     "body": "측정점마다 가장 센 AP의 세기를 모아 목표선(-67dBm) 아래를 고릅니다. 숫자는 가정입니다.\n\n출력(직접 돌림):\n측정점 6곳 중 -67dBm 미만 3곳: B1(-71), C1(-74), C2(-69)\n커버리지 50%",
+     "lang": "python",
+     "code": "pts = {\"A1\": -58, \"A2\": -63, \"B1\": -71, \"B2\": -66, \"C1\": -74, \"C2\": -69}   # 측정점별 가장 센 AP(dBm)\ngaps = {k: v for k, v in pts.items() if v < -67}\nprint(f\"측정점 {len(pts)}곳 중 -67dBm 미만 {len(gaps)}곳: \" + \", \".join(f\"{k}({v})\" for k, v in gaps.items()))\nprint(f\"커버리지 {1 - len(gaps) / len(pts):.0%}\")"
+    }
+   ],
+   "how_far": "측정 → 판정 → 고칠 안 → 다시 측정까지 한 바퀴를 혼자 돌리면 됩니다. 결과 보고서를 비무선 담당자에게 설명할 수 있어야 합니다.[3]",
+   "refs": [
+    3,
+    8,
+    14,
+    15
+   ],
+   "study": [
+    "ekahau-ecse",
+    "cwna-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Troubleshoot wireless issues across a large enterprise deployment.",
+   "short": "여러 건물·사업장에 깔린 큰 무선망에서 '안 붙는다·끊긴다·느리다'의 원인을 찾아 고치는 일.",
+   "why": "선임 공고는 이 직군이 겪는 문제를 인증 실패·로밍(AP 갈아타기)·공중 시간(airtime) 부족·간섭, 그리고 공구·스캐너·차량·카메라 같은 까다로운 산업용 단말로 꼽았습니다.[3]",
+   "actually": {
+    "items": [
+     "**안 붙는다** — 비밀번호·인증서·인증 서버(802.1X) 단계 중 어디서 막혔나 컨트롤러 기록으로 본다.[3][6]",
+     "**끊긴다** — 단말이 움직이며 AP를 갈아탈 때 끊기면 로밍 설정·셀 겹침을 본다.[3][8]",
+     "**느리다** — 신호는 센데 느리면 같은 채널을 쓰는 AP가 많거나(공중 시간 다툼) 비와이파이 간섭(전자레인지·용접기 등)을 의심한다 {추론}.",
+     "**한 단말만** — 오래된 산업용 단말이 새 규격을 못 따라가는 경우가 많다 {추론}."
+    ]
+   },
+   "how_far": "무선 문제가 아니라 유선·DHCP·인증 서버 문제인 경우도 많아서, **무선인지 아닌지 먼저 가르는 것**이 첫 단계입니다 {추론}.",
+   "refs": [
+    3,
+    6,
+    8
+   ],
+   "study": [
+    "c9800-book",
+    "cwna-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Schedule and perform software and hardware updates.",
+   "short": "컨트롤러·AP의 소프트웨어를 올리고 낡은 장비를 바꾸는 일정을 잡아, 서비스가 끊기지 않게 하는 일.",
+   "why": "선임 공고는 컨트롤러 일상 업무로 코드 업그레이드와 AP 수명 주기를 적었습니다.[3] 생산·발사 일정이 일을 정하는 곳이라 업데이트 시점이 중요합니다.[3] {추론}",
+   "actually": {
+    "items": [
+     "**롤링 업그레이드** — 예비 컨트롤러를 먼저 올리고, 이웃끼리 동시에 꺼지지 않게 AP를 몇 %씩 나눠 옮긴다.[7]",
+     "**사이트별 단계** — 한 사이트를 올려 안정성을 본 뒤 다음 사이트로 간다.[29]",
+     "**이중화** — 컨트롤러 두 대를 묶어(SSO) 한 대가 죽어도 AP가 안 끊기게.[6]",
+     "**하드웨어 교체** — 지원 종료 모델을 새 규격(Wi-Fi 6E·7) 모델로 바꾼다.[3]"
+    ]
+   },
+   "how_far": "업그레이드 계획서(무엇을, 언제, 되돌리는 법)를 쓰고 직접 돌리는 데까지가 이 자리입니다. 생산 쪽과 시간을 맞추는 것도 포함입니다 {추론}.",
+   "refs": [
+    3,
+    6,
+    7,
+    29
+   ],
+   "study": [
+    "c9800-bp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Procure and manage wireless hardware inventory.",
+   "short": "AP·안테나·컨트롤러를 사고, 어디에 몇 대 있고 예비가 몇 대인지 관리하는 일.",
+   "why": "선임 공고는 하드웨어 표준·자재 명세(BOM)·예비품을 정하고 구매와 수명 주기를 업체와 맞춘다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**표준 모델** — 실내·실외·고밀도용 AP 모델을 몇 가지로 정해 두면 예비품이 줄어든다 {추론}.",
+     "**자재 명세** — 새 건물마다 AP·안테나·브래킷·케이블 수량 표 {추론}.",
+     "**재고 기록** — 일련번호·설치 위치를 한곳(예: NetBox)에 둔다.[24]",
+     "**예비 비율** — 고장 나면 바로 바꿀 수 있게 모델마다 예비를 둔다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "예비품 부족 계산",
+     "body": "설치 대수의 3%를 예비로 두는 규칙(가정)으로 모델별 주문량을 냅니다.\n\n출력(직접 돌림):\n실내 AP 모델 A  설치 420 예비 6 / 목표 13 → 부족 7대 주문\n실외 AP 모델 B  설치 38 예비 0 / 목표 2 → 부족 2대 주문\n실내 AP 모델 C  설치 120 예비 5 / 목표 4 → 충분",
+     "lang": "python",
+     "code": "import math\ninv = {\"실내 AP 모델 A\": (420, 6), \"실외 AP 모델 B\": (38, 0), \"실내 AP 모델 C\": (120, 5)}   # (설치, 예비)\nfor m, (inst, spare) in inv.items():\n    need = math.ceil(inst * 0.03)          # 예비 3% 목표(가정)\n    state = f\"부족 {need - spare}대 주문\" if spare < need else \"충분\"\n    print(f\"{m}  설치 {inst} 예비 {spare} / 목표 {need} → {state}\")"
+    }
+   ],
+   "how_far": "구매 승인은 관리자·구매 팀이 하고, 이 자리는 **무엇을 몇 대 사야 하는지 근거를 내고 재고를 맞게 유지**하는 몫입니다 {추론}.",
+   "refs": [
+    3,
+    24
+   ],
+   "study": [
+    "netbox"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitor wireless network health using in-house and third-party tools.",
+   "short": "사내 도구와 상용 도구로 무선망 상태(AP 장애·접속 실패·혼잡)를 늘 지켜보는 일.",
+   "why": "선임 공고는 사내·업체 도구로 상태를 보고 개선을 이끌며, 점검·보고 같은 반복 일을 자동화한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**상용 도구** — Catalyst Center 같은 관리 도구가 단말·망 건강 점수와 원인 후보를 보여 준다.[9]",
+     "**사내 도구** — 컨트롤러 값을 SNMP 등으로 모아 그래프·경보를 만든다.[23]",
+     "**보는 값** — 꺼진 AP 수, 접속 실패율, 채널 사용률, 단말 수 {추론}.",
+     "**자동 조정** — RRM(채널·세기 자동 조정)이 도는 결과도 감시 대상이다.[6][10]"
+    ]
+   },
+   "how_far": "선임 공고 말로 '수치를 행동으로 바꾸는' 것 — 경보가 오면 무엇을 할지 정해 두는 데까지입니다.[3]",
+   "refs": [
+    3,
+    6,
+    9,
+    10,
+    23
+   ],
+   "study": [
+    "catalyst-center",
+    "snmp-exporter"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create and maintain documentation of wireless networks.",
+   "short": "무선 설계·표준·실제 설치 상태를 문서로 남기고 바뀔 때마다 고치는 일.",
+   "why": "공고 머리말이 '일을 문서로 남길 줄 아는' 사람을 원한다고 적었고[1], 선임 공고는 설계·표준·as-built 문서를 모든 사이트에 대해 유지한다고 밝혔습니다.[3]",
+   "actually": {
+    "items": [
+     "**설계 문서** — 예측 지도, AP 목록, 채널·세기 계획 {추론}.",
+     "**표준** — SSID(무선 이름) 규칙, 모델·설치 기준.[3]",
+     "**as-built** — 실제로 달린 자리와 측정 결과.[3]",
+     "**운영 절차** — 업그레이드·장애 대응 순서 {추론}."
+    ]
+   },
+   "how_far": "다른 사업장 엔지니어가 문서만 보고 같은 품질로 깔 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "netbox"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in electrical engineering, computer engineering, or other STEM discipline and 3+ years of professional network engineering experience; OR 5+ years of professional network engineering experience and high school diploma or equivalency certificate in lieu of a degree.",
+   "short": "전기·컴퓨터공학 등 이공계 학사 + 네트워크 실무 3년, 또는 학위 없이 실무 5년.",
+   "why": "같은 사업장 선임 무선 공고는 학사 5년·학위 없이 7년을 요구합니다 — 이 자리는 그 아래 단계입니다.[4]",
+   "actually": {
+    "items": [
+     "**네트워크 엔지니어링 경력** — 무선만이 아니라 스위치·라우팅 경력도 센다고 읽힌다 {추론}.",
+     "**학위 대신 경력** — 학위가 없어도 5년이면 된다고 명시했다.[1]"
+    ]
+   },
+   "how_far": "연수보다 '몇 대 규모 무선을 설계·운영했나'를 숫자로 쓰는 게 중요합니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role requires you to be onsite. Hybrid or remote work will not be considered.",
+   "short": "재택·혼합 근무 없이 스타베이스 현장에서 일해야 한다는 조건.",
+   "why": "AP와 측정은 현장에서만 할 수 있습니다.[1][3] {추론}",
+   "actually": {
+    "items": [
+     "현장 측정·설치 검수·장애 대응이 다 현장 일이다 {추론}."
+    ]
+   },
+   "how_far": "조건 줄입니다.",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "필요하면 연장·주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "선임 공고는 일정이 생산과 발사에 끌려간다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "업그레이드는 생산이 덜 바쁜 시간에, 새 현장 개통은 공사 일정에 맞춘다 {추론}."
+    ]
+   },
+   "how_far": "조건 줄입니다.",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must have a valid driver's license.",
+   "short": "유효한 운전면허가 있어야 한다는 조건.",
+   "why": "넓은 부지와 다른 사업장을 오가며 측정·설치를 하기 때문입니다.[1][3] {추론}",
+   "actually": {
+    "items": [
+     "같은 직군 공고 모두에 있는 공통 조건이다.[2][3][4]"
+    ]
+   },
+   "how_far": "조건 줄입니다.",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift heavy objects up to 35 lbs. unassisted.",
+   "short": "약 16kg(35파운드)까지 혼자 들 수 있어야 한다는 조건.",
+   "why": "AP·실외 함체·측정 장비·사다리를 직접 옮기는 현장 일이 있어서입니다.[3] {추론}",
+   "actually": {
+    "items": [
+     "35파운드는 약 15.9kg이다.",
+     "선임 공고에는 고소·좁은 공간·실외(더위·추위·비) 작업이 따로 적혀 있다.[3][4]"
+    ]
+   },
+   "how_far": "조건 줄입니다.",
+   "refs": [
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+   "why": "발사체 기술은 미국 국제 무기 거래 규정(ITAR)의 통제 대상이라, 규정이 정한 '미국인'만 기술 자료를 볼 수 있습니다.[25]",
+   "actually": {
+    "items": [
+     "**미국인의 뜻** — 시민뿐 아니라 영주권자, 보호 대상자(난민·망명자)를 포함한다.[25]",
+     "**한국 국적자** — 위 신분이 아니면 국무부 허가가 있어야 하는데, 현실적으로 이 줄이 가장 큰 문턱이다 {추론}."
+    ]
+   },
+   "how_far": "지원 전에 이 줄부터 확인합니다.",
+   "refs": [
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 평등 고용 안내.",
+   "why": "미국 공고에 붙는 평등 고용 문구입니다.[1][26]",
+   "actually": {
+    "items": [
+     "자격 요건이 아니라 회사의 약속이다 {추론}."
+    ]
+   },
+   "how_far": "준비할 것이 없는 안내 줄입니다.",
+   "refs": [
+    1,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈·장애인 적극 고용 계획을 보거나 지원·면접 편의가 필요하면 회사 담당 메일로 연락하라는 안내.",
+   "why": "연방 계약 기업에 붙는 적극 고용 안내 문구입니다.[1][27]",
+   "actually": {
+    "items": [
+     "면접 장소 접근성 같은 편의를 미리 요청할 수 있다.[1]"
+    ]
+   },
+   "how_far": "준비할 것이 없는 안내 줄입니다.",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of wireless and RF technologies.",
+   "short": "와이파이 규격(802.11)과 전파(RF)가 어떻게 퍼지고 약해지는지 이해하는 것.",
+   "why": "선임 공고는 이 줄을 더 자세히 적었습니다 — 802.11과 RF, Wi-Fi 6/6E(7이면 더 좋음), 2.4/5/6GHz 설계, 용량 계획, 로밍, 고밀도·반사 심한 환경.[3]",
+   "actually": {
+    "items": [
+     "**802.11 규격** — 와이파이의 국제 규격 묶음.[18] 상품 이름 Wi-Fi 6은 802.11ax다.[19]",
+     "**전파 손실** — 거리·주파수에 따른 자유공간 손실, 벽·금속의 감쇠.[17]",
+     "**6GHz** — 넓은 새 대역이지만 셀이 작고 규제 조건이 따로 있다.[20]",
+     "**공중 시간** — 와이파이는 한 채널을 여럿이 번갈아 쓴다. 느린 단말 하나가 모두를 느리게 한다 {추론}."
+    ]
+   },
+   "how_far": "공식을 외우기보다 '왜 이 자리는 신호가 약한가'를 손실·반사·간섭으로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    17,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "cwna-guide",
+    "wireless-remodel"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with CBRS deployments.",
+   "short": "미국의 공유 주파수 대역 CBRS로 사설 LTE·5G를 깔아 본 경험.",
+   "why": "선임 공고는 와이파이가 맞지 않는 곳 — 이동·거리·예측 가능성·전파 환경이 문제인 곳 — 에 CBRS·사설 LTE·사설 5G를 설계·운영한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**CBRS** — 3550~3700MHz를 연방 사용자·우선 면허·일반 사용자 세 등급이 나눠 쓰는 미국 대역.[11]",
+     "**SAS** — 기지국이 쓰기 전에 자동 조정 시스템(SAS)에 등록하고 허가를 받는다.[11][12]",
+     "**CPI** — 기지국 설치 정보를 인증된 전문가(CPI)가 올린다. 선임 공고가 CPI 경험을 우대로 적었다.[3][12]",
+     "**사설망 구성** — 기지국(RAN)·코어·SIM 관리·기업 인증 연동.[3][13]",
+     "**왜 쓰나** — 넓은 실외 부지, 움직이는 차량·장비에서 와이파이보다 넓고 안정적이다 {추론}."
+    ]
+   },
+   "how_far": "우대 줄입니다. 한국에는 CBRS가 없어 경험자는 드물고(국내는 이음 5G 같은 특화망이 비슷한 자리) {추론}, 규칙·구성을 설명할 수 있는 정도면 출발선입니다 {추론}.",
+   "refs": [
+    3,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "fcc-cbrs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Cisco wireless LAN controllers or other wireless technologies.",
+   "short": "AP 수백 대를 한곳에서 설정·관리하는 시스코 무선 컨트롤러(또는 다른 회사 장비)를 다뤄 본 경험.",
+   "why": "선임 공고는 사업장 전체의 Cisco Catalyst 9800 컨트롤러와 AP를 날마다 다룬다고 적었습니다 — WLAN·RF 프로필·RRM·고가용성·업그레이드·AP 수명 주기.[3]",
+   "actually": {
+    "items": [
+     "**설정 모델** — 9800은 정책·사이트·RF 설정을 프로필로 만들고 태그로 AP에 붙인다.[6]",
+     "**RRM** — 채널(DCA)과 송신 세기(TPC)를 자동으로 고른다.[6][10]",
+     "**고가용성** — 컨트롤러 두 대를 묶어 한 대가 죽어도 이어간다(SSO).[6]",
+     "**다른 회사 장비** — 줄 끝의 'or other'라 다른 회사 컨트롤러 경험도 인정된다.[1]"
+    ]
+   },
+   "how_far": "컨트롤러에서 SSID 하나를 만들고 프로필·태그로 AP에 붙이는 흐름을 설명할 수 있으면 우대 줄을 채웁니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    6,
+    10
+   ],
+   "study": [
+    "c9800-bp",
+    "c9800-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Cisco DNA Center.",
+   "short": "시스코 망 관리 도구(지금 이름 Catalyst Center)를 써 본 경험.",
+   "why": "선임 공고는 같은 줄을 'Cisco Catalyst Center(구 DNA Center)'로 적었습니다.[3] 시스코는 2.3.7 판부터 이름을 바꿨습니다.[9]",
+   "actually": {
+    "items": [
+     "**보증(assurance)** — 단말·망 건강 점수와 문제 원인 후보를 보여 준다.[9]",
+     "**자동화** — 여러 컨트롤러·스위치 설정을 한곳에서 배포한다.[9]",
+     "**AI RRM** — 여러 사이트의 RRM을 중앙에서 조율한다.[10]"
+    ]
+   },
+   "how_far": "우대 줄입니다. 대시보드를 읽고 '이 사이트의 접속 실패가 왜 늘었나'를 찾아 들어갈 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    9,
+    10
+   ],
+   "study": [
+    "catalyst-center"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ekahau wireless products.",
+   "short": "와이파이 설계·측정 도구 에카하우(Ekahau)를 써 본 경험.",
+   "why": "업무의 AP 배치 설계와 현장 측정에 쓰는 도구입니다.[1] 선임 공고는 예측 설계와 검증 측정을 Ekahau(또는 같은 급)로 하고 ECSE 자격을 우대한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**AI Pro** — 도면에 벽·AP를 놓아 신호 지도를 예측하고 측정 데이터를 분석한다.[14]",
+     "**Sidekick 2** — 걸으며 2.4/5/6GHz를 재는 측정 장비.[15]",
+     "**ECSE** — 회사가 운영하는 설계·측정 교육·인증.[16]"
+    ]
+   },
+   "how_far": "유료 도구라 개인이 써 보기 어렵습니다. 무료 체험이나 교육 과정으로 '예측 → 측정 → 비교' 흐름을 한 번 해 보면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "ekahau-ecse"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Network monitoring tools.",
+   "short": "망 상태를 모아 그래프·경보로 보여 주는 감시 도구를 써 본 경험.",
+   "why": "업무의 '무선망 건강 감시'에 쓰는 도구입니다.[1] 선임 공고는 수치를 행동으로 바꾸는 능력을 함께 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**SNMP 수집** — 장비 카운터를 모아 그래프·경보로.[23]",
+     "**벤더 도구** — Catalyst Center 보증 화면.[9]"
+    ]
+   },
+   "how_far": "우대 줄입니다.",
+   "refs": [
+    1,
+    3,
+    9,
+    23
+   ],
+   "study": [
+    "snmp-exporter"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Network documentation.",
+   "short": "망 도면·장비 목록·절차서를 써 본 경험.",
+   "why": "업무의 문서 줄과 같은 내용입니다.[1] 선임 공고는 '무선이 아닌 사람에게 RF와 설계 득실을 설명하는' 글쓰기를 우대로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**도면·목록** — AP 위치도, 장비 목록(NetBox 같은 도구).[24]",
+     "**설명 글** — '왜 여기에 AP를 더 다나'를 시설·보안 담당자가 이해하게 {추론}."
+    ]
+   },
+   "how_far": "우대 줄입니다.",
+   "refs": [
+    1,
+    3,
+    24
+   ],
+   "study": [
+    "netbox"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Linux/Windows system administration.",
+   "short": "리눅스·윈도우 서버를 관리할 줄 아는 것.",
+   "why": "선임 공고는 리눅스 관리와 파이썬 같은 스크립트로 무선 운영을 자동화한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**리눅스** — 감시·자동화 스크립트, 로그 서버 {추론}.",
+     "**윈도우** — 측정 도구가 윈도우 노트북에서 도는 경우가 많다 {추론}.",
+     "**자동화** — 재고·설정·점검·보고를 스크립트로.[3]"
+    ]
+   },
+   "how_far": "우대 줄입니다.",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industry-standard certifications such as CCNA, CCNP, CCIE, or equivalent vendor certifications.",
+   "short": "시스코 CCNA·CCNP·CCIE 같은 네트워크 자격증, 또는 다른 회사의 같은 급 자격증.",
+   "why": "필수가 아니라 우대입니다.[1] 선임 공고는 무선 쪽으로 CWNA·CWSP·CWNE·Ekahau ECSE·CCNP Enterprise(무선)·CCIE Wireless를 꼽았습니다.[3]",
+   "actually": {
+    "items": [
+     "**CCNA** — 시스코 입문 단계, 기초 네트워크 전반.[22]",
+     "**CWNA** — 특정 회사에 묶이지 않는 무선 관리자 자격. 2026-09부터 CWNA-110 시험.[21]",
+     "**ECSE** — Ekahau 설계·측정 자격.[16]"
+    ]
+   },
+   "how_far": "이 자리라면 CCNA로 유선 기초를, CWNA로 무선 기초를 보이는 조합이 자연스럽습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    16,
+    21,
+    22
+   ],
+   "study": [
+    "ccna",
+    "cwna-cert"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "측정 장비를 들고 현장을 걷는 일을 좋아하는 사람[1][3]",
+   "'왜 여기만 느린가'를 숫자로 끝까지 쫓는 사람[3]",
+   "비전문가에게 설계 득실을 글로 설명하는 게 편한 사람[3]",
+   "공장·창고·실외처럼 까다로운 무선 환경을 다뤄 본 사람[3]"
+  ],
+  "hard": [
+   "재택 없이 현장 상주, 연장·주말 근무가 있다[1]",
+   "ITAR 때문에 미국 시민·영주권자 등이 아니면 지원이 어렵다[1][25]",
+   "실외·고소·좁은 공간 작업이 섞인다[3][4]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "천장 12m 하이베이에 작업자 600명이 있습니다. AP를 몇 대, 어디에 두겠어요?",
+   "a": "커버리지·용량 두 기준, -67dBm 셀 두 겹, 지향성 안테나 — 업무 첫 줄.[1][3][8]"
+  },
+  {
+   "q": "신호는 센데 느리다는 신고가 왔습니다. 무엇부터 보나요?",
+   "a": "채널 사용률·같은 채널 이웃 AP·간섭·느린 단말 — 공중 시간.[3]"
+  },
+  {
+   "q": "AP 2,000대를 업무 중단 없이 새 코드로 올리려면?",
+   "a": "N+1 롤링 업그레이드·사이트별 단계·SSO.[6][7][29]"
+  },
+  {
+   "q": "와이파이 대신 CBRS를 쓰겠다고 할 곳은 어디고, 켜기까지 무엇이 필요한가요?",
+   "a": "넓은 실외·이동 장비, SAS 등록·CPI·SIM·코어 연동.[3][11][12]"
+  },
+  {
+   "q": "예측 설계와 측정 결과가 다르게 나왔습니다. 어떻게 하겠어요?",
+   "a": "벽 재질·금속 반사 가정 고치기, 측정 기준으로 보정 — 측정을 설계 변경으로.[3][14][15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · IT Wireless Network Engineer (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8859575002",
+   "kind": "posting",
+   "date": "2026-12-08",
+   "note": "그린하우스 원문(영문) — 업무 8줄·자격 1줄·우대 9줄·추가 조건, 급여 칸 없음. 날짜는 우리 크롤러가 처음 본 날"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · IT Wireless Network Engineer (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8924320002",
+   "kind": "posting",
+   "note": "같은 직함·같은 문구의 멤피스 자리 — 캠퍼스와 '짓고 있는 데이터센터' 무선"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. IT Wireless Network Engineer (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8818989002",
+   "kind": "posting",
+   "note": "같은 직군 선임 — 공장·하이베이·클린룸·발사대·임시 현장 무선, Catalyst 9800·Catalyst Center·ISE·Ekahau·CBRS/사설 5G, Level 3 기본급과 보상·복지 문단"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Sr. IT Wireless Network Engineer (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8831488002",
+   "kind": "posting",
+   "note": "같은 사업장 선임 자리 — 학사 5년+/학위 없이 7년+, 반덴버그·케이프커내버럴 출입 신원조회, 실외·고소 작업"
+  },
+  {
+   "n": 5,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "note": "등록 회사 주소"
+  },
+  {
+   "n": 6,
+   "title": "Cisco · Catalyst 9800 Series Configuration Best Practices",
+   "url": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9800-series-wireless-controllers/guide-c07-743627.html",
+   "kind": "reference",
+   "note": "컨트롤러 설정 모델(프로필·태그), RRM(DCA·TPC), 고가용성(SSO), 업그레이드"
+  },
+  {
+   "n": 7,
+   "title": "Cisco · N+1 Hitless Software Upgrade on Catalyst 9800 (문서 215550)",
+   "url": "https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/215550-hitless-software-upgrade-on-catalyst-980.html",
+   "kind": "reference",
+   "note": "예비 컨트롤러로 AP를 나눠 옮기며 올리는 롤링 업그레이드 — 이웃 AP를 피해 후보를 고른다"
+  },
+  {
+   "n": 8,
+   "title": "Cisco · Wi-Fi Cell Sizing and Overlapping (문서 226331)",
+   "url": "https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/226331-wi-fi-cell-sizing-and-overlapping-with.html",
+   "kind": "reference",
+   "note": "구역 어디서나 -67dBm 이상을 주는 5GHz 셀 둘 이상"
+  },
+  {
+   "n": 9,
+   "title": "Cisco · Catalyst Center Data Sheet (구 DNA Center)",
+   "url": "https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/dna-center/nb-06-dna-center-data-sheet-cte-en.html",
+   "kind": "reference",
+   "note": "이름이 2.3.7 판부터 Catalyst Center로 바뀜, 설계·배포·자동화·보증(assurance)"
+  },
+  {
+   "n": 10,
+   "title": "Cisco · Catalyst Center AI-Enhanced RRM Deployment Guide",
+   "url": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9800-series-wireless-controllers/ai-enhanced-rrm-dg.html",
+   "kind": "reference",
+   "note": "DCA·TPC 같은 RRM 알고리즘을 Catalyst Center가 조율"
+  },
+  {
+   "n": 11,
+   "title": "FCC · 3.5 GHz Band Overview (CBRS)",
+   "url": "https://www.fcc.gov/wireless/bureau-divisions/mobility-division/35-ghz-band/35-ghz-band-overview",
+   "kind": "reference",
+   "note": "3550~3700MHz 공유 대역, 세 등급 사용자, SAS가 자동 조정"
+  },
+  {
+   "n": 12,
+   "title": "eCFR · 47 CFR Part 96 — Citizens Broadband Radio Service",
+   "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-D/part-96",
+   "kind": "reference",
+   "note": "CBRS 규칙 원문 — CBSD 등록·CPI·SAS"
+  },
+  {
+   "n": 13,
+   "title": "OnGo Alliance",
+   "url": "https://ongoalliance.org/",
+   "kind": "reference",
+   "note": "CBRS(OnGo) 장비·사설 LTE/5G 업계 단체"
+  },
+  {
+   "n": 14,
+   "title": "Ekahau · AI Pro",
+   "url": "https://www.ekahau.com/products/ai-pro/",
+   "kind": "reference",
+   "note": "도면 위에 AP를 놓아 보는 예측 설계와 측정 데이터 분석 소프트웨어"
+  },
+  {
+   "n": 15,
+   "title": "Ekahau · Sidekick 2",
+   "url": "https://www.ekahau.com/products/sidekick-2/",
+   "kind": "reference",
+   "note": "2.4/5/6GHz 검증·측정 장비"
+  },
+  {
+   "n": 16,
+   "title": "Ekahau · ECSE Design 교육·인증",
+   "url": "https://www.ekahau.com/training/ecse-design/",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "ITU-R P.525 · Calculation of free-space attenuation",
+   "url": "https://www.itu.int/rec/R-REC-P.525",
+   "kind": "reference",
+   "note": "자유공간 손실 공식"
+  },
+  {
+   "n": 18,
+   "title": "IEEE 802.11 Working Group",
+   "url": "https://www.ieee802.org/11/",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Wi-Fi Alliance · Wi-Fi CERTIFIED 6",
+   "url": "https://www.wi-fi.org/discover-wi-fi/wi-fi-certified-6",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Cisco · 6-GHz Unlicensed Spectrum Regulations and Deployment Options White Paper",
+   "url": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9100ax-access-points/ghz-unlicensed-spectrum-reg-wp.html",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "CWNP · CWNA (Wi-Fi Administration)",
+   "url": "https://www.cwnp.com/certifications/cwna",
+   "kind": "reference",
+   "note": "업체 중립 무선 자격 — 시험 CWNA-110(2026-09), 3년 유효"
+  },
+  {
+   "n": 22,
+   "title": "Cisco · CCNA certification",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Prometheus · snmp_exporter",
+   "url": "https://github.com/prometheus/snmp_exporter",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "NetBox Documentation",
+   "url": "https://netboxlabs.com/docs/netbox/",
+   "kind": "reference",
+   "note": "장비·케이블·위치를 한곳에 두는 기록 도구"
+  },
+  {
+   "n": 25,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "SpaceX 채용 · Network Engineer, AI Infrastructure (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808150002",
+   "kind": "posting",
+   "note": "Level 1·2 기본급"
+  },
+  {
+   "n": 29,
+   "title": "Cisco · Catalyst 9800 N+1 Upgrade with AP Site Filter (문서 222935)",
+   "url": "https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-l-wireless-controller/222935-upgrade-9800-in-n-1-setup-with-ap-site.html",
+   "kind": "reference",
+   "note": "사이트 태그 단위로 AP를 차례로 올리고 안정성을 본 뒤 다음 사이트로"
+  }
+ ],
+ "caveat": "스페이스X IT 무선 팀의 발표·기술 블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 직군 무선 공고들(멤피스 같은 직함, 호손·스타베이스 선임 — 2026-12 그린하우스)이고, 특히 호손 선임 공고가 장비(Catalyst 9800·Catalyst Center·ISE·Ekahau)와 환경(공장·발사대·임시 현장)을 자세히 적어 그것을 '같은 팀이 하는 일'로 썼습니다. 측정 기준·업그레이드 방식·CBRS 규칙은 시스코·FCC·ITU·Ekahau 공개 문서로 '보통 이런 것'을 보였습니다. 스타베이스 무선망의 실제 대수·구조는 공개되지 않았습니다.",
+ "resources": [
+  {
+   "id": "wireless-remodel",
+   "title": "무선 네트워크 리모델링",
+   "by": "이민철 · 에이콘온 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%AC%B4%EC%84%A0%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%20%EB%A6%AC%EB%AA%A8%EB%8D%B8%EB%A7%81",
+   "why": "802.1X와 오픈소스로 기업 무선망을 다시 짜는 과정을 한국어로. 인증 실패 장애와 무선 기초 줄 준비."
+  },
+  {
+   "id": "it-net-intro",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=IT%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A5%BC%20%EC%9C%84%ED%95%9C%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%20%EC%9E%85%EB%AC%B8",
+   "why": "스위칭·라우팅·VLAN 같은 유선 바탕. 자격의 '네트워크 엔지니어링 경력'과 '무선이냐 아니냐' 가르기에 필요."
+  },
+  {
+   "id": "cwna-guide",
+   "title": "CWNA Certified Wireless Network Administrator Study Guide (Exam CWNA-108, 6판)",
+   "by": "David D. Coleman · David A. Westcott · Sybex · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.wiley.com/en-us/CWNA+Certified+Wireless+Network+Administrator+Study+Guide%3A+Exam+CWNA-108%2C+6th+Edition-p-9781119734505",
+   "why": "RF 기초·802.11 매체 접근·설계·측정·장애까지 무선 전반. 'RF 이해' 우대 줄과 설계·측정 업무의 교과서."
+  },
+  {
+   "id": "c9800-bp",
+   "title": "Cisco Catalyst 9800 Series Configuration Best Practices",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9800-series-wireless-controllers/guide-c07-743627.html",
+   "why": "프로필·태그 설정 모델, RRM, 이중화, 업그레이드를 한 문서에. 컨트롤러 우대 줄과 업데이트 업무."
+  },
+  {
+   "id": "c9800-book",
+   "title": "Understanding and Troubleshooting Cisco Catalyst 9800 Series Wireless Controllers",
+   "by": "Cisco Press · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.pearson.com/store/en-us/p/understanding-and-troubleshooting-cisco-catalyst-9800-series-wireless-controllers/P200000002105/9780137492329",
+   "why": "9800 내부 구조와 장애 추적. 큰 무선망 장애 처리 업무에 깊이를 더한다."
+  },
+  {
+   "id": "catalyst-center",
+   "title": "Cisco Catalyst Center Data Sheet",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/dna-center/nb-06-dna-center-data-sheet-cte-en.html",
+   "why": "구 DNA Center가 무엇을 하는지(보증·자동화) 한눈에. DNA Center 우대 줄."
+  },
+  {
+   "id": "ekahau-ecse",
+   "title": "Ekahau ECSE Design",
+   "by": "Ekahau",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.ekahau.com/training/ecse-design/",
+   "why": "예측 설계와 검증 측정을 도구로 직접. AP 배치·측정 업무와 Ekahau 우대 줄."
+  },
+  {
+   "id": "fcc-cbrs",
+   "title": "FCC 3.5 GHz Band Overview (CBRS)",
+   "by": "FCC",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.fcc.gov/wireless/bureau-divisions/mobility-division/35-ghz-band/35-ghz-band-overview",
+   "why": "CBRS의 세 등급·SAS 구조를 규제 기관 설명으로. CBRS 우대 줄의 출발점."
+  },
+  {
+   "id": "cwna-cert",
+   "title": "CWNA (Wi-Fi Administration)",
+   "by": "CWNP",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cwnp.com/certifications/cwna",
+   "why": "업체 중립 무선 자격. 자격증 우대 줄을 무선 쪽으로 채운다."
+  },
+  {
+   "id": "ccna",
+   "title": "CCNA",
+   "by": "Cisco",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "why": "우대 자격증의 첫 단계. 무선 기초도 시험 범위에 있다."
+  },
+  {
+   "id": "snmp-exporter",
+   "title": "prometheus/snmp_exporter",
+   "by": "Prometheus",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/prometheus/snmp_exporter",
+   "why": "장비 카운터를 모아 그래프·경보로. 감시 업무를 집에서 해 보기."
+  },
+  {
+   "id": "netbox",
+   "title": "NetBox Documentation",
+   "by": "NetBox Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://netboxlabs.com/docs/netbox/",
+   "why": "장비·위치·일련번호를 한곳에. 재고 관리와 문서 업무."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "유선 바탕과 무선 기초",
+   "time": "3~4주",
+   "goal": "802.11이 어떻게 채널을 나눠 쓰는지, 신호가 거리·주파수·벽에 따라 얼마나 약해지는지 설명할 수 있다.",
+   "task": "집·학교에서 폰 측정 앱으로 방마다 신호 세기를 재 도면에 적고, 자유공간 손실 계산값과 비교해 벽 하나가 몇 dB를 깎는지 표로 만든다.",
+   "resources": [
+    "it-net-intro",
+    "cwna-guide",
+    "wireless-remodel"
+   ]
+  },
+  {
+   "title": "설계와 측정",
+   "time": "2~3주",
+   "goal": "도면에서 AP 대수·위치를 정하고, 측정으로 빈 곳을 찾아 고칠 안을 낸다.",
+   "task": "가상의 하이베이(120m×100m, 작업자 600명) 도면에 커버리지·용량 두 기준으로 AP 대수를 계산하고 배치도를 그린 뒤, 가정한 측정점 값으로 -67dBm 미만 구역과 고칠 안을 한 쪽 보고서로 쓴다.",
+   "resources": [
+    "ekahau-ecse",
+    "cwna-guide"
+   ]
+  },
+  {
+   "title": "컨트롤러 운영",
+   "time": "2~3주",
+   "goal": "컨트롤러에서 SSID·프로필·태그·RRM·이중화·롤링 업그레이드를 설명할 수 있다.",
+   "task": "9800 모범 사례 문서를 읽고, AP 500대 사이트의 업그레이드 계획서(순서·나눔 비율·되돌리는 법·생산 일정과의 조율)를 쓴다.",
+   "resources": [
+    "c9800-bp",
+    "c9800-book",
+    "catalyst-center"
+   ]
+  },
+  {
+   "title": "CBRS·감시·재고",
+   "time": "2주",
+   "goal": "CBRS의 SAS·CPI 흐름을 말하고, 무선 상태 경보와 예비품 계산을 만든다.",
+   "task": "가상 AP 재고(모델·일련번호·위치)를 NetBox나 CSV로 만들어 예비품 부족을 계산하는 스크립트와, 꺼진 AP 수 경보 규칙을 만든다. CBRS 기지국을 켜기까지의 단계를 한 장 그림으로 그린다.",
+   "resources": [
+    "fcc-cbrs",
+    "netbox",
+    "snmp-exporter"
+   ]
+  },
+  {
+   "title": "자격으로 묶기",
+   "time": "1~2달",
+   "goal": "CCNA·CWNA 중 하나를 딴다.",
+   "task": "시험 범위 표를 위 과제들과 맞대어 비는 칸만 따로 공부한다.",
+   "resources": [
+    "ccna",
+    "cwna-cert"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "스타베이스(텍사스) 공고에는 급여가 없다 — 같은 직군 선임(호손) **Level 3 $155,000~$215,000**, 다른 팀 네트워크 엔지니어 Level 1 **$125,000~** 이 참고선이다",
+  "rows": [
+   {
+    "label": "이 공고 (Starbase, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여 칸이 없다 [1]"
+   },
+   {
+    "label": "같은 직군 Sr. IT Wireless Network Engineer · Level 3 (호손)",
+    "value": "$155,000~$215,000",
+    "amount": 21313,
+    "basis": "공고 · 2026년",
+    "note": "선임 자리(학사+5년)라 이 공고보다 한 단계 위다. 막대는 하한, 1달러 1,375원 가정 [3]"
+   },
+   {
+    "label": "Network Engineer, AI Infrastructure (Starshield) · 호손",
+    "value": "L1 $125,000~$160,000 · L2 $145,000~$195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사 다른 팀 네트워크 엔지니어. 막대는 Level 1 하한 [28]"
+   }
+  ],
+  "how": "텍사스 공고에는 급여 칸이 없고[1], 급여 공개를 요구하는 주(캘리포니아 등)의 공고에만 있다[3][28] {추론}. 수준(Level)과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다[3]. 지역 생활비가 달라 같은 숫자가 아닐 수 있다 {추론}. 회사 공시에 직원 평균 급여가 없어 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "같은 직군 Sr. IT Wireless Network Engineer(호손) 공고의 보상·복리후생 문단이다(2026 게시) [3]. 스타베이스 공고에는 이 문단이 없다 [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [3]."
+ },
+ "location": {
+  "name": "SpaceX 본사 · Starbase (텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "공고 근무지가 Starbase, TX 이고 [1], 주소는 SEC 에 등록된 회사 주소다 [5]. 공고에 건물 주소는 따로 없다."
+ }
+}
