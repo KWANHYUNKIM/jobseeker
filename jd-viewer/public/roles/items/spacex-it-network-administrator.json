@@ -5,7 +5,9 @@
  "team": "IT Networking 팀 · 스타베이스",
  "jobs": [
   "ats-greenhouse:spacex:8859658002",
-  "ats-greenhouse:spacex:8969479002"
+  "ats-greenhouse:spacex:8969479002",
+  "ats-greenhouse:spacex:8960466002",
+  "ats-greenhouse:spacex:8859564002"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -266,6 +268,193 @@
    ]
   },
   {
+   "section": "task",
+   "quote": "Implement, maintain, document, support, and upgrade LAN, WAN, MAN, and WLAN.",
+   "short": "건물 안(LAN)·사업장 사이(WAN)·도시 규모(MAN)·무선(WLAN) 망을 깔고, 지키고, 기록하고, 올리는 일.",
+   "why": "이 팀의 망은 로켓·우주선·위성의 설계·제조·발사와 유인 비행을 받치고, 선임 엔지니어는 그 망을 '안정적이고 다양하게' 유지하는 팀의 일원이라고 공고가 적었습니다.[39]",
+   "actually": {
+    "items": [
+     "**LAN** — 한 건물·캠퍼스 안의 유선망. 층별 스위치와 코어를 잇는다.[39]",
+     "**WAN** — 멀리 떨어진 사업장끼리 잇는 망. 통신사 회선이나 인터넷 위 터널을 쓴다 {추론}.",
+     "**MAN** — 한 도시·지역 안의 여러 건물을 잇는 망. 광회선을 직접 깔거나 통신사의 메트로 이더넷을 빌린다.[51] {추론}",
+     "**WLAN** — 무선망. AP와 무선 컨트롤러로 이룬다.[13]",
+     "**업그레이드** — 장비 운영체제를 올리고 낡은 장비를 바꾼다. 정비 창을 잡아 끊김을 줄인다 {추론}."
+    ]
+   },
+   "how_far": "관리자 공고는 같은 일을 설치·운영 위주로 적었고[1], 선임은 다섯 가지 망을 **모두** 맡는다는 점이 다릅니다.[39] 처음부터 넷을 다 깊게 알 필요는 없고, **망이 어디서 어디로 이어지는지 한 장 그림으로 설명할 수 있는** 것이 출발선입니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    39,
+    51
+   ],
+   "study": [
+    "it-net-intro",
+    "ccnp-ent"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Install, configure, and support campus and data center networks.",
+   "short": "사무·공장 캠퍼스 망과 데이터센터 망의 장비를 달고 설정하고 계속 돌보는 일.",
+   "why": "이 자리는 캠퍼스와 데이터센터 기반을 넓히고, **짓고 있는 데이터센터**까지 이중화된 설계 기준으로 지원한다고 적었습니다.[39] 같은 직함의 호손 공고도 똑같은 줄을 둡니다.[7]",
+   "actually": {
+    "items": [
+     "**캠퍼스** — 사용자 PC·전화·AP가 붙는 층별 액세스 스위치 → 집선 → 코어.[1]",
+     "**데이터센터** — 서버 랙마다 스위치(ToR)를 두고 위 스위치들과 여러 갈래로 잇는다. 큰 곳은 그 사이를 BGP로 돈다.[43]",
+     "**이중화** — 링크·장비를 둘씩 두어 하나가 죽어도 흐르게 한다.[39]",
+     "**설정** — 표준 설정 틀에 장비별 값(이름·주소·VLAN)을 채운다 {추론}."
+    ]
+   },
+   "how_far": "관리자 공고의 '하드웨어 구매·설치' 줄과 겹치지만[1], 선임은 **설계 기준에 맞는지 판단하고 새 데이터센터 구축에 붙는** 쪽입니다.[39] {추론}",
+   "refs": [
+    1,
+    7,
+    39,
+    43
+   ],
+   "study": [
+    "ccnp-ent",
+    "rfc7938"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Troubleshoot wired and wireless networking issues.",
+   "short": "유선·무선이 안 되거나 느린 문제를 원인까지 좁혀 고치는 일.",
+   "why": "공고 머리말이 '장애를 막도록 문제를 해결하는' 사람을 찾는다고 적었습니다.[39]",
+   "actually": {
+    "items": [
+     "**유선** — 링크 → VLAN·MAC → 주소·경로 → 이름·앱 순서로 아래층부터 좁힌다.[24] {추론}",
+     "**무선** — 신호 세기·간섭·채널 겹침·로밍 실패를 본다. 무선 컨트롤러가 기기마다 기록을 남긴다.[13]",
+     "**접속 인증** — 꽂았는데 안 되면 802.1X 인증 실패부터 본다.[14] {추론}",
+     "**기록** — 증상·원인·조치를 티켓에 남긴다.[39]"
+    ]
+   },
+   "how_far": "관리자가 1차로 막히면 넘기는 곳이 선임입니다 {추론}. 선임은 **패킷 캡처·컨트롤러 기록으로 원인을 증명하고, 같은 장애가 다시 안 나게 표준을 고치는** 데까지 갑니다.[7] {추론}",
+   "refs": [
+    7,
+    13,
+    14,
+    24,
+    39
+   ],
+   "study": [
+    "it-net-intro",
+    "cisco-rf-ref"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, implement, and troubleshoot large and complex wireless networks.",
+   "short": "공장·격납고처럼 크고 까다로운 공간의 무선망을 그려서 깔고 고치는 일.",
+   "why": "호손의 같은 직함 공고는 '넓은 무선망'을 따로 적었고[7], 무선 전담 선임 공고도 있습니다.[8] 금속 구조물이 많은 제조 현장은 전파가 반사·차단되기 쉽습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계** — 필요한 기기 수·속도로 AP 수와 자리를 정하고 측정으로 확인한다.[12]",
+     "**채널·출력** — 이웃 AP끼리 채널이 겹치지 않게 나눈다.[13]",
+     "**로밍** — 이동하는 사람·장비가 끊기지 않고 AP를 옮겨 붙게 한다.[13]",
+     "**큰 규모** — AP 수백 대를 컨트롤러로 묶어 한꺼번에 설정한다 {추론}."
+    ]
+   },
+   "how_far": "관리자 공고는 '음영을 찾아 메우는' 측정 일이었고[1], 선임은 **처음부터 설계를 그리고 결과를 책임지는** 쪽입니다.[39] {추론} 무선 측정을 한 번 이상 직접 해 본 경험이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    12,
+    13,
+    39
+   ],
+   "study": [
+    "cisco-survey",
+    "cisco-rf-ref"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support network access control (NAC) using 802.1X.",
+   "short": "기기를 꽂으면 먼저 인증을 받아야 포트가 열리는 802.1X 접속 통제를 돌보는 일.",
+   "why": "호손 선임 공고는 이 일을 'NAC 도입 지원'이라고 적었습니다.[7] 수출 통제(ITAR) 대상 기술 자료를 다루는 회사입니다.[33]",
+   "actually": {
+    "items": [
+     "**세 역할** — 기기(신청자) · 스위치·AP(인증자) · 인증 서버. 표준은 IEEE 802.1X.[14]",
+     "**오가는 말** — 기기와 스위치 사이는 EAP, 스위치와 인증 서버 사이는 RADIUS로 묻고 답한다.[42][41]",
+     "**정책** — 인증 서버(시스코 ISE 등)가 누구·어떤 기기인지 보고 VLAN을 정해 준다.[15]",
+     "**예외 기기** — 802.1X를 못 하는 프린터·장비는 MAC 주소로 따로 허용한다 {추론}."
+    ]
+   },
+   "how_far": "관리자 줄은 '포트에 정책을 걸고 막힌 사용자를 푼다'였습니다.[1] 선임은 **인증 서버 정책과 스위치 설정을 같이 보고, 도입 범위를 넓히는** 쪽입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    14,
+    15,
+    33,
+    41,
+    42
+   ],
+   "study": [
+    "cisco-port-sec",
+    "ccnp-ent"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop network automation tools to support the enterprise network.",
+   "short": "스위치 설정·백업·업데이트처럼 손으로 하던 일을 코드로 바꾸는 도구를 만드는 일.",
+   "why": "같은 팀의 자동화 엔지니어 공고는 그 도구를 '스위치 설정, 설정 백업, 소프트웨어 업데이트, 로그, 감시·경보'용이라고 적었습니다.[4] 이 공고도 이 줄을 주요 업무에 넣었습니다.[39]",
+   "actually": {
+    "items": [
+     "**설정 백업** — 밤마다 모든 장비 설정을 받아 저장소에 넣고, 바뀐 줄만 본다.[4]",
+     "**표준 설정 배포** — 장비 목록과 틀로 설정을 만들어 SSH로 넣는다. Netmiko·Ansible 같은 도구를 쓴다.[47][37]",
+     "**일괄 업데이트** — 장비 운영체제를 정해진 순서로 올리고 확인한다.[4]",
+     "**점검** — 표준과 다른 장비를 찾아 알린다 {추론}."
+    ]
+   },
+   "how_far": "전담 자동화 엔지니어가 따로 있으므로[4], 이 자리는 **자기 일을 줄이는 스크립트를 쓰고, 큰 도구는 자동화 팀과 같이 만드는** 수준이면 됩니다 {추론}.",
+   "examples": [
+    {
+     "title": "설정 백업에서 바뀐 줄만 보기",
+     "body": "어젯밤 백업과 지금 설정을 줄 단위로 비교합니다. 포트 한 곳의 VLAN이 바뀐 것을 잡아냅니다. 장비 이름·VLAN 번호는 가상입니다 {추론}.\n\n출력(직접 돌림):\n--- backup\n+++ running\n@@ -2 +2 @@\n- switchport access vlan 110\n+ switchport access vlan 999",
+     "lang": "python",
+     "code": "import difflib\nbackup = [\"interface Gi1/0/5\", \" switchport access vlan 110\", \" authentication port-control auto\"]\nrunning = [\"interface Gi1/0/5\", \" switchport access vlan 999\", \" authentication port-control auto\"]\nfor d in difflib.unified_diff(backup, running, \"backup\", \"running\", lineterm=\"\", n=0):\n    print(d)"
+    }
+   ],
+   "refs": [
+    4,
+    37,
+    39,
+    47
+   ],
+   "study": [
+    "ansible-network",
+    "netmiko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create and maintain documentation of the networks.",
+   "short": "망 구성도·설계 기준·절차서를 만들고, 바뀔 때마다 고쳐 두는 일.",
+   "why": "공고 머리말이 '티켓 시스템에 일을 기록할 줄 아는' 사람을 원한다고 적었고, 우대 줄에도 '망 문서화'가 있습니다.[39]",
+   "actually": {
+    "items": [
+     "**구성도** — 사업장·데이터센터·회선을 한 장으로.",
+     "**설계 기준** — 선임은 장비 모델·이중화·주소 체계 같은 표준을 글로 남긴다. 호손 공고는 '망 정책과 표준을 만들고 지키게 하라'고 적었다.[7]",
+     "**기록 시스템** — 장비·포트·주소를 NetBox 같은 곳에 두면 자동화가 그것을 읽는다.[29] {추론}"
+    ]
+   },
+   "how_far": "다른 엔지니어가 문서만 보고 같은 결과를 낼 수 있으면 충분합니다 {추론}. 선임은 거기에 **표준 문서**가 더해집니다.[7]",
+   "refs": [
+    7,
+    29,
+    39
+   ],
+   "study": [
+    "netbox"
+   ]
+  },
+  {
    "section": "qualification",
    "quote": "High school diploma or equivalency certificate.",
    "short": "고등학교 졸업(또는 검정고시 같은 동등 자격)이면 된다는 학력 조건.",
@@ -344,6 +533,22 @@
     36,
     6,
     1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to work extended hours and weekends as needed.",
+   "short": "필요하면 연장·주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "같은 팀 공고들에 모두 있는 조건이고[7][1], 정비 창과 데이터센터 구축 일정이 평일 낮에만 있지 않아서입니다 {추론}.",
+   "actually": {
+    "items": [
+     "정비 창·큰 장애·데이터센터 개통 때 몰린다 {추론}."
+    ]
+   },
+   "how_far": "조건 줄입니다.",
+   "refs": [
+    1,
+    7
    ]
   },
   {
@@ -486,6 +691,30 @@
   },
   {
    "section": "preference",
+   "quote": "Network Access Control (NAC) using 802.1X.",
+   "short": "802.1X로 접속을 통제해 본 경험이 있으면 좋다는 줄.",
+   "why": "주요 업무에 같은 일이 있어서입니다.[39]",
+   "actually": {
+    "items": [
+     "**경험의 증거** — 인증 서버 정책을 짜 보고, 스위치 포트에 802.1X를 걸고, 인증 실패를 기록으로 풀어 본 일.[14][15] {추론}",
+     "**원리** — EAP와 RADIUS가 어떻게 오가는지 그림으로 설명할 수 있으면 면접에 쓸 수 있다.[42][41] {추론}"
+    ]
+   },
+   "how_far": "도입 프로젝트에 한 번 참여해 본 수준이면 충분한 신호입니다 {추론}.",
+   "refs": [
+    14,
+    15,
+    39,
+    41,
+    42
+   ],
+   "study": [
+    "cisco-port-sec",
+    "ccnp-ent"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Wave Division Multiplexing and fiber optics.",
    "short": "광섬유 한 가닥에 여러 파장을 실어 회선을 늘리는 WDM과 광케이블 지식.",
    "why": "넓은 부지에서 건물·통신실을 잇는 데 광섬유가 쓰이고, 가닥이 모자라면 파장으로 늘립니다.[25] 같은 회사 발사장 인프라 공고는 광·구리 케이블이 극한 환경을 견뎌야 한다고 적었습니다.[5]",
@@ -553,6 +782,38 @@
    "study": [
     "it-net-intro",
     "ccna"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "BGP routing.",
+   "short": "망과 망 사이에서 길을 주고받는 BGP를 다뤄 본 경험이 있으면 좋다는 줄.",
+   "why": "사업장끼리, 그리고 인터넷 회선과 이을 때 쓰는 표준 경로 프로토콜이고[40], 큰 데이터센터 안에서도 씁니다.[43] 호손 선임 공고에도 같은 줄이 있습니다.[7]",
+   "actually": {
+    "items": [
+     "**하는 일** — 이웃 라우터와 '나에게 이 주소 묶음이 있다'를 주고받는다.[40]",
+     "**길 고르기** — 같은 목적지로 길이 여럿이면 속성(우선도·거쳐 가는 망 수 등)을 차례로 비교해 하나를 쓴다.[40]",
+     "**데이터센터** — 스위치마다 BGP를 켜 단순하고 장애가 잘 갈리는 구조를 만든다.[43]",
+     "**흔한 일** — 회선 둘 중 하나를 주로 쓰게 하거나, 잘못 퍼지는 경로를 걸러 낸다 {추론}."
+    ]
+   },
+   "how_far": "이웃을 맺고, 경로를 받고, **왜 그 길이 골라졌는지 설명할 수 있으면** 실무 출발선입니다 {추론}.",
+   "examples": [
+    {
+     "title": "BGP 길 고르기 — 아주 줄인 판",
+     "body": "실제 규칙은 단계가 더 많습니다.[40] 여기서는 앞의 두 가지(우선도가 높은 것 → 거쳐 가는 망이 적은 것)만 흉내 냅니다. 회선 이름·번호는 가상입니다 {추론}.\n\n출력(직접 돌림):\nISP-B 선택 (local_pref 100 , AS 경로 2 개)",
+     "lang": "python",
+     "code": "routes = [\n    {\"via\": \"ISP-A\", \"local_pref\": 100, \"as_path\": [64500, 3356, 15169]},\n    {\"via\": \"ISP-B\", \"local_pref\": 100, \"as_path\": [64501, 15169]},\n    {\"via\": \"ISP-C\", \"local_pref\": 90, \"as_path\": [15169]},\n]\nbest = sorted(routes, key=lambda r: (-r[\"local_pref\"], len(r[\"as_path\"])))[0]\nprint(best[\"via\"], \"선택 (local_pref\", best[\"local_pref\"], \", AS 경로\", len(best[\"as_path\"]), \"개)\")"
+    }
+   ],
+   "refs": [
+    7,
+    40,
+    43
+   ],
+   "study": [
+    "rfc4271",
+    "rfc7938"
    ]
   },
   {
@@ -658,6 +919,128 @@
   },
   {
    "section": "preference",
+   "quote": "Python and Python-based development frameworks.",
+   "short": "파이썬과 그 위의 도구(장비 접속·웹·테스트 라이브러리)를 쓸 줄 알면 좋다는 줄.",
+   "why": "같은 팀 자동화 공고가 '손으로 하던 망 작업을 파이썬 스크립트로 바꾸라'고 적었고[4], 호손 선임 공고는 '파이썬 스크립트 경험'을 우대했습니다.[7]",
+   "actually": {
+    "items": [
+     "**장비 접속** — Netmiko 같은 라이브러리로 SSH에 붙어 명령을 넣고 결과를 읽는다.[47]",
+     "**자료 다루기** — 장비 목록·설정을 읽고 쓰고 비교한다 {추론}.",
+     "**작은 웹·API** — 도구를 다른 사람이 쓰게 화면이나 API로 내놓는다 {추론}."
+    ]
+   },
+   "how_far": "**스크립트 하나로 장비 수십 대의 정보를 모아 표로 내놓을 수 있으면** 충분한 출발선입니다 {추론}.",
+   "refs": [
+    4,
+    7,
+    47
+   ],
+   "study": [
+    "netmiko",
+    "ansible-network"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Source control tools such as Git or Subversion.",
+   "short": "코드와 설정의 바뀐 이력을 남기는 Git·Subversion을 쓸 줄 알면 좋다는 줄.",
+   "why": "자동화 공고에도 같은 줄이 있습니다.[4] 스크립트·설정 틀을 여럿이 고치려면 누가 무엇을 왜 바꿨는지 남아야 합니다.[44]",
+   "actually": {
+    "items": [
+     "**Git** — 각자 사본에서 고치고 합친다. 바꾼 이유를 커밋에 적는다.[44]",
+     "**Subversion** — 중앙 저장소 하나에 올리는 예전 방식.[50]",
+     "**망에서 쓰는 곳** — 설정 백업을 저장소에 넣으면 '언제 무엇이 바뀌었나'가 이력으로 남는다 {추론}."
+    ]
+   },
+   "how_far": "가지 만들기·합치기·되돌리기를 혼자 할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    4,
+    44,
+    50
+   ],
+   "study": [
+    "pro-git"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Infrastructure as code for managing fleets of network devices and servers.",
+   "short": "장비·서버 수백 대의 설정을 손이 아니라 코드 파일로 정의해 관리해 본 경험이 있으면 좋다는 줄.",
+   "why": "자동화 공고는 '수백~수천 대의 망 자산을 자동화된 환경에서 관리'를 우대했습니다.[4]",
+   "actually": {
+    "items": [
+     "**원칙** — 원하는 상태를 파일로 적고, 도구가 장비를 그 상태로 맞춘다.[45][37]",
+     "**원천 자료** — 장비 목록·주소를 한곳(NetBox 등)에 두고 설정을 거기서 만든다.[29] {추론}",
+     "**검토** — 설정 변경도 코드처럼 저장소에서 검토받고 넣는다 {추론}."
+    ]
+   },
+   "how_far": "**표준 틀 하나에서 장비별 설정을 만들어 내고, 그 결과를 저장소로 관리해 본** 경험이면 충분한 신호입니다 {추론}.",
+   "examples": [
+    {
+     "title": "표준 틀 하나로 장비 여러 대의 설정 만들기",
+     "body": "장비 목록만 바꾸면 설정이 따라 나옵니다. 실제로는 Jinja2 틀과 Ansible을 쓰는 경우가 많습니다.[37] 이름·VLAN은 가상입니다 {추론}.\n\n출력(직접 돌림):\nsb-idf1-sw1 -> hostname sb-idf1-sw1 | snmp-server location Starbase IDF1 | vlan 110 |  name USERS\nsb-idf2-sw1 -> hostname sb-idf2-sw1 | snmp-server location Starbase IDF2 | vlan 120 |  name USERS",
+     "lang": "python",
+     "code": "std = [\"hostname {name}\", \"snmp-server location {site}\", \"vlan {user_vlan}\", \" name USERS\"]\nfleet = [\n    {\"name\": \"sb-idf1-sw1\", \"site\": \"Starbase IDF1\", \"user_vlan\": 110},\n    {\"name\": \"sb-idf2-sw1\", \"site\": \"Starbase IDF2\", \"user_vlan\": 120},\n]\nfor sw in fleet:\n    print(sw[\"name\"], \"->\", \" | \".join(line.format(**sw) for line in std))"
+    }
+   ],
+   "refs": [
+    4,
+    29,
+    37,
+    45
+   ],
+   "study": [
+    "ansible-network",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Build systems and package management tools.",
+   "short": "만든 도구를 묶어 배포하는 빌드·패키지 관리 도구를 쓸 줄 알면 좋다는 줄.",
+   "why": "자동화 공고는 엔지니어 팀이 쓰는 도구의 '기술 제품 책임자' 역할을 적었습니다.[4] 여럿이 쓰는 도구는 설치·버전이 맞아야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**패키지** — 파이썬 도구를 버전을 매겨 묶고, 필요한 라이브러리를 함께 적는다.[52]",
+     "**서버 쪽** — 리눅스 패키지 관리자로 감시 도구·에이전트를 설치한다 {추론}.",
+     "**빌드** — 저장소에 올리면 검사·묶기가 자동으로 돈다 {추론}."
+    ]
+   },
+   "how_far": "자기 스크립트를 **다른 사람이 같은 버전으로 설치해 돌릴 수 있게** 만들 줄 알면 됩니다 {추론}.",
+   "refs": [
+    4,
+    52
+   ],
+   "study": [
+    "pypa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Terraform, Ansible, Puppet, or other automation frameworks.",
+   "short": "Terraform·Ansible·Puppet 같은 자동화 도구 중 하나를 다뤄 본 경험이 있으면 좋다는 줄.",
+   "why": "자동화 공고는 Puppet·Ansible을 이름으로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**Ansible** — 에이전트 없이 SSH로 장비에 붙어 정해진 작업을 돌린다. 망 장비 모듈이 많다.[37]",
+     "**Puppet** — 서버에 에이전트를 두고 원하는 상태를 계속 맞춘다.[46]",
+     "**Terraform** — 원하는 기반 자원을 파일로 적고 바뀔 내용을 먼저 보여 준 뒤 적용한다.[45]"
+    ]
+   },
+   "how_far": "셋 다가 아니라 **하나를 실제 장비(또는 가상 장비)에 써 본** 경험이 신호입니다 {추론}. 망 쪽은 Ansible이 가장 흔합니다 {추론}.",
+   "refs": [
+    4,
+    37,
+    45,
+    46
+   ],
+   "study": [
+    "ansible-network",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Industry-standard certifications such as CCNA, CCNP, JNCIA, JNCIS, or JNCIP.",
    "short": "시스코(CCNA·CCNP)·주니퍼(JNCIA·JNCIS·JNCIP) 네트워크 자격증.",
    "why": "학위 대신 경력을 보는 자리라 실력을 객관적으로 보이는 방법이 됩니다 {추론}. 필수가 아니라 우대입니다.[1]",
@@ -700,6 +1083,32 @@
    ],
    "study": [
     "ccna",
+    "jncis"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industry-standard certifications such as CCNP, CCIE, JNCIP, or JNCIE.",
+   "short": "시스코 CCNP·CCIE, 주니퍼 JNCIP·JNCIE 같은 상위 자격증이 있으면 좋다는 줄.",
+   "why": "관리자 공고는 입문급(CCNA·JNCIA)부터 적었고[1], 선임 공고는 전문가급부터 적었습니다.[39][7]",
+   "actually": {
+    "items": [
+     "**CCNP Enterprise** — 시스코 캠퍼스·라우팅 전문가급.[38]",
+     "**CCIE** — 시스코 최고 단계. 필기와 긴 실기를 본다 {추론}.",
+     "**JNCIP-ENT · JNCIE-ENT** — 주니퍼 기업망 전문가급과 최고 단계.[48][49]"
+    ]
+   },
+   "how_far": "우대일 뿐 필수는 아닙니다.[39] 5년 넘는 실무가 기본 조건이라[39], 자격증은 **경력을 이론으로 다진 증거**로 봅니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    38,
+    39,
+    48,
+    49
+   ],
+   "study": [
+    "ccnp-ent",
     "jncis"
    ]
   }
@@ -987,6 +1396,92 @@
    "title": "Cisco · CCNP Enterprise certification",
    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html",
    "kind": "reference"
+  },
+  {
+   "title": "SpaceX 채용 · Sr. IT Network Engineer (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8859564002",
+   "n": 39,
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "그린하우스 원문(영문) — 업무 8줄·자격 1줄+조건·우대 17줄, 급여 문단 없음. 날짜는 우리 크롤러가 처음 본 날"
+  },
+  {
+   "title": "RFC 4271 · A Border Gateway Protocol 4 (BGP-4)",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271",
+   "n": 40,
+   "kind": "reference"
+  },
+  {
+   "title": "RFC 2865 · Remote Authentication Dial In User Service (RADIUS)",
+   "url": "https://www.rfc-editor.org/rfc/rfc2865",
+   "n": 41,
+   "kind": "reference"
+  },
+  {
+   "title": "RFC 3748 · Extensible Authentication Protocol (EAP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc3748",
+   "n": 42,
+   "kind": "reference"
+  },
+  {
+   "title": "RFC 7938 · Use of BGP for Routing in Large-Scale Data Centers",
+   "url": "https://www.rfc-editor.org/rfc/rfc7938",
+   "n": 43,
+   "kind": "reference"
+  },
+  {
+   "title": "Pro Git (한국어판) · Scott Chacon, Ben Straub",
+   "url": "https://git-scm.com/book/ko/v2",
+   "n": 44,
+   "kind": "reference"
+  },
+  {
+   "title": "HashiCorp · Terraform Documentation",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "n": 45,
+   "kind": "reference"
+  },
+  {
+   "title": "Puppet Documentation",
+   "url": "https://www.puppet.com/docs/puppet/latest/puppet_index.html",
+   "n": 46,
+   "kind": "reference"
+  },
+  {
+   "title": "Netmiko Documentation",
+   "url": "https://ktbyers.github.io/netmiko/",
+   "n": 47,
+   "kind": "reference"
+  },
+  {
+   "title": "Juniper · JNCIP-ENT certification",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncip-ent.html",
+   "n": 48,
+   "kind": "reference"
+  },
+  {
+   "title": "Juniper · JNCIE-ENT certification",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncie-ent.html",
+   "n": 49,
+   "kind": "reference"
+  },
+  {
+   "title": "Apache Subversion",
+   "url": "https://subversion.apache.org/",
+   "n": 50,
+   "kind": "reference"
+  },
+  {
+   "title": "MEF (Metro Ethernet Forum)",
+   "url": "https://www.mef.net/",
+   "n": 51,
+   "kind": "reference"
+  },
+  {
+   "title": "Python Packaging User Guide",
+   "url": "https://packaging.python.org/en/latest/",
+   "n": 52,
+   "kind": "reference"
   }
  ],
  "caveat": "스페이스X IT 네트워크 팀의 발표·기술 블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 팀·같은 사업장의 네트워크 공고들(2026-12 그린하우스 — 특히 업무 줄이 같은 IT Network Engineer 공고)이고, 무선 측정·NAC·포트 보안·통신실·DHCP 같은 구체적 방법은 시스코 공식 문서·IEEE·IETF RFC·TIA·FOA 공개 문서로 '보통 이런 것'을 보였습니다. 스타베이스 망의 실제 구조·장비 구성은 공개되지 않았습니다.",
@@ -1133,6 +1628,83 @@
    "level": "실무",
    "url": "https://docs.ansible.com/ansible/latest/network/getting_started/index.html",
    "why": "에이전트 없이 SSH로 스위치 여러 대에 같은 설정을 넣는 첫걸음. '감시·자동화 도구' 우대 줄의 자동화 쪽."
+  },
+  {
+   "id": "pro-git",
+   "title": "Pro Git (2판, 한국어 번역)",
+   "by": "Scott Chacon, Ben Straub",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://git-scm.com/book/ko/v2",
+   "why": "가지·합치기·되돌리기까지. 'Git 또는 Subversion' 우대 줄과 설정 백업 이력에."
+  },
+  {
+   "id": "rfc4271",
+   "title": "RFC 4271 · BGP-4",
+   "by": "IETF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271",
+   "why": "BGP 이웃 맺기와 경로 고르기 규칙의 원문. 'BGP routing' 우대 줄."
+  },
+  {
+   "id": "rfc7938",
+   "title": "RFC 7938 · Use of BGP for Routing in Large-Scale Data Centers",
+   "by": "IETF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.rfc-editor.org/rfc/rfc7938",
+   "why": "데이터센터 안을 BGP로 도는 구조. 데이터센터 망 설치·지원 줄."
+  },
+  {
+   "id": "netmiko",
+   "title": "Netmiko",
+   "by": "Kirk Byers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ktbyers.github.io/netmiko/",
+   "why": "파이썬으로 스위치에 SSH로 붙어 명령을 넣는 라이브러리. 자동화 도구·파이썬 줄."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform Documentation",
+   "by": "HashiCorp",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "why": "원하는 상태를 파일로 적고 바뀔 내용을 먼저 보는 IaC 흐름. IaC·자동화 도구 줄."
+  },
+  {
+   "id": "pypa",
+   "title": "Python Packaging User Guide",
+   "by": "Python Packaging Authority",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://packaging.python.org/en/latest/",
+   "why": "파이썬 도구를 버전 매겨 묶고 배포하는 법. 빌드·패키지 관리 줄."
+  },
+  {
+   "id": "ccnp-ent",
+   "title": "CCNP Enterprise",
+   "by": "Cisco",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html",
+   "why": "캠퍼스·무선·라우팅을 전문가급으로. 선임 공고의 CCNP 우대 줄과 LAN·WAN·WLAN 업무에."
   }
  ],
  "study_path": [
@@ -1185,7 +1757,10 @@
    "task": "snmp_exporter로 실습 장비의 포트 상태를 모아 '포트 꺼짐' 경보를 건 뒤, 일부러 포트를 끄고 경보 → 조치 → 한 쪽 장애 기록까지 해 본다.",
    "resources": [
     "snmp-exporter",
-    "sre-book"
+    "sre-book",
+    "ansible-network",
+    "netmiko",
+    "pro-git"
    ]
   }
  ],
