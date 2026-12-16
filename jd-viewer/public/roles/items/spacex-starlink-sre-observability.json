@@ -6,7 +6,8 @@
   "jobs": [
     "ats-greenhouse:spacex:8959037002",
     "ats-greenhouse:spacex:8886620002",
-    "ats-greenhouse:spacex:8966178002"
+    "ats-greenhouse:spacex:8966178002",
+    "ats-greenhouse:spacex:8966191002"
   ],
   "researched_at": "2026-12-16",
   "tldr": {
@@ -487,6 +488,25 @@
     },
     {
       "section": "qualification",
+      "quote": "Bachelor's degree in computer science, engineering, math, or scientific discipline and 5 years of software development experience; OR 7+ years of professional experience building software with Infrastructure engineer or site reliability or DevOps in lieu of a degree",
+      "short": "컴퓨터·공학·수학·과학 학사 + 소프트웨어 개발 경력 5년, 또는 학위 없이 인프라·SRE·DevOps 로 소프트웨어를 만든 경력 7년.",
+      "why": "선임(Sr.) 자리라 기존 풀이 공고(학사 + 운영 경력 1년)보다 문턱이 높습니다.[1][55] 같은 레드먼드의 선임 인프라 SRE 공고도 학사 + 5년이었습니다.[6] 학위를 경력 2년으로 바꿀 수 있는 틀은 같습니다.[1][55]",
+      "actually": {
+        "items": [
+          "학위가 있으면 '소프트웨어 개발' 경력 5년, 학위가 없으면 '인프라·SRE·DevOps 로 소프트웨어를 만든' 경력 7년 — 두 길이 요구하는 경력의 종류가 다르다.[55]",
+          "전공 목록이 기존 공고와 다르다 — '정보시스템/IT'가 빠지고 수학·과학이 들어갔다.[1][55]",
+          "공고의 급여는 Level 3 하나만 적혀 있다.[55]"
+        ]
+      },
+      "how_far": "넘어야 하는 최소선입니다.[55] 신입·주니어 자리는 아닙니다.",
+      "refs": [
+        1,
+        6,
+        55
+      ]
+    },
+    {
+      "section": "qualification",
       "quote": "1+ years of professional experience with Linux operating systems",
       "short": "일로 리눅스 서버를 1년 넘게 다뤄 봤어야 한다.",
       "why": "온프레미스 서버와 쿠버네티스 노드는 리눅스 위에서 돕니다.[1][30] 우대사항에도 리눅스 부팅·설정이 따로 있습니다.[1]",
@@ -953,6 +973,28 @@
     },
     {
       "section": "preference",
+      "quote": "5+ years of rigorous experience with Infrastructure or site reliability or DevOps",
+      "short": "인프라·SRE·DevOps 일을 5년 넘게 제대로 해 봤으면 좋다.",
+      "why": "필수 요건의 5년은 '소프트웨어 개발' 경력인데, 우대는 그 시간이 운영 쪽이었기를 바랍니다.[55] 페타바이트 규모 베어메탈 클러스터와 여러 데이터센터 이중화를 맡는 선임(Sr.) 자리입니다.[55] 이런 일은 큰 장애를 여러 번 겪어 본 사람이 유리합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**'rigorous'** 는 숫자로 잴 수 없는 말이다 — 면접에서 직접 겪은 장애·당직·사후 보고서로 확인할 가능성이 크다 {추론}.",
+          "**사후 보고서** — 구글 SRE 책은 사람을 탓하지 않고 원인과 고칠 일을 남기는 사후 보고서를 핵심 문화로 둔다.[39]",
+          "**당직** — 같은 책은 당직의 부담을 줄이는 것(한 번에 받는 경보 수, 쉬는 시간)까지 SRE 일로 본다.[13]"
+        ]
+      },
+      "how_far": "우대입니다.[55] 연차보다 **내가 맡았던 시스템의 규모·겪은 장애·고친 것**을 숫자로 말할 수 있는지가 중요합니다 {추론}.",
+      "refs": [
+        13,
+        39,
+        55
+      ],
+      "study": [
+        "sre-book"
+      ]
+    },
+    {
+      "section": "preference",
       "quote": "Experience with Kubernetes and Istio for on-premise deployment",
       "short": "회사 자체 서버에 쿠버네티스를 깔고, 그 위에 Istio(서비스 사이 통신 관리)를 붙여 배포해 봤으면 좋다.",
       "why": "같은 조직이 온프레미스 쿠버네티스 클러스터를 자동으로 깔고 운영합니다.[2] Istio 는 앱 코드를 거의 안 고치고 서비스 사이 통신에 암호화(mTLS)·트래픽 나누기·지표를 붙이는 서비스 메시(service mesh)입니다.[42]",
@@ -975,6 +1017,38 @@
       "study": [
         "istio-docs",
         "k8s-docs"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with in-stream, data processing and analytics using open source platforms such as Apache Kafka, Spark, HBase, HDFS, Flink",
+      "short": "Kafka·Spark·Flink·HBase·HDFS 같은 오픈소스로, 흘러드는 데이터를 실시간 처리·분석해 봤으면 좋다.",
+      "why": "Starlink 관측 쪽은 위성·단말·게이트웨이에서 쏟아지는 측정값을 받습니다.[4][7] 이 다섯 도구는 공고가 예로 든 것이고, SpaceX 가 어느 것을 어떻게 쓰는지는 공개되지 않았습니다.[55] 인프라 자리라서 이 줄은 '데이터를 분석하는 사람'보다 '이 클러스터를 깔고 지키는 사람' 쪽일 가능성이 큽니다 {추론}.",
+      "actually": {
+        "intro": "도구마다 맡는 자리가 다릅니다(공식 문서 기준의 일반적인 모습입니다).",
+        "items": [
+          "**Kafka** — 데이터를 토픽·파티션 단위의 로그로 디스크에 쌓고, 파티션 복제본을 여러 브로커에 둔다. 순서는 한 파티션 안에서만 보장된다.[56]",
+          "**Spark Structured Streaming** — 흘러드는 데이터를 계속 늘어나는 표로 보고, 같은 질의를 작은 묶음(마이크로배치)마다 반복해 돌린다.[57]",
+          "**Flink** — 한 건씩 흘려 처리하면서 중간 상태(집계 값 등)를 들고 있고, 체크포인트로 장애 뒤 그 지점부터 다시 시작한다.[58]",
+          "**HDFS** — 큰 파일을 블록으로 쪼개 여러 데이터노드에 복제해 두고, 네임노드가 블록 위치를 기억한다. 복제본은 랙을 나눠 둔다.[59]",
+          "**HBase** — HDFS 위에서 도는 행 키 기반 저장소. 행 키 범위(리전)로 쪼개 여러 서버에 나눠 맡긴다.[60]",
+          "**인프라 쪽 일** — 보통 이 클러스터들의 디스크·네트워크·복제 상태와 처리 지연(컨슈머가 얼마나 밀렸나)을 감시하고, 서버를 갈아 끼울 때 데이터가 사라지지 않게 하는 것이다 {추론}."
+        ]
+      },
+      "how_far": "우대입니다.[55] 다섯 개를 다 다뤄 봐야 하는 건 아닙니다 — 하나(보통 Kafka)를 직접 3대로 띄워 브로커 하나를 꺼 보고 무슨 일이 일어나는지 설명할 수 있으면 이야기가 됩니다 {추론}.",
+      "refs": [
+        4,
+        7,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ],
+      "study": [
+        "kafka-guide",
+        "ddia"
       ]
     },
     {
@@ -1261,6 +1335,17 @@
       "level": "실무",
       "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_virtualization/index",
       "why": "KVM·libvirt 로 가상 머신을 만들고 CPU·메모리·디스크를 나누는 법 — 가상화·하이퍼바이저 우대 줄."
+    },
+    {
+      "id": "kafka-guide",
+      "title": "카프카 핵심 가이드 (2판)",
+      "by": "그웬 샤피라 외 · 제이펍",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%B9%B4%ED%94%84%EC%B9%B4%20%ED%95%B5%EC%8B%AC%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+      "why": "파티션·복제·컨슈머 그룹·전달 보장 — 선임 공고의 Kafka 우대 줄. 클러스터 운영(브로커 교체·감시) 부분까지 본다."
     }
   ],
   "study_path": [
@@ -1363,6 +1448,14 @@
         "peer": true,
         "basis": "공고 · 2026년",
         "note": "같은 Starlink SRE 조직의 인프라 자리. Level 1 $150,000~$175,000, Level 2 $170,000~$210,000. 막대는 하한 [54]"
+      },
+      {
+        "label": "Sr. Infrastructure Engineer (Starlink) · 레드먼드 Level 3",
+        "value": "연 $165,000 ~ $270,000",
+        "amount": 22688,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "이 풀이가 함께 덮는 선임 인프라 공고(학사+5년). 막대는 하한 [55]"
       }
     ],
     "how": "워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 이 공고에도 숫자가 있습니다 [38]. 실제 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 공고가 적었습니다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 회사 평균 급여 공시는 투자설명서에 없어 싣지 않았습니다 [10]."
@@ -1787,6 +1880,44 @@
       "kind": "posting",
       "date": "2026-12-16 수집",
       "note": "Starlink SRE 조직, 업무 6·자격 6·우대 11, 첫 업무가 'shared and geo-redundant', Level 1 $150,000~$175,000 · Level 2 $170,000~$210,000"
+    },
+    {
+      "n": 55,
+      "title": "SpaceX 채용 · Sr. Infrastructure Engineer (Starlink) (Redmond, WA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8966191002?gh_jid=8966191002",
+      "kind": "posting",
+      "date": "2026-12-16 처음 수집",
+      "note": "선임 인프라 자리 — 업무 6·자격 2·우대 6, 학사+5년 또는 7년, Kafka·Spark·HBase·HDFS·Flink 우대, Level 3 기본급 $165,000~$270,000"
+    },
+    {
+      "n": 56,
+      "title": "Apache Kafka 문서 · Design (파티션·전달 보장)",
+      "url": "https://kafka.apache.org/documentation/#design",
+      "kind": "reference"
+    },
+    {
+      "n": 57,
+      "title": "Apache Spark · Structured Streaming Programming Guide",
+      "url": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+      "kind": "reference"
+    },
+    {
+      "n": 58,
+      "title": "Apache Flink 문서 · Stateful Stream Processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/",
+      "kind": "reference"
+    },
+    {
+      "n": 59,
+      "title": "Hadoop 문서 · HDFS Architecture",
+      "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html",
+      "kind": "reference"
+    },
+    {
+      "n": 60,
+      "title": "Apache HBase Reference Guide",
+      "url": "https://hbase.apache.org/book.html",
+      "kind": "reference"
     }
   ],
   "updated_at": "2026-12-16"
