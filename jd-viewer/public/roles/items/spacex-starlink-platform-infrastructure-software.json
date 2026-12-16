@@ -1,0 +1,1211 @@
+{
+ "id": "spacex-starlink-platform-infrastructure-software",
+ "company": "SpaceX",
+ "role": "Software Engineer, Platform / Infrastructure",
+ "team": "Starlink · Core Infrastructure (Palo Alto)",
+ "jobs": [
+  "ats-greenhouse:spacex:8632322002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타링크의 **고객용 웹사이트가 돌아가는 Kubernetes·DB·배포 바닥**을 만들고 지키는 자리입니다.[1] 공고는 이 팀이 SRE(사이트 신뢰성)·플랫폼 엔지니어링·DB 신뢰성이 만나는 곳이라고 적었습니다.[1]",
+  "env": "근무지는 캘리포니아 팰로앨토입니다.[1] 도구로는 Kubernetes·PostgreSQL·CI/CD(Jenkins·ArgoCD·Helm)·관측(Prometheus·Grafana·Loki·ClickHouse·OpenTelemetry)이 적혀 있고, 코드는 Python·Go 입니다.[1] 스타링크 가입자는 2026년 3월 약 1,030만 명입니다.[6]",
+  "oneline": "티켓을 처리하는 운영자가 아니라 **'다음 병목'을 먼저 찾는 조사관**. 경보 뒤의 진짜 원인, 요청 뒤의 진짜 필요를 캔다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Identify and resolve performance bottlenecks by analyzing system metrics, database queries, and cloud resource usage before they impact users.",
+   "short": "지표·느린 쿼리·클라우드 자원 사용량을 보고, 사용자가 느끼기 전에 느린 곳을 찾아 고치는 일.",
+   "why": "공고는 이 자리의 임무를 '다음 병목이 생기기 전에 내다보고, 그것을 막는 해법을 만드는 것'으로 적었습니다.[1] 같은 스타링크 인프라 공고들도 '성능 병목과 개선 기법에 집중한다'는 줄을 둡니다.[2][3] 가입자가 1년 남짓에 수백만 명씩 늘어,[6] 지금 괜찮은 것이 몇 달 뒤 병목이 됩니다.{추론}",
+   "actually": {
+    "intro": "세 가지 신호를 차례로 봅니다. 이 팀의 실제 대시보드는 공개되지 않아 '보통 이런 일'로 적습니다.{추론}",
+    "items": [
+     "**시스템 지표** — 서비스마다 지연·트래픽·오류·포화(네 가지 황금 신호)를 본다.[8] 서버·디스크·네트워크 같은 자원은 사용률·포화·오류(USE)로 훑는다.[30]",
+     "**평균 말고 꼬리** — 평균은 멀쩡해도 느린 1% 요청이 사용자를 괴롭힌다. 그래서 95·99 백분위(p95·p99)를 본다.[8]",
+     "**DB 쿼리** — 쿼리별 누적 시간 표(pg_stat_statements)에서 가장 많은 시간을 먹는 쿼리부터 고른다.[23]",
+     "**클라우드 자원 사용량** — 쓰지 않는데 잡아 둔 CPU·메모리 요청, 빈 디스크, 갑자기 오른 비용을 찾는다.{추론}",
+     "**'before they impact users'** — 추세로 '언제 찰지'를 계산해 미리 늘린다(용량 계획).[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균은 202ms 인데 p99 는 3초 (파이썬, 가상 데이터)",
+     "body": "요청 100개 가운데 95개는 빠르고 5개만 느린 경우입니다. 직접 돌린 출력: `평균 202ms  p50 120ms  p95 864ms  p99 3093ms`. 평균만 보면 '괜찮다'로 보이는 것이 꼬리 지연을 보는 이유입니다.[8]",
+     "lang": "python",
+     "code": "import statistics\nms = [120] * 90 + [180] * 5 + [900, 950, 1200, 2400, 3100]\np = statistics.quantiles(ms, n=100)\nprint(f\"평균 {statistics.mean(ms):.0f}ms  p50 {p[49]:.0f}ms  p95 {p[94]:.0f}ms  p99 {p[98]:.0f}ms\")"
+    }
+   ],
+   "how_far": "고치는 범위는 인프라(자원·설정)와 DB(인덱스·쿼리 조언)까지이고, 앱 코드는 앱 팀과 같이 고칩니다.[1] 최소선은 **'어디가 느린지'를 숫자 하나로 보여 주고, 고친 뒤 그 숫자가 줄었음을 보여 주는 것**입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    6,
+    8,
+    10,
+    23,
+    30
+   ],
+   "study": [
+    "sre-book",
+    "use-method",
+    "pg-explain"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and maintain the internal developer platform, including the self-service tools and CI/CD pipelines.",
+   "short": "사내 개발자들이 남에게 묻지 않고 스스로 배포·환경 만들기를 하게 하는 도구와 CI/CD 를 만드는 일.",
+   "why": "공고는 '제품 팀이 안전하고 빠르게 코드를 내보내게 하는 내부 개발자 플랫폼'을 이 팀이 만든다고 적었습니다.[1] CNCF(클라우드 네이티브 재단)의 플랫폼 백서는 내부 플랫폼을 '앱 팀이 스스로 꺼내 쓰는 공통 기능 묶음'으로 설명하고, 그 형태로 웹 화면·API·CLI·문서·표준 틀(golden path)을 듭니다.[13] 스타링크의 다른 인프라 공고도 '빠르고 정확하고 쓰기 쉬운 개발·배포 시스템'을 만드는 일을 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**CI(지속 통합)** — 코드를 올리면 빌드·테스트·이미지 만들기가 자동으로 돈다(Jenkins 파이프라인 등).[19]",
+     "**CD(지속 배포)** — Git 저장소에 적힌 원하는 상태와 클러스터의 실제 상태를 맞추는 GitOps 도구(ArgoCD)로 내보낸다.[17]",
+     "**셀프서비스** — 새 서비스를 만들 때 쓰는 틀(템플릿), 버튼 하나로 받는 테스트 환경, DB 요청 양식을 도구로 만든다.[13]",
+     "**공통 묶음** — 배포 설정을 Helm 차트로 묶어 팀마다 같은 틀을 쓴다.[18]",
+     "**고치기** — 파이프라인이 느리거나 자주 깨지면 그것도 이 팀 일이다.{추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "코드 한 줄이 고객 사이트에 나가기까지 (보통 이런 흐름)",
+     "steps": [
+      "커밋 · 앱 개발자가 코드를 올린다",
+      "CI · 빌드·테스트·컨테이너 이미지 만들기",
+      "설정 저장소 · 이미지 판 번호를 Helm 값 파일에 적는다",
+      "ArgoCD · 저장소와 클러스터 상태를 맞춘다(동기화)",
+      "점검 · 지표·경보로 배포 뒤 이상을 본다",
+      "되돌리기 · 문제면 저장소를 이전 커밋으로"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "앱의 기능은 제품 팀이 만들고, 이 자리는 **그 팀들이 쓰는 길(파이프라인·틀·도구)**을 만듭니다.[1] 최소선은 Git 저장소 하나에서 CI → 컨테이너 이미지 → Kubernetes 배포까지 자동으로 이어 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    5,
+    13,
+    17,
+    18,
+    19
+   ],
+   "study": [
+    "cncf-platforms",
+    "argocd-docs",
+    "helm-docs",
+    "jenkins-pipeline"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operate and secure the production Kubernetes clusters that run our customer-facing website, managed as code.",
+   "short": "고객이 쓰는 스타링크 웹사이트가 도는 Kubernetes 클러스터를 코드로 관리하며 운영·보안을 맡는다.",
+   "why": "공고에 '고객용 웹사이트를 돌리는 운영 클러스터'라고 적혀 있습니다.[1] 가입자 약 1,030만 명이 주문·계정 관리를 하는 창구라서,[6] 멈추면 바로 고객 문의로 이어집니다.{추론} 같은 스타링크 조직은 사내(on-premise) Kubernetes 클러스터를 자동화로 깔고 관리하는 공고를 따로 냅니다.[4] 회사의 사내 소프트웨어 조직도 2021년 인터뷰에서 Docker·Kubernetes 위에 저장소를 올려 옆으로 늘렸다고 말했습니다.[7]",
+   "actually": {
+    "items": [
+     "**코드로 관리** — 클러스터 설정·네임스페이스·권한·배포를 Git 에 적고 도구가 맞추게 한다. 손으로 kubectl 을 쳐서 바꾸지 않는다.[17]",
+     "**판 올리기** — Kubernetes 는 최근 세 개 판만 고쳐 주고, 판마다 약 1년 패치가 나온다. 그 안에 노드를 하나씩 비우며 올린다.[14]",
+     "**보안** — 역할 기반 권한(RBAC), 네트워크 정책, 비밀값 관리, 파드 보안 기준을 공식 점검표대로 확인한다.[16]",
+     "**운영** — 노드·파드가 죽으면 다시 뜨는지, 자원 한도가 맞는지, 경보가 오는지 본다.[8]"
+    ]
+   },
+   "how_far": "클러스터 하나를 처음부터 세워 앱을 올리고, **판을 한 번 올려 보고, 보안 점검표를 한 바퀴 돈** 경험이면 출발선입니다.[14][16]{추론} 보안 정책 자체는 보안 팀이 정하고 이 자리는 클러스터에 적용·유지하는 쪽일 가능성이 큽니다.{추론}",
+   "refs": [
+    1,
+    4,
+    6,
+    7,
+    8,
+    14,
+    16,
+    17
+   ],
+   "study": [
+    "wiki-kubernetes",
+    "k8s-docs",
+    "cka"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with application teams to optimize slow SQL queries and manage database schema changes safely.",
+   "short": "앱 팀과 같이 느린 SQL 을 빠르게 고치고, 서비스를 멈추지 않고 표 구조를 바꾸는 일.",
+   "why": "공고는 이 팀이 '데이터를 담는 층(persistence layer)이 큰 부하에서도 믿을 만하게 늘어나게' 한다고 적었습니다.[1] 웹사이트가 느려지는 흔한 원인이 인덱스 없는 쿼리이고, 운영 중 표 구조 변경은 잠금 때문에 서비스를 멈추게 할 수 있습니다.[22][38]",
+   "actually": {
+    "items": [
+     "**느린 쿼리 찾기** — 쿼리별 누적 시간 표(pg_stat_statements)로 범인을 고른다.[23]",
+     "**실행 계획 읽기** — EXPLAIN ANALYZE 로 표 전체를 훑는지(Seq Scan), 인덱스를 타는지 본다.[21]",
+     "**인덱스 만들기** — 운영 중이면 CREATE INDEX CONCURRENTLY 로 쓰기를 막지 않고 만든다(대신 더 느리고 실패하면 잔여물이 남는다).[22]",
+     "**표 구조 바꾸기** — 새 칸을 더하고(확장) → 앱이 두 칸 다 쓰게 하고 → 옛 칸을 뺀다(축소). 한 번에 바꾸지 않는다.[24]",
+     "**잠금 조심** — ALTER TABLE 의 많은 형태가 가장 센 잠금을 잡아 읽기까지 막는다.[38]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "인덱스 하나로 표 전체 훑기 → 바로 찾기 (SQLite, 가상 데이터 30만 행)",
+     "body": "PostgreSQL 의 EXPLAIN 과 같은 생각을 SQLite 로 직접 돌렸습니다. 출력: `전: SCAN orders 5.22ms` → `후: SEARCH orders USING COVERING INDEX idx_orders_customer (customer_id=?) 0.001ms`. 시간은 기계마다 다르지만 'SCAN → SEARCH' 로 바뀌는 것이 핵심입니다.[21]",
+     "lang": "python",
+     "code": "import sqlite3, random, time\nrandom.seed(1)\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INT, status TEXT)\")\ndb.executemany(\"INSERT INTO orders VALUES (?,?,?)\",\n    [(i, random.randint(1, 50000), random.choice([\"ok\", \"pending\"])) for i in range(300000)])\nq = \"SELECT count(*) FROM orders WHERE customer_id = 4242\"\ndef run():\n    t = time.perf_counter()\n    for _ in range(50): db.execute(q).fetchone()\n    return (time.perf_counter() - t) / 50 * 1000\nprint(\"전:\", db.execute(\"EXPLAIN QUERY PLAN \" + q).fetchall()[0][3], f\"{run():.2f}ms\")\ndb.execute(\"CREATE INDEX idx_orders_customer ON orders(customer_id)\")\nprint(\"후:\", db.execute(\"EXPLAIN QUERY PLAN \" + q).fetchall()[0][3], f\"{run():.3f}ms\")"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "칸 이름 바꾸기를 멈춤 없이 (확장 → 축소)",
+     "steps": [
+      "확장 · 새 칸을 NULL 허용으로 더한다(빠른 변경)",
+      "이중 쓰기 · 앱이 옛 칸·새 칸에 같이 쓴다",
+      "채우기 · 옛 행을 조금씩 나눠 새 칸으로 옮긴다",
+      "읽기 전환 · 앱이 새 칸만 읽는다",
+      "축소 · 옛 칸을 지운다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "'Partner with' 라 쿼리 코드는 앱 팀 몫이고, 이 자리는 **실행 계획을 읽어 원인을 짚고, 안전한 변경 순서를 정해 주는** 쪽입니다.[1]{추론} 최소선은 EXPLAIN 결과를 읽고 인덱스가 왜 안 타는지 설명할 수 있는 것입니다.{추론}",
+   "level": {
+    "basic": "SELECT·JOIN·GROUP BY, 인덱스가 무엇인지, EXPLAIN 결과에서 Seq Scan·Index Scan 구분",
+    "work": "복합 인덱스 칸 순서, pg_stat_statements 로 느린 쿼리 고르기, CONCURRENTLY 인덱스, 잠금 수준 이해",
+    "team": "큰 표의 무중단 구조 변경(확장→축소), 복제본·여러 지역 DB 에서의 쿼리 성능"
+   },
+   "refs": [
+    1,
+    21,
+    22,
+    23,
+    24,
+    38
+   ],
+   "study": [
+    "pg-explain",
+    "use-the-index",
+    "dbre"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Investigate infrastructure requests to understand the real underlying need and propose better long-term solutions.",
+   "short": "'서버 하나 더 주세요' 같은 요청을 그대로 들어주지 않고, 진짜 필요가 뭔지 캐서 더 나은 해법을 낸다.",
+   "why": "공고는 기능 티켓·인프라 요청을 '조사거리'로 대하고, 처음 제안된 해법을 그대로 만들기보다 이해관계자와 최선을 찾으라고 적었습니다.[1] 요청자가 자기가 생각한 해법(Y)만 묻고 원래 문제(X)를 말하지 않아 엉뚱한 일을 하게 되는 것을 흔히 'XY 문제'라 부릅니다.[29]",
+   "actually": {
+    "items": [
+     "**'DB 메모리 늘려 주세요'** → 왜? 느린 쿼리 하나가 표를 통째로 읽고 있으면 인덱스가 답이다.[21]{추론}",
+     "**'새 클러스터 하나 주세요'** → 왜? 팀 간 격리가 목적이면 네임스페이스·권한으로 될 수 있다.{추론}",
+     "**'경보 기준 올려 주세요'** → 왜? 경보가 시끄럽다면 기준이 아니라 경보 자체를 증상 중심으로 바꿔야 할 수 있다.[12]",
+     "**반복되는 요청** — 같은 요청이 자주 오면 셀프서비스 도구로 바꾼다(손일 줄이기).[9]"
+    ]
+   },
+   "how_far": "요청자를 막는 게 아니라 **'무엇을 이루려는지'를 먼저 묻고, 짧은 해법과 긴 해법을 둘 다 내미는** 것입니다.{추론} 면접에서 '요청을 받았는데 다른 걸 만들어 준 경험'을 묻는 질문이 나올 만합니다.{추론}",
+   "refs": [
+    1,
+    9,
+    12,
+    21,
+    29
+   ],
+   "study": [
+    "sre-book",
+    "cncf-platforms"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, or a STEM discipline.",
+   "short": "컴퓨터·공학·이공계(STEM) 학사 — 학위 대신 경력으로 갈음하는 'OR' 가 없다.",
+   "why": "같은 스타링크 조직의 Kubernetes·관측 공고는 '학위 + 1년, 또는 학위 없이 3년'으로 적었는데,[4][5] 이 공고는 학위만 적었습니다.[1]",
+   "how_far": "이공계 학사면 전공은 컴퓨터가 아니어도 됩니다.[1] 학위가 없으면 이 공고는 문이 좁고, 같은 조직의 'OR' 가 있는 공고가 더 맞습니다.[4]{추론}",
+   "refs": [
+    1,
+    4,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional experience with networking or infrastructure projects.",
+   "short": "네트워크나 인프라 일을 직장에서 1년 이상 — 서버·클러스터·망을 실제로 운영해 본 경험.",
+   "why": "이 자리는 운영 클러스터·DB·배포 바닥을 맡으므로 실제 서비스 인프라를 다뤄 본 경험이 출발점입니다.[1] 같은 조직 공고들은 이 칸을 'SRE·DevOps·시스템 관리 1년 이상'으로 적었습니다.[4][5]",
+   "level": {
+    "basic": "리눅스 서버에 서비스를 올리고, DNS·로드밸런서·방화벽 규칙을 고쳐 본 경험",
+    "work": "운영 중인 Kubernetes·DB·CI 를 맡아 장애 대응·판 올리기를 해 본 경험",
+    "team": "여러 지역에 걸친 클러스터·DB 의 이중화와 성능을 맡은 경험"
+   },
+   "how_far": "'networking or' 라 둘 중 하나면 됩니다.[1] 1년이면 신입 바로 위 단계로, 연봉 범위도 Level I·II 두 칸만 있습니다.[1]",
+   "refs": [
+    1,
+    4,
+    5
+   ],
+   "study": [
+    "net-intro",
+    "tlcl"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional experience programming in Python, Go, or a similar language used in infrastructure and platform work.",
+   "short": "Python·Go 같은 인프라용 언어로 1년 이상 코드를 짜 본 경험 — 자동화 도구를 직접 만들어서.",
+   "why": "공고는 '인프라를 소프트웨어 공학 문제로 다루고, 손일을 줄이는 것을 핵심 목표로 보는 사람'을 찾는다고 적었습니다.[1] 손일(toil)은 손으로 하고 반복되며 자동화할 수 있는 운영 일이고, 구글은 SRE 시간의 절반 이상을 개발에 쓰게 합니다.[9] Kubernetes·Prometheus·Helm·ArgoCD 가 모두 Go 로 쓰여 있어 이쪽 도구를 고치거나 늘리려면 Go 가 편합니다.{추론}",
+   "level": {
+    "basic": "Python 이나 Go 로 API 를 부르고 결과를 정리하는 스크립트·CLI, git 사용",
+    "work": "테스트가 붙은 자동화 도구, 재시도·시간 제한·로그, 코드 리뷰",
+    "team": "Kubernetes API 를 쓰는 내부 도구·컨트롤러, 셀프서비스 플랫폼의 서버 쪽"
+   },
+   "how_far": "'or a similar language' 라 언어보다 **인프라 일을 코드로 자동화해 본 결과물**이 중요합니다.[1]{추론} 이 둘 가운데 하나를 고른다면, 플랫폼 도구 생태계 때문에 Go 를 읽을 줄 아는 편이 낫습니다.{추론}",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "jump2py",
+    "learning-go",
+    "go-tour"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong attention to detail.",
+   "short": "운영 설정 한 줄·쿼리 하나의 실수가 고객 사이트를 세우므로, 작은 차이를 놓치지 않는 꼼꼼함.",
+   "why": "운영 클러스터와 DB 구조 변경을 '안전하게' 하라는 업무가 적혀 있습니다.[1] 잠금 하나, 빠뜨린 인덱스 하나가 서비스를 멈출 수 있어서입니다.[38]{추론}",
+   "actually": {
+    "items": [
+     "**바꾸기 전** — 무엇이 바뀌나 미리보기(diff)를 읽고, 되돌리는 방법을 먼저 적는다.[17]{추론}",
+     "**바꾼 뒤** — 지표가 정말 나아졌는지 숫자로 확인한다.[8]",
+     "**경보** — 경보 하나가 정말 사람이 움직여야 할 일인지 따진다.[12]"
+    ]
+   },
+   "how_far": "면접에서는 '실수로 장애를 낸 적이 있나, 그 뒤 무엇을 바꿨나' 같은 질문으로 확인할 수 있습니다.{추론}",
+   "refs": [
+    1,
+    8,
+    12,
+    17,
+    38
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 추가 요건입니다.[2][3] 고객 사이트는 밤낮없이 돌고, DB 구조 변경처럼 위험한 작업은 사용량이 적은 시간에 하게 됩니다.{추론}",
+   "how_far": "얼마나 자주인지, 당직이 있는지는 공고에 없습니다.[1] 면접에서 당직 주기와 작업 시간대를 묻는 것이 좋습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[31] 회사는 증권신고서에 사업이 ITAR·EAR 수출 규제를 받는다고 적었습니다.[6]",
+   "how_far": "영주권이 없으면 국무부 허가를 받아야 합니다.[1] 회사가 그 절차를 밟아 줄지는 공고에 없습니다.{추론}",
+   "refs": [
+    1,
+    6,
+    31
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[32]",
+   "refs": [
+    32
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[33]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    33
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Kubernetes in multi-region or large-scale environments.",
+   "short": "여러 지역에 걸친, 또는 노드·파드가 아주 많은 큰 Kubernetes 를 운영해 본 경험.",
+   "why": "스타링크의 다른 인프라 공고들은 '여러 데이터센터에 걸쳐 나뉘고(샤딩) 지역 이중화된 시스템으로 바꾸고, 배포·감시를 여러 지역 환경에 맞게 넓힌다'는 업무를 적었습니다.[2][3] 고객이 전 세계 164개 시장에 있어,[6] 한 지역이 멈춰도 사이트가 살아 있어야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**큰 클러스터의 한계** — Kubernetes 는 한 클러스터에 노드 5,000개·파드 15만 개·노드당 파드 110개 정도까지를 기준으로 설계됐다.[15]",
+     "**여러 지역** — 지역마다 클러스터를 두고 같은 설정을 GitOps 로 뿌린다. ArgoCD 의 ApplicationSet 처럼 여러 클러스터에 한 번에 배포하는 기능을 쓴다.[17]{추론}",
+     "**지역 간 트래픽** — 사용자를 가까운 지역으로 보내고, 한 곳이 죽으면 다른 곳으로 돌린다(DNS·전역 로드밸런서).{추론}",
+     "**데이터가 어려운 부분** — 앱은 여러 곳에 쉽게 띄우지만 DB 는 복제 지연·쓰기 위치를 정해야 한다.[25]"
+    ]
+   },
+   "how_far": "우대사항입니다. 클러스터 두 개를 같은 Git 저장소로 관리해 보고, 한쪽을 끄면 트래픽이 어떻게 되는지 시험해 본 경험이면 이야깃거리가 됩니다.{추론}",
+   "refs": [
+    2,
+    3,
+    6,
+    15,
+    17,
+    25
+   ],
+   "study": [
+    "k8s-docs",
+    "argocd-docs",
+    "cka"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with CI and DevOps pipelines, deployment tools, or related infrastructure projects (e.g., Jenkins, Bamboo, ArgoCD, Argo Workflows, Helm).",
+   "short": "Jenkins·ArgoCD·Helm 같은 빌드·배포 도구로 파이프라인을 만들어 본 경험.",
+   "why": "업무 둘째 줄의 '내부 개발자 플랫폼과 CI/CD'를 실제로 만드는 도구들입니다.[1]",
+   "actually": {
+    "items": [
+     "**Jenkins·Bamboo** — 빌드·테스트를 돌리는 CI 서버. Jenkins 는 파이프라인을 코드(Jenkinsfile)로 적는다.[19] Bamboo 는 Atlassian 의 CI/CD 제품이다.[39]",
+     "**ArgoCD** — Git 에 적힌 원하는 상태를 Kubernetes 에 맞추는 GitOps 배포 도구.[17]",
+     "**Argo Workflows** — Kubernetes 위에서 여러 단계 작업(빌드·데이터 처리)을 컨테이너로 엮는 도구.[20]",
+     "**Helm** — Kubernetes 배포 설정을 값만 바꿔 다시 쓰는 꾸러미(차트)로 묶는다.[18]"
+    ]
+   },
+   "how_far": "도구 이름은 예시(e.g.)라 하나만 깊어도 됩니다.[1] **CI 한 개 + Helm 차트 + ArgoCD 동기화**까지 한 바퀴를 직접 이어 본 경험이면 충분합니다.{추론}",
+   "refs": [
+    1,
+    17,
+    18,
+    19,
+    20,
+    39
+   ],
+   "study": [
+    "jenkins-pipeline",
+    "argocd-docs",
+    "helm-docs",
+    "argo-workflows"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with observability tooling (e.g., Prometheus, Grafana, Loki, ClickHouse, OpenTelemetry) and an understanding of what makes an alert accurate and actionable.",
+   "short": "지표·로그·추적 도구를 써 봤고, '맞고, 받으면 할 일이 있는' 경보가 무엇인지 아는 것.",
+   "why": "공고는 분산 인프라가 1분마다 수천 개의 신호·경보·지표를 만든다며, 그 소음을 뚫고 경보 뒤의 원인을 찾아 자동으로 고칠 사람을 찾는다고 적었습니다.[1] 스타링크는 관측 시스템 인프라만 맡는 SRE 공고를 따로 냅니다.[5]",
+   "actually": {
+    "items": [
+     "**도구의 자리** — Prometheus 는 지표 수집·경보 규칙, Grafana 는 대시보드, Loki 는 로그, ClickHouse 는 많은 로그·이벤트를 빠르게 집계하는 열 지향 DB, OpenTelemetry 는 지표·로그·추적을 한 형식으로 내보내는 표준이다.[26][27][28]",
+     "**정확한 경보** — 원인(CPU 높음)보다 사용자가 겪는 증상(오류율·지연)에 경보를 건다.[12]",
+     "**할 일이 있는 경보** — 받은 사람이 지금 무언가를 해야 하는 것만 사람을 깨운다. 아니면 대시보드·티켓으로 보낸다.[8][12]",
+     "**오류 예산 소진 속도** — '목표 대비 얼마나 빨리 예산을 쓰나'로 경보를 걸면 짧은 튐에는 안 울리고 진짜 문제엔 빨리 울린다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "오류 예산을 얼마나 빨리 쓰나 (파이썬, 목표 99.9%)",
+     "body": "직접 돌린 출력: `1시간 오류율 1.44% → 소진 속도 14.4배, 30일 예산의 2.0% 소모` · `6시간 오류율 0.60% → 소진 속도 6.0배, 30일 예산의 5.0% 소모` · `1시간 오류율 0.20% → 소진 속도 2.0배, 30일 예산의 0.3% 소모`. 구글 SRE 워크북은 앞의 두 경우(1시간에 2%, 6시간에 5%)를 사람을 부를 기준의 예로 듭니다.[11]",
+     "lang": "python",
+     "code": "budget = 1 - 0.999\nfor hours, err in ((1, 0.0144), (6, 0.006), (1, 0.002)):\n    burn = err / budget\n    print(f\"{hours}시간 오류율 {err:.2%} → 소진 속도 {burn:.1f}배, 30일 예산의 {burn * hours / 720:.1%} 소모\")"
+    },
+    {
+     "title": "경보 정밀도 세어 보기 (파이썬, 가상 기록)",
+     "body": "한 주의 경보마다 '실제로 손을 댔나'를 적어 세어 본 것입니다. 출력: `경보 8건 중 손을 댄 것 3건 → 정밀도 38%` · `손 안 댄 경보: {'disk>80%': 3, 'pod restart': 2}`. 손 안 댄 경보부터 지우거나 증상 경보로 바꾸는 것이 '정확하고 할 일이 있는 경보'로 가는 첫걸음입니다.[12]{추론}",
+     "lang": "python",
+     "code": "from collections import Counter\nalerts = [(\"disk>80%\", False), (\"disk>80%\", False), (\"5xx>1% 10분\", True), (\"pod restart\", False),\n          (\"disk>80%\", False), (\"p99>2s 15분\", True), (\"pod restart\", False), (\"5xx>1% 10분\", True)]\nacted = sum(a for _, a in alerts)\nprint(f\"경보 {len(alerts)}건 중 손을 댄 것 {acted}건 → 정밀도 {acted / len(alerts):.0%}\")\nprint(\"손 안 댄 경보:\", dict(Counter(n for n, a in alerts if not a)))"
+    }
+   ],
+   "how_far": "도구를 깔아 본 것보다 **'이 경보는 왜 있고, 울리면 무엇을 하나'를 말할 수 있는 것**이 이 줄의 뒷부분입니다.[1] 시끄러운 경보를 줄여 본 경험이 있으면 숫자(몇 건 → 몇 건)로 준비합니다.{추론}",
+   "refs": [
+    1,
+    5,
+    8,
+    11,
+    12,
+    26,
+    27,
+    28
+   ],
+   "study": [
+    "prom-docs",
+    "sre-workbook-slo",
+    "otel-docs",
+    "loki-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with relational databases (g., PostgreSQL), including indexing and query performance, especially in distributed or multi-region deployments.",
+   "short": "PostgreSQL 같은 관계형 DB 의 인덱스·쿼리 성능, 특히 여러 곳에 나뉜 DB 에서의 성능을 아는 것.",
+   "why": "업무 넷째 줄(느린 SQL·구조 변경)을 하려면 필요한 지식입니다.[1] 공고는 이 팀을 'DB 신뢰성'이 만나는 자리라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**인덱스** — B-tree 인덱스가 어떤 조건에 쓰이는지, 복합 인덱스에서 칸 순서가 왜 중요한지.[37]",
+     "**쿼리 성능** — EXPLAIN ANALYZE 의 예상 행 수와 실제 행 수가 크게 어긋나면 통계가 낡았을 수 있다.[21]",
+     "**여러 곳에 나뉜 DB** — 읽기 복제본은 쓰기보다 늦게 따라와(복제 지연) 방금 쓴 값을 못 읽을 수 있다.[25]",
+     "**여러 지역** — 멀리 있는 DB 에 쿼리를 보내면 왕복 시간이 쿼리 시간보다 커진다. 쿼리 수를 줄이는 것이 인덱스만큼 중요하다.{추론}"
+    ]
+   },
+   "how_far": "DBA 수준은 아니어도, **느린 쿼리의 실행 계획을 읽고 인덱스·쿼리 고칠 곳을 짚는** 수준이면 됩니다.{추론} 공고 원문의 '(g., PostgreSQL)' 은 'e.g.' 의 오타로 보입니다.{추론}",
+   "refs": [
+    1,
+    21,
+    25,
+    37
+   ],
+   "study": [
+    "use-the-index",
+    "pg-explain",
+    "pg-internals",
+    "dbre"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Contributions to open-source projects or development of open-source tools.",
+   "short": "오픈소스에 코드를 보태거나 오픈소스 도구를 만들어 본 경험.",
+   "why": "이 팀이 쓰는 도구(Kubernetes·Prometheus·ArgoCD·Helm·PostgreSQL)가 모두 오픈소스라, 문제가 생기면 그 코드를 읽고 고쳐야 할 때가 있습니다.[1]{추론} 남의 코드베이스에서 리뷰를 받아 합쳐진 기록은 협업 실력을 보여 주는 공개 증거가 됩니다.{추론}",
+   "actually": {
+    "items": [
+     "**작게 시작** — 문서 오타, 재현 가능한 버그 보고, 테스트 추가부터.[36]",
+     "**쓰는 도구에** — 내가 운영하며 부딪힌 문제를 그 도구의 이슈·풀 리퀘스트로 올린다.{추론}",
+     "**내 도구** — 운영하며 만든 작은 CLI·Helm 차트·Prometheus 내보내기 도구를 공개한다.{추론}"
+    ]
+   },
+   "how_far": "우대사항입니다. 크기보다 **'왜 이걸 고쳤고, 리뷰에서 무엇을 바꿨나'를 설명할 수 있는 기여 하나**가 낫습니다.{추론}",
+   "refs": [
+    1,
+    36
+   ],
+   "study": [
+    "oss-guide"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "티켓을 그대로 처리하기보다 '왜 이게 필요하지?'를 먼저 묻는 사람[1][29]",
+   "같은 일을 두 번 하면 도구로 만들고 싶어지는 사람[9]",
+   "Kubernetes 와 PostgreSQL 을 둘 다 운영해 보고 싶은 사람 — SRE·플랫폼·DB 가 한 자리에 묶였다[1]",
+   "시끄러운 경보를 줄이는 일에서 보람을 느끼는 사람[12]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][31]",
+   "학위 대신 경력으로 갈음하는 길이 없다 — 이공계 학사가 필요하다[1]",
+   "필요하면 늦게·주말 근무가 붙는다[1]",
+   "이 팀이 인프라를 직접 설명한 발표가 없어 지금의 도구·구성은 면접에서 확인해야 한다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "웹사이트 p99 지연이 지난주보다 두 배가 됐습니다. 무엇부터 보겠어요?",
+   "a": "업무① 병목 찾기 — 황금 신호·USE·느린 쿼리 표 순서.[8][23][30]"
+  },
+  {
+   "q": "3억 행 표에 칸 하나를 더하고 기본값을 채워야 합니다. 서비스를 멈추지 않고 어떻게 하죠?",
+   "a": "업무④ 안전한 구조 변경 — 잠금 수준과 확장→축소 순서.[24][38]"
+  },
+  {
+   "q": "개발 팀이 '전용 클러스터를 하나 더 달라'고 합니다. 어떻게 대응하겠어요?",
+   "a": "업무⑤ 요청 뒤의 진짜 필요를 묻는 줄 — XY 문제.[1][29]"
+  },
+  {
+   "q": "당직 경보의 절반 이상이 '확인만 하고 끝'입니다. 무엇을 바꾸겠어요?",
+   "a": "우대 관측 줄 — 증상 중심·할 일이 있는 경보, 소진 속도 경보.[11][12]"
+  },
+  {
+   "q": "GitOps 로 배포한 것이 문제가 됐습니다. 되돌리는 순서를 말해 보세요.",
+   "a": "업무② CI/CD — 저장소가 원하는 상태의 원본이라는 점.[17]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Platform / Infrastructure (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8632322002?gh_jid=8632322002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "Greenhouse 공개 목록에서 크롤러가 받은 원문. Core Infrastructure 팀 소개(SRE·플랫폼·DB 신뢰성, '구조 조사관', 경보·요청의 소음), 업무 5·자격 4·우대 5·추가 요건, 급여 Level I $135,000~$155,000 · Level II $155,000~$185,000, 보상·복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Infrastructure Engineer (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966178002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "같은 도시 스타링크 인프라 공고 — 여러 데이터센터 지역 이중화, 여러 지역 배포·감시, 페타바이트급 베어메탈 클러스터, 성능 병목. 급여 Level 1 $150,000~$175,000 · Level 2 $170,000~$210,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8886620002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "샤딩·지역 이중화, 여러 지역 배포·감시, 성능 병목. 급여 Level 1 $135,000~$160,000 · Level 2 $155,000~$195,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Kubernetes Platform Infrastructure Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8573281002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "사내(on-premise) Kubernetes 클러스터 자동화, DB·감시·분산 저장소. 자격은 '학위 + 1년 또는 학위 없이 3년'. 급여 Level 1 $125,000~$150,000 · Level 2 $145,000~$175,000"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Observability (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959037002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "관측 시스템 인프라 전담 — 빠르고 정확하고 쓰기 쉬운 개발·배포 시스템, Python·Go·C++·C"
+  },
+  {
+   "n": 6,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4, SEC EDGAR)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "스타링크 가입자 약 1,030만·164개 시장(2026-03) · ITAR/EAR — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 7,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "news",
+   "date": "2021-05-13",
+   "note": "SpaceX 사내 소프트웨어 조직 인터뷰 — Docker·Kubernetes 위 수평 확장 저장소. 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 8,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 꼬리 지연, 사람을 부르는 경보의 조건"
+  },
+  {
+   "n": 9,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "손일의 정의, SRE 시간의 50% 아래"
+  },
+  {
+   "n": 10,
+   "title": "Google SRE Book · Introduction (Demand Forecasting and Capacity Planning)",
+   "url": "https://sre.google/sre-book/introduction/",
+   "kind": "reference",
+   "note": "수요 예측과 용량 계획"
+  },
+  {
+   "n": 11,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "오류 예산 소진 속도(burn rate) 경보 — 1시간 2%·6시간 5% 예"
+  },
+  {
+   "n": 12,
+   "title": "Prometheus · Alerting (Best practices)",
+   "url": "https://prometheus.io/docs/practices/alerting/",
+   "kind": "reference",
+   "note": "경보는 단순하게, 증상에 걸고, 사람을 부를 만한 것만"
+  },
+  {
+   "n": 13,
+   "title": "CNCF TAG App Delivery · Platforms White Paper",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "kind": "reference",
+   "date": "2023-04",
+   "note": "내부 플랫폼의 정의·형태(웹 화면·API·CLI·문서·golden path 틀)"
+  },
+  {
+   "n": 14,
+   "title": "Kubernetes · Releases",
+   "url": "https://kubernetes.io/releases/",
+   "kind": "reference",
+   "note": "최근 세 개 판만 유지, 판마다 약 1년 패치"
+  },
+  {
+   "n": 15,
+   "title": "Kubernetes · Considerations for large clusters",
+   "url": "https://kubernetes.io/docs/setup/best-practices/cluster-large/",
+   "kind": "reference",
+   "note": "노드 5,000·파드 15만·노드당 파드 110 등 설계 한계"
+  },
+  {
+   "n": 16,
+   "title": "Kubernetes · Security Checklist",
+   "url": "https://kubernetes.io/docs/concepts/security/security-checklist/",
+   "kind": "reference",
+   "note": "RBAC·네트워크 정책·비밀값·파드 보안 기준 점검표"
+  },
+  {
+   "n": 17,
+   "title": "Argo CD Documentation",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "kind": "reference",
+   "note": "Git 을 원하는 상태의 원본으로 삼는 GitOps 배포, ApplicationSet"
+  },
+  {
+   "n": 18,
+   "title": "Helm Documentation",
+   "url": "https://helm.sh/docs/",
+   "kind": "reference",
+   "note": "차트·값 파일"
+  },
+  {
+   "n": 19,
+   "title": "Jenkins User Handbook · Pipeline",
+   "url": "https://www.jenkins.io/doc/book/pipeline/",
+   "kind": "reference",
+   "note": "Jenkinsfile 로 파이프라인을 코드로"
+  },
+  {
+   "n": 20,
+   "title": "Argo Workflows Documentation",
+   "url": "https://argo-workflows.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "Kubernetes 위 컨테이너 단계 작업 엔진"
+  },
+  {
+   "n": 21,
+   "title": "PostgreSQL · Using EXPLAIN",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "kind": "reference",
+   "note": "실행 계획, Seq Scan·Index Scan, 예상 대 실제 행 수"
+  },
+  {
+   "n": 22,
+   "title": "PostgreSQL · CREATE INDEX (Building Indexes Concurrently)",
+   "url": "https://www.postgresql.org/docs/current/sql-createindex.html",
+   "kind": "reference",
+   "note": "쓰기를 막지 않는 인덱스 생성과 그 대가(느림, 실패 시 INVALID 인덱스)"
+  },
+  {
+   "n": 23,
+   "title": "PostgreSQL · pg_stat_statements",
+   "url": "https://www.postgresql.org/docs/current/pgstatstatements.html",
+   "kind": "reference",
+   "note": "쿼리별 실행 횟수·누적 시간"
+  },
+  {
+   "n": 24,
+   "title": "Martin Fowler · ParallelChange (expand and contract)",
+   "url": "https://martinfowler.com/bliki/ParallelChange.html",
+   "kind": "reference",
+   "note": "확장 → 옮기기 → 축소 세 단계로 깨지는 변경을 나눠 하기"
+  },
+  {
+   "n": 25,
+   "title": "PostgreSQL · High Availability, Load Balancing, and Replication",
+   "url": "https://www.postgresql.org/docs/current/high-availability.html",
+   "kind": "reference",
+   "note": "복제 방식과 복제 지연"
+  },
+  {
+   "n": 26,
+   "title": "OpenTelemetry · Observability primer",
+   "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+   "kind": "reference",
+   "note": "지표·로그·추적"
+  },
+  {
+   "n": 27,
+   "title": "Grafana Loki documentation",
+   "url": "https://grafana.com/docs/loki/latest/get-started/overview/",
+   "kind": "reference",
+   "note": "라벨로 색인하는 로그 저장"
+  },
+  {
+   "n": 28,
+   "title": "ClickHouse · What is ClickHouse?",
+   "url": "https://clickhouse.com/docs/intro",
+   "kind": "reference",
+   "note": "분석용(OLAP) 열 지향 DB"
+  },
+  {
+   "n": 29,
+   "title": "The XY Problem",
+   "url": "https://xyproblem.info/",
+   "kind": "reference",
+   "note": "원래 문제 X 대신 생각한 해법 Y 만 묻는 일"
+  },
+  {
+   "n": 30,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference",
+   "note": "자원마다 사용률·포화·오류"
+  },
+  {
+   "n": 31,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 32,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 34,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "note": "1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 35,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 임차"
+  },
+  {
+   "n": 36,
+   "title": "Open Source Guides · How to Contribute to Open Source",
+   "url": "https://opensource.guide/how-to-contribute/",
+   "kind": "reference",
+   "note": "문서·버그 보고·작은 수정부터 기여하는 법"
+  },
+  {
+   "n": 37,
+   "title": "Use The Index, Luke — SQL Indexing and Tuning",
+   "url": "https://use-the-index-luke.com/",
+   "kind": "reference",
+   "note": "Markus Winand. B-tree 인덱스, 복합 인덱스 칸 순서"
+  },
+  {
+   "n": 38,
+   "title": "PostgreSQL · Explicit Locking",
+   "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+   "kind": "reference",
+   "note": "ALTER TABLE 의 많은 형태가 ACCESS EXCLUSIVE 잠금을 잡는다"
+  },
+  {
+   "n": 39,
+   "title": "Atlassian · Bamboo",
+   "url": "https://www.atlassian.com/software/bamboo",
+   "kind": "reference",
+   "note": "Atlassian 의 CI/CD 서버"
+  }
+ ],
+ "caveat": "이 팀(Starlink Core Infrastructure)이 인프라를 직접 설명한 발표·기술 블로그는 찾지 못해 받은 영상이 없습니다 — 검색에 걸린 것은 채용 공고뿐이었습니다. 회사 근거는 이 공고와 같은 스타링크 인프라 조직의 다른 공고 네 건(팰로앨토 인프라·호손 SRE·레드먼드 Kubernetes·관측), 투자설명서의 가입자 수입니다. CI/CD·GitOps·경보·쿼리 성능·무중단 구조 변경은 각 프로젝트 공식 문서와 구글 SRE 책으로 '보통 이런 것'을 보였습니다. 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다(시간 값은 기계마다 다릅니다). 공고 원문은 크롤러 수집본(2026-12-16)으로 읽었습니다.",
+ "resources": [
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (온라인 무료판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "5장(손일)·6장(모니터링)·3장(위험)부터. 업무① 병목 찾기와 업무⑤ '요청을 도구로 바꾸기'의 원전."
+  },
+  {
+   "id": "sre-workbook-slo",
+   "title": "The Site Reliability Workbook · Alerting on SLOs",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "why": "우대 관측 줄의 '정확하고 할 일이 있는 경보'를 소진 속도로 거는 법 — 경보 방식 여섯 가지를 비교한다."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "why": "업무① 병목 찾기의 첫 점검표 — 자원마다 사용률·포화·오류."
+  },
+  {
+   "id": "pg-explain",
+   "title": "PostgreSQL · Using EXPLAIN",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "why": "업무④ 느린 SQL — 실행 계획의 각 칸을 읽는 법. pg_stat_statements·CREATE INDEX CONCURRENTLY 장과 같이 본다."
+  },
+  {
+   "id": "use-the-index",
+   "title": "Use The Index, Luke",
+   "by": "Markus Winand",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://use-the-index-luke.com/",
+   "why": "우대 DB 줄의 '인덱스와 쿼리 성능'을 개발자 눈으로 — 복합 인덱스 칸 순서, 인덱스가 안 타는 이유."
+  },
+  {
+   "id": "pg-internals",
+   "title": "PostgreSQL 14 Internals",
+   "by": "Egor Rogov · Postgres Professional · 2023 (무료 PDF)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://postgrespro.com/community/books/internals",
+   "why": "잠금·MVCC·플래너·인덱스 내부 — 구조 변경이 왜 서비스를 멈추는지 깊게."
+  },
+  {
+   "id": "dbre",
+   "title": "Database Reliability Engineering",
+   "by": "Laine Campbell · Charity Majors · O'Reilly · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/database-reliability-engineering/9781491925935/",
+   "why": "공고가 말한 'DB 신뢰성' 그 자체 — 구조 변경 배포, 백업·복구, DB 운영을 SRE 방식으로."
+  },
+  {
+   "id": "cncf-platforms",
+   "title": "CNCF Platforms White Paper",
+   "by": "CNCF TAG App Delivery",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "why": "업무② '내부 개발자 플랫폼'이 무엇을 담고 어떻게 성공을 재는지 — 셀프서비스를 설계할 때의 틀."
+  },
+  {
+   "id": "argocd-docs",
+   "title": "Argo CD Documentation",
+   "by": "Argo Project",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "why": "GitOps 배포와 여러 클러스터 배포(ApplicationSet) — 업무②③과 우대 multi-region 줄."
+  },
+  {
+   "id": "argo-workflows",
+   "title": "Argo Workflows 문서",
+   "by": "Argo Project(CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://argo-workflows.readthedocs.io/en/latest/",
+   "why": "우대 CI/CD 줄에 적힌 도구 — Kubernetes 위에서 여러 단계 작업을 엮는 법."
+  },
+  {
+   "id": "helm-docs",
+   "title": "Helm 공식 문서",
+   "by": "Helm",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://helm.sh/docs/",
+   "why": "배포 설정을 차트로 묶어 팀마다 같은 틀을 쓰게 하기 — 업무②의 공통 묶음."
+  },
+  {
+   "id": "jenkins-pipeline",
+   "title": "Jenkins User Handbook · Pipeline",
+   "by": "Jenkins 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.jenkins.io/doc/book/pipeline/",
+   "why": "공고 기술 목록에 있는 Jenkins — 빌드·테스트를 Jenkinsfile 코드로 적는 법."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "Pending·CrashLoopBackOff 읽기부터 — 업무③ 운영 클러스터를 다루는 기본기."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "쿠버네티스 공식 문서(한국어)",
+   "by": "Kubernetes 프로젝트",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "why": "RBAC·네트워크 정책·판 올리기·큰 클러스터 한계 — 업무③과 우대 Kubernetes 줄."
+  },
+  {
+   "id": "cka",
+   "title": "Certified Kubernetes Administrator (CKA)",
+   "by": "The Linux Foundation · CNCF",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+   "why": "클러스터 설치·판 올리기·장애 해결 범위가 업무③과 겹친다. 필수는 아니고 공부 순서 잡기용."
+  },
+  {
+   "id": "prom-docs",
+   "title": "Prometheus 공식 문서",
+   "by": "Prometheus",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "why": "지표 수집·PromQL·경보 규칙, 그리고 'Alerting' 모범 사례 장 — 우대 관측 줄."
+  },
+  {
+   "id": "otel-docs",
+   "title": "OpenTelemetry 문서",
+   "by": "OpenTelemetry · CNCF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opentelemetry.io/docs/",
+   "why": "지표·로그·추적을 한 형식으로 — 우대 관측 줄의 OpenTelemetry."
+  },
+  {
+   "id": "loki-docs",
+   "title": "Grafana Loki 문서",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grafana.com/docs/loki/latest/",
+   "why": "라벨로 색인하는 로그 저장 — 우대 관측 줄의 Loki."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "자동화 스크립트를 짤 파이썬 기초 — 자격 'Python·Go 1년' 줄의 출발점."
+  },
+  {
+   "id": "go-tour",
+   "title": "Go 튜토리얼",
+   "by": "Go 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/doc/tutorial/",
+   "why": "Kubernetes·Prometheus·ArgoCD 가 쓰인 언어 — 플랫폼 도구 코드를 읽기 위한 첫걸음."
+  },
+  {
+   "id": "learning-go",
+   "title": "Learning Go (2판)",
+   "by": "Jon Bodner · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/learning-go-2nd/9781098139285/",
+   "why": "관용적인 Go — 인프라용 CLI·서버를 Go 로 쓸 때."
+  },
+  {
+   "id": "net-intro",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 · 이상훈 · 길벗 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "자격 'networking or infrastructure' — DNS·로드밸런서·방화벽을 인프라 엔지니어 눈으로."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "why": "서버·컨테이너 안을 들여다볼 리눅스 명령줄 기본기."
+  },
+  {
+   "id": "oss-guide",
+   "title": "How to Contribute to Open Source",
+   "by": "Open Source Guides (GitHub)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opensource.guide/how-to-contribute/",
+   "why": "우대 오픈소스 줄 — 처음 기여할 곳을 고르고 이슈·풀 리퀘스트를 올리는 법."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스·파이썬(또는 Go)·SQL 기본기",
+   "time": "3~4주",
+   "goal": "서버에 서비스를 올리고, 반복 작업을 스크립트로 만들고, EXPLAIN 을 읽는다.",
+   "resources": [
+    "tlcl",
+    "jump2py",
+    "go-tour",
+    "pg-explain"
+   ],
+   "task": "가상 머신에 PostgreSQL 을 올리고 가상 '주문' 표에 100만 행을 넣는다. 느린 조회 3개를 만들어 EXPLAIN ANALYZE 로 원인을 적고, 인덱스를 더한 뒤 전후 시간을 표로 남긴다. 이 측정을 파이썬(또는 Go) 스크립트로 자동화한다."
+  },
+  {
+   "title": "Kubernetes 운영과 보안",
+   "time": "3~4주",
+   "goal": "클러스터를 세우고, 앱을 올리고, 판을 올리고, 보안 점검표를 돈다.",
+   "resources": [
+    "wiki-kubernetes",
+    "k8s-docs",
+    "cka"
+   ],
+   "task": "kind 나 kubeadm 으로 클러스터를 세우고 웹 + PostgreSQL 로 된 가상 '고객 사이트'를 올린다. RBAC·네트워크 정책을 걸고 공식 보안 점검표 항목마다 됐는지 표로 적는다. 노드를 하나씩 비우며 한 판 올리고 그동안 끊김을 기록한다."
+  },
+  {
+   "title": "내부 개발자 플랫폼 — CI/CD·GitOps",
+   "time": "2~3주",
+   "goal": "커밋 하나가 사람 손 없이 클러스터에 나가고, 되돌릴 수 있다.",
+   "resources": [
+    "jenkins-pipeline",
+    "helm-docs",
+    "argocd-docs",
+    "cncf-platforms"
+   ],
+   "task": "2단계 앱을 Helm 차트로 묶고, CI(Jenkins 나 GitHub Actions)가 이미지를 만들어 판 번호를 설정 저장소에 쓰게 한다. ArgoCD 가 그 저장소를 따라 배포하게 하고, 일부러 깨진 판을 내보낸 뒤 Git 되돌리기로 복구한다. '새 서비스 만들기' 틀 하나를 만들어 남이 쓰게 해 본다."
+  },
+  {
+   "title": "관측과 정확한 경보",
+   "time": "2주",
+   "goal": "황금 신호 대시보드를 만들고, 소진 속도 경보를 걸고, 시끄러운 경보를 줄인다.",
+   "resources": [
+    "prom-docs",
+    "sre-workbook-slo",
+    "otel-docs",
+    "loki-docs"
+   ],
+   "task": "Prometheus·Grafana·Loki 로 3단계 앱의 지연·오류·포화 대시보드를 만든다. 목표 99.9% 의 소진 속도 경보(1시간·6시간)를 걸고, 부하 도구로 오류를 일으켜 어느 경보가 울리는지 확인한다. 일주일간 울린 경보마다 '손을 댔나'를 적어 정밀도를 계산한다."
+  },
+  {
+   "title": "무중단 구조 변경과 여러 곳의 DB (선택)",
+   "time": "1~2주",
+   "goal": "서비스를 멈추지 않고 칸을 바꾸고, 복제 지연을 눈으로 본다.",
+   "resources": [
+    "use-the-index",
+    "dbre",
+    "pg-internals"
+   ],
+   "task": "1단계 표에서 칸 이름 바꾸기를 확장 → 이중 쓰기 → 채우기 → 읽기 전환 → 축소 순서로 해 보고, 단계마다 앱이 오류 없이 도는지 부하를 걸어 확인한다. 읽기 복제본을 하나 붙여 '방금 쓴 값이 안 읽히는' 경우를 만들어 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 Level I **연 13만 5천~15만 5천 달러**, Level II **15만 5천~18만 5천 달러** — 같은 도시 스타링크 인프라 공고보다 조금 낮다",
+  "rows": [
+   {
+    "label": "이 공고 · Level I",
+    "value": "연 $135,000 ~ $155,000",
+    "amount": 18563,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "이 공고 · Level II",
+    "value": "연 $155,000 ~ $185,000",
+    "amount": 21313,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [1]"
+   },
+   {
+    "label": "Infrastructure Engineer (Starlink) · 팰로앨토 Level 1",
+    "value": "연 $150,000 ~ $175,000",
+    "amount": 20625,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 도시 스타링크 인프라 공고. 막대는 하한 [2]"
+   },
+   {
+    "label": "SRE (Starlink) · 호손 Level 1",
+    "value": "연 $135,000 ~ $160,000",
+    "amount": 18563,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "스타링크 SRE 공고. 막대는 하한 [3]"
+   },
+   {
+    "label": "Kubernetes Platform Infrastructure (Starlink) · 레드먼드 Level 1",
+    "value": "연 $125,000 ~ $150,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "스타링크 Kubernetes 플랫폼 공고. 막대는 하한 [4]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 기본급 범위를 적고, 실제 직급과 금액은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [1]. 기본급 밖에 회사 주식·스톡옵션·장기 현금 보상, 재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 회사 전체 직원 평균 급여 공시는 찾지 못해 싣지 않았습니다. 비교 줄은 모두 같은 회사 스타링크 공고의 표기 금액이고 근무 도시가 달라 그대로 견줄 수는 없습니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식, 스톡옵션 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 회사 규정의 유급 병가"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 보상·복리후생 문단을 옮겼다 [1]. 2026-12 수집본 기준, 이 자리(팰로앨토)에 적힌 내용이다."
+ },
+ "location": {
+  "name": "SpaceX 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 같은 회사 다른 풀이들이 쓴 팰로앨토 사무실 주소(집계 사이트의 옛 xAI 본사 주소)이고 [34], 같은 길 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [35]. 스타링크 인프라 팀이 그 건물에 앉는지는 확인되지 않았다 {추론}."
+ }
+}
