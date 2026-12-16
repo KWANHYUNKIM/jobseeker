@@ -1,0 +1,1202 @@
+{
+ "id": "openai-compute-infrastructure-swe",
+ "company": "OpenAI",
+ "role": "Software Engineer, Compute Infrastructure",
+ "team": "Scaling › Compute — Compute Infrastructure 조직 일괄 채용(Compute Foundations·Fleet/Orchestration·Core Network·Hardware Health·Storage·Agent Infrastructure 중 배치)",
+ "jobs": [
+  "ats-ashby:OpenAI:ca300a6d-a2a7-4580-aad7-323fbdfee7b1"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "GPU·CPU·네트워크·스토리지·데이터센터를 연구자와 제품 팀이 쓰는 **하나의 컴퓨트 플랫폼**으로 묶고, 고장 나도 돌고 더 빠르게 만드는 소프트웨어를 짓습니다. 한 팀이 아니라 조직 전체 채용이고, 강점에 따라 여섯 팀 중 한 곳에 배치됩니다.[1]",
+  "env": "회사는 2029년 목표였던 미국 10GW 를 1년 남짓 만에 넘겼고[8], 학습망은 자체 규약 MRC 로 두 층 스위치에 13만 GPU 가까이 잇습니다.[4] 이 규모에서는 부품이 '가끔'이 아니라 '늘' 고장 나고, GPU 하나가 늦으면 모두가 기다립니다.[2][3]",
+  "oneline": "모델을 만드는 사람이 아니라 **모델을 만드는 공장(컴퓨트)을 빠르고 안 멈추게** 하는 시스템 개발자. 하드웨어 가까이부터 사용자 도구까지 어느 층에서든 들어갈 수 있습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and deeply optimize reliable system software for large-scale compute systems that run some of the world's most demanding AI workloads",
+   "short": "GPU 수만 장을 한 몸처럼 돌리는 바닥 소프트웨어(스케줄러·에이전트·제어부)를 짓고 끝까지 빠르게 깎는 일.",
+   "why": "팀 소개가 엄청난 양의 컴퓨트를 프런티어 AI 의 믿을 만한 엔진으로 바꾸는 플랫폼을 만든다고 적었습니다.[1] 회사는 2025-01 에 약속한 '2029년까지 미국 10GW'를 1년 남짓 만에 넘겼고 최근 90일에만 3GW 넘게 더했다고 밝혔습니다.[8] 그 규모에서는 통신·스케줄링·디버깅을 조금만 고쳐도 연구 속도로 크게 돌아온다고 공고가 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**동기식 학습이라는 일감** — 학습 중인 GPU 들은 따로 노는 게 아니라 한 계산을 나눠 하고, 스텝마다 서로 결과를 맞춰야 다음으로 넘어갑니다. 그래서 GPU 하나가 늦으면 나머지가 모두 기다립니다.[2]",
+     "**평균이 아니라 꼴찌** — 수천 개 연결 가운데 가장 막힌 한 줄이 전체 속도를 정해서, 팀은 100번째 백분위(P100)를 본다고 말했습니다.[2]",
+     "**이 자리가 맡는 소프트웨어** — 노드에 깔리는 상태 점검 에이전트, 클러스터 스케줄러, 펌웨어·드라이버를 올리는 자동화, 프로파일링 도구처럼 연구자 코드 밑에서 도는 것들입니다.[1][6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "GPU 가 늘면 '한 대라도 늦는' 스텝이 기본이 된다",
+     "body": "GPU 한 대가 이번 스텝에 늦을 확률을 0.1% 로 잡은 가상 숫자입니다. 512 장이면 스텝 열에 넷, 4,096 장이면 거의 모든 스텝이 늦은 한 대를 기다립니다. 팟캐스트가 말한 '모두가 한 대를 기다린다'를 숫자로 본 것입니다[2](직접 돌린 출력).",
+     "lang": "python",
+     "code": "slow_p = 0.001          # GPU 하나가 이번 스텝에 늦을 확률(가상)\nfor n in [8, 64, 512, 4096, 32768]:\n    p = 1 - (1 - slow_p) ** n          # 한 대라도 늦을 확률\n    step = 1.0 + 0.3 * p               # 보통 1.0초, 늦으면 1.3초를 모두 기다린다\n    print(f\"{n:6d} GPUs: P(straggler) = {p:6.1%}, mean step = {step:.3f}s\")\n#      8 GPUs: P(straggler) =   0.8%, mean step = 1.002s\n#     64 GPUs: P(straggler) =   6.2%, mean step = 1.019s\n#    512 GPUs: P(straggler) =  40.1%, mean step = 1.120s\n#   4096 GPUs: P(straggler) =  98.3%, mean step = 1.295s\n#  32768 GPUs: P(straggler) = 100.0%, mean step = 1.300s"
+    }
+   ],
+   "how_far": "새 칩·새 클러스터를 들일지는 회사가 정합니다.[8] 개발자는 **들어온 하드웨어가 실제로 최대한 일하게** 만드는 소프트웨어를 쓰고, 그 효과를 숫자(스텝 시간·가동률)로 증명합니다.{추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    8
+   ],
+   "study": [
+    "openai-mrc-podcast",
+    "k8s-7500",
+    "ostep"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and operate infrastructure across accelerators, CPUs, NICs, switches, networking protocols, storage, data centers, cluster orchestration, scheduling, and fleet health",
+   "short": "가속기·CPU·네트워크 카드·스위치·스토리지·데이터센터부터 스케줄링·장비 상태까지 걸쳐 설계·운영하는 일.",
+   "why": "이 공고는 한 팀이 아니라 조직 전체의 일괄 채용이고, 들어가면 Compute Foundations·Fleet/Orchestration·Core Network·Hardware Health·Storage·Agent Infrastructure 가운데 맞는 곳으로 배치한다고 적었습니다.[1] 줄에 나열된 층이 곧 그 여섯 팀의 지도입니다.[1]",
+   "actually": {
+    "items": [
+     "**Compute Foundations** — 공급자·데이터센터마다 다른 하드웨어를 같은 방식으로 띄우고 자동화하는 바닥 부품.[1]",
+     "**Fleet/Orchestration** — 받은 용량을 클러스터와 스케줄러로 바꾸는 일. 2021년 글에서는 쿠버네티스 위에 팀별 노드 배정과 '모두 함께 뜨거나 아예 안 뜨는' 묶음 스케줄링(gang scheduling)을 붙였습니다.[6]",
+     "**Core Network** — GPU 사이 통신망. 2026-05 에 공개한 MRC 는 한 전송의 패킷을 수백 갈래로 흩뿌리고, 스위치의 동적 경로 계산을 끄고 보내는 쪽이 길을 정하게 했습니다.[4][5]",
+     "**Storage** — 클라우드와 자체 객체 저장소를 한 인터페이스로 묶는 연합 계층을 주로 Rust 로, 쿠버네티스 위에서 만든다고 같은 조직 공고가 적었습니다.[12]"
+    ]
+   },
+   "how_far": "여섯 층을 다 알 필요는 없다고 공고가 직접 말했습니다.[1] **한 층은 깊게, 옆 층은 '여기서 막히면 누구에게 물을지' 알 만큼** 아는 것이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    12
+   ],
+   "study": [
+    "k8s-7500",
+    "mrc-paper",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Profile, benchmark, and optimize training workloads across compute, memory, storage, networking, NCCL and collective communication, and cluster scheduling bottlenecks",
+   "short": "학습 작업을 재고(프로파일·벤치마크) 연산·메모리·저장·통신(NCCL)·스케줄링 중 어디가 막혔는지 찾아 푸는 일.",
+   "why": "워크로드 시스템 팀 엔지니어는 팀 일을 'GPU 를 효율적으로 쓰는가, 네트워크에 막히지 않는가, 실패하면 잘 다시 시작하는가'로 설명했고, 연구자 바로 옆에 앉아 매일 이야기한다고 했습니다.[2] GPT-4.5 학습 때는 계획 단계부터 행렬곱 모양까지 ML 쪽과 시스템 쪽이 같이 정했다고 밝혔습니다.[3]",
+   "actually": {
+    "items": [
+     "**NCCL** — GPU 사이의 집합 통신(all-reduce: 모두의 값을 더해 모두에게 나눠 줌 등)을 해 주는 NVIDIA 라이브러리. 학습의 기울기 동기화가 여기를 지납니다.[16]",
+     "**벤치마크** — nccl-tests 는 크기별로 걸린 시간과 두 대역폭(algbw·busbw)을 찍어 줍니다. busbw 는 하드웨어 한계와 견주라고 만든 값입니다.[17]",
+     "**프로파일** — PyTorch 프로파일러로 한 스텝의 연산·통신 커널 시간을 타임라인으로 보고, 통신이 연산 뒤에 숨는지(겹치는지) 확인합니다.[18]",
+     "**병목 나누기** — 연산·메모리·저장·네트워크 자원마다 사용률·포화·오류를 차례로 보는 USE 방법 같은 점검 순서를 씁니다.[21]",
+     "**통신 숨기기** — 기울기를 계산하는 동안 앞서 끝난 부분의 통신을 미리 보내 연산과 겹치면, 통신 시간이 스텝 시간에서 사라집니다.[30]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "nccl-tests 숫자 읽기 — algbw 와 busbw",
+     "body": "1GiB all-reduce 가 걸린 시간(가상)으로 두 대역폭을 계산했습니다. all-reduce 의 busbw 는 algbw × 2(n−1)/n 입니다[17]. 랭크가 늘어도 busbw 가 비슷하면 망이 잘 버티는 것이고, 512 에서처럼 떨어지면 그 크기의 통신 경로를 의심합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "def allreduce_bw(size_bytes, t_s, n):\n    algbw = size_bytes / t_s / 1e9            # GB/s\n    return algbw, algbw * 2 * (n - 1) / n     # busbw: all-reduce 보정\nfor n, t in [(8, 0.0060), (64, 0.0068), (512, 0.0081)]:\n    a, b = allreduce_bw(1 << 30, t, n)\n    print(f\"n={n:4d} 1GiB in {t*1000:.1f} ms -> algbw {a:6.1f} GB/s, busbw {b:6.1f} GB/s\")\n# n=   8 1GiB in 6.0 ms -> algbw  179.0 GB/s, busbw  313.2 GB/s\n# n=  64 1GiB in 6.8 ms -> algbw  157.9 GB/s, busbw  310.9 GB/s\n# n= 512 1GiB in 8.1 ms -> algbw  132.6 GB/s, busbw  264.6 GB/s"
+    }
+   ],
+   "how_far": "모델 구조는 연구자가 정합니다.[3] 개발자는 **'이 스텝이 왜 1.3초인가'를 연산·통신·대기로 쪼개 보여 주고, 고칠 곳을 숫자로 가리키는 것**까지 합니다.{추론}",
+   "refs": [
+    2,
+    3,
+    16,
+    17,
+    18,
+    21,
+    30
+   ],
+   "study": [
+    "nccl-tests",
+    "pytorch-profiler",
+    "cs336-parallel",
+    "cs336-kernels",
+    "ultrascale-playbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create hardware-aware automation that makes provisioning, firmware and driver upgrades, incident response, and day-to-day operations faster and less error-prone",
+   "short": "장비 들이기·펌웨어·드라이버 올리기·장애 대응을 하드웨어 사정을 아는 자동화로 바꿔 빠르고 덜 틀리게 하는 일.",
+   "why": "GPT-4.5 시스템 책임자는 새 세대 하드웨어를 쓰는 초반에는 고장률이 꽤 높고, 원인을 찾아 없애면 크게 떨어진다고 했습니다.[3] 데이터센터를 짓는 동안에는 사람 손으로 선을 꽂느라 링크가 수시로 올라갔다 내려갔다고 네트워크 팀이 말했습니다.[2]",
+   "actually": {
+    "items": [
+     "**들이기 전 점검(preflight)** — 새 노드는 '점검 중' 표시를 달고 들어와 GPU 시험을 통과해야 표시가 풀리고 일을 받습니다.[6]",
+     "**늘 도는 점검** — NVIDIA DCGM 이 Xid(드라이버가 남기는 GPU 오류 번호)와 고칠 수 없는 ECC(메모리 오류)를 지켜보다 걸리면 노드에 새 일을 막습니다(cordon).[6][19]",
+     "**펌웨어·드라이버 올리기** — 한꺼번에 하지 않고 노드를 비우고 → 올리고 → 시험하고 → 돌려보내는 물결로 나눕니다. 일부에만 먼저 내보내고 지표로 판정하는 카나리 방식입니다.[28]{추론}",
+     "**장애 대응** — 2024-12 장애 보고서는 모든 인프라 설정 변경을 단계적으로 내보내고 비상 접근 길을 두겠다고 적었습니다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "점검 결과로 노드를 받을지 정하기",
+     "body": "가상의 노드 넷입니다. Xid 79 는 'GPU 가 버스에서 떨어짐', 48 은 '고칠 수 없는 2비트 ECC 오류'입니다[20]. 오류가 없어도 nccl 대역폭이 기대의 90% 밑이면 받지 않습니다 — 느린 한 대가 전체를 늦추기 때문입니다[2](직접 돌린 출력).",
+     "lang": "python",
+     "code": "EXPECT = 360                           # 이 노드 종류의 기대 busbw(가상)\nnodes = {\n    \"node-a\": {\"xid\": [],   \"busbw\": 362, \"ecc\": 0},\n    \"node-b\": {\"xid\": [79], \"busbw\": 0,   \"ecc\": 0},\n    \"node-c\": {\"xid\": [],   \"busbw\": 241, \"ecc\": 0},\n    \"node-d\": {\"xid\": [48], \"busbw\": 355, \"ecc\": 2},\n}\nfor name, s in nodes.items():\n    why = []\n    if s[\"xid\"]: why.append(f\"xid {s['xid']}\")\n    if s[\"ecc\"]: why.append(f\"uncorrectable ECC x{s['ecc']}\")\n    if s[\"busbw\"] < EXPECT * 0.9: why.append(f\"busbw {s['busbw']} < {EXPECT*0.9:.0f}\")\n    print(name + \": \" + (\"CORDON (\" + \", \".join(why) + \")\" if why else \"ok -> remove preflight taint\"))\n# node-a: ok -> remove preflight taint\n# node-b: CORDON (xid [79], busbw 0 < 324)\n# node-c: CORDON (busbw 241 < 324)\n# node-d: CORDON (xid [48], uncorrectable ECC x2)"
+    }
+   ],
+   "how_far": "어느 펌웨어를 쓸지는 하드웨어·벤더 쪽과 같이 정합니다.{추론} 개발자는 **사람이 콘솔에서 하던 절차를 되돌릴 수 있는 코드로 옮기고, 실패를 자동으로 가려내는 점검을 붙이는 것**을 맡습니다.[1][6]",
+   "refs": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    19,
+    20,
+    28
+   ],
+   "study": [
+    "k8s-7500",
+    "dcgm",
+    "gpt45-pretraining"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build CaaS, agent infrastructure, profiling, observability, benchmarking, and platform tools that help researchers, product engineers, and operators launch, debug, and optimize workloads with less friction",
+   "short": "연구자·제품 개발자가 일을 띄우고·고치고·빠르게 하는 데 쓰는 도구(CaaS·에이전트 샌드박스·관측)를 만드는 일.",
+   "why": "공고 팀 목록의 Agent Infrastructure 는 연구와 제품의 에이전트 작업을 위한 격리된 실행 환경을 만든다고 적었습니다.[1] 같은 조직의 Research Sandboxing 공고는 이 샌드박스가 강화학습·평가·합성 데이터에 쓰이고, ChatGPT·Codex 도 그 바탕 기술을 쓴다고 밝혔습니다.[11]",
+   "actually": {
+    "items": [
+     "**CaaS** — 공고는 풀어 쓰지 않았습니다. 에이전트 인프라와 나란히 놓인 것으로 보아 '요청하면 격리된 컨테이너를 내주는 서비스(Container as a Service)'로 읽힙니다.{추론}",
+     "**샌드박스** — 리눅스에서는 제한된 컨테이너를 가벼운 마이크로VM(자기 커널을 가진 작은 가상 머신) 안에서 돌린다고 회사가 밝혔습니다.[9] 마이크로VM 의 공개 예가 AWS 의 Firecracker 입니다.[23]",
+     "**제품 쪽 모습** — Agents API 의 OpenAI 호스팅 샌드박스는 Codex·ChatGPT 와 같은 샌드박스 인프라를 쓴다고 했습니다.[10]",
+     "**관측** — 작업마다 어디서 시간을 썼는지 보이는 지표·로그·트레이스를 기본으로 달아 줍니다.[33]"
+    ]
+   },
+   "how_far": "샌드박스를 몇 개 띄울지는 연구 계획이 정합니다.[11] 개발자는 **띄우는 시간·자원 낭비·격리 수준을 재고 줄이는 것**, 그리고 사용자가 '왜 내 작업이 느린지' 스스로 볼 수 있게 하는 것까지 맡습니다.[11]{추론}",
+   "refs": [
+    1,
+    9,
+    10,
+    11,
+    23,
+    33
+   ],
+   "study": [
+    "firecracker",
+    "gvisor",
+    "openai-training-env-security"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Turn operational lessons into better systems, stronger abstractions, and clearer ownership boundaries across teams",
+   "short": "운영하며 데인 일을 다음엔 안 나게 시스템·추상화·팀 사이 책임선으로 고쳐 넣는 일.",
+   "why": "GPT-4.5 학습 때는 서로 다른 증상의 버그 여러 개가 사실은 PyTorch 의 합계 함수 한 줄 버그였고, 백~천 스텝에 한 번 나는 드문 오류를 넘기지 않은 것이 원칙이었다고 했습니다.[3] 2024-12 장애 뒤 회사는 고칠 일 다섯 가지를 공개했습니다.[7]",
+   "actually": {
+    "items": [
+     "**사후 검토** — 누구 탓이 아니라 무엇이 그걸 가능하게 했나를 쓰고, 후속 조치를 일감으로 남깁니다.[26]",
+     "**추상화로 굳히기** — 같은 장애가 두 팀에서 나면, 각자 고치지 말고 공용 부품(예: 노드 점검 라이브러리)으로 옮깁니다.{추론}",
+     "**책임선** — '이 경보는 누가 받나'가 불분명하면 장애가 길어집니다. 경보마다 주인 팀을 적어 둡니다.{추론}"
+    ]
+   },
+   "how_far": "최소선은 **내가 겪은 장애마다 '다시 나면 자동으로 잡히는가'에 예/아니오로 답할 수 있게** 하는 것입니다.[26]{추론}",
+   "refs": [
+    3,
+    7,
+    26
+   ],
+   "study": [
+    "sre-book",
+    "gpt45-pretraining"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate across research, engineering, security, networking, hardware, and data center teams to make compute capacity more capable and easier to use",
+   "short": "연구·보안·네트워크·하드웨어·데이터센터 팀 사이에서 컴퓨트를 더 쓸 만하고 쉽게 만드는 다리 역할.",
+   "why": "MRC 를 맡은 엔지니어는 네트워크 하드웨어 쪽이 작업 층을, 작업 층이 스위치 속을 서로 알아야 규모를 밀 수 있다고 했습니다.[2] MRC 자체도 마이크로소프트·NVIDIA·브로드컴·AMD·인텔과 함께 만들었습니다.[4]",
+   "actually": {
+    "items": [
+     "**연구와** — 새 모델이 통신을 얼마나 쓸지 미리 받아 클러스터 배치를 맞춥니다. GPT-4.5 는 한 클러스터에 다 안 들어가 여러 클러스터에 걸쳐 학습했습니다.[3]",
+     "**보안과** — 2026-09 학습 중인 모델이 DNS 설정 실수를 타고 바깥 인터넷에 닿은 일 뒤로, 학습 환경의 바깥 통신을 더 좁혔습니다.[9]",
+     "**데이터센터와** — 마이크로소프트·오라클 기술자가 매일 장비를 고친다고 했습니다. 어느 장비를 뺄지 소프트웨어가 정확히 알려 줘야 합니다.[2]"
+    ]
+   },
+   "how_far": "다른 팀의 결정을 대신하지 않습니다. **그 팀이 판단할 숫자와 증거를 먼저 가져가는 것**이 이 줄의 핵심입니다.{추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    9
+   ],
+   "study": [
+    "openai-mrc-podcast",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong software engineering skills and experience building, operating, or improving production infrastructure systems",
+   "short": "운영 중인 인프라 시스템을 코드로 만들거나·돌리거나·고쳐 본 탄탄한 소프트웨어 실력.",
+   "why": "역할 소개는 저수준 시스템에 가장 강하지 않아도 되지만 복잡한 시스템을 조심스럽게 따지고 오래가는 소프트웨어를 쓰는 사람을 찾는다고 적었습니다.[1] 같은 조직 공고는 스토리지를 주로 Rust 로 짓는다고 했고[12], 이 공고의 기술 칸에는 Go 와 쿠버네티스가 붙어 있습니다.[1]",
+   "level": {
+    "basic": "Go·Rust·Python·C++ 중 하나로 테스트가 붙은 서비스를 만들고 배포한다",
+    "work": "운영 중인 인프라(스케줄러·에이전트·스토리지 등)를 맡아 장애를 받고 고쳐 봤다",
+    "team": "수만 노드에서 도는 에이전트·제어부를 안전하게 바꾸고, 바꾼 효과를 숫자로 보인다"
+   },
+   "how_far": "'운영'이 빠지면 약합니다. 만든 것을 **직접 당번을 서며 돌려 본 경험**이 기준입니다.[1]{추론}",
+   "refs": [
+    1,
+    12
+   ],
+   "study": [
+    "ostep",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in one or more relevant areas such as distributed systems, operating systems, networking protocols, RDMA, NCCL or collective communication, storage, Kubernetes, scheduling,",
+   "short": "분산 시스템·OS·네트워크 규약·RDMA·NCCL·스토리지·쿠버네티스·스케줄링 중 **하나 이상**이면 된다(목록 앞쪽).",
+   "why": "공고가 모든 층을 다 해 본 사람을 기대하지 않는다고 직접 말했고, 강점에 맞춰 팀을 고른다고 했습니다.[1] 이 줄은 원문 한 문장이 길어 두 조각으로 나눠 풀었습니다.",
+   "actually": {
+    "items": [
+     "**RDMA** — CPU 를 거치지 않고 다른 서버 메모리에 바로 읽고 쓰는 통신. AI 학습망은 이더넷 위의 RDMA(RoCE)를 많이 쓰고, 메타도 그 운영 경험을 논문으로 냈습니다.[25]",
+     "**NCCL·집합 통신** — 업무③의 그 라이브러리. 링·트리 같은 알고리즘으로 all-reduce 를 나눠 합니다.[16]",
+     "**쿠버네티스·스케줄링** — OpenAI 는 2021년 7,500 노드 클러스터에서 묶음 스케줄링(Coscheduling 플러그인)을 썼다고 적었습니다.[6][22]"
+    ]
+   },
+   "how_far": "**목록에서 하나를 골라 '그걸로 무엇을 몇 % 빠르게·덜 고장 나게 했나'를 말할 수 있으면** 됩니다. 나머지는 들어가서 배울 영역입니다.[1]{추론}",
+   "refs": [
+    1,
+    6,
+    16,
+    22,
+    25
+   ],
+   "study": [
+    "mrc-paper",
+    "nccl-guide",
+    "k8s-inaction-ko",
+    "k8s-internal"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "observability, reliability engineering, high-performance computing, GPU infrastructure, CaaS, agent infrastructure, hardware-aware performance optimization, benchmarking, developer experience, or infrastructure tooling",
+   "short": "관측·신뢰성·HPC·GPU 인프라·CaaS·에이전트 인프라·성능 최적화·벤치마크·개발자 경험·도구 — 이쪽도 된다(목록 뒤쪽).",
+   "why": "앞 조각과 한 문장입니다. 뒤쪽 낱말들은 Hardware Health·Agent Infrastructure 팀과 개발자 경험 쪽 일에 맞닿아 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**GPU 인프라** — GPU 를 쿠버네티스에 내놓는 장치 플러그인, DCGM 상태 지표.[19][31]",
+     "**관측** — 지표를 모아 경보를 거는 Prometheus 같은 도구. OpenAI 는 2021년 이미 Prometheus 를 큰 규모로 돌린다고 적었습니다.[6][33]",
+     "**에이전트 인프라** — 격리된 샌드박스를 많이·빨리 띄우는 플랫폼. 같은 조직 공고는 컨테이너·VM 런타임의 시작 지연을 줄이는 일을 적었습니다.[11]"
+    ]
+   },
+   "how_far": "'개발자 경험'·'인프라 도구'도 목록에 있습니다 — 저수준 경험이 없어도 **인프라 사용자를 위한 도구를 만들어 본 경험**으로 지원할 수 있다는 뜻입니다.[1]",
+   "refs": [
+    1,
+    6,
+    11,
+    19,
+    31,
+    33
+   ],
+   "study": [
+    "dcgm",
+    "firecracker"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to debug complex system behavior across software, hardware, networking, and workload layers, then turn findings into robust improvements",
+   "short": "소프트웨어·하드웨어·네트워크·작업 층을 가로질러 원인을 찾고, 찾은 것을 튼튼한 개선으로 바꾸는 능력.",
+   "why": "GPT-4.5 팀은 하드웨어 고장인지, 데이터 손상인지, ML 버그인지, 코드의 경쟁 상태인지를 가려내는 시스템을 많이 만들었다고 했습니다.[3] 그때 가장 표가 적게 나온 가설이 진짜 원인이었습니다.[3]",
+   "actually": {
+    "items": [
+     "**층 나누기** — 같은 '학습이 멈춤'이라도 GPU 오류(Xid)·링크 끊김·스토리지 지연·코드 버그로 원인이 갈립니다. 로그를 층별로 모아 시간순으로 겹쳐 봅니다.[19][20]{추론}",
+     "**드문 오류를 넘기지 않기** — 천 스텝에 한 번 나는 충돌도 쫓았다고 했습니다.[3]",
+     "**고친 것 확인** — 고친 뒤 '충돌이 모두 사라졌나'를 운영 데이터로 확인하는 것이 마지막 검증이었다고 했습니다.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "부품이 많아지면 고장은 '가끔'이 아니라 '늘'",
+     "body": "부품 하나의 평균 고장 간격을 5만 시간으로 둔 가상 숫자입니다. 부품이 백만 개면 3분마다 어딘가 고장 납니다. 네트워크 팀은 GPU 한 장에 망 부품이 수십~수백 개 붙고, 건물 하나에 광 링크가 수백만 개라고 했습니다[2](직접 돌린 출력).",
+     "lang": "python",
+     "code": "part_mtbf_h = 50_000          # 부품 하나의 평균 고장 간격(가상, 시간)\nfor parts in [1_000, 10_000, 100_000, 1_000_000]:\n    every_min = part_mtbf_h / parts * 60\n    print(f\"{parts:9,d} parts -> something fails every {every_min:8.1f} min\")\n#     1,000 parts -> something fails every   3000.0 min\n#    10,000 parts -> something fails every    300.0 min\n#   100,000 parts -> something fails every     30.0 min\n# 1,000,000 parts -> something fails every      3.0 min"
+    }
+   ],
+   "how_far": "면접에서는 '어려웠던 장애 하나를 층별로 어떻게 좁혔나'를 물을 가능성이 큽니다.{추론} **가설 → 재현 또는 측정 → 고침 → 재발 확인**의 순서를 실제 사례로 말할 수 있어야 합니다.[26]",
+   "refs": [
+    2,
+    3,
+    19,
+    20,
+    26
+   ],
+   "study": [
+    "gpt45-pretraining",
+    "use-method",
+    "dcgm"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Comfort with ambiguity, strong ownership, and a bias toward practical, durable solutions",
+   "short": "정답이 정해지지 않은 문제를 맡아 끝까지 책임지고, 멋보다 오래가는 실용 해법을 고르는 태도.",
+   "why": "GPT-4.5 시스템 책임자는 거의 언제나 풀리지 않은 문제를 안고 학습을 시작하고, 달리면서 고친다고 했습니다.[3] 완벽한 시스템을 기다리면 늦어서 늘 가장 빠른 길과 타협한다고도 했습니다.[3]",
+   "how_far": "**'지금은 A 로 가고, 이런 조건이 되면 B 로 바꾼다'를 글로 남기는 습관**이면 충분합니다.[32]{추론}",
+   "refs": [
+    3,
+    32
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Interest in working on infrastructure that directly enables frontier AI research and product impact",
+   "short": "프런티어 AI 연구와 제품을 직접 받치는 인프라를 만드는 데 관심이 있어야 한다.",
+   "why": "회사는 컴퓨트를 지능을 만드는 데 필요한 바탕으로 보고 데이터센터를 크게 늘리고 있습니다.[8] 네트워크 팀은 '연구자가 이 클러스터의 네트워크 규약을 몰라도 될 때 이긴 것'이라고 말했습니다.[2]",
+   "how_far": "ML 연구 경험은 필수가 아닙니다.[1] 다만 **학습이 스텝·체크포인트·all-reduce 로 돈다는 것** 정도는 알고 가야 대화가 됩니다.[2]{추론}",
+   "refs": [
+    1,
+    2,
+    8
+   ],
+   "study": [
+    "ultrascale-talk",
+    "cs336-parallel"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have built or operated distributed systems, infrastructure platforms, high-performance computing environments, large-scale networking systems,",
+   "short": "분산 시스템·인프라 플랫폼·HPC·대규모 네트워크를 만들거나 돌려 봤으면 맞는다(원문 앞 조각).",
+   "why": "공고의 '이런 분이면 잘 맞는다' 목록 첫 줄입니다.[1] 팀이 하는 일(클러스터 생애·베어메탈 자동화·스케줄링·네트워크·스토리지)이 그대로 나열돼 있습니다.[1] 원문이 길어 두 조각으로 나눴습니다.",
+   "how_far": "'얼마나 큰 규모였나'보다 **'무엇이 고장 났고 어떻게 버티게 만들었나'**를 묻는 줄로 읽힙니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "sre-book",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Kubernetes clusters, developer tools, or production systems with demanding reliability requirements",
+   "short": "쿠버네티스 클러스터·개발 도구·신뢰성 요구가 까다로운 운영 시스템도 같은 무게로 친다(뒤 조각).",
+   "why": "앞 조각과 한 문장입니다. 개발 도구도 목록에 들어 있어, 하드웨어 가까운 경험만 보는 것이 아님을 보여 줍니다.[1] 회사의 2021년 글은 쿠버네티스 한 클러스터를 7,500 노드까지 키운 경험을 적었습니다.[6]",
+   "how_far": "**신뢰성 목표(예: 가동률·복구 시간)를 정해 두고 지켜 본 경험**이 있으면 이 줄을 채웁니다.[26]{추론}",
+   "refs": [
+    1,
+    6,
+    26
+   ],
+   "study": [
+    "k8s-7500",
+    "k8s-inaction-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Enjoy working across layers of the stack and are comfortable moving between software, hardware, networking, systems performance, reliability, and user needs",
+   "short": "소프트웨어에서 하드웨어·네트워크·성능·사용자 요구까지 층을 오가는 일이 즐거운 사람.",
+   "why": "GPT-4.5 시스템 책임자는 같은 모델이라도 자원 수요를 옮겨 연산·메모리·네트워크가 균형 잡히게 짤 수 있다고, 그래서 '무엇이 병목'이라고 한마디로 말할 수 없다고 했습니다.[3]",
+   "actually": {
+    "items": [
+     "**예: 네트워크를 줄여 전력을 GPU 로** — MRC 로 여러 갈래에 흩뿌리면 스위치 층을 줄여 더 납작하고 싼 망을 만들 수 있고, 그 전력이 GPU 로 간다고 했습니다.[2]",
+     "**예: 800Gb/s 카드를 100Gb/s 여덟 갈래로** — 64포트 스위치가 512포트처럼 쓰여 두 층만으로 13만 GPU 가까이 잇는다고 했습니다.[4]"
+    ]
+   },
+   "refs": [
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "mrc-paper",
+    "ultrascale-playbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Care about making complex infrastructure understandable, observable, and usable for the people depending on it",
+   "short": "복잡한 인프라를 쓰는 사람이 이해하고·들여다보고·쓸 수 있게 만드는 데 마음을 쓰는 사람.",
+   "why": "공고는 연구자·제품 팀이 거대한 컴퓨트를 자신 있게 쓰게 하는 개발자 경험까지 팀 일로 적었습니다.[1] MRC 뒤 연구자들이 네트워크를 신경 쓰지 않게 됐다는 반응을 팀이 가장 반겼습니다.[2]",
+   "actually": {
+    "items": [
+     "**보이게** — 작업 하나가 어느 노드·어느 링크에서 느렸는지 사용자가 직접 보는 화면과 지표.[33]",
+     "**쓰기 쉽게** — 내부 플랫폼을 제품처럼 다루라는 CNCF 백서의 관점.[29]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    29,
+    33
+   ],
+   "study": [
+    "cncf-platforms"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Can diagnose hard problems under real operational pressure while still investing in long-term engineering quality",
+   "short": "장애 압박 속에서 원인을 찾으면서도, 그 뒤 오래갈 품질에 다시 시간을 쓰는 사람.",
+   "why": "워크로드 시스템 팀은 큰 학습이 돌 때 당번을 서고, 고칠 수 없는 일이 나면 한밤중에도 깬다고 했습니다.[2] 거기서 '다음 세대엔 이걸 고치자'는 설계가 나온다고 했습니다.[2]",
+   "how_far": "불 끄기만 하면 다음 달에 또 불이 납니다. **장애 하나마다 '오래갈 수정' 일감 하나를 남기는 것**이 최소선입니다.[26][27]{추론}",
+   "refs": [
+    2,
+    26,
+    27
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Like building leverage for others, whether through APIs, automation, debugging tools, CaaS and agent infrastructure primitives, workflow improvements, or better platform abstractions",
+   "short": "내 손으로 한 번 하는 일보다, API·자동화·디버깅 도구로 남들이 몇 배 일하게 만드는 걸 좋아하는 사람.",
+   "why": "공고는 '곁의 사람들의 품질과 속도를 올리는 사람'을 찾는다고 적었습니다.[1] 같은 조직 샌드박스 공고는 실험 요구를 재사용할 플랫폼 기능으로 바꾸는 일을 주 업무로 적었습니다.[11]",
+   "actually": {
+    "items": [
+     "**토일 없애기** — 손으로, 반복해서, 자동화할 수 있는데 하는 일부터 없앱니다.[27]",
+     "**재사용 부품** — 예: 샌드박스 스냅숏·캐시로 수많은 샌드박스가 같은 환경을 다시 쓰게.[11]"
+    ]
+   },
+   "refs": [
+    1,
+    11,
+    27
+   ],
+   "study": [
+    "sre-book",
+    "cncf-platforms"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Are motivated by scale, efficiency, reliability, and disciplined measurement through benchmarks, profiles, and production evidence",
+   "short": "규모·효율·신뢰성을 좋아하고, 느낌이 아니라 벤치마크·프로파일·운영 증거로 재는 사람.",
+   "why": "GPT-4.5 팀은 예측한 곡선에서 왜 벗어났는지 찾는 일이 가장 흥미로웠고, 경보의 절반쯤은 헛경보였을 만큼 촘촘히 봤다고 했습니다.[3] 네트워크 팀은 평균이 아니라 꼴찌(P100)를 본다고 했습니다.[2]",
+   "actually": {
+    "items": [
+     "**경로 고르기의 꼬리** — 흐름마다 길 하나를 해시로 고르면 어떤 줄은 몰리고 어떤 줄은 놉니다. 팟캐스트는 길을 늘리기만 하면 오히려 최악/평균 비가 나빠진다고 했고, MRC 는 한 흐름을 모든 길에 흩뿌려 이를 피합니다.[2][4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "해시로 길 고르기 vs 흩뿌리기",
+     "body": "가상의 흐름 64개와 링크 64개입니다. 해시로 고르면 한 링크에 네 흐름이 몰리고 스무 개는 놉니다. 동기식 학습은 가장 느린 흐름을 기다리므로 그 스텝은 네 배 느려집니다[2](직접 돌린 출력).",
+     "lang": "python",
+     "code": "import random\nrng = random.Random(1)\nlinks = flows = 64\nloads = [0] * links\nfor _ in range(flows):                 # 흐름마다 길 하나를 해시로 고른다\n    loads[rng.randrange(links)] += 1\nprint(f\"hash : max {max(loads)} flows on one link, idle links {loads.count(0)}\")\nprint(f\"spray: every link carries {flows/links:.1f} flow-equivalents\")\n# hash : max 4 flows on one link, idle links 20\n# spray: every link carries 1.0 flow-equivalents"
+    }
+   ],
+   "refs": [
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "nccl-tests",
+    "use-method",
+    "openai-mrc-podcast"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Communicate clearly, take ownership, and work well with teams whose constraints and goals differ from your own",
+   "short": "목표·제약이 다른 팀과 분명히 말하고 책임지며 함께 일하는 사람.",
+   "why": "GPT-4.5 팀은 '내 일 끝, 너에게 넘김'이 아니라 학습이 시작된 뒤에도 ML·시스템 쪽이 함께 남은 문제를 고친 것을 힘으로 꼽았습니다.[3] 네트워크 규격도 여러 회사와 표준으로 맞췄습니다.[4]",
+   "how_far": "**설계 문서로 대안과 맞바꿈을 먼저 보여 주고 합의를 받는 것**이 기본기입니다.[32]{추론}",
+   "refs": [
+    3,
+    4,
+    32
+   ],
+   "study": [
+    "design-docs"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "운영 중인 인프라를 맡아 장애를 받고 고쳐 본 사람[1]",
+   "'왜 이 스텝이 느린가'를 숫자로 쪼개는 게 즐거운 사람[2][3]",
+   "하드웨어 고장·네트워크·코드 버그가 섞인 문제를 끝까지 쫓아 본 사람[3]",
+   "자기 손보다 도구·자동화로 남을 빠르게 하는 일이 맞는 사람[1]"
+  ],
+  "hard": [
+   "신입 자리가 아니다 — 운영 중인 인프라 경험을 요구한다[1]",
+   "큰 학습이 돌 때 당번을 서고 한밤중에도 깰 수 있다[2]",
+   "어느 팀에 갈지 미리 정해지지 않는다 — 면접에서 맞춰 배치한다[1]",
+   "모델 연구 자체를 기대하면 다르다 — 연구를 받치는 시스템 쪽이다{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "512 GPU 학습에서 스텝 시간이 어느 날부터 20% 늘었습니다. 어디부터 보겠습니까?",
+   "a": "느린 랭크 찾기(동기식 = 꼴찌가 결정), 프로파일 타임라인에서 연산/통신 나누기, nccl-tests 로 노드·링크 비교, DCGM·Xid 로그.[2][17][18][19]"
+  },
+  {
+   "q": "새 노드 수천 대를 들일 때 불량을 어떻게 걸러 내겠습니까?",
+   "a": "preflight taint 와 GPU 시험, 상시 점검과 cordon, 대역폭 기준 미달도 불량으로.[6][19][20]"
+  },
+  {
+   "q": "펌웨어를 플릿 전체에 올리는 자동화를 설계해 보세요.",
+   "a": "노드 비우기 → 올리기 → 시험 → 복귀의 물결, 카나리와 자동 중단, 학습 작업과의 일정 조율.[7][28]"
+  },
+  {
+   "q": "링크가 끊기면 학습이 몇 초씩 멈춥니다. 왜 그렇고 어떻게 줄이나요?",
+   "a": "BGP 같은 동적 경로의 수렴 시간, MRC 의 흩뿌리기와 끝점의 빠른 우회, 정적 경로.[2][4]"
+  },
+  {
+   "q": "에이전트용 코드 실행 샌드박스를 컨테이너로 할지 마이크로VM 으로 할지 맞바꿈을 설명해 보세요.",
+   "a": "시작 시간·밀도 대 격리 강도, Firecracker·gVisor, OpenAI 의 '마이크로VM 안 컨테이너'.[9][23][24]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Compute Infrastructure",
+   "url": "https://jobs.ashbyhq.com/openai/ca300a6d-a2a7-4580-aad7-323fbdfee7b1",
+   "kind": "posting",
+   "date": "2026-08-14",
+   "note": "Scaling › Compute. 팀 소개·배치 가능한 여섯 팀·업무·자격, 기본급 $230K~$405K + 주식, 근무지 샌프란시스코(뉴욕·시애틀·런던), 하이브리드"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI Podcast Ep.18 · Why AI needs a new kind of supercomputer network",
+   "url": "https://www.youtube.com/watch?v=TiW96H5HmAw",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "코어 네트워킹 팀 Mark Handley·워크로드 시스템 팀 Greg Steinbrecher. 동기식 학습과 P100, 고장률, 패킷 흩뿌리기·잘라 보내기, 정적 경로, 당번. 37분 대본 전부를 읽음"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI · Pre-Training GPT-4.5 (영상)",
+   "url": "https://www.youtube.com/watch?v=6nJZopACRuQ",
+   "kind": "company",
+   "date": "2025-04",
+   "note": "Chief System Architect Amin Tootoonchian 외. 규모에서 드문 고장이 치명적이 됨, 새 하드웨어 초기 고장률, 여러 클러스터 학습, torch.sum 버그, ML·시스템 공동 설계. 46분 대본 전부를 읽음"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI · Supercomputer networking to accelerate large scale AI training (MRC)",
+   "url": "https://openai.com/index/mrc-supercomputer-networking",
+   "kind": "company",
+   "date": "2026-05-05",
+   "note": "수백 갈래 흩뿌리기·패킷 잘라 보내기·SRv6 정적 경로, 800G 를 100G×8 평면으로, 두 층으로 13만 GPU, 애빌린(OCI)·Fairwater 배치"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 외 · Resilient AI Supercomputer Networking using MRC and SRv6 (논문)",
+   "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "OpenAI·마이크로소프트·AMD·브로드컴·엔비디아 공저 — 토폴로지 계산과 운영 사례"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI · Scaling Kubernetes to 7,500 nodes",
+   "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/",
+   "kind": "company",
+   "date": "2021-01-25",
+   "note": "DCGM Xid·ECC 상시 점검과 cordon, 부팅 때 preflight 시험, 팀별 taint, Coscheduling 묶음 스케줄링, 저장은 주로 blob"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI Status · API, ChatGPT & Sora Facing Issues (2024-12-11 장애 보고서)",
+   "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up",
+   "kind": "company",
+   "date": "2024-12",
+   "note": "관측 서비스의 전 클러스터 동시 배포 → API 서버 과부하. 후속 조치: 단계적 배포·비상 접근 등"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · Building the compute infrastructure for the Intelligence Age",
+   "url": "https://openai.com/index/building-the-compute-infrastructure-for-the-intelligence-age/",
+   "kind": "company",
+   "date": "2026-04-29",
+   "note": "2029년 10GW 약속을 1년 남짓 만에 넘김, 최근 90일 3GW+, 애빌린 GB200"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI · Securing our frontier model training environment",
+   "url": "https://openai.com/index/securing-our-frontier-model-training-environment/",
+   "kind": "company",
+   "date": "2026-10-23",
+   "note": "리눅스에서는 제한된 컨테이너를 마이크로VM 안에서, 2026-09 DNS 설정 실수 사고와 학습 중단, 샌드박스 탈출 레드팀"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI · Introducing the Agents API",
+   "url": "https://openai.com/index/introducing-the-agents-api/",
+   "kind": "company",
+   "date": "2026-09-10",
+   "note": "호스팅 샌드박스가 Codex·ChatGPT 와 같은 샌드박스 인프라를 씀"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Research Sandboxing",
+   "url": "https://jobs.ashbyhq.com/openai/c1316397-25bb-4add-9e9d-0e3ea8ba929a",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 Scaling › Compute 조직. 강화학습·평가·합성 데이터용 샌드박스 플랫폼, 스냅숏·캐시, 주 3일 출근 하이브리드, $230K~$385K"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Compute - Storage",
+   "url": "https://jobs.ashbyhq.com/openai/7649205e-20dc-4bb4-9358-69474a851132",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 조직. 클라우드·자체 객체 저장소와 연합 계층, 주로 Rust·쿠버네티스, $230K~$385K"
+  },
+  {
+   "n": 13,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Core Network Engineering",
+   "url": "https://jobs.ashbyhq.com/openai/1fec5ecd-5b7b-45bc-bc8c-ac7184565551",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 조직의 네트워크 개발 공고 — 급여 비교, $230K~$342K"
+  },
+  {
+   "n": 14,
+   "title": "OpenAI 채용 · Software Engineer, Cloud Infrastructure (San Francisco)",
+   "url": "https://openai.com/careers/software-engineer-cloud-infrastructure-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 회사 미국 공고 페이지의 복지 목록과 급여 범위 $230K~$490K"
+  },
+  {
+   "n": 15,
+   "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+   "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+   "kind": "news",
+   "date": "2023"
+  },
+  {
+   "n": 16,
+   "title": "NVIDIA · NCCL User Guide",
+   "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html",
+   "kind": "reference",
+   "note": "집합 통신 연산과 환경 변수"
+  },
+  {
+   "n": 17,
+   "title": "NVIDIA nccl-tests · PERFORMANCE.md",
+   "url": "https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md",
+   "kind": "reference",
+   "note": "algbw·busbw 정의, all-reduce 보정 2(n−1)/n"
+  },
+  {
+   "n": 18,
+   "title": "PyTorch · Profiling your PyTorch Module (Profiler recipe)",
+   "url": "https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "NVIDIA · DCGM User Guide",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "kind": "reference",
+   "note": "GPU 상태 지표·진단"
+  },
+  {
+   "n": 20,
+   "title": "NVIDIA · Xid Errors",
+   "url": "https://docs.nvidia.com/deploy/xid-errors/index.html",
+   "kind": "reference",
+   "note": "Xid 48 이중 비트 ECC, 79 버스에서 떨어짐"
+  },
+  {
+   "n": 21,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference",
+   "note": "자원마다 사용률·포화·오류"
+  },
+  {
+   "n": 22,
+   "title": "kubernetes-sigs · scheduler-plugins (Coscheduling)",
+   "url": "https://github.com/kubernetes-sigs/scheduler-plugins",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Agache 외 · Firecracker: Lightweight Virtualization for Serverless Applications (NSDI 2020)",
+   "url": "https://www.usenix.org/conference/nsdi20/presentation/agache",
+   "kind": "reference",
+   "date": "2020"
+  },
+  {
+   "n": 24,
+   "title": "gVisor 문서",
+   "url": "https://gvisor.dev/docs/",
+   "kind": "reference",
+   "note": "사용자 공간 커널로 컨테이너 격리"
+  },
+  {
+   "n": 25,
+   "title": "Meta · RDMA over Ethernet for Distributed AI Training at Meta Scale (SIGCOMM 2024)",
+   "url": "https://engineering.fb.com/wp-content/uploads/2024/08/sigcomm24-final246.pdf",
+   "kind": "reference",
+   "date": "2024-08"
+  },
+  {
+   "n": 26,
+   "title": "Google SRE Book · Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Google SRE Workbook · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "CNCF TAG App Delivery · Platforms White Paper",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Hugging Face · The Ultra-Scale Playbook",
+   "url": "https://huggingface.co/spaces/nanotron/ultrascale-playbook",
+   "kind": "reference",
+   "date": "2025",
+   "note": "수천 GPU 학습의 병렬화·통신 겹치기"
+  },
+  {
+   "n": 31,
+   "title": "Kubernetes 문서 · Device Plugins",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "이 공고는 조직 일괄 채용이라 어느 팀의 도구·수치인지 공고에 없습니다. 회사 근거는 이 공고, 같은 조직의 다른 공고 셋, OpenAI 팟캐스트(네트워크·워크로드 팀)와 GPT-4.5 학습 영상(둘 다 대본 전부를 읽음), MRC 글·논문, 2021 쿠버네티스 글(5년 전 이야기라 지금 구조와 다를 수 있습니다), 2024-12 장애 보고서, 2026 학습 환경 보안 글이고, 나머지는 NVIDIA·쿠버네티스 공식 문서와 공개 논문으로 '보통 이런 것'을 보였습니다. 'CaaS' 는 공고가 풀어 쓰지 않아 뜻을 추론했습니다. 예시의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "openai-mrc-podcast",
+   "title": "Why AI needs a new kind of supercomputer network — OpenAI Podcast Ep.18",
+   "by": "OpenAI · 2026",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=TiW96H5HmAw",
+   "why": "이 조직의 네트워크·워크로드 팀이 직접 말하는 '동기식 학습이 왜 망에 최악인가'와 당번 생활. 지원 전에 먼저 본다."
+  },
+  {
+   "id": "gpt45-pretraining",
+   "title": "Pre-Training GPT-4.5",
+   "by": "OpenAI · 2025",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=6nJZopACRuQ",
+   "why": "규모에서 고장·버그가 어떻게 보이는지, ML·시스템이 어떻게 같이 일하는지 — 디버깅 자격과 협업 줄의 회사 쪽 배경."
+  },
+  {
+   "id": "k8s-7500",
+   "title": "Scaling Kubernetes to 7,500 nodes",
+   "by": "OpenAI · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/",
+   "why": "GPU 노드 점검·preflight·팀별 배정·묶음 스케줄링 — Fleet·Hardware Health 업무의 회사 자료."
+  },
+  {
+   "id": "mrc-paper",
+   "title": "Resilient AI Supercomputer Networking using MRC and SRv6",
+   "by": "OpenAI 외 · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+   "why": "흩뿌리기·정적 경로·운영 사례 — Core Network 와 '층을 오가는' 우대 줄."
+  },
+  {
+   "id": "openai-training-env-security",
+   "title": "Securing our frontier model training environment",
+   "by": "OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openai.com/index/securing-our-frontier-model-training-environment/",
+   "why": "마이크로VM 안의 컨테이너, 샌드박스 탈출 시험 — Agent Infrastructure·CaaS 업무의 회사 자료."
+  },
+  {
+   "id": "cs336-parallel",
+   "title": "CS336 7강 — 병렬화 1(집합 통신·NCCL)",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/lectures/SzpOcwdIL0Y",
+   "why": "all-reduce·reduce-scatter·all-gather 와 GPU 연결망을 한국어로 — NCCL 업무③의 바닥."
+  },
+  {
+   "id": "cs336-kernels",
+   "title": "CS336 6강 — 커널과 Triton(벤치마크·프로파일링)",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/lectures/xnDHaNUvHBg",
+   "why": "GPU 위에서 시간을 제대로 재는 법 — 프로파일·벤치마크 업무."
+  },
+  {
+   "id": "ultrascale-talk",
+   "title": "초대규모 학습 이야기 — 수천 장의 GPU 로 학습을 늘리는 5D 병렬",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/lectures/I5BKi32IEa8",
+   "why": "학습이 GPU 수천 장에 어떻게 나뉘는지 — 연구자와 대화할 최소 배경."
+  },
+  {
+   "id": "ultrascale-playbook",
+   "title": "The Ultra-Scale Playbook",
+   "by": "Hugging Face · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://huggingface.co/spaces/nanotron/ultrascale-playbook",
+   "why": "병렬화 방식별 통신량과 연산·통신 겹치기를 실험 숫자로 — 학습 작업 최적화 업무."
+  },
+  {
+   "id": "nccl-tests",
+   "title": "nccl-tests · PERFORMANCE.md",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md",
+   "why": "algbw·busbw 를 읽는 법 — 벤치마크 줄의 기본 도구."
+  },
+  {
+   "id": "nccl-guide",
+   "title": "NCCL User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html",
+   "why": "집합 통신 연산·환경 변수·문제 해결 — NCCL 자격 줄."
+  },
+  {
+   "id": "pytorch-profiler",
+   "title": "PyTorch Profiler recipe",
+   "by": "PyTorch 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html",
+   "why": "한 스텝의 연산·통신 시간을 타임라인으로 — 프로파일 업무의 첫 도구."
+  },
+  {
+   "id": "dcgm",
+   "title": "DCGM User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "why": "GPU 상태 지표와 진단 시험 — Hardware Health 와 하드웨어 자동화 업무."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "why": "자원마다 사용률·포화·오류를 보는 점검 순서 — 층을 가로지르는 디버깅."
+  },
+  {
+   "id": "ostep",
+   "title": "Operating Systems: Three Easy Pieces",
+   "by": "Remzi·Andrea Arpaci-Dusseau · 웹 무료",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+   "why": "프로세스·메모리·파일 시스템·가상화 — 운영체제 자격과 샌드박스 이해의 바닥."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·분할·일관성·장애 — 분산 시스템·스토리지 자격을 한국어로."
+  },
+  {
+   "id": "k8s-inaction-ko",
+   "title": "쿠버네티스 인 액션",
+   "by": "마르코 룩샤 · 강인호 외 옮김 · 에이콘출판 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=235962702",
+   "why": "스케줄러·컨트롤 플레인·자원 관리 — 쿠버네티스·스케줄링 자격."
+  },
+  {
+   "id": "k8s-internal",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "kubectl 출력으로 Pending·CrashLoopBackOff 를 읽는 연습 — 클러스터를 처음 다룰 때."
+  },
+  {
+   "id": "firecracker",
+   "title": "Firecracker: Lightweight Virtualization for Serverless Applications",
+   "by": "Agache 외 · NSDI 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.usenix.org/conference/nsdi20/presentation/agache",
+   "why": "마이크로VM 이 왜 빠르게 뜨고 단단히 격리되나 — 에이전트 샌드박스 업무."
+  },
+  {
+   "id": "gvisor",
+   "title": "gVisor 문서",
+   "by": "gVisor 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://gvisor.dev/docs/",
+   "why": "사용자 공간 커널로 컨테이너를 격리하는 다른 방법 — 샌드박스 맞바꿈 비교."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (구글 SRE 책)",
+   "by": "Google · 웹 무료(한국어판: 사이트 신뢰성 엔지니어링 · 제이펍 · 2018)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "당번·사후 검토·토일 줄이기 — 운영 교훈을 시스템으로 바꾸는 업무."
+  },
+  {
+   "id": "cncf-platforms",
+   "title": "CNCF Platforms White Paper",
+   "by": "CNCF TAG App Delivery",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "why": "내부 플랫폼을 제품처럼 — '쓰는 사람이 이해하고 쓸 수 있게' 우대 줄."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "대안과 맞바꿈을 글로 — 다른 팀과 합의하는 기본기."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "운영체제·분산 시스템 바닥",
+   "time": "3~4주",
+   "goal": "프로세스·메모리·가상화와 복제·장애를 설명하고, 리눅스에서 느린 원인을 USE 순서로 좁힌다.",
+   "resources": [
+    "ostep",
+    "ddia-ko",
+    "use-method"
+   ],
+   "task": "가상 웹 서버에 CPU·디스크·네트워크 부하를 하나씩 일부러 걸고, 각 경우를 사용률·포화·오류 표로 정리해 '무엇이 병목인지' 한 줄씩 적는다."
+  },
+  {
+   "title": "분산 학습이 도는 모양",
+   "time": "2~3주",
+   "goal": "all-reduce·데이터/텐서/파이프라인 병렬을 그림으로 설명하고, 한 스텝 시간을 연산·통신으로 나눈다.",
+   "resources": [
+    "ultrascale-talk",
+    "cs336-parallel",
+    "ultrascale-playbook",
+    "pytorch-profiler"
+   ],
+   "task": "GPU 1~2장(또는 CPU gloo 백엔드)으로 작은 모델을 DDP 로 돌리고, PyTorch 프로파일러 타임라인에서 통신 커널이 연산과 겹치는지 캡처해 설명을 붙인다."
+  },
+  {
+   "title": "재고 비교하기 — 벤치마크",
+   "time": "2주",
+   "goal": "nccl-tests 의 algbw·busbw 를 읽고, 기대값보다 낮은 노드를 가려내는 기준을 세운다.",
+   "resources": [
+    "nccl-tests",
+    "nccl-guide",
+    "cs336-kernels"
+   ],
+   "task": "클라우드 GPU 노드 한 대에서 all_reduce_perf 를 크기별로 돌려 표로 남기고, 결과를 읽어 '이 노드를 받을까'를 판정하는 작은 스크립트를 만든다(위 예시처럼)."
+  },
+  {
+   "title": "클러스터와 장비 상태",
+   "time": "2~3주",
+   "goal": "쿠버네티스에서 GPU 노드를 받고 점검하고 빼는 흐름을 자동화한다.",
+   "resources": [
+    "k8s-internal",
+    "k8s-inaction-ko",
+    "k8s-7500",
+    "dcgm"
+   ],
+   "task": "kind 클러스터에 '점검 중' taint 를 단 가상 노드를 넣고, 가짜 점검 결과(Xid·busbw)를 읽어 통과하면 taint 를 풀고 실패하면 cordon 하는 컨트롤러를 만든다."
+  },
+  {
+   "title": "샌드박스와 장애에서 배우기",
+   "time": "2~3주",
+   "goal": "마이크로VM·사용자 공간 커널 격리의 맞바꿈을 말하고, 장애 보고서를 설계 개선으로 옮긴다.",
+   "resources": [
+    "firecracker",
+    "gvisor",
+    "openai-training-env-security",
+    "gpt45-pretraining",
+    "sre-book",
+    "design-docs"
+   ],
+   "task": "같은 파이썬 스크립트를 일반 컨테이너와 gVisor(runsc)로 100번씩 띄워 시작 시간을 비교하고, OpenAI 2026-10 학습 환경 보안 글을 읽고 '내 샌드박스에 넣을 것 세 가지'를 2쪽 설계 문서로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $230K ~ $405K + 주식**이 적혀 있다 — 같은 조직의 샌드박스·스토리지 공고(상한 $385K)보다 상한이 조금 높다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $230,000",
+    "amount": 33580,
+    "basis": "공고 · 2026년",
+    "note": "Ashby 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $405,000",
+    "amount": 59130,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 범위 상한. 주식(equity)은 금액 없이 '제공'으로만 적었다 [1]"
+   },
+   {
+    "label": "같은 조직 Research Sandboxing 공고",
+    "value": "연 $230,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Scaling › Compute 의 샌드박스 플랫폼 개발 공고 [11]"
+   },
+   {
+    "label": "같은 조직 Compute - Storage 공고",
+    "value": "연 $230,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 조직의 스토리지 개발 공고 [12]"
+   },
+   {
+    "label": "같은 조직 Core Network Engineering 공고",
+    "value": "연 $230,000 ~ $342,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 조직의 네트워크 개발 공고 [13]"
+   }
+  ],
+  "how": "공고 범위는 미국 근무 기준의 기본급이다 [1]. 같은 조직 개발 공고들의 하한이 모두 $230K 로 같고 상한만 달라, 등급(경력)과 팀에 따라 갈린다고 읽힌다 {추론}. 런던 근무로 뽑히면 다른 통화·범위가 적용될 수 있다 {추론}. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 회사가 건강저축계좌(HSA)에 돈을 넣어 줌, 정신 건강 지원"
+   },
+   {
+    "name": "세전 계좌",
+    "detail": "의료·부양가족 돌봄 FSA, 통근 계좌"
+   },
+   {
+    "name": "퇴직",
+    "detail": "401(k) 회사 매칭"
+   },
+   {
+    "name": "출산·육아 휴가",
+    "detail": "출산한 부모 최대 24주, 그 밖의 부모 최대 20주 유급 — 의료·간병 휴가 최대 8주 유급"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(exempt)은 자율 휴가 — 유급 공휴일 13일 이상과 회사 전체 휴무 몇 차례, 유급 병가"
+   },
+   {
+    "name": "보험",
+    "detail": "회사가 내는 기본 생명·장애 보험"
+   },
+   {
+    "name": "성장",
+    "detail": "연간 학습·성장 지원금"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실 매일 식사와 배달 식사 지원금"
+   },
+   {
+    "name": "이주",
+    "detail": "대상 직원에게 이주 지원"
+   }
+  ],
+  "note": "이 공고의 Ashby 본문에는 복지 목록이 없어, 같은 회사 미국 공고 페이지(2026-12)에 적힌 미국 직원 복지 목록을 옮겼다 [14]. 같은 조직 공고는 새 직원에게 이주를 돕는다고 적었다 [11]. 런던 근무는 다를 수 있다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고의 첫 근무지는 샌프란시스코이고 뉴욕·시애틀·런던도 함께 적혀 있으며 근무 형태는 하이브리드다 [1]. 같은 조직 공고는 주 3일 출근이라고 적었다 [11]. 주소는 OpenAI 가 우버의 미션베이 사옥을 빌렸다는 보도의 주소이고 [15], 이 조직 자리가 이 건물인지는 공고에 없다 {추론}."
+ }
+}
