@@ -1,0 +1,1186 @@
+{
+ "id": "spacex-starfall-gnc-engineer",
+ "company": "SpaceX",
+ "role": "GNC Engineer",
+ "team": "Starfall GNC 팀 — 궤도에서 화물을 싣고 있다가 태평양으로 내려오는 재진입 캡슐 '스타폴'의 유도·항법·제어",
+ "jobs": [
+  "ats-greenhouse:spacex:8665541002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "재진입 캡슐 **스타폴**이 궤도를 벗어나 대기를 지나 낙하산으로 바다에 내릴 때까지 — 어디로 갈지(유도)·지금 어디 있나(항법)·어느 쪽을 볼지(제어) — 를 계산하는 **알고리즘과 시뮬레이터를 실제 비행 코드로** 짭니다.[1][2]",
+  "env": "2026년 6월·10월 두 번 시험 비행을 한 새 기체이고, 두 번째 비행은 미 공군 화물을 실었습니다.[2][5] 코드는 C++·파이썬, 미국 ITAR 조건이 있습니다.[1]",
+  "oneline": "궤도역학·칼만 필터·진입 물리를 **코드로 옮길 수 있는** 개발자 자리. 연구용 시제품이 아니라 나는 코드를 씁니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop highly reliable and performant GNC algorithms, simulations, tools, services, and dashboards using C++ or Python; Starfall GNC Engineers write actual production code, not just prototypes for transcription by another team",
+   "short": "캡슐이 어디로 어떻게 떨어질지 정하는 계산(GNC)을 실제 비행 코드·시뮬레이터·도구로 직접 짜는 일.",
+   "why": "GNC 는 유도(Guidance, 어디로 갈지)·항법(Navigation, 지금 어디 있나)·제어(Control, 그쪽으로 몸을 돌리기)의 줄임말입니다. 공고는 이 팀이 C++·파이썬으로 **실제로 나는 코드**를 쓰고, 다른 팀이 옮겨 적을 시제품만 만드는 게 아니라고 못박았습니다.[1] 회사 비행 코드는 대부분 C++이고 정해진 박자로 입력 → 계산 → 출력을 되풀이합니다.[8]",
+   "actually": {
+    "items": [
+     "**비행 알고리즘** — 캡슐 컴퓨터에서 도는 항법 필터·자세 제어 법칙을 C++ 로 쓴다. 드래곤의 주 비행 컴퓨터는 초당 10번 이 순환을 돈다.[8]",
+     "**시뮬레이터** — 같은 알고리즘을 가짜 대기·가짜 센서 위에서 수천 번 돌린다. 같은 회사 팰컨 GNC 공고도 궤도 설계·분산 분석·자동화 도구를 업무로 꼽았다.[10]",
+     "**도구·서비스·대시보드** — 비행·시험 데이터를 받아 그래프와 합격/불합격 판정을 내는 파이썬 도구. 회사는 시험 데이터에 자동으로 조건 검사를 거는 서비스를 쓴다.[9]",
+     "**'시제품이 아니라 제품'** — 연구자가 MATLAB 으로 만든 것을 소프트웨어 팀이 다시 짜는 방식이 아니라, 처음 짠 사람이 비행까지 책임진다는 뜻이다 {추론}."
+    ]
+   },
+   "how_far": "알고리즘의 큰 틀(어떤 유도 법칙을 쓸지)은 선임·팀이 함께 정합니다 {추론}. 레벨 1·2 자리라 맡은 모듈 하나를 시험까지 붙여 비행 코드로 넣는 것이 출발선입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "so-dragon",
+    "curtis",
+    "py-tutorial"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in architecture, design, and code reviews",
+   "short": "코드를 합치기 전에 설계와 변경을 동료와 같이 검토하는 일.",
+   "why": "회사는 변경마다 리뷰 조건을 채워야 합쳐지게 하고, 합친 뒤에도 자동 시험이 돈다고 설명했습니다.[9] 비행 코드는 한 줄 실수가 기체를 잃게 하므로 리뷰가 일상입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 새 필터·유도 법칙을 넣기 전에 가정(대기 모델·센서 잡음)과 실패 시 동작을 글로 내고 검토받는다 {추론}.",
+     "**코드 리뷰** — 단위·좌표계(미터인지 피트인지, 관성 좌표인지 몸체 좌표인지)가 맞는지, 0으로 나누기·각도 감기(359°→0°) 같은 경계가 처리됐는지 본다 {추론}.",
+     "**자동 검사** — 리뷰와 함께 CI 가 시험을 돌린다. 회사 CI 는 한 달에 약 100만 번 빌드한다.[9]"
+    ]
+   },
+   "how_far": "신입은 리뷰를 받는 쪽에서 시작하지만, '참여'라는 말대로 남의 GNC 코드에서 단위·좌표계 실수를 짚을 수 있으면 됩니다 {추론}.",
+   "refs": [
+    9
+   ],
+   "study": [
+    "so-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Bulk data analysis to review performance data from Starfall flights, simulations, and operations",
+   "short": "실제 비행·시뮬레이션·운영에서 나온 대량 데이터를 모아 '계획대로 됐나'를 따지는 일.",
+   "why": "스타폴은 2026년 6월과 10월 두 번 시험 비행을 했고 두 번 다 태평양에 내려 회수했습니다.[2][6] 비행이 끝나면 예측 궤적과 실제 원격 측정을 맞대어 보고, 다음 비행 전에 모델을 고칩니다 {추론}. NASA 도 제네시스 캡슐 비행 뒤 궤적을 다시 맞춰 보며 목표에서 8.3 km 떨어져 내렸음을 확인했습니다.[19]",
+   "actually": {
+    "items": [
+     "**비행 재구성** — 관성 측정 장치·GPS·자세 기록으로 실제 궤적을 다시 그려 시뮬레이션 예측과 겹쳐 본다.[19]",
+     "**몬테카를로 결과 읽기** — 수천 번 돌린 시뮬레이션에서 최대 감속도·착수 위치의 분포를 본다. 같은 회사 GNC 팀은 몬테카를로를 HPC 에서 돌리는 분석 파이프라인을 따로 운영한다.[11]",
+     "**운영 데이터** — 여러 기체가 날기 시작하면 비행마다 같은 지표(착수 오차·연료 사용)를 쌓아 추세를 본다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "흩어짐(분산)을 숫자로 보기 — 몬테카를로 500번 (직접 돌린 출력)",
+     "body": "진입각(평균 2°, 표준편차 0.1°)·탄도계수(무게 ÷ 항력 면적)·대기 밀도(±10%)를 흩뿌려 유도 없이 떨어뜨렸습니다. 최대 감속도는 거의 안 변하는데, **내려가는 거리는 1%~99% 사이가 약 500 km 벌어집니다** — 그래서 유도·정밀 이탈 시각이 필요합니다. 평평한 지구·직선 경로라는 단순 모델이라 숫자 자체보다 '분포로 본다'는 방식만 봅니다.[15][19]",
+     "lang": "python",
+     "code": "import math, random, statistics\n# 몬테카를로: 진입각·탄도계수·대기 밀도를 흩뿌려 최대 감속도와 '하강 거리'의 분포를 본다\nrho0, H, g = 1.225, 7200.0, 9.81\n\ndef fly(V0, gam_deg, beta, rho_scale, dt=0.01):\n    gam = math.radians(gam_deg)\n    h, V, s, amax = 120e3, V0, 0.0, 0.0\n    while h > 10e3 and V > 150:\n        a = rho_scale * rho0 * math.exp(-h / H) * V * V / (2 * beta)\n        amax = max(amax, a)\n        V -= a * dt\n        h -= V * math.sin(gam) * dt\n        s += V * math.cos(gam) * dt\n    return amax / g, s / 1e3\n\nrandom.seed(7)\nruns = [fly(7500.0, random.gauss(2.0, 0.1), random.gauss(100, 5), random.gauss(1.0, 0.1))\n        for _ in range(500)]\ngs = sorted(r[0] for r in runs)\nds = sorted(r[1] for r in runs)\np = lambda xs, q: xs[int(q * (len(xs) - 1))]\nprint(f\"peak g   : median {p(gs,.5):4.1f}, 99% {p(gs,.99):4.1f}\")\nprint(f\"downrange: median {p(ds,.5):6.0f} km, 1%~99% spread {p(ds,.99)-p(ds,.01):4.0f} km\")\n# peak g   : median  5.1, 99%  5.7\n# downrange: median   2240 km, 1%~99% spread  509 km"
+    }
+   ],
+   "how_far": "파이썬(pandas·numpy)으로 수천 개 결과 파일을 모아 분포·최악값·이상치를 뽑고, '왜 이 한 번이 튀었나'를 원인까지 따라갈 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    6,
+    11,
+    19
+   ],
+   "study": [
+    "genesis-mc",
+    "py-tutorial"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Write high quality technical documentation of programs, algorithms, or analysis",
+   "short": "알고리즘이 무엇을 가정하고 어떻게 계산하는지, 분석 결과가 무엇을 뜻하는지 글로 남기는 일.",
+   "why": "비행 코드는 쓴 사람이 떠나도 남이 검증·수정할 수 있어야 합니다 {추론}. NASA 의 MSL 진입 유도 논문처럼 GNC 문서는 알고리즘·가정·비행 결과를 한데 묶어 남기는 것이 업계 관례입니다.[14]",
+   "actually": {
+    "items": [
+     "**알고리즘 설명서** — 상태 변수·좌표계·단위·가정(대기 모델·질량)·실패 시 동작 {추론}.",
+     "**분석 보고서** — 몬테카를로 조건(무엇을 얼마나 흩뿌렸나)·결과 분포·요구 대비 여유 {추론}.",
+     "**비행 후 보고** — MSL 은 비행 뒤 '목표에서 약 2 km, 착륙 타원 19.1×6.9 km' 같은 숫자로 유도 성능을 정리했다.[14]"
+    ]
+   },
+   "how_far": "남이 내 그래프를 다시 그릴 수 있게(입력·버전·명령까지) 적는 것이 최소선입니다 {추론}.",
+   "refs": [
+    14
+   ],
+   "study": [
+    "msl-guidance"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Entry vehicle trajectory design, guidance, and optimization",
+   "short": "캡슐이 궤도에서 바다의 목표 지점까지 내려오는 길을 설계하고, 가는 동안 그 길을 따라가게 하는 일.",
+   "why": "스타폴은 주 엔진이 없어 궤도 이탈(감속)을 발사체나 별도 추진 단에 맡기고, 몸에는 압축 가스 자세 추력기와 낙하산만 있습니다.[2][7] 그래서 **언제 어디서 떼어 내느냐**가 착수 지점을 크게 정합니다 {추론}. 첫 비행에서는 팰컨 9 상단이 두 바퀴 돈 뒤 캡슐을 놓아 캘리포니아 서쪽 약 800마일 바다에 내렸습니다.[2]",
+   "actually": {
+    "items": [
+     "**궤적 설계** — 진입 속도·진입각을 정해 최대 감속도·최대 가열·내려갈 거리를 맞춘다. 진입각이 너무 얕으면 대기에서 튕겨 나가고, 너무 깊으면 감속·가열이 커진다 {추론}[15].",
+     "**유도** — 날아가는 동안 오차를 줄이게 명령을 바꾼다. 아폴로·MSL 캡슐은 몸을 굴려(뱅크각) 양력 방향을 바꾸는 방식으로 내려갈 거리를 조절했다.[14] 스타폴이 양력 유도를 하는지는 공개되지 않았다.",
+     "**최적화** — 같은 목표를 연료·가열 최소로 맞추는 길을 계산한다. 팰컨 착륙에는 볼록 최적화(답이 하나로 빨리 수렴하는 최적화) 방식이 쓰였다.[12][13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "최대 감속도는 무게와 상관없다 — Allen–Eggers (직접 돌린 출력)",
+     "body": "1958년 NACA 보고서는 탄도 진입의 최대 감속도가 질량·크기·항력계수와 상관없이 **진입 속도와 진입각으로만** 정해진다고 보였습니다.[15] 7.5 km/s·2°로 넣으면 탄도계수를 50→200 으로 바꿔도 최대 감속도는 5.1 g 그대로이고, 그 고도만 61→51 km 로 내려옵니다. 지수 대기(척도 높이 7.2 km)·직선 경로 가정입니다.",
+     "lang": "python",
+     "code": "import math\n# 탄도 진입: 지수 대기, 직선 경로(비행 경로각 고정), 양력 없음 — Allen-Eggers 와 같은 가정\nrho0, H, g = 1.225, 7200.0, 9.81\n\ndef peak_g(V0, gamma_deg, beta, dt=0.001):\n    gam = math.radians(gamma_deg)\n    h, V, amax, hmax = 120e3, V0, 0.0, 0.0\n    while h > 5e3 and V > 100:\n        a = rho0 * math.exp(-h / H) * V * V / (2 * beta)  # 항력 가속도\n        if a > amax:\n            amax, hmax = a, h\n        V -= a * dt\n        h -= V * math.sin(gam) * dt\n    return amax / g, hmax / 1e3\n\nV0, gam = 7500.0, 2.0\nae = V0**2 * math.sin(math.radians(gam)) / (2 * math.e * H) / g\nfor beta in (50, 100, 200):\n    gmax, hk = peak_g(V0, gam, beta)\n    print(f\"beta={beta:3d} kg/m2  peak {gmax:4.1f} g at {hk:4.1f} km\")\nprint(f\"Allen-Eggers formula: {ae:4.1f} g\")\n# beta= 50 kg/m2  peak  5.1 g at 61.4 km\n# beta=100 kg/m2  peak  5.1 g at 56.4 km\n# beta=200 kg/m2  peak  5.1 g at 51.4 km\n# Allen-Eggers formula:  5.1 g"
+    }
+   ],
+   "how_far": "목표 착수 범위·허용 감속도는 임무·안전 쪽이 정합니다 {추론}. 개발자는 그 제약을 만족하는 궤적을 계산하고 흩어짐까지 보여 줄 수 있어야 합니다 {추론}.",
+   "refs": [
+    2,
+    7,
+    12,
+    13,
+    15
+   ],
+   "study": [
+    "curtis",
+    "allen-eggers",
+    "blackmore-nae"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Atmospheric entry, descent, and landing (EDL) algorithms",
+   "short": "대기에 들어와(Entry) 속도를 줄이고(Descent) 낙하산으로 바다에 내리는(Landing) 순서를 판단하는 알고리즘.",
+   "why": "스타폴은 윗판이 떨어져 나가며 낙하산이 나오고, 낙하산은 세 개(드로그·파일럿·주 낙하산)이며 기체의 보강된 네 점에 매여 있습니다.[2] 이 순서를 **언제 켤지** 판단하는 것이 EDL 알고리즘입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**단계 전환 판단** — 감속도·속도·기압 고도가 문턱을 넘으면 다음 단계로 넘어간다(예: 드로그 전개). 너무 빠르면 낙하산이 찢기고, 너무 늦으면 주 낙하산이 펴질 고도가 모자라다 {추론}.",
+     "**센서가 틀릴 때** — 한 센서가 이상하면 다른 센서·시간 예비(타이머)로 판단을 넘긴다 {추론}.",
+     "**다른 캡슐의 예** — 제네시스 분석은 최대 가열·드로그 전개 즈음의 자세 흔들림이 허용 범위 안인지 몬테카를로로 확인했다.[19]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "스타폴 귀환 순서(보도된 공개 정보 + 일반적인 캡슐 순서) {추론}[2][7]",
+     "steps": [
+      "궤도 이탈 · 발사체·추진 단이 감속",
+      "자세 잡기 · 가스 추력기로 열 방패를 앞으로",
+      "대기 진입 · 최대 가열·최대 감속",
+      "낙하산 · 드로그 → 파일럿 → 주 낙하산",
+      "착수·회수 · 태평양"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "낙하산 자체 설계는 다른 팀 몫입니다 {추론}. GNC 는 '언제 펴나'의 판단 논리와 그 논리가 흩어진 조건에서도 맞는지 시뮬레이션으로 보이는 데까지 맡습니다 {추론}.",
+   "refs": [
+    2,
+    14,
+    19
+   ],
+   "study": [
+    "msl-guidance",
+    "genesis-mc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Precision navigation and state estimation for reentry and recovery",
+   "short": "내려오는 내내 '지금 어디에, 어느 속도로, 어느 자세로 있나'를 센서로 정확히 추정해 회수선이 찾아오게 하는 일.",
+   "why": "회수는 배가 캡슐을 바다에서 건지는 것이라, 착수 지점을 정확히 알아야 합니다.[2] 그런데 진입 중에는 캡슐을 둘러싼 플라스마가 무선·원격 측정·**GPS 수신을 막습니다** — NASA 는 블랙아웃 중 GPS 수신을 이 분야 연구의 첫째 과제로 꼽았습니다.[18]",
+   "actually": {
+    "items": [
+     "**관성 항법** — 가속도계·자이로(IMU)를 적분해 위치를 이어 간다. 오차가 시간이 갈수록 쌓인다.[18]",
+     "**칼만 필터** — 예측(관성 적분)과 측정(GPS)을 섞어 가장 그럴듯한 상태와 그 불확실성을 함께 낸다 — 아래 예.",
+     "**블랙아웃 지나기** — GPS 가 끊기면 관성만으로 버티고, 다시 잡히면 오차를 줄인다.[18]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "GPS 가 20초 끊기면 위치 불확실성이 어떻게 변하나 (직접 돌린 출력, 1차원 칼만 필터)",
+     "body": "같은 파일의 칼만 필터 부분입니다. GPS 가 있을 때 위치 1σ 는 약 2.6 m, 20~39초 블랙아웃 동안 관성만으로 가면 **17.4 m** 까지 커지고, GPS 가 돌아오면 다시 2.6 m 로 줄어듭니다. 실제 캡슐은 3차원·자세까지라 상태가 훨씬 많습니다.",
+     "lang": "python",
+     "code": "import math, random\nmu, Re = 398600.4418, 6378.137  # km^3/s^2, km\n\ndef deorbit_dv(alt_km, perigee_km):\n    r1, r2 = Re + alt_km, Re + perigee_km\n    v_circ = math.sqrt(mu / r1)\n    a = (r1 + r2) / 2\n    v_apo = math.sqrt(mu * (2 / r1 - 1 / a))  # vis-viva\n    return (v_circ - v_apo) * 1000  # m/s\n\nfor alt in (300, 400, 500):\n    print(f\"{alt} km circular -> perigee 50 km: dv = {deorbit_dv(alt, 50):5.1f} m/s\")\n\n# 1차원 칼만 필터: 위치·속도, GPS 가 20~40초 동안 끊기면(블랙아웃) 불확실성이 커진다\nrandom.seed(1)\ndt, q, r = 1.0, 0.05, 25.0          # 가속도계 잡음, GPS 위치 잡음 분산(m^2)\nx, v = 0.0, 100.0                   # 참값\nxe, ve = 0.0, 100.0                 # 추정값\nP = [[100.0, 0.0], [0.0, 1.0]]\nfor t in range(1, 61):\n    acc_true = 0.0\n    acc_meas = acc_true + random.gauss(0, math.sqrt(q))\n    x += v * dt; v += acc_true * dt\n    # 예측(관성 측정으로 적분)\n    xe += ve * dt; ve += acc_meas * dt\n    P = [[P[0][0] + dt*(P[1][0] + P[0][1]) + dt*dt*P[1][1], P[0][1] + dt*P[1][1]],\n         [P[1][0] + dt*P[1][1], P[1][1] + q*dt*dt]]\n    gps = not (20 <= t < 40)\n    if gps:\n        z = x + random.gauss(0, math.sqrt(r))\n        S = P[0][0] + r\n        K0, K1 = P[0][0] / S, P[1][0] / S\n        y = z - xe\n        xe += K0 * y; ve += K1 * y\n        P = [[(1-K0)*P[0][0], (1-K0)*P[0][1]], [P[1][0]-K1*P[0][0], P[1][1]-K1*P[0][1]]]\n    if t in (19, 39, 45, 60):\n        print(f\"t={t:2d}s gps={'on ' if gps else 'off'} pos 1-sigma={math.sqrt(P[0][0]):5.1f} m\")\n# 300 km circular -> perigee 50 km: dv =  74.0 m/s\n# 400 km circular -> perigee 50 km: dv = 102.3 m/s\n# 500 km circular -> perigee 50 km: dv = 129.8 m/s\n# t=19s gps=on  pos 1-sigma=  2.6 m\n# t=39s gps=off pos 1-sigma= 17.4 m\n# t=45s gps=on  pos 1-sigma=  2.6 m\n# t=60s gps=on  pos 1-sigma=  2.5 m"
+    }
+   ],
+   "how_far": "칼만 필터를 '식을 외우는' 수준이 아니라, 잡음 값을 바꾸면 결과가 왜 그렇게 바뀌는지 설명할 수 있는 수준이 출발선입니다 {추론}.",
+   "refs": [
+    2,
+    18
+   ],
+   "study": [
+    "kf-kim",
+    "crassidis-junkins"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Attitude determination and control during orbital, deorbit, and atmospheric flight phases",
+   "short": "궤도·감속·대기 비행 동안 캡슐이 어느 쪽을 보고 있는지 알아내고, 가스 추력기로 원하는 쪽을 보게 하는 일.",
+   "why": "스타폴은 압축 가스 추력기로 진입 중 자세를 잡습니다.[7] 진입 때는 열 방패가 앞을 봐야 하므로 자세가 틀리면 기체가 버티지 못합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**자세 결정** — 자이로·별 추적기·태양 센서 등으로 몸체가 어느 쪽을 보는지 계산한다. 자세는 보통 쿼터니언(네 숫자로 회전을 표현, 짐벌 잠김이 없음)으로 다룬다 {추론}.",
+     "**자세 제어** — 원하는 자세와의 차이만큼 추력기를 켠다. 추력기는 켜고 끄기만 되는 경우가 많아 '얼마나 오래 켤지'로 조절한다 {추론}.",
+     "**단계마다 다른 목표** — 궤도에서는 통신·전력 쪽, 감속 때는 추력 방향, 대기 진입 때는 열 방패 앞 {추론}.",
+     "**사람이 덮어쓸 수 있게** — 회사 비행 소프트웨어는 운영자가 알고리즘의 판단을 덮어쓸 수 있게 만든다.[8]"
+    ]
+   },
+   "how_far": "추력기 배치·크기는 추진·구조 팀이 정합니다 {추론}. GNC 는 그 추력기로 자세를 잡는 법칙과 연료 예산을 계산합니다 {추론}.",
+   "refs": [
+    7,
+    8
+   ],
+   "study": [
+    "markley-crassidis",
+    "coursera-schaub"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Fleet-level or multi-vehicle coordination for logistics delivery and recovery operations",
+   "short": "캡슐 여러 대를 언제 떼어 내고 어디에 내려 누가 건질지, 기체 무리 전체를 맞추는 일.",
+   "why": "스타폴은 앞으로 스타십으로 쏘아 올려 캘리포니아 앞바다에 내리는 반복 운용을 계획하고 있습니다.[3][4] 화물 배송 서비스로 가면 캡슐 여러 대가 궤도에 머물다 차례로 내려오게 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**이탈 시각 짜기** — 궤도는 90분쯤에 한 바퀴라, 목표 해역 위를 지나는 기회가 제한된다. 기체마다 이탈 기회를 계산해 겹치지 않게 순서를 정한다 {추론}.",
+     "**회수 자원 맞추기** — 회수선 한 척이 하루에 건질 수 있는 수와 착수 지점 간격을 함께 본다 {추론}.",
+     "**같은 소프트웨어, 여러 기체** — 기체별 설정(질량·화물)을 바꿔 같은 계획 도구로 돌린다 {추론}."
+    ]
+   },
+   "how_far": "회사가 이 부분을 어떻게 하는지는 공개되지 않았습니다. 지원자는 '궤도 위 여러 물체의 다음 통과 시각 계산' 정도를 직접 짜 볼 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    4
+   ],
+   "study": [
+    "curtis"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Simulation, analysis, and performance evaluation of entry systems under a wide range of conditions",
+   "short": "대기 밀도·바람·질량·센서 오차를 바꿔 가며 수천 번 시뮬레이션해, 어떤 조건에서도 안전하게 내리는지 확인하는 일.",
+   "why": "진입은 다시 해 볼 수 없는 한 번이라, 흩어진 조건 전체에서 성능을 보이는 것이 증명 방법입니다. NASA 도 제네시스 캡슐의 진입을 몬테카를로 분산 분석으로 평가했고, 비행 직전 판단에는 1시간 안에 2,000개 흩어진 진입 상태를 돌려야 했습니다.[19] 같은 회사 GNC 팀도 몬테카를로를 HPC 에서 돌립니다.[11]",
+   "actually": {
+    "items": [
+     "**흩뿌릴 것** — 진입각·속도, 대기 밀도(표준 대기 대비 ±), 공력 계수, 질량·무게중심, 센서 오차 {추론}[17].",
+     "**잴 것** — 최대 감속도·최대 가열·낙하산 전개 조건·착수 오차. 성공 기준은 보통 '99% 확률로 이 타원 안' 처럼 적는다 — 회사 착륙 책임 엔지니어도 정밀도를 착륙 타원으로 잰다고 썼다.[12]",
+     "**대기 모델** — 미국 표준 대기 1976 은 고도별 압력·온도·밀도를 주는 기준 모델이다.[17]"
+    ]
+   },
+   "how_far": "모델 자체(공력 데이터)는 공력·열 담당이 주고, GNC 는 그것을 묶어 흩어진 조건에서 돌리고 결과를 판정합니다 {추론}.",
+   "refs": [
+    11,
+    15,
+    17,
+    19
+   ],
+   "study": [
+    "genesis-mc",
+    "ussa1976",
+    "allen-eggers"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Integration of GNC with vehicle systems supporting military logistics and in-space manufacturing missions",
+   "short": "GNC 소프트웨어를 캡슐의 전원·통신·추진·낙하산 장치와 붙이고, 군 화물·우주 제조 임무에 맞추는 일.",
+   "why": "스타폴의 두 번째 비행은 공군연구소(AFRL)의 화물 꾸러미(전투 식량·물·생존 장비·배터리·위성 추적기)를 싣고 태평양에 내렸고, 꾸러미마다 온도·충격·진동을 기록했습니다.[5] 공군의 '로켓 카고' 계획은 로켓으로 지구 어디든 빠르게 물자를 보내는 것을 시험합니다.[28] 회사는 무중력 연구·우주 제조를 위한 정기적인 접근을 목적으로 듭니다.[4]",
+   "actually": {
+    "items": [
+     "**장치 붙이기** — GNC 명령이 추력기 밸브·낙하산 점화 장치로 제대로 가는지, 센서 값이 제 좌표계로 들어오는지 시험대(HITL)에서 확인한다.[9]",
+     "**화물 조건** — 화물이 견딜 감속도·온도 한계가 궤적 설계의 제약이 된다 — 군 화물 꾸러미는 그 환경 자체를 재려고 실었다.[5]",
+     "**우주 제조** — 무중력 실험이 끝나기를 기다렸다가 내려오므로 이탈 시점이 고객 일정과 묶인다 {추론}."
+    ]
+   },
+   "how_far": "임무 계약·화물 설계는 사업·다른 팀 몫입니다 {추론}. GNC 는 화물 제약을 궤적·자세 요구로 바꾸고 붙여 시험하는 데까지 맡습니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    9,
+    28
+   ],
+   "study": [
+    "so-testing"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, aerospace, physics or an engineering discipline",
+   "short": "컴퓨터공학·항공우주·물리·공학 계열 학사 학위가 필요하다는 조건.",
+   "why": "공고 본문은 궤도역학·제어 이론·상태 추정·최적화·소프트웨어 개발 배경을 가진 엔지니어를 찾는다고 적었습니다.[1] 컴퓨터공학까지 넣은 것은 이 팀이 실제 비행 코드를 쓰기 때문입니다.[1]",
+   "how_far": "같은 스타폴 항전 소프트웨어 공고는 학위 대신 경력 2년도 받지만[32], 이 공고에는 그런 대안 문구가 없습니다.[1] 컴퓨터공학 전공이라면 궤도역학·제어 과목(또는 독학)을 보여 줄 거리가 필요합니다 {추론}.",
+   "refs": [
+    1,
+    32
+   ],
+   "study": [
+    "curtis",
+    "coursera-schaub"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of software development experience in either C++ or Python",
+   "short": "C++ 나 파이썬으로 소프트웨어를 만든 경험 1년 — 신입~초급 자리라는 뜻.",
+   "why": "공고 첫 업무가 C++ 또는 파이썬으로 알고리즘·시뮬레이션·도구를 만드는 일입니다.[1] 회사 비행 코드는 대부분 C++이고[8], 시험 실행·빌드 관리에는 파이썬을 씁니다.[9]",
+   "level": {
+    "basic": "함수·클래스·자료구조 · 부동소수점 오차 · 파일 입출력 · 단위 시험",
+    "work": "numpy 벡터 계산 · 수치 적분(오일러·룽게-쿠타) · C++ 클래스·템플릿 · 성능 측정",
+    "team": "같은 알고리즘을 시뮬레이터와 비행 코드에서 함께 쓰기 · 정해진 주기 안에 끝나는 C++ · 대량 결과 분석 자동화"
+   },
+   "how_far": "'1년'은 실제로 돌아간 코드를 말할 수 있으면 됩니다 — 연구실 시뮬레이터·인턴 포함으로 보는 것이 보통입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    9
+   ],
+   "study": [
+    "py-tutorial",
+    "so-dragon"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "발사·회수 같은 중요한 일정 앞에서는 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "공고의 추가 요건 칸에 따로 적혀 있습니다.[1] 시험 비행은 발사·회수 일정에 묶여 있습니다.[6]",
+   "how_far": "능력이 아니라 근무 조건입니다. 지원 전에 받아들일 수 있는지 스스로 정합니다 {추론}.",
+   "refs": [
+    1,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "로켓·재진입 기술은 미국 국무부 수출 규제(ITAR)를 받고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다. 규제가 말하는 '미국인'의 정의가 공고의 네 가지입니다.[21] 이 공고는 군 물류 임무까지 다룹니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다 {추론}.",
+   "refs": [
+    1,
+    21
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[22]",
+   "refs": [
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[23]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Master's degree or PhD in an engineering discipline or physics",
+   "short": "공학·물리 석사·박사면 더 좋다 — 유도·추정 이론을 깊게 다뤄 본 사람을 찾는다는 뜻.",
+   "why": "공고가 찾는 배경(궤도역학·제어 이론·상태 추정·최적화)은 대학원 과목에서 깊게 다루는 분야입니다.[1] 볼록 최적화 착륙 유도처럼 이 분야 알고리즘은 논문에서 나와 비행으로 가는 경우가 많습니다.[13]",
+   "how_far": "필수가 아니라 우대입니다. 학사라면 추정·최적화 과제를 직접 구현한 결과물로 대신 보여 줄 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "crassidis-junkins",
+    "blackmore-nae"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Developed, debugged and deployed software that has been used in real world applications/projects",
+   "short": "학교 과제가 아니라 실제로 누가 쓴 소프트웨어를 만들고, 고치고, 내보낸 경험이 있으면 좋다.",
+   "why": "이 팀은 시제품이 아니라 실제로 나는 코드를 쓴다고 했습니다.[1] 회사는 한 사람이 티켓을 받아 재현·수정·시험·리뷰·배포까지 맡는 방식입니다.[9]",
+   "how_far": "'배포'까지 한 경험 — 남이 쓰는 도구·서비스를 내보내고 버그 보고를 받아 고쳐 본 이야기가 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "so-testing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Creative approach to problem solving, exceptional analytical skills and engineering fundamentals",
+   "short": "처음 보는 문제를 기본 원리(물리·수학)로 쪼개 푸는 능력.",
+   "why": "스타폴은 첫 시험 비행을 한 개발 초기 기체라 정답이 정해진 문제가 적습니다.[2][6] 예컨대 최대 감속도가 무게와 상관없다는 것은 운동 방정식을 한 줄씩 풀어야 보입니다.[15]",
+   "how_far": "면접에서 '봉투 뒷면 계산'(대략의 숫자로 맞는지 보기)을 손으로 할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    6,
+    15
+   ],
+   "study": [
+    "allen-eggers"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with atmospheric entry guidance, navigation, and control for capsules or reentry vehicles",
+   "short": "캡슐·재진입체의 진입 유도·항법·제어를 실제로 다뤄 본 경험이 있으면 좋다.",
+   "why": "이 자리의 본업입니다.[1] 캡슐 진입 유도의 공개 원형은 아폴로 사령선 유도이고, MSL 은 그것을 바꿔 화성 최초의 유도 진입을 했습니다.[14]",
+   "actually": {
+    "items": [
+     "**뱅크각 유도** — 몸을 굴려 양력 방향을 바꿔 내려갈 거리를 조절한다(아폴로·MSL).[14]",
+     "**탄도 진입** — 양력 없이 떨어지는 캡슐은 진입 전 이탈 시점·진입각이 정확도를 정한다. 다른 회사 캡슐(바르다)도 이탈 연소 뒤 마하 25부터 탄도로 내려와 낙하산으로 내린다고 설명한다.[20][15]"
+    ]
+   },
+   "how_far": "경험이 없다면 MSL 논문의 유도 구조를 읽고 2차원 진입 시뮬레이터에 간단한 뱅크각 유도를 붙여 보는 것이 대신할 거리입니다 {추론}.",
+   "refs": [
+    1,
+    14,
+    20
+   ],
+   "study": [
+    "msl-guidance",
+    "allen-eggers"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of orbital mechanics, deorbit planning, and entry trajectory optimization",
+   "short": "궤도역학, 언제 얼마나 감속해 궤도를 벗어날지(궤도 이탈 계획), 진입 궤적 최적화를 잘 알면 좋다.",
+   "why": "스타폴은 스스로 감속할 주 엔진이 없어 발사체·추진 단이 궤도 이탈을 맡습니다.[7] 언제 놓느냐·얼마나 감속하느냐가 진입각을 정합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**궤도 이탈 Δv(속도 변화량)** — 원 궤도에서 근지점을 대기 속으로 낮추는 데 필요한 감속은 vis-viva 식으로 계산한다 — 아래 예에서 400 km 원 궤도 → 근지점 50 km 는 약 102 m/s {추론}.",
+     "**진입 궤적 최적화** — 가열·감속·착수 오차를 제약으로 두고 최적 경로를 찾는다. 볼록 최적화로 바꾸면 비행 컴퓨터에서 정해진 시간 안에 답을 낼 수 있다.[13][12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "궤도 이탈에 필요한 감속 (직접 돌린 출력)",
+     "body": "같은 파일 앞부분입니다. vis-viva(궤도 속도 = √(μ(2/r − 1/a)))로 원 궤도 속도와 이탈 타원의 원지점 속도 차이를 잽니다. 300·400·500 km 에서 각각 약 74·102·130 m/s — 높을수록 더 줄여야 합니다.",
+     "lang": "python",
+     "code": "import math, random\nmu, Re = 398600.4418, 6378.137  # km^3/s^2, km\n\ndef deorbit_dv(alt_km, perigee_km):\n    r1, r2 = Re + alt_km, Re + perigee_km\n    v_circ = math.sqrt(mu / r1)\n    a = (r1 + r2) / 2\n    v_apo = math.sqrt(mu * (2 / r1 - 1 / a))  # vis-viva\n    return (v_circ - v_apo) * 1000  # m/s\n\nfor alt in (300, 400, 500):\n    print(f\"{alt} km circular -> perigee 50 km: dv = {deorbit_dv(alt, 50):5.1f} m/s\")\n# 300 km circular -> perigee 50 km: dv =  74.0 m/s\n# 400 km circular -> perigee 50 km: dv = 102.3 m/s\n# 500 km circular -> perigee 50 km: dv = 129.8 m/s"
+    }
+   ],
+   "how_far": "Curtis 교과서 수준의 이체 문제·궤도 변환을 손과 코드로 풀 수 있으면 출발선입니다 {추론}.",
+   "refs": [
+    7,
+    12,
+    13
+   ],
+   "study": [
+    "curtis",
+    "blackmore-nae"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in verifying GNC algorithm performance via simulation, and validation of the simulation's models (including atmospheric, aerodynamic, and thermal environments)",
+   "short": "시뮬레이션으로 GNC 성능을 검증하고, 그 시뮬레이션의 대기·공력·열 모델이 실제와 맞는지 확인해 본 경험.",
+   "why": "시뮬레이션이 틀리면 검증도 틀립니다. 그래서 '알고리즘 검증(verification)'과 '모델 확인(validation)'을 둘 다 적었습니다.[1] NASA 는 제네시스 비행 뒤 실제 궤적을 재구성해 모델과 맞춰 봤습니다.[19]",
+   "actually": {
+    "items": [
+     "**대기 모델** — 표준 대기(1976)는 고도별 평균값이다. 실제 날의 밀도는 다르므로 흩어짐으로 넣는다.[17]",
+     "**열 모델** — 정체점(캡슐 맨 앞) 가열은 Sutton–Graves 식처럼 밀도·속도·앞머리 반지름으로 근사한다.[16]",
+     "**모델 확인** — 비행 데이터(감속도 곡선)와 시뮬레이션을 겹쳐 차이가 흩어짐 범위 안인지 본다.[19]"
+    ]
+   },
+   "how_far": "모델을 직접 만드는 것은 공력·열 전문가 몫이지만, GNC 쪽은 그 모델을 언제 믿을 수 있는지(범위·가정)를 알고 비행 데이터로 확인할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    16,
+    17,
+    19
+   ],
+   "study": [
+    "ussa1976",
+    "anderson-hyper",
+    "genesis-mc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with state estimation, particularly for reentry vehicles (IMU, GNSS, radar/optical, or other sensors)",
+   "short": "IMU·GNSS·레이더·광학 센서를 섞어 재진입체의 위치·속도·자세를 추정해 본 경험.",
+   "why": "진입 중 플라스마가 GPS 를 막는 구간이 있어, 관성 센서만으로 버티다 다시 GPS 를 잡는 설계가 필요합니다.[18] 업무 줄의 '정밀 항법·상태 추정'과 같은 내용입니다.[1]",
+   "actually": {
+    "items": [
+     "**IMU** — 가속도·각속도를 직접 재지만 적분하면 오차가 쌓인다.[18]",
+     "**GNSS** — 절대 위치를 주지만 블랙아웃·재획득 시간이 있다.[18]",
+     "**레이더·광학** — 고도계·카메라로 지면·해면과의 거리를 잰다 {추론}.",
+     "**필터 설계** — 확장 칼만 필터(EKF, 비선형을 그 점에서 직선으로 근사)가 표준 출발점이다.[29]"
+    ]
+   },
+   "how_far": "업무 줄 예의 1차원 필터를 3차원·자세로 넓힐 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "kf-kim",
+    "crassidis-junkins",
+    "markley-crassidis"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with hypersonic flight regimes, aeroheating considerations, and precision landing/recovery techniques",
+   "short": "음속의 5배 넘는 극초음속 비행의 성질, 공기 마찰·압축으로 생기는 열(공력 가열), 정밀 착수·회수 기법을 알면 좋다.",
+   "why": "스타폴은 탄소 섬유 열 방패로 진입 열을 견디고 낙하산으로 내립니다.[3][7] 다른 회사 캡슐(바르다)은 매번 마하 25 이상으로 들어와 극초음속 시험대로 쓰입니다.[20]",
+   "actually": {
+    "items": [
+     "**가열** — 정체점 열 흐름은 대략 √(밀도) × 속도³ 에 비례한다(Sutton–Graves). 속도가 조금만 커도 열이 크게 는다.[16]",
+     "**극초음속 성질** — 충격파 뒤 공기가 뜨거워져 화학 반응이 일어나 보통 공기역학 식이 안 맞는다.[30]",
+     "**정밀 회수** — 착수 지점 예측이 정확할수록 회수선이 가깝게 대기한다 {추론}."
+    ]
+   },
+   "how_far": "'익숙함' 수준 — 가열이 궤적 제약이 되는 이유를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    7,
+    16,
+    20
+   ],
+   "study": [
+    "anderson-hyper",
+    "allen-eggers"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "General familiarity with the disciplines necessary for spacecraft and entry vehicle flight including structures, propulsion, avionics, GNC, flight software, dynamics, launch and mission operations, and integration.",
+   "short": "구조·추진·항전·비행 소프트웨어·동역학·운영·통합까지 우주선 전체를 대략 아는 것.",
+   "why": "GNC 는 모든 분야와 맞닿습니다 — 추력기는 추진, 센서는 항전, 코드는 비행 소프트웨어, 일정은 운영입니다 {추론}. 회사는 개발자를 따로 떼지 않고 한 사람이 끝까지 맡게 합니다.[9]",
+   "how_far": "'대략 아는' 수준 — 내 알고리즘이 어느 장치에 기대고, 그 장치가 고장 나면 무엇이 달라지는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    9
+   ],
+   "study": [
+    "so-dragon",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Practical experience in real world development of these systems is highly desired",
+   "short": "위 분야의 실제 기체를 만들어 본 경험이 있으면 크게 우대한다는 뜻.",
+   "why": "같은 문단의 두 번째 문장입니다. 이 팀은 실제로 나는 코드를 쓰고[1], 스타폴은 이미 두 번 비행했습니다.[2][6]",
+   "how_far": "대학 큐브샛·로켓 동아리처럼 한 기체를 처음부터 시험·비행까지 만들어 본 경험이 좋은 이야기 거리입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    6
+   ],
+   "study": [
+    "so-testing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Capable of identifying and solving complex problems with little to no supervision or direction",
+   "short": "누가 지시하지 않아도 스스로 문제를 찾아 끝까지 푸는 능력.",
+   "why": "회사는 티켓 하나를 한 엔지니어가 처음부터 끝까지 맡는 '책임 엔지니어' 방식입니다.[9]",
+   "how_far": "'무엇을 하라'를 기다리지 않고 비행 데이터에서 이상한 점을 먼저 찾아 보고한 경험을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Passion for advancing the commercial space industry and enabling new applications such as military logistics and in-space manufacturing",
+   "short": "민간 우주 산업, 특히 군 물류·우주 제조 같은 새 쓰임새에 관심과 열정이 있으면 좋다.",
+   "why": "스타폴은 우주 제조와 지구 어디든 빠른 화물 배송을 겨냥합니다.[4] 두 번째 비행은 공군 화물을 실었습니다.[5]",
+   "how_far": "면접에서 스타폴 두 비행과 로켓 카고 계획을 알고 자기 말로 설명할 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    4,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work in a fast-paced, autonomously driven, and demanding start-up atmosphere",
+   "short": "빠르고 요구가 많은 신생 조직 같은 분위기에서 스스로 움직이며 일하는 능력.",
+   "why": "스타폴은 2026년에 첫·두 번째 비행을 한 새 사업이라 조직과 요구가 계속 바뀝니다.[2][6]",
+   "how_far": "근무 성향에 관한 줄입니다 {추론}.",
+   "refs": [
+    2,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills both written and verbal",
+   "short": "말과 글로 분명하게 전하는 능력.",
+   "why": "업무 줄에 기술 문서 쓰기가 따로 있고[1], 회사는 변경마다 티켓·리뷰 기록을 남깁니다.[9]",
+   "how_far": "분석 결과를 그림 한 장과 세 문장으로 정리해 다른 분야 엔지니어가 이해하게 할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    9
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "물리 식을 직접 코드로 옮겨 숫자가 맞는지 확인하는 게 즐거운 사람",
+   "시뮬레이션 결과를 분포로 보고 '왜 이 한 번이 튀었나'를 끝까지 따라가는 사람",
+   "연구와 제품 코드 사이에서 둘 다 하고 싶은 사람 — 공고가 시제품이 아니라 실제 코드라고 했다[1]",
+   "새 기체를 처음부터 같이 만들고 싶은 사람[2][6]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자가 아니면 사실상 지원이 어렵다[21]",
+   "필요하면 긴 시간·주말 근무가 조건이다[1]",
+   "군 물류 임무가 포함된다 — 사업 방향을 받아들일 수 있어야 한다[1][5]",
+   "스타폴의 유도 방식·센서·내부 구조는 공개되지 않아 지원 전에 알 수 있는 것이 적다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "탄도 진입에서 최대 감속도는 무엇으로 정해지나요? 캡슐을 두 배 무겁게 하면?",
+   "a": "Allen–Eggers — 진입 속도·각도로만, 무게는 그 고도만 바꾼다.[15]"
+  },
+  {
+   "q": "400 km 원 궤도에서 근지점을 50 km 로 내리려면 얼마나 감속해야 하나요?",
+   "a": "vis-viva 로 약 100 m/s — 궤도 이탈 계획 우대사항, 스타폴은 이 감속을 발사체·추진 단이 맡는다.[7]"
+  },
+  {
+   "q": "진입 중 GPS 가 끊기면 항법은 어떻게 버티고, 다시 잡히면 무엇이 바뀌나요?",
+   "a": "플라스마 블랙아웃과 칼만 필터의 공분산.[18][29]"
+  },
+  {
+   "q": "착수 오차 '99% 타원'을 어떻게 만들고, 시뮬레이션 모델이 맞는지는 어떻게 확인하나요?",
+   "a": "몬테카를로와 비행 재구성.[12][19]"
+  },
+  {
+   "q": "MATLAB 시제품을 비행 코드로 넣을 때 무엇이 달라지나요?",
+   "a": "'시제품이 아니라 실제 코드' 업무 줄 — 정해진 주기·메모리·시험.[1][8]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · GNC Engineer (Starfall)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8665541002?gh_jid=8665541002",
+   "kind": "posting",
+   "note": "호손, 팀 소개·업무 11·자격 2(+근무·ITAR·고용 안내)·우대 13줄, Level I·II 급여, 보상·복지 문단"
+  },
+  {
+   "n": 2,
+   "title": "Spaceflight Now · SpaceX launches reentry capsule demo mission called 'Starfall'",
+   "url": "https://spaceflightnow.com/2026/06/23/live-coverage-spacex-to-launch-reentry-capsule-demo-mission-called-starfall/",
+   "kind": "news",
+   "date": "2026-06-23",
+   "note": "FAA 환경 평가서 인용 — 상단 분리 후 낙하산 3개(드로그·파일럿·주), 보강된 네 점, 두 바퀴 뒤 분리, 캘리포니아 서쪽 약 800마일 착수"
+  },
+  {
+   "n": 3,
+   "title": "Via Satellite · SpaceX Launches New Microgravity Lab Demo, Starfall",
+   "url": "https://www.satellitetoday.com/launch/2026/06/23/spacex-launches-new-microgravity-lab-demo-starfall/",
+   "kind": "news",
+   "date": "2026-06-23",
+   "note": "FAA 문서의 크기(높이 약 2.5ft·폭 10.2ft)·화물 최대 2,200lb, 탄소 섬유 열 방패"
+  },
+  {
+   "n": 4,
+   "title": "Axios · SpaceX \"Starfall\" launches on secretive test flight",
+   "url": "https://axios.com/2026/06/23/spacex-starfall",
+   "kind": "news",
+   "date": "2026-06-23",
+   "note": "회사 설명 — 무중력 연구·우주 제조의 정기 접근, FAA 서류의 지점 간 화물 배송, 이후 스타십 발사 계획"
+  },
+  {
+   "n": 5,
+   "title": "Space.com · SpaceX's Starfall capsule delivers cargo for US Air Force in 'point to point' space mission",
+   "url": "https://www.space.com/space-exploration/launches-spacecraft/spacexs-starfall-capsule-delivers-cargo-for-us-air-force-in-landmark-point-to-point-space-mission",
+   "kind": "news",
+   "date": "2026-10",
+   "note": "두 번째 비행(Bandwagon-5) — AFRL 화물 꾸러미, 꾸러미별 온도·충격·진동 기록, 10월 26일 회수 발표"
+  },
+  {
+   "n": 6,
+   "title": "AIAA · SpaceX Sends Second Starfall Reentry Vehicle Into Orbit",
+   "url": "https://aiaa.org/2026/10/20/spacex-sends-second-starfall-reentry-vehicle-into-orbit/",
+   "kind": "news",
+   "date": "2026-10-20"
+  },
+  {
+   "n": 7,
+   "title": "SatNews · SpaceX's Starfall capsule wins FAA approval for Pacific reentry tests",
+   "url": "https://satnews.com/2026/06/10/spacexs-secret-starfall-capsule-wins-faa-approval-for-pacific-reentry-tests/",
+   "kind": "news",
+   "date": "2026-06-10",
+   "note": "FAA 가 태평양 재진입 2회 승인 · 주 엔진 없이 발사체·추진 단이 궤도 이탈 · 압축 가스 자세 추력기(검색 결과로 확인)"
+  },
+  {
+   "n": 8,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05-10",
+   "note": "드래곤 소프트웨어 리드 인터뷰 — C++, 10Hz 제어 주기, 운영자 덮어쓰기(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 9,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "CI 월 약 100만 빌드, HITL, 책임 엔지니어 방식, 파이썬(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX Careers · GNC Engineer (Falcon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8937245002",
+   "kind": "posting",
+   "note": "같은 회사 팰컨 GNC — 궤도 설계·최적화·분산 분석, 자동화 도구, C++·파이썬(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "SpaceX Careers · Site Reliability Engineer, GNC (Falcon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8944232002?gh_jid=8944232002",
+   "kind": "posting",
+   "note": "GNC 팀의 몬테카를로·HPC·분석 파이프라인(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 12,
+   "title": "Lars Blackmore · Autonomous Precision Landing of Space Rockets (NAE Frontiers of Engineering 2016)",
+   "url": "https://www.nap.edu/read/23659/chapter/10",
+   "kind": "company",
+   "date": "2016",
+   "note": "SpaceX 착륙 책임 엔지니어의 글 — 착륙 정밀도를 착륙 타원으로 잰다, 볼록 최적화 유도(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 13,
+   "title": "Açıkmeşe · Ploen · Convex Programming Approach to Powered Descent Guidance for Mars Landing (JGCD 30(5), 2007)",
+   "url": "https://doi.org/10.2514/1.27553",
+   "kind": "reference",
+   "date": "2007",
+   "note": "최소 연료 착륙 유도를 2차 원뿔 계획(SOCP)으로 — 결정적 수렴(검색 결과로 확인)"
+  },
+  {
+   "n": 14,
+   "title": "NASA NTRS · Post-Flight EDL Entry Guidance Performance of the 2011 Mars Science Laboratory Mission (Mendeck · McGrew)",
+   "url": "https://ntrs.nasa.gov/citations/20120015817",
+   "kind": "reference",
+   "date": "2012",
+   "note": "아폴로 사령선 유도에서 온 뱅크각 유도, 목표에서 약 2 km·착륙 타원 19.1×6.9 km(검색 결과로 확인)"
+  },
+  {
+   "n": 15,
+   "title": "Allen · Eggers · A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere (NACA Report 1381)",
+   "url": "https://ntrs.nasa.gov/citations/19930091020",
+   "kind": "reference",
+   "date": "1958",
+   "note": "최대 감속도는 질량·크기·항력계수와 무관, 진입 속도·각도로만 정해짐 — 지수 대기·일정 항력계수 가정"
+  },
+  {
+   "n": 16,
+   "title": "Sutton · Graves · A General Stagnation-Point Convective-Heating Equation for Arbitrary Gas Mixtures (NASA TR R-376)",
+   "url": "https://ntrs.nasa.gov/citations/19720003329",
+   "kind": "reference",
+   "date": "1971"
+  },
+  {
+   "n": 17,
+   "title": "U.S. Standard Atmosphere, 1976 (NOAA-S/T-76-1562 · NASA-TM-X-74335)",
+   "url": "https://ntrs.nasa.gov/citations/19770009539",
+   "kind": "reference",
+   "date": "1976",
+   "note": "고도별 압력·온도·밀도의 기준 표"
+  },
+  {
+   "n": 18,
+   "title": "NASA Glenn · NASA/TM-2010-216220 (재진입 통신 블랙아웃)",
+   "url": "https://ntrs.nasa.gov/citations/20100008938",
+   "kind": "reference",
+   "date": "2010",
+   "note": "플라스마가 무선·원격 측정·GPS 수신을 막음 — 블랙아웃 중 GPS 수신이 연구 첫째 과제, 캡슐형 유인선도 겪음(검색 결과로 확인)"
+  },
+  {
+   "n": 19,
+   "title": "NASA NTRS · Genesis 진입 몬테카를로 분석(Lyons · Desai, AAS 05-267)",
+   "url": "https://ntrs.nasa.gov/api/citations/20050050931/downloads/20050050931.pdf",
+   "kind": "reference",
+   "date": "2005",
+   "note": "다른 기관 캡슐 — 비행 직전 1시간 안에 2,000개 흩어진 진입 상태, 착지 목표에서 8.3 km(검색 결과로 확인)"
+  },
+  {
+   "n": 20,
+   "title": "Varda Space Industries · Hypersonic Testbed",
+   "url": "https://www.varda.com/government",
+   "kind": "reference",
+   "note": "다른 회사 캡슐 — 이탈 연소 뒤 마하 25부터 탄도 진입, 종단 속도에서 낙하산"
+  },
+  {
+   "n": 21,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위(2023-01-01 시행)"
+  },
+  {
+   "n": 25,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250"
+  },
+  {
+   "n": 26,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "note": "회사 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 27,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Wikipedia · Rocket Cargo",
+   "url": "https://en.wikipedia.org/wiki/Rocket_Cargo",
+   "kind": "reference",
+   "note": "미 공군의 로켓 화물 수송 계획"
+  },
+  {
+   "n": 29,
+   "title": "Crassidis · Junkins · Optimal Estimation of Dynamic Systems, 2nd ed. (CRC Press)",
+   "url": "https://www.routledge.com/Optimal-Estimation-of-Dynamic-Systems/Crassidis-Junkins/p/book/9781032917610",
+   "kind": "reference",
+   "date": "2012",
+   "note": "순차 추정·확장 칼만 필터, 응용: 자세 결정·GPS 항법·궤도 결정"
+  },
+  {
+   "n": 30,
+   "title": "Anderson · Hypersonic and High-Temperature Gas Dynamics, 3rd ed. (AIAA)",
+   "url": "https://www.vitalsource.com/jp/products/hypersonic-and-hightemperature-gas-dynamics-third-john-d-anderson-jr-v9781624106453",
+   "kind": "reference",
+   "date": "2019",
+   "note": "비점성·점성 극초음속 흐름, 고온 기체 역학"
+  },
+  {
+   "n": 31,
+   "title": "SpaceX Careers · Aerospace Sr. Software Engineer (Starfall)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8969380002",
+   "kind": "posting",
+   "note": "같은 스타폴 조직 선임 — $165k~230k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 32,
+   "title": "SpaceX Careers · Aerospace Software Engineer (Starfall)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8939698002?gh_jid=8939698002",
+   "kind": "posting",
+   "note": "같은 스타폴 조직 항전 소프트웨어 — L1 $125k~150k·L2 $145k~175k, 학위 대신 경력 2년 허용(같은 회사 다른 풀이에서 가져옴)"
+  }
+ ],
+ "caveat": "스타폴은 2026년에 두 번 시험 비행을 한 개발 초기 기체이고, 회사는 유도 방식(탄도인지 양력 유도인지)·센서 구성·소프트웨어 구조를 공개하지 않았습니다. 그래서 진입 유도·추정·몬테카를로는 NASA(아폴로·MSL·제네시스)와 다른 회사(바르다)의 공개 자료로 '보통 이런 것'을 보였습니다. 회사 비행 소프트웨어 방식은 2021년 드래곤 쪽 인터뷰라 스타폴 팀이 그대로 하는지는 알 수 없습니다. 기사마다 크기·무게 표기가 조금씩 다릅니다.",
+ "resources": [
+  {
+   "id": "so-dragon",
+   "title": "Don't push that button: Exploring the software that flies SpaceX starships",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "why": "이 회사 비행 코드가 어떻게 도나(C++·제어 주기·덮어쓰기) — 업무① '실제 비행 코드'를 읽기 전에 본다."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "리뷰·CI·HITL·책임 엔지니어 방식 — 리뷰 참여·시스템 통합·'실제 배포 경험' 줄의 회사 쪽 설명."
+  },
+  {
+   "id": "curtis",
+   "title": "Orbital Mechanics for Engineering Students (4판)",
+   "by": "Howard D. Curtis · Elsevier(Butterworth-Heinemann) · 2020 개정 쇄",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://shop.elsevier.com/books/orbital-mechanics-for-engineering-students/curtis/978-0-12-824025-0",
+   "why": "이체 문제·궤도 변환·궤도 결정을 MATLAB 예제와 함께 — '궤도역학·궤도 이탈 계획' 우대와 궤적 설계 업무의 바탕."
+  },
+  {
+   "id": "allen-eggers",
+   "title": "NACA Report 1381 — Ballistic Missiles Entering the Earth's Atmosphere",
+   "by": "H. Julian Allen · A. J. Eggers Jr. · NACA · 1958",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/19930091020",
+   "why": "탄도 진입의 감속·가열을 닫힌 식으로 — 무딘 캡슐이 왜 그런 모양인지, 최대 감속도가 무엇으로 정해지나."
+  },
+  {
+   "id": "msl-guidance",
+   "title": "Post-Flight EDL Entry Guidance Performance of the 2011 Mars Science Laboratory Mission",
+   "by": "Gavin Mendeck · Lynn Craig McGrew · NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://ntrs.nasa.gov/citations/20120015817",
+   "why": "아폴로에서 온 뱅크각 진입 유도가 실제 비행에서 얼마나 맞았나 — 진입 유도 우대와 '기술 문서' 업무의 본보기."
+  },
+  {
+   "id": "genesis-mc",
+   "title": "Genesis 진입 몬테카를로 분석 (AAS 05-267)",
+   "by": "Daniel Lyons · Prasun Desai · NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/api/citations/20050050931/downloads/20050050931.pdf",
+   "why": "캡슐 진입을 흩어진 조건 수천 개로 평가하는 실제 절차 — 시뮬레이션·성능 평가 업무와 대량 데이터 분석."
+  },
+  {
+   "id": "ussa1976",
+   "title": "U.S. Standard Atmosphere, 1976",
+   "by": "NOAA · NASA · USAF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/19770009539",
+   "why": "시뮬레이터에 넣는 기준 대기 모델의 원문 — '대기 모델 확인' 우대사항."
+  },
+  {
+   "id": "blackmore-nae",
+   "title": "Autonomous Precision Landing of Space Rockets",
+   "by": "Lars Blackmore · NAE Frontiers of Engineering · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nap.edu/read/23659/chapter/10",
+   "why": "회사 착륙 책임 엔지니어가 쓴 정밀 착륙·볼록 최적화 유도 소개 — 궤적 최적화 업무를 회사 말로."
+  },
+  {
+   "id": "kf-kim",
+   "title": "칼만 필터는 어렵지 않아",
+   "by": "김성필 · 한빛아카데미",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%B9%BC%EB%A7%8C%20%ED%95%84%ED%84%B0%EB%8A%94%20%EC%96%B4%EB%A0%B5%EC%A7%80%20%EC%95%8A%EC%95%84",
+   "why": "평균 필터부터 칼만·확장·무향 칼만 필터까지 예제로 — 상태 추정 업무·우대의 첫 책."
+  },
+  {
+   "id": "crassidis-junkins",
+   "title": "Optimal Estimation of Dynamic Systems (2판)",
+   "by": "John L. Crassidis · John L. Junkins · CRC Press · 2012",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.routledge.com/Optimal-Estimation-of-Dynamic-Systems/Crassidis-Junkins/p/book/9781032917610",
+   "why": "순차 추정·확장 칼만 필터, 자세 결정·GPS 항법·궤도 결정 응용 — 재진입 상태 추정 우대사항의 교과서."
+  },
+  {
+   "id": "markley-crassidis",
+   "title": "Fundamentals of Spacecraft Attitude Determination and Control",
+   "by": "F. Landis Markley · John L. Crassidis · Springer · 2014",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.springer.com/978-1-4939-0801-1",
+   "why": "자세 표현·센서·필터·자세 제어를 한 권으로 — 자세 결정·제어 업무."
+  },
+  {
+   "id": "coursera-schaub",
+   "title": "Spacecraft Dynamics and Control (Specialization)",
+   "by": "Hanspeter Schaub · University of Colorado Boulder · Coursera",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.coursera.org/specializations/spacecraft-dynamics-control",
+   "why": "자세 운동학·동역학·비선형 자세 제어와 화성 임무 캡스톤 — 학사 전공이 다를 때 자세 제어를 채우는 강의."
+  },
+  {
+   "id": "anderson-hyper",
+   "title": "Hypersonic and High-Temperature Gas Dynamics (3판)",
+   "by": "John D. Anderson Jr. · AIAA · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.vitalsource.com/jp/products/hypersonic-and-hightemperature-gas-dynamics-third-john-d-anderson-jr-v9781624106453",
+   "why": "극초음속 흐름·고온 기체 — '극초음속·공력 가열' 우대와 열 모델 확인의 배경."
+  },
+  {
+   "id": "py-tutorial",
+   "title": "파이썬 자습서",
+   "by": "Python 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.python.org/ko/3/tutorial/",
+   "why": "C++/파이썬 1년 요건 중 파이썬 쪽 기본기 — 분석 도구·시뮬레이터를 짜는 출발점."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "스타폴과 회사 방식 알기",
+   "time": "2~3일",
+   "goal": "스타폴이 무엇이고 두 비행에서 무엇을 했는지, 회사 비행 코드가 어떻게 도는지 말할 수 있다.",
+   "resources": [
+    "so-dragon",
+    "so-testing",
+    "blackmore-nae"
+   ],
+   "task": "공개 기사로 스타폴 귀환 순서(이탈 → 자세 → 진입 → 낙하산 → 회수)를 한 장 그림으로 그리고, 단계마다 GNC 가 판단할 것을 적는다."
+  },
+  {
+   "title": "궤도역학과 진입 물리",
+   "time": "3~4주",
+   "goal": "궤도 이탈 Δv 와 탄도 진입의 감속·가열을 손과 코드로 계산한다.",
+   "resources": [
+    "curtis",
+    "allen-eggers",
+    "ussa1976"
+   ],
+   "task": "2차원(고도·거리) 진입 시뮬레이터를 파이썬으로 짠다 — 둥근 지구, 표준 대기 표, 룽게-쿠타 적분. 결과를 Allen–Eggers 식과 비교한다."
+  },
+  {
+   "title": "상태 추정",
+   "time": "3~4주",
+   "goal": "IMU·GPS 를 섞는 확장 칼만 필터를 짜고 블랙아웃 구간을 처리한다.",
+   "resources": [
+    "kf-kim",
+    "crassidis-junkins"
+   ],
+   "task": "2단계 시뮬레이터에 잡음 섞인 가속도계·GPS 를 붙이고, 고도 60~40 km 구간에 GPS 를 끊어 필터 오차와 1σ 가 어떻게 변하는지 그린다."
+  },
+  {
+   "title": "자세와 유도",
+   "time": "4주~",
+   "goal": "쿼터니언 자세 제어와 간단한 뱅크각 진입 유도를 붙인다.",
+   "resources": [
+    "markley-crassidis",
+    "coursera-schaub",
+    "msl-guidance"
+   ],
+   "task": "가스 추력기(켜고 끄기만 되는)로 열 방패를 앞으로 돌리는 자세 제어를 만들고, 양력이 있는 경우 뱅크각으로 목표 거리를 맞추는 유도를 붙인다."
+  },
+  {
+   "title": "몬테카를로와 C++ 로 옮기기",
+   "time": "3~4주",
+   "goal": "흩어진 조건 수천 번으로 성능을 판정하고, 핵심 계산을 C++ 로 옮겨 속도를 비교한다.",
+   "resources": [
+    "genesis-mc",
+    "py-tutorial",
+    "so-testing"
+   ],
+   "task": "진입각·밀도·질량·센서 잡음을 흩뿌려 1,000번 돌리고 착수 오차 99% 타원·최대 감속도 분포를 보고서 한 장으로 쓴다. 적분 루프를 C++ 로 옮겨 두 결과가 같은지 시험으로 지킨다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 12만 5천~17만 5천 달러**(두 등급)가 적혀 있다 — 같은 스타폴 조직 항전 소프트웨어 자리와 같은 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Level I",
+    "value": "연 $125,000 ~ $150,000",
+    "basis": "공고 · 2026년",
+    "note": "기본급. 등급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 연봉 · Level II",
+    "value": "연 $145,000 ~ $175,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [1]"
+   },
+   {
+    "label": "같은 조직 Aerospace Software Engineer (Starfall)",
+    "value": "연 $125,000 ~ $175,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "항전 소프트웨어·펌웨어 자리, 등급별 숫자가 같다 [32]"
+   },
+   {
+    "label": "같은 조직 Aerospace Sr. Software Engineer (Starfall)",
+    "value": "연 $165,000 ~ $230,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "C/C++ 경력 5년 이상 선임 [31]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 숫자가 있다 [24]. 공고는 기본급 외에 회사 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 회사 전체 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 정책에 따른 유급 병가(법 기준 이상)"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "공고의 보상·복지 칸을 옮겼다 [1]. 금액·매칭 비율은 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [27]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [25]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [26]."
+ }
+}
