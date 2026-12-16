@@ -1,0 +1,1059 @@
+{
+ "id": "spacex-starshield-dsp-engineer",
+ "company": "SpaceX",
+ "role": "DSP Engineer (Starshield)",
+ "team": "Starshield 위성 팀 — 저궤도 위성 여러 대로 통신하고 전파를 감지하는 시스템의 신호 처리 알고리즘과 모뎀을 만드는 자리",
+ "jobs": [
+  "ats-greenhouse:spacex:8972562002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "정부 고객용 위성 사업 스타실드(Starshield)에서 **위성과 지상에서 도는 디지털 신호 처리(DSP — 전파를 숫자로 바꾼 뒤 걸러 내고 풀어내는 계산) 알고리즘과, 새 전파 형식용 모뎀을 소프트웨어·FPGA 로 만드는 자리**입니다.[1] 공고는 이 팀이 저궤도에 퍼진 위성 무리로 '감지(sensing)'하는 시스템을 만든다고 적었습니다.[1]",
+  "env": "캘리포니아 호손 단지에서 RF·소프트웨어·하드웨어 엔지니어, 실제 사용자와 같이 일합니다.[1] 같은 스타실드의 RF 공고들도 'DSP 엔지니어와 함께 저궤도 통신·원격 감지용 RF 능력을 만든다'고 적어, 이 자리가 RF 팀과 짝을 이룹니다.[3][4] 설계·시연에서 실제 운용 능력까지 빠르게 가는 것을 목표로 적었습니다.[1]",
+  "oneline": "웹·앱 개발이 아니라 **신호 처리 알고리즘 + 그것을 돌리는 코드(소프트웨어·FPGA)** 자리입니다. 문턱은 DSP 경력 1년(학위 없으면 3년)이고, 우대 줄은 FSK·PSK·LFM·OFDM 변조와 실제로 배포한 DSP 소프트웨어입니다. 미국 최고 기밀 인가와 ITAR 신분 조건이 따로 붙습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Drive program-level decisions on firmware and software designs",
+   "short": "신호 처리를 위성에서 할지 지상에서 할지, FPGA 에 넣을지 CPU 에 둘지 같은 큰 설계 결정을 앞장서 정하는 일.",
+   "why": "같은 스타실드의 RF 공고들도 첫 업무 줄이 '사업 수준의 RF 시스템 설계 결정'입니다.[3][4] 스타실드는 RF·DSP·소프트웨어·하드웨어 엔지니어가 한 프로그램 안에서 같이 일하므로[1][3] 각 분야 사람이 자기 칸의 결정을 맡는 구조로 보입니다 {추론}.",
+   "actually": {
+    "intro": "DSP 자리에서 '설계 결정'은 보통 이런 저울질입니다 {추론}. 스타실드가 실제로 무엇을 어떻게 정하는지는 공개되지 않았습니다.",
+    "items": [
+     "**어디서 계산하나** — 위성에서 받은 전파를 그대로 땅으로 내리면 내려보내는 길(다운링크)이 모자랍니다. 위성에서 걸러 내고 결과만 내리면 길은 줄지만 위성의 전력·계산 한도에 맞춰야 합니다(아래 예시) {추론}.",
+     "**FPGA 냐 소프트웨어냐** — 샘플마다 쉬지 않고 도는 필터·주파수 변환은 FPGA, 판단·제어는 CPU 소프트웨어에 두는 식으로 나눕니다. 같은 스타실드 FPGA 공고가 'DSP 알고리즘을 FPGA 에 고정소수점으로 구현'을 우대해 이 경계가 실제로 있습니다.[2]",
+     "**비트 수와 샘플 속도** — ADC(아날로그→디지털 변환기)를 몇 MS/s(초당 백만 샘플)로 받고 몇 비트로 처리할지가 칩 자원·전력·정확도를 같이 정합니다 {추론}.",
+     "**펌웨어 갱신** — 궤도에 오른 뒤 새 알고리즘을 올릴 수 있게 만들지 정합니다. 스타실드 RF 공고는 궤도 위 위성의 이상 대응까지 RF 팀 일로 적었습니다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "위성에서 얼마나 줄여서 내릴까 — 데이터 양 어림",
+     "body": "숫자는 가상입니다. 100 MS/s 로 받은 I/Q(복소수 샘플의 두 성분)를 16비트로 그대로 내리면 초당 3.2 Gb 이고, 관심 대역만 잘라 내리거나 '찾은 것'만 내리면 몇 자릿수씩 줄어듭니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "fs = 100e6; bits = 16\nraw = fs * 2 * bits  # I/Q 두 성분\nprint(f\"원시 I/Q {fs/1e6:.0f} MS/s x 2 x {bits}비트 = {raw/1e9:.1f} Gb/s\")\nfor name, rate in ((\"원시 그대로\", raw),\n                   (\"관심 대역 1 MHz 만 잘라 내림\", 1e6 * 2 * bits),\n                   (\"검출 결과만(초당 100건 x 64바이트)\", 100 * 64 * 8)):\n    print(f\"  {name}: {rate/1e6:,.4f} Mb/s\")",
+     "output": "원시 I/Q 100 MS/s x 2 x 16비트 = 3.2 Gb/s\n  원시 그대로: 3,200.0000 Mb/s\n  관심 대역 1 MHz 만 잘라 내림: 32.0000 Mb/s\n  검출 결과만(초당 100건 x 64바이트): 0.0512 Mb/s"
+    }
+   ],
+   "how_far": "사업 전체 방향은 프로그램·고객 쪽이 정하고, DSP 엔지니어는 **신호 처리 쪽 선택지의 비용(계산량·전력·데이터 양)과 성능을 숫자로 내밀어** 결정을 끌고 갑니다 {추론}. 경력 1년 자리라 처음부터 혼자 정하기보다, 위 예시 같은 어림 계산으로 근거를 대는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "pysdr",
+    "lyons-dsp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Research novel solutions for large-scale RF communications and sensing systems",
+   "short": "위성 수백 대 규모의 전파 통신·전파 감지 시스템에 쓸 새로운 신호 처리 방법을 찾고 시험하는 일.",
+   "why": "공고는 이 팀이 저궤도의 '확산형(proliferated) 감지' 시스템을 만든다고 적었습니다.[1] 공개 보도를 모은 자료로는 스타실드가 미국 정찰국(NRO)의 위성 수백 대짜리 확산형 별자리를 만들고 있고, 2024년 5월부터 발사가 이어졌습니다.[8] 스타실드 RF 공고도 '전례 없는 대규모 위성 RF 시스템'을 연구한다고 적었습니다.[3][4]",
+   "actually": {
+    "intro": "'대규모 RF 감지'에서 공개 문헌이 다루는 대표 문제들입니다. 스타실드가 이 중 무엇을 하는지는 공개되지 않았습니다 {추론}.",
+    "items": [
+     "**여러 위성으로 위치 찾기** — 같은 전파가 두 위성에 닿은 시간 차이(TDOA)는 '두 위성까지 거리의 차이'를 알려 주고, 이런 차이를 여러 개 모으면 전파를 낸 곳의 위치를 풉니다.[20]",
+     "**레이더식 감지** — 길게 쏜 주파수 변조 펄스(LFM, 아래 우대 줄)를 정합 필터로 눌러 짧고 강한 봉우리로 만들어 거리를 잽니다.[14][32]",
+     "**통신** — 위성 여러 대가 서로·지상과 주고받는 링크의 변조·부호화를 새로 짭니다. 스타링크 기술을 바탕으로 했다고 회사가 소개합니다.[7]",
+     "**움직이는 상대** — 위성은 빠르게 지나가므로 지상 단말은 빔을 돌려 위성을 따라가고 다음 위성으로 넘깁니다. 같은 스타실드 GNC 공고가 사용자 단말의 빔 조향·위성 추적·넘기기를 맡습니다.[6]",
+     "**'대규모'의 뜻** — 위성 한 대의 성능보다 수백 대가 같이 돌 때의 데이터 양·시간 동기·계산 분배가 문제가 됩니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "시간 차이 1 마이크로초는 거리로 얼마인가",
+     "body": "전파는 1 µs 에 약 300 m 를 갑니다. 그래서 TDOA 로 위치를 찾으려면 위성들의 시계가 수십 나노초 단위로 맞아야 합니다(계산: 299,792,458 m/s × 1e-6 s ≈ 299.8 m) {추론}.",
+     "lang": "python",
+     "code": "c = 299_792_458\nfor dt_ns in (1000, 100, 10):\n    print(f\"시간 차 {dt_ns:>4} ns -> 거리 차 {c * dt_ns * 1e-9:7.1f} m\")",
+     "output": "시간 차 1000 ns -> 거리 차   299.8 m\n시간 차  100 ns -> 거리 차    30.0 m\n시간 차   10 ns -> 거리 차     3.0 m"
+    }
+   ],
+   "how_far": "어떤 문제를 풀지는 프로그램과 고객이 정하고, DSP 엔지니어는 **논문·공개 문헌의 방법을 모의실험으로 먼저 돌려 보고 되는 것을 골라내는** 데까지 맡습니다 {추론}. 지원자에게는 '전파로 위치를 찾는 원리(TOA·TDOA)'와 '정합 필터가 왜 잡음 속 신호를 찾나'를 말로 설명할 수 있는 정도가 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    6,
+    7,
+    8,
+    14,
+    20,
+    32
+   ],
+   "study": [
+    "richards-radar",
+    "pysdr"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, implement, and test high performant algorithms for on-orbit and ground-based digital signal processing",
+   "short": "위성 안과 지상국에서 돌아갈 신호 처리 알고리즘을 빠르게 돌도록 설계·구현하고 시험하는 일.",
+   "why": "위성 안의 계산은 전력·칩 자원이 한정돼 있고, 지상은 여러 위성에서 내려온 데이터를 한꺼번에 받습니다 {추론}. 그래서 같은 알고리즘이라도 '빠르게(high performant)' 짜는 것이 업무 줄에 들어갔습니다.[1] 스타실드 FPGA 공고는 위성 FPGA 가 센서와 RF 통신을 맡는다고 적었습니다.[2]",
+   "actually": {
+    "intro": "신호 처리 알고리즘을 '빠르게' 만드는 보통의 방법입니다.",
+    "items": [
+     "**알고리즘 자체를 바꾸기** — 주파수 분석을 직접 DFT 로 하면 N² 번 곱하지만 FFT 는 약 (N/2)·log₂N 번이면 됩니다(아래 예시).[17]",
+     "**필요한 대역만 남기기** — 디지털 하향 변환(DDC)으로 관심 대역을 0 Hz 근처로 옮기고 거른 뒤 샘플 수를 줄여, 뒤 단계 계산량을 줄입니다.[34]",
+     "**벡터로 계산하기** — 파이썬이면 반복문 대신 numpy 의 FFT·합성곱을, C++ 면 SIMD(한 명령으로 여러 숫자 계산)를 씁니다.[31]",
+     "**시험** — 같은 입력을 느린 기준 구현과 빠른 구현에 넣어 결과가 같은지 자동으로 비교합니다(우대 '단위 시험' 줄) {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "직접 DFT 와 FFT — 같은 답, 다른 계산량",
+     "body": "같은 복소수 입력에 두 방법을 돌려 결과 차이가 컴퓨터 반올림 수준(1e-10 이하)인지 보고, 곱셈 수를 비교합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math, numpy as np\nrng = np.random.default_rng(7)\nfor N in (1024, 4096):\n    x = rng.standard_normal(N) + 1j * rng.standard_normal(N)\n    n = np.arange(N)\n    W = np.exp(-2j * np.pi * np.outer(n, n) / N)\n    X1 = W @ x            # 직접 DFT\n    X2 = np.fft.fft(x)    # FFT\n    print(f\"N={N}: 곱셈 수 DFT {N*N:,} vs FFT ~{int(N/2*math.log2(N)):,}, \"\n          f\"결과 차이 {np.max(np.abs(X1 - X2)):.1e}\")",
+     "output": "N=1024: 곱셈 수 DFT 1,048,576 vs FFT ~5,120, 결과 차이 2.2e-11\nN=4096: 곱셈 수 DFT 16,777,216 vs FFT ~24,576, 결과 차이 2.2e-10"
+    }
+   ],
+   "how_far": "알고리즘을 고르고, 파이썬·MATLAB 모델로 맞는지 보이고, 실제로 돌릴 언어(C++·FPGA 용 모델)로 옮겨 **같은 답이 나오는지 시험으로 증명**하는 데까지입니다 {추론}. FPGA 회로 자체는 FPGA 엔지니어가 짜지만[2], 회로가 맞춰야 할 기준 모델은 DSP 쪽이 넘깁니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    17,
+    31,
+    34
+   ],
+   "study": [
+    "lyons-dsp",
+    "numpy-fft"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop new software/FPGA based modems for new waveforms",
+   "short": "새로 정한 전파 형식(파형)을 보내고 받는 모뎀을 소프트웨어와 FPGA 로 만드는 일.",
+   "why": "모뎀은 비트를 전파 모양으로 바꾸고(변조) 받은 전파에서 비트를 되찾는(복조) 장치입니다.[33] 스타실드 FPGA 공고가 'FPGA 위의 DSP 알고리즘 구현'을 우대 줄로 두어, 모뎀의 빠른 부분이 FPGA 로 간다는 것을 보여 줍니다.[2] 소프트웨어로 전파를 다루는 방식을 소프트웨어 정의 라디오(SDR)라 합니다.[18]",
+   "actually": {
+    "intro": "모뎀 한 벌에 보통 들어가는 단계입니다.[29] 스타실드가 쓰는 파형은 공개되지 않았습니다.",
+    "items": [
+     "**보내는 쪽** — 비트 → 심볼(예: QPSK 는 2비트를 점 하나로) → 대역을 좁히는 펄스 성형 필터 → 반송파로 올리기.[13][29]",
+     "**받는 쪽** — 주파수 오차 보정 → 심볼 시각 맞추기(타이밍 복원) → 위상 맞추기 → 심볼을 비트로 판정.[29]",
+     "**나누기** — 샘플마다 도는 필터·주파수 변환은 FPGA, 프레임 찾기·제어·통계는 소프트웨어에 두는 식입니다 {추론}.",
+     "**성능 재기** — 신호 대 잡음비(Eb/N0)마다 비트 오류율(BER)을 재서 이론값과 비교합니다(아래 예시).[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "QPSK 모뎀의 비트 오류율 — 모의 vs 이론",
+     "body": "잡음만 있는 가장 단순한 채널에서 QPSK 를 20만 심볼 보내 BER 을 세고, 이론식 ½·erfc(√(Eb/N0)) 과 맞는지 봅니다. 새 모뎀을 짤 때 첫 시험이 이 비교입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import numpy as np\nfrom math import erfc, sqrt\nrng = np.random.default_rng(7)\nnsym = 200_000\nb = rng.integers(0, 2, size=(nsym, 2))\ns = ((1 - 2*b[:, 0]) + 1j*(1 - 2*b[:, 1])) / np.sqrt(2)  # 심볼 에너지 1\nfor ebn0_db in (4, 6, 8):\n    ebn0 = 10 ** (ebn0_db / 10); n0 = 1 / (2 * ebn0)   # Eb = 1/2\n    noise = np.sqrt(n0/2) * (rng.standard_normal(nsym) + 1j*rng.standard_normal(nsym))\n    r = s + noise\n    bh = np.stack([(r.real < 0), (r.imag < 0)], axis=1).astype(int)\n    print(f\"Eb/N0 {ebn0_db} dB: 모의 BER {np.mean(bh != b):.2e}, \"\n          f\"이론 {0.5*erfc(sqrt(ebn0)):.2e}\")",
+     "output": "Eb/N0 4 dB: 모의 BER 1.24e-02, 이론 1.25e-02\nEb/N0 6 dB: 모의 BER 2.33e-03, 이론 2.39e-03\nEb/N0 8 dB: 모의 BER 1.92e-04, 이론 1.91e-04"
+    }
+   ],
+   "how_far": "파형 설계·모의실험·소프트웨어 모뎀은 DSP 엔지니어가, FPGA 회로 구현은 FPGA 엔지니어와 나눠 맡는 것으로 보입니다 — 업무 줄이 '소프트웨어/FPGA 기반'이라 둘 다에 걸쳐 있습니다.[1][2] 지원자에게는 PySDR 수준의 송수신 사슬을 파이썬으로 처음부터 짜서 BER 곡선을 그려 본 경험이 좋은 출발점입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    13,
+    18,
+    29,
+    33
+   ],
+   "study": [
+    "pysdr",
+    "gnuradio",
+    "tse-wireless"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work in close collaboration with FPGA, RF/antenna, and software engineers to design and validate RF sensing and communication systems across the processing stack",
+   "short": "안테나·RF 회로에서 FPGA·소프트웨어까지 신호가 지나가는 층마다 담당자와 같이 설계하고 같이 검증하는 일.",
+   "why": "공고는 RF·소프트웨어·하드웨어 엔지니어, 실제 사용자와 같이 일한다고 적었습니다.[1] 반대편에서도 스타실드 RF 공고는 'FPGA·DSP·소프트웨어 엔지니어와 같이 RF 시스템을 설계·검증'한다고 적었고[3][4], FPGA 공고는 이 DSP 공고의 모뎀 일과 맞물립니다.[2]",
+   "flows": [
+    {
+     "caption": "전파가 지나가는 처리 층(보통의 수신 사슬){추론}",
+     "steps": [
+      "안테나 · RF/안테나 팀",
+      "RF 앞단(증폭·주파수 변환) · RF 팀",
+      "ADC(디지털로 바꾸기)",
+      "FPGA — 하향 변환·필터 · FPGA 팀",
+      "모뎀·검출 알고리즘 · DSP",
+      "CPU 소프트웨어·지상 처리 · 소프트웨어 팀"
+     ],
+     "mine_from": 3
+    }
+   ],
+   "actually": {
+    "items": [
+     "**RF 팀과** — 위상 잡음·비선형 왜곡 같은 RF 결함을 모델에 넣고 알고리즘이 견디는지 봅니다. 스타실드 RF 공고는 다중 경로·위상 잡음·군지연·페이딩 모델링을 우대합니다.[4]",
+     "**FPGA 팀과** — 알고리즘의 고정소수점 기준 모델을 넘기고, 회로 출력이 모델과 비트 단위로 같은지 같이 맞춥니다. FPGA 공고가 '고정소수점 분석과 검증'을 우대하고[2][19], 같은 회사 선임 DSP 시스템 공고는 회로와 맞춰 볼 '비트·사이클 단위로 정확한 시험 벡터'를 DSP 쪽 일로 적었습니다.[10]",
+     "**소프트웨어 팀과** — FPGA 를 제어하는 리눅스·드라이버 쪽과 데이터 경로를 맞춥니다. 스타실드 플랫폼 공고가 CPU·FPGA 를 제어하는 부트로더·드라이버를 맡습니다.[5]",
+     "**같이 검증** — 실험실 계측기(벡터 신호 발생기·분석기)로 만든 신호를 넣어 사슬 전체가 맞는지 봅니다. 스타실드 RF 소프트웨어 공고가 이런 시험대를 만든다고 적었습니다.[3]"
+    ]
+   },
+   "how_far": "각 층의 구현은 그 팀 몫이고, DSP 엔지니어는 **층 사이를 지나는 신호의 약속(샘플 속도·비트 수·형식)과 '맞다'의 기준을 정하고 같이 확인**하는 데까지입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    19
+   ],
+   "study": [
+    "pysdr",
+    "keysight-sa"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform on-orbit demonstrations and testing",
+   "short": "만든 알고리즘·모뎀을 실제로 궤도에 떠 있는 위성에 올려 시연하고 시험하는 일.",
+   "why": "공고는 '설계·시연에서 실제 운용 능력까지 아주 빠르게' 가는 것을 팀의 방식으로 적었습니다.[1] 스타실드 위성은 이미 수백 대가 궤도에 있다고 공개 자료가 전하고[8], RF 공고도 궤도 위 위성의 이상을 푸는 일을 적었습니다.[4]",
+   "actually": {
+    "intro": "궤도 시연에서 보통 하는 일입니다 {추론}. 스타실드의 시연 절차는 공개되지 않았습니다.",
+    "items": [
+     "**올리기 전** — 실제 하드웨어를 붙인 시험대(HITL)에서 먼저 돌립니다. 스페이스X 는 비행 소프트웨어 CI 에 HITL 시험대를 많이 붙여 둔다고 밝혔습니다.[9]",
+     "**올린 뒤** — 위성에서 받은 원시 샘플이나 처리 결과를 내려받아, 지상의 모델 결과와 비교합니다 {추론}.",
+     "**고치기** — 궤도 데이터에서 본 차이를 모델에 되먹여 다음 판을 만듭니다 {추론}. 같은 회사 선임 DSP 시스템 공고도 '궤도 시연과 시스템 검증 지원'을 DSP 엔지니어의 일로 적었습니다.[10]"
+    ]
+   },
+   "how_far": "시연 계획과 일정은 프로그램이 정하고, DSP 엔지니어는 **무엇을 재면 성공인지 정하고, 내려온 데이터를 분석해 설명**하는 데까지입니다 {추론}. 지원자에게는 '모의실험과 실제 측정이 다를 때 무엇부터 의심하나'에 답할 수 있는 정도가 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "spacex-sw-test"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, computer engineering or electrical engineering and 1+ years of experience in digital signal processing engineering; or 3+ years of professional digital signal processing engineering experience in lieu of a degree",
+   "short": "컴퓨터과학·컴퓨터공학·전기공학 학사 + DSP 경력 1년, 또는 학위 없이 DSP 실무 3년.",
+   "why": "학위를 경력으로 대신할 수 있게 열어 두었지만, 어느 쪽이든 'DSP 엔지니어링 경력'이 필요합니다.[1] 같은 회사 스타링크 칩 쪽 선임 DSP 시스템 공고는 경력 5년 이상을 걸어, 이 자리가 그보다 낮은 단계입니다.[10]",
+   "actually": {
+    "items": [
+     "**학위** — 컴퓨터과학·컴퓨터공학·전기공학.[1]",
+     "**경력** — 학위가 있으면 DSP 1년 이상, 없으면 DSP 실무 3년 이상.[1]",
+     "**같은 팀 다른 자리** — 스타실드 RF 공고도 학사 + 1년이 문턱입니다.[4]"
+    ]
+   },
+   "how_far": "'DSP 경력'은 신호 처리 알고리즘을 실제로 짜고 시험한 일이면 됩니다 — 통신·레이더·오디오·센서 어느 쪽이든 이야기할 수 있습니다 {추론}. 대학원 연구로 1년을 채울 수 있는지는 공고에 없습니다.",
+   "refs": [
+    1,
+    4,
+    10
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in system-level modeling and/or digital signal processing",
+   "short": "송신부터 수신까지 시스템 전체를 모의실험으로 모델링하거나, 신호 처리를 해 본 경력 1년.",
+   "why": "알고리즘이 위성에 올라가기 전에 성능을 숫자로 보이는 수단이 시스템 모델입니다 {추론}. 같은 회사 선임 DSP 시스템 공고는 링크 예산·장애 요인·다중 접속을 포함한 시스템 성능 분석을 업무로 적었습니다.[10] 스타실드 선임 RF 공고도 통신·원격 감지 링크 예산을 만들고 관리하는 경험을 요구합니다.[36]",
+   "actually": {
+    "items": [
+     "**링크 예산** — 송신 전력·안테나 이득·거리 손실·잡음을 dB 로 더하고 빼서, 받는 쪽 신호 대 잡음비가 모뎀이 요구하는 값을 넘는지 봅니다.[15]",
+     "**거리 손실** — 자유 공간에서 거리와 주파수가 클수록 손실이 커집니다. 거리가 두 배면 6 dB 더 잃습니다(아래 예시).[16]",
+     "**끝에서 끝까지 모의실험** — 송신 → 채널(잡음·도플러·다중 경로) → 수신 사슬을 파이썬·MATLAB 로 묶어 BER·검출 확률을 냅니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "저궤도 위성 거리 손실",
+     "body": "자유 공간 손실 FSPL = 20·log10(4πdf/c). 12 GHz 에서 550 km(바로 위)와 1,100 km(비스듬히 볼 때, 가상)를 비교합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math\nc = 299_792_458\nfor f_ghz, d_km in ((12, 550), (12, 1100)):\n    fspl = 20 * math.log10(4 * math.pi * d_km * 1e3 * f_ghz * 1e9 / c)\n    print(f\"{f_ghz} GHz, {d_km} km: 자유공간 손실 {fspl:.1f} dB\")",
+     "output": "12 GHz, 550 km: 자유공간 손실 168.8 dB\n12 GHz, 1100 km: 자유공간 손실 174.9 dB"
+    }
+   ],
+   "how_far": "'and/or' 라 둘 중 하나면 됩니다.[1] 링크 예산을 표로 직접 짜 보고, 그 결과 SNR 로 모뎀의 BER 을 모의실험해 이어 붙여 본 경험이면 이 줄을 이야기할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    15,
+    16,
+    36
+   ],
+   "study": [
+    "tse-wireless",
+    "pysdr"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+   "short": "입사 뒤 미국 정부의 최고 기밀 인가를 받아 유지해야 한다 — 못 받으면 업무 조정이나 해고까지 될 수 있다.",
+   "why": "스타실드는 국가 안보를 돕는 정부용 위성 사업이고[7], 공고는 미국 정부에 정보·안보 데이터를 어디서나 바로 보내는 임무라고 적었습니다.[1] 기밀 정보를 다루려면 사람마다 정부 인가가 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**순서** — 당장 필요하지 않아도 입사 제안을 받으면 곧바로 신청을 시작하라고 공고가 권했습니다.[1]",
+     "**조사** — 최고 기밀 같은 고민감 직위는 가장 높은 단계의 신원 조사를 받고 SF-86 질문서를 씁니다.[22]",
+     "**결과** — 못 받으면 업무를 바꾸거나 고용을 끝낼 수 있다고 공고가 밝혔습니다.[1]",
+     "**수당** — 유효한 인가가 있고 기밀 사업에 정식으로 들어가면 기본급의 10%(연 최대 2만 달러)를 더 준다고 이 공고에 적혀 있습니다.[1]"
+    ]
+   },
+   "how_far": "지원할 때 이미 인가가 있을 필요는 없습니다.[1] 다만 최고 기밀 인가는 보통 미국 시민에게 나오는 것으로 알려져 있어 {추론}, 시민권이 없으면 이 줄이 사실상 문턱입니다.",
+   "refs": [
+    1,
+    7,
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 야근·주말 근무를 해야 한다는 조건.",
+   "why": "발사·궤도 시연·정부 납품처럼 날짜가 정해진 일이 있어 근무 시간 밖에도 일이 생깁니다 {추론}. 같은 스타실드 FPGA·플랫폼 공고에도 같은 문장이 있습니다.[2][5]",
+   "actually": {
+    "items": [
+     "**언제** — 궤도 시연 일정, 발사 전 마지막 소프트웨어, 궤도 위 이상 대응 {추론}.",
+     "**공통 문구** — 스페이스X 공고 대부분에 붙습니다.[2][5]"
+    ]
+   },
+   "how_far": "조건에 동의해야 지원할 수 있습니다.[1]",
+   "refs": [
+    1,
+    2,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "우주·방산 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자와 보호 대상자가 들어갑니다.[23]",
+   "actually": {
+    "items": [
+     "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+     "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없습니다 {추론}."
+    ]
+   },
+   "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 위의 최고 기밀 인가 조건까지 겹쳐, 준비로 채울 수 있는 줄이 아닙니다.",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "itar-us-person"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+   "why": "미국 연방 정부와 계약한 회사는 고용 평등과 적극 고용 의무를 집니다.[24] 스타실드처럼 정부 사업을 하는 회사 공고에 붙는 표준 문구입니다 {추론}.",
+   "actually": {
+    "items": [
+     "지원 자격이 아니라 회사의 약속입니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보거나 면접 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+   "why": "연방 계약 회사는 참전 군인·장애인 적극 고용 계획을 갖춰야 합니다.[24]",
+   "actually": {
+    "items": [
+     "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다.[1]"
+    ]
+   },
+   "how_far": "준비할 것은 없습니다.",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Developed and deployed DSP software that has been used in real-world applications and projects",
+   "short": "논문·과제용 모의실험이 아니라, 실제 장비·서비스에서 돌아간 DSP 소프트웨어를 만들어 배포해 본 경험.",
+   "why": "이 팀은 설계·시연에서 실제 운용 능력으로 빠르게 넘어가는 것을 목표로 하고[1], 스페이스X 는 비행 소프트웨어를 버전 관리·CI·사람 리뷰·하드웨어 시험대로 검증한다고 밝혔습니다.[9] 모의실험 코드와 배포된 코드 사이의 거리를 이미 건너 본 사람을 찾는 줄입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**실제 신호의 지저분함** — 실제 수신기에는 주파수 오차·직류 성분·I/Q 불균형·포화가 있어, 깨끗한 모의 신호에서 되던 알고리즘이 무너지곤 합니다.[29]",
+     "**실시간** — 샘플이 들어오는 속도보다 처리 속도가 느리면 샘플이 버려집니다. 블록 단위 처리·버퍼 크기를 정해야 합니다 {추론}.",
+     "**운영** — 배포 뒤 로그·지표로 성능을 보고, 문제를 재현할 수 있게 원시 샘플을 저장해 둡니다 {추론}.",
+     "**예** — GNU Radio 같은 공개 SDR 틀은 블록을 이어 실시간 송수신기를 만드는 데 쓰입니다.[30]"
+    ]
+   },
+   "how_far": "회사 제품이 아니어도, 실제 SDR 장비(저가 수신기 등)로 받은 신호를 실시간으로 처리하는 프로그램을 만들어 남이 쓰게 해 본 경험이면 이야기할 거리가 됩니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    29,
+    30
+   ],
+   "study": [
+    "pysdr",
+    "gnuradio"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of modulation techniques such as FSK, PSK, LFM, OFDM and/or modern communications standards and protocols",
+   "short": "주파수로 싣기(FSK)·위상으로 싣기(PSK)·주파수를 쓸어 올리는 펄스(LFM)·여러 반송파로 나눠 싣기(OFDM)를 아는 것.",
+   "why": "업무 줄의 '새 파형용 모뎀'과 '통신·감지'를 만들려면 이 변조 방식들이 바탕입니다.[1] 넷 중 FSK·PSK·OFDM 은 통신, LFM 은 레이더 같은 감지에서 주로 쓰여, 공고가 통신과 감지를 같이 묻고 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**FSK** — 0 과 1 을 서로 다른 주파수로 보냅니다. 단순하고 튼튼해 저속 링크에 씁니다.[12]",
+     "**PSK** — 반송파의 위상으로 비트를 싣습니다. BPSK 는 1비트, QPSK 는 2비트를 한 심볼에 싣습니다(업무 줄 예시).[13]",
+     "**LFM(첩)** — 펄스 안에서 주파수를 일정하게 올립니다. 정합 필터를 지나면 긴 펄스가 짧은 봉우리로 눌려, 에너지는 긴 펄스만큼 쓰면서 거리 해상도는 짧은 펄스처럼 얻습니다(펄스 압축, 아래 예시).[14][32]",
+     "**OFDM** — 넓은 대역을 좁은 부반송파 여러 개로 나눠 싣고, 순환 접두어(CP)를 붙여 다중 경로 반사를 견딥니다. 와이파이·LTE 같은 표준의 바탕입니다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "LFM 펄스 압축 — 잡음에 묻힌 펄스 찾기",
+     "body": "가상 값: 50 µs·5 MHz 첩을 샘플당 SNR −20 dB(잡음이 100배 큼)로 1,500번째 샘플에 숨기고 정합 필터를 돌립니다. 샘플 1,000개를 모으는 이득이 약 30 dB 라 출력 SNR 이론값은 약 +10 dB 이고, 이번 실행은 12.2 dB(잡음을 한 번 뽑은 값)로 위치를 정확히 찾았습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math, numpy as np\nrng = np.random.default_rng(7)\nfs, T, B = 20e6, 50e-6, 5e6\nt = np.arange(int(T * fs)) / fs\nchirp = np.exp(1j * np.pi * (B / T) * t**2)   # 선형 주파수 변조\nL, delay = 4000, 1500\nrx = np.zeros(L, complex); rx[delay:delay + len(chirp)] += 0.1 * chirp\nrx += (rng.standard_normal(L) + 1j * rng.standard_normal(L)) / np.sqrt(2)\nmf = np.convolve(rx, np.conj(chirp[::-1]), mode='valid')  # 정합 필터\npeak = int(np.argmax(np.abs(mf)))\nN = len(chirp)\nprint(f\"펄스 {T*1e6:.0f} us, 대역 {B/1e6:.0f} MHz -> 압축비 BT = {B*T:.0f} (압축 뒤 폭 ~{1/B*1e6:.1f} us)\")\nprint(f\"샘플 {N}개 정합 필터 이득 10log10(N) = {10*math.log10(N):.1f} dB\")\nmask = np.ones(len(mf), bool); mask[max(0, peak-20):peak+20] = False\nout = 10 * math.log10(np.abs(mf[peak])**2 / np.mean(np.abs(mf[mask])**2))\nprint(f\"입력 SNR(샘플당) -20.0 dB -> 출력 SNR {out:.1f} dB, 피크 위치 {peak} (실제 {delay})\")",
+     "output": "펄스 50 us, 대역 5 MHz -> 압축비 BT = 250 (압축 뒤 폭 ~0.2 us)\n샘플 1000개 정합 필터 이득 10log10(N) = 30.0 dB\n입력 SNR(샘플당) -20.0 dB -> 출력 SNR 12.2 dB, 피크 위치 1500 (실제 1500)"
+    }
+   ],
+   "how_far": "'and/or' 라 넷을 다 깊게 알 필요는 없습니다.[1] 각 방식이 비트를 무엇(주파수·위상·부반송파)에 싣는지, 잡음·다중 경로에 어떻게 약하고 강한지 설명하고, 하나는 직접 송수신 사슬을 짜 본 정도면 이야기할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    11,
+    12,
+    13,
+    14,
+    32
+   ],
+   "study": [
+    "pysdr",
+    "richards-radar",
+    "tse-wireless"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with debugging, performance optimization and unit testing",
+   "short": "신호 처리 코드의 버그를 잡고, 빠르게 만들고, 기준 구현과 자동으로 비교하는 단위 시험을 붙여 본 경험.",
+   "why": "업무 줄이 '빠른 알고리즘을 설계·구현·시험'이고[1], 스페이스X 는 코드를 바꿀 때마다 자동 시험을 돌리고 리뷰를 통과해야 합친다고 밝혔습니다.[9]",
+   "actually": {
+    "items": [
+     "**단위 시험** — 느리지만 확실한 기준 구현과 빠른 구현에 같은 입력을 넣어 허용 오차 안에서 같은지 봅니다(아래 예시). 파이썬에서는 pytest 가 흔한 도구입니다.[35]",
+     "**성능 최적화** — 먼저 재고(프로파일링), 가장 느린 곳만 고칩니다. 반복문을 벡터 연산·FFT 기반 합성곱으로 바꾸는 것이 첫 수입니다.[31]",
+     "**신호 처리다운 디버깅** — 숫자만 보지 않고 스펙트럼·성상도(I/Q 점 그림)를 그려 어디서 어긋났는지 눈으로 찾습니다.[29]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "FIR 필터 — 기준 구현과 빠른 구현을 시험으로 묶기",
+     "body": "이중 반복문(기준)과 numpy 합성곱(빠른 구현)이 같은 답을 내는지 assert 로 확인하고 시간을 잽니다. 시간은 이 컴퓨터에서 한 번 잰 값이라 실행할 때마다 조금씩 다릅니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import time, numpy as np\nrng = np.random.default_rng(7)\ndef fir_ref(x, h):\n    y = np.zeros(len(x))\n    for n in range(len(x)):\n        for k in range(len(h)):\n            if n - k >= 0:\n                y[n] += h[k] * x[n - k]\n    return y\ndef fir_fast(x, h):\n    return np.convolve(x, h)[:len(x)]\nx = rng.standard_normal(20000); h = rng.standard_normal(32)\nt0 = time.perf_counter(); y1 = fir_ref(x, h)\nt1 = time.perf_counter(); y2 = fir_fast(x, h); t2 = time.perf_counter()\nassert np.allclose(y1, y2, atol=1e-9)\nprint(f\"두 구현 일치: 최대 차이 {np.max(np.abs(y1 - y2)):.1e}\")\nprint(f\"빠르기: 이중 반복문 {t1-t0:.3f}s vs numpy.convolve {t2-t1:.4f}s\")",
+     "output": "두 구현 일치: 최대 차이 1.4e-14\n빠르기: 이중 반복문 0.104s vs numpy.convolve 0.0002s"
+    }
+   ],
+   "how_far": "내가 짠 신호 처리 블록마다 기준 구현과 비교하는 시험을 붙이고, 느린 곳을 재서 고친 사례 하나를 숫자(몇 배 빨라졌나)로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    29,
+    31,
+    35
+   ],
+   "study": [
+    "pytest-docs",
+    "numpy-fft"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively and creatively in a dynamic environment with changing needs and requirements",
+   "short": "요구가 자주 바뀌는 환경에서도 방향을 빨리 바꿔 일을 계속 굴릴 수 있는 능력.",
+   "why": "공고는 이 팀이 아직 풀리지 않은 문제를 탐색하고, 빠르게 반복하는 스페이스X 방식으로 설계·시연에서 운용까지 간다고 적었습니다.[1] 정부 고객의 임무 요구가 바뀌면 알고리즘 목표도 바뀝니다 {추론}.",
+   "actually": {
+    "items": [
+     "**빠른 반복** — 완벽한 설계를 오래 붙잡기보다 작은 시연을 먼저 만들어 확인합니다.[1]",
+     "**바뀌는 요구** — 새 파형·새 감지 대상이 생기면 모델·모뎀을 다시 짭니다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '요구가 중간에 바뀌었을 때 무엇을 버리고 무엇을 살렸나'를 구체적인 사례 하나로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work independently and in a team, take initiative, and communicate effectively",
+   "short": "혼자서도 문제를 끝까지 끌고 가고, 여러 팀과 말이 통하게 설명하는 능력.",
+   "why": "업무 줄의 절반이 FPGA·RF/안테나·소프트웨어 엔지니어, 실제 사용자와 함께하는 일입니다.[1] 신호 처리의 숫자(dB·BER·비트 수)를 다른 분야 사람에게 풀어 설명할 일이 많습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**혼자** — 문헌 조사·모의실험·결론까지 스스로 끌고 갑니다(업무 '새로운 방법 연구') {추론}.",
+     "**같이** — FPGA 팀에 넘길 기준 모델·RF 팀과 맞출 결함 모델처럼 '경계 약속'을 문서로 정리합니다 {추론}."
+    ]
+   },
+   "how_far": "다른 분야 팀과 인터페이스를 정하다 생긴 문제를 어떻게 풀었는지 사례 하나를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to obtain and maintain a Top Secret or Top Secret SCI clearance",
+   "short": "최고 기밀 또는 그 위 칸막이 정보(SCI) 인가까지 받고 유지할 수 있으면 좋다.",
+   "why": "자격 줄은 최고 기밀(TS)을 조건으로 걸었고, 우대 줄은 SCI 까지 받을 수 있는 사람을 더 반깁니다.[1] SCI 는 등급이 아니라 정보원·수집 방법에 관한 정보를 따로 칸막이해 다루는 통제 체계입니다.[21]",
+   "actually": {
+    "items": [
+     "**등급** — 미국 기밀은 대외비·비밀·최고 기밀 세 단계입니다.[21]",
+     "**받을 수 있나** — 신원 조사가 국적·해외 접촉·재정·전과 등을 SF-86 질문서로 봅니다.[22]",
+     "**유지** — 인가는 받고 끝이 아니라 계속 조건을 지켜야 유지됩니다 {추론}."
+    ]
+   },
+   "how_far": "지원 때 인가가 없어도 됩니다 — '받을 수 있다'가 우대 조건입니다.[1] 개인이 혼자 신청하는 것이 아니라 고용주가 신청해 주는 것이라 준비로 채울 수 없습니다 {추론}.",
+   "refs": [
+    1,
+    21,
+    22
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "수식으로 세운 알고리즘이 실제 전파에서 도는 것을 보고 싶은 사람[1]",
+   "통신(모뎀)과 감지(레이더·위치 찾기)를 같이 다뤄 보고 싶은 사람[1]",
+   "파이썬·MATLAB 모의실험에서 끝나지 않고 C++·FPGA 로 넘기는 일까지 하고 싶은 사람[1][2]",
+   "SDR 장비로 직접 전파를 받아 풀어 본 사람"
+  ],
+  "hard": [
+   "ITAR 와 최고 기밀 인가 때문에 미국 시민이 아니면 사실상 지원이 어렵다[1][23]",
+   "연장·주말 근무가 조건에 있다[1]",
+   "기밀 사업이라 일한 내용을 밖에서 자세히 말하기 어렵다 {추론}",
+   "요구가 자주 바뀌고 빠른 반복을 요구하는 환경이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "QPSK 수신기에서 성상도 점들이 원을 그리며 천천히 돈다면 무엇이 문제이고 어떻게 고치나요?",
+   "a": "송수신 사이 주파수 오차(또는 위상 잡음)입니다. 주파수 오차 추정·보정과 위상 동기 루프로 고칩니다.[29]"
+  },
+  {
+   "q": "LFM 펄스를 쓰면 왜 긴 펄스로도 거리 해상도가 좋아지나요?",
+   "a": "정합 필터가 긴 펄스를 대역폭의 역수 폭으로 눌러 주기 때문 — 펄스 압축, 압축비는 시간 × 대역폭입니다.[14][32]"
+  },
+  {
+   "q": "OFDM 에서 순환 접두어는 무엇을 막고, 무엇을 대가로 치르나요?",
+   "a": "다중 경로 반사로 생기는 심볼 간 간섭을 막고, 그만큼 보내는 시간(효율)을 씁니다.[11]"
+  },
+  {
+   "q": "위성에서 받은 신호를 그대로 내릴지 위성에서 처리할지 어떻게 정하나요?",
+   "a": "다운링크 용량 대비 원시 데이터 양, 위성의 계산·전력 한도, 나중에 다시 분석할 필요를 숫자로 비교합니다 {추론}."
+  },
+  {
+   "q": "파이썬 부동소수점 모델과 FPGA 고정소수점 출력이 조금 다릅니다. 어디까지가 정상인가요?",
+   "a": "비트 수에서 나오는 양자화 오차 범위(SQNR)를 계산해 두고, 그 안이면 정상, 밖이면 오버플로·반올림 처리를 의심합니다.[19]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · DSP Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8972562002?gh_jid=8972562002",
+   "kind": "posting",
+   "date": "2026-12-11",
+   "note": "그린하우스 원문(영문, 2026-12-12 갱신 — API 로 확인) — 저궤도 확산형 감지, 궤도·지상 DSP 알고리즘, 소프트웨어/FPGA 모뎀, 궤도 시연, 업무 6·자격 2·우대 6·추가 조건, 연봉 L1 $125k~160k·L2 $145k~195k, 인가 수당 10%(연 최대 $20k), 보상·복지 문구, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · FPGA Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8868592002?gh_jid=8868592002",
+   "kind": "posting",
+   "note": "같은 스타실드 — 안전 논리·센서·암호·RF/광 통신 FPGA, FPGA 위 DSP 알고리즘의 고정소수점 분석·검증 우대, 연장·주말 근무, 같은 연봉 범위"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · RF Software Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8937195002?gh_jid=8937195002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 스타실드 — DSP 엔지니어와 함께 저궤도 통신·원격 감지 RF, 사업 수준 RF 설계 결정, VNA·VSG·VSA 시험대 자동화(Python·C++), FPGA·DSP·소프트웨어와 협업, 같은 연봉 범위"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · RF Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8676060002?gh_jid=8676060002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 스타실드 — 대규모 위성 RF 연구, 궤도 위 이상 대응, 학사 + RF 1년, 다중 경로·위상 잡음·군지연·페이딩 모델링·SIGINT·레이더·GNU Radio 우대"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · Embedded Software Engineer, Platform (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8880385002",
+   "kind": "posting",
+   "note": "같은 스타실드 — CPU 와 FPGA 하드웨어를 제어하는 부트로더·리눅스·드라이버, 연장·주말 근무(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · GNC Engineer, Phased Array Devices (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8749195002?gh_jid=8749195002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 스타실드 — 사용자 단말 위상 배열 안테나의 빔 조향·위성 추적·핸드오프, GNSS 없는 PNT, 같은 연봉 범위"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Starshield — Supporting National Security",
+   "url": "https://www.spacex.com/starshield",
+   "kind": "company",
+   "note": "스타링크 기술과 발사 능력을 바탕으로 정부 고객에게 지구 관측·통신·탑재체 호스팅"
+  },
+  {
+   "n": 8,
+   "title": "Wikipedia · SpaceX Starshield",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Starshield",
+   "kind": "reference",
+   "note": "공개 보도 정리 — NRO 확산형 별자리(수백 대, 2024-05 NROL-146 부터 발사), 표적 추적·광학/전파 정찰 능력. 회사 공식 확인이 아닌 보도 기반"
+  },
+  {
+   "n": 9,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "스페이스X 소프트웨어 딜리버리 엔지니어 인터뷰 — 버전 관리·CI·사람 리뷰, HITL 시험대"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX Careers · Sr. DSP Systems Engineer (Silicon Engineering)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8703186002?gh_jid=8703186002",
+   "kind": "posting",
+   "note": "스타링크 차세대 칩 — 경력 5년+, 부동/고정소수점 모의실험, 비트·사이클 정확 시험 벡터, 궤도 시연·시스템 검증 지원, 링크 예산·장애 요인·다중 접속 분석, Level 3 $175,000~$280,000(그린하우스 API 로 2026-12-16 확인)"
+  },
+  {
+   "n": 11,
+   "title": "Wikipedia · Orthogonal frequency-division multiplexing",
+   "url": "https://en.wikipedia.org/wiki/Orthogonal_frequency-division_multiplexing",
+   "kind": "reference",
+   "note": "부반송파·순환 접두어·한 탭 등화, 와이파이·LTE 의 바탕"
+  },
+  {
+   "n": 12,
+   "title": "Wikipedia · Frequency-shift keying",
+   "url": "https://en.wikipedia.org/wiki/Frequency-shift_keying",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Wikipedia · Phase-shift keying",
+   "url": "https://en.wikipedia.org/wiki/Phase-shift_keying",
+   "kind": "reference",
+   "note": "BPSK·QPSK, AWGN 비트 오류율 식"
+  },
+  {
+   "n": 14,
+   "title": "Wikipedia · Pulse compression",
+   "url": "https://en.wikipedia.org/wiki/Pulse_compression",
+   "kind": "reference",
+   "note": "LFM(첩) 펄스와 압축비(시간 × 대역폭)"
+  },
+  {
+   "n": 15,
+   "title": "Wikipedia · Link budget",
+   "url": "https://en.wikipedia.org/wiki/Link_budget",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Wikipedia · Free-space path loss",
+   "url": "https://en.wikipedia.org/wiki/Free-space_path_loss",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Wikipedia · Fast Fourier transform",
+   "url": "https://en.wikipedia.org/wiki/Fast_Fourier_transform",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Wikipedia · Software-defined radio",
+   "url": "https://en.wikipedia.org/wiki/Software-defined_radio",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Wikipedia · Q (number format)",
+   "url": "https://en.wikipedia.org/wiki/Q_(number_format)",
+   "kind": "reference",
+   "note": "고정소수점 Qm.n 표기"
+  },
+  {
+   "n": 20,
+   "title": "Wikipedia · Pseudo-range multilateration",
+   "url": "https://en.wikipedia.org/wiki/Pseudo-range_multilateration",
+   "kind": "reference",
+   "note": "도착 시간 차(TDOA)로 신호원 위치 찾기"
+  },
+  {
+   "n": 21,
+   "title": "Wikipedia · Classified information in the United States",
+   "url": "https://en.wikipedia.org/wiki/Classified_information_in_the_United_States",
+   "kind": "reference",
+   "note": "기밀 3단계, SCI 는 등급이 아니라 접근 통제 체계(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 22,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference",
+   "note": "고민감 직위 신원 조사와 SF-86(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 23,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자 등"
+  },
+  {
+   "n": 24,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference",
+   "note": "연방 계약 회사의 고용 평등·적극 고용(참전 군인·장애인) 의무"
+  },
+  {
+   "n": 25,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+  },
+  {
+   "n": 26,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 27,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지"
+  },
+  {
+   "n": 28,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 29,
+   "title": "PySDR: A Guide to SDR and DSP using Python",
+   "url": "https://pysdr.org/",
+   "kind": "reference",
+   "note": "무료 온라인 교재 — 변조·펄스 성형·주파수/타이밍 동기·IQ 결함·성상도"
+  },
+  {
+   "n": 30,
+   "title": "GNU Radio Wiki",
+   "url": "https://wiki.gnuradio.org/index.php/Main_Page",
+   "kind": "reference",
+   "note": "공개 SDR 틀 — 블록을 이어 실시간 송수신기를 만든다"
+  },
+  {
+   "n": 31,
+   "title": "NumPy 문서 · Discrete Fourier Transform (numpy.fft)",
+   "url": "https://numpy.org/doc/stable/reference/routines.fft.html",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Wikipedia · Matched filter",
+   "url": "https://en.wikipedia.org/wiki/Matched_filter",
+   "kind": "reference",
+   "note": "알려진 신호를 잡음 속에서 찾는 최적 선형 필터, 펄스 압축과의 관계"
+  },
+  {
+   "n": 33,
+   "title": "Wikipedia · Modem",
+   "url": "https://en.wikipedia.org/wiki/Modem",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Wikipedia · Digital down converter",
+   "url": "https://en.wikipedia.org/wiki/Digital_down_converter",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "pytest 문서",
+   "url": "https://docs.pytest.org/en/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "SpaceX Careers · Principal RF Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8940617002?gh_jid=8940617002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 스타실드 — RF 경력 8년+, 통신·원격 감지 링크 예산을 만들고 관리한 경험 요구, DSP 엔지니어와 함께 일함"
+  }
+ ],
+ "caveat": "스페이스X 는 스타실드의 파형·감지 방식·위성 안 계산 구조를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 스타실드의 FPGA·RF·RF 소프트웨어·플랫폼·GNC 공고, 스타링크 칩 쪽 선임 DSP 공고, 스타실드 소개, 비행 소프트웨어 절차 인터뷰(2021)뿐이고, NRO 별자리 이야기는 회사 발표가 아닌 공개 보도 정리입니다. 변조·펄스 압축·링크 예산·위치 찾기의 구체 내용은 공개 교재·문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자(샘플 속도·거리·SNR)는 모두 가상이고 직접 돌린 출력입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다.",
+ "resources": [
+  {
+   "id": "pysdr",
+   "title": "PySDR: A Guide to SDR and DSP using Python",
+   "by": "Marc Lichtman",
+   "kind": "book",
+   "url": "https://pysdr.org/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "IQ 샘플·필터·변조·동기·SDR 장비를 파이썬 코드로 처음부터. 업무 '모뎀 만들기'와 우대 '변조 방식'의 가장 빠른 입구."
+  },
+  {
+   "id": "lyons-dsp",
+   "title": "Understanding Digital Signal Processing (3판)",
+   "by": "Richard G. Lyons · Pearson · 2010",
+   "kind": "book",
+   "url": "https://www.pearson.com/en-us/subject-catalog/p/understanding-digital-signal-processing/P200000000400",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "필터·FFT·디지털 하향 변환·고정소수점을 그림과 작은 숫자로. 자격 'DSP 경력'의 바탕을 다진다."
+  },
+  {
+   "id": "tse-wireless",
+   "title": "Fundamentals of Wireless Communication",
+   "by": "David Tse · Pramod Viswanath · Cambridge University Press · 2005",
+   "kind": "book",
+   "url": "https://web.stanford.edu/~dntse/wireless_book.html",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "페이딩 채널·OFDM·다중 접속·용량을 수식으로. 자격 '시스템 수준 모델링'과 우대 'OFDM' 줄."
+  },
+  {
+   "id": "richards-radar",
+   "title": "Fundamentals of Radar Signal Processing (2판)",
+   "by": "Mark A. Richards · McGraw-Hill · 2014",
+   "kind": "book",
+   "url": "https://openlibrary.org/books/OL25441411M",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "LFM 파형·정합 필터·펄스 압축·검출을 다루는 레이더 신호 처리 교재. 업무 '감지 시스템'과 우대 'LFM' 줄."
+  },
+  {
+   "id": "gnuradio",
+   "title": "GNU Radio Wiki · Tutorials",
+   "by": "GNU Radio 프로젝트",
+   "kind": "doc",
+   "url": "https://wiki.gnuradio.org/index.php/Tutorials",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "블록을 이어 실시간 송수신기를 만들어 본다. 우대 '실제로 배포한 DSP 소프트웨어'를 혼자 만들 수 있는 길."
+  },
+  {
+   "id": "numpy-fft",
+   "title": "Discrete Fourier Transform (numpy.fft)",
+   "by": "NumPy 공식 문서",
+   "kind": "doc",
+   "url": "https://numpy.org/doc/stable/reference/routines.fft.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "FFT 함수와 정규화·주파수 축 규칙. 업무 '빠른 알고리즘'을 파이썬 모델로 짤 때 기본 도구."
+  },
+  {
+   "id": "pytest-docs",
+   "title": "pytest 문서",
+   "by": "pytest 프로젝트",
+   "kind": "doc",
+   "url": "https://docs.pytest.org/en/stable/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "신호 처리 블록마다 기준 구현과 비교하는 시험을 자동으로 돌린다. 우대 '단위 시험' 줄."
+  },
+  {
+   "id": "keysight-sa",
+   "title": "Spectrum Analysis Basics (Application Note 150)",
+   "by": "Keysight",
+   "kind": "doc",
+   "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "RF 팀과 같이 검증할 때 쓰는 스펙트럼 분석기의 원리와 읽는 법. 업무 '처리 층 전체를 같이 검증' 줄."
+  },
+  {
+   "id": "spacex-sw-test",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "스페이스X 가 비행 소프트웨어를 CI·리뷰·하드웨어 시험대로 검증하는 방식. 업무 '궤도 시연과 시험' 전에 읽는다."
+  },
+  {
+   "id": "itar-us-person",
+   "title": "22 CFR § 120.62 — U.S. person",
+   "by": "미국 연방 규정(ITAR) · Cornell LII",
+   "kind": "doc",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "ITAR 가 말하는 '미국인'이 누구인지의 원문. 지원 전에 내가 해당하는지 판단할 때."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "IQ 샘플과 스펙트럼",
+   "time": "2~3주",
+   "goal": "복소수 샘플·FFT·필터·샘플 속도 줄이기를 파이썬으로 직접 다룬다.",
+   "resources": [
+    "pysdr",
+    "numpy-fft",
+    "lyons-dsp"
+   ],
+   "task": "가상 신호(사인파 셋 + 잡음)를 만들어 FFT 로 스펙트럼을 그리고, 하나만 남기도록 하향 변환·저역 필터·샘플 줄이기를 거쳐 그 신호만 꺼낸다."
+  },
+  {
+   "title": "모뎀 한 벌",
+   "time": "3~4주",
+   "goal": "QPSK 송수신 사슬(펄스 성형·주파수/타이밍 동기)을 짜고 BER 곡선을 이론과 맞춘다.",
+   "resources": [
+    "pysdr",
+    "tse-wireless"
+   ],
+   "task": "업무 줄의 QPSK 예시에서 시작해 주파수 오차 2 kHz 와 타이밍 오차를 일부러 넣고, 동기 블록을 붙여 BER 이 이론 곡선으로 돌아오는 것을 그림으로 남긴다."
+  },
+  {
+   "title": "감지 — 펄스 압축과 위치 찾기",
+   "time": "2~3주",
+   "goal": "LFM 정합 필터로 잡음 속 펄스를 찾고, 두 수신기의 시간 차로 거리 차를 낸다.",
+   "resources": [
+    "richards-radar"
+   ],
+   "task": "우대 줄의 LFM 예시를 늘려 목표물 두 개를 겹쳐 놓고 대역폭을 바꿔 가며 언제 둘이 갈라지는지(거리 해상도) 기록한다. 같은 첩을 두 '위성'에 다른 지연으로 넣어 상호 상관으로 시간 차를 추정한다."
+  },
+  {
+   "title": "모델에서 실제 코드로",
+   "time": "3~4주",
+   "goal": "파이썬 기준 모델과 빠른 구현(C++ 또는 실시간 SDR)이 같은 답을 내는 것을 시험으로 증명한다.",
+   "resources": [
+    "pytest-docs",
+    "gnuradio",
+    "spacex-sw-test"
+   ],
+   "task": "2단계 수신기를 GNU Radio 블록이나 C++ 로 옮기고, 같은 입력 파일에 대해 파이썬 모델과 출력이 허용 오차 안에서 같은지 pytest 로 매번 확인한다. 저가 SDR 수신기가 있으면 실제 방송 신호를 받아 돌려 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 12만 5천~19만 5천 달러**(두 등급)가 적혀 있고, 유효한 인가로 기밀 사업에 들어가면 **기본급 10%(연 최대 2만 달러)** 가 더 붙는다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Level 1",
+    "value": "연 $125,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 연봉 · Level 2",
+    "value": "연 $145,000 ~ $195,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [1]"
+   },
+   {
+    "label": "인가 수당",
+    "value": "기본급의 10% (연 최대 $20,000)",
+    "basis": "공고 · 2026년",
+    "note": "유효한 인가가 있고 기밀 사업에 정식으로 들어간 뒤부터 [1]"
+   },
+   {
+    "label": "같은 스타실드 FPGA Engineer",
+    "value": "연 $125,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 범위 [2]"
+   },
+   {
+    "label": "같은 스타실드 RF Software Engineer",
+    "value": "연 $125,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 범위 [3]"
+   },
+   {
+    "label": "같은 회사 Sr. DSP Systems Engineer (스타링크 칩)",
+    "value": "연 $175,000 ~ $280,000 (Level 3)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "경력 5년 이상의 윗 단계 DSP 자리, 팔로알토 [10]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [25]. 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 규정에 따른 유급 병가(법 기준 이상)"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "인가 수당",
+    "detail": "유효한 인가로 기밀 사업에 들어가면 기본급 10%, 연 최대 2만 달러"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "공고의 보상·복지 칸을 옮겼다(2026-12-12 갱신본) [1]. 금액·매칭 비율은 공고에 없다. 같은 스타실드 다른 공고에도 인가 수당을 뺀 같은 문구가 있다 [2][3]."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [27]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [26]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [28]."
+ }
+}
