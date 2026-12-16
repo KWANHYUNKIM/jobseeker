@@ -1,0 +1,1205 @@
+{
+  "id": "spacex-starlink-infrastructure-fluid-systems",
+  "company": "SpaceX",
+  "role": "Fluid Systems Engineer, Starlink Infrastructure",
+  "team": "Starlink Infrastructure · 텍사스 Bastrop 공장 유체 설비",
+  "jobs": [
+    "ats-greenhouse:spacex:8926072002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "Starlink 공장(태양전지·사용자 단말·기판 조립·데이터센터)에 **가스·약품·배기·폐수·질소**를 대는 배관 설비를 요건부터 가동까지 맡는 자리입니다.[1] 불산(HF) 같은 독성 약품, 실레인 같은 공기 중 저절로 불붙는 가스를 다루므로 설계의 절반은 안전입니다.[1][14][16]",
+    "env": "근무지는 텍사스 Bastrop 입니다.[1] 회사는 그곳 Starlink 공장 바로 남쪽에 약 110만 제곱피트 규모의 태양전지 공장을 짓고 있고[8], 인허가 서류에는 층마다 5GW, 합쳐 10GW 를 만든다고 적혔습니다.[7] 같은 공장의 태양전지 유체·초순수 공고가 함께 열려 있습니다.[2][3][4] ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][31]",
+    "oneline": "반도체 공장 설비(facility) 엔지니어에 **공사 관리자**를 더한 자리 — 배관 계산·위험성 평가·업체 관리를 한 사람이 끝까지 합니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design, build, and activate fluids systems for distribution of bulk and specialty gases, chemicals (e.g., hydrofluoric acid, solvents), exhaust systems, and zero-liquid discharge wastewater plants",
+      "short": "대량·특수 가스, 불산·용제 같은 약품, 배기, 무방류 폐수 설비를 설계하고 짓고 켜는 일.",
+      "why": "이 팀은 Bastrop 공장의 특수 유체 설비 — 약품·특수가스 공급, 극저온 저장, 무방류(ZLD) 폐수, 공기분리장치, 원수 취수·정수 — 를 처음부터 끝까지 맡는다고 공고가 적었습니다.[1] 같은 공장 태양전지 공고는 이 가스·약품이 진공 증착(얇은 막 입히기)과 식각(깎아 내기) 공정으로 간다고 밝혔습니다.[2]",
+      "actually": {
+        "intro": "반도체·태양전지 공장 설비가 보통 이렇게 나뉩니다(같은 회사 공고와 공개 기준으로 본 것).",
+        "items": [
+          "**대량 가스(bulk gas)** — 질소처럼 공장 전체에 배관으로 늘 흐르는 가스. 탱크나 공기분리장치에서 온다.[1][22]",
+          "**특수 가스(specialty gas)** — 실레인·포스핀처럼 적게 쓰지만 독성·자연발화성이 있는 가스. 실린더를 가스 캐비닛(환기되는 철제 함)에 넣어 공급한다.[14][17]",
+          "**약품(chemical)** — 불산·용제 등. 저장 탱크 → 펌프 → 이중관 → 장비 순서로 보낸다 {추론}.",
+          "**배기(exhaust)·처리(abatement)** — 장비에서 나온 독성·가연성 가스를 스크러버(물·약품으로 씻는 장치)로 처리한 뒤 내보낸다.[1]",
+          "**무방류(ZLD) 폐수** — 폐수를 밖으로 내보내지 않고 처리해 다시 쓰고 남은 것은 고체로 만드는 방식. 불산 폐수는 보통 칼슘을 넣어 불화칼슘으로 가라앉히는 것부터 시작한다.[23]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "불산 폐수 중화 — 소석회 이론량 (가상 숫자, 직접 돌린 출력)",
+          "body": "불소 1,000mg/L 폐수가 하루 200m³ 나오면, 불소 2개에 칼슘 1개가 붙어 불화칼슘(CaF₂)이 됩니다. 실제로는 다른 음이온이 칼슘을 먼저 잡아 이론량의 약 2배를 넣는다는 연구가 있습니다.[33] 아래는 이론량만 센 것입니다.",
+          "lang": "python",
+          "code": "F_mgL, Q = 1000, 200\nF_mol = F_mgL / 1000 / 19.00 * 1000      # mol/m3\nCaOH2_kg = F_mol / 2 * 74.09 / 1000 * Q  # 2F- + Ca2+ -> CaF2\nCaF2_kg = F_mol / 2 * 78.07 / 1000 * Q\nprint(f\"F {F_mol:.1f} mol/m3 -> Ca(OH)2 {CaOH2_kg:.0f} kg/day, CaF2 {CaF2_kg:.0f} kg/day\")\n# F 52.6 mol/m3 -> Ca(OH)2 390 kg/day, CaF2 411 kg/day"
+        }
+      ],
+      "how_far": "\"design, build, activate\" 세 동사가 다 붙어 있어 도면만 그리는 자리가 아닙니다.[1] 신입~1년 차는 계통 하나(예: 질소 분배 한 구역, 약품 공급 한 줄)를 처음부터 켜기까지 맡는 것부터일 것입니다 {추론}. 폐수 처리 공정 자체(약품 투입량·운전)는 같은 공장의 초순수·수처리 엔지니어 자리가 따로 있습니다.[4]",
+      "refs": [
+        1,
+        2,
+        4,
+        14,
+        17,
+        22,
+        23,
+        33
+      ],
+      "study": [
+        "semi-s2",
+        "cga-g13",
+        "nfpa-318"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own projects cradle to grave: requirement definition, design, justification of key decisions, equipment procurement, build coordination, commissioning, and project management",
+      "short": "요건 정하기부터 설계·구매·공사·시운전까지 한 사람이 끝까지 책임지는 일.",
+      "why": "공고는 이 자리를 자기 계통의 '극한 주인(extreme owner)'으로, 첫 요건부터 가동·운영까지 끌고 간다고 적었습니다.[1] 태양전지 공장 유체 공고에도 같은 문장이 있습니다.[2]",
+      "flows": [
+        {
+          "caption": "유체 설비 프로젝트 한 건의 흐름 {추론}",
+          "steps": [
+            "요건 · 공정팀에서 가스 종류·유량·순도·압력을 받는다",
+            "설계 · P&ID·배관 크기·재질·안전 장치를 정한다",
+            "결정 근거 · 왜 이 재질·이 이중화인지 문서로 남긴다",
+            "구매 · 탱크·펌프·가스 패널·스크러버 사양서를 내고 업체를 고른다",
+            "공사 조율 · 배관 업체·전기 업체 일정과 현장을 맞춘다",
+            "시운전 · 압력 시험·누설 검사·정화 후 첫 가스를 흘린다",
+            "운영 인계 · 운영팀에 절차·지표를 넘기고 개선을 이어간다"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "모든 단계가 이 직무 몫입니다.[1] 다만 공사 자체는 계약 업체가 하고, 이 직무는 그 업체를 관리합니다(다음 줄들).[1]",
+      "refs": [
+        1,
+        2
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Serve as project manager for facility construction, developing and maintaining schedules, cost estimates, and budgets",
+      "short": "공사의 일정표·견적·예산을 직접 만들고 관리하는 프로젝트 관리자 역할.",
+      "why": "Bastrop 공장은 지금 짓는 중이라[8] 설비 엔지니어가 공사 관리까지 맡습니다.[1] 같은 공장 수처리 공고도 프로젝트 계획·예산·비용 편익 분석을 업무로 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "공정표 — 배관 설치 → 압력 시험 → 정화 → 가동처럼 앞 일이 끝나야 뒤 일이 되는 순서를 그린다 {추론}.",
+          "견적 — 업체 견적과 장비 가격을 모아 프로젝트 예산을 세운다 {추론}.",
+          "주간 갱신 — 늦어진 일과 늘어난 비용을 표로 보고한다 {추론}."
+        ]
+      },
+      "how_far": "회사 전체 공사 일정은 시설·건설 조직이 따로 있을 것이고, 이 자리는 자기 유체 계통 범위의 일정·돈을 맡는 것으로 읽힙니다 {추론}. 우대사항에 공사 관리 2년이 있어 신입이면 배우면서 한다는 뜻입니다.[1]",
+      "refs": [
+        1,
+        4,
+        8
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Manage in-field construction and contractor relationships as the primary point of contact for contracted work, with responsibility for safety, schedule, and field coordination; eliminate blockers and drive the critical path",
+      "short": "현장에서 시공 업체의 첫 연락 창구가 되어 안전·일정을 챙기고 막힌 일을 푸는 일.",
+      "why": "설비 공사는 기계 배관 업체가 하고, 회사 쪽 엔지니어가 현장 조율을 맡습니다.[1] 공고는 안전·일정·현장 조율 책임과 '임계 경로(critical path)를 민다'는 표현을 함께 썼습니다.[1]",
+      "actually": {
+        "items": [
+          "**임계 경로** — 하나라도 늦으면 전체 완공이 늦어지는 일들의 줄. 여기 있는 일부터 막힌 것을 푼다 {추론}.",
+          "도면과 현장이 다를 때 그 자리에서 답을 주고 변경을 기록한다 {추론}.",
+          "업체의 작업 허가·잠금표시(LOTO)·화기 작업 허가를 확인한다 — 같은 공장 수처리 공고가 요구하는 경험이다.[4]"
+        ]
+      },
+      "how_far": "현장에 하루 중 상당 시간을 있는 자리로 읽힙니다 {추론}. 업체 관리 2년은 우대사항이라 처음부터 요구하지는 않습니다.[1]",
+      "refs": [
+        1,
+        4
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Manage selection, procurement, installation, and activation of bulk storage tanks, pumps, heat exchangers, gas panels, valves, scrubbers, and abatement systems",
+      "short": "저장 탱크·펌프·열교환기·가스 패널·밸브·스크러버를 골라 사고, 달고, 켜는 일.",
+      "why": "같은 장비 목록이 태양전지 공장 유체 공고에도 그대로 있습니다 — 이 공장 설비의 기본 부품입니다.[1][2]",
+      "actually": {
+        "items": [
+          "**가스 패널** — 실린더 압력을 낮추고, 정화(purge)하고, 잠그는 밸브 묶음. 독성 가스는 가스 캐비닛 안에 둔다.[14]",
+          "**스크러버·처리 장치** — 배기 속 독성·가연성 가스를 물·약품·연소로 없앤다.[1]",
+          "**펌프·열교환기** — 약품을 보내고 온도를 맞춘다. 재질이 약품에 견디는지가 첫 질문이다 {추론}.",
+          "선정 순서 — 사양서(유량·압력·재질·인증) → 업체 비교 → 공장 시험(FAT) → 설치 → 현장 시험 {추론}."
+        ]
+      },
+      "how_far": "장비를 직접 설계하기보다 사양을 정하고 업체 제품을 고르는 일이 중심입니다 {추론}. 반도체 장비 안전은 SEMI S2 를 근거로 업체에 요구하는 일이 많습니다.[12]",
+      "refs": [
+        1,
+        2,
+        12,
+        14
+      ],
+      "study": [
+        "semi-s2"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Apply fluids and mechanical engineering fundamentals, including P&ID development, equipment sizing, detailed fluid and thermal analysis, system-level CONOP development, structural analysis, and materials and component selection",
+      "short": "P&ID 를 그리고 관 크기·압력 손실·열·구조·재질을 손으로 계산해 정하는 일.",
+      "why": "공고가 적은 '기초'가 이 자리의 본업입니다 — 배관·장비 크기를 계산으로 정해야 사양서·구매가 가능합니다.[1]",
+      "actually": {
+        "items": [
+          "**P&ID** — 배관과 계기의 연결도. 밸브·센서·안전밸브가 어디 있는지 기호로 그린다 {추론}.",
+          "**크기 잡기** — 유량에서 관 지름, 펌프 양정, 탱크 용량을 정한다.[24][29]",
+          "**압력 손실** — 마찰·이음·밸브에서 잃는 압력을 다르시-바이스바흐 식으로 계산한다.[24][29]",
+          "**CONOP(운영 개념)** — 평상시·정비·비상 때 이 계통을 어떻게 돌리는지 적은 문서 {추론}.",
+          "**재질** — 불산은 유리·일반 강을 녹이므로 플라스틱 라이닝·이중관을 고르는 식 {추론}.",
+          "**배관 두께** — ASME B31.3 의 압력 설계식으로 정한다.[11]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "질소 분배관 지름 고르기 (가상 숫자, 직접 돌린 출력)",
+          "body": "질소 2,000Nm³/h 를 7barg 로 300m 보낼 때 지름 셋을 비교했습니다. 50mm 는 손실이 공급 압력의 절반을 넘어 탈락이고(이렇게 크면 비압축 근사도 맞지 않는다), 80mm 는 0.5bar, 100mm 는 0.17bar 입니다. 이 손실을 장비가 요구하는 최소 압력과 비교해 고릅니다 {추론}.",
+          "lang": "python",
+          "code": "import math\ndef dp(Q_Nm3h, D_mm, L_m, P_barg=7.0, T=293.15):\n    rho = (P_barg + 1.013) * 1e5 / (296.8 * T)\n    m = Q_Nm3h * 1.2506 / 3600\n    A = math.pi * (D_mm / 1000) ** 2 / 4\n    v = m / rho / A\n    Re = rho * v * D_mm / 1000 / 1.76e-5\n    f = 0.25 / math.log10(0.0015e-3 / (3.7 * D_mm / 1000) + 5.74 / Re ** 0.9) ** 2\n    return v, f * L_m / (D_mm / 1000) * rho * v ** 2 / 2 / 1e5\nfor D in (50, 80, 100):\n    v, d = dp(2000, D, 300)\n    print(f\"{D} mm: {v:.1f} m/s, dP {d:.2f} bar\")\n# 50 mm: 38.4 m/s, dP 5.01 bar\n# 80 mm: 15.0 m/s, dP 0.50 bar\n# 100 mm: 9.6 m/s, dP 0.17 bar"
+        }
+      ],
+      "how_far": "손 계산과 스프레드시트로 정하는 것이 최소선이고, 해석 프로그램은 우대사항에 따로 있습니다.[1] 실제 계통은 PIPE-FLO 같은 도구로 망 전체를 풉니다.[25]",
+      "refs": [
+        1,
+        11,
+        24,
+        25,
+        29
+      ],
+      "study": [
+        "crane-tp410",
+        "nist-webbook",
+        "mitx-thermofluids",
+        "asme-b313"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Perform safety and hazard assessments (e.g., FMEAs, HAZOPs) for hazardous system design, including emergency shutdown CONOPs, redundancy, and compliance with hazardous material safety standards",
+      "short": "FMEA·HAZOP 으로 위험을 찾고, 비상 차단 순서와 이중화를 설계에 넣는 일.",
+      "why": "다루는 물질이 불산(공기 중 30ppm 이면 즉시 생명·건강 위험)·포스핀(50ppm)·실레인(자연발화)이라[15][16][14] 설계 단계에서 '무엇이 잘못될 수 있나'를 먼저 따져야 합니다.[1]",
+      "actually": {
+        "items": [
+          "**HAZOP** — P&ID 의 구간마다 '유량 없음·과다·역류', '압력 높음' 같은 안내어를 대 보고 원인·결과·대책을 표로 남기는 회의.[19][20][21]",
+          "**FMEA** — 부품마다 고장 모드를 적고 심각도·발생도·검출도를 곱해(RPN) 먼저 고칠 것을 정한다 {추론}.",
+          "**비상 차단(ESD)** — 가스 감지 → 공급 밸브 자동 잠금 → 배기 유지 같은 순서를 미리 정한다 {추론}.",
+          "**이중화** — 스크러버 팬·감지기를 둘 두어 하나가 죽어도 배기가 서지 않게 한다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "FMEA 우선순위 — RPN (가상 점수, 직접 돌린 출력)",
+          "body": "점수는 1~10 으로 매긴 가상 값입니다. 심각도만 보면 밸브 누설이 먼저지만 RPN 으로는 잘 안 보이는(검출도 높은) 펌프 씰 누설이 먼저 나옵니다 — 그래서 심각도 높은 줄은 따로 보는 팀이 많습니다 {추론}.",
+          "lang": "python",
+          "code": "rows = [(\"gas cabinet valve leak\", 9, 3, 4), (\"scrubber fan stop\", 8, 4, 2), (\"HF pump seal leak\", 7, 5, 6)]\nfor n, s, o, d in sorted(rows, key=lambda r: -r[1] * r[2] * r[3]):\n    print(f\"{n}: S{s} x O{o} x D{d} = RPN {s*o*d}\")\n# HF pump seal leak: S7 x O5 x D6 = RPN 210\n# gas cabinet valve leak: S9 x O3 x D4 = RPN 108\n# scrubber fan stop: S8 x O4 x D2 = RPN 64"
+        }
+      ],
+      "how_far": "HAZOP 회의를 주재하는 진행자 자격까지는 요구하지 않고, 설계자로서 자기 계통의 위험 표를 만들고 대책을 설계에 넣는 데까지가 기대치로 읽힙니다 {추론}. 공정 안전 경험은 우대사항입니다.[1]",
+      "refs": [
+        1,
+        14,
+        15,
+        16,
+        19,
+        21,
+        20
+      ],
+      "study": [
+        "ccps-hep",
+        "kosha-hazop",
+        "iec-61882"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Ensure regulatory compliance with OSHA, EPA, ASME, NFPA, and SEMI standards for chemical and gas handling, and collaborate with fire and life safety engineers to meet code requirements",
+      "short": "OSHA·EPA·ASME·NFPA·SEMI 기준을 지키게 하고 소방·인명 안전 엔지니어와 맞추는 일.",
+      "why": "미국에서 독성 약품·가스를 쓰는 공장은 여러 기관 기준을 동시에 받습니다 — 일정량을 넘는 불산·포스핀은 OSHA 공정 안전 관리(PSM) 대상입니다.[18]",
+      "actually": {
+        "items": [
+          "**OSHA 1910.119(PSM)** — 공정에 불산 1,000파운드, 포스핀 100파운드 이상이 있으면 위험성 평가·운전 절차·변경 관리를 문서로 갖춰야 한다.[18]",
+          "**EPA** — 반도체 공장 폐수의 배출 기준(40 CFR 469).[30] 무방류 설계는 이 배출 자체를 줄이는 쪽이다 {추론}.",
+          "**ASME B31.3** — 공정 배관의 설계·재질·시험.[11]",
+          "**NFPA 318** — 클린룸 시설의 화재 방호(약품 저장·가스 실린더·대량 실레인 계통·비상 제어실).[13]",
+          "**SEMI S2/S8** — 반도체 장비의 환경·안전, 인간공학 지침.[12]"
+        ]
+      },
+      "how_far": "기준을 다 외우는 것이 아니라 내 계통에 어떤 조항이 걸리는지 찾아 설계 근거에 적는 것이 일입니다 {추론}. 건물 전체 소방 설계는 소방·인명 안전 엔지니어 몫이라고 공고가 나눠 적었습니다.[1]",
+      "refs": [
+        1,
+        11,
+        12,
+        13,
+        18,
+        30
+      ],
+      "study": [
+        "osha-psm",
+        "nfpa-318",
+        "semi-s2"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Design, build, and deploy data acquisition and control systems for fluids facility control and monitoring",
+      "short": "압력·유량·가스 농도를 읽고 밸브를 움직이는 계측·제어 장치를 직접 만드는 일.",
+      "why": "유체 설비는 센서·감지기·자동 밸브가 있어야 안전하게 돌고, 공고는 그 데이터 수집·제어 장치를 이 자리가 설계·배치한다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "압력계·유량계·가스 감지기 신호를 PLC(공장용 제어 컴퓨터)로 모은다 {추론}.",
+          "감지기가 경보 값을 넘으면 공급 밸브를 닫는 연동(인터록)을 넣는다 {추론}.",
+          "추이 화면과 기록을 남겨 다음 줄의 지표(유량·오염·정지 시간)를 잰다.[1]"
+        ]
+      },
+      "how_far": "PLC 프로그램 전체를 짜기보다 어떤 신호를 어디서 받고 무엇을 막을지 정하는 쪽이 이 자리 몫으로 읽힙니다 {추론}. 같은 공장에는 자동화·제어 엔지니어 자리가 따로 있습니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with process engineers to integrate fluids systems with manufacturing equipment and optimize delivery rates, purity levels, and recovery and recycling of process fluids for high-yield production",
+      "short": "공정 엔지니어와 함께 장비가 원하는 유량·순도를 맞추고 유체를 회수·재사용하는 일.",
+      "why": "태양전지 수율은 공급 가스·약품의 순도와 안정성에 달려서 공정팀과 붙어 일합니다.[2] 같은 공장의 초순수 설비는 기판·실리콘 패키징·태양전지 라인에 함께 물을 댑니다.[4]",
+      "actually": {
+        "items": [
+          "장비가 요구하는 압력·유량·순도 표를 받아 공급 계통과 맞춘다 {추론}.",
+          "필터·정제기로 입자·수분을 걸러 순도를 지킨다 {추론}.",
+          "불산 폐수에서 불소를 가라앉히고 막 여과로 물을 다시 쓰는 연구가 있다.[23]"
+        ]
+      },
+      "how_far": "공정 조건 자체는 공정 엔지니어가 정하고, 이 자리는 그 조건을 안정적으로 대는 쪽입니다.[1]",
+      "refs": [
+        1,
+        2,
+        4,
+        23
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Support installation, commissioning, and troubleshooting alongside facilities operations, EHS, automation, and procurement teams to resolve issues and implement improvements",
+      "short": "운영·안전환경(EHS)·자동화·구매팀과 함께 설치·시운전하고 문제를 고치는 일.",
+      "why": "시운전은 한 팀이 못 하는 일이라 공고가 같이 일할 팀 넷을 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "시운전 — 압력 시험, 헬륨 누설 검사, 질소 정화, 첫 가스 투입 순서로 계통을 깨운다 {추론}.",
+          "문제 해결 — 압력이 안 나오면 밸브·필터·레귤레이터를 하나씩 확인한다 {추론}.",
+          "EHS 는 가스 감지·보호구·허가를, 구매는 바꿀 부품 조달을 맡는다 {추론}."
+        ]
+      },
+      "how_far": "설계자가 시운전 현장에 같이 있어야 한다는 줄입니다 — 출장·장시간 근무 요건과 이어집니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Track system performance metrics (e.g., flow rates, contamination levels, downtime) and drive continuous improvement, including lean manufacturing and fluid reuse initiatives",
+      "short": "유량·오염도·정지 시간을 재고, 낭비를 줄이며 유체를 다시 쓰는 개선을 이끄는 일.",
+      "why": "공장이 대량 생산이라 설비 정지 시간이 곧 생산량 손실입니다 — 공고는 지표 셋을 예로 들었습니다.[1]",
+      "actually": {
+        "items": [
+          "가동률·평균 고장 간격(MTBF) 같은 설비 지표를 주별로 본다 {추론}.",
+          "오염도(입자·금속·수분) 추이가 오르면 필터 교체 주기를 바꾼다 {추론}.",
+          "린 제조 — 낭비(대기·재작업·과잉 재고)를 찾아 줄이는 방식. 식스 시그마 자격 우대와 이어진다.[28]"
+        ]
+      },
+      "how_far": "지표를 정하고 추적하는 데이터 일이라 스프레드시트·파이썬 같은 도구가 도움이 됩니다 {추론}.",
+      "refs": [
+        1,
+        28
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in mechanical engineering, chemical engineering, aerospace engineering, or other engineering discipline",
+      "short": "기계·화공·항공 등 공학 학사 — 유체·열·재료를 배운 사람이면 된다.",
+      "why": "업무가 유체·열·구조 계산이라 공학 학사를 기본으로 적었습니다.[1] 태양전지 공장 유체 공고도 같은 문장입니다.[2]",
+      "how_far": "전공 이름보다 유체역학·열역학 과목을 들었는지가 실제 기준일 것입니다 {추론}.",
+      "refs": [
+        1,
+        2
+      ],
+      "study": [
+        "mitx-thermofluids"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of hands-on build or design experience (internship, club, and competition team experience qualifies)",
+      "short": "직접 만들거나 설계해 본 1년 — 인턴·동아리·대회 팀 경험도 인정한다.",
+      "why": "신입도 지원할 수 있게 문을 열어 둔 줄입니다.[1] 같은 업무의 시니어 공고는 유체 설계 경력 5년 이상을 요구합니다.[3]",
+      "how_far": "로켓·자동차 대회 팀에서 배관·압력 장치를 만들어 본 경험이면 이 줄을 채웁니다 {추론}.",
+      "refs": [
+        1,
+        3
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to travel frequently for work, potentially for extended periods of time during machine buyoffs and startup",
+      "short": "장비 인수 시험·가동 때 길게 출장 갈 수 있어야 한다.",
+      "why": "장비 인수 시험(buyoff)은 보통 제작 업체 공장에서 하고, 가동은 현장에서 하므로 출장이 붙습니다 {추론}. 공고는 '자주, 길게'라고 적었습니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to lift 25 lbs. unassisted",
+      "short": "약 11kg 까지 혼자 들 수 있어야 한다 — 공구·밸브·작은 부품 무게.",
+      "why": "현장에서 부품·공구를 직접 다루는 자리라 적은 신체 요건입니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Lifting, standing, climbing, bending, grasping, sitting, pulling, pushing, stooping, stretching, and carrying are generally required to perform the functions of this position",
+      "short": "들고·서고·오르고·굽히는 몸 쓰는 일이 일상적으로 있다.",
+      "why": "배관 랙·지붕 위 배기 덕트·탱크 주변을 오가는 현장 업무라 적은 줄입니다 {추론}. 공고 원문이 신체 동작을 나열했습니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work extended hours and weekends as needed to support critical milestones",
+      "short": "중요한 일정 앞에서는 야근·주말 근무를 할 수 있어야 한다.",
+      "why": "공장 가동 일정에 맞춰 시운전이 몰리기 때문입니다 {추론}. 같은 회사 Bastrop 공고들에 같은 줄이 있습니다.[1][2]",
+      "refs": [
+        1,
+        2
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만, 아니면 국무부 허가가 필요하다.",
+      "why": "SpaceX 기술은 미국 무기 수출 통제 규정(ITAR) 대상이라 '미국인(U.S. person)'만 기술 자료를 볼 수 있습니다.[31]",
+      "how_far": "한국 국적자는 영주권이 없으면 사실상 지원이 어렵습니다 {추론}.",
+      "refs": [
+        31
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 평등 고용 안내 — 요건이 아니다.",
+      "why": "미국 연방 계약 회사는 평등 고용 의무가 있어 공고마다 이 문단을 붙입니다.[32]",
+      "refs": [
+        32
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "제대 군인·장애인 고용 계획을 보거나 면접 편의가 필요하면 이 메일로 요청하라는 안내.",
+      "why": "연방 계약 회사의 제대 군인·장애인 적극 고용 의무에 따른 안내입니다.[32]",
+      "refs": [
+        32
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Advanced degree in engineering or a related field",
+      "short": "공학 석사 이상이면 더 좋다 — 유체·열 해석을 깊게 해 본 증거로.",
+      "why": "해석 능력(우대의 유체 해석 도구 줄)을 학위로 보여 주는 길입니다 {추론}. 태양전지 공장 유체 공고에도 같은 줄이 있습니다.[2]",
+      "refs": [
+        2
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "2+ years of experience in fluid systems design, particularly with gases or hazardous chemicals in manufacturing or semiconductor industries",
+      "short": "제조·반도체 공장에서 가스·위험 약품 배관을 2년 이상 설계해 본 경험.",
+      "why": "이 공장의 유체가 반도체 공장과 같은 종류(특수가스·불산·용제)라 그 경험이 바로 이어집니다.[1][2]",
+      "how_far": "한국 반도체 공장의 설비(가스·케미컬·배기) 엔지니어 경험이 정확히 이 줄입니다 {추론}.",
+      "refs": [
+        1,
+        2
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "2+ years of experience managing construction projects, design consultants, and mechanical contractors",
+      "short": "공사 프로젝트·설계 용역·기계 설비 업체를 2년 이상 관리해 본 경험.",
+      "why": "업무에 공사 관리·업체 관리가 두 줄이나 있습니다.[1] 태양전지 공장 유체 공고에는 이 줄이 없고 이 공고에만 있습니다.[2]",
+      "refs": [
+        1,
+        2
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of safety protocols for pyrophoric materials (e.g., silane) and toxic gases and chemicals (e.g., phosphine, HF)",
+      "short": "실레인 같은 자연발화성 가스, 포스핀·불산 같은 독성 물질의 안전 절차를 아는 것.",
+      "why": "태양전지 공정이 이 물질들을 씁니다.[2] 실레인은 약 54°C 아래에서도 저절로 불붙을 수 있고, 불이 나면 끄기보다 가스 공급을 끊는 것이 원칙입니다.[14]",
+      "actually": {
+        "items": [
+          "**실레인** — 공기와 닿으면 불이 붙는다. 저장·배관·가스 캐비닛 설계 기준은 CGA G-13.[14]",
+          "**포스핀** — 노출 기준 0.3ppm(8시간 평균), 50ppm 이면 즉시 생명 위험.[16]",
+          "**불산** — 노출 기준 3ppm, 즉시 생명 위험 30ppm.[15] 피부로 들어와 뼈 속 칼슘과 붙는 독성 때문에 전용 응급 절차가 있다 {추론}."
+        ]
+      },
+      "how_far": "물질마다 감지 기준·보호구·누출 대응을 표로 정리해 설계에 반영할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        2,
+        14,
+        15,
+        16
+      ],
+      "study": [
+        "cga-g13",
+        "niosh-npg"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of ASME B31.3 and SEMI S2/S8 standards, and experience integrating fluid systems with cleanroom HVAC",
+      "short": "배관 기준 ASME B31.3, 반도체 장비 안전 SEMI S2/S8, 클린룸 공조와 배관을 맞춰 본 경험.",
+      "why": "B31.3 은 공정 배관의 두께·재질·시험을 정하는 기준이고[11], SEMI S2 는 반도체 장비의 환경·안전, S8 은 인간공학 지침입니다.[12]",
+      "actually": {
+        "items": [
+          "B31.3 304.1.2 식으로 배관 최소 두께를 계산한다.[11]",
+          "장비를 들일 때 SEMI S2 평가 보고서를 업체에 요구한다 {추론}.",
+          "클린룸 공조(HVAC) — 배기량을 늘리면 급기도 늘어야 실내 압력이 유지된다. 그래서 배기 설계와 공조 설계를 같이 본다 {추론}."
+        ]
+      },
+      "refs": [
+        11,
+        12
+      ],
+      "study": [
+        "asme-b313",
+        "semi-s2"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with cleanroom fluid systems, gas cabinets, scrubbers, and wastewater neutralization for solar cell fabrication",
+      "short": "태양전지 공장의 클린룸 배관·가스 캐비닛·스크러버·폐수 중화를 아는 것.",
+      "why": "태양전지 공장 유체 공고에 그대로 있는 줄입니다 — 이 공장 일을 미리 해 본 사람을 찾는 것입니다.[2]",
+      "actually": {
+        "items": [
+          "가스 캐비닛 — 실린더를 넣고 배기를 거는 함. 대량 실레인은 NFPA 318 이 따로 다룬다.[13][14]",
+          "폐수 중화 — 산성 폐수에 알칼리를 넣어 pH 를 맞추고, 불소는 칼슘으로 가라앉힌다.[23]"
+        ]
+      },
+      "refs": [
+        2,
+        13,
+        14,
+        23
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with air separation units (ASUs) for gaseous nitrogen production",
+      "short": "공기를 식혀 질소를 뽑는 공기분리장치(ASU)를 아는 것.",
+      "why": "이 팀이 맡는 설비 목록에 공기분리장치가 있습니다.[1] 공장은 질소를 대량으로 쓰므로 사 오지 않고 현장에서 만듭니다 {추론}.",
+      "actually": {
+        "items": [
+          "공기를 압축 → 수분·이산화탄소 제거 → 열교환기로 식혀 일부 액화 → 증류탑에서 끓는점 차이로 질소를 위로 뽑는다.[22]",
+          "고순도 질소는 불순물 1ppm 아래까지 나온다.[22]"
+        ]
+      },
+      "how_far": "ASU 자체는 업체가 설계·공급하므로 이 자리는 요구 유량·순도를 정하고 공장 배관과 잇는 쪽입니다 {추론}.",
+      "refs": [
+        1,
+        22
+      ],
+      "study": [
+        "linde-asu"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Certification in process safety (e.g., CSP, Six Sigma Green Belt) or hazardous materials handling",
+      "short": "공정 안전(CSP)·식스 시그마 그린벨트·위험물 취급 자격이 있으면 좋다.",
+      "why": "CSP 는 미국 안전 전문가 자격으로 학사와 안전 경력·앞선 자격이 필요하고[27], 그린벨트는 품질 개선 프로젝트를 맡는 자격으로 관련 실무 3년이 필요합니다.[28]",
+      "how_far": "둘 다 경력이 있어야 따는 자격이라 신입에게는 해당이 적습니다 {추론}. 한국에서는 화공안전기술사·가스기사 같은 자격이 비슷한 신호입니다 {추론}.",
+      "refs": [
+        27,
+        28
+      ],
+      "study": [
+        "bcsp-csp",
+        "asq-cssgb"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with process safety management, including risk assessment and regulatory compliance",
+      "short": "위험성 평가와 법규 준수를 포함한 공정 안전 관리(PSM)를 해 본 경험.",
+      "why": "불산·포스핀이 기준량을 넘으면 OSHA PSM 이 위험성 평가·운전 절차·교육·변경 관리를 요구합니다.[18]",
+      "actually": {
+        "items": [
+          "공정 안전 정보 정리, 공정 위험성 분석(HAZOP 등), 운전 절차, 변경 관리, 가동 전 안전 점검이 PSM 의 항목이다.[17]",
+          "한국의 공정안전보고서(PSM) 제도와 같은 뿌리다 {추론}."
+        ]
+      },
+      "refs": [
+        17,
+        18
+      ],
+      "study": [
+        "osha-psm",
+        "ccps-hep"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency in fluid dynamics software (e.g., ANSYS Fluent, Pipe-Flo) and CAD tools (e.g., AutoCAD, SolidWorks) for system modeling and diagramming - should be able to do analysis",
+      "short": "Fluent·PIPE-FLO 같은 유체 해석, AutoCAD·SolidWorks 같은 CAD 로 직접 해석할 수 있는 것.",
+      "why": "공고가 '해석을 할 수 있어야 한다'고 덧붙였습니다 — 그리기만 하는 사람이 아니라는 뜻입니다.[1]",
+      "actually": {
+        "items": [
+          "**PIPE-FLO** — 배관망 전체의 유량·압력을 다르시-바이스바흐 식과 펌프 상사 법칙으로 푼다.[25]",
+          "**ANSYS Fluent** — 배기 덕트·혼합처럼 흐름 모양이 중요한 곳을 3차원으로 푼다.[26]",
+          "**AutoCAD** — P&ID 와 배관 배치도, **SolidWorks** — 스키드(장비 묶음 틀) 3D 모델 {추론}."
+        ]
+      },
+      "how_far": "해석 결과를 손 계산으로 검산할 수 있는 수준이 먼저입니다 {추론}.",
+      "refs": [
+        1,
+        25,
+        26
+      ],
+      "study": [
+        "pipe-flo",
+        "crane-tp410"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Creativity to design for reliability, efficiency, and maintainability from a blank sheet",
+      "short": "백지에서 고장 적고, 효율 좋고, 고치기 쉬운 설비를 떠올려 설계하는 것.",
+      "why": "Bastrop 태양전지 공장은 새로 짓는 공장이라 기존 도면이 없습니다.[8] 태양전지 공장 유체 공고는 앞으로 지을 공장에도 쓰도록 '모듈로 찍어 낼 수 있는' 계통을 설계한다고 적었습니다.[2]",
+      "refs": [
+        2,
+        8
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to thrive in a fast-paced, iterative environment and collaborate across multidisciplinary teams",
+      "short": "빠르게 고치고 다시 하는 환경에서 여러 분야 팀과 함께 일할 수 있는 것.",
+      "why": "공정·운영·EHS·자동화·구매·소방 등 업무에 이름이 나온 팀만 여섯입니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to shift roles and responsibilities rapidly while maintaining a high sense of urgency in a demanding environment",
+      "short": "설계하다 공사 관리, 다시 시운전으로 — 역할이 자주 바뀌어도 급한 속도를 유지하는 것.",
+      "why": "이 자리는 설계자·프로젝트 관리자·현장 창구를 한 사람이 겸합니다.[1]",
+      "refs": [
+        1
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "반도체·디스플레이 공장의 가스·케미컬·배기 설비 엔지니어[1][2]",
+      "대회 팀에서 압력 배관·탱크를 직접 만든 기계·화공 전공자[1]",
+      "설계와 현장 공사 관리를 같이 하고 싶은 사람[1]",
+      "위험성 평가(HAZOP·FMEA) 회의에 들어가 본 화공 엔지니어 {추론}"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][31]",
+      "텍사스 공고라 급여 범위가 공고에 없다[1]",
+      "출장·장시간·주말 근무와 현장 신체 요건이 있다[1]",
+      "설계 순수 직무를 원하면 공사·업체 관리 비중이 클 수 있다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "질소 2,000Nm³/h 를 300m 보내는 배관 지름을 어떻게 정하겠어요?",
+      "a": "유속 상한 → 후보 지름 → 압력 손실 검산 → 말단 요구 압력 비교.[24][29]"
+    },
+    {
+      "q": "실레인 가스 캐비닛에서 누출 경보가 울렸을 때 설비가 자동으로 무엇을 해야 하나요?",
+      "a": "공급 차단·배기 유지·불은 끄지 않고 가스를 끊는 원칙.[14][13]"
+    },
+    {
+      "q": "불산 공급 배관의 재질과 이중관을 왜 그렇게 골랐는지 설명해 보세요.",
+      "a": "재질 적합성과 누출 감지 — 노출 기준이 낮아서.[15][11]"
+    },
+    {
+      "q": "HAZOP 에서 '역류' 안내어를 가스 패널에 대 보면 무엇이 나오나요?",
+      "a": "역지 밸브·정화 순서·교차 오염.[19][21]"
+    },
+    {
+      "q": "불산 폐수를 무방류로 하려면 첫 단계는 무엇인가요?",
+      "a": "칼슘 침전과 그 뒤 막 여과·재사용.[23]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Fluid Systems Engineer, Starlink Infrastructure",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8926072002?gh_jid=8926072002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "Bastrop, TX. 팀 소개 — 태양전지·사용자 단말·기판 조립 공장과 지상·우주 데이터센터, 약품·특수가스·극저온 저장·무방류 폐수·공기분리장치·원수 취수와 정수를 맡는다. 급여·복지 문단 없음"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX 채용 · Fluid Systems Engineer, Solar Cell Factory (Starlink)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8672670002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "같은 Bastrop 태양전지 공장 — 진공 증착·식각 공정에 가스·약품 공급, 모듈형 계통 설계, 업무 문장 대부분이 같다"
+    },
+    {
+      "n": 3,
+      "title": "SpaceX 채용 · Sr. Fluid Systems Engineer, Solar Cell Factory",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8919873002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "같은 업무의 시니어 — 유체 설계 경력 5년+"
+    },
+    {
+      "n": 4,
+      "title": "SpaceX 채용 · Principal Water Treatment Engineer, Solar Cell Factory (Starlink)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8557138002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "기판·실리콘 패키징·태양전지 라인용 초순수 설비 — 프로젝트 계획·예산, 잠금표시·화기 작업 허가"
+    },
+    {
+      "n": 5,
+      "title": "SpaceX 채용 · Launch Pad Engineer, Fluid Systems (Falcon 9)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8924273002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "반덴버그(캘리포니아) — 급여 범위·복지 문단이 있다(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 6,
+      "title": "SpaceX 채용 · Propulsion Fluids Analyst (Raptor Systems Engineering)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8605143002",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "호손 — Level 1 $100,000~$117,500 · Level 2 $115,000~$140,000"
+    },
+    {
+      "n": 7,
+      "title": "Bloomberg Government · SpaceX Aims to Build 10-Gigawatt Solar Factory Near Austin",
+      "url": "https://news.bgov.com/antitrust/spacex-aims-to-build-10-gigawatt-solar-factory-near-austin",
+      "kind": "news",
+      "note": "Bastrop 카운티 인허가 서류 — 두 층, 층마다 태양전지 5GW"
+    },
+    {
+      "n": 8,
+      "title": "The Real Deal · SpaceX well into building out 1M sf Austin-area solar cell factory",
+      "url": "https://therealdeal.com/texas/2026/05/14/spacex-well-into-building-out-1m-sf-austin-area-solar-cell-factory/",
+      "kind": "news",
+      "date": "2026-05-14",
+      "note": "약 110만 제곱피트 인허가, FM 1209 Starlink 건물 바로 남쪽, 공사 진행 중"
+    },
+    {
+      "n": 9,
+      "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+      "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+      "kind": "news",
+      "date": "2026-01-13",
+      "note": "텍사스 면허규제국 신고 기준 시설 주소 858 FM 1209, Bastrop(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 10,
+      "title": "Space.com · Watch how SpaceX makes 15,000 Starlink satellite internet kits a day",
+      "url": "https://www.space.com/space-exploration/tech/watch-how-spacex-makes-15-000-starlink-satellite-internet-kits-a-day-video",
+      "kind": "news",
+      "date": "2025-03-18",
+      "note": "Bastrop 공장 — 하루 단말 1만 5천 개, 오스틴에서 동쪽"
+    },
+    {
+      "n": 11,
+      "title": "ASME B31.3 Process Piping (2022) 차례",
+      "url": "https://www.asme.org/getmedia/2d6bec7b-1177-4ee1-82ea-e5d5a86abab7/B31-3_2022_ToC.pdf",
+      "kind": "reference",
+      "note": "304.1.2 곧은 관 압력 설계식"
+    },
+    {
+      "n": 12,
+      "title": "SEMI S2 — Environmental, Health, and Safety Guideline for Semiconductor Manufacturing Equipment",
+      "url": "https://store-us.semi.org/products/s00200-semi-s2-environmental-health-and-safety-guideline-for-semiconductor-manufacturing-equipment",
+      "kind": "reference",
+      "note": "현행 S2-0724. S2 가 인간공학 지침 S8 을 참조한다"
+    },
+    {
+      "n": 13,
+      "title": "NFPA 318 (2025) · Standard for the Protection of Semiconductor Fabrication Facilities",
+      "url": "https://webstore.ansi.org/standards/nfpa-fire/nfpa3182025",
+      "kind": "reference",
+      "note": "클린룸 시설 화재 방호 — 약품 저장·가스 실린더·대량 실레인 계통·비상 제어실"
+    },
+    {
+      "n": 14,
+      "title": "ANSI Blog · ANSI/CGA G-13-2024: Storage and Handling of Silane",
+      "url": "https://blog.ansi.org/ansi/ansi-cga-g-13-2024-storage-and-handling-of-silane/",
+      "kind": "reference",
+      "note": "실레인은 약 130°F 아래에서도 자연발화, 화재 시 끄지 말고 가스 공급 차단 — 저장·배관·가스 캐비닛·감지·환기"
+    },
+    {
+      "n": 15,
+      "title": "NIOSH Pocket Guide · Hydrogen fluoride",
+      "url": "https://www.cdc.gov/niosh/npg/npgd0334.html",
+      "kind": "reference",
+      "note": "REL TWA 3ppm, 천장 6ppm, IDLH 30ppm"
+    },
+    {
+      "n": 16,
+      "title": "NIOSH Pocket Guide · Phosphine",
+      "url": "https://www.cdc.gov/niosh/npg/npgd0505.html",
+      "kind": "reference",
+      "note": "REL TWA 0.3ppm, 단시간 1ppm, IDLH 50ppm"
+    },
+    {
+      "n": 17,
+      "title": "eCFR · 29 CFR 1910.119 Process safety management of highly hazardous chemicals",
+      "url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-H/section-1910.119",
+      "kind": "reference",
+      "note": "공정 안전 정보·위험성 분석·운전 절차·변경 관리·가동 전 안전 점검"
+    },
+    {
+      "n": 18,
+      "title": "OSHA · 1910.119 Appendix A — List of Highly Hazardous Chemicals",
+      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.119AppA",
+      "kind": "reference",
+      "note": "불화수소 1,000파운드, 포스핀 100파운드(공정 안 수량 기준)"
+    },
+    {
+      "n": 19,
+      "title": "IEC 61882:2016 · Hazard and operability studies (HAZOP studies) — Application guide",
+      "url": "https://webstore.iec.ch/publication/24321",
+      "kind": "reference",
+      "note": "안내어 기반 HAZOP 절차 — 준비·검토 회의·기록·후속"
+    },
+    {
+      "n": 20,
+      "title": "AIChE CCPS · Guidelines for Hazard Evaluation Procedures, 3rd Edition",
+      "url": "https://www.aiche.org/ccps/publications/books/guidelines-hazard-evaluation-procedures-3rd-edition",
+      "kind": "reference",
+      "date": "2008",
+      "note": "위험성 평가 기법(HAZOP·FMEA·LOPA 등)과 약 200쪽의 풀이 예"
+    },
+    {
+      "n": 21,
+      "title": "KOSHA GUIDE C-C-37-2026 · 연속공정의 위험과 운전분석(HAZOP) 기법에 관한 기술지원규정",
+      "url": "https://portal.kosha.or.kr/openapi/v1/file/down/CTC2026013015285726898044/1",
+      "kind": "reference",
+      "date": "2026-01-30",
+      "note": "한국산업안전보건공단 — HAZOP 용어(변수·안내어)와 절차"
+    },
+    {
+      "n": 22,
+      "title": "Linde Engineering · Air separation plants",
+      "url": "https://www.linde-engineering.com/products-and-services/process-plants/air-separation-plants",
+      "kind": "reference",
+      "note": "공기 압축·정제·냉각·증류로 질소·산소를 나누는 설비"
+    },
+    {
+      "n": 23,
+      "title": "대한환경공학회지 · 반도체 불소 폐수의 침전·여과 재이용 연구 (2022)",
+      "url": "https://doaj.org/article/684acc9b6abb42c0a3c792232b4ae8a0",
+      "kind": "reference",
+      "date": "2022-06",
+      "note": "한국 연구 — 반도체 불소 폐수를 칼슘 침전 후 한외여과·역삼투로 재이용"
+    },
+    {
+      "n": 24,
+      "title": "Crane · Technical Paper 410 (Flow of Fluids)",
+      "url": "https://cranecpe.com/brand/tp410/",
+      "kind": "reference",
+      "note": "배관·밸브·이음의 압력 손실 계산 핸드북"
+    },
+    {
+      "n": 25,
+      "title": "PHCP Pros · Engineered Software PIPE-FLO Professional 16.1",
+      "url": "https://www.phcppros.com/articles/8304-engineered-software-pipe-flo-professional-161",
+      "kind": "reference",
+      "note": "배관망 유량·압력 시뮬레이션(다르시-바이스바흐·펌프 상사 법칙), 유량계 크기 계산"
+    },
+    {
+      "n": 26,
+      "title": "Ansys · Fluent",
+      "url": "https://www.ansys.com/products/fluids/ansys-fluent",
+      "kind": "reference"
+    },
+    {
+      "n": 27,
+      "title": "BCSP · Certified Safety Professional (CSP)",
+      "url": "https://www.bcsp.org/csp",
+      "kind": "reference",
+      "note": "학사, 안전 실무 경력, ASP 등 선행 자격, 시험"
+    },
+    {
+      "n": 28,
+      "title": "ASQ · Six Sigma Green Belt Certification (CSSGB)",
+      "url": "https://asq.org/cert/six-sigma-green-belt",
+      "kind": "reference",
+      "note": "그린벨트 지식 체계 분야 실무 3년, 시험"
+    },
+    {
+      "n": 29,
+      "title": "NIST Chemistry WebBook · 유체 열물성",
+      "url": "https://webbook.nist.gov/chemistry/fluid/",
+      "kind": "reference",
+      "note": "질소 등 가스의 밀도·점도"
+    },
+    {
+      "n": 30,
+      "title": "eCFR · 40 CFR Part 469 Electrical and Electronic Components Point Source Category",
+      "url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-N/part-469",
+      "kind": "reference",
+      "note": "반도체 등 전자부품 공장 폐수 배출 기준(EPA)"
+    },
+    {
+      "n": 31,
+      "title": "22 CFR 120.62 · ITAR '미국인(U.S. person)' 정의",
+      "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+      "kind": "reference"
+    },
+    {
+      "n": 32,
+      "title": "U.S. Department of Labor · OFCCP",
+      "url": "https://www.dol.gov/agencies/ofccp",
+      "kind": "reference",
+      "note": "연방 계약 회사의 평등 고용·제대 군인·장애인 고용 의무"
+    },
+    {
+      "n": 33,
+      "title": "국립양명교통대학 학위논문 · 반도체 불산 폐수의 칼슘 침전 처리",
+      "url": "https://ir.lib.nycu.edu.tw/bitstream/11536/63035/1/650401.pdf",
+      "kind": "reference",
+      "note": "인산·황산이 칼슘을 두고 불소와 경쟁 — 염화칼슘을 이론량의 약 2배 넣으면 배출 기준을 맞춘다"
+    }
+  ],
+  "caveat": "SpaceX 가 Bastrop 공장 유체 설비를 직접 설명한 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 공장의 태양전지 유체·초순수 공고, 그리고 공장 규모를 다룬 보도(인허가 서류 기준)입니다. 가스·약품 안전, 배관·위험성 평가 방법은 미국 기준(OSHA·NIOSH·ASME·NFPA·SEMI·CGA)과 한국 KOSHA 지침으로 '보통 이런 것'을 보였고, 이 팀이 실제로 쓰는 절차인지는 확인하지 않았습니다. 예제 숫자는 모두 가상입니다. 급여·복지는 다른 주 공고에서 옮긴 것입니다.",
+  "resources": [
+    {
+      "id": "ccps-hep",
+      "title": "Guidelines for Hazard Evaluation Procedures (3판)",
+      "by": "CCPS · AIChE/Wiley · 2008",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.aiche.org/ccps/publications/books/guidelines-hazard-evaluation-procedures-3rd-edition",
+      "why": "업무 'FMEA·HAZOP' 과 우대 '공정 안전 관리'의 교과서. 기법 설명보다 풀이 예 부분을 먼저 본다."
+    },
+    {
+      "id": "kosha-hazop",
+      "title": "KOSHA GUIDE C-C-37-2026 연속공정의 위험과 운전분석(HAZOP) 기법에 관한 기술지원규정",
+      "by": "한국산업안전보건공단 · 2026",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://portal.kosha.or.kr/openapi/v1/file/down/CTC2026013015285726898044/1",
+      "why": "HAZOP 용어(변수·안내어)와 회의 절차를 한국어로 먼저 익힌다. 영어 기준과 같은 틀이다."
+    },
+    {
+      "id": "iec-61882",
+      "title": "IEC 61882:2016 Hazard and operability studies — Application guide",
+      "by": "IEC",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://webstore.iec.ch/publication/24321",
+      "why": "HAZOP 국제 표준. 회의 기록 양식과 사례를 볼 때."
+    },
+    {
+      "id": "osha-psm",
+      "title": "29 CFR 1910.119 Process safety management of highly hazardous chemicals",
+      "by": "OSHA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-H/section-1910.119",
+      "why": "업무 '규정 준수' 와 우대 'PSM' 의 원문. 부록 A 기준량과 (d)~(j) 항목을 읽는다."
+    },
+    {
+      "id": "semi-s2",
+      "title": "SEMI S2 — Environmental, Health, and Safety Guideline for Semiconductor Manufacturing Equipment",
+      "by": "SEMI",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://store-us.semi.org/products/s00200-semi-s2-environmental-health-and-safety-guideline-for-semiconductor-manufacturing-equipment",
+      "why": "우대 'SEMI S2/S8'. 장비를 들일 때 업체에 무엇을 요구하나 — 목차와 무료 세미나 자료부터."
+    },
+    {
+      "id": "nfpa-318",
+      "title": "NFPA 318 Standard for the Protection of Semiconductor Fabrication Facilities (2025)",
+      "by": "NFPA",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://webstore.ansi.org/standards/nfpa-fire/nfpa3182025",
+      "why": "클린룸 시설의 약품·가스·실레인 방호 요건. 소방 엔지니어와 말이 통하려면 장 구성을 알아 둔다."
+    },
+    {
+      "id": "cga-g13",
+      "title": "ANSI/CGA G-13-2024 Storage and Handling of Silane and Silane Mixtures",
+      "by": "CGA",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://webstore.ansi.org/standards/cga/ansicga132024",
+      "why": "우대 '자연발화성 물질 안전'. 실레인 저장·배관·가스 캐비닛 설계 기준."
+    },
+    {
+      "id": "niosh-npg",
+      "title": "NIOSH Pocket Guide to Chemical Hazards",
+      "by": "NIOSH",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.cdc.gov/niosh/npg/npgd0334.html",
+      "why": "불산·포스핀 등 물질마다 노출 기준·즉시 위험 농도·보호구를 바로 찾는다. 감지기 경보 값을 정할 때 출발점."
+    },
+    {
+      "id": "asme-b313",
+      "title": "ASME B31.3 Process Piping",
+      "by": "ASME",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.asme.org/getmedia/2d6bec7b-1177-4ee1-82ea-e5d5a86abab7/B31-3_2022_ToC.pdf",
+      "why": "우대 'ASME B31.3'. 압력 설계(304)·재질·압력 시험 장과, 위험 유체용 범주(M 유체) 규정을 먼저 본다."
+    },
+    {
+      "id": "crane-tp410",
+      "title": "Flow of Fluids Through Valves, Fittings and Pipe (TP-410)",
+      "by": "Crane Co.",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://cranecpe.com/brand/tp410/",
+      "why": "업무 '장비 크기·유체 해석' 의 손 계산 표준 핸드북. 관 지름·압력 손실을 직접 잡는다."
+    },
+    {
+      "id": "nist-webbook",
+      "title": "NIST Chemistry WebBook — Thermophysical Properties of Fluid Systems",
+      "by": "NIST",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://webbook.nist.gov/chemistry/fluid/",
+      "why": "질소 등 가스의 온도·압력별 밀도·점도 — 손 계산에 넣을 물성값의 출처."
+    },
+    {
+      "id": "mitx-thermofluids",
+      "title": "Thermal-Fluids Engineering 1: Basics of Thermodynamics and Hydrostatics",
+      "by": "MITx",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://openlearning.mit.edu/courses-programs/mitx-courses/thermal-fluids-engineering-1-basics-thermodynamics-and-hydrostatics",
+      "why": "기본 자격의 유체·열 바탕을 다시 다진다."
+    },
+    {
+      "id": "pipe-flo",
+      "title": "PIPE-FLO Professional",
+      "by": "Engineered Software",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.phcppros.com/articles/8304-engineered-software-pipe-flo-professional-161",
+      "why": "우대 '유체 해석 도구'. 배관망 해석 프로그램이 무엇을 계산하는지(유량·압력·펌프) 감을 잡는다."
+    },
+    {
+      "id": "linde-asu",
+      "title": "Air separation plants",
+      "by": "Linde Engineering",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.linde-engineering.com/products-and-services/process-plants/air-separation-plants",
+      "why": "우대 'ASU'. 공기분리장치의 공정 순서와 제품(질소·산소·아르곤)을 업체 설명으로 본다."
+    },
+    {
+      "id": "bcsp-csp",
+      "title": "Certified Safety Professional (CSP)",
+      "by": "BCSP",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://www.bcsp.org/csp",
+      "why": "우대 '공정 안전 자격'. 응시 조건(학사·경력·선행 자격)을 확인한다."
+    },
+    {
+      "id": "asq-cssgb",
+      "title": "Six Sigma Green Belt Certification (CSSGB)",
+      "by": "ASQ",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://asq.org/cert/six-sigma-green-belt",
+      "why": "우대 '식스 시그마 그린벨트'와 업무 '지속 개선'. 지식 체계 목차로 지표·개선 방법을 익힌다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "공장 유체 지도 그리기",
+      "time": "1주",
+      "goal": "태양전지·반도체 공장에 들어가는 가스·약품·물·배기가 어디서 와서 어디로 가는지 설명할 수 있다.",
+      "resources": [
+        "linde-asu",
+        "niosh-npg"
+      ],
+      "task": "가상 공장(질소 ASU 1기, 실레인·포스핀 가스 캐비닛, 불산 탱크, 스크러버, 폐수 중화조)의 블록도를 한 장으로 그리고, 물질마다 노출 기준과 위험을 옆에 적는다."
+    },
+    {
+      "title": "배관 손 계산",
+      "time": "2~3주",
+      "goal": "유량에서 관 지름·압력 손실·배관 두께를 손과 파이썬으로 정할 수 있다.",
+      "resources": [
+        "mitx-thermofluids",
+        "crane-tp410",
+        "nist-webbook",
+        "asme-b313"
+      ],
+      "task": "질소 분배관 세 구간의 지름 후보를 놓고 압력 손실을 비교하는 파이썬 스크립트를 짜고, 고른 관의 B31.3 최소 두께 계산서를 한 장 쓴다."
+    },
+    {
+      "title": "위험성 평가",
+      "time": "2~3주",
+      "goal": "P&ID 한 장에 HAZOP 표와 FMEA 표를 만들고 비상 차단 순서를 정할 수 있다.",
+      "resources": [
+        "kosha-hazop",
+        "ccps-hep",
+        "osha-psm"
+      ],
+      "task": "1단계 블록도의 실레인 가스 패널을 P&ID 로 다시 그리고, 구간마다 안내어(없음·과다·역류·압력 높음)로 HAZOP 표를, 부품마다 FMEA 표(RPN)를 만든다. 감지 → 차단 → 배기 유지 순서를 적는다."
+    },
+    {
+      "title": "기준과 시운전",
+      "time": "2주",
+      "goal": "내 계통에 걸리는 기준 조항을 찾고 시운전 절차서를 쓸 수 있다.",
+      "resources": [
+        "semi-s2",
+        "nfpa-318",
+        "cga-g13"
+      ],
+      "task": "가스 패널 한 줄의 시운전 체크리스트(압력 시험 → 헬륨 누설 → 질소 정화 → 첫 가스)를 쓰고, 단계마다 근거 기준과 '멈추는 조건'을 적는다."
+    },
+    {
+      "title": "해석 도구 (선택)",
+      "time": "계속",
+      "goal": "배관망 해석 결과를 손 계산과 맞춰 볼 수 있다.",
+      "resources": [
+        "pipe-flo"
+      ],
+      "task": "2단계 질소 배관을 배관망 해석 도구(체험판·무료 대안)로 다시 풀고 손 계산과 차이가 나는 이유를 적는다."
+    }
+  ],
+  "pay": {
+    "summary": "이 Bastrop 공고에는 급여 범위가 없다. 같은 회사의 유체 자리 캘리포니아 공고는 기본급 **Level 1 연 $100,000~$117,500 · Level 2 연 $115,000~$140,000** 이다",
+    "rows": [
+      {
+        "label": "이 공고 (Bastrop, TX)",
+        "value": "표기 없음",
+        "basis": "공고 · 2026년",
+        "note": "공고 원문에 급여 칸이 없다 [1]"
+      },
+      {
+        "label": "같은 회사 Launch Pad Engineer, Fluid Systems (Falcon 9) Level 1",
+        "value": "연 $100,000 ~ $117,500",
+        "amount": 13750,
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "반덴버그(캘리포니아) 발사대 유체 계통 자리. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [5]"
+      },
+      {
+        "label": "같은 회사 Launch Pad Engineer, Fluid Systems (Falcon 9) Level 2",
+        "value": "연 $115,000 ~ $140,000",
+        "amount": 15813,
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 공고의 위 단계 [5]"
+      },
+      {
+        "label": "같은 회사 Propulsion Fluids Analyst (Raptor)",
+        "value": "Level 1 연 $100,000 ~ $117,500 · Level 2 연 $115,000 ~ $140,000",
+        "amount": 13750,
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "호손 엔진 유체 해석 자리 [6]"
+      },
+      {
+        "label": "주식·장기 보상",
+        "value": "금액 없음",
+        "basis": "공고 · 2026년",
+        "note": "회사 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [5]"
+      }
+    ],
+    "how": "비교 줄은 같은 회사의 유체 직무지만 공장 설비가 아니라 발사대·엔진 쪽이고, 캘리포니아 공고입니다.[5][6] SpaceX 공고는 직급과 기본급을 지식·경력·학력으로 사람마다 정한다고 적었습니다.[5] 텍사스의 실제 범위가 같은지는 모릅니다 {추론}. 회사 전체 평균 급여 공시는 찾지 못했습니다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강 보험",
+        "detail": "의료·안과·치과"
+      },
+      {
+        "name": "퇴직 연금",
+        "detail": "401(k)"
+      },
+      {
+        "name": "보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+      },
+      {
+        "name": "육아",
+        "detail": "유급 육아 휴직"
+      },
+      {
+        "name": "주식 구매",
+        "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+      },
+      {
+        "name": "기타",
+        "detail": "여러 할인·혜택"
+      }
+    ],
+    "note": "이 공고에는 복지 문단이 없어 [1], 같은 회사 발사대 유체 계통 공고(반덴버그, 2026년)의 '보상과 복지' 문단을 옮겼다 [5]. 캘리포니아 병가처럼 그 주에만 해당하는 항목은 뺐다. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX Starlink 공장 (Bastrop, Texas)",
+    "address": "858 FM 1209, Bastrop, Texas, USA",
+    "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+    "near": "오스틴 동쪽 교외 [10]",
+    "note": "주소는 텍사스 면허규제국 신고를 옮긴 지역 신문 기사다 [9]. 새 태양전지 공장은 이 Starlink 건물 바로 남쪽 FM 1209 에 짓는다 [8]. 공고 근무지는 'Bastrop, TX' [1] — 이 자리가 어느 건물에 주로 있는지는 공고에 없다."
+  },
+  "updated_at": "2026-12-16"
+}
