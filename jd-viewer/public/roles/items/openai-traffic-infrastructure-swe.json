@@ -1,0 +1,466 @@
+{
+ "id": "openai-traffic-infrastructure-swe",
+ "company": "OpenAI",
+ "role": "Software Engineer, Traffic Infrastructure",
+ "team": "Scaling › Cloud Infrastructure — Traffic 팀",
+ "jobs": [
+  "ats-ashby:OpenAI:1d386acc-5fe0-44ed-b288-a6b1b891c9a8"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "ChatGPT·API 로 들어오는 요청이 **클라우드 안으로 들어오고(ingress), 서비스·클러스터·지역 사이를 오가고, 바깥 의존 서비스로 나가는(egress) 길 전체**를 만들고 운영합니다. 프록시·게이트웨이·로드밸런서·트래픽 돌리기가 일의 중심입니다.[1]",
+  "env": "Cloud Infrastructure 조직 안의 Traffic 팀이고, 범위는 L3(IP 연결·NAT)·L4(TCP/UDP 전송)·L7(HTTP 요청 경로)까지 걸칩니다.[1] 2024~2026 년 OpenAI 장애 보고서 여러 건이 DNS·경로 사라짐·연결 폭주·트래픽 쏠림·지역 간 망 끊김을 원인이나 복구 수단으로 적었습니다.[3][4][5][6][7][8]",
+  "oneline": "앱을 만드는 사람이 아니라 **요청이 지나가는 길(프록시·게이트웨이·NAT·DNS)을 짓고, 그 길이 막혔을 때 어디서 막혔는지 증거로 찾아 고치는** 네트워크 소프트웨어 개발자. 당번(on-call)을 섭니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and operate ingress, egress, and service-to-service connectivity across clusters, regions, and clouds.",
+   "short": "요청이 들어오는 문·나가는 문·서비스끼리 오가는 길을 클러스터·지역·클라우드에 걸쳐 짓고 지키는 일.",
+   "why": "팀 소개가 트래픽이 클라우드로 들어오고, 서비스·클러스터·지역 사이를 오가고, 바깥 의존성에 닿는 방식 전부를 이 팀 몫으로 적었습니다.[1] 2026-07-23 장애에서는 클라우드 업체의 망 정비가 지역 안팎을 잇는 장비까지 번져 지역 간·사설망 트래픽이 끊겼고, OpenAI 는 영향받은 지역에서 트래픽을 빼내며 버텼습니다.[8]",
+   "actually": {
+    "intro": "OpenAI 의 실제 구성은 공개되지 않았습니다. 보통 이런 길들입니다.{추론}",
+    "items": [
+     "**들어오는 문(ingress)** — 바깥 요청을 받는 로드밸런서 → 클러스터 입구 게이트웨이 → 서비스. 쿠버네티스는 이 입구를 Gateway API(입구 규칙을 적는 표준 객체)로 적는다.[16]",
+     "**서비스끼리(east-west)** — 클러스터 안에서는 Service 이름을 DNS 로 찾아 파드에 닿는다.[17] OpenAI 는 2024-12 장애 때 이 DNS 기반 서비스 찾기가 무너진 것을 적었다.[3]",
+     "**나가는 문(egress)** — 외부 API·결제·저장소 같은 바깥 의존성으로 나가는 길. 정해진 출구(NAT·egress 게이트웨이)로 모아야 막고·세고·감시할 수 있다.[20][18]",
+     "**지역·클라우드 사이** — 사설 연결(인터넷을 거치지 않는 회선·PrivateLink 같은 서비스)로 지역·클라우드를 잇는다.[21]"
+    ]
+   },
+   "how_far": "어느 지역·클라우드를 쓸지는 회사가 정합니다. 개발자는 **그 사이를 잇는 길을 코드로 만들고, 한 길이 끊겨도 다른 길로 넘어가게** 합니다. 최소선은 '요청 하나가 어떤 장비·프록시를 거쳐 어디에 닿는지'를 그림으로 그릴 수 있는 것입니다.{추론}",
+   "refs": [1, 3, 8, 16, 17, 18, 20, 21],
+   "study": ["network-1pct-ko", "gateway-api", "k8s-inaction-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop proxies, gateways, controllers, and automation for routing, load balancing, failover, and traffic management.",
+   "short": "요청을 어디로 보낼지 정하는 프록시·게이트웨이와, 그 설정을 자동으로 바꾸는 컨트롤러를 만드는 일.",
+   "why": "공고가 게이트웨이와 제어부(control plane)를 만드는 것을 예시 프로젝트로 들었습니다.[1] 2026-07-14 장애는 웹 트래픽 경로 설정 하나가 의도보다 훨씬 많은 트래픽을 작은 용량 묶음에 몰아 40분쯤 ChatGPT 가 안 열렸고, 후속 조치로 '한 번에 옮길 수 있는 트래픽 양의 상한'과 바꾸기 전 영향 미리보기를 적었습니다.[7]",
+   "actually": {
+    "items": [
+     "**데이터 플레인과 제어부** — 요청을 실제로 나르는 프록시(Envoy 등)와, 그 프록시에 '어디로 보낼지'를 내려 주는 제어부를 나눈다. Envoy 는 xDS 라는 API 로 설정을 실시간으로 받는다.[15]",
+     "**로드밸런싱** — 서버 목록 중 어디로 보낼지. 무작위보다 '둘을 뽑아 덜 바쁜 쪽'이 훨씬 고르게 나눈다.[22]",
+     "**장애 넘기기(failover)** — 오류를 연달아 낸 서버를 잠시 빼는 이상치 감지(outlier detection), 한 서버에 몰리는 연결·요청 수를 묶는 서킷 브레이커.[14][13]",
+     "**트래픽 비율 옮기기** — 새 묶음으로 10% → 20% … 처럼 조금씩 옮기고 단계마다 오류율을 본다.[27][7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "무작위 vs '두 개 뽑아 덜 바쁜 쪽'",
+     "body": "가상의 서버 10대에 요청 10,000건을 나눴습니다. 무작위로 보내면 가장 바쁜 서버와 한가한 서버의 차이가 149건, 두 개를 뽑아 덜 바쁜 쪽으로 보내면 2건입니다. 구글 SRE 책이 데이터센터 안 로드밸런싱에서 다루는 생각과 같은 줄기입니다[22](직접 돌린 출력, seed 7).",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\ndef run(pick):\n    load = [0] * 10\n    for _ in range(10_000):\n        load[pick(load)] += 1\n    return max(load) - min(load)\ndef rand(l):\n    return random.randrange(10)\ndef two(l):\n    a, b = random.sample(range(10), 2)\n    return a if l[a] <= l[b] else b\nprint(\"random      spread (max-min):\", run(rand))\nprint(\"two choices spread (max-min):\", run(two))\n# random      spread (max-min): 149\n# two choices spread (max-min): 2"
+    },
+    {
+     "title": "한 번에 옮기는 트래픽에 상한 두기",
+     "body": "2026-07-14 장애의 후속 조치 '단계마다 옮길 수 있는 운영 트래픽 양에 상한'[7]을 가장 단순하게 짠 것입니다. 상한이 10% 면 열 단계, 25% 면 네 단계로 나뉩니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "def plan(current, target, max_step):\n    steps = []\n    while current != target:\n        delta = max(-max_step, min(max_step, target - current))\n        current += delta\n        steps.append(current)\n    return steps\nprint(\"cap 10%:\", plan(0, 100, 10))\nprint(\"cap 25%:\", plan(0, 100, 25))\n# cap 10%: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]\n# cap 25%: [25, 50, 75, 100]"
+    }
+   ],
+   "how_far": "프록시를 처음부터 새로 짜는 일은 드물고, 보통은 Envoy·NGINX 같은 검증된 프록시를 **설정·확장하고, 그 설정을 안전하게 내려 주는 제어부와 자동화**를 만듭니다.{추론} 최소선은 라우팅 변경이 '얼마만큼, 어디로' 움직이는지 바꾸기 전에 보여 주는 것입니다.[7]",
+   "refs": [1, 7, 13, 14, 15, 22, 27],
+   "study": ["envoy-docs", "sre-lb", "openai-incidents"]
+  },
+  {
+   "section": "task",
+   "quote": "Build and evolve cloud networking infrastructure, including private connectivity, NAT, and network isolation.",
+   "short": "인터넷을 안 거치는 사설 연결·주소 바꿔 나가기(NAT)·서로 못 보게 나누기(격리)를 클라우드에 까는 일.",
+   "why": "공고가 사설 연결·NAT·망 격리를 업무로 적었고, 예시 프로젝트에 '연결 고갈(connection exhaustion) 진단'을 넣었습니다.[1] 2026-07-23 장애의 후속 조치에는 사설망 회선과 클라우드 업체가 공유로 거는 한도의 용량 계획이 들어 있습니다.[8]",
+   "actually": {
+    "items": [
+     "**NAT** — 사설 주소의 파드·VM 이 바깥으로 나갈 때 공인 주소 하나로 바꿔 내보낸다. 이때 '출발 포트'가 연결마다 하나씩 쓰여서, 목적지 하나에 동시에 열 수 있는 연결 수에 한도가 생긴다. AWS NAT 게이트웨이는 목적지 하나당 동시 55,000 연결이다.[20]",
+     "**사설 연결** — 다른 VPC·서비스를 인터넷 없이 잇는 PrivateLink 같은 방법. 바깥에 안 드러나고 NAT 를 안 거친다.[21]",
+     "**망 격리** — 쿠버네티스 NetworkPolicy 로 '이 파드는 저 파드에만 말할 수 있다'를 적는다. 적어 두지 않으면 모든 파드가 서로 닿는다.[18]",
+     "**리눅스 쪽 한도** — 한 호스트가 내보낼 때 쓰는 포트 범위도 기본 32768~60999 로 정해져 있다.[36]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "NAT 하나 뒤의 파드가 늘면",
+     "body": "가상의 서비스가 바깥 API 하나에 파드마다 연결 100~150개를 엽니다. 파드가 400개를 넘거나 연결을 더 열면 목적지 하나당 55,000 한도[20]를 넘어 새 연결이 실패합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "LIMIT = 55_000\nfor pods, conns_per_pod in [(200, 100), (400, 100), (400, 150), (800, 100)]:\n    total = pods * conns_per_pod\n    flag = \"OK\" if total <= LIMIT else f\"EXHAUSTED (+{total-LIMIT:,})\"\n    print(f\"{pods:4d} pods x {conns_per_pod:3d} conns -> {total:7,d} / {LIMIT:,} {flag}\")\n#  200 pods x 100 conns ->  20,000 / 55,000 OK\n#  400 pods x 100 conns ->  40,000 / 55,000 OK\n#  400 pods x 150 conns ->  60,000 / 55,000 EXHAUSTED (+5,000)\n#  800 pods x 100 conns ->  80,000 / 55,000 EXHAUSTED (+25,000)"
+    }
+   ],
+   "how_far": "어떤 클라우드 상품을 쓸지는 팀이 정합니다. 개발자는 **NAT·사설 연결·격리 규칙을 코드로 만들고, 한도에 다가가면 먼저 알려 주는 감시**를 붙입니다.{추론}",
+   "refs": [1, 8, 18, 20, 21, 36],
+   "study": ["aws-vpc-docs", "k8s-netpol", "network-1pct-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Diagnose failures and performance bottlenecks across application, proxy, transport, and cloud networking layers; work with cloud providers when issues extend into their infrastructure.",
+   "short": "앱·프록시·TCP·클라우드 망 중 어느 층에서 막혔는지 찾아내고, 클라우드 쪽 문제면 업체와 같이 푸는 일.",
+   "why": "공고가 패킷 손실·연결 고갈 진단을 예시로 들었습니다.[1] 2025-06-10 장애는 GPU 서버의 정기 OS 업데이트가 네트워크 관리 프로그램을 재시작시켜 노드의 **경로(route)가 전부 지워진** 것이었고, ChatGPT 오류율이 최고 약 35% 까지 올랐습니다.[4] 2026-07-23 장애는 원인이 클라우드 업체의 정비 작업이었습니다.[8]",
+   "actually": {
+    "items": [
+     "**층별로 나눠 보기** — 앱 오류(5xx)인지, 프록시가 연결을 못 맺었는지, TCP 재전송이 늘었는지, 경로가 없는지를 차례로 지운다.{추론}",
+     "**자원마다 세 가지** — 사용률·포화(줄 서 있음)·오류를 자원마다 본다(USE 방법).[37]",
+     "**경로 확인** — 노드에 경로가 있나, DNS 가 답하나, TLS 가 맺어지나를 각각 따로 시험한다.[4][3]",
+     "**업체와 같이** — 2026-07-23 장애 때 업체의 자동 DDoS 방어가 더 많은 지역에서 켜져 트래픽을 떨어뜨렸고, OpenAI 는 후속으로 업체 한도에 대한 경보를 더 분명히 하겠다고 적었다.[8]"
+    ]
+   },
+   "how_far": "모든 층의 전문가일 필요는 없다고 공고가 밝혔습니다.[1] 최소선은 **'어느 층이 범인이 아닌지'를 증거로 지워 나가는 것**과, 업체에 낼 때 시각·지역·흐름이 담긴 재현 자료를 만드는 것입니다.{추론}",
+   "refs": [1, 3, 4, 8, 37],
+   "study": ["tcpip-illustrated", "use-method", "openai-incidents"]
+  },
+  {
+   "section": "task",
+   "quote": "Build telemetry and diagnostic tools that explain traffic paths, identify failing components, and help engineers take effective action.",
+   "short": "요청이 어느 길로 갔고 어디서 실패했는지 보여 주는 관측·진단 도구를 만드는 일.",
+   "why": "팀이 이 길들을 '다른 팀이 쓰기 쉽게' 만드는 관측(observability)까지 맡는다고 적었습니다.[1] 2026-06-02 장애의 후속 조치에 포화(saturation) 감시가, 2026-07-14 장애의 후속 조치에 '예상 못 한 트래픽 이동을 더 일찍 알아채기'가 들어 있습니다.[5][7]",
+   "actually": {
+    "items": [
+     "**경로 설명** — 요청 하나에 붙은 추적 정보로 '로드밸런서 → 게이트웨이 → 서비스 A → 바깥 API' 를 되짚는다.{추론}",
+     "**프록시 통계** — Envoy 는 업스트림(뒤쪽 서버)마다 연결 수·재시도·서킷 브레이커 작동 횟수를 통계로 낸다.[13]",
+     "**네 가지 신호** — 지연·트래픽·오류·포화를 경로마다 본다.[25]",
+     "**쏠림 경보** — 경로 하나가 받는 비율이 갑자기 바뀌면 알린다.[7]"
+    ]
+   },
+   "how_far": "대시보드를 늘리는 것보다 **'이 경보가 오면 무엇을 하라'까지 이어지는 도구**가 목표라고 공고가 적었습니다(엔지니어가 효과적으로 움직이게).[1]",
+   "refs": [1, 5, 7, 13, 25],
+   "study": ["sre-book-ko", "envoy-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Security to implement and validate traffic-path protections, including secure service communication, access controls, egress restrictions, and DDoS defenses.",
+   "short": "보안팀과 함께 서비스 간 암호화·접근 제한·나가는 길 막기·DDoS 방어를 길 위에 심고 검증하는 일.",
+   "why": "공고가 보안팀과의 협업으로 네 가지 보호를 적었습니다.[1] 2024-12 장애 복구 때 엔지니어들은 쿠버네티스 관리 API 로 가는 네트워크 접근을 막아 부하를 줄였고[3], 2026-07-23 장애에서는 업체의 DDoS 방어가 정상 트래픽까지 떨어뜨렸습니다.[8]",
+   "actually": {
+    "items": [
+     "**서비스 간 암호화(mTLS)** — 서로 인증서를 보여 주고 암호화해서 말한다. 서비스 메시(Istio 등)가 이걸 사이드카·노드 프록시로 대신 해 준다.[31]",
+     "**접근 제한** — NetworkPolicy·Cilium 정책으로 '누가 누구에게' 를 적는다. Cilium 은 eBPF(커널 안에서 도는 작은 프로그램)로 이 규칙을 건다.[18][19]",
+     "**나가는 길 제한** — 바깥으로 나갈 수 있는 목적지 목록을 두고, 나머지는 egress 게이트웨이에서 막는다.{추론}",
+     "**DDoS 방어** — 대량 요청을 앞단에서 걸러 낸다. 너무 세게 걸면 정상 사용자도 막힌다.[38][8]"
+    ]
+   },
+   "how_far": "무엇을 막을지(정책)는 보안팀이 정합니다. 개발자는 **그 정책이 모든 길에 실제로 걸려 있는지 시험으로 확인하고, 걸어도 서비스가 안 끊기게** 합니다.[1]{추론}",
+   "refs": [1, 3, 8, 18, 19, 31, 38],
+   "study": ["istio-security", "cilium-docs", "k8s-netpol"]
+  },
+  {
+   "section": "task",
+   "quote": "Improve latency, throughput, availability, and network efficiency through measurement, testing, and careful production rollouts.",
+   "short": "지연·처리량·가용성을 재고 시험한 뒤 조심스럽게 운영에 바꿔 넣어 끌어올리는 일.",
+   "why": "공고는 '측정·시험·신중한 운영 배포'를 방법으로 못 박았습니다.[1] 2026-07-25 장애는 경로 설정이 쓰이던 내부 서비스 버전과 맞지 않아 인증이 실패했고, 되돌린 설정이 배포 시스템 버그로 다시 들어가 두 번째 장애가 났습니다.[9]",
+   "actually": {
+    "items": [
+     "**연결 재사용** — TCP 3단계 악수(1왕복)와 TLS 1.3 악수(1왕복)를 요청마다 하면 왕복이 두 번 더 붙는다. 연결을 오래 두고 다시 쓰면 그만큼 빨라진다.[32][34]",
+     "**gRPC** — HTTP/2 연결 하나에 요청을 여러 개 실어 보낸다. 채널을 재사용하고, 한 연결의 동시 스트림 한도를 넘으면 줄을 선다.[35]",
+     "**카나리** — 바꾼 설정을 일부에만 먼저 내고 지표로 판정한다.[27]",
+     "**버전 맞춰 보기** — 경로 설정을 그것을 받을 서비스 버전과 대조해 보고 배포한다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "연결을 다시 쓰면 줄어드는 시간",
+     "body": "왕복 시간(RTT)이 40ms 인 가상 구간입니다. 요청마다 새 연결이면 TCP(1왕복) + TLS 1.3(1왕복) + 요청(1왕복)으로 약 120ms, 연결을 다시 쓰면 약 40ms 입니다. 실제로는 처리 시간이 더해집니다[32][34](직접 돌린 출력).",
+     "lang": "python",
+     "code": "rtt_ms = 40\nfor reuse in [False, True]:\n    per_req = rtt_ms * (1 if reuse else 3)  # 요청 1RTT + (TCP 1RTT + TLS 1RTT)\n    print(f\"reuse={reuse!s:5s}: ~{per_req} ms per request at RTT {rtt_ms} ms\")\n# reuse=False: ~120 ms per request at RTT 40 ms\n# reuse=True : ~40 ms per request at RTT 40 ms"
+    }
+   ],
+   "how_far": "숫자를 좋게 만드는 것보다 **바꾸기 전·후를 같은 방법으로 재서 보여 주는 것**이 기준입니다.{추론} 바꾼 것은 언제든 되돌릴 수 있게 내보냅니다.[27]",
+   "refs": [1, 9, 27, 32, 34, 35],
+   "study": ["grpc-perf", "sre-canary", "http-basic"]
+  },
+  {
+   "section": "task",
+   "quote": "Create clear interfaces and safe defaults for service teams, participate in on-call, and turn operational lessons into changes that prevent recurring failures and reduce manual work.",
+   "short": "서비스 팀이 실수하기 어려운 기본값을 주고, 당번을 서며, 장애에서 배운 것을 다시 안 나게 고치는 일.",
+   "why": "공고가 당번 참여를 적었습니다.[1] 2026-04-20 장애는 인증 앞단(edge) 의존성이 과부하됐는데 **재시도·캐시·라우팅 동작이 과부하를 키워** 복구를 막았고, 후속 조치로 여유 용량·부하 버리기·서킷 브레이커·재시도 동작 개선을 적었습니다.[6] 2026-06-02 장애에서는 설정 하나가 내부 서비스가 공유 백엔드에 연결을 되풀이해 맺게 만들었습니다.[5]",
+   "actually": {
+    "items": [
+     "**안전한 기본값** — 타임아웃·재시도 횟수·서킷 브레이커 한도를 팀마다 고르게 두지 않고 플랫폼이 정해 준다. Envoy 의 기본 서킷 브레이커는 연결·대기·요청 각 1,024, 동시 재시도 3 이다.[13]",
+     "**재시도 증폭 막기** — 층마다 재시도하면 맨 밑은 곱으로 맞는다. 지터(무작위 간격)를 넣은 백오프와 재시도 예산으로 묶는다.[26][24]",
+     "**부하 버리기** — 넘치면 일부를 빨리 거절해 나머지를 살린다.[24][23]",
+     "**사후 검토** — 탓이 아니라 무엇이 그걸 가능하게 했나를 적고 후속 일감으로 남긴다.[29]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "층마다 세 번 시도하면",
+     "body": "가상의 호출 사슬에서 층마다 '실패하면 두 번 더'(모두 3번)를 하면, 맨 밑 의존성은 층 수만큼 3을 곱한 요청을 받습니다. 그래서 AWS·구글 자료는 한 층에서만 재시도하거나 예산으로 묶으라고 합니다[26][23](직접 돌린 출력).",
+     "lang": "python",
+     "code": "for layers in [1, 2, 3, 4]:\n    print(f\"{layers} layers x 3 attempts -> backend sees up to {3 ** layers:3d}x\")\n# 1 layers x 3 attempts -> backend sees up to   3x\n# 2 layers x 3 attempts -> backend sees up to   9x\n# 3 layers x 3 attempts -> backend sees up to  27x\n# 4 layers x 3 attempts -> backend sees up to  81x"
+    }
+   ],
+   "how_far": "당번은 필수입니다.[1] 최소선은 **내가 만든 길의 경보·대응 절차(runbook)·되돌리는 법을 스스로 써 두고**, 장애마다 손일을 하나씩 줄이는 것입니다.[28][30]",
+   "refs": [1, 5, 6, 13, 23, 24, 26, 28, 29, 30],
+   "study": ["aws-retries", "sre-book-ko", "envoy-docs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have 5+ years of experience building production infrastructure or distributed systems, including substantial work on networking or traffic infrastructure.",
+   "short": "운영 인프라·분산 시스템 5년 이상, 그중 상당 부분이 네트워크·트래픽 쪽이어야 한다.",
+   "why": "기본급 범위가 $266K~$445K 로 경력자 자리입니다.[1] 업무 전체가 운영 중인 트래픽 경로를 맡는 일이라 처음 배우는 자리가 아닙니다.[1] 지원 페이지에도 같은 경력 요건이 적혀 있습니다.[2]",
+   "how_far": "'네트워크 팀에 있었다'보다 **내가 만든 프록시·게이트웨이·망 자동화와, 그것이 일으킨·막은 장애**를 말할 수 있어야 합니다.{추론}",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have depth in one or more areas such as cloud networking, Kubernetes networking, proxies and gateways, service meshes, load balancing, or global traffic routing.",
+   "short": "클라우드 망·쿠버네티스 망·프록시·서비스 메시·로드밸런싱·전역 라우팅 중 하나는 깊게 알아야 한다.",
+   "why": "나열된 여섯 분야가 팀 소개의 일 목록과 그대로 겹칩니다.[1] 공고는 '이 중 일부에 깊고, 나머지는 궁금해하는 사람'을 찾는다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**쿠버네티스 망** — Service 가상 IP 를 kube-proxy(iptables·IPVS) 또는 eBPF 가 실제 파드로 바꾼다.[40][19] OpenAI 는 2021 년 Flannel 에서 클라우드 기본 파드 망으로 옮겼다고 적었다.[10]",
+     "**프록시·메시** — 서비스마다 붙는 프록시가 재시도·암호화·관측을 대신 해 준다.[31]",
+     "**전역 라우팅** — 사용자를 가까운·건강한 지역으로 보낸다(DNS·애니캐스트·앞단 로드밸런서).[23]",
+     "**소프트웨어 로드밸런서** — 구글 Maglev 는 일반 서버에서 돌며 일관된 해시로 연결을 같은 뒤쪽 서버에 붙인다.[41]"
+    ]
+   },
+   "level": {
+    "basic": "Service·Ingress·DNS 로 파드에 닿는 길을 설명하고 tcpdump·curl 로 끊긴 곳을 찾는다",
+    "work": "Envoy·NGINX·클라우드 로드밸런서를 운영하며 타임아웃·재시도·헬스 체크를 조정해 봤다",
+    "team": "여러 클러스터·지역에 걸친 게이트웨이와 그 제어부를 코드로 만들고 트래픽을 안전하게 옮긴다"
+   },
+   "how_far": "여섯 개 다가 아니라 **하나를 깊게** 하면 됩니다 — 공고 끝에 모든 기술·모든 층의 경험이 필요하지는 않다고 적었습니다.[1]",
+   "refs": [1, 10, 19, 23, 31, 40, 41],
+   "study": ["k8s-inaction-ko", "envoy-docs", "sre-lb"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand networking fundamentals and can reason about how IP routing, TCP/UDP, DNS, NAT, TLS, and HTTP/gRPC affect connectivity and performance.",
+   "short": "IP 경로·TCP/UDP·DNS·NAT·TLS·HTTP/gRPC 가 연결과 속도에 어떻게 영향을 주는지 따져 볼 수 있어야 한다.",
+   "why": "OpenAI 장애 보고서에 이 낱말들이 그대로 나옵니다 — 경로가 지워진 노드(2025-06)[4], DNS 캐시가 20분에 걸쳐 만료되며 번진 장애(2024-12)[3], 연결을 되풀이해 맺은 서비스(2026-06)[5].",
+   "actually": {
+    "items": [
+     "**DNS TTL** — 답에는 '이만큼 기억해도 된다'는 수명이 붙는다.[33] 2024-12 장애 때는 노드의 DNS 캐시가 처음엔 문제를 가렸다가, 기록이 차례로 만료되며 실패가 번졌다.[3]",
+     "**TCP** — 연결을 닫은 쪽은 TIME-WAIT 로 잠시 포트를 붙든다. 짧은 연결을 마구 열면 포트가 모자란다.[32][36]",
+     "**TLS** — TLS 1.3 전체 악수는 1왕복, 인증서 검증이 실패하면 연결 자체가 안 된다.[34]",
+     "**HTTP/2·gRPC** — 연결 하나에 여러 요청이 실리므로, 로드밸런서가 '연결' 단위로만 나누면 한 서버에 몰린다.[35]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "DNS 서버가 죽은 뒤 캐시가 버티는 시간",
+     "body": "가상의 서비스 다섯 개의 TTL 이 30초~20분으로 다릅니다. DNS 가 답을 못 하게 된 순간부터 1분 뒤엔 둘, 20분 뒤엔 전부가 이름을 못 찾습니다. 2024-12 장애에서 피해가 한꺼번에가 아니라 20분에 걸쳐 번진 이유와 같은 모양입니다[3][33](직접 돌린 출력).",
+     "lang": "python",
+     "code": "ttls = {\"api-gateway\": 30, \"auth\": 60, \"billing\": 300, \"search\": 600, \"files\": 1200}\nfor minute in [0, 1, 5, 10, 20]:\n    alive = [n for n, t in ttls.items() if t > minute * 60]\n    print(f\"t+{minute:2d}m: resolvable {len(alive)}/5 {alive}\")\n# t+ 0m: resolvable 5/5 ['api-gateway', 'auth', 'billing', 'search', 'files']\n# t+ 1m: resolvable 3/5 ['billing', 'search', 'files']\n# t+ 5m: resolvable 2/5 ['search', 'files']\n# t+10m: resolvable 1/5 ['files']\n# t+20m: resolvable 0/5 []"
+    }
+   ],
+   "level": {
+    "basic": "패킷이 IP 경로·DNS·TCP·TLS·HTTP 를 거쳐 가는 순서를 그림으로 그린다",
+    "work": "TIME-WAIT·포트 고갈·DNS TTL·TLS 실패를 로그와 tcpdump 로 구분한다",
+    "team": "이런 성질이 수십만 연결 규모에서 어떤 장애로 번지는지 미리 계산해 설계에 반영한다"
+   },
+   "how_far": "면접에서 '주소창에 입력하면 무슨 일이' 수준을 넘어 **이 층이 망가지면 어떤 증상이 보이나**를 물을 가능성이 큽니다.{추론}",
+   "refs": [3, 4, 5, 32, 33, 34, 35, 36],
+   "study": ["network-1pct-ko", "tcpip-illustrated", "http-basic"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have hands-on experience building or operating systems such as Envoy, NGINX, Istio, Cilium, or comparable networking infrastructure.",
+   "short": "Envoy·NGINX·Istio·Cilium 같은 것을 직접 만들거나 운영해 봤어야 — 비슷한 것도 된다.",
+   "why": "업무 ②가 프록시·게이트웨이 개발이고[1], 넷은 각각 프록시(Envoy·NGINX)·서비스 메시(Istio)·eBPF 기반 쿠버네티스 망(Cilium)의 대표입니다.[13][42][31][19]",
+   "actually": {
+    "items": [
+     "**Envoy** — 설정을 xDS 로 실시간으로 받고, 서킷 브레이커·이상치 감지·재시도를 갖춘 프록시.[15][13][14]",
+     "**NGINX** — upstream 묶음에 라운드로빈·최소 연결·IP 해시로 나눈다.[42]",
+     "**Istio** — Envoy 를 데이터 플레인으로 써서 mTLS·트래픽 규칙을 클러스터 전체에 건다.[31]",
+     "**Cilium** — eBPF 로 쿠버네티스 망·정책·로드밸런싱을 커널 안에서 처리한다.[19]"
+    ]
+   },
+   "how_far": "'comparable'(비슷한 것)도 된다고 적혀 있습니다.[1] 클라우드 로드밸런서·HAProxy·사내 게이트웨이를 운영했다면 **무엇을 조정했고 왜**를 말할 수 있으면 됩니다.{추론}",
+   "refs": [1, 13, 14, 15, 19, 31, 42],
+   "study": ["envoy-docs", "istio-security", "cilium-docs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Write production software in Go, Rust, C++, Python, or a similar language, and use software and automation to solve operational problems.",
+   "short": "Go·Rust·C++·Python 등으로 운영 코드를 쓰고, 운영 문제를 손이 아니라 코드로 푸는 사람.",
+   "why": "공고가 이 자리를 '소프트웨어 엔지니어링과 운영 책임을 합친 자리'라고 적었습니다.[1] 업무에 컨트롤러·자동화 개발이 들어 있습니다.[1]",
+   "level": {
+    "basic": "HTTP 클라이언트·서버를 한 언어로 짜고 타임아웃·재시도를 직접 넣는다",
+    "work": "쿠버네티스 컨트롤러나 프록시 확장(필터)을 Go·Rust·C++ 로 운영에 올려 봤다",
+    "team": "트래픽 설정을 검증·단계 배포하는 제어부를 만들어 수백 개 경로에 쓴다"
+   },
+   "how_far": "언어는 넷 중 하나면 됩니다.[1] 쿠버네티스 쪽 도구는 Go 가, Envoy 확장은 C++ 이 많습니다.[15]{추론}",
+   "refs": [1, 15],
+   "study": ["java-io", "design-docs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can investigate unfamiliar failures using evidence, test hypotheses, and follow problems through to a verified resolution.",
+   "short": "처음 보는 장애도 증거로 가설을 세우고 시험해, 고쳐졌다는 것까지 확인하는 사람.",
+   "why": "OpenAI 장애 보고서 여럿이 원인이 겉으로는 안 보이는 곳(OS 업데이트·업체 정비·설정 값)에 있었습니다.[4][8][9] 2026-07-25 장애는 한 번 되돌린 설정이 다시 들어가 두 번째 장애가 났습니다 — '고쳐졌다'를 확인하지 않으면 생기는 일입니다.[9]",
+   "actually": {
+    "items": [
+     "**가설 하나씩** — 'DNS 인가?' 라면 IP 로 직접 붙여 보고, 되면 DNS 를 의심한다.{추론}",
+     "**자원 점검표** — USE 방법으로 자원마다 사용률·포화·오류를 빠짐없이 본다.[37]",
+     "**검증된 해결** — 고친 뒤 같은 지표가 돌아왔는지, 같은 설정이 다시 들어오지 않게 막았는지까지 본다.[9]"
+    ]
+   },
+   "how_far": "면접에서 '본 적 없는 장애를 어떻게 좁혔나'를 실제 사례로 물을 가능성이 큽니다.{추론}",
+   "refs": [4, 8, 9, 37],
+   "study": ["use-method", "openai-incidents"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Take ownership of design, implementation, rollout, and ongoing reliability, and communicate clearly across teams when a problem crosses ownership boundaries.",
+   "short": "설계부터 배포·운영까지 맡고, 문제가 다른 팀 영역으로 넘어가면 분명하게 말해 같이 푸는 사람.",
+   "why": "트래픽 길은 서비스 팀·인프라 팀·보안·클라우드 업체가 함께 걸쳐 있다고 공고가 적었습니다.[1] 2026-04-20 장애는 인증 쪽 의존성, 엣지 라우팅, 클러스터 비우기가 한꺼번에 엮였습니다.[6]",
+   "how_far": "**설계 문서로 대안과 맞바꿈을 적고**[39], 장애 때는 누구의 영역인지 따지기 전에 영향부터 줄이는 것이 최소선입니다.[28]{추론}",
+   "refs": [1, 6, 28, 39],
+   "study": ["design-docs", "sre-book-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Care about making infrastructure secure and understandable for the engineers who depend on it.",
+   "short": "인프라를 안전하게, 그리고 기대는 개발자들이 이해할 수 있게 만드는 데 마음을 쓰는 사람.",
+   "why": "팀 소개가 이 길들을 '다른 엔지니어링 팀이 쓰기 쉽게' 만드는 것을 목표로 적었습니다.[1] 2026-07-14 장애 후속 조치에는 경로를 바꾸기 전 확인 단계와 영향 미리보기가 들어 있습니다 — 사람이 이해할 수 있어야 실수를 막습니다.[7]",
+   "how_far": "오류 메시지가 '어느 정책에 막혔는지' 말해 주고, 기본값이 안전한 쪽이면 됩니다.[1]{추론}",
+   "refs": [1, 7],
+   "study": ["istio-security"]
+  },
+  {
+   "section": "qualification",
+   "quote": "We value deep expertise and the willingness to learn across boundaries. You do not need prior experience with every technology or networking layer listed above.",
+   "short": "한 분야를 깊게 알고 옆 분야를 배울 마음이 있으면 된다 — 위 기술·층을 다 해 봤을 필요는 없다.",
+   "why": "역할 소개도 '스택 일부에 깊고, 길 전체가 어떻게 움직이는지 궁금해하는 사람'을 찾는다고 적었습니다.[1]",
+   "how_far": "L3·L4·L7 중 **한 층은 깊게, 나머지는 증상을 알아보는 정도**면 지원할 수 있다는 뜻으로 읽힙니다.{추론}",
+   "refs": [1]
+  }
+ ],
+ "fit": {
+  "good": [
+   "패킷·연결·DNS 를 따라가며 '어디서 막혔나' 를 찾는 게 즐거운 사람[1]",
+   "프록시·게이트웨이를 운영하며 타임아웃·재시도·서킷 브레이커 값을 직접 조정해 본 사람{추론}",
+   "장애 보고서를 읽고 '그 길이면 어떻게 막지' 를 생각하는 사람[3][6][7]",
+   "보안팀·서비스팀·클라우드 업체 사이에서 말을 옮기는 일이 괜찮은 사람[1]"
+  ],
+  "hard": [
+   "운영 인프라 5년 이상 — 신입·주니어 자리가 아니다[1]",
+   "샌프란시스코 또는 시애틀 근무만 된다[1]",
+   "당번(on-call)을 선다[1]",
+   "모델·GPU 연구를 기대하면 다르다 — 요청이 지나가는 길이 일이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "어느 서비스가 바깥 API 로 나가는 연결에서 간헐적으로 타임아웃이 납니다. 무엇부터 보겠습니까?",
+   "a": "NAT 목적지당 연결 한도·포트 범위·TIME-WAIT·연결 재사용, 층별로 지워 나가기.[20][32][36][37]"
+  },
+  {
+   "q": "경로 설정 하나가 트래픽을 작은 용량 묶음에 몰아 서비스가 내려갔습니다. 다시 안 나게 하려면?",
+   "a": "OpenAI 2026-07-14 장애 — 단계마다 옮길 양의 상한, 영향 미리보기, 쏠림 경보.[7][27]"
+  },
+  {
+   "q": "인증 앞단이 잠깐 아팠는데 재시도 때문에 회복이 안 됩니다. 어떻게 끊나요?",
+   "a": "재시도 예산·지터 백오프·서킷 브레이커·부하 버리기, 캐시 수명 늘리기.[6][13][24][26]"
+  },
+  {
+   "q": "쿠버네티스 DNS 가 무너지면 서비스들이 왜 한꺼번에가 아니라 차례로 실패하나요?",
+   "a": "노드 DNS 캐시의 TTL 만료 — 2024-12 장애, 서비스 찾기를 제어부에서 떼어 내기.[3][33]"
+  },
+  {
+   "q": "직접 만들거나 운영한 프록시·게이트웨이 하나를, 바꾼 설정과 그 이유 중심으로 설명해 주세요.",
+   "a": "공고 자격 넷째 줄 그대로.[1]"
+  }
+ ],
+ "sources": [
+  {"n": 1, "title": "OpenAI 채용 · Software Engineer, Traffic Infrastructure (San Francisco · Seattle)", "url": "https://openai.com/careers/software-engineer-traffic-infrastructure-san-francisco/", "kind": "posting", "date": "2026-12", "note": "Scaling — Cloud Infrastructure 안의 Traffic 팀 소개(ingress·egress·서비스 간, L3/L4/L7), 업무·이런 사람, 기본급 $266K~$445K + 주식, 샌프란시스코·시애틀 근무, 미국 직원 복지 목록"},
+  {"n": 2, "title": "OpenAI 채용(Ashby) · Software Engineer, Traffic Infrastructure", "url": "https://jobs.ashbyhq.com/openai/1d386acc-5fe0-44ed-b288-a6b1b891c9a8", "kind": "posting", "note": "같은 공고의 지원 페이지"},
+  {"n": 3, "title": "OpenAI Status · API, ChatGPT & Sora Facing Issues (2024-12-11 장애 보고서)", "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up", "kind": "company", "date": "2024-12", "note": "쿠버네티스 DNS 기반 서비스 찾기 붕괴, 노드 DNS 캐시가 20분에 걸쳐 만료, 건강한 클러스터로 트래픽 옮기기, 관리 API 접근 차단, 서비스 찾기를 제어부에서 떼어 내기"},
+  {"n": 4, "title": "OpenAI Status · Elevated error rates (2025-06-10 장애 보고서)", "url": "https://status.openai.com/incidents/01JXCAW3K3JAE0EP56AEZ7CBG3/write-up", "kind": "company", "date": "2025-06", "note": "GPU VM 정기 OS 업데이트가 systemd-networkd 를 재시작 → 네트워크 에이전트와 충돌해 노드 경로 전부 삭제, ChatGPT 오류율 최고 약 35%·API 약 25%, 노드 연결을 되살릴 비상 도구가 없어 복구가 길어짐"},
+  {"n": 5, "title": "OpenAI Status · Elevated error rates on Codex, ChatGPT and Responses API (2026-06-02 장애 보고서)", "url": "https://status.openai.com/incidents/01KT5XJ5ATD6RMYP908WS69FVD/write-up", "kind": "company", "date": "2026-06", "note": "설정 배포가 내부 서비스로 하여금 공유 백엔드에 연결을 되풀이해 맺게 함, 속도 제한 의존성이 아파 429 오판, 트래픽 돌리기, 후속: 카나리·공유 의존성 회복력·포화 감시"},
+  {"n": 6, "title": "OpenAI Status · Users unable to load ChatGPT, Codex and API Platform (2026-04-20 장애 보고서)", "url": "https://status.openai.com/incidents/01KPNN2V2SMP3TAN3MCJK87W50/write-up", "kind": "company", "date": "2026-04", "note": "인증 앞단 의존성 과부하를 재시도·캐시·라우팅이 키움, 건강한 용량으로 트래픽 옮기기·클러스터 비우기·캐시 수명 늘리기, 후속: 여유 용량·부하 버리기·서킷 브레이커·재시도"},
+  {"n": 7, "title": "OpenAI Status · Elevated errors affecting ChatGPT (2026-07-14 장애 보고서)", "url": "https://status.openai.com/incidents/01KXHH1BJ9BS0FVE2MGEJ9FZ5M/write-up", "kind": "company", "date": "2026-07", "note": "웹 트래픽 경로 설정이 작은 용량 묶음에 트래픽을 몰아 약 40분 장애, 후속: 예상 못 한 이동 조기 감지·단계당 옮길 양 상한·확인 단계와 영향 미리보기"},
+  {"n": 8, "title": "OpenAI Status · Elevated Error Rates (2026-07-23 장애 보고서)", "url": "https://status.openai.com/incidents/01KY7SX5MYJ2BP51X5MXAPYX71/write-up", "kind": "company", "date": "2026-07", "note": "클라우드 업체 정비가 지역 안팎 장비로 번져 경로 삭제 → 지역 간·사설망 끊김, 업체 자동 DDoS 방어가 트래픽을 떨어뜨림, 영향 지역에서 트래픽 빼기, 후속: 다지역 넘기기·자동 트래픽 조종·사설 회선과 업체 한도 용량 계획"},
+  {"n": 9, "title": "OpenAI Status · Elevated error rates (2026-07-25 장애 보고서)", "url": "https://status.openai.com/incidents/01KYCGY017EG43XZS6GFVXA8VH/write-up", "kind": "company", "date": "2026-07", "note": "경로 변경을 담은 설정이 쓰이던 내부 서비스 버전과 맞지 않아 인증 실패, 배포 차단 버그로 같은 설정이 다시 들어가 두 번째 장애, 후속: 설정을 서비스 버전과 대조·배포 차단 강화"},
+  {"n": 10, "title": "OpenAI · Scaling Kubernetes to 7,500 nodes", "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/", "kind": "company", "date": "2021-01-25", "note": "Flannel 에서 클라우드 기본 파드 망으로, iptables 표시로 트래픽 계량"},
+  {"n": 11, "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차", "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade", "kind": "news", "date": "2023"},
+  {"n": 12, "title": "OpenAI 채용 · Software Engineer, Cloud Infrastructure (San Francisco)", "url": "https://openai.com/careers/software-engineer-cloud-infrastructure-san-francisco/", "kind": "posting", "note": "같은 Cloud Infrastructure 조직의 쿠버네티스 플랫폼 공고 — 급여 범위 $230K~$490K 비교(같은 회사 풀이 openai-cloud-infrastructure-k8s-foundations 에서)"},
+  {"n": 13, "title": "Envoy 문서 · Circuit breaking", "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking", "kind": "reference", "note": "연결·대기 요청·요청 기본 1,024, 동시 재시도 기본 3, 업스트림별 통계"},
+  {"n": 14, "title": "Envoy 문서 · Outlier detection", "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier", "kind": "reference"},
+  {"n": 15, "title": "Envoy 문서 · xDS REST and gRPC protocol", "url": "https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol", "kind": "reference"},
+  {"n": 16, "title": "Kubernetes Gateway API", "url": "https://gateway-api.sigs.k8s.io/", "kind": "reference"},
+  {"n": 17, "title": "Kubernetes 문서 · DNS for Services and Pods", "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/", "kind": "reference"},
+  {"n": 18, "title": "Kubernetes 문서 · Network Policies", "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/", "kind": "reference"},
+  {"n": 19, "title": "Cilium 문서 · Introduction to Cilium", "url": "https://docs.cilium.io/en/stable/overview/intro/", "kind": "reference", "note": "eBPF 기반 망·정책·로드밸런싱"},
+  {"n": 20, "title": "AWS 문서 · NAT gateway basics", "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html", "kind": "reference", "note": "목적지 하나당 동시 55,000 연결"},
+  {"n": 21, "title": "AWS 문서 · What is AWS PrivateLink?", "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html", "kind": "reference"},
+  {"n": 22, "title": "Google SRE Book · Load Balancing in the Datacenter", "url": "https://sre.google/sre-book/load-balancing-datacenter/", "kind": "reference"},
+  {"n": 23, "title": "Google SRE Book · Load Balancing at the Frontend", "url": "https://sre.google/sre-book/load-balancing-frontend/", "kind": "reference"},
+  {"n": 24, "title": "Google SRE Book · Handling Overload", "url": "https://sre.google/sre-book/handling-overload/", "kind": "reference", "note": "재시도 예산, 부하 버리기"},
+  {"n": 25, "title": "Google SRE Book · Monitoring Distributed Systems", "url": "https://sre.google/sre-book/monitoring-distributed-systems/", "kind": "reference", "note": "네 가지 신호"},
+  {"n": 26, "title": "Amazon Builders' Library · Timeouts, retries, and backoff with jitter", "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/", "kind": "reference"},
+  {"n": 27, "title": "Google SRE Workbook · Canarying Releases", "url": "https://sre.google/workbook/canarying-releases/", "kind": "reference"},
+  {"n": 28, "title": "Google SRE Book · Being On-Call", "url": "https://sre.google/sre-book/being-on-call/", "kind": "reference"},
+  {"n": 29, "title": "Google SRE Book · Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference"},
+  {"n": 30, "title": "Google SRE Book · Eliminating Toil", "url": "https://sre.google/sre-book/eliminating-toil/", "kind": "reference"},
+  {"n": 31, "title": "Istio 문서 · Security", "url": "https://istio.io/latest/docs/concepts/security/", "kind": "reference", "note": "mTLS·인증·인가"},
+  {"n": 32, "title": "RFC 9293 · Transmission Control Protocol (TCP)", "url": "https://www.rfc-editor.org/rfc/rfc9293", "kind": "reference", "note": "3단계 연결 맺기, TIME-WAIT"},
+  {"n": 33, "title": "RFC 1035 · Domain Names — Implementation and Specification", "url": "https://www.rfc-editor.org/rfc/rfc1035", "kind": "reference", "note": "TTL"},
+  {"n": 34, "title": "RFC 8446 · The Transport Layer Security (TLS) Protocol Version 1.3", "url": "https://www.rfc-editor.org/rfc/rfc8446", "kind": "reference", "note": "전체 악수 1왕복"},
+  {"n": 35, "title": "gRPC 문서 · Performance Best Practices", "url": "https://grpc.io/docs/guides/performance/", "kind": "reference", "note": "채널 재사용, HTTP/2 동시 스트림 한도"},
+  {"n": 36, "title": "Linux 커널 문서 · IP Sysctl (ip_local_port_range)", "url": "https://docs.kernel.org/networking/ip-sysctl.html", "kind": "reference", "note": "기본 출발 포트 범위 32768~60999"},
+  {"n": 37, "title": "Brendan Gregg · The USE Method", "url": "https://www.brendangregg.com/usemethod.html", "kind": "reference"},
+  {"n": 38, "title": "Cloudflare Learning · What is a DDoS attack?", "url": "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/", "kind": "reference"},
+  {"n": 39, "title": "Design Docs at Google", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "kind": "reference"},
+  {"n": 40, "title": "Kubernetes 문서 · Virtual IPs and Service Proxies", "url": "https://kubernetes.io/docs/reference/networking/virtual-ips/", "kind": "reference", "note": "kube-proxy iptables·IPVS·nftables 모드"},
+  {"n": 41, "title": "Google Research · Maglev: A Fast and Reliable Software Network Load Balancer (NSDI 2016)", "url": "https://research.google/pubs/maglev-a-fast-and-reliable-software-network-load-balancer/", "kind": "reference"},
+  {"n": 42, "title": "NGINX 문서 · Using nginx as HTTP load balancer", "url": "https://nginx.org/en/docs/http/load_balancing.html", "kind": "reference"}
+ ],
+ "caveat": "Traffic 팀의 실제 프록시·게이트웨이 구성과 클라우드 배치는 공개되지 않았습니다. 회사 근거는 이 공고와 OpenAI 상태 페이지의 장애 보고서 일곱 건(2024-12~2026-07), 2021 년 쿠버네티스 확장 글이고, 장애 보고서는 이 팀이 맡았다고 밝히지 않았으므로 '이 팀이 지키는 종류의 길에서 난 일'로만 읽어야 합니다. 나머지는 Envoy·쿠버네티스·AWS·RFC 공식 문서와 구글 SRE 책으로 '보통 이런 일'을 보였습니다. 예시의 숫자는 55,000(AWS 공식)을 빼면 모두 가상입니다.",
+ "resources": [
+  {"id": "openai-incidents", "title": "OpenAI 상태 페이지 장애 보고서 (2024-12·2025-06·2026-04·06·07)", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://status.openai.com/history", "why": "DNS·경로 삭제·연결 폭주·트래픽 쏠림·지역 간 망 끊김이 실제로 어떻게 번졌고 무엇을 고치기로 했는지 — 이 공고 거의 모든 줄의 회사 쪽 배경. 지원 전에 먼저 읽는다."},
+  {"id": "k8s-7500", "title": "Scaling Kubernetes to 7,500 nodes", "by": "OpenAI · 2021", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/", "why": "OpenAI 가 파드 망을 어떻게 바꿨는지 — 쿠버네티스 망 깊이 요건의 회사 쪽 배경."},
+  {"id": "network-1pct-ko", "title": "성공과 실패를 결정하는 1%의 네트워크 원리 (2판)", "by": "츠토무 토네 · 이도희 옮김 · 성안당 · 2020", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://www.aladin.co.kr/shop/common/wseriesitem.aspx?SRID=4883", "why": "브라우저에서 서버까지 패킷이 DNS·TCP·IP·라우터를 지나는 순서를 한국어로 — '네트워크 기초' 자격의 바닥."},
+  {"id": "tcpip-illustrated", "title": "TCP/IP Illustrated, Volume 1: The Protocols (2판)", "by": "Kevin R. Fall · W. Richard Stevens · Addison-Wesley · 2011", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.pearson.com/en-us/subject-catalog/p/tcpip-illustrated-volume-1-the-protocols/P200000000162", "why": "TCP 상태·TIME-WAIT·재전송·DNS·NAT 를 패킷 캡처로 — 층별 진단 업무와 기초 자격을 깊게."},
+  {"id": "k8s-inaction-ko", "title": "쿠버네티스 인 액션", "by": "마르코 룩샤 · 강인호 외 옮김 · 에이콘출판 · 2020", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=235962702", "why": "Service·Ingress·DNS·kube-proxy 가 파드에 요청을 닿게 하는 방식 — 쿠버네티스 망 요건."},
+  {"id": "envoy-docs", "title": "Envoy 아키텍처 개요 (circuit breaking·outlier detection·xDS)", "by": "Envoy 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/arch_overview", "why": "프록시가 재시도·서킷 브레이커·이상치 감지·동적 설정을 어떻게 하는지 — 업무②와 Envoy 경험 요건."},
+  {"id": "gateway-api", "title": "Kubernetes Gateway API", "by": "Kubernetes SIG Network", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://gateway-api.sigs.k8s.io/", "why": "클러스터 입구 규칙을 표준 객체로 적는 법 — ingress 업무의 '보통 이런 것'."},
+  {"id": "k8s-netpol", "title": "Network Policies", "by": "Kubernetes 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/", "why": "파드 사이 접근 제한과 나가는 길 막기 — 망 격리·보안 협업 업무."},
+  {"id": "cilium-docs", "title": "Cilium 문서", "by": "Cilium · CNCF", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://docs.cilium.io/en/stable/overview/intro/", "why": "eBPF 로 쿠버네티스 망·정책을 거는 방식 — Cilium 경험 요건."},
+  {"id": "istio-security", "title": "Istio Security 개념", "by": "Istio 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://istio.io/latest/docs/concepts/security/", "why": "서비스 간 mTLS·인가를 메시가 대신 거는 방식 — '안전한 서비스 통신' 업무."},
+  {"id": "aws-vpc-docs", "title": "NAT gateway basics · AWS PrivateLink", "by": "AWS 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html", "why": "NAT 연결 한도와 사설 연결 — 클라우드 망 업무와 연결 고갈 진단."},
+  {"id": "sre-lb", "title": "Load Balancing at the Frontend · in the Datacenter (SRE Book 19·20장)", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/load-balancing-datacenter/", "why": "전역 라우팅과 데이터센터 안 로드밸런싱 정책 — 업무② 와 로드밸런싱 깊이 요건."},
+  {"id": "aws-retries", "title": "Timeouts, retries, and backoff with jitter", "by": "Amazon Builders' Library", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/", "why": "재시도 증폭을 막는 법 — '안전한 기본값' 업무와 2026-04 장애 같은 재시도 폭풍."},
+  {"id": "sre-book-ko", "title": "사이트 신뢰성 엔지니어링", "by": "베이어 외 · 장현희 옮김 · 제이펍 · 2018", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=129407308", "why": "과부하·연쇄 장애·당번·사후 검토 장 — 당번 업무와 관측 도구 업무."},
+  {"id": "sre-canary", "title": "The Site Reliability Workbook · Canarying Releases", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/workbook/canarying-releases/", "why": "일부에 먼저 내고 지표로 판정 — '신중한 운영 배포'."},
+  {"id": "grpc-perf", "title": "gRPC Performance Best Practices", "by": "gRPC 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://grpc.io/docs/guides/performance/", "why": "채널 재사용·동시 스트림 한도 — HTTP/gRPC 가 성능에 주는 영향."},
+  {"id": "use-method", "title": "The USE Method", "by": "Brendan Gregg", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.brendangregg.com/usemethod.html", "why": "자원마다 사용률·포화·오류를 빠짐없이 보는 점검표 — 처음 보는 장애를 증거로 좁히는 자격."},
+  {"id": "http-basic", "title": "모든 개발자를 위한 HTTP 웹 기본 지식", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/http-basic", "why": "와이어에 오간 요청·응답 원문으로 HTTP 를 읽는 연습 — L7 경로를 이해하는 첫걸음."},
+  {"id": "java-io", "title": "실전 자바 — I/O, 네트워크, 리플렉션", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/java-io", "why": "소켓에 오간 원문과 타임아웃을 직접 짜 보는 장 — 운영 코드로 네트워크 문제를 다루는 연습(언어는 다르지만 개념이 같다)."},
+  {"id": "design-docs", "title": "Design Docs at Google", "by": "Malte Ubl", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "why": "대안과 맞바꿈을 글로 — 설계부터 운영까지 맡고 팀 사이에 설명하는 자격."}
+ ],
+ "study_path": [
+  {"title": "패킷 한 개를 끝까지 따라가기", "time": "2~3주", "goal": "요청 하나가 DNS → TCP → TLS → HTTP 를 거쳐 서버에 닿는 순서를 패킷 캡처로 설명한다.", "resources": ["network-1pct-ko", "http-basic", "tcpip-illustrated"], "task": "로컬에 HTTPS 서버를 띄우고 curl 한 번을 tcpdump·Wireshark 로 잡아 DNS 질의·3단계 악수·TLS 악수·요청·FIN 을 표로 정리한다. 연결 재사용을 켜고 끈 두 경우의 왕복 수를 비교한다."},
+  {"title": "쿠버네티스 안의 길", "time": "2주", "goal": "Service·DNS·kube-proxy·NetworkPolicy 가 파드 사이 요청을 어떻게 잇고 막는지 안다.", "resources": ["k8s-inaction-ko", "k8s-netpol", "gateway-api"], "task": "kind 클러스터에 가상 서비스 셋을 올리고 Gateway API 로 입구를 만든 뒤, NetworkPolicy 로 'A→B 만 허용'을 걸어 막힌 요청의 증상을 기록한다. CoreDNS 를 0 으로 줄였을 때 무엇이 먼저 실패하는지도 잰다."},
+  {"title": "프록시로 장애 다루기", "time": "2~3주", "goal": "Envoy 의 재시도·서킷 브레이커·이상치 감지 값을 바꿔 장애가 번지는 모양을 바꾼다.", "resources": ["envoy-docs", "aws-retries", "sre-lb"], "task": "Envoy 뒤에 가상 서버 다섯 대를 두고 한 대만 50% 오류를 내게 한 뒤, 이상치 감지 없음/있음, 재시도 0·3회를 바꿔 가며 클라이언트 오류율과 뒤쪽 요청 수를 표로 남긴다."},
+  {"title": "나가는 길과 보안", "time": "1~2주", "goal": "NAT·egress 제한·mTLS 가 연결 수와 실패에 주는 영향을 설명한다.", "resources": ["aws-vpc-docs", "istio-security", "cilium-docs"], "task": "출발 포트 범위를 좁힌 컨테이너에서 짧은 연결을 쏟아 포트 고갈을 재현하고, 연결 풀로 고친 전후의 오류 수를 비교한다. Istio 를 깔아 mTLS 를 켠 뒤 평문 요청이 막히는 것을 확인한다."},
+  {"title": "장애 보고서로 설계 문서 쓰기", "time": "1~2주", "goal": "실제 장애를 읽고 내 도구에 막을 장치를 설계한다.", "resources": ["openai-incidents", "sre-canary", "sre-book-ko", "design-docs"], "task": "OpenAI 2026-07-14 장애(트래픽 쏠림)를 골라, '경로 변경 전 영향 미리보기 + 단계당 이동 상한 + 쏠림 경보'를 넣은 가상 트래픽 제어부의 2쪽 설계 문서와 작은 시뮬레이터를 만든다."}
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $266K ~ $445K + 주식**이 적혀 있다 — 같은 Cloud Infrastructure 조직의 쿠버네티스 플랫폼 공고($230K~$490K)보다 하한은 높고 상한은 낮다",
+  "rows": [
+   {"label": "공고 표기 기본급 (하한)", "value": "연 $266,000", "amount": 38836, "basis": "공고 · 2026년", "note": "OpenAI 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"},
+   {"label": "공고 표기 기본급 (상한)", "value": "연 $445,000", "amount": 64970, "basis": "공고 · 2026년", "note": "같은 공고의 범위 상한. 주식(equity)·성과 보너스는 금액 없이 따로 적었다 [1]"},
+   {"label": "같은 조직 Cloud Infrastructure(쿠버네티스 플랫폼) 공고", "value": "연 $230,000 ~ $490,000", "basis": "공고 · 2026년", "peer": true, "note": "Cloud Infrastructure 의 다른 인프라 개발 공고 [12]"}
+  ],
+  "how": "공고는 기본급이 근무 지역 시장·지식·기술·경력에 따라 달라진다고 적었다 [1]. 샌프란시스코와 시애틀 중 어디서 일하느냐에 따라 같은 범위 안에서 달라질 수 있다 {추론}. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "건강", "detail": "직원·가족 의료·치과·안과 보험, 회사가 건강저축계좌(HSA)에 돈을 넣어 줌, 정신 건강·웰니스 지원"},
+   {"name": "세전 계좌", "detail": "의료·부양가족 돌봄 FSA, 통근 계좌"},
+   {"name": "퇴직", "detail": "401(k) 회사 매칭"},
+   {"name": "출산·육아 휴가", "detail": "출산한 부모 최대 24주, 그 밖의 부모 최대 20주 유급 — 의료·간병 휴가 최대 8주 유급"},
+   {"name": "휴가", "detail": "정규직(exempt)은 자율 휴가, 시급직은 연 15일까지 — 유급 공휴일 13일 이상과 회사 전체 휴무 몇 차례, 유급 병가"},
+   {"name": "보험", "detail": "회사가 내는 기본 생명·장애 보험"},
+   {"name": "성장", "detail": "연간 학습·성장 지원금"},
+   {"name": "식사", "detail": "사무실 매일 식사와 배달 식사 지원금(대상자)"},
+   {"name": "이주", "detail": "대상 직원에게 이주 지원"}
+  ],
+  "note": "이 공고 페이지(2026-12)에 적힌 미국 직원 복지 목록이다 [1]. 금액이 적힌 항목은 없다. 기부 매칭·웰니스 지원금 같은 항목은 '있을 수 있다'로만 적혀 있어 뺐다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이) — 시애틀 근무도 가능",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고는 이 자리가 샌프란시스코 또는 시애틀 근무라고 적었다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥을 빌렸다는 보도의 주소이고 [11], 이 팀 자리가 이 건물인지와 시애틀 사무실 주소는 공고에 없다 {추론}."
+ }
+}
