@@ -1,0 +1,1007 @@
+{
+ "id": "spacex-starlink-satellite-antenna-embedded",
+ "company": "SpaceX",
+ "role": "임베디드 소프트웨어 엔지니어 — 위성 안테나(Starlink)",
+ "team": "Starlink · Antenna Software · 레드먼드(워싱턴)",
+ "jobs": [
+  "ats-greenhouse:spacex:8925605002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starlink 위성의 **위상배열 안테나**(작은 안테나 수백~수천 개의 위상을 바꿔 전파 방향을 트는 안테나)를 움직이는 자체 **모뎀·빔포머 칩**의 임베디드 소프트웨어를 쓰고, 그 안테나를 **무반향실에서 재고 공장에서 시험하고 궤도 위 성능을 분석하는 도구**까지 만듭니다.[1]",
+  "env": "공고는 칩 안 마이크로컨트롤러 코드부터 무반향실(전파가 벽에 반사되지 않게 만든 방) 측정, 한 달에 수백 개 위상배열을 만드는 공장의 RF 시험, 수천 기 위성의 궤도 위 성능 분석까지 '스택 모든 층'을 맡는다고 적었습니다.[1] RF 경험은 필수가 아니라고 밝혔고, 근무지는 레드먼드, 급여는 Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000, ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][22]",
+  "oneline": "같은 칩 쪽이라도 RF 실리콘 드라이버 자리보다 **안테나 측정·생산 시험·궤도 데이터 분석** 쪽 폭이 넓은 자리. 임베디드 C/C++/Rust 1년이면 문턱은 넘고, 전파 기초는 들어가서 배워도 된다고 공고가 말합니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop embedded software for custom modem and beamformer silicon ASICs that form the foundation of Starlink’s phased array antennas",
+   "short": "위상배열 안테나의 바탕인 자체 모뎀·빔포머 칩 안에서 도는 임베디드 소프트웨어를 쓰는 일.",
+   "why": "공고는 이 팀이 맞춤 빔포밍 ASIC 안의 마이크로컨트롤러에서 도는 소프트웨어를 맡는다고 적었습니다.[1] 같은 회사 실리콘 조직 공고도 디지털 빔포머·모뎀용 자체 ASIC·RFIC 를 만든다고 밝혀, 칩을 사 오지 않고 직접 설계한다는 것을 보여 줍니다.[27] 팰로앨토 실리콘 조직에는 Starlink 차세대 ASIC 의 신호 처리를 맡는 자리도 따로 있습니다.[26]",
+   "actually": {
+    "intro": "SpaceX 칩의 내부 구조는 공개되지 않았습니다. 공개된 빔포머 칩과 바깥 연구자의 신호 분석으로 '보통 이런 것'을 보입니다.",
+    "items": [
+     "**빔포머** — 안테나 소자마다 위상·이득을 정해 빔 방향을 만든다. 공개된 빔포머 칩은 이 값을 SPI 레지스터로 받고, 미리 저장한 빔 설정을 번호로 불러온다.[12][13]",
+     "**모뎀** — 전파를 데이터 비트로 바꾸고 되돌리는 칩. 바깥 연구진은 Starlink Ku 대역 내려받기 신호가 OFDM(데이터를 여러 좁은 주파수에 나눠 싣는 방식)이고 채널 폭이 240 MHz 라고 분석했다.[11]",
+     "**칩 안 마이크로컨트롤러** — 큰 계산은 하드웨어 회로가 하고, 작은 CPU 가 설정·상태 감시·보정값 적용을 맡는 구조가 흔하다. {추론}",
+     "**언어** — Starlink 소프트웨어는 대부분 C++ 이라고 회사 엔지니어가 말했고,[3] 공고는 C·C++·Rust 를 같이 적었다.[1]"
+    ]
+   },
+   "how_far": "칩 회로는 실리콘 팀이 설계합니다. 이 자리는 **칩이 켜진 뒤 그 위에서 도는 펌웨어와, 상위 비행 소프트웨어가 부르는 접점**을 맡습니다. 칩에 처음 전원을 넣는 일·드라이버 라이브러리는 같은 회사 RF 실리콘 소프트웨어 공고와 겹치고,[8] 같은 레드먼드 OS/플랫폼 공고는 위성 자체 SoC 위의 운영체제 층을 따로 맡습니다.[2] {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    8,
+    26,
+    11,
+    12,
+    13,
+    27
+   ],
+   "study": [
+    "adi-adar1000",
+    "adi-phased",
+    "humphreys-ku",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Write flight-critical software to ensure intended operation of the antenna throughout the lifecycle of the satellite",
+   "short": "위성이 궤도에 있는 몇 년 내내 안테나가 뜻대로 돌도록, 틀리면 안 되는 비행 소프트웨어를 쓰는 일.",
+   "why": "안테나가 멈추면 그 위성은 통신 위성 노릇을 못 합니다. 회사 엔지니어는 궤도에서 방사선이 비트를 뒤집는 일이 실제로 있고, 소프트웨어가 그런 손상에 대비해야 한다고 설명했습니다.[3]",
+   "actually": {
+    "items": [
+     "**비트 뒤집힘 대비** — 우주 방사선 입자 하나가 메모리 비트를 바꾸는 현상(SEU)이 있다.[28] 저장한 설정에 검사 값(CRC)을 붙여 쓰기 전에 확인하고, 어긋나면 예비 사본에서 다시 읽는다(아래 예). {추론}",
+     "**메모리는 처음에만** — 회사 엔지니어는 메모리를 시작할 때 다 잡아 두고, 남겨야 할 상태는 정해진 메모리 영역에 둔다고 했다.[3]",
+     "**조금씩 배포** — 새 판은 궤도의 몇 기에 먼저 올려 보고, 문제가 있으면 되돌리고, 괜찮으면 기하급수로 넓힌다.[3]",
+     "**수명 내내** — 온도·노화로 칩 특성이 바뀌면 보정값을 다시 맞추는 경로도 소프트웨어 몫이다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "빔 설정 표에 CRC 를 붙여 비트 뒤집힘 잡기 (직접 돌린 출력)",
+     "body": "가상의 64바이트 빔 표에서 비트 하나를 일부러 뒤집었습니다. 저장해 둔 CRC 와 달라 그 표를 쓰지 않습니다. 실제 위성의 방식은 공개되지 않았습니다.",
+     "lang": "python",
+     "code": "import zlib\ntable = bytes(range(0, 128, 2))                  # 가상의 빔 설정 64바이트\nstored = zlib.crc32(table)\nflipped = bytearray(table); flipped[17] ^= 0x04  # 비트 하나가 뒤집혔다고 가정\nfor name, t in ((\"원본\", table), (\"뒤집힘\", bytes(flipped))):\n    ok = zlib.crc32(t) == stored\n    print(f\"{name}: crc={zlib.crc32(t):08x} -> {'사용' if ok else '거부, 예비 사본에서 다시 읽기'}\")\n# 원본: crc=be8a3842 -> 사용\n# 뒤집힘: crc=c01f1397 -> 거부, 예비 사본에서 다시 읽기"
+    }
+   ],
+   "how_far": "'flight-critical' 은 궤도에서 고칠 손이 없다는 뜻입니다. 최소선은 **잘못된 입력·손상된 메모리에도 안테나를 안전한 상태로 두는 코드, 되돌릴 수 있는 배포, 그것을 증명하는 시험**입니다. {추론}",
+   "refs": [
+    3,
+    28
+   ],
+   "study": [
+    "so-isp",
+    "making-embedded",
+    "grenning-tdd"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with phased array antenna engineers to build and implement new techniques to measure antennas as part of our CI/CD process",
+   "short": "안테나 엔지니어와 함께 안테나 측정을 코드 배포 흐름(CI/CD)에 넣어, 바꿀 때마다 전파 성능이 자동으로 재지게 하는 일.",
+   "why": "SpaceX 는 소프트웨어를 실제 하드웨어를 물린 시험대에서 매번 돌려 검증한다고 설명했고,[4] 위성을 무반향실에 넣어 지상국과의 통신을 시험한다고도 했습니다.[3] 안테나 펌웨어를 바꾸면 '빔이 여전히 제대로 나가나'를 측정으로 확인해야 합니다.",
+   "actually": {
+    "items": [
+     "**무반향실** — 벽이 전파를 흡수해 반사 없이 안테나 방사 패턴을 잰다. 측정 거리·장비·절차는 IEEE 149-2021 권고가 정리한다.[15]",
+     "**원거리장 거리** — 안테나 크기 D, 파장 λ 일 때 보통 2D²/λ 보다 멀어야 '먼 곳 패턴'이 된다. 큰 배열은 이 거리가 길어 가까이서 재고 계산으로 바꾸는 근접장 측정을 쓴다(아래 예).[14]",
+     "**CI 에 넣기** — 커밋마다 시험대 위 배열에 빔 몇 개를 걸고 이득·방향·옆 로브를 재서 기준과 비교, 벗어나면 병합을 막는다. {추론}",
+     "**장비 부리기** — 계측기는 SCPI 명령을 PyVISA 같은 라이브러리로 보내 자동화한다.[18][19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "원거리장 거리 2D²/λ — 주파수·크기별 (직접 돌린 출력)",
+     "body": "같은 50cm 배열도 20 GHz 에서는 33 m 넘게 떨어져야 합니다. 그래서 큰 배열은 근접장 측정으로 재고 패턴을 계산합니다.[14]",
+     "lang": "python",
+     "code": "c = 299_792_458\nfor f_ghz in (10, 12, 20):\n    lam = c / (f_ghz * 1e9)\n    for D in (0.1, 0.5):\n        print(f\"{f_ghz}GHz D={D}m  λ={lam*1000:.1f}mm  원거리장 ≥ {2*D*D/lam:.1f} m\")\n# 10GHz D=0.1m  λ=30.0mm  원거리장 ≥ 0.7 m\n# 10GHz D=0.5m  λ=30.0mm  원거리장 ≥ 16.7 m\n# 12GHz D=0.1m  λ=25.0mm  원거리장 ≥ 0.8 m\n# 12GHz D=0.5m  λ=25.0mm  원거리장 ≥ 20.0 m\n# 20GHz D=0.1m  λ=15.0mm  원거리장 ≥ 1.3 m\n# 20GHz D=0.5m  λ=15.0mm  원거리장 ≥ 33.4 m"
+    }
+   ],
+   "how_far": "측정 원리와 기준은 안테나 엔지니어가 정합니다. 이 자리는 **그 측정을 사람 손 없이 반복되게 만들고, 결과를 판정해 CI 에 묶는** 사람입니다. {추론}",
+   "refs": [
+    3,
+    4,
+    14,
+    15,
+    18,
+    19
+   ],
+   "study": [
+    "ieee149",
+    "so-testing",
+    "pyvisa",
+    "adi-phased"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Analyze on-orbit performance data and investigate methods to improve performance and debug issues",
+   "short": "궤도 위 위성들이 보내온 성능 데이터를 분석해 약해진 안테나를 찾고 성능을 끌어올리는 일.",
+   "why": "공고는 수백만 사용자에게 서비스하는 수천 기 위성의 궤도 위 성능을 분석하는 도구를 만든다고 적었습니다.[1] SpaceX 소프트웨어 매니저는 Starlink 텔레메트리(위성이 보내는 상태 데이터)를 모으는 자체 저장소를 소개했습니다.[6] 같은 레드먼드 선임 안테나 공고도 현장 운용 RF 성능 데이터 분석을 업무로 둡니다.[7]",
+   "actually": {
+    "items": [
+     "**함대 비교** — 위성마다 신호 대 잡음비(SNR)·전력 같은 지표의 중앙값을 내고, 함대 전체보다 눈에 띄게 낮은 위성을 골라낸다(아래 예). {추론}",
+     "**원인 가르기** — 한 위성만 낮으면 하드웨어, 같은 소프트웨어 판을 받은 위성들이 같이 낮으면 펌웨어를 의심한다. 회사가 몇 기 먼저 배포하는 이유와 이어진다.[3] {추론}",
+     "**개선** — 보정값·빔 설정을 바꿔 몇 기에서 시험하고 지표가 오르면 넓힌다.[3] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가상 함대 50기에서 SNR 이 3dB 넘게 낮은 위성 찾기 (직접 돌린 출력)",
+     "body": "가짜 데이터입니다. sat-017 만 4dB 낮게 만들어 두었고, 위성별 중앙값을 함대 중앙값과 견줘 찾았습니다.",
+     "lang": "python",
+     "code": "import random, statistics as st\nrandom.seed(3)\nsats = {f\"sat-{i:03d}\": [random.gauss(12, 1.5) for _ in range(200)] for i in range(50)}\nsats[\"sat-017\"] = [x - 4 for x in sats[\"sat-017\"]]   # 한 위성 안테나가 약해졌다고 가정\nmed = {k: st.median(v) for k, v in sats.items()}\nfleet = st.median(med.values())\nbad = sorted((k, round(v, 2)) for k, v in med.items() if v < fleet - 3)\nprint(f\"함대 중앙값 {fleet:.2f} dB, 의심 위성 {bad}\")\n# 함대 중앙값 11.97 dB, 의심 위성 [('sat-017', 8.18)]"
+    }
+   ],
+   "how_far": "운영팀이 경보를 받고, 이 자리는 **안테나 관점의 지표를 정하고 분석 도구를 만들어 원인을 좁히는** 쪽입니다. 파이썬·SQL 로 큰 데이터를 다루는 힘이 쓰입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    6,
+    7
+   ],
+   "study": [
+    "so-sw-blog",
+    "jump2py"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive production RF test features to verify hardware in the factory while maintaining a rapid rate of production",
+   "short": "공장에서 위상배열마다 RF 시험을 돌려 불량을 거르되, 생산 속도를 늦추지 않게 시험 기능을 만드는 일.",
+   "why": "공고는 한 달에 위상배열 수백 개를 만드는 데 필요한 RF 시험을 정의한다고 적었습니다.[1] 회사 엔지니어는 소프트웨어 개발자가 제조 현장에서 일하고, 생산 라인에서 나온 위성으로 소프트웨어를 시험한다고 말했습니다.[3]",
+   "actually": {
+    "items": [
+     "**소자별 측정** — 배열의 소자마다 이득·위상을 재서 죽은 소자를 찾는다. {추론}",
+     "**보정** — 제조 편차로 소자마다 위상이 조금씩 다르다. 잰 값의 반대만큼 보정 코드를 넣으면 정면 이득이 이상값에 가까워진다(아래 예). 공개 빔포머 칩의 위상 단위는 약 2.8°다.[12]",
+     "**판정과 기록** — 합격 기준을 넘는지 자동 판정하고 결과를 일련번호와 함께 남긴다. 같은 회사 시험 자동화 공고가 합격 판정을 업무로 적었다.[10]",
+     "**속도** — 시험 하나 몇 초가 한 달 수백 개에 곱해진다. 측정 순서·장비 설정 횟수를 줄이는 것이 기능이다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "소자 16개 배열: 죽은 소자 찾기 + 7비트 위상 보정 (직접 돌린 출력)",
+     "body": "가짜 측정값입니다. 소자마다 ±90° 위상 편차와 11번 소자 고장을 넣었습니다. 보정 뒤 정면 이득이 20.89 → 23.39 dB 로 이상값(살아 있는 15개 = 23.52 dB)에 다가갑니다.",
+     "lang": "python",
+     "code": "import random, cmath, math\nrandom.seed(7)\nN = 16\nphase_err = [random.uniform(-90, 90) for _ in range(N)]   # 제조 편차(도)\ngain_db = [random.gauss(0, 0.5) for _ in range(N)]\ngain_db[11] = -30.0                                         # 죽은 소자 하나\nmeas = [10**(g/20) * cmath.exp(1j*math.radians(p)) for g, p in zip(gain_db, phase_err)]\ndead = [i for i, m in enumerate(meas) if 20*math.log10(abs(m)) < -10]\nSTEP = 360 / 128\ncorr = [round(-math.degrees(cmath.phase(m)) / STEP) % 128 for m in meas]  # 7비트 보정 코드\n\ndef boresight(phases):\n    s = sum(m * cmath.exp(1j*math.radians(p))\n            for i, (m, p) in enumerate(zip(meas, phases)) if i not in dead)\n    return 20*math.log10(abs(s))\n\nprint(\"죽은 소자:\", dead)\nprint(f\"보정 전 {boresight([0]*N):.2f} dB, 보정 후 {boresight([k*STEP for k in corr]):.2f} dB, \"\n      f\"이상값 {20*math.log10(N-len(dead)):.2f} dB\")\n# 죽은 소자: [11]\n# 보정 전 20.89 dB, 보정 후 23.39 dB, 이상값 23.52 dB"
+    }
+   ],
+   "how_far": "공장 장비 배치는 생산·시험 엔지니어와 같이 정하고, 이 자리는 **시험 순서·판정 코드·보정값 굽기**를 맡습니다. 생산 수량을 지키는 것이 조건으로 붙어 있어 정확도만큼 시험 시간도 성과입니다.[1] {추론}",
+   "refs": [
+    1,
+    3,
+    10,
+    12
+   ],
+   "study": [
+    "adi-phased",
+    "adi-adar1000",
+    "pyvisa",
+    "skrf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and build automated measurement systems to characterize phased arrays radiating at 10-20GHz",
+   "short": "10~20 GHz 로 전파를 내는 위상배열의 특성을 사람 손 없이 재는 측정 시스템을 설계하고 만드는 일.",
+   "why": "Starlink 위성은 Ku 위상배열과 Ka 대역 안테나를 함께 싣고,[5] 바깥 연구진은 Ku 내려받기가 10.7~12.7 GHz 라고 분석했습니다.[11] 공고의 10~20 GHz 는 이 대역들을 덮는 범위로 보입니다. {추론}",
+   "actually": {
+    "items": [
+     "**무엇을 재나** — 빔 방향별 이득, 빔 폭, 옆 로브, 빔이 엉뚱한 곳에 생기는 그레이팅 로브(소자 간격이 너무 넓을 때).[13]",
+     "**장비 셋** — 신호 발생기가 시험 신호를 만들고, 네트워크 분석기가 들어간 것과 나온 것의 비(S 파라미터)를 재고, 스펙트럼 분석기가 주파수별 전력을 본다.[16][17]",
+     "**자동화 뼈대** — 위치기(안테나를 돌리는 받침)를 각도마다 옮기고 → 장비에 SCPI 명령 → 값 저장 → 패턴 그리기. 장비 연결은 PyVISA, S 파라미터 파일(.s2p) 처리는 scikit-rf 같은 공개 도구가 있다.[18][19][20]",
+     "**측정 방식** — 원거리장·근접장·간이 거리 등 시험장 설계와 장비 요구는 IEEE 149-2021 이 다룬다.[15]"
+    ]
+   },
+   "how_far": "측정 원리(어떤 시험장을 쓸지)는 안테나 엔지니어와 정하고, 이 자리는 **장비·위치기·칩 설정을 한 프로그램으로 묶어 밤새 돌아가는 측정**을 만듭니다. 고주파 회로 설계까지는 요구하지 않습니다. {추론}",
+   "refs": [
+    5,
+    11,
+    13,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "ieee149",
+    "keysight-vna",
+    "keysight-sa",
+    "pyvisa",
+    "skrf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide software engineering expertise and mission-critical support to the broader Payload Engineering organization",
+   "short": "위성 탑재체(통신 장비) 조직 전체에 소프트웨어 전문성을 빌려주고, 급한 문제가 나면 같이 붙는 일.",
+   "why": "안테나 팀 밖의 탑재체 엔지니어들도 칩·측정·데이터 도구를 씁니다. 공고는 이 팀이 스택의 모든 층에서 기능을 끌고 간다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**도구 나눠 주기** — 측정·분석 라이브러리를 다른 팀이 쓰게 문서와 예제를 붙인다. {추론}",
+     "**급한 지원** — 발사 직후 위성이 이상하면 안테나 쪽 로그를 같이 읽는다. 공고의 '임무에 결정적인 기한' 근무 조건과 이어진다.[1] {추론}"
+    ]
+   },
+   "how_far": "'mission-critical support' 는 당번처럼 정해진 일이라기보다 문제가 생기면 그 분야를 아는 사람으로 불려 가는 일입니다. 얼마나 자주인지는 공고에 없어 면접에서 물어볼 만합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, computer engineering, or electrical engineering",
+   "short": "컴퓨터과학·컴퓨터공학·전기전자공학 학사가 필요하다.",
+   "why": "칩 펌웨어(컴퓨터공학)와 안테나 측정(전기전자) 양쪽에 걸친 자리라 세 전공을 열어 두었습니다.[1]",
+   "how_far": "기본 요건이라 학위는 필요합니다. 같은 회사 RF 실리콘 소프트웨어 공고는 수학·물리까지 넓혔지만 이 공고는 세 전공만 적었습니다.[1][8]",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of programming experience in embedded C or C++ or Rust (internships, collegiate clubs, and project work can apply)",
+   "short": "임베디드 C·C++·Rust 중 하나로 1년 이상 — 인턴·대학 동아리·프로젝트도 쳐 준다.",
+   "why": "업무 첫 줄이 칩 안 마이크로컨트롤러 코드라서 하드웨어 가까운 언어가 필요합니다.[1] Starlink 는 거의 C++ 로 쓴다고 회사 엔지니어가 말했습니다.[3]",
+   "level": {
+    "basic": "포인터·비트 연산·구조체 · 고정 폭 정수(uint32_t) · 인터럽트가 무엇인지",
+    "work": "volatile·메모리 맵 레지스터 · 동적 할당 없이 짜기 · 호스트에서 단위 시험 · Rust 라면 no_std 와 embedded-hal",
+    "team": "칩 펌웨어 + 측정 자동화(파이썬) 두 쪽 · 비트 뒤집힘·되돌림을 고려한 설계"
+   },
+   "how_far": "학생 위성·로켓·드론 동아리의 펌웨어, 마이크로컨트롤러로 센서를 읽은 프로젝트면 '1년'에 들어갑니다(공고가 동아리·프로젝트를 인정한다).[1] 세 언어 중 하나면 되지만 측정·분석 업무에는 파이썬도 쓰게 됩니다. {추론} 임베디드 C 설계·디버깅은 입문서 한 권으로,[29] Rust 쪽은 공식 입문서로 시작할 수 있습니다.[30]",
+   "refs": [
+    1,
+    3,
+    29,
+    30
+   ],
+   "study": [
+    "making-embedded",
+    "modoocode",
+    "rust-embedded",
+    "grenning-tdd"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+   "short": "발사·생산 같은 중요한 기한 앞에서는 야근·주말 근무를 해야 한다는 조건.",
+   "why": "위성 발사 일정과 공장 생산 속도는 미룰 수 없어 SpaceX 공고 대부분에 이 문장이 들어갑니다.[1][8]",
+   "how_far": "'필요할 때'라는 조건입니다. 얼마나 자주인지는 공고에 없어 면접에서 물어볼 만합니다. {추론}",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다.",
+   "why": "우주 기술 자료는 미국 무기 수출 규제(ITAR) 대상이라, 미국 안에서 외국인에게 보여 주는 것도 수출로 칩니다.[22]",
+   "how_far": "한국 국적만 있으면 국무부 허가를 받지 않는 한 지원이 어렵습니다. 공고 문구상 허가 가능성은 열려 있지만 회사가 대신 받아 주는지는 적혀 있지 않습니다. {추론}",
+   "refs": [
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+   "why": "미국 연방 계약 회사가 공고에 붙이는 평등 고용 문구입니다. 자격 요건이 아닙니다.[23]",
+   "refs": [
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+   "why": "미국 연방 계약 회사는 참전 군인·장애인 고용 계획을 두게 되어 있어 공고에 연락처를 붙입니다.[23]",
+   "refs": [
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience and understanding of RF fundamentals and/or communications theory",
+   "short": "전파의 기초(주파수·위상·dB·이득)나 통신 이론(변조·잡음·OFDM)을 알면 좋다.",
+   "why": "공고는 RF 경험이 필수는 아니라고 밝히면서도 우대사항에 넣었습니다.[1] 모뎀 칩 펌웨어와 안테나 측정 모두 '이 값이 전파에 무엇을 하나'를 알아야 디버깅이 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "**RF 기초** — 데시벨(dB), 이득, 임피던스 정합, S 파라미터(들어간 신호 대비 반사·통과 비율).[16]",
+     "**위상배열** — 소자 사이 위상차로 빔이 기우는 원리, 소자 간격과 그레이팅 로브.[13]",
+     "**통신 이론** — 변조(QAM 등), 잡음과 SNR, OFDM. Starlink 내려받기를 분석한 공개 논문이 실제 신호 구조를 보여 준다.[11]"
+    ]
+   },
+   "how_far": "RF 회로를 설계할 수준이 아니라 **데이터시트와 측정 결과를 읽고 '이 숫자가 왜 나빠졌나'를 말할 수 있는** 수준입니다. 같은 회사 RF 소프트웨어 공고는 RF 경력을 기본 요건으로 두지만 이 공고는 우대로만 둡니다.[1][9]",
+   "refs": [
+    1,
+    9,
+    11,
+    13,
+    16
+   ],
+   "study": [
+    "adi-phased",
+    "humphreys-ku",
+    "pozar",
+    "keysight-vna"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with radio-related lab measurement equipment and techniques such as spectrum analyzers, network analyzers, and signal generators.",
+   "short": "스펙트럼 분석기·네트워크 분석기·신호 발생기를 써 보고 무엇을 재는지 알면 좋다.",
+   "why": "업무의 무반향실 측정·공장 RF 시험·10~20 GHz 자동 측정이 모두 이 장비들을 프로그램으로 부리는 일입니다.[1]",
+   "actually": {
+    "items": [
+     "**스펙트럼 분석기** — 주파수별 전력. 분해능 대역폭(RBW)을 좁히면 잡음 바닥이 내려가지만 훑는 시간이 길어진다.[17]",
+     "**네트워크 분석기(VNA)** — 들어간 신호 대비 반사(S11)·통과(S21)를 주파수별로 잰다. 재기 전에 케이블 끝에서 보정(캘리브레이션)을 한다.[16]",
+     "**신호 발생기** — 정해진 주파수·전력의 시험 신호를 만든다. 수신 경로 시험의 입력이다. {추론}",
+     "**프로그램으로 부리기** — 세 장비 모두 SCPI 명령을 받고, 파이썬은 PyVISA 로 보낸다.[18][19]"
+    ]
+   },
+   "how_far": "장비 앞에 앉아 손으로 재 본 경험이 있으면 좋고, 없으면 **응용 노트로 원리를 익히고 SCPI 자동화 코드를 읽을 수 있는** 수준부터 시작합니다. {추론}",
+   "refs": [
+    1,
+    16,
+    17,
+    18,
+    19
+   ],
+   "study": [
+    "keysight-sa",
+    "keysight-vna",
+    "pyvisa",
+    "skrf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with phased array antenna systems",
+   "short": "위상배열 안테나를 다뤄 본 경험 — 학교 연구실·동아리 수준이라도 말할 거리가 된다.",
+   "why": "이 팀이 만드는 모든 것이 위상배열을 켜고, 재고, 운용하는 일입니다.[1] Starlink 위성마다 Ku 위상배열 안테나가 여러 개 실립니다.[5]",
+   "actually": {
+    "items": [
+     "**빔 조향** — 반파장 간격이면 소자 사이 위상차 = 180° × sin(각도).[13]",
+     "**보정** — 소자마다 다른 위상·이득 편차를 재서 맞춘다(업무⑤ 예).",
+     "**칩으로 옮기기** — 계산한 위상을 칩이 받는 단위로 반올림해 레지스터에 쓴다. 공개 빔포머 칩은 위상 7비트(약 2.8°)다.[12]"
+    ]
+   },
+   "how_far": "직접 만들어 본 경험이 없어도 **작은 배열을 계산으로 흉내 내고(파이썬), 공개 평가 보드 문서를 읽어 설정 순서를 설명할 수 있으면** 면접에서 이야기가 됩니다. {추론}",
+   "refs": [
+    1,
+    5,
+    12,
+    13
+   ],
+   "study": [
+    "adi-phased",
+    "adi-adar1000",
+    "mailloux"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work in a fast-paced, autonomously driven, and demanding start-up atmosphere",
+   "short": "빠르게 돌고, 스스로 일을 찾아야 하고, 요구가 높은 스타트업 같은 분위기에서 버티는 힘.",
+   "why": "회사 엔지니어는 대략 매주 궤도의 위성에 새 판을 내보낸다고 설명했고,[3] 공고는 한 달 수백 개 생산 속도를 조건으로 붙였습니다.[1]",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication skills",
+   "short": "칩 설계자·안테나 엔지니어·운영팀에 '무엇이 안 되고 왜인지'를 글과 말로 정확히 전하는 힘.",
+   "why": "공고는 이 자리를 분야가 섞인 문제를 파고드는 자리로 소개하고, 안테나 엔지니어와 협업하며 탑재체 조직 전체를 지원한다고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "임베디드 코드와 측정 장비·데이터 분석을 오가는 게 즐거운 사람[1]",
+   "RF 를 몰라도 깊이 파고들 의지가 있는 사람 — 공고가 RF 경험을 필수로 두지 않는다[1]",
+   "자기 코드가 공장과 궤도에서 숫자로 평가받는 걸 좋아하는 사람[1][3]",
+   "학생 위성·로켓 동아리처럼 하드웨어 위 펌웨어를 끝까지 만들어 본 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][22]",
+   "웹·앱 경력만으로는 임베디드 1년 요건을 채우기 어렵다[1]",
+   "발사·생산 기한 앞에 연장·주말 근무 조건이 있다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "궤도의 위성 한 기에서 안테나 이득이 갑자기 4dB 떨어졌습니다. 무엇부터 보나요?",
+   "a": "같은 판을 받은 다른 위성들도 떨어졌나(소프트웨어) → 이 위성만인가(하드웨어·보정값) → 메모리 손상 여부.[3] {추론}"
+  },
+  {
+   "q": "위성 메모리의 비트 하나가 방사선으로 바뀔 수 있다면 빔 설정 표를 어떻게 지키나요?",
+   "a": "CRC·중복 사본·주기적 검사, 시작할 때 메모리를 다 잡아 두기.[3][28]"
+  },
+  {
+   "q": "50cm 배열을 20 GHz 에서 재려면 원거리장이 몇 m 인가요? 공간이 모자라면요?",
+   "a": "2D²/λ ≈ 33 m. 근접장 측정 후 계산으로 바꾼다.[14]"
+  },
+  {
+   "q": "공장 RF 시험 하나가 40초입니다. 한 달 생산량을 지키려면 어디를 줄이나요?",
+   "a": "장비 설정 바꾸는 횟수, 측정 점 수, 병렬 측정, 빔 설정을 번호로 부르기.[12] {추론}"
+  },
+  {
+   "q": "반파장 간격 배열에서 30° 로 빔을 틀려면 소자 사이 위상차는 얼마인가요?",
+   "a": "180° × sin30° = 90°.[13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Embedded Software Engineer, Satellite Antenna (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8925605002?gh_jid=8925605002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "이 공고 — Antenna Software 팀 소개(빔포밍 ASIC 안 마이크로컨트롤러 코드·무반향실 측정·월 수백 개 위상배열 RF 시험·수천 기 위성 궤도 성능 분석), RF 경험 필수 아님, 업무 7·자격 2·우대 5·추가 요건, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000, 복리후생, 시애틀–레드먼드 셔틀"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Embedded Software Engineer, OS/Platform (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8752935002?gh_jid=8752935002",
+   "kind": "posting",
+   "note": "같은 레드먼드 Starlink 임베디드 자리, L1 $125,000~$165,000 · L2 $145,000~$200,000 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Starlink 소프트웨어 리드 인터뷰 — 거의 C++·파이썬 시제품, 매주 함대 배포(몇 기 → 되돌림 → 기하급수), 위성을 무반향실에 넣어 통신 시험, 개발자가 제조 현장에서 일함·생산 라인 위성으로 시험, 방사선 비트 뒤집힘, 메모리는 시작 때 할당 (12-16 다시 읽음)"
+  },
+  {
+   "n": 4,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "SpaceX 엔지니어 인터뷰 — 하드웨어를 물린 시험·CI (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 5,
+   "title": "Starlink · Technology",
+   "url": "https://starlink.com/technology",
+   "kind": "company",
+   "note": "위성마다 Ku 위상배열 안테나 여러 개와 Ka·E 대역 안테나 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 6,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX 소프트웨어 매니저 인터뷰 — Starlink 텔레메트리 저장소 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Sr. Antenna Engineer, Satellites (Starlink) (Redmond, WA) — 공고 사본",
+   "url": "https://jobs.thrivecap.com/companies/spacex/jobs/98913439-sr-antenna-engineer-satellites-starlink",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 레드먼드 위성 안테나 선임 자리 — 위상배열·반사판 설계, 디지털 빔포밍 소프트웨어·시험 기여, 현장 운용 RF 성능 데이터 분석, 무반향·잔향실·근접장 측정 우대, Level 3 $165,000~$270,000"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · RF Silicon Software Engineer (RFIC Engineering) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8856971002?gh_jid=8856971002",
+   "kind": "posting",
+   "note": "같은 레드먼드 — RF 칩 첫 전원 켜기·저수준 드라이버, 학위는 공학·수학·물리, L1 $125,000~$165,000 · L2 $145,000~$200,000 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX 채용 · RF Software Engineer (Starlink) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8624761002?gh_jid=8624761002",
+   "kind": "posting",
+   "note": "RF 시험대·계측 자동화 자리, RF 장비·안테나 경력이 기본 요건 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX 채용 · Software Engineer, Hardware Test & Automation (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8565155002?gh_jid=8565155002",
+   "kind": "posting",
+   "note": "단위~HITL 회귀 시험, 합격 판정 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 11,
+   "title": "Humphreys 외 · Signal Structure of the Starlink Ku-Band Downlink (arXiv 2210.11578, IEEE TAES 2023)",
+   "url": "https://arxiv.org/abs/2210.11578",
+   "kind": "reference",
+   "date": "2022-10 (v3 2023-08)",
+   "note": "바깥 연구진(UT 오스틴)의 신호 분석 — 10.7~12.7 GHz, OFDM, 채널 폭 240 MHz·간격 250 MHz. SpaceX 공식 설명 아님, 당시 위성 기준"
+  },
+  {
+   "n": 12,
+   "title": "Analog Devices · ADAR1000 X/Ku 대역 빔포머 (제품 페이지·데이터시트)",
+   "url": "https://www.analog.com/en/products/adar1000.html",
+   "kind": "reference",
+   "note": "다른 회사의 공개 RF 빔포머 칩 — SPI 레지스터 설정, 빔 위치 저장, 8~16 GHz, 위상 약 2.8° 단위. SpaceX 칩과 같다는 뜻은 아님 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 13,
+   "title": "Analog Devices · Phased Array Antenna Patterns — Part 1",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html",
+   "kind": "reference",
+   "note": "선형 배열의 빔 조향 위상, 소자 간격과 그레이팅 로브 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 14,
+   "title": "Wikipedia · Near and far field",
+   "url": "https://en.wikipedia.org/wiki/Near_and_far_field",
+   "kind": "reference",
+   "note": "원거리장 기준 2D²/λ, 근접장 측정 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 15,
+   "title": "IEEE Std 149-2021 · IEEE Recommended Practice for Antenna Measurements",
+   "url": "https://standards.ieee.org/ieee/149/6667/",
+   "kind": "reference",
+   "date": "2022-02 발행",
+   "note": "방사 패턴 측정, 시험장 설계·평가, 장비, 임피던스 측정 — 1979년판을 전면 개정한 권고. 근접장→원거리장 변환 시험장은 IEEE 1720-2012 가 따로 다룸 (검색 결과로 확인)"
+  },
+  {
+   "n": 16,
+   "title": "Keysight · Understanding the Fundamental Principles of Vector Network Analysis (5965-7707)",
+   "url": "https://www.keysight.com/jp/ja/assets/7018-06841/application-notes/5965-7707.pdf",
+   "kind": "reference",
+   "note": "VNA 원리·S 파라미터·보정 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 17,
+   "title": "Keysight · Spectrum Analysis Basics (Application Note 150)",
+   "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf",
+   "kind": "reference",
+   "note": "분해능 대역폭·잡음 바닥·훑기 시간 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 18,
+   "title": "IVI Foundation · SCPI (Standard Commands for Programmable Instruments)",
+   "url": "https://www.ivifoundation.org/About-IVI/scpi.html",
+   "kind": "reference",
+   "note": "컴퓨터와 계측기 사이 공통 명령 언어 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 19,
+   "title": "PyVISA documentation",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "파이썬으로 계측기 부리기 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 20,
+   "title": "scikit-rf — Object Oriented RF Engineering",
+   "url": "https://scikit-rf.readthedocs.io",
+   "kind": "reference",
+   "note": "Touchstone(.s2p) 읽기·쓰기, S 파라미터 그리기, 보정 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 21,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)"
+  },
+  {
+   "n": 23,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 25,
+   "title": "GeekWire · SpaceX leases new 125,000-square-foot complex in Seattle area as Starlink operation grows",
+   "url": "https://www.geekwire.com/2021/spacex-leases-new-125000-square-foot-complex-seattle-area-starlink-satellite-operation-grows/",
+   "kind": "news",
+   "date": "2021",
+   "note": "레드먼드 시설이 Starlink 위성 개발·제조의 본거지 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 26,
+   "title": "SpaceX 채용 · Sr. DSP Systems Engineer (Silicon Engineering) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8703186002?gh_jid=8703186002",
+   "kind": "posting",
+   "note": "Starlink 차세대 ASIC, Level 3 $175,000~$280,000 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 27,
+   "title": "SpaceX 채용 · Sr. IC Package Design Engineer (Silicon Engineering) — 공고 사본",
+   "url": "https://jobs.thrivecap.com/companies/spacex/jobs/79678305-sr-ic-package-design-engineer-silicon-engineering",
+   "kind": "posting",
+   "note": "같은 실리콘 조직 — 디지털 빔포머·모뎀용 자체 ASIC·RFIC (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 28,
+   "title": "Wikipedia · Single-event upset",
+   "url": "https://en.wikipedia.org/wiki/Single-event_upset",
+   "kind": "reference",
+   "note": "방사선 입자 하나가 메모리·논리 상태를 바꾸는 현상, 우주 전자장비의 설계 고려 사항"
+  },
+  {
+   "n": 29,
+   "title": "Elecia White · Making Embedded Systems, 2nd Edition (O'Reilly)",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "kind": "reference",
+   "date": "2024"
+  },
+  {
+   "n": 30,
+   "title": "The Embedded Rust Book",
+   "url": "https://docs.rust-embedded.org/book/",
+   "kind": "reference",
+   "note": "Rust Embedded 작업 그룹의 공식 입문서 — no_std·마이크로컨트롤러"
+  }
+ ],
+ "caveat": "SpaceX Antenna Software 팀이 직접 낸 글·발표는 찾지 못했습니다(검색 결과가 모두 채용 공고). 회사 쪽 근거는 이 공고, 같은 회사의 안테나·RF 실리콘·RF 시험·시험 자동화 공고, Starlink 기술 페이지, 2021년 Stack Overflow 블로그의 SpaceX 엔지니어 인터뷰입니다. 칩 구조·측정 방식·보정은 다른 회사의 공개 칩(ADAR1000)·IEEE 149·Keysight 응용 노트로 '보통 이런 것'을 보였고, Starlink 신호 구조는 바깥 연구진의 분석이라 회사 공식 설명이 아닙니다. 예시 코드는 가짜 데이터로 직접 돌려 출력을 확인했습니다.",
+ "resources": [
+  {
+   "id": "so-isp",
+   "title": "Network protocols in orbit: Building a space-based ISP",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "why": "Starlink 소프트웨어 리드가 직접 말한 언어·배포·방사선 대비·무반향실 시험 — 업무② 비행 소프트웨어의 회사 쪽 배경."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "하드웨어를 물린 시험과 CI — 업무③ '측정을 CI/CD 에 넣기'의 출발점."
+  },
+  {
+   "id": "so-sw-blog",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "Starlink 텔레메트리를 어디에 모으는지 — 업무④ 궤도 성능 분석의 데이터 쪽 배경."
+  },
+  {
+   "id": "adi-phased",
+   "title": "Phased Array Antenna Patterns (1~3부)",
+   "by": "Analog Devices · Analog Dialogue",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html",
+   "why": "빔 조향·그레이팅 로브·배열 이득을 그림과 식으로 — 우대 '위상배열 경험'과 업무⑤⑥의 기초."
+  },
+  {
+   "id": "adi-adar1000",
+   "title": "ADAR1000 데이터시트",
+   "by": "Analog Devices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.analog.com/en/products/adar1000.html",
+   "why": "공개 빔포머 칩의 레지스터·SPI·빔 저장 방식 — 업무① 칩 펌웨어가 무엇을 만지는지 손으로 따라가 본다."
+  },
+  {
+   "id": "humphreys-ku",
+   "title": "Signal Structure of the Starlink Ku-Band Downlink",
+   "by": "Todd E. Humphreys 외 · IEEE TAES 2023 (arXiv 2210.11578)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2210.11578",
+   "why": "Starlink 모뎀이 내보내는 실제 신호(OFDM·채널 폭)를 바깥에서 분석한 논문 — 우대 '통신 이론'을 이 회사 신호로 공부한다."
+  },
+  {
+   "id": "ieee149",
+   "title": "IEEE Std 149-2021 Recommended Practice for Antenna Measurements",
+   "by": "IEEE Antennas and Propagation Society",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://standards.ieee.org/ieee/149/6667/",
+   "why": "안테나 시험장·장비·패턴 측정의 기준 문서 — 업무③⑥ 자동 측정을 설계할 때 '무엇을 어떻게 재야 맞나'의 근거."
+  },
+  {
+   "id": "keysight-vna",
+   "title": "Understanding the Fundamental Principles of Vector Network Analysis",
+   "by": "Keysight Technologies · 응용 노트 5965-7707",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.keysight.com/jp/ja/assets/7018-06841/application-notes/5965-7707.pdf",
+   "why": "네트워크 분석기가 S 파라미터를 어떻게 재고 왜 보정하는지 — 우대 '랩 장비' 줄."
+  },
+  {
+   "id": "keysight-sa",
+   "title": "Spectrum Analysis Basics (Application Note 150)",
+   "by": "Keysight",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf",
+   "why": "스펙트럼 분석기의 RBW·잡음 바닥·훑기 시간 — 자동 측정에서 속도와 정확도를 맞바꾸는 손잡이를 안다."
+  },
+  {
+   "id": "pyvisa",
+   "title": "PyVISA: Control your instruments with Python",
+   "by": "PyVISA 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "why": "계측기에 SCPI 명령을 보내는 파이썬 라이브러리 — 업무⑤⑥ 측정 자동화의 바닥."
+  },
+  {
+   "id": "skrf",
+   "title": "scikit-rf",
+   "by": "scikit-rf 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://scikit-rf.readthedocs.io",
+   "why": "측정한 S 파라미터 파일을 읽고 그리고 비교하는 공개 도구 — 장비 없이도 공개 .s2p 파일로 연습한다."
+  },
+  {
+   "id": "making-embedded",
+   "title": "Making Embedded Systems (2판)",
+   "by": "Elecia White · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "why": "임베디드 C 설계·디버깅·데이터시트 읽기 — 자격 '임베디드 C/C++ 1년'을 메우는 한 권."
+  },
+  {
+   "id": "grenning-tdd",
+   "title": "Test-Driven Development for Embedded C",
+   "by": "James W. Grenning · Pragmatic Bookshelf · 2011",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://pragprog.com/titles/jgade/test-driven-development-for-embedded-c/",
+   "why": "하드웨어를 가짜로 바꿔 호스트에서 펌웨어를 시험하는 법 — 업무② '틀리면 안 되는 코드'를 시험으로 지킨다."
+  },
+  {
+   "id": "rust-embedded",
+   "title": "The Embedded Rust Book",
+   "by": "Rust Embedded 작업 그룹",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.rust-embedded.org/book/",
+   "why": "공고가 C/C++ 와 나란히 적은 Rust 로 마이크로컨트롤러를 다루는 공식 입문서."
+  },
+  {
+   "id": "modoocode",
+   "title": "씹어먹는 C++",
+   "by": "모두의 코드",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://modoocode.com/135",
+   "why": "한국어로 C++ 바닥 다지기 — Starlink 코드 대부분이 C++ 다."
+  },
+  {
+   "id": "pozar",
+   "title": "Microwave Engineering (4판)",
+   "by": "David M. Pozar · Wiley · 2011",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.wiley.com/en-us/search?pq=9780470631553",
+   "why": "우대 'RF 기초'의 교과서 — S 파라미터·임피던스 정합 장을 필요할 때 찾아 읽는다."
+  },
+  {
+   "id": "mailloux",
+   "title": "Phased Array Antenna Handbook (3판)",
+   "by": "Robert J. Mailloux · Artech House · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://uk.artechhouse.com/Phased-Array-Antenna-Handbook-Third-Edition-P1909.aspx",
+   "why": "위상배열의 보정·오차·그레이팅 로브를 깊게 — 들어가서 옆에 두고 찾는 책."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "측정 자동화·궤도 데이터 분석은 파이썬으로 하는 경우가 많다 — 함수·클래스·예외부터."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "임베디드 C/C++ 또는 Rust 로 작은 펌웨어",
+   "time": "3~4주",
+   "goal": "마이크로컨트롤러에서 SPI 로 칩 레지스터를 읽고 쓰고, 호스트에서 단위 시험이 도는 펌웨어를 만든다.",
+   "resources": [
+    "making-embedded",
+    "modoocode",
+    "rust-embedded",
+    "grenning-tdd"
+   ],
+   "task": "보드 하나(아두이노·STM32 등)로 가상의 '빔 설정 표'를 SPI 장치에 쓰는 펌웨어를 짜고, 표에 CRC 를 붙여 비트 하나를 일부러 뒤집으면 거부하는지 시험한다."
+  },
+  {
+   "title": "위상배열을 계산으로 흉내 내기",
+   "time": "2주",
+   "goal": "소자 위상차로 빔이 기우는 것과, 위상 편차·죽은 소자가 이득을 얼마나 깎는지 숫자로 말한다.",
+   "resources": [
+    "adi-phased",
+    "adi-adar1000"
+   ],
+   "task": "파이썬으로 16소자 배열의 방사 패턴을 그리고, 무작위 위상 편차를 넣은 뒤 7비트 보정 코드로 되돌려 정면 이득이 얼마나 돌아오는지 표로 남긴다."
+  },
+  {
+   "title": "장비 자동화와 측정 데이터",
+   "time": "2~3주",
+   "goal": "SCPI·PyVISA 로 장비를 부리는 코드를 짜고, S 파라미터 파일을 읽어 합격 판정한다.",
+   "resources": [
+    "keysight-vna",
+    "keysight-sa",
+    "pyvisa",
+    "skrf"
+   ],
+   "task": "PyVISA 의 가짜(simulated) 장비 또는 직접 만든 가짜 계측기 클래스로 '주파수 훑기 → 값 저장 → 기준 비교' 프로그램을 짜고, 공개 .s2p 파일을 scikit-rf 로 읽어 S11 이 기준을 넘는 주파수를 찾는다."
+  },
+  {
+   "title": "측정을 CI 에 묶고 궤도 데이터처럼 분석",
+   "time": "2주",
+   "goal": "커밋마다 측정 시험이 돌고, 여러 장치의 지표에서 이상한 하나를 골라낸다.",
+   "resources": [
+    "so-testing",
+    "so-sw-blog",
+    "ieee149",
+    "jump2py"
+   ],
+   "task": "앞의 가짜 측정 프로그램을 GitHub Actions 에 붙여 기준을 벗어나면 빌드가 실패하게 하고, 가상의 위성 50기 SNR 데이터를 만들어 함대보다 3dB 낮은 위성을 찾는 리포트를 만든다."
+  },
+  {
+   "title": "Starlink 신호와 RF 기초 넓히기 (선택)",
+   "time": "계속",
+   "goal": "OFDM·채널 폭·변조를 Starlink 실제 신호로 설명할 수 있다.",
+   "resources": [
+    "humphreys-ku",
+    "pozar",
+    "mailloux"
+   ],
+   "task": "Humphreys 논문의 신호 표를 보고 '채널 폭·부반송파 수·심벌 길이' 관계를 파이썬으로 다시 계산해 한 장으로 정리한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급 **Level 1 연 $125,000~$165,000 · Level 2 연 $145,000~$200,000**(레드먼드). 주식·보너스는 금액 없이 대상일 수 있다고만 적혔다",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "연 $125,000 ~ $165,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 수준과 금액은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "연 $145,000 ~ $200,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [1]"
+   },
+   {
+    "label": "같은 레드먼드 RF 실리콘 소프트웨어",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "RF 칩 첫 가동·드라이버 자리. 막대는 Level 1 하한 [8]"
+   },
+   {
+    "label": "같은 레드먼드 Sr. 안테나 엔지니어(위성) · Level 3",
+    "value": "연 $165,000 ~ $270,000",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "RF·안테나 경력 5년 이상 선임 하드웨어 자리 — 이 공고보다 한 단계 위. 막대는 하한 [7]"
+   }
+  ],
+  "how": "SpaceX 공고는 실제 직급과 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적습니다 [1]. 워싱턴주는 직원 15명 이상 회사의 공고에 급여 범위와 복리후생 개요를 적게 합니다 [21]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않은 값입니다 {추론}. 회사 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가를 적립"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 평일 왕복 회사 셔틀"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단(2026-12 수집본)을 옮겼다 [1]. 금액·조건의 세부는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [24]. 레드먼드에는 2021년 Starlink 위성 개발·제조 본거지로 보도된 시설도 있어 [25] 안테나 팀 실험실이 이 주소인지는 확인하지 않았다 {추론}."
+ }
+}
