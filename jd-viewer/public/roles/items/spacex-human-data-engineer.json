@@ -1,0 +1,1150 @@
+{
+ "id": "spacex-human-data-engineer",
+ "company": "SpaceX",
+ "role": "Human Data Engineer",
+ "team": "SpaceXSI · Human Data",
+ "jobs": [
+  "ats-greenhouse:spacex:8946162002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Grok 을 가르칠 **사람 데이터(튜터가 쓴 본보기 답·두 답 비교·채점)와 평가 셋**을 설계하고, 그 데이터가 모델을 실제로 얼마나 낫게 했는지(**data yield·eval lift**)를 재는 도구를 만드는 엔지니어 자리입니다.[1]",
+  "env": "SpaceX 의 AI 조직 SpaceXSI(2026년 2월 합친 옛 xAI)입니다.[1][29] 같은 Human Data 쪽에 튜터 조직을 이끄는 운영 매니저[3], 운영 지표를 보는 분석가[6], 분야별 AI 튜터(임시직)[7]가 함께 뽑히고, 데이터를 받아 쓰는 쪽은 사후학습·강화학습 모델 엔지니어[4]와 평가 인프라 팀[5]입니다. 회사는 Grok 4 에서 강화학습을 사전학습 규모로 키웠다고 밝혔습니다.[9]",
+  "oneline": "라벨을 다는 사람이 아니라 **라벨이 모델에 어떻게 들어가고 무엇을 바꿨는지 숫자로 증명하는 사내 도구 개발자**. 양보다 질, 그리고 '정말 나아졌나'의 오차 막대가 실력이다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Partner with model and engineering teams to understand needs and translate them into high-value data projects and evaluation strategies",
+   "short": "모델 팀의 '이게 약하다'를 받아 어떤 데이터·평가를 만들지 프로젝트로 바꾸는 일.",
+   "why": "공고는 이 자리를 엔지니어링과 데이터 운영 사이에 앉아 모델 팀과 짝을 이루고, **의미 있는 신호를 잡는 프로젝트**를 설계하는 사람으로 소개합니다.[1] 같은 조직의 사후학습 공고도 평가와 표적 과제로 모델 약점을 드러내 팀이 어디에 투자할지 정한다고 적었습니다.[4]",
+   "actually": {
+    "intro": "회사가 내부 절차를 공개하지 않아, 다른 회사가 공개한 사람 데이터 학습 과정(InstructGPT)으로 '보통 이런 순서'를 보입니다.[11]",
+    "items": [
+     "**요구 듣기** — 예: '코딩 에이전트가 긴 작업에서 길을 잃는다', '최근 사건 질문에 틀린 날짜를 댄다'.",
+     "**먼저 재기** — 그 약점을 숫자로 보여 줄 평가 셋(정답이 정해진 문항 또는 채점 기준)을 먼저 만든다.",
+     "**데이터 형식 고르기** — 본보기 답을 써서 따라 하게 할지(SFT), 두 답 중 나은 쪽을 고르게 할지(선호 데이터), 채점 기준(루브릭)을 만들지.[11][12]",
+     "**견적** — 튜터 몇 명이 몇 주에 몇 건을 만들 수 있나, 어떤 분야 전문가가 필요한가.",
+     "**성공 기준 합의** — '이 평가에서 몇 점 오르면 성공'을 시작 전에 모델 팀과 정한다."
+    ]
+   },
+   "how_far": "무엇을 고칠지는 모델 팀이 정합니다. 이 자리는 '데이터로 고칠 수 있는 문제인가, 몇 건·몇 주가 드나, 어떻게 재나'를 숫자로 답하는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    4,
+    11,
+    12
+   ],
+   "study": [
+    "instructgpt",
+    "cs336-15",
+    "hf-rlhf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own end-to-end delivery of critical data and eval projects that capture meaningful training signals and support rapid model development",
+   "short": "지침 작성부터 튜터 작업·검수·학습 투입·효과 측정까지 한 프로젝트를 끝까지 맡는 일.",
+   "why": "공고가 'end-to-end' 를 업무로 적었고, 회사 소개 문단은 더 많은 계산 → 더 나은 모델 → 더 쓸모 있는 제품이 도는 바퀴를 말합니다.[1] 같은 조직 운영 매니저 공고는 지침·분류 체계·품질 검수와 되돌려 보낸 비율(send-back rate)·처리 시간(lead time)을 관리한다고 적었습니다 — 그 운영 쪽과 이 엔지니어가 한 프로젝트를 같이 끌고 갑니다.[3]",
+   "flows": [
+    {
+     "caption": "사람 데이터 프로젝트 한 건의 흐름(일반적인 순서 — 회사 내부 절차는 공개되지 않음)",
+     "steps": [
+      "요구 · 모델 팀이 약점과 목표를 말한다",
+      "설계 · 데이터 형식·평가 셋·성공 기준을 정한다",
+      "지침 · 튜터가 읽을 지침과 좋은 예·나쁜 예를 쓴다",
+      "파일럿 · 튜터 몇 명이 수십 건을 해 보고 지침의 모호한 곳을 고친다",
+      "본 작업 · 튜터 조직이 수천 건을 만든다",
+      "검수 · 두 번째 판정·금표준 문항으로 걸러 낸다",
+      "넘기기 · 통과한 데이터를 학습 팀에 형식 맞춰 넘긴다",
+      "측정 · 넣기 전후 평가 점수를 비교해 효과를 보고한다"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "튜터 채용·관리는 운영 매니저 몫이고[3], 모델 학습 자체는 모델 엔지니어 몫입니다.[4] 이 자리는 설계·도구·검수 기준·효과 측정을 맡고, 프로젝트가 늦어지면 어디서 막혔는지 먼저 아는 사람이어야 합니다. {추론} 데이터·라벨링·평가를 한 시스템으로 보는 정리는 한국어 책에도 있습니다.[23]",
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": [
+    "hitl-munro",
+    "ml-design-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build tools and systems to measure data effectiveness (data yield, eval lift, usage), and run evaluations yourself to continuously improve quality",
+   "short": "넣은 데이터가 쓸 만했나(yield)·모델을 올렸나(lift)·실제로 쓰였나를 재는 도구를 만드는 일.",
+   "why": "공고가 지표 이름(data yield·eval lift·usage)을 직접 적고, 평가도 **직접 돌리라**고 했습니다.[1] 같은 조직 평가 인프라 팀은 모든 평가를 대규모로 돌리는 기반과 '모델과 평가를 비교하는 화면'을 만듭니다 — 이 자리는 그 위에서 데이터 프로젝트별 효과를 묻는 쪽입니다.[5]",
+   "actually": {
+    "items": [
+     "**data yield** — 튜터가 낸 것 중 검수를 통과해 학습에 실제로 들어간 비율. 지침이 모호하면 여기서 먼저 떨어진다. {추론}",
+     "**eval lift** — 같은 문항에서 데이터를 넣은 모델과 안 넣은 모델의 점수 차.",
+     "**오차 막대** — 문항을 모집단의 표본으로 보고 표준오차를 단다. 두 모델은 **같은 문항끼리 짝지어 차이**를 재야 오차가 줄고, 한 지문에 여러 문항이 묶여 있으면 묶음 단위 표준오차가 순진한 값의 세 배를 넘기도 한다.[13]",
+     "**usage** — 그 데이터가 이후 학습 혼합에 몇 번 실제로 쓰였나. 안 쓰인 데이터는 다음 프로젝트에서 줄인다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "1.3점 올랐다 — 정말 오른 걸까",
+     "body": "같은 400문항을 데이터 넣기 전(A)·후(B) 모델로 채점한 가상 결과입니다. 점수는 0.598 → 0.610 으로 올랐지만, 짝지은 차이의 95% 구간이 0 을 품어서 '올랐다'고 보고하면 안 됩니다.[13] (직접 돌린 출력)",
+     "lang": "python",
+     "code": "import statistics, math\n# A, B: 같은 400문항의 0/1 채점 (가상 데이터로 생성)\nd = [b - a for a, b in zip(A, B)]          # 문항마다 짝지은 차이\nlift = statistics.mean(d)\nse = statistics.stdev(d) / math.sqrt(len(d))\nprint(f\"lift={lift:+.3f} SE={se:.3f} 95%CI=({lift-1.96*se:+.3f},{lift+1.96*se:+.3f})\")\n# A=0.598 B=0.610 lift=+0.013 SE=0.014 95%CI=(-0.015,+0.040)"
+    },
+    {
+     "title": "지침을 고치면 yield 가 오른다",
+     "body": "가상 코딩 프로젝트 두 회차입니다. 1차는 1,200건 중 85% 가 검수를 통과했지만 중복·형식 문제로 학습에는 65% 만 들어갔고, 지침의 모호한 곳을 고친 2차는 93%·86% 였습니다. (직접 돌린 출력)",
+     "lang": "python",
+     "code": "batches = {\"코딩 1차\": (1200, 1020, 780), \"코딩 2차(지침 고침)\": (1000, 930, 860)}\nfor k, (sub, passed, used) in batches.items():\n    print(f\"{k}: 제출 {sub} · 검수 통과 {passed/sub:.0%} · 학습 투입 {used/sub:.0%}\")\n# 코딩 1차: 제출 1200 · 검수 통과 85% · 학습 투입 65%\n# 코딩 2차(지침 고침): 제출 1000 · 검수 통과 93% · 학습 투입 86%"
+    }
+   ],
+   "how_far": "지표의 정의(무엇을 yield 로 셀지)는 팀이 정하겠지만, 공고는 정의를 도구로 만들고 평가를 직접 돌리는 것까지 이 자리에 줬습니다.[1] 최소선은 **같은 문항 짝지은 비교와 신뢰구간**을 기본으로 보고서에 다는 것입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    13
+   ],
+   "study": [
+    "error-bars",
+    "cs336-12"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain rigorous data integrity and truthfulness, including validation processes for factual accuracy; prioritize quality over quantity",
+   "short": "데이터 속 사실 주장이 맞는지 확인하는 절차를 만들고, 많이보다 정확하게를 지키는 일.",
+   "why": "회사는 Grok 4.1 에서 정보성 질문의 환각률을 12.09% 에서 4.22% 로 줄였다고 발표했고[8], 같은 조직 사후학습 공고는 강화학습으로 **진실성(truthfulness)**을 높이는 것을 과제로 적었습니다.[4] 틀린 본보기 답은 모델에게 틀린 것을 그대로 가르칩니다 {추론}. 다른 회사 연구에서는 잘 고른 본보기 1,000개만으로 정렬한 모델이 강한 결과를 냈습니다 — '양보다 질'의 대표 근거입니다.[15]",
+   "actually": {
+    "intro": "사실 확인 절차의 일반적인 부품입니다(회사 내부 절차는 공개되지 않음).",
+    "items": [
+     "**사실 주장 표시** — 답 안의 숫자·날짜·이름마다 출처 링크를 필수 칸으로 받는다.",
+     "**두 번째 확인** — 다른 튜터가 출처를 열어 맞는지 따로 본다.",
+     "**기준일** — '최근 사건' 류는 언제 기준으로 맞는 답인지 같이 적는다.",
+     "**정답 아는 문항 섞기(금표준)** — 답을 아는 과제를 몰래 섞어 튜터별 정확도를 잰다.",
+     "**채점 세 갈래** — 맞음·틀림·답하지 않음을 따로 센다. 모르면 모른다고 하는 것도 점수에 들어가게 하는 방식이다.[14]"
+    ]
+   },
+   "how_far": "어떤 사실이 맞는지는 분야 튜터가 판단합니다.[7] 엔지니어는 확인이 **빠지지 않게 하는 장치**(필수 칸·두 번째 판정 배정·금표준 비율·통계)를 만들고, 통과 기준이 지켜졌는지 숫자로 보입니다. {추론}",
+   "refs": [
+    4,
+    7,
+    8,
+    14,
+    15
+   ],
+   "study": [
+    "simpleqa",
+    "lima",
+    "grok41"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Research, implement, and evaluate techniques for data collection, annotation, generation, and multi-modal integration",
+   "short": "사람이 쓰기·모델이 만들기·이미지 섞기 등 데이터 얻는 방법을 시험해 더 나은 쪽을 고르는 일.",
+   "why": "공고가 수집·주석·생성·멀티모달(글+이미지 등) 통합을 '연구하고 구현하고 평가하라'고 적었습니다.[1] 사람 손만으로는 비싸고 느려서, 공개 연구들은 모델이 만든 데이터를 사람이 거르는 방법을 많이 씁니다.[18][19]",
+   "actually": {
+    "items": [
+     "**모델이 만들고 사람이 거르기** — 작은 씨앗 지시문에서 모델이 새 지시·답을 만들고 걸러 쓰는 방식(Self-Instruct).[18]",
+     "**멀티모달 합성** — 이미지 설명을 글 모델에 주고 대화 15.8만 건을 만든 LLaVA 처럼, 이미지+글 데이터를 만드는 방법.[19]",
+     "**중복 지우기** — 거의 같은 데이터를 지우면 모델이 외워 토해 내는 일이 줄고 평가 오염도 줄었다.[16]",
+     "**비교 실험** — 같은 예산으로 사람 1,000건 대 합성 1만 건을 넣고 eval lift 를 견준다. {추론}"
+    ]
+   },
+   "how_far": "새 기법을 발명하라는 연구직은 아닙니다 — 공개된 방법을 우리 데이터에 붙여 보고 **효과를 재서 고르는 것**까지가 이 자리입니다. 기법의 원리는 논문 수준으로 읽을 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    16,
+    18,
+    19
+   ],
+   "study": [
+    "self-instruct",
+    "llava",
+    "cs336-14",
+    "cs336-17"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Shape Grok’s behavior and domain performance through targeted data work",
+   "short": "Grok 의 말투·태도와 의학·코딩 같은 분야 실력을 데이터로 원하는 쪽으로 움직이는 일.",
+   "why": "회사는 Grok 4.1 에서 문체·성격·도움됨을 강화학습으로 다듬었고 사람 블라인드 쌍대 비교에서 이전 모델에 64.78% 선호를 얻었다고 발표했습니다.[8] 2025년 9월에는 범용 튜터를 줄이고 **전문 분야 튜터를 10배**로 늘리겠다고 했다는 보도가 있고[10], 지금도 의학·과학·글쓰기 등 분야별 튜터 공고가 나와 있습니다.[7]",
+   "actually": {
+    "items": [
+     "**행동** — 거절이 너무 잦다, 말이 길다 같은 성향을 두 답 비교 데이터로 바꾼다.[8][12]",
+     "**분야 실력** — 분야 튜터가 어려운 문제와 모범 풀이·채점 기준을 만든다.[7]",
+     "**좁게 겨누기** — 전체가 아니라 약한 칸(예: 특정 언어·특정 과목)만 골라 데이터를 넣는다. {추론}"
+    ]
+   },
+   "how_far": "어떤 행동이 '좋은가'의 기준은 회사·모델 팀이 정합니다. 이 자리는 그 기준을 튜터가 같은 판정을 내릴 수 있는 지침과 과제로 옮기고, 바뀌었는지 잽니다. {추론}",
+   "refs": [
+    7,
+    8,
+    10,
+    12
+   ],
+   "study": [
+    "grok41",
+    "llama2",
+    "rlhf-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and improve annotation workflows, labeling interfaces, and related tools with a focus on data quality and integrity",
+   "short": "튜터가 쓰는 작업 화면과 작업 순서를, 실수가 덜 나고 판정이 고르게 나오게 고치는 일.",
+   "why": "사람 데이터의 품질은 화면에서 갈립니다 — 무엇을 필수로 받고 무엇을 보여 주느냐가 판정을 바꿉니다 {추론}. 같은 조직 운영 매니저 공고가 지침·분류 체계·품질 검수 과정을 다듬는다고 적었고[3], 튜터 공고들도 사내 소프트웨어로 라벨을 단다고 적었습니다.[7]",
+   "actually": {
+    "intro": "공개된 주석 도구와 연구에서 볼 수 있는 화면 설계 요소입니다.",
+    "items": [
+     "**비교 화면** — 두 답을 나란히, 좌우 위치는 무작위로. 선호 정도를 단계로 받는다(훨씬 낫다~거의 같다).[12]",
+     "**일치도** — 같은 과제를 둘 이상에게 주고 짝마다 일치 점수를 평균 내 과제별 일치도를 본다.[20]",
+     "**우연 몫 빼기** — 두 판정자 일치에서 우연히 같을 몫을 뺀 코언 카파.[21]",
+     "**막는 장치** — 근거 칸 필수, 너무 빨리 끝내면 경고, 작업 시간 기록. {추론}"
+    ]
+   },
+   "how_far": "프런트엔드·백엔드를 다 만질 수 있으면 좋지만, 핵심은 **'이 화면이 데이터 품질을 어떻게 바꿨나'를 재는 것**입니다 — 화면을 바꾼 전후로 일치도와 되돌림 비율을 비교합니다. {추론}",
+   "refs": [
+    3,
+    7,
+    12,
+    20,
+    21
+   ],
+   "study": [
+    "ls-agreement",
+    "sk-kappa",
+    "hitl-munro"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Act as a liaison between engineering, technical staff, and tutoring / Human Data teams to drive alignment and knowledge sharing",
+   "short": "모델 엔지니어와 튜터 조직 사이에서 서로의 말을 옮겨 같은 목표로 움직이게 하는 일.",
+   "why": "운영 매니저 공고는 그 매니저가 모델 요구를 데이터 요건으로 옮기며 **튜터의 목소리**를 대변한다고 적었고, 그 상대로 Human Data Engineer 를 이름으로 꼽았습니다.[3] 같은 시기 Human Data Manager 공고도 튜터링/Human Data 팀과 모델 팀을 잇는 일을 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "모델 팀의 '보상 해킹이 생겼다'를 튜터가 알아듣는 '이런 답은 낮게 매겨라'로 바꿔 지침에 넣는다.[4] {추론}",
+     "튜터가 '이 지침이면 두 답이 다 맞는데요'라고 하면 모델 팀에 기준을 다시 묻는다. {추론}",
+     "프로젝트에서 배운 것을 짧은 글로 남겨 다음 프로젝트가 같은 실수를 안 하게 한다. {추론}"
+    ]
+   },
+   "how_far": "튜터를 관리하는 자리는 아닙니다(그건 운영 매니저).[3] 엔지니어로서 기술 용어를 지침 문장으로, 튜터의 혼란을 데이터 문제로 옮기면 됩니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with Human Data Ops and stakeholders to scale projects, share learnings, and contribute to demand forecasting; report status, insights, and blockers for rapid decisions",
+   "short": "운영팀과 함께 다음 달 튜터가 몇 명 필요한지 내다보고, 막힌 곳을 빨리 보고하는 일.",
+   "why": "같은 조직 분석가 공고는 가동률·품질·처리량·주기 시간·비용 지표로 인력 배치와 계획을 돕는다고 적었고[6], 운영 매니저 공고는 튜터 가동률·처리 시간을 핵심 지표로 꼽았습니다.[3] 이 엔지니어는 그 숫자의 출처(과제당 걸린 시간·통과율)를 가진 쪽입니다 {추론}.",
+   "actually": {
+    "intro": "수요 예측의 가장 단순한 꼴입니다(가상 숫자, 직접 계산).",
+    "items": [
+     "다음 달 과제 3만 건 × 건당 6분 = 3,000시간.",
+     "튜터 한 명이 주 30시간 × 4주 = 120시간 → **25명** 필요.",
+     "통과율이 80% 면 3만 ÷ 0.8 = 3만 7,500건을 만들어야 해서 약 31명. 지침을 고쳐 통과율을 올리는 것이 사람을 더 뽑는 것과 같은 효과다. {추론}"
+    ]
+   },
+   "how_far": "채용 결정은 운영·경영이 합니다.[3][6] 엔지니어는 건당 시간·통과율 같은 **입력 숫자를 정확히 대는 것**과 막힌 곳(도구 장애·지침 모호)을 빨리 올리는 것까지입니다. {추론}",
+   "refs": [
+    3,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of professional software engineering experience building and shipping production tools or data systems used by others (e.g., annotation, data quality, evaluation, or human-in-the-loop tooling)",
+   "short": "남이 매일 쓰는 도구·데이터 시스템을 만들어 실제로 내놓아 본 경력 2년 이상.",
+   "why": "괄호 안 예시가 주석·데이터 품질·평가·사람 참여(human-in-the-loop) 도구라서, 이 자리가 결국 **사내 사용자(튜터·연구자)를 위한 제품 개발**임을 보여 줍니다.[1]",
+   "how_far": "꼭 주석 도구가 아니어도 됩니다 — 사내 관리 화면, 데이터 파이프라인, 테스트·평가 도구처럼 '다른 사람이 쓰고, 고장 나면 내가 고친' 경험이면 예시 범위에 들어갑니다. 면접에서는 사용자가 누구였고 무엇이 바뀌었는지를 묻는다고 보는 게 안전합니다. {추론} 주석·품질 도구를 만들 때 따질 것들은 실무서 한 권에 모여 있습니다.[22]",
+   "refs": [
+    1
+   ],
+   "study": [
+    "hitl-munro",
+    "ml-design-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in engineering, computer science, or a STEM discipline; OR 4+ years of software engineering experience in lieu of a degree",
+   "short": "공학·컴퓨터·이공계 학사, 또는 학위 대신 소프트웨어 경력 4년 이상.",
+   "why": "학위가 없어도 경력 4년이면 된다고 대체 길을 열어 둔 줄입니다.[1] 같은 조직 사후학습·평가 인프라 공고는 학위 줄 없이 코드 경험만 요구합니다.[4][5]",
+   "how_far": "이공계면 전공은 따지지 않습니다.[1]",
+   "refs": [
+    1,
+    4,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience collaborating with cross-functional teams (engineering, research, product, or annotation/operations groups)",
+   "short": "엔지니어·연구자·제품·주석 운영 팀처럼 일하는 방식이 다른 팀과 함께 일해 본 경험.",
+   "why": "업무 줄 아홉 개 중 셋(모델 팀과 짝, 튜터 조직과 연결, 운영팀과 확장)이 다른 팀과 하는 일입니다.[1] 상대 팀이 실제로 공고에 나와 있습니다 — 운영 매니저·분석가·모델 엔지니어.[3][4][6]",
+   "how_far": "특히 **비개발 운영 조직**(주석 팀·고객 지원·현장)과 일해 본 사례가 맞습니다 — 괄호 안에 annotation/operations 를 따로 적었습니다.[1]",
+   "refs": [
+    1,
+    3,
+    4,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience analyzing datasets to identify trends, anomalies, quality issues, or integrity problems",
+   "short": "데이터를 뒤져 흐름·이상한 값·품질 문제·조작 흔적을 찾아 본 경험.",
+   "why": "사람 데이터에는 실수·대충 한 작업·튜터 사이의 기준 차이가 섞입니다 {추론}. 다른 회사 연구는 널리 쓰는 평가 데이터셋 10개에서도 평균 3.3% 이상이 틀린 라벨이었다고 보고했습니다.[17] 공고가 integrity(정직성·무결성)를 따로 적은 것도 이 때문으로 보입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "튜터별 과제당 시간 분포 — 팀 중앙값보다 훨씬 빠른 사람.",
+     "동료와의 일치율 — 혼자 계속 다르게 판정하는 사람.",
+     "답 글자 수·형식이 갑자기 바뀐 날 — 지침이 바뀌었거나 도구가 고장.",
+     "모델이 쓴 글을 그대로 붙인 흔적 — 다른 데이터와 거의 같은 답(중복).[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "너무 빠르고 혼자 다른 튜터 찾기",
+     "body": "가상 튜터 다섯 명의 과제당 시간 중앙값과 동료 일치율입니다. 팀 중앙값(380초)의 1/3 보다 빠르면 '너무 빠름', 일치율 0.6 미만이면 '일치율 낮음'으로 표시합니다. t05 처럼 빠르지만 일치율이 높은 사람은 숙련자일 수 있어 사람이 다시 봅니다 {추론}. (직접 돌린 출력)",
+     "lang": "python",
+     "code": "import statistics\ntutors = {\"t01\": (410, 0.82), \"t02\": (380, 0.79), \"t03\": (95, 0.51), \"t04\": (450, 0.84), \"t05\": (120, 0.80)}\nmed = statistics.median(v[0] for v in tutors.values())\nfor t, (sec, agree) in tutors.items():\n    flag = []\n    if sec < med / 3: flag.append(\"너무 빠름\")\n    if agree < 0.6: flag.append(\"일치율 낮음\")\n    if flag: print(t, sec, \"초\", agree, \"→\", \", \".join(flag))\n# t03 95 초 0.51 → 너무 빠름, 일치율 낮음\n# t05 120 초 0.8 → 너무 빠름"
+    }
+   ],
+   "how_far": "통계 전공 수준은 아니어도, 중앙값·분포·짝지은 비교 정도로 '이상하다'를 숫자로 보이고 사람에게 넘길 줄 알아야 합니다. 이상 표시는 처벌이 아니라 다시 볼 목록입니다. {추론}",
+   "refs": [
+    1,
+    16,
+    17
+   ],
+   "study": [
+    "label-errors",
+    "cs336-14"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Weekend work may be required",
+   "short": "주말에도 일해야 할 때가 있다.",
+   "why": "공고의 추가 요건 칸에 있는 줄입니다.[1] 모델 학습 일정에 맞춰 데이터를 넘겨야 하는 날이 주말일 수 있다는 뜻으로 읽힙니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Travel to other SpaceXSI sites may be required",
+   "short": "다른 SpaceXSI 사업장으로 출장 갈 수 있어야 한다.",
+   "why": "공고 근무지는 팰로앨토이고 출장 갈 곳은 적혀 있지 않습니다.[1] 회사는 학습에 Colossus 슈퍼컴퓨터를 쓴다고 밝혔습니다.[9] 튜터 조직은 여러 나라에 흩어져 있다고 운영 매니저 공고가 적었습니다.[3]",
+   "refs": [
+    1,
+    3,
+    9
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 문구입니다.[1] ITAR(국제 무기 거래 규정)는 미국 안에서라도 외국인에게 통제 기술 자료를 보여 주는 것을 수출로 봅니다.[24]",
+   "how_far": "한국 국적자는 영주권이 없으면 사실상 문이 닫혀 있다고 보는 게 안전합니다 — '허가를 받을 수 있는' 경우가 어떤 것인지는 공고에 설명이 없습니다. {추론}",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·국적·나이·장애 등으로 차별하지 않는다는 고용 평등 선언.",
+   "why": "미국 연방법이 금지하는 고용 차별 항목을 옮긴 표준 문구입니다.[25]",
+   "refs": [
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "재향군인·장애인 적극 고용 계획을 보거나 면접 편의를 요청하려면 메일로 연락하라는 안내.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용 적극 조치 의무(503조)가 있어 이런 안내를 붙입니다.[26]",
+   "refs": [
+    26
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Master’s degree or higher in a relevant technical field",
+   "short": "관련 기술 분야 석사 이상이면 더 좋다.",
+   "why": "업무에 '기법을 연구하고 평가하라'는 줄이 있어 논문을 읽고 실험을 설계해 본 경험을 반기는 것으로 보입니다.[1] {추론} 기본 요건은 학사 또는 경력 4년이라 필수는 아닙니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Direct experience curating, evaluating, or improving training or evaluation datasets for large language models or other AI/ML systems",
+   "short": "LLM 등 AI 의 학습·평가 데이터셋을 직접 골라 만들고 고쳐 본 경험.",
+   "why": "이 자리 일의 중심입니다.[1] 사람 데이터가 어떻게 모델 학습에 들어가는지는 다른 회사의 공개 연구가 가장 자세합니다 — 본보기 답으로 지도 미세조정(SFT), 답 순위로 보상 모델, 그다음 강화학습.[11]",
+   "actually": {
+    "items": [
+     "**SFT 데이터** — 지시와 모범 답 쌍. 적어도 잘 고르면 된다는 결과가 있다.[15]",
+     "**선호 데이터** — 같은 지시에 두 답, 어느 쪽이 나은지와 얼마나 나은지.[12]",
+     "**평가 셋** — 학습에 안 섞이게 따로 두고, 정답·채점 기준을 붙인다.[14]"
+    ]
+   },
+   "how_far": "직장 경험이 없으면 공개 데이터셋 하나를 골라 **품질 문제를 찾고 고친 뒤 작은 모델로 전후를 비교한 결과**가 가장 가까운 대체물입니다. {추론}",
+   "refs": [
+    1,
+    11,
+    12,
+    14,
+    15
+   ],
+   "study": [
+    "instructgpt",
+    "lima",
+    "llm-scratch"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing, supporting, or optimizing annotation tools, labeling interfaces, or data workflows that prioritize factual accuracy and data integrity",
+   "short": "사실 정확성과 무결성을 먼저 두는 주석 도구·라벨링 화면·데이터 흐름을 만들거나 다듬어 본 경험.",
+   "why": "업무 ④(진실성)와 ⑦(주석 화면)을 합친 우대 줄입니다.[1] 공개 주석 도구도 일치도 계산과 검수 단계를 품질 장치로 둡니다.[20]",
+   "how_far": "오픈소스 주석 도구(Label Studio 등)를 띄워 과제 하나를 설계하고, 일치도를 재서 지침을 한 번 고쳐 본 경험이면 이야기할 거리가 됩니다 — 다만 공개판에는 일치도 계산이 없어 직접 계산해야 합니다.[20] {추론}",
+   "refs": [
+    1,
+    20
+   ],
+   "study": [
+    "ls-agreement",
+    "sk-kappa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with multimodal data (text + images, code, or other modalities) or domain-specific data (science, mathematics, programming, recent events, etc.)",
+   "short": "글+이미지·코드 같은 여러 형식 데이터나 과학·수학·코딩·최근 사건 같은 분야 데이터를 다뤄 본 경험.",
+   "why": "회사는 Grok Imagine(이미지·영상)·Grok Voice 같은 여러 형식의 제품을 만들고[1], 과학·수학·의학 분야 튜터를 따로 뽑습니다.[7] 분야 데이터는 정답 확인 방법이 분야마다 다릅니다 — 수학은 답 일치, 코드는 테스트 실행, 최근 사건은 기준일과 출처. {추론}",
+   "how_far": "모든 분야를 알 필요는 없고, 한 분야에서 '정답을 어떻게 확인하는가'를 설계해 본 경험을 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "llava",
+    "cs336-17"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience conducting model or dataset evaluations focused on quality, truthfulness, or alignment with product goals",
+   "short": "품질·진실성·제품 목표에 맞는지를 기준으로 모델이나 데이터셋을 평가해 본 경험.",
+   "why": "업무 ③에서 '평가를 직접 돌려라'고 했고[1], 회사도 환각률·사람 선호 비교로 모델을 발표합니다.[8] 짧은 사실 질문을 맞음·틀림·답 안 함으로 채점하는 공개 벤치마크(SimpleQA)가 진실성 평가의 한 본보기입니다.[14]",
+   "how_far": "점수 하나보다 **오차 막대와 짝지은 비교**를 붙여 '이 차이가 진짜인가'를 말할 수 있으면 좋습니다.[13]",
+   "refs": [
+    1,
+    8,
+    13,
+    14
+   ],
+   "study": [
+    "simpleqa",
+    "error-bars",
+    "cs336-12"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in a scripting language like Python",
+   "short": "Python 같은 스크립트 언어를 써 본 경험.",
+   "why": "이 공고의 기술 칸에 적힌 유일한 언어가 Python 이고[1], 같은 조직 사후학습·평가 인프라 공고도 Python 을 첫 언어로 적었습니다.[4][5]",
+   "level": {
+    "basic": "파일·JSON 을 읽고 거르고 세는 스크립트, 표준 통계(중앙값·표준편차).",
+    "work": "평가를 여러 모델에 돌리는 작은 파이프라인, 결과를 표·그래프로, 테스트가 있는 코드.",
+    "team": "튜터가 쓰는 도구의 백엔드와 데이터 효과 측정 도구를 직접 만들어 운영하는 수준 {추론}."
+   },
+   "how_far": "우대 줄이지만 업무 ③(도구를 만들고 평가를 돌린다)을 하려면 사실상 매일 씁니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5
+   ],
+   "study": [
+    "llm-scratch"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in SQL or other data analysis tools",
+   "short": "SQL 이나 다른 데이터 분석 도구를 써 본 경험.",
+   "why": "튜터 작업 기록·판정·되돌림 같은 운영 데이터는 표로 쌓이고, 같은 조직 분석가가 그 지표로 대시보드를 만듭니다.[6] 이 엔지니어도 프로젝트별 통과율·일치도를 직접 뽑아야 합니다 {추론}.",
+   "level": {
+    "basic": "GROUP BY 로 프로젝트·튜터별 건수와 평균.",
+    "work": "자기 조인으로 같은 과제의 판정 쌍 만들기, 윈도 함수로 일별 추이.",
+    "team": "작업 기록 표에서 data yield·일치도·되돌림 비율을 매일 계산해 보고하는 수준 {추론}."
+   },
+   "examples": [
+    {
+     "title": "프로젝트별 판정 일치율과 되돌림 비율",
+     "body": "가상 라벨 표에서 같은 과제를 본 튜터 쌍을 자기 조인으로 만들고 프로젝트별로 셉니다. (SQLite 로 직접 돌린 출력)",
+     "lang": "sql",
+     "code": "with pair as (\n  select a.project, a.task_id, (a.verdict = b.verdict) as same\n  from label a join label b on a.task_id = b.task_id and a.tutor < b.tutor\n)\nselect p.project,\n       round(avg(p.same), 2) as agree,\n       (select round(avg(sent_back), 2) from label l where l.project = p.project) as send_back\nfrom pair p group by p.project order by p.project;\n-- ('code', 0.67, 0.17)\n-- ('math', 0.5, 0.25)"
+    }
+   ],
+   "refs": [
+    6
+   ],
+   "study": [
+    "ml-design-ko"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "만든 도구를 쓰는 사람(튜터·연구자) 옆에서 불편을 듣고 고치는 게 즐거운 개발자[1]",
+   "'좋아졌다'는 말에 '얼마나, 오차는?'을 먼저 묻는 사람[1][13]",
+   "모델 학습을 연구하지 않더라도 데이터가 모델을 어떻게 바꾸는지 가까이서 보고 싶은 사람[1][4]",
+   "의학·수학·코딩 같은 한 분야를 깊이 아는 개발자 — 분야 데이터의 정답 확인을 설계할 수 있다[7] {추론}"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][24]",
+   "주말 근무·출장이 추가 요건에 있다[1]",
+   "2025년에 튜터 조직이 하룻밤 사이 크게 줄어든 적이 있다 — 사람 데이터 전략이 빨리 바뀌는 곳이다[10]",
+   "팀 자체의 기술 발표가 없어 실제 도구·지표 정의는 면접에서 확인해야 한다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "모델 팀이 '수학 증명을 자꾸 건너뛴다'고 합니다. 어떤 데이터 프로젝트를 설계하겠어요?",
+   "a": "먼저 재는 평가 셋, 그다음 데이터 형식·견적·성공 기준 — 업무 ①.[1][11]"
+  },
+  {
+   "q": "새 데이터를 넣었더니 평가가 1.3점 올랐습니다. 보고해도 될까요?",
+   "a": "같은 문항 짝지은 차이와 신뢰구간 — 업무 ③.[13]"
+  },
+  {
+   "q": "튜터 둘의 판정 일치율이 70% 입니다. 높은 건가요?",
+   "a": "우연 몫을 뺀 카파로 다시 본다.[21]"
+  },
+  {
+   "q": "튜터가 쓴 답의 사실 오류를 어떻게 줄이겠어요?",
+   "a": "출처 필수 칸·두 번째 확인·금표준 — 업무 ④.[14][15]"
+  },
+  {
+   "q": "다음 달 과제 3만 건이 옵니다. 튜터가 몇 명 필요한가요?",
+   "a": "건당 시간·가용 시간·통과율로 계산 — 업무 ⑨.[3][6]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Human Data Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946162002",
+   "kind": "posting",
+   "date": "2026-11-30 게시 · 12-12 갱신",
+   "note": "Greenhouse 공개 API 로 원문 확인(12-16) — 소개 문단(data yield·eval lift), 업무 9·자격 4·우대 7·추가 요건 2, 기본급 $144,000~$220,000, 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Human Data Manager",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946164002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "모델 팀 요구를 데이터 프로젝트로, 튜터링/Human Data 팀과 연결 · 기본급 $100,000~$186,000. 2026-12-16 공개 API 에서는 내려가 있었다(같은 회사 다른 풀이가 쓴 출처)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Manager, Human Data Operations",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8967738002",
+   "kind": "posting",
+   "date": "2026-12-03 게시",
+   "note": "공개 API 로 확인(12-16) — 여러 나라에 흩어진 팀 리드·AI 튜터 관리, Human Data Engineer 와 모델 요구를 데이터 요건으로, 튜터의 목소리, 지침·분류 체계·검수, KPI(send-back rate·tutor utilization·lead time) · 기본급 $162,000~$210,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Model Engineer, Post-Training & RL",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946304002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "공개 API 로 확인(12-16) — 보상 모델링·선호 최적화(RLHF/DPO)·진실성, 데이터 품질·중복 제거·혼합 실험, 채점기 설계·보상 해킹 막기, 약점을 드러내는 평가 · 기본급 $160,000~$250,000"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Software Engineer, Evaluation Infrastructure",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946075002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "공개 API 로 확인(12-16) — RL Infrastructure 팀, 모든 평가를 대규모로 돌리는 기반, 평가 신호 품질, 모델·평가 비교 화면 · Python 등 · 기본급 $140,000~$225,000"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Business Operations Analyst (Human Data)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8967351002",
+   "kind": "posting",
+   "date": "2026-12-03 게시",
+   "note": "공개 API 로 확인(12-16) — Human Data 운영 지표(가동률·품질·처리량·주기 시간·비용·인력), 대시보드, 인력 계획 · 기본급 $122,000~$180,000(같은 회사 다른 풀이에서 확인한 값)"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · AI Tutor, Humanities - Temporary (같은 회차의 AI 튜터 공고들)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946343002",
+   "kind": "posting",
+   "date": "2026-12-01~03 수집",
+   "note": "사내 소프트웨어로 라벨·주석, 평가 지침·루브릭, 분야별(의학·과학·수학·글쓰기·언어) 6개월 임시직, 시급 $35~$100 — 같은 회사 다른 풀이가 쓴 출처"
+  },
+  {
+   "n": 8,
+   "title": "SpaceXSI(xAI) · Grok 4.1",
+   "url": "https://x.ai/news/grok-4-1",
+   "kind": "company",
+   "date": "2025-11-17",
+   "note": "문체·성격·도움됨을 강화학습으로 최적화, 블라인드 쌍대 비교 64.78%, 정보성 질문 환각률 12.09% → 4.22%"
+  },
+  {
+   "n": 9,
+   "title": "SpaceXSI(xAI) · Grok 4",
+   "url": "https://x.ai/news/grok-4",
+   "kind": "company",
+   "date": "2025-07-09",
+   "note": "Colossus(GPU 20만 장)로 강화학습을 사전학습 규모로 키움, 도구 사용도 강화학습으로 학습"
+  },
+  {
+   "n": 10,
+   "title": "Engadget · xAI reportedly laid off at least 500 AI tutors working on Grok",
+   "url": "https://www.engadget.com/ai/xai-reportedly-laid-off-at-least-500-ai-tutors-working-on-grok-130059624.html",
+   "kind": "news",
+   "date": "2025-09-13",
+   "note": "범용 튜터 500명 이상 감원, xAI 의 '전문 튜터 10배' 게시물 인용 — 같은 회사 다른 풀이가 쓴 출처"
+  },
+  {
+   "n": 11,
+   "title": "Ouyang et al. · Training language models to follow instructions with human feedback (InstructGPT)",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "다른 회사(OpenAI) 공개 연구 — 시연 데이터 → SFT, 답 순위 → 보상 모델 → RLHF"
+  },
+  {
+   "n": 12,
+   "title": "Touvron et al. · Llama 2: Open Foundation and Fine-Tuned Chat Models",
+   "url": "https://arxiv.org/abs/2307.09288",
+   "kind": "reference",
+   "date": "2023-07",
+   "note": "다른 회사(Meta) 공개 연구 — 두 답 비교 + 선호 정도 단계, 도움됨·안전 따로"
+  },
+  {
+   "n": 13,
+   "title": "Miller · Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+   "url": "https://arxiv.org/abs/2411.00640",
+   "kind": "reference",
+   "date": "2024-11",
+   "note": "다른 회사(Anthropic) 공개 글 — 평가 점수에 표준오차, 묶음(클러스터) 표준오차가 순진한 값의 3배를 넘기도, 짝지은 차이 분석, 검정력 분석"
+  },
+  {
+   "n": 14,
+   "title": "Wei et al. · Measuring short-form factuality in large language models (SimpleQA)",
+   "url": "https://arxiv.org/abs/2411.04368",
+   "kind": "reference",
+   "date": "2024-11",
+   "note": "다른 회사(OpenAI) — 짧은 사실 질문 4,326개, 맞음·틀림·답 안 함 세 갈래 채점"
+  },
+  {
+   "n": 15,
+   "title": "Zhou et al. · LIMA: Less Is More for Alignment",
+   "url": "https://arxiv.org/abs/2305.11206",
+   "kind": "reference",
+   "date": "2023-05",
+   "note": "잘 고른 본보기 1,000개로 미세조정 — 데이터 양보다 질"
+  },
+  {
+   "n": 16,
+   "title": "Lee et al. · Deduplicating Training Data Makes Language Models Better",
+   "url": "https://arxiv.org/abs/2107.06499",
+   "kind": "reference",
+   "date": "2021-07",
+   "note": "근사 중복 제거로 외운 문장 토해 내기·학습/평가 겹침이 줄었다"
+  },
+  {
+   "n": 17,
+   "title": "Northcutt et al. · Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks",
+   "url": "https://arxiv.org/abs/2103.14749",
+   "kind": "reference",
+   "date": "2021-03",
+   "note": "널리 쓰는 평가 데이터셋 10개에 평균 3.3% 이상 틀린 라벨"
+  },
+  {
+   "n": 18,
+   "title": "Wang et al. · Self-Instruct: Aligning Language Models with Self-Generated Instructions",
+   "url": "https://arxiv.org/abs/2212.10560",
+   "kind": "reference",
+   "date": "2022-12",
+   "note": "씨앗 지시문에서 모델이 새 지시·답을 만들고 걸러 쓰기"
+  },
+  {
+   "n": 19,
+   "title": "Liu et al. · Visual Instruction Tuning (LLaVA)",
+   "url": "https://arxiv.org/abs/2304.08485",
+   "kind": "reference",
+   "date": "2023-04",
+   "note": "이미지 설명을 글 모델에 줘 이미지+글 지시 데이터 15.8만 건 합성"
+  },
+  {
+   "n": 20,
+   "title": "Label Studio(HumanSignal) 문서 · Task agreement and how it is calculated",
+   "url": "https://docs.humansignal.com/guide/stats",
+   "kind": "reference",
+   "note": "과제별 일치도 = 주석 짝마다 일치 점수의 평균, 공개판(Community Edition)은 이 계산을 하지 않는다"
+  },
+  {
+   "n": 21,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "두 판정자 일치도에서 우연 몫을 뺀다"
+  },
+  {
+   "n": 22,
+   "title": "Robert Munro · Human-in-the-Loop Machine Learning",
+   "url": "https://www.manning.com/books/human-in-the-loop-machine-learning",
+   "kind": "reference",
+   "date": "2021 · Manning",
+   "note": "능동 학습·주석·품질 관리를 다룬 실무서"
+  },
+  {
+   "n": 23,
+   "title": "칩 후옌 · 머신러닝 시스템 설계 (한빛미디어)",
+   "url": "https://www.oreilly.com/library/view/-/9791169210850/",
+   "kind": "reference",
+   "date": "2023-03",
+   "note": "학습 데이터·라벨링·평가·모니터링을 시스템 관점으로 — 한국어판"
+  },
+  {
+   "n": 24,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 27,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 28,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 임차 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 29,
+   "title": "TechCrunch · The SpaceX IPO filing has arrived",
+   "url": "https://techcrunch.com/2026/05/20/the-spacex-ipo-filing-has-arrived/",
+   "kind": "news",
+   "date": "2026-05-20",
+   "note": "2026년 2월 xAI 합병 — 같은 회사 다른 풀이에서 쓴 출처"
+  }
+ ],
+ "caveat": "공고 원문은 2026-12-16 Greenhouse 공개 API 로 확인했다. SpaceXSI 의 Human Data 팀은 주석 화면·지침·지표 정의(data yield·eval lift 를 정확히 어떻게 세는지)를 공개하지 않아, 같은 조직 공고 여섯 건과 회사의 Grok 4·4.1 발표, 다른 회사의 공개 연구(InstructGPT·Llama 2·LIMA·SimpleQA·평가 오차 막대)로 '보통 이런 일'을 보였다. 팀이 직접 한 발표 영상은 찾지 못해 받은 영상이 없다. 예시 데이터는 모두 가상이고 코드는 직접 돌려 출력을 확인했다. 원화 막대는 1달러 1,375원으로 우리가 계산한 값이다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "grok41",
+   "title": "Grok 4.1",
+   "by": "SpaceXSI(xAI) · 2025-11",
+   "kind": "doc",
+   "url": "https://x.ai/news/grok-4-1",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 Grok 의 행동(문체·환각)을 무엇으로 재고 얼마나 바꿨는지 직접 쓴 글. 업무 ④⑥의 '진실성'과 '행동 다듬기'가 회사 말로 어떤 숫자인지 본다."
+  },
+  {
+   "id": "instructgpt",
+   "title": "Training language models to follow instructions with human feedback",
+   "by": "Ouyang et al. · OpenAI · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "사람 데이터 → SFT·보상 모델·RLHF 의 원전. 부록의 주석자 선발·지침·일치도가 이 자리가 설계할 프로젝트의 본보기다."
+  },
+  {
+   "id": "llama2",
+   "title": "Llama 2: Open Foundation and Fine-Tuned Chat Models",
+   "by": "Touvron et al. · Meta · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2307.09288",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "선호 데이터를 어떤 화면·단계로 받고 몇 회차에 나눠 모았는지. 업무 ⑦ 라벨링 화면 설계의 공개 사례."
+  },
+  {
+   "id": "hf-rlhf",
+   "title": "Illustrating Reinforcement Learning from Human Feedback (RLHF)",
+   "by": "Hugging Face 블로그 · 2022",
+   "kind": "doc",
+   "url": "https://huggingface.co/blog/rlhf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사람 판정 → 보상 모델 → 강화학습 세 단계를 그림으로. 업무 ①에서 모델 팀과 같은 말을 쓰기 위한 첫걸음."
+  },
+  {
+   "id": "rlhf-book",
+   "title": "Reinforcement Learning from Human Feedback (RLHF Book)",
+   "by": "Nathan Lambert",
+   "kind": "book",
+   "url": "https://rlhfbook.com/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "선호 데이터 모으기·보상 모델·DPO·평가를 한 권으로. 업무 ⑥ 행동 다듬기에서 내 데이터가 어디로 들어가는지 깊이 본다."
+  },
+  {
+   "id": "error-bars",
+   "title": "Adding Error Bars to Evals",
+   "by": "Evan Miller · Anthropic · 2024",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2411.00640",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "eval lift 를 보고할 때 필요한 표준오차·짝지은 비교·묶음 표준오차·검정력 계산. 업무 ③의 최소선."
+  },
+  {
+   "id": "simpleqa",
+   "title": "Measuring short-form factuality in large language models (SimpleQA)",
+   "by": "Wei et al. · OpenAI · 2024",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2411.04368",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "사실성 평가 셋을 사람이 어떻게 만들고 검증했는지(두 사람 독립 답, 세 갈래 채점). 업무 ④ 사실 확인 절차의 본보기."
+  },
+  {
+   "id": "lima",
+   "title": "LIMA: Less Is More for Alignment",
+   "by": "Zhou et al. · Meta · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2305.11206",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "'양보다 질'(업무 ④)의 대표 근거. 1,000개를 어떤 기준으로 골랐는지가 데이터 큐레이션 우대 줄의 연습 문제다."
+  },
+  {
+   "id": "label-errors",
+   "title": "Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks",
+   "by": "Northcutt et al. · 2021",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2103.14749",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "유명 데이터셋에서도 틀린 라벨을 찾아내는 방법과 그 영향. 자격 ④ '데이터에서 품질 문제 찾기'의 연습."
+  },
+  {
+   "id": "self-instruct",
+   "title": "Self-Instruct: Aligning Language Models with Self-Generated Instructions",
+   "by": "Wang et al. · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2212.10560",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "모델이 데이터를 만들고 걸러 쓰는 기본 틀. 업무 ⑤ '생성 기법을 구현·평가'의 출발점."
+  },
+  {
+   "id": "llava",
+   "title": "Visual Instruction Tuning (LLaVA)",
+   "by": "Liu et al. · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2304.08485",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "이미지+글 지시 데이터를 어떻게 합성했는지. 업무 ⑤·우대 ④의 멀티모달 데이터."
+  },
+  {
+   "id": "ls-agreement",
+   "title": "Task agreement and how it is calculated",
+   "by": "Label Studio(HumanSignal) 문서",
+   "kind": "doc",
+   "url": "https://docs.humansignal.com/guide/stats",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "주석 도구가 일치도를 어떻게 세는지. 업무 ⑦ 화면·작업 흐름의 품질 장치를 설계할 때 비교 대상."
+  },
+  {
+   "id": "sk-kappa",
+   "title": "sklearn.metrics.cohen_kappa_score",
+   "by": "scikit-learn 공식 문서",
+   "kind": "doc",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "두 판정자 일치도에서 우연 몫을 빼는 계산. 지침이 모호한 곳을 숫자로 보인다."
+  },
+  {
+   "id": "hitl-munro",
+   "title": "Human-in-the-Loop Machine Learning",
+   "by": "Robert Munro · Manning · 2021",
+   "kind": "book",
+   "url": "https://www.manning.com/books/human-in-the-loop-machine-learning",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "주석 작업 설계·품질 관리·능동 학습을 한 권으로. 자격 ①의 '사람 참여 도구'를 만들 때 고려할 것들의 목록이 된다."
+  },
+  {
+   "id": "ml-design-ko",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 한빛미디어 · 2023",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/-/9791169210850/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "학습 데이터·라벨링·평가를 '시스템'으로 보는 한국어 책. 업무 ②의 프로젝트 전체 흐름과 데이터 품질 지표를 한국어로 잡는다."
+  },
+  {
+   "id": "llm-scratch",
+   "title": "밑바닥부터 만들면서 배우는 LLM",
+   "by": "세바스찬 라시카 · 박해선 옮김 · 길벗 · 2025",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754046318",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "why": "지시 따르기 미세조정을 Python 으로 직접. 우대 ②의 'LLM 학습 데이터를 고쳐 전후 비교'를 작은 모델로 해 볼 수 있다."
+  },
+  {
+   "id": "cs336-12",
+   "title": "Stanford CS336 12강 — Evaluation 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/JpAxdTWQJxM",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "벤치마크 계보·정확도의 신뢰구간·LLM 심판의 길이 편향·오염. 업무 ③ 평가를 직접 돌릴 때의 함정 목록."
+  },
+  {
+   "id": "cs336-14",
+   "title": "Stanford CS336 14강 — Data 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/5sxHosTLPF8",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "필터링·중복 제거(MinHash)·혼합과 사후학습 합성 데이터. 업무 ⑤ 데이터 얻기·거르기 기법의 지도."
+  },
+  {
+   "id": "cs336-15",
+   "title": "Stanford CS336 15강 — Mid/Post-Training 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/2oH6PWPrYFo",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "SFT·RLHF 두 단계와 '데이터가 지렛대'라는 관점. 업무 ① 모델 팀 요구를 데이터로 옮기는 감."
+  },
+  {
+   "id": "cs336-17",
+   "title": "Stanford CS336 17강 — 멀티모달 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/26FtD08ZpOU",
+   "lang": "ko",
+   "free": true,
+   "level": "심화",
+   "why": "CLIP·LLaVA·Qwen-VL 이 이미지+글 데이터를 어떻게 썼나. 우대 ④ 멀티모달 데이터."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "사람 데이터가 모델의 어디로 들어가나",
+   "time": "1~2주",
+   "goal": "본보기 답·두 답 비교·평가 셋이 SFT·보상 모델·RLHF 의 어디에 쓰이는지 그림 한 장으로 설명할 수 있다.",
+   "task": "RLHF 그림 글과 InstructGPT 3절을 읽고, '모델 팀의 약점 → 데이터 형식 → 학습 단계 → 평가' 흐름도를 그린다. Grok 4.1 발표에서 회사가 잰 숫자 셋을 흐름도의 어느 칸인지 표시한다.",
+   "resources": [
+    "hf-rlhf",
+    "instructgpt",
+    "cs336-15",
+    "grok41"
+   ]
+  },
+  {
+   "title": "평가를 돌리고 오차 막대 달기",
+   "time": "2주",
+   "goal": "두 모델의 같은 문항 점수 차에 신뢰구간을 달고, '진짜 차이인가'를 말할 수 있다.",
+   "task": "작은 공개 모델 두 개로 사실 질문 200개(직접 만든 가상 문항)를 채점하고, 맞음·틀림·답 안 함 세 갈래로 센 뒤 짝지은 차이의 95% 구간을 표로 낸다. 문항을 묶음으로 나눠 묶음 표준오차도 비교한다.",
+   "resources": [
+    "error-bars",
+    "simpleqa",
+    "cs336-12"
+   ]
+  },
+  {
+   "title": "작은 주석 프로젝트 하나 끝까지",
+   "time": "3~4주",
+   "goal": "지침·화면·검수·일치도·yield 까지 한 프로젝트를 돌리고 숫자로 보고할 수 있다.",
+   "task": "Label Studio 를 띄워 '두 답 중 나은 쪽 고르기' 과제를 만들고 친구 2~3명과 100건을 판정한다. 코언 카파를 재고 카파를 낮춘 지침 문장을 고친 뒤 50건을 다시 해서 일치도·통과율 변화를 한 쪽 보고서로 쓴다.",
+   "resources": [
+    "ls-agreement",
+    "sk-kappa",
+    "hitl-munro",
+    "llama2"
+   ]
+  },
+  {
+   "title": "데이터 품질이 모델을 바꾸는지 직접 보기",
+   "time": "3~4주",
+   "goal": "데이터를 거르고 고친 것이 작은 모델 점수를 얼마나 바꿨는지(eval lift) 오차 막대와 함께 보일 수 있다.",
+   "task": "공개 지시 데이터에서 중복·틀린 답을 찾아 지운 판과 원본 판으로 작은 모델을 각각 미세조정하고, 2단계에서 만든 평가로 전후를 비교한다. 모델이 만든 합성 데이터 1,000건을 섞은 판도 하나 더 돌려 본다.",
+   "resources": [
+    "llm-scratch",
+    "lima",
+    "label-errors",
+    "self-instruct",
+    "cs336-14"
+   ]
+  },
+  {
+   "title": "시스템으로 묶기",
+   "time": "계속",
+   "goal": "프로젝트별 yield·일치도·되돌림 비율을 매일 계산하는 작은 대시보드를 운영할 수 있다.",
+   "task": "3·4단계의 작업 기록을 SQL 표로 옮기고 일별 지표 쿼리와 이상 튜터 표시를 붙여 대시보드로 만든다. 멀티모달 과제(이미지 설명 판정)를 하나 더 얹어 본다.",
+   "resources": [
+    "ml-design-ko",
+    "rlhf-book",
+    "llava",
+    "cs336-17"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **연 $144,000~$220,000**(약 1억 9,800만~3억 250만원). 같은 조직 평가 인프라 엔지니어($140,000~$225,000)와 비슷하고, 사후학습 모델 엔지니어($160,000~$250,000)보다 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "연 $144,000",
+    "amount": 19800,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 '보상과 복리후생' 문단 [1]. 막대는 1달러 1,375원으로 바꾼 길이(약 1억 9,800만원)"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "연 $220,000",
+    "amount": 30250,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]. 막대는 같은 방식(약 3억 250만원)"
+   },
+   {
+    "label": "같은 조직 평가 인프라 엔지니어",
+    "value": "연 $140,000~$225,000",
+    "amount": 30938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "RL Infrastructure 팀. 막대는 상한 [5]"
+   },
+   {
+    "label": "같은 조직 사후학습·RL 모델 엔지니어",
+    "value": "연 $160,000~$250,000",
+    "amount": 34375,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "이 데이터를 받아 학습하는 쪽. 막대는 상한 [4]"
+   },
+   {
+    "label": "같은 조직 Human Data 운영 매니저",
+    "value": "연 $162,000~$210,000",
+    "amount": 28875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "튜터 조직을 이끄는 관리자. 막대는 상한 [3]"
+   },
+   {
+    "label": "같은 조직 운영 분석가(Human Data)",
+    "value": "연 $122,000~$180,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "운영 지표·대시보드. 막대는 상한 [6]"
+   }
+  ],
+  "how": "공고 금액은 기본급이고, 주식·장기 현금 보상과 재량 보너스는 '대상이 될 수 있다'고만 적었다 [1]. 미국 공고 금액이라 한국 연봉과 바로 견주기 어렵다 — 막대는 크기 비교용이다 {추론}. SpaceX 는 직원 평균 급여를 공시한 숫자가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12-16 공개 API 확인) [1]. 같은 조직 평가 인프라·사후학습 공고도 같은 문단이다 [4][5]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [27], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [28]. 이 팀이 어느 건물에 앉는지는 확인되지 않았다 {추론}."
+ }
+}
