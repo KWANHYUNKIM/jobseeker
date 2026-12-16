@@ -1,0 +1,1153 @@
+{
+ "id": "spacex-starmind-fiber-optic-layout",
+ "company": "SpaceX",
+ "role": "Network Connectivity Engineer, Fiber Optic Layout (Starmind)",
+ "team": "Starmind Compute — 지상·궤도 AI 학습·추론 클러스터의 연산 구조·데이터센터 네트워크·랙·연결을 맡는 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8932728002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "서로 맞물려 돌아가는 **GPU 수십만 장을 잇는 광 배선망**을 설계하고, 자재를 사고, 공사를 감독하고, 시험해서 네트워크 팀에 넘기는 자리입니다.[1] 회사의 Colossus 는 한 클러스터에 GPU 20만 장이고, 100만 장을 향해 채용 중입니다.[6]",
+  "env": "근무지는 텍사스 Bastrop 이지만 데이터센터 현장 출장이 약 40% 입니다.[1] 도구는 손실 예산 계산·OTDR·파워미터·MPO 시험 장비이고, 기록과 집계에는 Python·SQL 을 씁니다.[1] 같은 회사 데이터센터는 3단 이더넷 RDMA 망으로 돌아갑니다.[7]",
+  "oneline": "**\"코드보다 빛을 다루는 자리\"** — 소프트웨어 개발 직무가 아니라 광·구리 배선 설계·시공 관리 직무입니다. 파이썬·SQL 은 기초면 되고, 문을 여는 것은 데이터센터 현장 1년과 광섬유 경험, ITAR 신분 조건입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and plan scalable, future-proof data center connectivity for clusters of hundreds of thousands of GPUs, including structured cabling plants that support evolving architectures and speeds beyond 800G",
+   "short": "GPU 수십만 장을 잇는 광·구리 배선망을, 800G 다음 속도로 바꿔도 다시 깔지 않게 설계하는 일.",
+   "why": "이 자리는 서로 맞물려 돌아가는 GPU 수십만 장의 광 네트워크를 설계·설치·검증한다고 공고가 적었습니다.[1] 회사 Colossus 페이지는 한 클러스터에 H100 20만 장, 서버 한 대당 분산 학습용 네트워크 대역 3.6 Tb/s 를 적었고, 100만 GPU 를 향해 채용한다고 밝혔습니다.[6] 같은 Starmind 컴퓨트 팀 공고는 이 팀이 데이터센터 네트워크 설계·랙 제작·연결(connectivity)을 맡는다고 적었습니다.[2]",
+   "actually": {
+    "intro": "SpaceX 의 실제 배선도는 공개되지 않았습니다. 공개된 사실과 업계 문서로 보이는 '보통 이런 것'입니다.",
+    "items": [
+     "**규모** — Colossus 의 네트워크는 세 층(tier)짜리 이더넷 망이고, 스위치는 포트당 최대 800Gb/s 를 내는 장비라고 NVIDIA 가 발표했습니다.[7] 층이 셋이면 GPU 한 장마다 위로 올라가는 연결이 여러 번 생깁니다.{추론}",
+     "**구조화 배선(structured cabling)** — 장비를 바로 잇지 않고 패치 패널·간선 케이블 같은 고정 설비를 먼저 깔아 두고, 장비는 짧은 선으로 그 설비에 꽂는 방식입니다. FOA 는 데이터센터가 18~24개월마다 구조째 바뀌어서 범용 배선 표준만으로는 맞추기 어렵다고 짚었습니다.[10]",
+     "**800G 너머** — 400G·800G 이더넷 표준(IEEE 802.3df)은 2024년 2월 승인됐습니다.[18] 다음 속도가 같은 광섬유 수·같은 커넥터로 갈지 모르므로, 간선은 여유 있게 깔고 끝단만 바꾸게 설계합니다.{추론}",
+     "**길이와 손실** — 링크마다 허용 손실이 있어 커넥터를 몇 번 거치느냐가 설계 제약이 됩니다. FOA 는 병렬 MPO 광 모듈은 손실 한도가 빠듯해 중간 연결이 많으면 넘긴다고 적었습니다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "GPU 10만 장이면 광섬유가 몇 가닥인가",
+     "body": "가상 계산입니다. 세 층 망을 막힘 없이(비차단) 짰다고 보고, 층마다 GPU 수만큼 링크가 있고 링크 하나가 광섬유 8가닥(4쌍 병렬 모듈)을 쓴다고 가정했습니다(직접 돌린 출력). 실제 층 구성·모듈은 회사가 공개하지 않았습니다.{추론}",
+     "lang": "python",
+     "code": "gpus = 100_000\ntiers = 3            # GPU-leaf, leaf-spine, spine-core\nlinks = gpus * tiers\nfibers_per_link = 8  # 4쌍 병렬 모듈 가정\nprint(f\"links {links:,}  fibers {links*fibers_per_link:,}  MPO-12 connector ends {links*2:,}\")\n# links 300,000  fibers 2,400,000  MPO-12 connector ends 600,000"
+    }
+   ],
+   "how_far": "설계의 뼈대(스위치 몇 층, 어떤 광 모듈)는 네트워크 설계 쪽과 같이 정하고, 이 자리는 **그 설계를 실제 선 수·경로·패널·라벨로 바꾸고 다음 세대 속도를 견디게 남겨 두는** 쪽입니다.{추론} 최소선은 작은 가상 클러스터 하나의 배선도(랙 배치·선 길이·커넥터 수·손실 예산)를 직접 그려 보는 것.",
+   "refs": [
+    1,
+    2,
+    6,
+    7,
+    10,
+    18
+   ],
+   "study": [
+    "foa-guide",
+    "foa-dc",
+    "net-intro"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Procure fiber, copper, and other connectivity materials for new builds, expansions, and technology refreshes",
+   "short": "새 데이터센터·증설·장비 교체에 들어갈 광케이블·구리선·커넥터 같은 자재를 사들이는 일.",
+   "why": "Colossus 는 첫 삽부터 첫 학습까지 122일, 20만 GPU 로 두 배 늘리는 데 92일이 걸렸고, 한때 GPU 가 매주 2만 5천 장씩 들어왔다고 회사가 적었습니다.[6] 그 속도면 자재가 하루 늦어도 랙이 놀게 됩니다.{추론} 같은 회사 광 담당 공고도 대형 공사의 자재 조달 조율을 업무로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**명세 뽑기** — 배선도에서 길이별 패치 코드 수, 간선 케이블 심선 수, 패널·카세트 수를 셉니다.{추론}",
+     "**받을 때 확인** — FOA 는 현장에 도착한 케이블·부품을 받을 때 수량과 손상을 확인하라고 정리했습니다.[16]",
+     "**리드타임** — 맞춤 길이 MPO 간선은 주문 생산이라 늦게 옵니다. 표준 길이를 몇 가지로 묶으면 재고로 돌릴 수 있습니다.{추론}"
+    ]
+   },
+   "how_far": "구매 계약은 구매 부서가 하고, 이 자리는 **무엇을 몇 개, 어떤 규격으로, 언제까지**를 정한 자재 명세(BOM)와 예비 수량을 내는 쪽입니다.{추론} 최소선은 배선도에서 선 길이별 개수·커넥터 종류·예비율을 뽑아 내는 표 하나.",
+   "refs": [
+    3,
+    6,
+    16
+   ],
+   "study": [
+    "foa-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide project management and construction oversight for connectivity scope on new data center builds and expansions",
+   "short": "새 데이터센터 공사에서 배선 부분의 일정·업체·품질을 맡아 끌고 가는 일.",
+   "why": "공고는 이 자리가 새 데이터센터와 증설 공사의 배선 범위를 관리·감독한다고 적었습니다.[1] 같은 회사 광 담당 공고는 하도급 계약을 쓰고 협상하고 마감까지 관리하는 일, 일정·예산·업체 관리 원칙을 요구했습니다.[3]",
+   "actually": {
+    "items": [
+     "**범위서·견적 요청** — FOA 는 배선 공사 서류를 범위서(SOW)·제안요청(RFP)·견적요청(RFQ)·계약으로 정리했습니다.[16]",
+     "**공정 순서** — 바닥·배관·전원이 먼저 서야 랙이 들어오고, 랙이 들어와야 선을 꽂습니다. Colossus 도 바닥·배관·구조를 세운 뒤 랙이 들어왔다고 회사가 적었습니다.[6]",
+     "**매일 확인** — 몇 랙이 배선을 마쳤고, 몇 링크가 시험을 통과했는지를 날마다 셉니다.{추론}"
+    ]
+   },
+   "how_far": "배선 공사는 보통 시공 업체가 하고, 이 자리는 **범위서(SOW)를 쓰고, 일정이 다른 공정(전기·냉각·랙 반입)과 부딪히지 않게 조율하고, 완료를 검수**합니다.[16]{추론}",
+   "refs": [
+    1,
+    3,
+    16
+   ],
+   "study": [
+    "foa-guide",
+    "bicsi-rcdd"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Plan and implement network upgrades and overhauls for technology refreshes in live data center environments",
+   "short": "돌아가는 데이터센터를 멈추지 않고 새 세대 장비·배선으로 갈아 끼우는 계획을 세우고 실행하는 일.",
+   "why": "GPU 세대가 바뀌면 광 모듈·커넥터 꼴도 바뀌어 배선을 다시 손봐야 합니다.{추론} FOA 는 데이터센터가 18~24개월마다 구조째 바뀐다고 적었습니다.[10] Colossus 는 학습 중에 두 배로 커졌습니다.[6]",
+   "actually": {
+    "items": [
+     "**쪼개서 바꾸기** — 클러스터를 묶음(pod) 단위로 나눠 한 묶음씩 비우고 바꿉니다.{추론}",
+     "**살아 있는 선 옆 작업** — 바로 옆 선을 건드리면 다른 링크가 흔들립니다. 휨 반경을 지키지 않으면 손실이 늘어납니다.[17]",
+     "**되돌리기** — 새 선이 시험을 통과할 때까지 옛 선을 바로 뽑지 않습니다.{추론}"
+    ]
+   },
+   "how_far": "최소선은 '어느 줄을, 어떤 순서로, 어디까지 끊고, 문제가 나면 어떻게 되돌리나'를 랙 단위로 쓰는 것입니다.{추론} 학습 작업을 언제 비울지는 운영·용량 계획 팀과 정합니다.[1]",
+   "refs": [
+    1,
+    6,
+    10
+   ],
+   "study": [
+    "foa-dc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop Methods of Procedure (MOPs) and Standard Operating Procedures (SOPs) for connectivity deployments in live environments",
+   "short": "운영 중인 곳에서 선을 깔고 바꾸는 작업을, 누가 해도 같게 되도록 단계별 절차서(MOP·SOP)로 쓰는 일.",
+   "why": "같은 회사 데이터센터 현장 공고는 기술자가 MOP 를 읽고 따르며 서버를 설치·교체한다고 적었습니다.[5] 수많은 업체 기술자가 같은 일을 반복하는 현장이라 절차서가 품질을 좌우합니다.{추론}",
+   "actually": {
+    "items": [
+     "**사전 확인** — 바꿀 링크 번호·양 끝 포트·라벨이 도면과 맞는지 먼저 봅니다.{추론}",
+     "**단계와 확인** — 뽑기 → 끝면 검사·청소 → 꽂기 → 링크 올라옴 확인 → 손실 측정. FOA 는 연결할 때마다 커넥터 끝면을 검사·청소하라고 적었습니다.[15]",
+     "**되돌리기·중단 기준** — 몇 분 안에 링크가 안 올라오면 원래 선으로 돌립니다.{추론}"
+    ]
+   },
+   "how_far": "MOP 는 '이번 한 번의 작업' 절차(작업 범위·사전 확인·단계·확인 방법·되돌리기), SOP 는 '늘 하는 일'의 표준입니다.{추론} 최소선은 링크 하나를 교체하는 MOP 를 한 장으로 써 보는 것.",
+   "refs": [
+    5
+   ],
+   "study": [
+    "foa-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Audit existing and new connectivity installations and hold vendors accountable for troubleshooting and repairs prior to network deployment turnover",
+   "short": "깔린 배선을 검사해, 네트워크 팀에 넘기기 전에 시공 업체가 불량을 고치게 만드는 일.",
+   "why": "네트워크 팀이 장비를 켠 뒤에 배선 불량이 나오면 찾기가 훨씬 어렵습니다.{추론} FOA 는 설치된 배선을 손실 시험으로 검사하는 표준 방법을 정리했습니다.[15]",
+   "actually": {
+    "items": [
+     "**손실 시험** — 광원과 파워미터로 링크 전체 손실을 잽니다(삽입 손실).[15]",
+     "**OTDR** — 빛을 쏘고 되돌아오는 빛으로 어디에 연결·꺾임·끊김이 있는지 거리로 보여 줍니다.[13]",
+     "**극성** — MPO 는 핀·키·섬유 번호 조합이 많아 송신과 수신이 뒤바뀌기 쉽습니다.[11]",
+     "**책임 묻기** — 불합격 링크 목록을 업체에 넘기고 재시험 결과를 받아 닫습니다.{추론}"
+    ]
+   },
+   "how_far": "최소선은 '합격 기준(손실·반사·극성·라벨)'을 미리 계약에 적고, 시험 결과 파일을 받아 기준과 대조하는 것입니다.[15]{추론}",
+   "refs": [
+    11,
+    13,
+    15
+   ],
+   "study": [
+    "foa-test"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and maintain as-built documentation for all data center connectivity",
+   "short": "실제로 깔린 그대로의 배선 기록(준공도·포트 대장)을 만들고 늘 최신으로 두는 일.",
+   "why": "도면과 현장이 다르면 장애 때 엉뚱한 선을 뽑게 됩니다.{추론} FOA 는 프로젝트 문서가 끝날 때 최종 문서를 고객에게 넘기는 것으로 끝난다고 적었습니다.[16]",
+   "actually": {
+    "items": [
+     "**준공도(as-built)** — 설계도가 아니라 실제로 깐 경로·위치를 반영한 도면입니다.{추론}",
+     "**라벨 규칙** — 홀·랙·유닛·포트를 이름에 담아 사람이 라벨만 보고 찾게 합니다.{추론}",
+     "**시험 결과 연결** — 링크마다 마지막 시험 파일을 붙여 둡니다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "시험 결과가 없거나 불합격인 링크 찾기",
+     "body": "가상 대장입니다. 링크 표와 시험 표를 잇고, 결과가 없거나 PASS 가 아닌 것만 뽑습니다(sqlite3 로 직접 돌린 출력).",
+     "lang": "python",
+     "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\ncreate table link(id text primary key, a_end text, z_end text, media text);\ncreate table test(link_id text, il_db real, result text);\ninsert into link values ('L1','HALL1-R01-U40-P1','HALL1-SP03-P17','SMF-MPO12'),\n ('L2','HALL1-R01-U40-P2','HALL1-SP03-P18','SMF-MPO12'),\n ('L3','HALL1-R02-U40-P1','HALL1-SP04-P01','SMF-MPO12');\ninsert into test values ('L1',1.42,'PASS'),('L2',3.31,'FAIL');\n\"\"\")\nq = \"\"\"select l.id, l.a_end, l.z_end, coalesce(t.result,'NO TEST') as status\nfrom link l left join test t on t.link_id = l.id\nwhere t.result is null or t.result <> 'PASS' order by l.id\"\"\"\nfor row in db.execute(q): print(row)\n# ('L2', 'HALL1-R01-U40-P2', 'HALL1-SP03-P18', 'FAIL')\n# ('L3', 'HALL1-R02-U40-P1', 'HALL1-SP04-P01', 'NO TEST')"
+    }
+   ],
+   "how_far": "최소선은 링크마다 'A 끝 포트·Z 끝 포트·경로·매체·시험 결과'를 한 줄로 남기는 대장입니다.{추론} 아래 SQL 처럼 시험 안 된 링크를 바로 찾을 수 있어야 쓸모가 있습니다.",
+   "refs": [
+    16
+   ],
+   "study": [
+    "sqlbolt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Release and troubleshoot ISP circuits across multiple regions; interface with data center providers to drive circuit and cross-connect deployments",
+   "short": "여러 지역의 통신사 회선을 개통·장애 처리하고, 임대 데이터센터와 건물 안 연결선(크로스 커넥트)을 놓게 하는 일.",
+   "why": "GPU 클러스터 안 배선만이 아니라 바깥 세상과 잇는 회선도 이 자리의 일입니다.[1] 같은 회사 Starshield AI 인프라 네트워크 공고도 1계층 경험으로 전송·DWDM·광·회선 장애 처리·개통을 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**크로스 커넥트** — 임대 데이터센터(코로케이션) 안에서 우리 랙과 통신사 장비 사이를 건물 측이 잇는 선입니다. 주문서에 양 끝 패널·포트를 적어 요청합니다.{추론}",
+     "**개통 확인** — 빛이 들어오는지 파워미터로 보고, 안 되면 루프백(되돌림 연결)으로 우리 쪽과 저쪽 중 어디 문제인지 가릅니다.{추론}",
+     "**장애 가르기** — OTDR 로 끊긴 곳까지 거리를 재 통신사에 넘깁니다.[13]"
+    ]
+   },
+   "how_far": "회선 계약은 다른 팀이 해도, **개통 날 양 끝 포트가 맞는지·빛이 오는지·손실이 얼마인지 확인하고 통신사와 장애를 가르는 일**은 이 자리가 합니다.{추론}",
+   "refs": [
+    1,
+    4,
+    13,
+    14
+   ],
+   "study": [
+    "foa-test"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with capacity planning, network engineering, hardware reliability, and construction teams on cluster design and delivery",
+   "short": "용량 계획·네트워크 설계·하드웨어 신뢰성·건설 팀과 같이 클러스터를 설계하고 넘기는 일.",
+   "why": "Starmind 팀은 기계·전기·광·소프트웨어 엔지니어가 섞인 팀이라고 공고가 적었습니다.[1] 같은 팀 랙 설계 공고도 랙 안 광 배선(MPO·OSFP 정리, 휨 반경, 여유 길이)을 광·네트워크 엔지니어와 같이 정한다고 적었습니다.[2]",
+   "how_far": "이 자리가 주는 것: 경로·선 길이·패널 위치·손실 여유. 받는 것: 랙 배치(용량 계획), 층 구성·모듈(네트워크), 고장 통계(신뢰성), 공정(건설).{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "foa-dc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply knowledge of applicable building codes and industry standards to connectivity design and installation",
+   "short": "건축·전기 법규와 배선 업계 표준을 설계·시공에 맞게 적용하는 일.",
+   "why": "같은 회사 광 담당 공고는 전기 법규(NEC)·화재 법규(NFPA)·건축 법규(IBC)와 ANSI/TIA/BICSI 배선 표준을 요구했습니다.[3]",
+   "actually": {
+    "items": [
+     "**NEC(NFPA 70)** — 미국 전기 설비 법규입니다. 광케이블도 화재 확산을 막기 위한 등급과 설치 규정을 받습니다.[20]",
+     "**배선 표준** — TIA-568(건물 배선)·TIA-942(데이터센터 통신 설비)가 있고, FOA 는 TIA-942 가 오늘의 초대형·AI 데이터센터와는 잘 맞지 않는다고 평했습니다.[10]",
+     "**BICSI** — 통신 배선 설계 실무 단체이고 RCDD 자격을 운영합니다.[19]"
+    ]
+   },
+   "how_far": "법규 판정은 검사관과 설계 사무소가 하고, 이 자리는 **케이블 등급(난연)·경로·간격이 법규에 맞는 자재와 설계를 고르는 것**입니다.{추론} 최소선은 NEC 의 광케이블 조항이 무엇을 정하는지 말할 수 있는 것.",
+   "refs": [
+    3,
+    10,
+    20
+   ],
+   "study": [
+    "bicsi-rcdd",
+    "foa-dc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in electrical engineering, mechanical engineering, computer science, or other engineering discipline",
+   "short": "전기·기계·컴퓨터 등 공학 학사 학위가 있어야 한다.",
+   "why": "광·전기·기계가 섞인 팀이라 공학 기초를 공통어로 봅니다.[1] 같은 회사 광 담당 공고는 학위 대신 RCDD 자격이나 7년 경력을 받기도 합니다.[3]",
+   "how_far": "학과는 넓게 열려 있습니다. 컴퓨터공학 전공이면 광·전기 쪽 기초(dB 계산·광섬유 종류)를 따로 채워야 합니다.{추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience working in data centers (internship experience is applicable)",
+   "short": "데이터센터 현장 경험 1년 이상(인턴 경력도 인정).",
+   "why": "공고가 인턴 경험도 센다고 밝혔습니다.[1] 데이터센터는 출입·안전·작업 절차가 따로 있어 현장을 겪어 본 사람이 빨리 일합니다.{추론}",
+   "how_far": "국내라면 IDC·클라우드 사업자의 상면·배선·운영 인턴이나 현장 기술직 경험이 같은 결입니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with multimode fiber, singlemode fiber, copper, and other low-voltage telecommunication systems",
+   "short": "다중모드·단일모드 광섬유, 구리선 같은 저전압 통신 배선을 다뤄 본 경험.",
+   "why": "데이터센터 안 짧은 거리는 다중모드 광섬유나 구리선, 긴 거리는 단일모드 광섬유를 씁니다.[10] 어느 매체를 어디에 쓸지가 설계의 첫 결정입니다.{추론}",
+   "actually": {
+    "items": [
+     "**다중모드(MMF)** — 심이 굵어 값싼 광원으로 짧은 거리를 갑니다. FOA 표는 850nm 에서 km 당 약 3dB 손실을 씁니다.[9]",
+     "**단일모드(SMF)** — 심이 가늘어 멀리 갑니다. 1310nm 에서 km 당 약 0.4dB.[9]",
+     "**구리(DAC)** — 랙 안 몇 미터는 광 모듈 없이 구리선을 씁니다.[10]",
+     "**저전압 통신 설비** — 데이터 배선 외에 관리망·보안 장비 배선 등을 묶어 부르는 말입니다.{추론}"
+    ]
+   },
+   "how_far": "최소선은 다중모드(OM3·OM4)와 단일모드(OS2)의 차이, 파장(850nm·1310nm), dB/km 손실 차이를 말할 수 있는 것.[9]",
+   "refs": [
+    9,
+    10
+   ],
+   "study": [
+    "foa-guide",
+    "fiberu"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with structured cabling and both active and passive cabling elements",
+   "short": "구조화 배선과, 전기가 드는 부품(광 모듈 등)·안 드는 부품(패널·커넥터) 둘 다 다뤄 본 경험.",
+   "why": "구조화 배선은 장비와 상관없이 고정 설비를 깔아 두는 방식이고, FOA 는 그 철학과 데이터센터 효율 사이의 긴장을 설명했습니다.[10]",
+   "how_far": "수동 부품(패치 패널·카세트·간선 케이블)은 손실을 만들고, 능동 부품(광 모듈·AOC)은 그 손실을 견딜 힘(전력 예산)을 줍니다.[9]{추론} 두 쪽을 같이 봐야 링크가 맞습니다.",
+   "refs": [
+    9,
+    10
+   ],
+   "study": [
+    "foa-dc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Physical ability to perform hands-on work in data center environments, including heat, cold, and tight quarters",
+   "short": "덥고 춥고 좁은 데이터센터 안에서 몸으로 일할 수 있어야 한다.",
+   "why": "데이터센터 바닥은 냉기·열기 통로와 좁은 랙 사이를 오가는 곳입니다.{추론} 같은 회사 광 담당 공고에도 같은 조건이 있습니다.[3]",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours and weekends as needed to support deployments and cutovers",
+   "short": "구축과 전환(컷오버) 때 연장·주말 근무를 할 수 있어야 한다.",
+   "why": "전환 작업은 학습 작업이 비는 시간에 몰립니다.{추론} 회사는 Colossus 를 122일 만에 세웠다고 적었습니다.[6]",
+   "refs": [
+    1,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to travel to data center locations approximately 40% as required by project needs",
+   "short": "프로젝트에 따라 데이터센터 현장으로 일의 40% 정도 출장 다닐 수 있어야 한다.",
+   "why": "회사 데이터센터는 멤피스(Colossus)에 있고[6], 같은 회사 데이터센터 공고는 멤피스·사우스헤이븐·스타베이스·애틀랜타 등에 올라와 있습니다.[3][5]",
+   "how_far": "한 주에 이틀꼴입니다. 공고 근무지는 Bastrop 이지만 현장 일이 여러 주에 걸칩니다.[1]{추론}",
+   "refs": [
+    1,
+    3,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Valid driver’s license",
+   "short": "유효한 운전면허가 있어야 한다.",
+   "why": "현장 사이를 직접 오가야 합니다.{추론} 같은 회사 광 담당 공고에도 같은 줄이 있습니다.[3]",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift up to 25 lbs unassisted",
+   "short": "11kg(25파운드)까지 혼자 들 수 있어야 한다.",
+   "why": "케이블 드럼·자재 상자를 옮기는 일이 있습니다.{추론} 같은 Starmind 랙 설계 공고에도 같은 무게 조건이 있습니다.[2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "ITAR 는 미국 안에서 외국인에게 통제 기술 자료를 보여 주는 것도 수출로 칩니다.[25] Starmind 는 궤도 위 연산까지 다루는 팀이라 같은 문구가 붙습니다.[1]{추론}",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 필요해 사실상 지원이 어렵습니다.{추론}",
+   "refs": [
+    1,
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지합니다.[26]",
+   "refs": [
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[27]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "RCDD (Registered Communications Distribution Designer) certification",
+   "short": "BICSI 의 통신 배선 설계 자격(RCDD).",
+   "why": "RCDD 는 BICSI 가 운영하는 통신 배선 설계 자격이고, 시험은 표준·설비·프로젝트 조율·설계 실무를 봅니다.[19] 같은 회사 광 담당 공고는 RCDD 를 학위 대신으로도 받습니다.[3]",
+   "how_far": "우대 줄입니다. 응시에 설계 경력 등 자격 조건이 있어 경력 초반에는 따기 어렵고, 교재(TDMM)로 공부만 해도 설계 언어를 익힙니다.[19]",
+   "refs": [
+    3,
+    19
+   ],
+   "study": [
+    "bicsi-rcdd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "5+ years experience working in data centers (internship experience is applicable)",
+   "short": "데이터센터 현장 경험 5년 이상(인턴 경력 인정).",
+   "why": "기본 자격(1년)보다 높은 단계 지원자를 위한 줄입니다.[1] SpaceX 공고는 레벨을 지식·기술·학력·경력으로 사람마다 정한다고 적습니다.[4]",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience performing budget loss, insertion loss, and return loss calculations for structured cable systems",
+   "short": "배선 링크의 손실 예산·삽입 손실·반사 손실을 직접 계산해 본 경험.",
+   "why": "링크마다 광 모듈이 견딜 수 있는 손실 한도가 있어, 설계 단계에서 넘지 않는지 먼저 셉니다.[9] FOA 는 병렬 MPO 광 모듈은 손실 한도가 빠듯하다고 짚었습니다.[10]",
+   "actually": {
+    "items": [
+     "**손실 예산(loss budget)** — 광섬유 손실(km 당) × 길이 + 커넥터 수 × 커넥터 손실 + 융착 수 × 융착 손실.[9]",
+     "**삽입 손실(insertion loss)** — 실제로 링크에 넣고 잰 손실입니다. 계산값과 견줘 합격을 정합니다.[15]",
+     "**반사 손실(return loss)·반사율** — 연결면에서 되돌아오는 빛의 양입니다. 평면 연결은 약 -20dB, PC 연마는 -30~-40dB, 각진(APC) 연마는 -60dB 이하라고 FOA 가 정리했습니다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "단일모드 350m, MPO 연결 4번 — 한도 3.0dB 를 넘나",
+     "body": "가상 링크입니다. km 당 손실과 커넥터 손실은 FOA 표의 보통 값(0.4dB/km·0.3dB)과 TIA-568 최댓값(1.0dB/km·0.75dB)을 썼고[9], 한도 3.0dB 는 가정입니다. 보통이면 여유가 있지만 표준이 허락하는 최악이면 넘습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "length_km = 0.35\nfiber = {\"typical\": 0.4, \"max\": 1.0}   # dB/km @1310nm\nconn = {\"typical\": 0.3, \"max\": 0.75}   # dB per mated pair\nn_conn, limit = 4, 3.0\nfor k in (\"typical\", \"max\"):\n    total = length_km * fiber[k] + n_conn * conn[k]\n    print(f\"{k:7s} {total:.2f} dB  margin {limit-total:+.2f} dB  {'OK' if total <= limit else 'OVER'}\")\n# typical 1.34 dB  margin +1.66 dB  OK\n# max     3.35 dB  margin -0.35 dB  OVER"
+    },
+    {
+     "title": "반사율 dB 를 빛의 비율로",
+     "body": "-20dB 는 빛의 1%, -55dB 는 0.0003% 가 되돌아온다는 뜻입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "for r in (-14, -20, -35, -55):\n    print(f\"{r} dB -> {10**(r/10)*100:.4f}% of light reflected\")\n# -14 dB -> 3.9811% of light reflected\n# -20 dB -> 1.0000% of light reflected\n# -35 dB -> 0.0316% of light reflected\n# -55 dB -> 0.0003% of light reflected"
+    }
+   ],
+   "how_far": "최소선은 아래처럼 길이·커넥터 수로 '보통 값'과 '표준 최댓값' 두 경우를 계산하고, 한도와의 여유를 말하는 것.[9]",
+   "refs": [
+    9,
+    10,
+    12
+   ],
+   "study": [
+    "foa-loss",
+    "foa-test"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience deploying network elements such as routing switches, aggregation switches, optical transceivers, and DWDM",
+   "short": "라우팅 스위치·집선 스위치·광 모듈·파장 다중화(DWDM) 장비를 설치해 본 경험.",
+   "why": "Colossus 는 포트당 800Gb/s 스위치와 서버마다 400G 급 네트워크 카드를 묶은 이더넷 망이라고 NVIDIA 가 발표했습니다.[7] 같은 회사 Starshield AI 인프라 공고는 라우터·스위치 설치와 DWDM 을 1계층 경험으로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**집선(aggregation) 스위치** — FOA 는 데이터센터 스위치 구조를 스파인-리프(fat-tree)로 설명하고, 집선 스위치를 코어 스위치라고도 부른다고 적었습니다.[10]",
+     "**광 모듈(transceiver)** — 전기 신호를 빛으로 바꾸는 부품입니다. 파장·광섬유 종류·커넥터가 배선과 맞아야 합니다.[29]",
+     "**DWDM** — 한 광섬유에 파장이 다른 빛 여러 개를 실어 보내는 방식입니다. 데이터센터 사이 긴 회선에 씁니다.{추론}"
+    ]
+   },
+   "how_far": "장비 설정은 네트워크 팀 몫이고, 이 자리는 **랙에 올리고, 맞는 광 모듈을 꽂고, 링크가 올라오는지 확인**하는 데까지가 기본입니다.{추론}",
+   "refs": [
+    4,
+    7,
+    29
+   ],
+   "study": [
+    "foa-guide",
+    "net-intro"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to interpret fiber test results",
+   "short": "광 시험 결과(손실 값·OTDR 그래프)를 읽고 합격·불량·원인을 판단하는 능력.",
+   "why": "업체가 넘긴 시험 결과를 읽을 줄 알아야 넘겨받기 전에 불량을 잡습니다.[1]{추론} FOA 는 OTDR 그래프가 거리에 따른 손실·반사 사건을 보여 준다고 설명했습니다.[13]",
+   "examples": [
+    {
+     "title": "OTDR 사건표에서 다시 볼 곳 고르기",
+     "body": "가상 사건표입니다. 커넥터 손실 0.75dB(TIA-568 최댓값)[9]·반사 -35dB(가정한 기준)를 넘는 곳을 표시합니다. 끝단(end)의 큰 반사는 광섬유 끝이라 정상입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "events = [(2, \"MPO\", 0.35, -55), (48, \"MPO\", 0.92, -52), (51, \"splice\", 0.04, None),\n          (290, \"MPO\", 0.40, -32), (350, \"end\", None, -14)]\nfor pos, kind, loss, refl in events:\n    why = []\n    if loss is not None and kind == \"MPO\" and loss > 0.75: why.append(\"loss>0.75\")\n    if refl is not None and kind != \"end\" and refl > -35: why.append(\"refl>-35\")\n    print(f\"{pos:4d} m {kind:6s} loss={loss!s:5s} refl={refl!s:4s} {'CHECK ' + ','.join(why) if why else 'ok'}\")\n#    2 m MPO    loss=0.35  refl=-55  ok\n#   48 m MPO    loss=0.92  refl=-52  CHECK loss>0.75\n#   51 m splice loss=0.04  refl=None ok\n#  290 m MPO    loss=0.4   refl=-32  CHECK refl>-35\n#  350 m end    loss=None  refl=-14  ok"
+    }
+   ],
+   "how_far": "최소선은 OTDR 사건표에서 손실이 큰 연결, 반사가 큰 연결을 골라 '청소부터 할지, 다시 연마할지, 선을 바꿀지'를 말하는 것.[13][12]{추론}",
+   "refs": [
+    12,
+    13,
+    15
+   ],
+   "study": [
+    "foa-test",
+    "fiberu"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with network connectivity testing (singlemode duplex, multimode duplex, MPO8, MPO12, MPO16, AOC, DAC, and copper) and troubleshooting using OTDR, light meters, VFLs, loopbacks, and BERT across vendors",
+   "short": "광·구리 연결 종류별로 시험하고, OTDR·파워미터·가시광 고장 탐지기·루프백·비트 오류 측정기로 고장을 찾아 본 경험.",
+   "why": "AI 클러스터는 랙 안 구리선(DAC), 짧은 광 일체형(AOC), 다심 MPO, 2심 광섬유를 같이 씁니다.[10] 같은 Starmind 랙 설계 공고도 랙 안 MPO·OSFP 배선을 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**duplex / MPO8·12·16** — 2심 커넥터와, 한 줄에 8·12·16심을 담는 다심 커넥터입니다. MPO 는 핀 유무·키 방향 조합으로 극성이 꼬이기 쉽습니다.[11]",
+     "**AOC·DAC** — AOC 는 광 모듈이 양 끝에 붙은 광케이블, DAC 는 구리 직결선입니다.[10]",
+     "**파워미터(light meter)** — 광원과 함께 링크 전체 손실을 잽니다.[15] **OTDR** — 어디서 손실이 생겼는지 거리로 찾습니다.[13]",
+     "**VFL** — 635~650nm 빨간 레이저를 넣어 꺾이거나 깨진 곳이 빛나게 합니다.[14]",
+     "**루프백·BERT** — 신호를 되돌려 보내 구간을 가르고, 비트 오류 비율을 재는 계측 방식입니다. ITU-T O.150 이 디지털 전송 성능 측정 장비의 일반 요구를 정합니다.[23]"
+    ]
+   },
+   "how_far": "최소선은 도구마다 '무엇을 찾는 데 쓰나'를 짝지을 수 있는 것.{추론} 실제 측정은 장비가 있는 교육·현장에서 익힙니다.",
+   "refs": [
+    2,
+    10,
+    11,
+    13,
+    14,
+    15,
+    23
+   ],
+   "study": [
+    "foa-test",
+    "fiberu"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building and designing scalable fiber and connectivity plants for large-scale data centers across Ethernet, InfiniBand, and RoCE networks",
+   "short": "이더넷·인피니밴드·RoCE 망을 쓰는 대형 데이터센터의 광 배선 설비를 키울 수 있게 설계·구축해 본 경험.",
+   "why": "Colossus 는 이더넷 기반 RDMA 망(Spectrum-X)을 쓴다고 NVIDIA 가 발표했고[7], 같은 회사 Starshield AI 인프라 공고는 InfiniBand·NVLink 를 우대했습니다.[4]",
+   "actually": {
+    "items": [
+     "**InfiniBand** — 낮은 지연과 넓은 대역을 노린 연결 규격으로, InfiniBand Trade Association 이 관리합니다.[21]",
+     "**RoCE** — 이더넷 위에서 RDMA(다른 서버 메모리에 바로 읽고 쓰기)를 하는 방식입니다.[22]",
+     "**왜 중요한가** — NVIDIA 는 Colossus 가 세 층 망 전체에서 흐름 충돌로 인한 패킷 손실 없이 95% 처리량을 냈다고 발표했습니다.[7] 배선 오류는 이런 성능을 바로 깎습니다.{추론}"
+    ]
+   },
+   "how_far": "배선 쪽에서 세 망의 차이는 주로 **광 모듈·케이블 규격과 층 구성**입니다. 최소선은 셋이 무엇이 다른지 한 문단으로 말하는 것.{추론}",
+   "refs": [
+    4,
+    7,
+    21,
+    22
+   ],
+   "study": [
+    "roce",
+    "foa-dc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing and deploying connectivity for high-speed / high-bandwidth HPC and ML applications",
+   "short": "고성능 계산(HPC)·머신러닝용 고속·광대역 연결을 설계·구축해 본 경험.",
+   "why": "회사는 서버 한 대당 분산 학습용 네트워크 대역을 3.6 Tb/s 로 적었습니다.[6] 학습 중 GPU 들이 계속 결과를 주고받아, 링크 하나가 느리면 전체가 기다립니다.{추론}",
+   "how_far": "최소선은 '서버 한 대에 링크 몇 개, 링크 하나에 광섬유 몇 가닥'을 계산해 랙 하나의 선 수를 내는 것입니다.{추론}",
+   "refs": [
+    6,
+    7
+   ],
+   "study": [
+    "foa-dc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience troubleshooting optical transceivers, network switches, fiber, and other Layer 1 hardware",
+   "short": "광 모듈·스위치·광섬유 같은 물리 계층(1계층) 장비의 고장을 찾아 본 경험.",
+   "why": "같은 회사 Starshield AI 인프라 공고는 광섬유 물리적 장애 처리를 우대했습니다.[4] 링크가 안 올라올 때 원인은 더러운 커넥터·꺾인 선·뒤바뀐 극성·불량 모듈 가운데 하나인 경우가 많습니다.[11][17]{추론}",
+   "actually": {
+    "items": [
+     "**청소부터** — FOA 는 연결할 때마다 끝면 검사·청소를 하라고 적었습니다.[15]",
+     "**휨** — 케이블을 휨 반경보다 꺾으면 손실이 늘거나 섬유가 상합니다.[17]",
+     "**단일모드 장애** — FOA 는 단일모드 망 장애를 찾는 순서를 따로 정리했습니다.[30]"
+    ]
+   },
+   "how_far": "최소선은 '모듈을 바꿔 꽂기 → 끝면 검사·청소 → 루프백 → 손실 측정' 순서로 원인을 좁히는 것.{추론}",
+   "refs": [
+    4,
+    11,
+    15,
+    17,
+    30
+   ],
+   "study": [
+    "foa-test"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of basic programming languages such as Python and SQL",
+   "short": "파이썬과 SQL 을 기초 수준으로 다룰 줄 아는 것.",
+   "why": "링크가 수십만 개면 대장·시험 결과를 손으로 맞출 수 없습니다.{추론} 공고 기술 태그에도 Python 이 있습니다.[1]",
+   "level": {
+    "basic": "CSV 로 받은 시험 결과를 읽어 기준을 넘는 링크를 고르는 스크립트, SELECT·JOIN·GROUP BY",
+    "work": "배선 대장 DB 에서 시험 안 된 링크·라벨 불일치를 찾는 쿼리, 자재 수량 집계",
+    "team": "공개되지 않았습니다. 이 줄은 '기초(basic)'라고만 적혀 있습니다.[1]"
+   },
+   "how_far": "개발 수준이 아니라 **업무 자동화 수준**이면 됩니다. 위 SQL 예제(시험 결과 없는 링크 찾기)를 직접 짤 수 있으면 충분합니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "jump2py",
+    "sqlbolt"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience deploying monitoring and alerting systems for environmental, mechanical, and electrical data center systems",
+   "short": "데이터센터의 온도·습도·냉각·전력 설비를 감시하고 경보를 울리는 시스템을 깔아 본 경험.",
+   "why": "같은 Starmind 데이터센터 임베디드 공고는 열·전력 시험 자동화를 적었습니다.[8] 냉각·전력 이상은 배선·장비 고장으로 이어집니다.{추론}",
+   "how_far": "최소선은 센서 값을 모아 그래프로 보고 기준을 넘으면 알리는 흐름을 한 번 만들어 보는 것.{추론} 많은 설비가 SNMP 로 값을 내고, Prometheus 의 SNMP exporter 가 그걸 모으는 공개 도구입니다.[24]",
+   "refs": [
+    8,
+    24
+   ],
+   "study": [
+    "snmp-exporter"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to manage multiple projects across different time zones simultaneously",
+   "short": "시간대가 다른 여러 현장 프로젝트를 동시에 관리할 수 있는 능력.",
+   "why": "회사 데이터센터·관련 공고가 텍사스·테네시·미시시피·조지아 등 여러 주에 있습니다.[3][5][6]",
+   "how_far": "현장별 진행표를 하나의 형식으로 맞추고, 매일 같은 시각에 진행을 받는 습관이 기본입니다.{추론}",
+   "refs": [
+    3,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of relevant building codes and industry cabling standards (TIA, BICSI, NEC)",
+   "short": "건축 법규와 배선 업계 표준(TIA·BICSI·NEC)을 아는 것.",
+   "why": "같은 회사 광 담당 공고가 같은 표준 묶음을 요구했습니다.[3] TIA 는 배선 표준(TIA-568·TIA-942), BICSI 는 설계 실무 지침, NEC 는 미국 전기 법규입니다.[10][19][20]",
+   "how_far": "표준 원문은 유료입니다. 먼저 FOA 의 무료 해설로 큰 틀을 잡고, 실무에서 필요한 조항만 원문으로 찾습니다.[10]{추론}",
+   "refs": [
+    3,
+    10,
+    19,
+    20
+   ],
+   "study": [
+    "bicsi-rcdd",
+    "foa-dc"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "랙 사이를 걸으며 선을 세고, 숫자가 맞아야 마음이 놓이는 사람[1]",
+   "손실 예산·시험 결과처럼 dB 단위로 판정하는 일이 즐거운 사람[9]",
+   "업체를 붙잡고 불량을 끝까지 고치게 만드는 데 거리낌이 없는 사람[1]",
+   "세계 최대 규모 GPU 클러스터가 어떻게 이어지는지 현장에서 보고 싶은 사람[6]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][25]",
+   "출장 약 40%, 연장·주말 근무, 덥고 좁은 현장 작업이 조건이다[1]",
+   "소프트웨어 경력만으로는 '데이터센터 1년·광섬유 경험' 줄을 채우기 어렵다[1]",
+   "텍사스 공고라 급여가 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "단일모드 350m 링크에 MPO 연결이 네 번 있습니다. 한도 3.0dB 안에 드나요? 최악이면요?",
+   "a": "손실 예산을 보통·최악 두 경우로 손으로 셀 수 있나.[9]"
+  },
+  {
+   "q": "OTDR 그래프에서 48m 지점 손실이 0.9dB 입니다. 무엇부터 하나요?",
+   "a": "청소·재측정 → 재연마·교체 순서, 시험 결과 읽기.[13][15]"
+  },
+  {
+   "q": "새로 깐 MPO 간선에서 링크가 하나도 안 올라옵니다. 원인 후보는?",
+   "a": "극성·핀/키 조합 확인 — MPO 극성 이해.[11]"
+  },
+  {
+   "q": "800G 다음 세대로 바꿀 때 다시 깔지 않으려면 지금 무엇을 남겨 두나요?",
+   "a": "간선 여유 심선·경로 여유·끝단만 바꾸는 구조.[10][18]{추론}"
+  },
+  {
+   "q": "운영 중인 홀에서 링크 200개를 하룻밤에 바꿔야 합니다. MOP 에 무엇을 쓰나요?",
+   "a": "범위·사전 확인·단계·확인·되돌리기·중단 기준.[5]{추론}"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Network Connectivity Engineer, Fiber Optic Layout (Starmind) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8932728002",
+   "kind": "posting",
+   "date": "2026-11-05 게시 · 12-12 갱신",
+   "note": "Greenhouse 공개 API 로 원문 확인 — SpaceXSI·Starmind 팀 소개, 업무 10줄·자격 4줄·우대 13줄·추가 요건 5줄. 급여·복리후생 문단 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Rack Design Engineer (Starmind) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8895441002",
+   "kind": "posting",
+   "date": "2026-10-16 게시",
+   "note": "Starmind Compute 팀이 연산 구조·데이터센터 네트워크 설계·랙 제작·연결·자체 컴퓨터 설계와 생산 라인을 맡는다 · 랙 안 MPO/OSFP 배선·휨 반경·여유 길이 · 25파운드 조건"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Telecommunications Engineer, Fiber (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8950910002",
+   "kind": "posting",
+   "date": "2026-11-23 게시",
+   "note": "IT Network Infrastructure Engineering 팀 — AI 학습·추론 데이터센터의 대형 배선 설비, 800G 너머 · 자재 조달·하도급 계약 · NEC·NFPA·IBC, ANSI/TIA/BICSI · 학위 또는 RCDD"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Network Engineer, AI Infrastructure (Starshield) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808184002",
+   "kind": "posting",
+   "date": "2026-09-14 게시",
+   "note": "10만+ GPU AI 클러스터의 구리·광 연결 · 1계층(전송·DWDM·광·회선 개통) · InfiniBand/NVLink · 레벨 1 $125,000~$165,000 · 레벨 2 $145,000~$200,000 · 보상과 복리후생 문단"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Data Center Specialist (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8961141002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "MOP 를 읽고 따르며 서버 설치·교체 · 광 회선 장애 진단 · 시급 레벨 1 $34~$40"
+  },
+  {
+   "n": 6,
+   "title": "SpaceXSI · Colossus",
+   "url": "https://x.ai/colossus",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "멤피스 122일 건설 · 92일 만에 20만 GPU · 데이터홀 4개 · 한때 주당 GPU 2만 5천 장 반입 · 한 클러스터 H100 20만 장 · 서버당 분산 학습 네트워크 3.6 Tb/s · 100만 GPU 를 향해 채용"
+  },
+  {
+   "n": 7,
+   "title": "NVIDIA Newsroom · NVIDIA Ethernet Networking Accelerates World's Largest AI Supercomputer, Built by xAI",
+   "url": "https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus",
+   "kind": "news",
+   "date": "2024-10-28",
+   "note": "Colossus RDMA 망에 Spectrum-X 이더넷 · 세 층 망 전체에서 흐름 충돌로 인한 손실 없음 · 처리량 95% · SN5600 포트당 최대 800Gb/s · BlueField-3 SuperNIC"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Embedded Software Engineer, Data Center Engineering (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8871006002",
+   "kind": "posting",
+   "date": "2026-10-06 게시",
+   "note": "같은 Starmind 조직 — 수십만 GPU 학습·추론 클러스터, 열·전력 시험 자동화"
+  },
+  {
+   "n": 9,
+   "title": "The Fiber Optic Association · Calculating Fiber Optic Loss Budgets",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "kind": "reference",
+   "note": "광섬유 dB/km(MM 850nm 3·SM 1310nm 0.4, TIA-568 최댓값), 커넥터 0.3dB 보통·0.75dB TIA 최대, 융착 0.3dB"
+  },
+  {
+   "n": 10,
+   "title": "The Fiber Optic Association · Data Centers",
+   "url": "https://www.thefoa.org/tech/ref/appln/datacenters.html",
+   "kind": "reference",
+   "note": "스파인-리프 구조, TIA-942 와 구조화 배선의 한계, 18~24개월 교체 주기, 매체별(UTP·동축·MMF·SMF·AOC) 선택표, 병렬 MPO 손실 한도"
+  },
+  {
+   "n": 11,
+   "title": "The Fiber Optic Association · Testing Cables with Multifiber/Array Connectors",
+   "url": "https://www.thefoa.org/tech/ref/testing/test/test-MPO.html",
+   "kind": "reference",
+   "note": "MPO 12·16심, 핀·키 조합, 극성 문제, TIA-568 의 MPO 조항"
+  },
+  {
+   "n": 12,
+   "title": "The Fiber Optic Association · Measuring Reflectance or Return Loss",
+   "url": "https://www.thefoa.org/tech/ref/testing/test/reflectance.html",
+   "kind": "reference",
+   "note": "평면 -20dB · PC -30~-40dB · UPC -40~-50dB · APC -60dB 이하"
+  },
+  {
+   "n": 13,
+   "title": "The Fiber Optic Association · OTDRs",
+   "url": "https://www.thefoa.org/tech/ref/testing/OTDR/OTDR.html",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "The Fiber Optic Association · Visual Tracing And Fault Location",
+   "url": "https://www.thefoa.org/tech/ref/testing/test/visual.html",
+   "kind": "reference",
+   "note": "VFL — 635~650nm 가시광 레이저로 고장 지점 표시"
+  },
+  {
+   "n": 15,
+   "title": "The Fiber Optic Association · Installed Cable Plant Loss Testing (OFSTP-14)",
+   "url": "https://www.thefoa.org/tech/ref/testing/test/OFSTP-14.html",
+   "kind": "reference",
+   "note": "광원·파워미터 삽입 손실 시험, 연결 때마다 끝면 검사·청소"
+  },
+  {
+   "n": 16,
+   "title": "The Fiber Optic Association · Fiber Optic Project Paperwork",
+   "url": "https://www.thefoa.org/tech/ref/install/paperwork.html",
+   "kind": "reference",
+   "note": "SOW·RFP·RFQ·계약, 최종 문서 인도로 끝나는 프로젝트 서류"
+  },
+  {
+   "n": 17,
+   "title": "The Fiber Optic Association · Cable Bend Diameter or Radius",
+   "url": "https://www.thefoa.org/tech/ref/install/bend_radius.html",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "IEEE P802.3df 400 Gb/s and 800 Gb/s Ethernet Task Force",
+   "url": "https://www.ieee802.org/3/df/",
+   "kind": "reference",
+   "note": "IEEE Std 802.3df-2024, 2024-02-16 승인"
+  },
+  {
+   "n": 19,
+   "title": "BICSI · Registered Communications Distribution Designer (RCDD)",
+   "url": "https://www.bicsi.org/education-certification/certification/rcdd",
+   "kind": "reference",
+   "note": "컴퓨터 시험 — 표준·설비·프로젝트 조율·설계 실무, 응시 자격 조건, 교재 TDMM"
+  },
+  {
+   "n": 20,
+   "title": "NFPA 70, National Electrical Code (NEC)",
+   "url": "https://www.nfpa.org/product/nfpa-70-code/p0070code",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "InfiniBand Trade Association · About InfiniBand",
+   "url": "https://www.infinibandta.org/about-infiniband/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "RoCE Initiative (InfiniBand Trade Association)",
+   "url": "https://www.roceinitiative.org/",
+   "kind": "reference",
+   "note": "RDMA over Converged Ethernet"
+  },
+  {
+   "n": 23,
+   "title": "ITU-T O.150 · General requirements for instrumentation for performance measurements on digital transmission equipment",
+   "url": "https://www.itu.int/rec/T-REC-O.150",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Prometheus · SNMP Exporter",
+   "url": "https://github.com/prometheus/snmp_exporter",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 26,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 28,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "텍사스 면허규제국 신고 기준 Starlink 시설 주소 858 FM 1209, Bastrop (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 29,
+   "title": "The Fiber Optic Association · Fiber Optic Transmitters and Receivers",
+   "url": "https://www.thefoa.org/tech/ref/appln/transceiver.html",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "The Fiber Optic Association · Network Troubleshooting",
+   "url": "https://www.thefoa.org/tech/ref/testing/test/network-troubleshooting.html",
+   "kind": "reference",
+   "note": "단일모드 망 장애 찾기"
+  }
+ ],
+ "caveat": "Starmind 팀이나 SpaceX 데이터센터 배선 팀이 배선 설계를 직접 발표한 자료는 찾지 못했습니다. 회사 근거는 이 공고, 같은 Starmind 조직의 랙 설계·임베디드 공고, 같은 회사의 광 담당·AI 인프라 네트워크·데이터센터 현장 공고, 회사 Colossus 페이지, NVIDIA 의 Colossus 네트워크 발표입니다. 손실 예산·시험·MPO 극성·표준은 FOA·IEEE·BICSI·NFPA 등 공개 문서로 '보통 이런 것'을 보였고, 예제 숫자(한도 3.0dB·반사 기준 -35dB·GPU 수·링크 구성)는 모두 가정입니다. 급여·복리후생은 다른 주의 같은 회사 AI 인프라 네트워크 공고에서 옮긴 것이고, 이 자리가 실제로 어느 건물에서 일하는지는 확인되지 않았습니다.",
+ "resources": [
+  {
+   "id": "foa-guide",
+   "title": "FOA Reference Guide to Fiber Optics",
+   "by": "Jim Hayes · The Fiber Optic Association",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.thefoa.org/FOArgfo.html",
+   "why": "광섬유·커넥터·시험·설계·설치를 한 권으로 — 업무 1·2·3 줄과 자격의 광섬유 종류 줄의 바닥. 같은 내용 대부분이 FOA 웹 안내서로 무료 공개돼 있다."
+  },
+  {
+   "id": "fiberu",
+   "title": "Fiber U (FOA 무료 온라인 과정)",
+   "by": "The Fiber Optic Association",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://fiberu.org/",
+   "why": "기초 광통신·구내 배선·데이터센터·OTDR 읽기 과정을 무료로 — 광섬유 종류·시험 결과 읽기 줄."
+  },
+  {
+   "id": "foa-dc",
+   "title": "FOA Guide · Data Centers",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.thefoa.org/tech/ref/appln/datacenters.html",
+   "why": "스파인-리프 구조, 매체별 선택표, TIA-942 와 실제 AI 데이터센터의 차이 — 업무 1·4·10 줄과 Ethernet/InfiniBand 설비 줄."
+  },
+  {
+   "id": "foa-loss",
+   "title": "Calculating Fiber Optic Loss Budgets",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "why": "손실 예산을 단계별로 계산하는 법과 TIA-568 최댓값 — 우대의 손실 계산 줄 그대로."
+  },
+  {
+   "id": "foa-test",
+   "title": "FOA Guide · Testing (OFSTP-14·OTDR·Reflectance·MPO·VFL)",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.thefoa.org/tech/ref/contents.html#Test",
+   "why": "삽입 손실·OTDR·반사·MPO 극성·가시광 고장 탐지 — 업무 6·8 줄과 우대의 시험·고장 찾기 줄."
+  },
+  {
+   "id": "bicsi-rcdd",
+   "title": "RCDD 자격과 TDMM(Telecommunications Distribution Methods Manual)",
+   "by": "BICSI",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.bicsi.org/education-certification/certification/rcdd",
+   "why": "우대 RCDD 줄과 표준 줄. 시험 범위가 표준·설비·프로젝트 조율이라 업무 3·10 줄의 언어를 준다."
+  },
+  {
+   "id": "net-intro",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "OSI 층·스위치·라우팅·데이터센터 망 구조를 한국어로 — 1계층 바깥(스위치가 무엇을 하는지)을 이해하는 바닥."
+  },
+  {
+   "id": "roce",
+   "title": "RoCE Initiative",
+   "by": "InfiniBand Trade Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.roceinitiative.org/",
+   "why": "이더넷 위 RDMA 가 무엇인지 — Ethernet·InfiniBand·RoCE 설비 줄."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "파이썬 기초를 무료 한국어로 — 우대 Python 줄과 시험 결과 정리 스크립트."
+  },
+  {
+   "id": "sqlbolt",
+   "title": "SQLBolt",
+   "by": "SQLBolt",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sqlbolt.com/",
+   "why": "SELECT·JOIN·집계를 바로 쳐 보며 익히는 무료 연습 — 우대 SQL 줄과 업무 7 줄의 배선 대장."
+  },
+  {
+   "id": "snmp-exporter",
+   "title": "Prometheus SNMP Exporter",
+   "by": "Prometheus 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/prometheus/snmp_exporter",
+   "why": "설비가 내는 SNMP 값을 모아 경보로 잇는 공개 도구 — 우대의 감시·경보 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지와 광의 바닥",
+   "time": "1~2주",
+   "goal": "ITAR 조건이 나에게 어떤 뜻인지 판단하고, 다중모드·단일모드·구리의 차이와 dB 계산을 손으로 한다.",
+   "resources": [
+    "fiberu",
+    "foa-guide"
+   ],
+   "task": "자격 줄을 신분·학력·경험·근무 조건으로 나눠 내 상황을 적는다. 가상 링크 3개(랙 안 3m·홀 안 80m·홀 사이 400m)에 맞는 매체를 고르고 이유를 표로 쓴다."
+  },
+  {
+   "title": "손실 예산과 시험 결과 읽기",
+   "time": "2~3주",
+   "goal": "손실 예산을 보통·최악 두 경우로 계산하고, OTDR 사건표에서 다시 볼 곳을 고른다.",
+   "resources": [
+    "foa-loss",
+    "foa-test"
+   ],
+   "task": "위 손실 예산 예제의 길이·커넥터 수를 바꿔 한도 3.0dB(가정)를 넘는 조합을 표로 만든다. 가상 OTDR 사건표 20줄을 만들어 위 예제 스크립트로 판정하고, 줄마다 '청소/재연마/교체' 중 무엇을 할지 적는다."
+  },
+  {
+   "title": "데이터센터 배선 설계",
+   "time": "3~4주",
+   "goal": "작은 GPU 클러스터의 스파인-리프 배선도와 자재 명세를 만든다.",
+   "resources": [
+    "foa-dc",
+    "net-intro",
+    "roce"
+   ],
+   "task": "가상 GPU 512장(서버 64대) 클러스터를 두 층 스파인-리프로 그리고, 링크 수·광섬유 가닥 수·MPO 간선 수·패치 코드 길이별 개수·예비율을 표로 뽑는다. 다음 세대 속도로 바꿀 때 간선은 그대로 두고 무엇만 바꾸는지 적는다."
+  },
+  {
+   "title": "현장 절차와 기록 자동화",
+   "time": "2~3주",
+   "goal": "링크 교체 MOP 를 쓰고, 배선 대장 DB 에서 시험 안 된 링크·불합격 링크를 찾는다.",
+   "resources": [
+    "jump2py",
+    "sqlbolt",
+    "snmp-exporter"
+   ],
+   "task": "링크 한 개 교체 MOP(범위·사전 확인·단계·확인·되돌리기)를 한 장으로 쓴다. 위 SQL 예제를 3단계 배선도 링크 전부로 키워 시험 결과 CSV 를 읽어 넣고, 미시험·불합격·라벨 불일치를 찾는 쿼리 세 개를 만든다."
+  },
+  {
+   "title": "표준과 자격",
+   "time": "계속",
+   "goal": "TIA·BICSI·NEC 가 각각 무엇을 정하는지 말하고, RCDD 를 준비할지 정한다.",
+   "resources": [
+    "bicsi-rcdd",
+    "foa-dc"
+   ],
+   "task": "3단계 배선도에 적용될 표준 조항 목록(케이블 등급·경로·라벨)을 FOA 해설로 먼저 채우고, RCDD 응시 자격 조건을 확인해 언제 응시할지 계획을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고(텍사스)에는 급여가 없다 — 같은 회사 **AI 인프라 네트워크 엔지니어(워싱턴주) 공고는 레벨 1 기본급 $125,000~$165,000**",
+  "rows": [
+   {
+    "label": "같은 회사 Network Engineer, AI Infrastructure (Starshield) · 레벨 1",
+    "value": "$125,000~$165,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "워싱턴주 Redmond 공고 — 10만+ GPU 클러스터의 구리·광 연결을 맡는 자리. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [4]"
+   },
+   {
+    "label": "같은 회사 Network Engineer, AI Infrastructure (Starshield) · 레벨 2",
+    "value": "$145,000~$200,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 둘째 레벨. 막대는 하한 [4]"
+   },
+   {
+    "label": "같은 회사 Data Center Specialist (Starlink) · 레벨 1",
+    "value": "시급 $34~$40",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "MOP 를 따라 서버·광 회선을 다루는 현장 기술직 — 엔지니어 자리가 아니라 참고만 [5]"
+   }
+  ],
+  "how": "이 공고에는 급여 문단이 없다 [1]. 비교 줄은 급여 공개 의무가 있는 주의 같은 회사 공고이고, AI 인프라 공고는 비밀 취급 인가자에게 10%(연 최대 $20,000) 가산이 붙는 등 조건이 이 자리와 다르다 [4]. 레벨과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [4]. 텍사스는 생활비가 달라 그대로 옮겨 읽지 않는다 {추론}. SpaceX 는 직원 평균 급여를 공시하지 않아 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고에는 복리후생 문단이 없다 [1]. 위 목록은 같은 회사 Redmond AI 인프라 네트워크 공고의 '보상과 복리후생' 문단(2026-09 게시)이고 [4], 워싱턴주 병가·셔틀처럼 그 지역에만 붙는 줄은 뺐다. 텍사스 근무에도 같게 적용되는지는 공고에 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 배스트롭(Bastrop) 사업장",
+  "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+  "postal": "78602",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 배스트롭 카운티 — Starlink·Starmind 공장 단지 {추론}",
+  "note": "공고 근무지는 'Bastrop, TX' 뿐이다 [1]. 주소는 텍사스 면허규제국 신고에 Starlink 시설로 올라온 주소다 [28] — 이 팀의 실제 건물은 면접 때 확인한다 {추론}. 업무의 약 40% 는 데이터센터 현장(멤피스 Colossus 등) 출장이다 [1][6]."
+ }
+}
