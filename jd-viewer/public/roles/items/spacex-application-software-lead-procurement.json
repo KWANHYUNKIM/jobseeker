@@ -1,0 +1,1360 @@
+{
+ "id": "spacex-application-software-lead-procurement",
+ "company": "SpaceX",
+ "role": "Lead Software Engineer, Application Software",
+ "team": "Application Software · Procurement (호손)",
+ "jobs": [
+  "ats-greenhouse:spacex:8907619002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "SpaceX 가 **부품을 사서 받고 값을 치르는 사내 구매 시스템**을 만드는 개발팀의 리드(직속 매니저) 자리입니다.[1] Application Software 조직은 원자재 구매·입고부터 작업 지시·발사 절차까지 회사 거의 모든 사람이 쓰는 소프트웨어를 만든다고 말했고,[2] 이 공고는 스타십·스타링크·xAI 공장과 AI 슈퍼컴퓨팅 센터의 공급망 소프트웨어를 함께 적었습니다.[1]",
+  "env": "호손(캘리포니아) 근무, 필요하면 늦게·주말에도.[1] 조직은 C#·.NET·AngularJS·SQL Server 위의 사내 ERP(Warp Drive)에서 Angular·PostgreSQL·컨테이너·서비스 분리 쪽으로 옮겨 왔습니다.[2] 우대사항은 Python·C#·Go·Java, Angular·React, PostgreSQL·SQL Server, SPA 4년, 제조·공급망·창고 도메인입니다.[1]",
+  "oneline": "**구매-지급 시스템의 로드맵과 사람을 함께 맡는 플레잉 매니저.** 공급망을 몰라도 되지만, 팀을 이끈 경험은 꼭 본다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Directly manage a team of software engineers",
+   "short": "개발자 여러 명의 직속 상사가 된다 — 채용·평가·성장까지 맡는 사람 관리 자리다.",
+   "why": "공고는 이 자리를 '기술과 사람 성장 두 쪽에서 팀을 이끄는' 자리로 소개합니다.[1] 같은 조직의 매니저들은 기획과 개발 결정을 한 사람(또는 한 팀)이 같이 내리게 하고, 개발자를 문제 가까이(조립 라인 옆)로 옮겼다고 말했습니다.[2] 그 결정을 내리는 사람이 바로 이 자리입니다.{추론}",
+   "actually": {
+    "items": [
+     "**1:1 면담** — 팀원마다 주기적으로 만나 막힌 일·하고 싶은 일·평가를 이야기한다.[35]",
+     "**채용** — 면접관을 맡고, 팀에 빈 기술을 채울 사람을 뽑는다.{추론}",
+     "**평가와 피드백** — 결과만이 아니라 어떻게 일했는지를 구체적인 예로 말해 준다.[36]",
+     "**일 나누기** — 누구에게 어떤 시스템을 맡길지, 그 사람이 커 갈 수 있는 일을 고른다.{추론}"
+    ]
+   },
+   "how_far": "코드를 아예 놓는 자리인지는 공고에 없습니다 — 다음 줄들이 '기술 리더십'과 '신뢰성 높은 시스템 개발'을 함께 적어 손을 놓지 않는 매니저로 읽힙니다.[1]{추론} 최소선은 **팀원 한 명 한 명의 다음 반년 목표를 말할 수 있는 것**입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    35,
+    36
+   ],
+   "study": [
+    "manager-path-ko",
+    "rework-managers"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own all aspects, including prioritization, implementation, and delivery, of a system roadmap",
+   "short": "구매 시스템이 다음에 무엇을 할지 순서를 정하고, 만들고, 내보내는 것까지 모두 책임진다.",
+   "why": "이 조직은 '무엇을 바꿔야 하는지 아는 사람이 바꿀 수 있어야 한다'며 제품 결정과 개발 결정을 한 지붕 아래 둔다고 말했습니다.[2] 별도 기획자가 로드맵을 주지 않는다는 뜻입니다.{추론} 응용 소프트웨어(ASW) 조직은 일 받는 창구·우선순위·처리 약속(SLA)을 한 과정으로 모으는 중이라고 다른 공고에 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**요청 모으기** — 구매 담당(공급사 계약·협상·납기 관리[6])과 공급망 운영 엔지니어(구매 시스템 개선·생산 신호부터 이행까지[7])가 가져오는 요청을 한 줄로 세운다.",
+     "**순서 정하기** — '이게 막히면 생산이 서나', '수작업이 몇 시간 줄어드나' 같은 기준으로 고른다.{추론}",
+     "**쪼개서 내보내기** — 큰 기능도 몇 주 단위로 나눠 실제 사용자에게 빨리 쥐여 준다.[2]{추론}",
+     "**알리기** — 요청한 쪽에 '언제·무엇이 되나, 무엇은 안 하나'를 분명히 말한다.{추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "구매 한 건이 지나가는 길(보통의 구매-지급 흐름 — SpaceX 의 실제 화면 순서는 공개되지 않았다)",
+     "steps": [
+      "구매 요청 · 생산 계획·현장이 '이 부품이 언제 몇 개 필요하다'를 낸다",
+      "견적·공급사 선정 · 구매 담당이 공급사를 고르고 값·납기를 협상한다",
+      "발주(PO) · 승인을 거쳐 공급사에 보내는 주문서",
+      "입고 · 창고가 받은 수량을 기록한다",
+      "송장 대조 · 발주·입고·송장의 수량과 단가를 맞춰 본다",
+      "지급 · 맞으면 돈을 내고, 안 맞으면 보류한다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "큰 방향(예: AI 데이터센터 공급망 지원)은 회사가 정합니다.[1] 리드가 맡는 것은 **그 방향 안에서 어떤 기능을 어떤 순서로, 누구에게 맡겨 언제 내보낼지**입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    7
+   ],
+   "study": [
+    "so-blog-build",
+    "manager-path-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide strong technical leadership with a focus on continuous improvement",
+   "short": "설계·코드 리뷰의 기준을 세우고, 팀이 일하는 방식을 계속 조금씩 고쳐 간다.",
+   "why": "이 팀은 큰 ERP 한 덩어리 때문에 한 시스템을 고치려면 다른 시스템 배포까지 기다려야 했고, 그래서 서비스를 나누는 쪽으로 구조를 바꿔 왔다고 말했습니다.[2] 그런 방향을 잡는 것이 기술 리더십입니다.{추론}",
+   "actually": {
+    "items": [
+     "**설계 검토** — 새 기능이 어느 서비스에 들어가야 하는지, 기존 표를 어떻게 바꿀지 같이 본다.[2]",
+     "**코드 리뷰 기준** — '완벽'이 아니라 '코드베이스가 나아지면 승인'하는 기준을 팀에 심는다.[21]",
+     "**장애 뒤 회고** — 사람 탓이 아니라 무엇이 그 실수를 가능하게 했는지를 적고 고친다.[18]",
+     "**작은 개선을 계속** — 배포 시간, 반복되는 문의, 느린 화면처럼 매주 하나씩 줄인다.{추론}"
+    ]
+   },
+   "how_far": "리드가 모든 설계를 혼자 정하지는 않습니다. **팀원이 낸 설계의 약점을 찾아 질문하고, 결정과 이유를 기록으로 남기는 것**이 최소선입니다.{추론} SpaceX 의 다른 소프트웨어 팀은 합치기 전 검토 조건을 코드의 중요도에 따라 달리 둔다고 말했습니다.[3]",
+   "refs": [
+    2,
+    3,
+    18,
+    21
+   ],
+   "study": [
+    "google-cr",
+    "swe-google"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage and track multiple priorities while maintaining a focus towards common project goals",
+   "short": "급한 요청 여러 개를 동시에 굴리되, 팀 전체 목표에서 벗어나지 않게 추적한다.",
+   "why": "이 조직은 팰컨 발사·드래건 유인 비행·스타링크·스타십을 '네 개의 사업을 나란히' 돌리는 것처럼 지원한다고 말했고,[2] 공고는 여기에 스타링크·xAI 공장과 AI 슈퍼컴퓨팅 센터 공급망까지 더했습니다.[1] 요청이 사업마다 따로 온다는 뜻입니다.{추론}",
+   "actually": {
+    "items": [
+     "**한 판에 보기** — 진행 중인 일을 한 목록(보드)에 올려 누가 무엇을 하는지 보이게 한다.{추론}",
+     "**끼어드는 일 다루기** — 생산을 세우는 급한 문제가 오면 무엇을 미룰지 요청자들과 같이 정한다.{추론}",
+     "**숫자로 추적** — ASW 운영 담당 공고는 '짧은 지표 묶음으로 행동을 바꾼다'는 방식을 적었다.[4]"
+    ]
+   },
+   "how_far": "**'지금 이 일을 하면 무엇이 밀리는가'를 바로 답할 수 있게 일을 보이게 해 두는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4
+   ],
+   "study": [
+    "manager-path-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop highly reliable and available software systems",
+   "short": "구매·입고·지급 시스템이 멈추지 않고 틀리지 않게 만든다 — 멈추면 부품이 안 들어온다.",
+   "why": "이 팀의 시스템은 원자재 구매·입고부터 작업 지시, 발사 절차까지 이어져 있고 신뢰성이 가장 큰 관심사라고 매니저가 말했습니다.[2] 구매 쪽이 멈추면 발주가 안 나가고, 발주가 늦으면 생산이 기다립니다.{추론}",
+   "actually": {
+    "items": [
+     "**같은 주문을 두 번 만들지 않기** — 버튼을 두 번 누르거나 요청이 재전송돼도 발주는 한 장만(멱등성 — 여러 번 해도 결과가 같은 성질).{추론}",
+     "**상태를 정확히** — 발주서는 초안·승인·발송·입고·취소 같은 상태를 거친다. 아무 데서나 아무 상태로 못 가게 막는다(아래 예).[30]",
+     "**바깥 시스템과의 연결** — 다른 SpaceX 공고는 사내 ERP(Warpdrive)와 물류 회사 API 를 잇는 백엔드를 적었다. 바깥이 느리거나 죽어도 우리 쪽은 버틴다.[5]",
+     "**문제를 먼저 알기** — 오류율·지연이 튀면 사용자가 전화하기 전에 안다.[17]",
+     "**ERP 안의 결함 찾기** — 다른 응용 소프트웨어 팀 공고는 '응용 프로그램·ERP 묶음의 결함을 찾아 고친다'를 업무로 적었다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "발주서 상태를 아무렇게나 못 바꾸게 (Python)",
+     "body": "가상 발주서가 초안 → 승인 → 발송까지 간 뒤 '취소'로 바꾸려 하면 막힙니다. 출력은 아래 주석 그대로였습니다(직접 돌림). 이미 공급사에 나간 주문을 화면에서 슬쩍 지우는 일을 코드가 막는 셈입니다.{추론}",
+     "lang": "python",
+     "code": "class PurchaseOrder:\n    NEXT = {\"draft\": {\"approved\", \"cancelled\"},\n            \"approved\": {\"sent\", \"cancelled\"},\n            \"sent\": {\"received\"}}\n\n    def __init__(self, no):\n        self.no, self.state = no, \"draft\"\n\n    def move(self, to):\n        if to not in self.NEXT.get(self.state, set()):\n            raise ValueError(f\"{self.no}: {self.state} -> {to} 불가\")\n        self.state = to\n        return self\n\n\npo = PurchaseOrder(\"PO-1001\").move(\"approved\").move(\"sent\")\nprint(po.no, po.state)\ntry:\n    po.move(\"cancelled\")\nexcept ValueError as e:\n    print(e)\n# PO-1001 sent\n# PO-1001: sent -> cancelled 불가"
+    }
+   ],
+   "how_far": "얼마나 살아 있어야 하는지(목표 가용성)는 팀과 구매 부서가 정합니다.{추론} 개발자 최소선은 **돈과 수량이 오가는 기록이 중복·유실되지 않는다는 것을 시험으로 보이는 것**입니다.{추론}",
+   "refs": [
+    2,
+    5,
+    8,
+    17,
+    26,
+    30
+   ],
+   "study": [
+    "sre-book",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain highest standards of excellence, never settle for the status quo",
+   "short": "지금 돌아간다고 그대로 두지 않는다 — 더 빠르고 단순한 방법을 계속 찾는다.",
+   "why": "같은 문장이 SpaceX 응용 소프트웨어 공고 여러 곳에 그대로 나옵니다.[1][8] 이 조직은 사람 수를 늘리는 대신 더 효율적으로 일하는 방법을 찾아 여러 사업을 지원했다고 말했습니다.[2]",
+   "actually": {
+    "items": [
+     "공급망 운영 엔지니어 공고는 생산 라인을 걸으며 '지울 수 있는 단계·줄일 수 있는 단계'를 찾으라고 적었다 — 소프트웨어 쪽 짝이 이 팀이다.[7]",
+     "예: 구매 담당이 매주 엑셀로 맞추던 납기 대조를 화면 하나로 바꾸고, 그다음엔 자동 알림으로 바꾼다.{추론}"
+    ]
+   },
+   "how_far": "구호에 가까운 줄이지만, 면접에서는 **'내가 당연하던 것을 바꾼 경험'과 그 전후 숫자**를 물을 가능성이 큽니다.{추론}",
+   "refs": [
+    1,
+    2,
+    7,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with other leaders in the department, and across the company, to ensure success for SpaceX",
+   "short": "다른 개발팀 리드, 구매·공급망·재무 부서 책임자와 같이 일을 맞춘다.",
+   "why": "응용 소프트웨어(ASW) 조직은 회사 공통 기능·발사·비행 소프트웨어·공급망과 물류·기업 AI 등 여러 갈래로 나뉘어 있습니다.[4] 구매 시스템은 재고·생산·재무 시스템과 데이터를 주고받으니 경계를 다른 리드들과 맞춰야 합니다.[2]{추론}",
+   "actually": {
+    "items": [
+     "**구매 조직** — 공급사 계약·협상·성과 지표(정시 납품·지급 조건·원가 절감)를 맡는다. 그 지표를 이 시스템이 보여 준다.[6]",
+     "**공급망 운영** — 생산 신호에서 이행까지의 과정을 줄이려는 사람들. 구매 시스템 개선을 같이 한다.[7]",
+     "**다른 개발팀** — 재고·작업 지시·재무 서비스와 API 규칙을 맞춘다.[2]"
+    ]
+   },
+   "how_far": "최소선은 **내 팀 시스템이 어느 팀의 무엇에 기대고, 무엇을 내주는지 한 장으로 그릴 수 있는 것**입니다.{추론}",
+   "refs": [
+    2,
+    4,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, math, or science discipline and 3+ years of software development experience; OR 6+ years of professional experience building software in lieu of a degree",
+   "short": "컴퓨터·공학·수학·과학 학사 + 개발 3년, 또는 학위 없이 개발 실무 6년.",
+   "why": "'또는(OR)'으로 묶여 학위가 없어도 실무 6년이면 됩니다.[1] 같은 조직의 선임 풀스택 공고는 학사 + 5년 또는 7년을 요구했습니다.[9] 리드 공고의 연차 문턱이 그보다 낮은 것은 연차보다 '팀을 이끈 경험'(다음 줄)을 따로 보기 때문으로 보입니다.{추론}",
+   "how_far": "숫자는 문턱일 뿐이고, 급여 범위가 넓어(아래 연봉) 실제 수준은 면접에서 정해집니다.[1]",
+   "refs": [
+    1,
+    9
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience with object-oriented programming",
+   "short": "객체 지향 언어(C#·Java·Python 등)로 1년 이상 — 클래스로 업무 규칙을 담아 본 경험.",
+   "why": "이 팀의 사내 앱은 C#·.NET 위에서 자라 왔습니다.[2] 같은 회사의 ERP 쪽 풀스택 공고도 C#·.NET 과 객체 지향 설계 원칙을 적었습니다.[8]",
+   "actually": {
+    "items": [
+     "**규칙을 객체에** — '발송된 발주는 취소 못 한다' 같은 규칙을 화면이 아니라 발주 객체 안에 둔다(위 신뢰성 줄의 예).{추론}",
+     "**인터페이스로 갈라 두기** — 공급사마다 다른 연동 방식(이메일·API·포털)을 같은 인터페이스 뒤에 숨긴다.[37]",
+     "**시험하기 쉽게** — 의존을 바깥에서 넣어 주면 가짜 공급사로 시험할 수 있다.{추론}"
+    ]
+   },
+   "how_far": "**클래스·인터페이스로 업무 규칙을 나눠 담고, 그 이유를 설명할 수 있으면** 됩니다.{추론}",
+   "level": {
+    "basic": "클래스·상속·인터페이스 문법을 안다",
+    "work": "업무 규칙을 객체 안에 두고 의존을 주입해 시험한다",
+    "team": "C#·.NET 기존 코드를 읽고 고치며, 새 서비스는 팀 규칙대로 나눈다{추론}"
+   },
+   "refs": [
+    2,
+    8,
+    37
+   ],
+   "study": [
+    "refactoring-guru"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience with leading software teams or projects",
+   "short": "개발팀이나 프로젝트를 1년 이상 이끈 경험 — 직함이 없어도 '테크 리드'로 이끈 것도 된다.",
+   "why": "'팀 또는 프로젝트'라고 적어서 정식 매니저 직함이 아니어도 됩니다.[1] 업무 첫 줄이 '팀을 직접 관리'이므로 그 전 단계 경험을 보는 것입니다.[1]",
+   "actually": {
+    "items": [
+     "여러 명이 같이 한 프로젝트에서 일정·범위를 정하고 일을 나눠 본 것.{추론}",
+     "후배의 코드 리뷰·온보딩을 맡아 본 것.{추론}",
+     "구글 연구는 좋은 매니저의 행동으로 코칭, 세세한 간섭 없이 맡기기, 팀원 성장에 대한 관심, 분명한 방향 제시 등을 꼽았다 — 이력서에 그런 장면을 적는다.[35]"
+    ]
+   },
+   "how_far": "**'내가 이끈 프로젝트에서 무엇을 정했고, 누구에게 무엇을 맡겼고, 결과가 어땠나'를 한 사례로 말할 수 있어야** 합니다.{추론}",
+   "refs": [
+    1,
+    35
+   ],
+   "study": [
+    "manager-path-ko",
+    "rework-managers"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be able to work extended hours and weekends as needed",
+   "short": "필요하면 늦게까지·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "SpaceX 응용 소프트웨어 공고 여럿에 같은 조건이 있습니다.[1][8] 구매 시스템이 멈추면 부품 주문이 서고, 공장은 주말에도 돌아갑니다.[2]{추론}",
+   "how_far": "얼마나 자주인지, 당직이 돌아가며 있는지는 공고에 없습니다.[1] 면접에서 팀의 장애 대응 방식을 묻는 것이 좋습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[14] 구매 시스템에는 부품 도면 번호·공급사·사양이 오가서 그런 자료를 피하기 어렵습니다.[2]{추론}",
+   "how_far": "영주권이 없으면 국무부 허가를 받아야 합니다.[1] 회사가 그 절차를 밟아 줄지는 공고에 없습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    14
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[15]",
+   "refs": [
+    15
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[16]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    16
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Programming experience in Python, C#, .NET, Go, Java, or similar object-oriented language",
+   "short": "Python·C#/.NET·Go·Java 중 하나를 실무 수준으로 — 언어보다 '하나를 깊게'.",
+   "why": "이 팀은 C#·.NET 으로 사내 앱을 만들어 왔고,[2] ERP 쪽 다른 공고도 C#·.NET 과 Python 을 함께 적었습니다.[8] SpaceX 의 다른 소프트웨어 팀 웹 서버는 파이썬이라고 했습니다.[3]",
+   "actually": {
+    "items": [
+     "들어가면 기존 ERP·구매 앱의 언어(C#·.NET 이 많을 것)로 일할 가능성이 크다.[2][8]{추론}",
+     "Java 를 잘 하면 C# 은 문법이 많이 닮아 옮겨 가기 쉽다.{추론}",
+     "Python 은 데이터 맞추기·자동화 스크립트·새 서비스에 쓰인다.[3][5]"
+    ]
+   },
+   "how_far": "리드에게는 **한 언어로 API·시험·배포까지 해 본 깊이 + 팀이 쓰는 다른 언어 코드를 리뷰할 수 있는 폭**이 기대됩니다.{추론}",
+   "level": {
+    "basic": "문법·표준 라이브러리",
+    "work": "웹 API·시험·패키지 관리를 혼자 한다",
+    "team": "C#·Python 혼재 코드를 리뷰하고 표준을 정한다{추론}"
+   },
+   "refs": [
+    2,
+    3,
+    8
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Front-end experience in Angular, React, or similar JavaScript framework",
+   "short": "Angular·React 같은 프레임워크로 업무 화면을 만들어 본 경험.",
+   "why": "이 팀은 AngularJS 에서 Angular 로 옮겨 새 앱을 Angular 로 만든다고 말했습니다.[2] ERP 쪽 다른 공고도 AngularJS·TypeScript 를 적었습니다.[8]",
+   "actually": {
+    "items": [
+     "**구매 화면의 모양** — 큰 표(발주 줄 수백 개), 필터, 일괄 승인, 입력 양식 검증이 대부분이다.[30]{추론}",
+     "**Angular** — TypeScript 로 쓰는 틀이 큰 프레임워크. 양식·라우터·의존성 주입이 들어 있다.[23]",
+     "**React** — 화면을 구성 요소로 나눠 상태가 바뀌면 다시 그린다.[24]"
+    ]
+   },
+   "how_far": "**큰 표를 느리지 않게 그리고, 입력 실수를 화면에서 먼저 막는 양식**을 만들어 봤으면 충분합니다.{추론}",
+   "refs": [
+    2,
+    8,
+    23,
+    24
+   ],
+   "study": [
+    "angular-docs",
+    "react-docs",
+    "deep-dive-js"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with PostgreSQL, SQL Server, or similar database technologies",
+   "short": "PostgreSQL·SQL Server 로 발주·입고처럼 돈과 수량이 걸린 표를 다뤄 본 경험.",
+   "why": "이 팀은 SQL Server(MSSQL)를 쓰다가 PostgreSQL 쪽으로 옮기는 중이라고 말했습니다.[2] 그래서 두 DB 가 나란히 적혀 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**트랜잭션** — 발주 머리와 줄 20개를 함께 저장하다 하나가 실패하면 전부 되돌린다.{추론}",
+     "**동시에 고치기** — 두 사람이 같은 발주 줄의 수량을 동시에 바꿀 때 어느 쪽이 이기나. 격리 수준(트랜잭션끼리 서로를 얼마나 보나)을 고르거나 행을 잠근다.[26]",
+     "**느린 조회** — '미입고 발주 전부' 같은 조회를 실행 계획으로 보고 색인을 더한다.[25]",
+     "**옮기기** — SQL Server 에서 PostgreSQL 로 옮길 때 자료형·함수 차이를 맞춘다.[2]{추론}"
+    ]
+   },
+   "how_far": "**조인·집계 SQL, 트랜잭션 경계, 실행 계획 읽기**가 최소선입니다.{추론}",
+   "level": {
+    "basic": "SELECT·JOIN·GROUP BY",
+    "work": "트랜잭션·색인·실행 계획",
+    "team": "SQL Server 와 PostgreSQL 이 섞인 환경에서 이관을 설계한다{추론}"
+   },
+   "refs": [
+    1,
+    2,
+    25,
+    26
+   ],
+   "study": [
+    "pg-explain",
+    "pg-iso"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "4+ years of experience building single page web applications",
+   "short": "한 페이지 앱(SPA)을 4년 이상 만들어 본 경험 — 사내 업무 앱이 다 이 꼴이다.",
+   "why": "이 팀은 처음부터 '한 페이지 웹 앱'을 표준 구성(AngularJS·C#·MSSQL)으로 써 왔다고 말했습니다.[2] SPA(한 페이지 앱)는 처음 한 번 페이지를 받고, 그 뒤로는 화면 일부만 바꿔 그리는 웹 앱입니다.[22]",
+   "actually": {
+    "items": [
+     "화면 이동(라우팅), 서버에서 받은 상태 보관, 권한에 따라 버튼 숨기기를 다룬다.[22]",
+     "업무 앱은 하루 종일 켜 두는 경우가 많아 메모리 누수·오래된 데이터가 문제가 된다.{추론}"
+    ]
+   },
+   "how_far": "4년은 '우대'입니다. 리드로서는 **팀의 SPA 구조(상태 관리·공통 구성 요소)를 정하고 리뷰할 수 있는 경험**이 핵심입니다.{추론}",
+   "refs": [
+    2,
+    22
+   ],
+   "study": [
+    "mdn-spa",
+    "deep-dive-js"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in designing software systems",
+   "short": "구매·재고·재무가 얽힌 시스템을 어떻게 나누고 이을지 정하는 설계 능력.",
+   "why": "이 팀은 큰 ERP(Warp Drive) 한 덩어리에서 나와 서비스를 따로 세우고, ActiveMQ 로 비동기 호출을 하며 '서비스끼리는 API 로만 정보를 얻는다'는 규칙을 두었다고 말했습니다.[2] 다른 공고도 사내 ERP 와 물류 회사 API 를 잇는 백엔드를 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**경계 정하기** — 구매·입고·재고·지급을 업무 단위로 나누고 각자 자기 데이터를 갖게 한다.[29]",
+     "**동기·비동기 고르기** — 승인 결과처럼 바로 답이 필요하면 API, 공급사 확인처럼 기다려도 되면 메시지 대기열.[2]",
+     "**서비스에 걸친 일** — 입고가 기록되면 재고와 지급 대기 목록이 같이 바뀌어야 한다. 한쪽이 실패하면 재시도하거나 되돌리는 절차를 설계한다.{추론}",
+     "**바깥 연결** — 공급사·물류 회사 API 가 느리거나 죽어도 우리 쪽 화면은 안 선다.[5]{추론}"
+    ]
+   },
+   "how_far": "리드에게 설계 '전문성'은 **대안 둘 이상을 비교해 하나를 고르고, 그 이유와 버린 것을 글로 남기는 것**입니다.{추론}",
+   "level": {
+    "basic": "API·DB·대기열이 각각 무엇인지 안다",
+    "work": "서비스 하나의 경계와 데이터 소유를 정한다",
+    "team": "ERP 덩어리와 새 서비스 사이의 경계·이관 순서를 정한다{추론}"
+   },
+   "refs": [
+    2,
+    5,
+    29
+   ],
+   "study": [
+    "ddia",
+    "so-blog-build"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in testing and infrastructure",
+   "short": "시험(단위·통합)과 그 코드를 돌리는 기반(빌드·배포·서버)을 잘 아는 것.",
+   "why": "SpaceX 소프트웨어 팀은 합치기 전 검토 조건과 자체 CI(코드를 합칠 때마다 자동으로 빌드·시험) 위에서 일한다고 말했습니다.[3] 이 팀은 컨테이너와 마이크로서비스로 옮겼습니다.[2]",
+   "actually": {
+    "items": [
+     "**시험 배분** — 빠른 단위 시험을 많이, 느린 통합·화면 시험을 적게.[20]",
+     "**구매 규칙 시험** — 단가 오차·부분 입고·취소된 발주 같은 경계 경우를 시험으로 고정한다(아래 공급망 줄의 예).{추론}",
+     "**CI** — 자주 합치고, 합칠 때마다 빌드·시험이 돌아 본줄기가 늘 배포 가능하게.[19]",
+     "**기반** — 컨테이너로 묶어 배포하고, 새 판이 이상하면 되돌린다.[2]{추론}"
+    ]
+   },
+   "how_far": "**변경 하나가 어느 시험에서 걸리고, 배포 뒤 어디서 이상을 보나를 팀에 설명할 수 있는 것**이 최소선입니다.{추론}",
+   "refs": [
+    2,
+    3,
+    19,
+    20
+   ],
+   "study": [
+    "test-pyramid",
+    "practical-testing",
+    "fowler-ci"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in profiling and improving application performance",
+   "short": "느린 화면·쿼리를 감이 아니라 측정 도구로 찾아 고친다.",
+   "why": "구매 화면은 발주 줄 수천 개를 한 번에 펼치는 일이 잦고, 이 팀은 공장 규모가 커지는 회사에서 같은 사람 수로 더 많은 일을 지원해 왔다고 말했습니다.[2]{추론}",
+   "actually": {
+    "items": [
+     "**브라우저** — 개발자 도구 성능 탭으로 어떤 자바스크립트·그리기가 시간을 먹는지 본다.[27]",
+     "**서버 코드** — 프로파일러로 함수별 시간을 잰다.[28]",
+     "**DB** — 실행 계획으로 표 전체를 훑는지, 색인을 타는지 본다.[25]",
+     "**흔한 원인** — 줄마다 DB 를 한 번씩 부르는 것(N+1), 필요 없는 열까지 다 가져오는 것.{추론}"
+    ]
+   },
+   "how_far": "**'느리다'를 숫자로 재고, 고친 뒤 다시 재서 비교하는 습관**이 최소선입니다.{추론}",
+   "refs": [
+    2,
+    25,
+    27,
+    28
+   ],
+   "study": [
+    "devtools-perf",
+    "pg-explain"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Domain expertise in any of the following:",
+   "short": "아래 셋 중 하나의 업무를 알면 좋다 — 다 알 필요는 없다.",
+   "why": "이 팀의 소프트웨어는 공급망·제조·재무·재고를 다 덮고,[2] 이 자리는 그중 구매(Procurement)입니다.[1] 업무를 아는 개발자는 사용자의 말을 덜 통역해도 됩니다.{추론}",
+   "how_far": "'아래 중 하나(any)'입니다.[1] 셋 다 처음이라면 다음 세 줄의 기본 흐름부터 익힙니다.{추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Manufacturing systems",
+   "short": "공장에서 무엇을 언제 만들지, 작업 지시·공정 기록을 다루는 시스템을 안다.",
+   "why": "이 팀은 작업 지시를 만들고 실행하는 시스템, 부품 위치를 추적하는 부품 관리 시스템, 스타링크용 제조 실행 시스템(MES)을 만들었다고 말했습니다.[2] 공고는 스타링크·xAI 공장의 다음 세대 제조 소프트웨어를 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**MRP(자재 소요 계획)** — 생산 계획과 재고를 보고 '언제 무엇을 얼마나 사야 하나'를 계산한다. 구매 요청의 출발점이다.[34]",
+     "**작업 지시** — 무엇을 몇 개, 어느 공정에서 만들지의 지시서.[2]",
+     "**MES(제조 실행 시스템)** — 현장에서 작업 지시가 실제로 어떻게 진행됐는지 기록한다.[2]"
+    ]
+   },
+   "how_far": "**'생산 계획 → 필요한 자재 → 구매 요청'으로 이어지는 선**을 설명할 수 있으면 구매 쪽 리드로 충분합니다.{추론}",
+   "refs": [
+    1,
+    2,
+    34
+   ],
+   "study": [
+    "ms-mrp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Supply Chain systems",
+   "short": "부품을 사서 받고 값을 치르기까지(구매-지급)의 흐름을 다루는 시스템을 안다.",
+   "why": "공고는 '가장 큰 AI 슈퍼컴퓨팅 센터를 지원하도록 공급망 소프트웨어를 다듬는다'고 적었습니다.[1] 회사 구매 조직은 공급사 계약·협상·정시 납품·지급 조건·원가 절감 지표를 맡는다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**발주(PO)** — 공급사와 물건·서비스를 사기로 한 약속 문서. 그 뒤의 입고와 송장 처리를 따라가는 기준이 된다.[30]",
+     "**3자 대조(three-way match)** — 발주·입고·송장의 수량·단가가 허용 오차 안에서 맞아야 돈을 낸다.[31][32]",
+     "**공급사 성과** — 약속한 날 왔나, 몇 번 늦었나를 세어 구매 담당이 협상에 쓴다.[6]",
+     "**운임 같은 부대 비용** — 운송 회사 송장을 원래 물건의 입고에 붙여 물건값에 더하는 처리도 있다.[31]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "구매 한 건이 지나가는 길(보통의 구매-지급 흐름 — SpaceX 의 실제 화면 순서는 공개되지 않았다)",
+     "steps": [
+      "구매 요청 · 생산 계획·현장이 '이 부품이 언제 몇 개 필요하다'를 낸다",
+      "견적·공급사 선정 · 구매 담당이 공급사를 고르고 값·납기를 협상한다",
+      "발주(PO) · 승인을 거쳐 공급사에 보내는 주문서",
+      "입고 · 창고가 받은 수량을 기록한다",
+      "송장 대조 · 발주·입고·송장의 수량과 단가를 맞춰 본다",
+      "지급 · 맞으면 돈을 내고, 안 맞으면 보류한다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "examples": [
+    {
+     "title": "3자 대조 — 발주·입고·송장을 맞춰 보기 (Python, 가상 숫자)",
+     "body": "볼트 1,000개를 개당 0.40달러에 발주했는데 두 번에 걸쳐 980개만 들어왔고, 송장은 1,000개·개당 0.42달러로 왔습니다. 수량과 단가(허용 오차 2% 초과) 둘 다 걸려 지급이 보류됩니다(직접 돌린 출력). 실제 ERP 는 이런 대조를 설정한 허용 오차로 하고, 안 맞으면 송장을 보류합니다.[31][32]",
+     "lang": "python",
+     "code": "po = {\"item\": \"M8 볼트\", \"qty\": 1000, \"unit_price\": 0.40}\nreceipts = [600, 380]          # 두 번 나눠 받음\ninvoice = {\"qty\": 1000, \"unit_price\": 0.42}\nTOL = 0.02                     # 단가 허용 오차 2%\n\nreceived = sum(receipts)\nproblems = []\nif invoice[\"qty\"] > received:\n    problems.append(f\"청구 {invoice['qty']}개 > 입고 {received}개\")\nif abs(invoice[\"unit_price\"] - po[\"unit_price\"]) / po[\"unit_price\"] > TOL:\n    problems.append(f\"단가 {invoice['unit_price']} vs 발주 {po['unit_price']}\")\nprint(\"지급 보류:\" if problems else \"지급 가능\", problems)\n# 지급 보류: ['청구 1000개 > 입고 980개', '단가 0.42 vs 발주 0.4']"
+    }
+   ],
+   "how_far": "**구매-지급 흐름의 문서 이름(요청·발주·입고·송장)과 대조 규칙**을 알면 구매 담당과 대화가 됩니다.{추론}",
+   "refs": [
+    1,
+    6,
+    30,
+    31,
+    32
+   ],
+   "study": [
+    "ms-po",
+    "oracle-match",
+    "ms-3way"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Warehouse Management systems",
+   "short": "창고 안에서 받은 물건을 어디 두고, 어떻게 꺼내 보내는지 다루는 시스템(WMS)을 안다.",
+   "why": "이 팀의 부품 관리 시스템은 '이 부품이 공장에 있다, 그럼 지금 어디 있나'를 답하고 부품이 필요한 곳으로 가게 돕는다고 말했습니다.[2] 다른 공고는 재고 동기화·키팅(작업에 필요한 부품을 한 묶음으로 모으기)·출하 검증을 자동화하는 일을 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**입고·적치** — 받은 물건을 검사하고 어느 칸에 둘지 정해 기록한다.[33]",
+     "**피킹** — 작업 지시·출하에 맞춰 물건을 꺼내는 일.[33]",
+     "**재고 정확도** — 시스템 수량과 실제 수량이 다르면 구매가 잘못 나간다.{추론}"
+    ]
+   },
+   "how_far": "구매 쪽 리드에게는 **입고 기록이 3자 대조와 재고 수량을 동시에 바꾼다**는 연결을 아는 정도면 됩니다.{추론}",
+   "refs": [
+    2,
+    5,
+    33
+   ],
+   "study": [
+    "ms-wms"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong desire to mentor and grow employees",
+   "short": "팀원을 가르치고 키우는 데 진심인 사람 — 공고가 '사람 성장'을 따로 적었다.",
+   "why": "공고는 이 자리를 기술과 '사람 성장' 두 쪽에서 팀을 이끄는 자리로 소개합니다.[1] 구글 연구는 좋은 매니저의 첫 행동으로 '좋은 코치'를 꼽았습니다.[35]",
+   "actually": {
+    "items": [
+     "**코칭** — 답을 주기보다 질문으로 스스로 찾게 하고, 바로 쓸 수 있는 피드백을 준다.[36]",
+     "**키울 일 맡기기** — 조금 벅찬 일을 맡기고 옆에서 받쳐 준다.{추론}",
+     "**성장 대화** — 1:1 에서 평가와 별개로 '1년 뒤 무엇을 하고 싶나'를 묻는다.[35]"
+    ]
+   },
+   "how_far": "**내가 키운 사람 한 명의 전후 이야기**를 구체적으로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    35,
+    36
+   ],
+   "study": [
+    "rework-coach",
+    "manager-path-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to collaborate across group and department lines with a wide range of engineers and managers, including networking and working in a team development environment",
+   "short": "다른 팀·부서의 개발자·매니저와 관계를 만들고, 팀 단위 개발 환경에서 같이 일한다.",
+   "why": "ASW 조직은 일 받는 창구를 팀·사이트마다 따로 두지 않고 한 과정으로 모으는 중이라고 적었습니다.[4] 구매 시스템은 구매·재무·공급망 운영 사람들이 같이 쓰므로 부서 경계를 넘는 일이 많습니다.[6][7]{추론}",
+   "actually": {
+    "items": [
+     "여기서 'networking'은 사람 사이 관계 만들기다 — 필요할 때 부탁할 수 있는 사람을 미리 알아 둔다.{추론}",
+     "**팀 개발 환경** — 같은 코드베이스를 여럿이 고치므로 브랜치·리뷰·배포 규칙을 지킨다.{추론}"
+    ]
+   },
+   "how_far": "**다른 부서와 같이 낸 결과 하나를, 누가 무엇을 원했고 어떻게 맞췄는지로** 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    4,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication and teamwork skills",
+   "short": "말과 글로 분명히 전하고, 팀으로 일을 끝내는 능력.",
+   "why": "이 조직은 개발자가 '무엇을 해야 하는지 정하고, 그것이 무엇에 영향을 주고 왜 할 가치가 있는지 설명한 뒤' 만든다고 말했습니다.[2] 리드는 그 설명을 팀 안팎에 하는 사람입니다.{추론}",
+   "actually": {
+    "items": [
+     "**결정 글** — 설계 선택과 버린 대안을 한 쪽으로 남긴다.{추론}",
+     "**나쁜 소식 빨리** — 일정이 밀리면 알게 된 날 알린다.{추론}"
+    ]
+   },
+   "how_far": "면접에서는 **어려운 기술 결정을 비개발자에게 설명한 경험**을 물을 가능성이 큽니다.{추론}",
+   "refs": [
+    2
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "테크 리드를 해 봤고 이제 사람 관리까지 맡아 보고 싶은 개발자[1]",
+   "기획자 없이 사용자(구매 담당) 옆에서 무엇을 만들지 직접 정하고 싶은 사람[2]",
+   "ERP·구매·재고 같은 '돈과 수량이 맞아야 하는' 업무 시스템을 해 본 사람[1][5]",
+   "C#·.NET 또는 Java 백엔드 + Angular·React 화면을 같이 다뤄 본 풀스택[2][8]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][14]",
+   "필요하면 늦게·주말에도 일한다는 조건이 있다[1]",
+   "Procurement 소조직만의 소개는 공고에도 없어, 지금 맡은 시스템·팀 크기는 면접에서 확인해야 한다[1]",
+   "팀 자체 발표는 2021년 인터뷰가 거의 전부라 지금의 도구는 다른 공고로 짐작할 뿐이다[2][5][8]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "구매 담당, 재무, 공급망 운영이 이번 분기에 각자 '가장 급한' 요청을 하나씩 냈습니다. 어떻게 순서를 정하겠어요?",
+   "a": "업무② 로드맵 소유·④ 여러 우선순위 — 기준을 세우고 요청자와 합의하는 과정.[2][4]"
+  },
+  {
+   "q": "송장 금액이 발주와 1% 다릅니다. 시스템은 어떻게 처리해야 하나요?",
+   "a": "우대 공급망 시스템 — 3자 대조와 허용 오차, 보류 후 처리.[31][32]"
+  },
+  {
+   "q": "같은 발주가 두 번 만들어져 공급사에 두 번 나갔습니다. 무엇부터 하고, 어떻게 다시 안 생기게 하겠어요?",
+   "a": "업무⑤ 신뢰성 — 영향 범위·되돌리기·멱등성·회고.[17][18]"
+  },
+  {
+   "q": "팀원이 6개월째 같은 수준에 머물러 있습니다. 1:1 에서 무엇을 이야기하겠어요?",
+   "a": "업무① 팀 관리·우대 멘토링 — 코칭 대화.[35][36]"
+  },
+  {
+   "q": "큰 ERP 안의 구매 기능을 별도 서비스로 떼어 낸다면 어디에 선을 긋겠어요?",
+   "a": "우대 시스템 설계 — 이 조직이 실제로 겪은 이전 이야기.[2][29]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Lead Software Engineer, Application Software (Procurement) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8907619002?gh_jid=8907619002",
+   "kind": "posting",
+   "date": "2026-10-21 게시 · 12-12 갱신",
+   "note": "팀 소개(스타십·스타링크·xAI 제조 소프트웨어, AI 슈퍼컴퓨팅 센터 공급망), 업무 7·자격 3·우대 14·추가 요건, 기본급 $165,000~$265,000, 보상·복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "news",
+   "date": "2021-05-13",
+   "note": "Application Software 매니저 세 명 인터뷰 — 원자재 구매·입고부터 작업 지시·발사 절차까지, 부품 관리 시스템, Warp Drive ERP, AngularJS·C#·MSSQL → Angular·PostgreSQL·컨테이너, ActiveMQ, 제품·개발 결정을 한 사람이"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "news",
+   "date": "2021-05-11",
+   "note": "SpaceX 소프트웨어 전달 팀 — 리뷰 조건, 자체 CI, 파이썬 웹 서버·Angular"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Principal Operations Engineer (Application Software) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8885678002",
+   "kind": "posting",
+   "date": "2026-10-13 게시",
+   "note": "ASW 조직의 갈래(회사 공통 기능·발사·비행 소프트웨어·공급망과 물류·기업 AI), 일 받는 창구·우선순위·SLA 통합, 짧은 지표 묶음, L3 $180,000~$275,000"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Data Engineer, Ground Network Engineering (Gateway) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8784022002",
+   "kind": "posting",
+   "date": "2026-09-11 게시",
+   "note": "Warpdrive ERP/MRP·물류 회사 API 연동 백엔드, 재고 동기화·주문 생성·키팅·출하 검증·예비품 보충 자동화"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Global Supply Manager, Software (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8893008002",
+   "kind": "posting",
+   "date": "2026-10-15 게시",
+   "note": "구매 조직의 일 — 계약·협상·공급사 관리, 성과 지표(정시 납품·지급 조건·현금 목표·원가 절감)"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Operations Engineer (Starship Supply Chain) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8883775002",
+   "kind": "posting",
+   "date": "2026-10-12 게시",
+   "note": "구매 시스템 개선, 생산 신호에서 이행까지 단순화, 간접 구매, MRP/ERP"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Full Stack Software Engineer (Build Reliability) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8955898002",
+   "kind": "posting",
+   "date": "2026-11-20 게시",
+   "note": "응용 프로그램·ERP 묶음의 결함 찾기, 책임 엔지니어, C#·.NET·SQL·AngularJS·TypeScript·Python·PostgreSQL, 객체 지향 설계"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX 채용 · Sr. Full Stack Engineer, Launch Software (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8931276002",
+   "kind": "posting",
+   "date": "2026-11-04 게시",
+   "note": "같은 Application Software 조직 선임 — 학사+5년 또는 7년, Sr. $165,000~$230,000"
+  },
+  {
+   "n": 10,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250"
+  },
+  {
+   "n": 11,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "회사 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 12,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리 — 주 연구개발·생산 단지"
+  },
+  {
+   "n": 13,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 14,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 15,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 17,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 증상 기준 알림"
+  },
+  {
+   "n": 18,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "사람 탓 없는 장애 회고"
+  },
+  {
+   "n": 19,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Ham Vocke · The Practical Test Pyramid",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Google Engineering Practices · Code Review Developer Guide",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "코드베이스 건강이 나아지면 승인"
+  },
+  {
+   "n": 22,
+   "title": "MDN · SPA (Single-page application)",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/SPA",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Angular · Documentation",
+   "url": "https://angular.dev/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "React 공식 문서(한국어)",
+   "url": "https://ko.react.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "PostgreSQL · Using EXPLAIN",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "PostgreSQL · Transaction Isolation",
+   "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+   "kind": "reference",
+   "note": "격리 수준별로 동시 트랜잭션이 서로를 어떻게 보나"
+  },
+  {
+   "n": 27,
+   "title": "Chrome DevTools · Performance panel",
+   "url": "https://developer.chrome.com/docs/devtools/performance",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Python · The Python Profilers",
+   "url": "https://docs.python.org/3/library/profile.html",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Martin Fowler · Microservices",
+   "url": "https://martinfowler.com/articles/microservices.html",
+   "kind": "reference",
+   "note": "업무 단위로 나누기, 서비스별 데이터"
+  },
+  {
+   "n": 30,
+   "title": "Microsoft Learn · Purchase order overview (Dynamics 365 Supply Chain Management)",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/procurement/purchase-order-overview",
+   "kind": "reference",
+   "note": "발주서의 뜻, 승인·확정·입고·송장 상태 — 다른 회사의 ERP 로 보는 '보통의' 구매 흐름"
+  },
+  {
+   "n": 31,
+   "title": "Oracle Fusion Payables · Matching Invoice Lines",
+   "url": "https://docs.oracle.com/en/cloud/saas/financials/26b/fappp/matching-invoice-lines.html",
+   "kind": "reference",
+   "note": "송장을 발주·입고에 맞추기, 운임 송장을 입고에 붙이기"
+  },
+  {
+   "n": 32,
+   "title": "Microsoft Learn · Three-way matching (Dynamics 365 Finance 교육 모듈)",
+   "url": "https://learn.microsoft.com/en-us/training/modules/accounting-distributions-invoice-validation-dyn365-finance/10-three-way-match",
+   "kind": "reference",
+   "note": "발주·입고·송장 3자 대조와 허용 오차"
+  },
+  {
+   "n": 33,
+   "title": "Microsoft Learn · Warehouse management overview",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/warehousing/warehouse-management-overview",
+   "kind": "reference",
+   "note": "입고·적치·피킹·출하"
+  },
+  {
+   "n": 34,
+   "title": "Microsoft Learn · Master planning (Dynamics 365 Supply Chain Management)",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/master-planning/master-planning-home-page",
+   "kind": "reference",
+   "note": "수요·재고로 구매·생산 계획 주문을 만드는 MRP"
+  },
+  {
+   "n": 35,
+   "title": "Google re:Work · Learn about Google's manager research (Project Oxygen)",
+   "url": "https://rework.withgoogle.com/intl/en/guides/following-the-data-the-research-behind-great-managers",
+   "kind": "reference",
+   "note": "좋은 매니저의 행동 — 코칭, 세세한 간섭 없이 맡기기, 팀원 성장·안녕에 관심 등"
+  },
+  {
+   "n": 36,
+   "title": "Google re:Work · Coach managers to coach",
+   "url": "https://rework.withgoogle.com/en/guides/managers-coach-managers-to-coach",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "Refactoring.Guru · Design Patterns",
+   "url": "https://refactoring.guru/design-patterns",
+   "kind": "reference",
+   "note": "객체 지향 설계 패턴 목록(한국어판 있음)"
+  }
+ ],
+ "caveat": "Application Software 조직이 직접 말한 자료는 2021년 Stack Overflow Blog 인터뷰가 거의 전부이고(발표 영상은 찾지 못해 받은 영상 없음), 'Procurement' 소조직만의 소개는 공고에도 없습니다 — 공고의 팀 소개는 같은 조직의 다른 공고와 같습니다. 그래서 구매-지급 흐름·3자 대조는 다른 회사 ERP(Microsoft·Oracle)의 공개 문서로 '보통 이런 것'을 보인 것이고, SpaceX 의 실제 화면·규칙은 다를 수 있습니다. 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다.",
+ "resources": [
+  {
+   "id": "so-blog-build",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "이 조직이 구매·입고·작업 지시·부품 추적을 어떻게 만들고, 기획과 개발 결정을 왜 한 사람에게 두는지 회사 사람 입으로 듣는다. 지원 전 필독."
+  },
+  {
+   "id": "manager-path-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "why": "사수·테크 리드·팀 매니저 단계별로 무엇이 달라지나 — 업무 '팀 직접 관리'·'로드맵 소유'와 자격 '팀·프로젝트 리드 1년'의 그림."
+  },
+  {
+   "id": "rework-managers",
+   "title": "Learn about Google's manager research",
+   "by": "Google re:Work",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://rework.withgoogle.com/intl/en/guides/following-the-data-the-research-behind-great-managers",
+   "why": "좋은 매니저의 행동을 데이터로 추린 목록 — 리드 경험을 이력서·면접에서 어떤 장면으로 말할지 고르는 기준."
+  },
+  {
+   "id": "rework-coach",
+   "title": "Coach managers to coach",
+   "by": "Google re:Work",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://rework.withgoogle.com/en/guides/managers-coach-managers-to-coach",
+   "why": "답 대신 질문하는 코칭 대화의 틀 — 우대 '팀원을 가르치고 키우기' 줄."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (웹 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "6장(모니터링)·15장(장애 회고) — 업무 '신뢰성 높은 시스템'과 '지속적 개선'의 운영 쪽 기준."
+  },
+  {
+   "id": "swe-google",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스 외 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942639",
+   "why": "팀 리드의 역할, 코드 리뷰·테스트·CI 를 큰 조직이 어떻게 굴리나 — 업무 '기술 리더십'과 우대 '테스트·인프라'."
+  },
+  {
+   "id": "google-cr",
+   "title": "Code Review Developer Guide",
+   "by": "Google Engineering Practices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "리드가 팀에 심을 리뷰 기준 — 업무 '기술 리더십' 줄."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "트랜잭션·격리·메시지로 서비스 잇기 — 우대 '시스템 설계'와 발주·입고 기록의 정확성."
+  },
+  {
+   "id": "refactoring-guru",
+   "title": "Design Patterns",
+   "by": "Refactoring.Guru",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://refactoring.guru/ko/design-patterns",
+   "why": "전략·상태·어댑터 패턴 — 자격 '객체 지향 1년'에서 공급사마다 다른 연동을 한 인터페이스 뒤에 숨기는 법."
+  },
+  {
+   "id": "deep-dive-js",
+   "title": "모던 자바스크립트 Deep Dive",
+   "by": "이웅모",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ridibooks.com/books/1160000024",
+   "why": "프레임워크 밑의 자바스크립트 — 우대 SPA·Angular/React 줄."
+  },
+  {
+   "id": "mdn-spa",
+   "title": "MDN · SPA",
+   "by": "MDN Web Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/SPA",
+   "why": "SPA 가 무엇이고 무엇이 어려운지 한 장으로 — 우대 'SPA 4년' 줄."
+  },
+  {
+   "id": "angular-docs",
+   "title": "Angular Documentation",
+   "by": "Angular 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://angular.dev/overview",
+   "why": "이 팀이 새 앱에 쓴다고 말한 프레임워크 — 양식·라우터로 업무 화면을 만든다."
+  },
+  {
+   "id": "react-docs",
+   "title": "React 공식 문서",
+   "by": "react.dev (한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://ko.react.dev/",
+   "why": "React 쪽으로 SPA 를 익히려면 '리액트로 사고하기' 장부터."
+  },
+  {
+   "id": "pg-explain",
+   "title": "Using EXPLAIN",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "why": "실행 계획 읽기 — 우대 DB·성능 줄."
+  },
+  {
+   "id": "pg-iso",
+   "title": "Transaction Isolation",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+   "why": "두 사람이 같은 발주 줄을 동시에 고칠 때 무슨 일이 생기나 — 우대 DB 줄."
+  },
+  {
+   "id": "devtools-perf",
+   "title": "Analyze runtime performance",
+   "by": "Chrome DevTools 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.chrome.com/docs/devtools/performance",
+   "why": "큰 표 화면이 느릴 때 원인 찾기 — 우대 성능 줄."
+  },
+  {
+   "id": "test-pyramid",
+   "title": "The Practical Test Pyramid",
+   "by": "Ham Vocke · martinfowler.com",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "why": "단위·통합·화면 시험 배분 — 우대 '테스트와 인프라'."
+  },
+  {
+   "id": "practical-testing",
+   "title": "Practical Testing — 실용적인 테스트 가이드",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/practical-testing",
+   "why": "실제로 돌린 시험 결과를 보며 단위·통합 시험을 쓰는 손 연습(자바 기준)."
+  },
+  {
+   "id": "fowler-ci",
+   "title": "Continuous Integration",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "why": "CI 의 원래 뜻과 실천 목록 — 우대 '테스트와 인프라'."
+  },
+  {
+   "id": "ms-po",
+   "title": "Purchase order overview",
+   "by": "Microsoft Learn · Dynamics 365 Supply Chain Management",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/procurement/purchase-order-overview",
+   "why": "상용 ERP 의 발주서 상태·흐름 — 우대 '공급망 시스템' 도메인을 처음 익힐 때 지도."
+  },
+  {
+   "id": "oracle-match",
+   "title": "Matching Invoice Lines",
+   "by": "Oracle Fusion Payables 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.oracle.com/en/cloud/saas/financials/26b/fappp/matching-invoice-lines.html",
+   "why": "송장을 발주·입고에 맞추는 규칙과 예외(운임·공급사 크레딧) — 구매-지급의 까다로운 끝."
+  },
+  {
+   "id": "ms-3way",
+   "title": "Three-way matching",
+   "by": "Microsoft Learn 교육 모듈",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/en-us/training/modules/accounting-distributions-invoice-validation-dyn365-finance/10-three-way-match",
+   "why": "3자 대조와 허용 오차를 짧게 — 우대 '공급망 시스템' 줄의 예제를 이해하는 데."
+  },
+  {
+   "id": "ms-wms",
+   "title": "Warehouse management overview",
+   "by": "Microsoft Learn · Dynamics 365",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/warehousing/warehouse-management-overview",
+   "why": "입고·적치·피킹·출하의 기본 낱말 — 우대 '창고 관리 시스템' 줄."
+  },
+  {
+   "id": "ms-mrp",
+   "title": "Master planning",
+   "by": "Microsoft Learn · Dynamics 365",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/master-planning/master-planning-home-page",
+   "why": "수요·재고로 구매 계획을 만드는 MRP — 우대 '제조 시스템' 줄에서 구매 요청이 어디서 오는지."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "조직과 도메인 지도 그리기",
+   "time": "1주",
+   "goal": "이 조직이 무엇을 만들고, 구매 한 건이 요청부터 지급까지 어떤 문서를 거치는지 설명할 수 있다.",
+   "resources": [
+    "so-blog-build",
+    "ms-po",
+    "ms-3way",
+    "ms-mrp"
+   ],
+   "task": "가상 공장 하나를 정하고(부품 20종), 생산 계획 → 구매 요청 → 발주 → 입고 → 송장 → 지급까지 문서·상태·담당자를 한 장 흐름도로 그린다. 각 단계에서 '틀리면 무슨 일이 생기나'를 한 줄씩 단다."
+  },
+  {
+   "title": "구매 앱 하나 끝까지",
+   "time": "3~4주",
+   "goal": "SPA + API + PostgreSQL 로 발주·입고·3자 대조를 혼자 만들어 배포한다.",
+   "resources": [
+    "angular-docs",
+    "react-docs",
+    "deep-dive-js",
+    "pg-explain",
+    "pg-iso",
+    "refactoring-guru"
+   ],
+   "task": "가상 공급사 5곳·발주 2만 건 데이터로 발주 작성·승인·부분 입고·송장 대조 화면을 만든다. 발주 상태를 객체 규칙으로 막고, 두 사람이 같은 줄을 동시에 고치는 경우를 시험으로 재현해 잠금이나 격리 수준으로 고친다."
+  },
+  {
+   "title": "시험·CI·운영 신호",
+   "time": "2주",
+   "goal": "변경마다 자동으로 시험·배포되고, 운영에서 이상을 먼저 안다.",
+   "resources": [
+    "test-pyramid",
+    "practical-testing",
+    "fowler-ci",
+    "sre-book",
+    "devtools-perf"
+   ],
+   "task": "2단계 앱에 단가 오차·부분 입고·취소 발주 경계 시험을 붙여 CI 로 돌린다. 발주 5천 줄 화면을 성능 탭으로 재서 가장 느린 곳 하나를 고치고, 전후 숫자를 남긴다."
+  },
+  {
+   "title": "리드 연습",
+   "time": "2~3주(일과 병행)",
+   "goal": "작은 팀의 로드맵을 정하고 사람을 키우는 대화를 해 본다.",
+   "resources": [
+    "manager-path-ko",
+    "rework-managers",
+    "rework-coach",
+    "google-cr",
+    "swe-google"
+   ],
+   "task": "가상 요청 15개(구매 담당·재무·공급망 운영에서 온)를 받아 기준을 적고 분기 로드맵 3개월치를 만든다. 동료 한 명과 역할극으로 1:1 면담·코드 리뷰 피드백을 해 보고, 결정 글(대안·이유) 한 쪽을 쓴다."
+  },
+  {
+   "title": "설계 깊이 (선택)",
+   "time": "2~3주",
+   "goal": "ERP 덩어리에서 구매 서비스를 떼어 내는 설계를 글로 쓸 수 있다.",
+   "resources": [
+    "ddia",
+    "ms-wms",
+    "oracle-match"
+   ],
+   "task": "1~3단계 앱에서 입고 기록이 재고·지급 대기 두 서비스에 메시지로 전달되게 나누고, 메시지 중복·순서 뒤바뀜·소비자 재시작에도 수량이 맞는지 시험한다. 경계와 이관 순서를 한 쪽 설계 글로 정리한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **$165,000~$265,000** — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$165,000",
+    "amount": 22688,
+    "basis": "공고 · 2026년",
+    "note": "수준(level)과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$265,000",
+    "amount": 36438,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 상한 [1]"
+   },
+   {
+    "label": "같은 조직 Sr. Full Stack Engineer, Launch Software (호손)",
+    "value": "$165,000~$230,000",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "관리 책임 없는 선임 개발자. 막대는 하한 [9]"
+   },
+   {
+    "label": "같은 조직 Principal Operations Engineer (ASW, 호손)",
+    "value": "$180,000~$275,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "L3, 2~3명을 이끄는 운영 담당. 막대는 하한 [4]"
+   }
+  ],
+  "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 범위가 공개돼 있다 [13]. 이 공고는 수준을 나누지 않고 한 범위만 적었고 폭이 10만 달러라, 실제 수준은 면접으로 정해진다 [1]. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-10 게시, 12월 갱신) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [12]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [10]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [11]."
+ }
+}
