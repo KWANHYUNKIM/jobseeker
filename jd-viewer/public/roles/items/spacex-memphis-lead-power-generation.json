@@ -1,0 +1,574 @@
+{
+ "id": "spacex-memphis-lead-power-generation",
+ "company": "SpaceX",
+ "role": "Lead Engineer, Power Generation",
+ "team": "SpaceXSI 발전 엔지니어링 · 멤피스·사우스헤이븐 AI 슈퍼컴퓨터 자체 발전소",
+ "jobs": [
+  "ats-greenhouse:spacex:8962629002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "SpaceX 가 xAI 를 합친 뒤[13] 멤피스 AI 슈퍼컴퓨터(Colossus)에 전기를 대려고 짓는 **가스 터빈 자체 발전소의 전기 설비**(배전·스위치기어·비상 발전기·접지·제어반·화재 경보)를 설계하는 엔지니어 팀을 이끕니다.[1][10] 같은 현장 공고들로 보면 발전소는 34.5kV 로 모아 데이터센터로 보내고, 정전에서 스스로 다시 일어서는 블랙스타트 능력을 갖춥니다.[3]",
+  "env": "미국 테네시 멤피스 근무이고 발전소 본체는 주 경계 너머 미시시피 사우스헤이븐에 있습니다.[1][5][10] 사우스헤이븐에는 터빈 41기·1.2GW 영구 발전소 허가가 2026년 3월에 났고[10], 터빈이 돌고 있는 현장을 끄지 않고 늘려 갑니다.[6][11] 수출 통제(ITAR) 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+  "oneline": "소프트웨어 자리가 아니라 **전기공학 + 배전·발전기 실무 3년 이상**의 전력 설계 리드입니다. 공고 문장은 호손 본사 시설 전력 공고를 발전소용으로 고쳐 쓴 것이라[2], 일의 뼈대는 '시설 전기 설계 + 규정 검토'이고 그 위에 발전소 제어·블랙스타트가 얹혀 있습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Lead a team of engineers and work in a team environment with other engineering disciplines to provide detailed electrical design and specifications for the installation of the following equipment and systems:",
+   "short": "엔지니어 팀을 이끌고 기계·제어·배관 팀과 함께 발전소 전기 설비의 상세 설계와 시방서를 내는 일.",
+   "why": "이 줄은 호손 본사 시설 전력 시니어 공고의 첫 줄과 같은 문장에 'Lead a team of engineers' 와 발전소 대상이 더해진 것입니다.[1][2] 같은 현장의 발전 공고들은 전기·기계·유체·제어·운영이 한 발전소를 나눠 맡는다고 적었습니다.[3][4]",
+   "actually": {
+    "intro": "상세 설계(detailed design)와 시방서(specification)는 시공사가 그대로 사서 설치할 수 있는 수준의 문서입니다 {추론}.",
+    "items": [
+     "**단선도(one-line diagram)** — 발전기에서 부하까지 전기가 지나는 길을 한 줄로 그린 그림. 모든 설계의 출발점이다.[44][3]",
+     "**장비 시방서** — 스위치기어 정격 전압·차단 용량, 변압기 용량·임피던스를 적어 구매에 넘긴다.[3]",
+     "**배치·결선도** — 어느 함에 어느 케이블이 들어가는지, 단자 번호까지.[3]",
+     "**다른 분야와 맞추기** — 연료 가스 압축기·냉각수 펌프 같은 기계 설비가 얼마나 전기를 먹는지 받아 와 설계에 넣는다.[4][5]"
+    ]
+   },
+   "how_far": "제목이 Lead 라서 도면을 혼자 다 그리기보다 **팀 설계를 검토·승인하고 분야 사이의 경계를 정하는 일**이 큽니다 {추론}. 같은 현장 관리자 공고는 단선도·제어반 설계를 '검토하고 승인'하는 것을 일로 적었습니다.[5]",
+   "refs": [1, 2, 3, 4, 5, 44],
+   "study": ["spacex-siblings", "schneider-eig"]
+  },
+  {
+   "section": "task",
+   "quote": "electrical power distribution systems for power generation plants, switchgear and motor control centers, plant and yard lighting,",
+   "short": "발전소 안 배전, 큰 차단기 묶음(스위치기어)·모터 시동기 묶음(MCC), 건물·야외 조명을 설계한다.",
+   "why": "같은 현장 전기 엔지니어 공고는 발전기 출력을 34.5kV 로 모아(collect) 내보내는(export) 설비와 e-house(스위치기어를 미리 넣어 오는 조립식 전기실)를 설계한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**스위치기어** — 차단기·개폐기를 모아 회로를 보호하고 끊는 설비.[32] 발전기마다 한 칸씩, 모선(bus)으로 묶는다 {추론}.",
+     "**MCC** — 연료 가스 압축기·냉각 팬·펌프 모터의 시동기와 보호 장치를 한 함에 모은 것.[33]",
+     "**발전소 자체 배전** — 터빈 보조 설비(윤활유 펌프·환기 팬)가 쓰는 저압 전기를 따로 나눈다.[3][8]",
+     "**야외 조명(yard lighting)** — 밤에 순찰·정비하는 야적장·터빈 주변 조명 {추론}."
+    ]
+   },
+   "refs": [3, 8, 32, 33],
+   "study": ["holt-nec", "schneider-eig"]
+  },
+  {
+   "section": "task",
+   "quote": "power plant control systems and ladder logic, uninterruptible power supply (UPS) units,",
+   "short": "발전소 제어반과 그 안의 래더 로직(PLC 프로그램), 정전 순간을 메우는 UPS 를 설계한다.",
+   "why": "본사 공고의 같은 자리에는 '지상 지원 시스템 제어와 래더 로직'이 있었는데 여기서는 발전소 제어로 바뀌었습니다.[1][2] 같은 현장에는 PLC·HMI·SCADA 를 맡는 제어 엔지니어 자리가 따로 있습니다.[4]",
+   "actually": {
+    "items": [
+     "**래더 로직** — 계전기 회로도를 닮은 PLC 프로그램 표기. 왼쪽 세로줄에서 오른쪽으로 접점이 이어지면 출력이 켜진다.[28][29]",
+     "**제어반 안 UPS** — PLC·보호 계전기·통신 장비가 정전 순간 꺼지지 않게 배터리로 버틴다.[34]",
+     "**나누기** — 제어 엔지니어가 로직을 짜면, 이 팀은 제어반에 들어갈 전원·입출력 결선과 보호를 그린다 {추론}. 같은 현장 제어 공고는 '보호 계전기 설정은 맡지 않는다'고 선을 그었다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "모터 시동 래더 한 단을 파이썬으로 흉내 내기",
+     "body": "시작 버튼을 떼도 모터가 계속 도는 것은 출력 M 이 자기 자신을 붙잡는 '자기 유지' 접점 때문이고, 과부하(OL)로 떨어지면 다시 시작을 눌러야 돕니다(직접 돌린 출력). PLC 는 이 계산을 수 ms 마다 되풀이(스캔)합니다.[29]",
+     "lang": "python",
+     "code": "scan = [(\"대기\",0,0,0),(\"시작 누름\",1,0,0),(\"시작 뗌\",0,0,0),(\"과부하 트립\",0,0,1),\n        (\"트립 해제\",0,0,0),(\"다시 시작\",1,0,0),(\"정지 누름\",0,1,0)]\nM = 0\nfor name, start, stop, ol in scan:\n    M = int((start or M) and not stop and not ol)\n    print(f\"{name:<8} START={start} STOP={stop} OL={ol} -> 모터 {M}\")",
+     "output": "대기       START=0 STOP=0 OL=0 -> 모터 0\n시작 누름    START=1 STOP=0 OL=0 -> 모터 1\n시작 뗌     START=0 STOP=0 OL=0 -> 모터 1\n과부하 트립   START=0 STOP=0 OL=1 -> 모터 0\n트립 해제    START=0 STOP=0 OL=0 -> 모터 0\n다시 시작    START=1 STOP=0 OL=0 -> 모터 1\n정지 누름    START=0 STOP=1 OL=0 -> 모터 0"
+    }
+   ],
+   "refs": [1, 2, 4, 28, 29, 34],
+   "study": ["petruzella-plc"]
+  },
+  {
+   "section": "task",
+   "quote": "standby, emergency, and black-start generators, automatic transfer switches,",
+   "short": "대기·비상 발전기와, 발전소 전체가 꺼졌을 때 처음 불을 붙이는 블랙스타트 발전기·자동 전환 스위치.",
+   "why": "본사 공고에는 '대기·비상 발전기'만 있었고 이 공고에 **블랙스타트**가 더해졌습니다.[1][2] 같은 현장 전기 엔지니어·운영 공고·전력 계통 공고 모두 블랙스타트를 따로 적었습니다.[3][6][7]",
+   "actually": {
+    "items": [
+     "**블랙스타트** — 외부 전력 없이 꺼진 발전소를 다시 살리는 것. 작은 디젤 발전기나 배터리로 큰 터빈의 시동 장치·보조 설비를 먼저 살린다.[27]",
+     "**비상 발전기** — 화재 경보·비상 조명처럼 법이 정한 부하에 정해진 시간 안에 전기를 준다. 기준은 NFPA 110.[39]",
+     "**ATS** — 정상 전원이 사라지면 자동으로 예비 전원으로 넘긴다.[35]",
+     "**섬 운전** — 전력망과 떨어져 발전소 혼자 데이터센터를 먹여 살리는 상태. 같은 현장 공고가 경험을 우대했다.[3]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "발전소 블랙스타트의 보통 순서 {추론}",
+     "steps": [
+      "전체 정전 · 터빈·보조 설비 모두 멈춤",
+      "블랙스타트 발전기 기동 · 디젤·배터리",
+      "보조 설비 살리기 · 윤활유 펌프·연료 가스 압축기·제어 전원",
+      "첫 터빈 시동 · 전압·주파수 세우기",
+      "나머지 터빈 동기 투입 · 데이터센터 부하를 조금씩 올림"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "refs": [1, 2, 3, 6, 7, 27, 35, 39],
+   "study": ["schneider-eig", "spacex-siblings"]
+  },
+  {
+   "section": "task",
+   "quote": "power monitoring hardware and software, plant communications, control network, and wiring,",
+   "short": "전력 계량·감시 장비와 프로그램, 발전소 안 통신·제어 네트워크와 그 배선을 설계한다.",
+   "why": "같은 현장 전력 계통 공고는 '현장 전체 전력 예산·감시·계량'을 맡는다고 적었고[7], 제어 공고는 터빈 제조사 제어기·보호 계전기·계량기를 한 SCADA 화면으로 묶는다고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**전력 계량기** — 발전기·급전선마다 전압·전류·전력을 재서 통신으로 올려 보낸다 {추론}.",
+     "**통신 규약** — 계량기·계전기는 Modbus·DNP3·IEC 61850 같은 산업 규약으로 말한다.[4][30]",
+     "**제어 네트워크** — 사무 네트워크와 떼고, 발전 설비는 NERC CIP 같은 보안 기준을 적용한다.[4]"
+    ]
+   },
+   "refs": [4, 7, 30],
+   "study": ["modbus-spec"]
+  },
+  {
+   "section": "task",
+   "quote": "plant and equipment grounding systems, and fire alarm systems and lightning protection systems",
+   "short": "발전소·장비 접지, 화재 경보, 피뢰 설비를 설계한다 — 사람과 장비를 고장 전류와 벼락에서 지키는 일.",
+   "why": "본사 공고의 '건물·부지 접지, 화재 경보·피뢰'가 '발전소·장비 접지'로 바뀌었습니다.[1][2] 터빈·변압기가 넓게 퍼진 야외 발전소라 접지망이 크다 {추론}.",
+   "actually": {
+    "items": [
+     "**접지** — 고장 전류가 안전하게 땅으로 빠져 차단기가 빨리 떨어지게 하고, 사람이 만지는 금속의 전압을 낮춘다.[36]",
+     "**화재 경보** — 감지기·경보·연동(가스 차단 등)의 기준은 NFPA 72.[20][43]",
+     "**피뢰** — 피뢰침·인하 도선·접지로 벼락 전류를 돌린다. 기준은 NFPA 780.[21][47]"
+    ]
+   },
+   "refs": [1, 2, 20, 21, 36, 43, 47],
+   "study": ["holt-nec"]
+  },
+  {
+   "section": "task",
+   "quote": "Provide electrical engineering support to power plant technicians and operators to troubleshoot existing electrical equipment and controllers",
+   "short": "발전소 기술자·운전원이 전기 설비·제어기 고장을 잡을 때 엔지니어로서 원인 판단을 돕는 일.",
+   "why": "같은 현장 운영 공고는 24시간 엔지니어가 붙어 트립·경보·고장을 교대 팀과 함께 풀고 발전소를 다시 돌린다고 적었습니다.[6] 같은 현장에 전기 기술자·계측제어 기술자 자리가 따로 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**차단기 트립** — 어느 보호 계전기가 무슨 이유(과전류·지락·역전력)로 떨어뜨렸는지 기록을 읽는다.[26]",
+     "**제어기 오류** — PLC 입출력·통신이 끊겼는지, 전원이 흔들렸는지 본다.[29]",
+     "**VFD 고장 코드** — 과전류·과전압·지락 중 무엇인지부터.[31]"
+    ]
+   },
+   "how_far": "손은 기술자가 쓰고 엔지니어는 **원인 판단과 '다시 넣어도 되나'의 결정**을 합니다. 살아 있는 설비는 잠금·표지(LOTO)와 NFPA 70E 를 따릅니다.[6][16]",
+   "refs": [1, 6, 16, 26, 29, 31],
+   "study": ["nfpa70e"]
+  },
+  {
+   "section": "task",
+   "quote": "Provide engineering support for the design, operation, and troubleshooting of all power plant electrical components and systems, including:",
+   "short": "발전소 전기 설비 전체의 설계·운전·고장 대응을 엔지니어링 쪽에서 받친다 — 아래가 그 목록.",
+   "why": "본사 공고의 '시설 전기 설비 전체'가 '발전소 전기 설비 전체'로 바뀐 문장입니다.[1][2] 지어 놓고 끝이 아니라 돌리는 동안에도 설계 팀이 책임진다는 뜻입니다 {추론}.",
+   "refs": [1, 2]
+  },
+  {
+   "section": "task",
+   "quote": "load flow analysis of electrical power distribution systems, electrical equipment evaluation, plant and equipment grounding, and power monitoring hardware and software",
+   "short": "조류 계산(전기가 어느 선로로 얼마나 흐르나), 장비 평가, 접지, 전력 감시를 맡는다.",
+   "why": "같은 현장 전력 계통 공고는 캠퍼스 전체를 **하나의 계산 모델**로 두고 조류·단락·보호 협조·아크 플래시를 거기서 다 뽑으며 '다른 팀이 따로 모델을 만들지 말라'고 적었습니다.[7]",
+   "actually": {
+    "items": [
+     "**조류 계산(load flow)** — 각 모선의 전압과 각 선로·변압기의 전류를 풀어 과부하·저전압을 찾는다.[24]",
+     "**장비 평가** — 늘어난 부하나 단락 전류를 기존 차단기·변압기가 견디나 본다 {추론}.",
+     "**도구** — ETAP·SKM·PSS/E 같은 전력 계통 해석 프로그램.[3][7]"
+    ]
+   },
+   "how_far": "이 리드 팀은 계산을 직접 다 돌리기보다 **계통 모델 담당(전력 계통 엔지니어)과 숫자를 맞추고 설계에 반영**하는 쪽입니다 {추론}[7].",
+   "refs": [3, 7, 24],
+   "study": ["grainger-psa"]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure that all equipment interfaces properly with other mechanical and electrical systems, including compatibility with plant power budgets",
+   "short": "모든 장비가 기계·전기 계통과 맞물리고, 발전소 전력 예산(누가 몇 MW 쓰나) 안에 드는지 확인하는 일.",
+   "why": "같은 현장 공고는 전력 예산·감시·계량을 따로 맡기고[7], 발전기와 하류 데이터센터 부하를 묶는 통합을 일로 적었습니다.[3] 터빈 한 대 정격이 35~38MW 라서[11] 한 대가 빠졌을 때 버티는지가 예산의 핵심입니다 {추론}.",
+   "examples": [
+    {
+     "title": "터빈 12대 발전소의 N+1 · N+2 전력 예산",
+     "body": "한 대 35MW(예시값)·보조 부하 4%·데이터센터 330MW 로 두면 두 대가 빠져도 3MW 가 남아 겨우 버팁니다(직접 돌린 출력). 새 부하를 받기 전에 이 표부터 다시 셉니다 {추론}.",
+     "lang": "python",
+     "code": "unit_mw, units, load_mw = 35.0, 12, 330.0\naux_mw = 0.04 * units * unit_mw\nfor lost in (0, 1, 2):\n    avail = (units - lost) * unit_mw - aux_mw\n    print(f\"터빈 {lost}대 고장: 쓸 수 있는 {avail:6.1f} MW, 부하 {load_mw:.0f} MW -> 여유 {avail - load_mw:+6.1f} MW {'OK' if avail >= load_mw else '부족'}\")",
+     "output": "터빈 0대 고장: 쓸 수 있는  403.2 MW, 부하 330 MW -> 여유  +73.2 MW OK\n터빈 1대 고장: 쓸 수 있는  368.2 MW, 부하 330 MW -> 여유  +38.2 MW OK\n터빈 2대 고장: 쓸 수 있는  333.2 MW, 부하 330 MW -> 여유   +3.2 MW OK"
+    }
+   ],
+   "refs": [3, 7, 11],
+   "study": ["spacex-siblings"]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate all electrical installations and maintenance activities with local electrical utilities personnel",
+   "short": "설치·정비 일정을 지역 전력 회사(멤피스 MLGW 등) 사람들과 맞추는 일.",
+   "why": "회사는 멤피스 전력 회사 MLGW 를 위한 변전소 두 곳에 5,500만 달러를 들였다고 밝혔습니다.[9] 같은 현장 전기 엔지니어 공고는 전력망 연계 설계와 전력 회사 협의를 일로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**연계 지점** — 자체 발전과 전력망이 만나는 차단기·계량 설비의 설계와 보호 설정을 전력 회사와 맞춘다.[3][7]",
+     "**정전 작업 조율** — 전력 회사 쪽 설비 근처 작업 때 언제 끊고 언제 다시 넣을지 정한다 {추론}.",
+     "**작업자 안전** — 발전·송배전 설비 작업은 OSHA 1910.269 가 따로 정한다.[23]"
+    ]
+   },
+   "refs": [3, 7, 9, 23]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure all electrical designs and installations conform to applicable codes and regulations",
+   "short": "모든 설계와 시공이 미국 전기·화재·건축 규정에 맞는지 책임지는 일.",
+   "why": "본사 공고와 같은 문장입니다.[2] 아래 줄의 규정 목록이 그 '적용 규정'입니다.[1]",
+   "how_far": "도면에 기술사(PE) 도장이 필요한 곳은 면허 가진 사람이 책임집니다 — 그래서 PE 가 우대에 있습니다 {추론}[38].",
+   "refs": [1, 2, 38]
+  },
+  {
+   "section": "task",
+   "quote": "Provide code review and analysis utilizing NFPA 70E, NFPA 70 NEC, NFPA 497, NFPA 101, NESC, IEEE, and IBC",
+   "short": "전기 안전(70E)·전기 설치(NEC)·위험 구역(497)·인명 안전(101)·전력 회사 설비(NESC)·건축(IBC)으로 검토한다.",
+   "why": "본사 공고의 목록에서 공군 우주 사령부 안전 규정(AFSPCMAN 91-710)이 빠지고 **NESC·IEEE** 가 들어왔습니다.[1][2] 발전소는 전력 회사 쪽 설비 성격이 있어서입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**NFPA 70(NEC)** — 건물·시설 안 배선·보호·접지 기준.[15]",
+     "**NFPA 70E** — 살아 있는 설비 근처 작업 거리·보호구·아크 플래시 표지.[16]",
+     "**NFPA 497** — 연료 가스 배관 주변의 폭발 위험 구역 범위를 정하는 기준.[17]",
+     "**NFPA 101** — 피난로·비상 조명 같은 인명 안전 기준.[18]",
+     "**NESC** — 전력 회사 쪽 발전·송배전 설비의 안전 기준(IEEE 발행).[19]",
+     "**IBC** — 건물 용도·구조·내화.[22]"
+    ]
+   },
+   "how_far": "조문을 외우는 게 아니라 **어느 기준의 어느 장을 펴야 하는지 알고 근거를 대는** 수준입니다 {추론}. NFPA 는 회원 가입 뒤 최신판을 무료로 읽게 해 줍니다.[15]",
+   "refs": [1, 2, 15, 16, 17, 18, 19, 22],
+   "study": ["nfpa70-free", "nfpa70e", "holt-nec", "kr-kec"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in electrical engineering or another engineering discipline",
+   "short": "전기공학 학사가 기본이고 다른 공학 학사도 받는다.",
+   "why": "본사 공고와 같은 문장입니다.[2] 같은 현장 전기 엔지니어 공고는 전기공학·물리·전기공학 기술로 좁혔습니다.[3]",
+   "how_far": "소프트웨어 전공이면 학위는 통과해도 아래 '배전·발전기 실무 3년'에서 걸립니다 {추론}. 한국 전기공학과·전기기사 공부(회로·전력공학·전기기기)가 같은 바탕입니다 {추론}. 출발점은 3상 전력의 선간·상전압과 전류 계산입니다.[37]",
+   "refs": [2, 3, 37],
+   "study": ["kr-kec", "wiki-3phase"]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of professional experience working on electrical projects, power distribution systems, switchgear, UPS's, and/or generators",
+   "short": "배전·스위치기어·UPS·발전기를 다룬 전기 실무 3년이 기본선이다.",
+   "why": "본사 시니어 공고는 같은 문장에 5년이었는데 이 리드 자리는 3년으로 낮췄습니다 — 대신 관리 경력·5년을 우대로 돌렸습니다.[1][2]",
+   "how_far": "데이터센터·반도체 공장·플랜트 전기 설계팀, 발전소 전기팀에서 배전반·비상 전원을 다뤄 본 경력이 직접 맞습니다 {추론}. 전자회로(보드) 설계는 다른 분야입니다.",
+   "refs": [1, 2],
+   "study": ["schneider-eig", "holt-nec"]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 사실상 지원할 수 있다.",
+   "why": "SpaceX 공고 전부에 들어가는 문장입니다. 미국 국제무기거래규정은 통제 기술을 '미국인'이 아닌 사람에게 보여 주는 것도 수출로 보고, 그 '미국인'이 공고의 네 부류입니다.[40]",
+   "how_far": "국무부 허가를 받는 길이 문장에 있지만 회사가 개인 지원자를 위해 받아 주는 경우는 드뭅니다 {추론}. 한국 국적만 있다면 사실상 지원이 어렵습니다.",
+   "refs": [40]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 고용 평등 고지 — 준비할 요건이 아니다.",
+   "why": "미국 연방 계약 기업은 고용 평등을 알리고 지킬 의무가 있고 노동부 OFCCP 가 감독합니다.[41]",
+   "refs": [41]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "퇴역 군인·장애인 고용 계획서를 보거나 면접 편의가 필요하면 이 메일로 요청하라는 안내.",
+   "why": "연방 계약 기업은 퇴역 군인·장애인 고용 계획을 두고 요청하면 보여 줘야 합니다.[41]",
+   "refs": [41]
+  },
+  {
+   "section": "preference",
+   "quote": "3+ years of management experience",
+   "short": "엔지니어를 직접 관리해 본 경력 3년 — 이 자리가 '팀 리드'라서다.",
+   "why": "본사 시니어 공고에는 없던 줄이고, 첫 업무 줄이 '엔지니어 팀을 이끈다'로 바뀐 것과 짝입니다.[1][2] 같은 현장 엔지니어링 관리자 공고는 관리 3년을 필수로 둡니다.[5]",
+   "how_far": "사람 관리(채용·평가)보다 **설계 검토·일정·분야 사이 조율**을 이끈 경험이면 이야기할 거리가 됩니다 {추론}.",
+   "refs": [1, 2, 5]
+  },
+  {
+   "section": "preference",
+   "quote": "5+ years of professional experience in a similar role",
+   "short": "비슷한 전력 설계 자리에서 5년 이상이면 더 좋다.",
+   "why": "본사 시니어 공고의 우대는 10년이었습니다.[2] 이 자리는 필수 3년·우대 5년이라 시니어 공고보다 낮은 단계로 보입니다 {추론}.",
+   "refs": [2]
+  },
+  {
+   "section": "preference",
+   "quote": "Professional Engineering (PE) license",
+   "short": "미국 기술사(PE) 면허 — 설계 도면에 도장을 찍고 책임질 수 있는 자격.",
+   "why": "같은 현장 제어 공고도 'PE 또는 준비 중'을 우대합니다.[4] 시험은 기초(FE) 다음에 실무 시험(PE Electrical Power)을 봅니다.[38]",
+   "actually": {
+    "items": [
+     "**시험** — PE Electrical and Computer: Power. 출제 범위표가 미국 전력 엔지니어가 알아야 할 목록이다.[38]",
+     "**주별 면허** — 미국은 주마다 면허를 낸다. 발전소가 미시시피, 근무지가 테네시라 두 주가 얽힐 수 있다 {추론}."
+    ]
+   },
+   "refs": [4, 38],
+   "study": ["ncees-power"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with power plant or power generation electrical systems",
+   "short": "발전소 전기(발전기·여자기·동기 투입·보조 설비) 경험 — 본사 공고에 없던, 이 자리만의 줄.",
+   "why": "같은 현장 전기 엔지니어 공고는 발전기·여자(excitation, 발전기 자석을 만드는 전류)·동기 투입(synchronization)·보조 설비를 맡는다고 적었습니다.[3] 이 현장 터빈은 Solar Turbines 의 Titan 350(대당 35~38MW) 등입니다.[11]",
+   "actually": {
+    "items": [
+     "**동기 투입** — 발전기를 모선에 붙이기 전 전압·주파수·위상을 맞춘다. 어긋나면 큰 충격 전류가 흐른다.[45]",
+     "**여러 제조사 터빈** — 같은 현장 운영 공고는 여러 제조사 터빈을 함께 돌린다고 적었다.[6]",
+     "**보호** — 역전력·여자 상실·과속 같은 발전기 전용 보호 계전 {추론}[26]."
+    ]
+   },
+   "refs": [3, 6, 11, 26, 45],
+   "study": ["grainger-psa"]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to read and understand power and control schematics",
+   "short": "전력 결선도와 제어 회로도(계전기·접점·코일)를 읽을 줄 알면 좋다.",
+   "why": "본사 공고와 같은 문장입니다.[2] 같은 현장 운영 공고는 P&ID(배관 계장도)·단선도·전기 회로도 읽기를 우대합니다.[6]",
+   "actually": {
+    "items": [
+     "**단선도** — 3상을 한 줄로 그려 전원에서 부하까지의 구조를 본다.[44]",
+     "**3선도·제어 회로도** — 계전기 접점·코일·차단기 트립 회로를 선 하나하나 따라간다.[7]",
+     "**래더 표기** — 제어 회로도는 래더 로직과 같은 꼴로 읽힌다.[28]"
+    ]
+   },
+   "refs": [2, 6, 7, 28, 44],
+   "study": ["petruzella-plc"]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to read and understand highly technical equipment operation and maintenance (O&M) manuals",
+   "short": "제조사의 운전·정비(O&M) 설명서를 읽고 설계·고장 대응에 쓸 줄 알면 좋다.",
+   "why": "본사 공고와 같은 문장입니다.[2] 이 현장은 여러 제조사의 터빈·장비를 함께 돌려서[6] 장비마다 설명서가 다릅니다 {추론}.",
+   "how_far": "설명서의 정비 주기·허용값을 정비 관리 시스템(CMMS)의 점검 항목으로 옮기는 것까지가 같은 현장 운영 엔지니어의 일입니다.[6]",
+   "refs": [2, 6]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with variable frequency drives (VFDs) and industrial pumps",
+   "short": "모터 속도를 바꾸는 인버터(VFD)와 산업용 펌프를 다뤄 봤으면 좋다.",
+   "why": "본사 공고와 같은 문장입니다.[2] 발전소에는 냉각수·원수 취수·폐수 처리 펌프가 있습니다.[5] VFD 는 주파수를 바꿔 모터 속도를 조절해 펌프·팬의 전력을 줄입니다.[31]",
+   "actually": {
+    "items": [
+     "**고조파** — VFD 가 만든 찌그러진 전류가 변압기를 데우거나 다른 장비를 흔든다.[31]",
+     "**MCC 에 넣기** — VFD 를 MCC 칸에 넣고 통신으로 운전 상태를 올린다 {추론}[33]."
+    ]
+   },
+   "refs": [2, 5, 31, 33]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with controls in MODBUS communication",
+   "short": "계량기·VFD·제어기가 Modbus 로 주고받는 값을 읽고 설정해 봤으면 좋다.",
+   "why": "같은 현장 제어 공고는 Modbus·DNP3·OPC UA·IEC 61850 으로 터빈 제어기와 발전소 설비를 한 SCADA 로 묶는다고 적었습니다.[4] Modbus 는 '레지스터 번호로 값을 읽고 쓰는' 단순한 주종(마스터-슬레이브) 규약입니다.[30]",
+   "examples": [
+    {
+     "title": "Modbus TCP 로 계량기 전압(32비트 실수) 읽기",
+     "body": "함수 3(보유 레지스터 읽기)으로 100번부터 두 개를 읽어 하나의 실수로 합칩니다. 장비마다 두 레지스터의 순서(워드 순서)가 달라, 거꾸로 읽으면 479.6V 가 엉뚱한 숫자가 됩니다(직접 돌린 출력). 현장에서 가장 흔한 실수입니다 {추론}.",
+     "lang": "python",
+     "code": "import struct\nreq = struct.pack(\">HHHBBHH\", 1, 0, 6, 1, 3, 100, 2)\nprint(\"요청:\", req.hex(\" \"))\nresp = struct.pack(\">HHHBBB\", 1, 0, 7, 1, 3, 4) + struct.pack(\">f\", 479.6)\nprint(\"응답:\", resp.hex(\" \"))\nregs = struct.unpack(\">HH\", resp[9:13])\nprint(\"레지스터:\", regs, \"-> 실수(상위 워드 먼저):\", round(struct.unpack(\">f\", struct.pack(\">HH\", *regs))[0], 1))\nprint(\"워드 순서를 거꾸로 읽으면:\", struct.unpack(\">f\", struct.pack(\">HH\", regs[1], regs[0]))[0])",
+     "output": "요청: 00 01 00 00 00 06 01 03 00 64 00 02\n응답: 00 01 00 00 00 07 01 03 04 43 ef cc cd\n레지스터: (17391, 52429) -> 실수(상위 워드 먼저): 479.6\n워드 순서를 거꾸로 읽으면: -107618168.0"
+    }
+   ],
+   "refs": [4, 30],
+   "study": ["modbus-spec"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with medium voltage distribution",
+   "short": "수 kV~수십 kV 중압 배전(이 현장은 34.5kV) 설비를 다뤄 봤으면 좋다.",
+   "why": "같은 현장 전기 엔지니어 공고는 34.5kV 모음·송출 설비와 중압 기반 시설을 설계한다고 적었고[3], 같은 현장에 중압 전기 정비 감독 자리가 따로 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**중압 스위치기어·케이블** — 저압과 차단 방식·접지·안전 거리가 다르다.[16][32]",
+     "**스위칭 권한** — 같은 현장 공고는 발전소 전기 설비의 개폐 절차·격리·통전을 책임지는 '스위칭 권한자'를 둔다.[3]"
+    ]
+   },
+   "refs": [1, 3, 16, 32],
+   "study": ["schneider-eig"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with control panel design and production",
+   "short": "제어반(PLC·계전기·단자대를 넣은 함)을 설계하고 제작까지 챙겨 본 경험.",
+   "why": "같은 현장 엔지니어링 관리자 공고는 산업 제어반 기준 NFPA 79·UL 508A 와 EPLAN·AutoCAD Electrical 로 제어반을 설계·검토한다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**배치** — PLC·전원 공급기·계전기·단자대를 판에 얹고 열·배선 공간을 잡는다 {추론}.",
+     "**제작 검수** — 제작사 공장에서 결선·동작을 확인(공장 시험)하고 현장에서 루프 점검을 한다.[4][5]"
+    ]
+   },
+   "refs": [4, 5],
+   "study": ["petruzella-plc"]
+  },
+  {
+   "section": "preference",
+   "quote": "Working knowledge of power coordination and arc flash",
+   "short": "고장 난 곳 바로 위 차단기만 떨어지게 하는 보호 협조와, 아크 플래시 위험 계산을 알면 좋다.",
+   "why": "같은 현장 전력 계통 공고는 보호 협조·아크 플래시 계산과 그 결과로 붙이는 아크 플래시 표지를 하나의 모델에서 뽑는다고 적었습니다.[7] 아크 플래시는 고장 때 공기 중으로 튀는 전기 불꽃이고 그 에너지로 보호구 등급을 정합니다.[16][25]",
+   "actually": {
+    "items": [
+     "**보호 협조** — 하류 차단기가 먼저, 상류가 나중에 떨어지도록 시간-전류 곡선을 겹치지 않게 맞춘다.[26]",
+     "**단락 전류** — 아크 플래시·차단기 정격 모두 '고장 때 얼마나 큰 전류가 흐르나'에서 시작한다.[46]",
+     "**표지** — 계산한 아크 에너지·접근 거리를 배전반에 붙인다.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "변압기 2차 단락 전류 어림(전원 쪽 임피던스 0 가정)",
+     "body": "단락 전류 ≈ 정격 전류 ÷ 임피던스(%). 같은 2,500kVA 480V 변압기라도 임피던스 5.75% 면 52kA, 8% 면 38kA 라 차단기 정격과 아크 에너지가 달라집니다(직접 돌린 출력). 실제 계산은 전원·케이블 임피던스까지 넣어 ETAP 같은 도구로 합니다.[7][46]",
+     "lang": "python",
+     "code": "import math\nfor kva, v, z in ((2500, 480, 5.75), (2500, 480, 8.0), (20000, 34500, 9.0)):\n    i_fl = kva * 1000 / (math.sqrt(3) * v)\n    i_sc = i_fl / (z / 100)\n    print(f\"{kva:>6} kVA {v:>6} V Z={z:4.2f}% : 정격 {i_fl:8.1f} A, 2차 단락 {i_sc/1000:6.1f} kA\")",
+     "output": "  2500 kVA    480 V Z=5.75% : 정격   3007.0 A, 2차 단락   52.3 kA\n  2500 kVA    480 V Z=8.00% : 정격   3007.0 A, 2차 단락   37.6 kA\n 20000 kVA  34500 V Z=9.00% : 정격    334.7 A, 2차 단락    3.7 kA"
+    }
+   ],
+   "refs": [7, 16, 25, 26, 46],
+   "study": ["nfpa70e", "grainger-psa"]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work on multiple tasks concurrently",
+   "short": "여러 일을 동시에 굴릴 수 있어야 한다 — 짓는 발전소와 돌아가는 발전소가 같이 있다.",
+   "why": "본사 공고와 같은 문장입니다.[2] 사우스헤이븐은 임시 터빈을 돌리면서 영구 터빈 41기를 짓는 중입니다.[10][11]",
+   "refs": [2, 10, 11]
+  },
+  {
+   "section": "preference",
+   "quote": "High level of self-motivation, with the ability to work under minimal supervision",
+   "short": "누가 시키지 않아도 스스로 일을 찾아 끝내는 사람.",
+   "why": "본사 공고와 같은 문장입니다.[2] 공고 소개 문단도 '자율적으로 다양한 문제를 푼다'고 적었습니다.[1]",
+   "refs": [1, 2]
+  },
+  {
+   "section": "preference",
+   "quote": "Good organizational skills",
+   "short": "도면·시방서·변경 기록을 흐트러지지 않게 관리하는 능력.",
+   "why": "본사 공고와 같은 문장입니다.[2] 같은 현장 공고들은 설계 문서와 '준공 상태(as-built)' 갱신을 따로 적었습니다.[4][7]",
+   "refs": [2, 4, 7]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to prioritize and schedule workload",
+   "short": "급한 고장과 긴 설계 일 사이에서 순서를 정하고 일정을 짜는 능력.",
+   "why": "본사 공고와 같은 문장입니다.[2] 리드라서 팀 전체의 일 순서까지 정합니다 {추론}.",
+   "refs": [2]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong written and verbal communication skills",
+   "short": "설계 의도를 글(시방서·절차서)과 말(현장·전력 회사)로 정확히 전하는 능력.",
+   "why": "본사 공고와 같은 문장입니다.[2] 같은 현장 운영 공고는 운전·정비·개폐 절차서를 쓰는 일을 적었습니다.[6]",
+   "refs": [2, 6]
+  }
+ ],
+ "fit": {
+  "good": [
+   "데이터센터·발전소·플랜트에서 배전과 비상 전원·발전기를 설계해 본 전기 엔지니어[1][3]",
+   "설계와 규정 검토를 하면서 작은 팀을 이끌어 본 사람[1][5]",
+   "돌아가는 발전소 옆에서 빨리 늘리는 현장을 즐기는 사람[6][10]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][40]",
+   "배전·발전기 실무 3년이 필수이고 소프트웨어 경력은 그대로 안 쳐준다[1]",
+   "이 현장의 가스 터빈은 허가·소음·대기 오염으로 지역 반대와 소송이 이어지고 있다[10][12]",
+   "공고에 급여 범위가 없다[1]"
+  ]
+ },
+ "interview": [
+  {"q": "터빈 12대로 데이터센터 330MW 를 먹이는데 한 대가 트립했어요. 무엇부터 확인하나요?", "a": "전력 예산 N+1·보호 계전 기록.[7][11]"},
+  {"q": "블랙스타트 발전기는 무엇을 먼저 살려야 하나요? 순서를 그려 보세요.", "a": "보조 설비 → 첫 터빈 → 동기 투입.[3][27]"},
+  {"q": "480V 배전반 단락 전류가 52kA 로 나왔어요. 기존 차단기 정격이 42kA 면 어떻게 하죠?", "a": "단락 계산과 장비 평가.[7][46]"},
+  {"q": "Modbus 로 읽은 전압이 터무니없는 숫자예요. 어디부터 보나요?", "a": "레지스터 주소·워드 순서.[30]"},
+  {"q": "NEC 와 NESC 가 만나는 곳은 어디고, 이 발전소에서는 어느 쪽을 따르나요?", "a": "규정 목록에 NESC 가 새로 들어온 까닭.[1][15][19]"}
+ ],
+ "sources": [
+  {"n": 1, "title": "SpaceX 채용 · Lead Engineer, Power Generation (Memphis)", "url": "https://boards.greenhouse.io/spacex/jobs/8962629002?gh_jid=8962629002", "kind": "posting", "date": "2026-12", "note": "이 공고 — Greenhouse API 로 원문 확인, 급여·복지 칸 없음. 소개 문단의 SpaceXSI·Colossus"},
+  {"n": 2, "title": "SpaceX 채용 · Sr. Power Systems Engineer (Facilities), Hawthorne", "url": "https://boards.greenhouse.io/spacex/jobs/8950615002", "kind": "posting", "date": "2026-12", "note": "이 공고 문장의 바탕 — 업무·우대 줄 대부분이 같다. L3 급여·복지"},
+  {"n": 3, "title": "SpaceX 채용 · Electrical Engineer, Power Generation (Memphis)", "url": "https://boards.greenhouse.io/spacex/jobs/8962586002", "kind": "posting", "date": "2026-12", "note": "같은 현장 — 34.5kV 모음·송출, e-house, 블랙스타트, 스위칭 권한, ETAP·PSS/E"},
+  {"n": 4, "title": "SpaceX 채용 · Controls Engineer, Power Generation (Memphis)", "url": "https://boards.greenhouse.io/spacex/jobs/8962567002", "kind": "posting", "date": "2026-12", "note": "같은 현장 — PLC·HMI·SCADA, Modbus·DNP3·IEC 61850, NERC CIP"},
+  {"n": 5, "title": "SpaceX 채용 · Manager, Engineering (Power Generation & Utilities)", "url": "https://boards.greenhouse.io/spacex/jobs/8962634002", "kind": "posting", "date": "2026-12", "note": "사우스헤이븐 발전 시설 — 제어반 NFPA 79·UL 508A, 관리 3년"},
+  {"n": 6, "title": "SpaceX 채용 · Operation & Maintenance Engineer (Power Plant)", "url": "https://boards.greenhouse.io/spacex/jobs/8962647002", "kind": "posting", "date": "2026-12", "note": "같은 현장 — 여러 제조사 터빈, 24시간, LOTO·70E, 절차서, CMMS"},
+  {"n": 7, "title": "SpaceX 채용 · Power System Engineer, Transmission & Distribution (Memphis)", "url": "https://boards.greenhouse.io/spacex/jobs/8962662002", "kind": "posting", "date": "2026-12", "note": "같은 현장 — 하나의 계통 모델, 조류·단락·협조·아크 플래시, 블랙스타트 계산"},
+  {"n": 8, "title": "SpaceX 채용 · Power Generation Engineer (Memphis)", "url": "https://boards.greenhouse.io/spacex/jobs/8962660002", "kind": "posting", "date": "2026-12", "note": "같은 현장 — 천연가스 터빈 일상 운영"},
+  {"n": 9, "title": "SpaceX · Memphis Local Impact Report", "url": "https://content.spacex.com/cms-assets/sites-assets/Memphis-Local-Impact-Report.pdf", "kind": "company", "date": "2026", "note": "MLGW 변전소 두 곳 5,500만 달러, 멤피스·사우스헤이븐 정규직 700명"},
+  {"n": 10, "title": "DCD · Musk's xAI gets go-ahead for 41 natural gas turbines in Mississippi", "url": "https://www.datacenterdynamics.com/en/news/musks-xai-gets-go-ahead-for-41-natural-gas-turbines-in-mississippi-to-power-colossus-data-centers/", "kind": "news", "date": "2026-03-11", "note": "MDEQ 허가, 사우스헤이븐 옛 듀크 에너지 발전소 자리, 1.2GW, Colossus 2·3"},
+  {"n": 11, "title": "Global Energy Monitor · Colossus 2 power station", "url": "https://www.gem.wiki/Colossus_2_power_station", "kind": "reference", "note": "가동 495MW·계획 1,240.5MW, Solar Turbines Titan 350 대당 35~38MW"},
+  {"n": 12, "title": "TechCrunch · xAI gets permits for 15 natural gas generators at Memphis data center", "url": "https://techcrunch.com/2025/07/03/xai-gets-permits-for-15-natural-gas-generators-at-memphis-data-center/", "kind": "news", "date": "2025-07-03", "note": "멤피스 Colossus I 터빈 허가와 지역 반대"},
+  {"n": 13, "title": "TechCrunch · SpaceX acquires xAI", "url": "https://techcrunch.com/2026/02/02/elon-musk-spacex-acquires-xai-data-centers-space-merger/", "kind": "news", "date": "2026-02-02"},
+  {"n": 14, "title": "CoStar · xAI 의 옛 일렉트로룩스 공장 임차(3231 Paul R. Lowry Road)", "url": "https://www.costar.com/article/7380752/xai-lease-of-delta-industrial-park", "kind": "news", "note": "Colossus I 주소"},
+  {"n": 15, "title": "NFPA 70 · National Electrical Code", "url": "https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70", "kind": "reference"},
+  {"n": 16, "title": "NFPA 70E · Standard for Electrical Safety in the Workplace", "url": "https://www.nfpa.org/codes-and-standards/nfpa-70e-standard-development/70e", "kind": "reference"},
+  {"n": 17, "title": "NFPA 497 · Classification of Flammable Liquids, Gases, or Vapors and of Hazardous (Classified) Locations", "url": "https://www.nfpa.org/codes-and-standards/nfpa-497-standard-development/497", "kind": "reference"},
+  {"n": 18, "title": "NFPA 101 · Life Safety Code", "url": "https://www.nfpa.org/codes-and-standards/nfpa-101-standard-development/101", "kind": "reference"},
+  {"n": 19, "title": "IEEE SA · National Electrical Safety Code (NESC)", "url": "https://standards.ieee.org/products-programs/nesc/", "kind": "reference"},
+  {"n": 20, "title": "NFPA 72 · National Fire Alarm and Signaling Code", "url": "https://www.nfpa.org/codes-and-standards/nfpa-72-standard-development/72", "kind": "reference"},
+  {"n": 21, "title": "NFPA 780 · Standard for the Installation of Lightning Protection Systems", "url": "https://www.nfpa.org/codes-and-standards/nfpa-780-standard-development/780", "kind": "reference"},
+  {"n": 22, "title": "ICC · 2021 International Building Code", "url": "https://codes.iccsafe.org/content/IBC2021P1", "kind": "reference"},
+  {"n": 23, "title": "OSHA 1910.269 · Electric power generation, transmission, and distribution", "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.269", "kind": "reference"},
+  {"n": 24, "title": "Wikipedia · Power-flow study", "url": "https://en.wikipedia.org/wiki/Power-flow_study", "kind": "reference"},
+  {"n": 25, "title": "Wikipedia · Arc flash", "url": "https://en.wikipedia.org/wiki/Arc_flash", "kind": "reference"},
+  {"n": 26, "title": "Wikipedia · Power system protection", "url": "https://en.wikipedia.org/wiki/Power_system_protection", "kind": "reference"},
+  {"n": 27, "title": "Wikipedia · Black start", "url": "https://en.wikipedia.org/wiki/Black_start", "kind": "reference"},
+  {"n": 28, "title": "Wikipedia · Ladder logic", "url": "https://en.wikipedia.org/wiki/Ladder_logic", "kind": "reference"},
+  {"n": 29, "title": "Wikipedia · Programmable logic controller", "url": "https://en.wikipedia.org/wiki/Programmable_logic_controller", "kind": "reference"},
+  {"n": 30, "title": "Wikipedia · Modbus", "url": "https://en.wikipedia.org/wiki/Modbus", "kind": "reference"},
+  {"n": 31, "title": "Wikipedia · Variable-frequency drive", "url": "https://en.wikipedia.org/wiki/Variable-frequency_drive", "kind": "reference"},
+  {"n": 32, "title": "Wikipedia · Switchgear", "url": "https://en.wikipedia.org/wiki/Switchgear", "kind": "reference"},
+  {"n": 33, "title": "Wikipedia · Motor control center", "url": "https://en.wikipedia.org/wiki/Motor_control_center", "kind": "reference"},
+  {"n": 34, "title": "Wikipedia · Uninterruptible power supply", "url": "https://en.wikipedia.org/wiki/Uninterruptible_power_supply", "kind": "reference"},
+  {"n": 35, "title": "Wikipedia · Transfer switch", "url": "https://en.wikipedia.org/wiki/Transfer_switch", "kind": "reference"},
+  {"n": 36, "title": "Wikipedia · Ground (electricity)", "url": "https://en.wikipedia.org/wiki/Ground_(electricity)", "kind": "reference"},
+  {"n": 37, "title": "Wikipedia · Three-phase electric power", "url": "https://en.wikipedia.org/wiki/Three-phase_electric_power", "kind": "reference"},
+  {"n": 38, "title": "NCEES · PE Electrical and Computer: Power 시험", "url": "https://ncees.org/exams/pe-exam/electrical-and-computer/", "kind": "reference"},
+  {"n": 39, "title": "NFPA 110 · Standard for Emergency and Standby Power Systems", "url": "https://www.nfpa.org/codes-and-standards/nfpa-110-standard-development/110", "kind": "reference"},
+  {"n": 40, "title": "22 CFR 120.62 · ITAR 의 미국인(U.S. person)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120/subpart-C/section-120.62", "kind": "reference"},
+  {"n": 41, "title": "U.S. Department of Labor · OFCCP", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference"},
+  {"n": 42, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"},
+  {"n": 43, "title": "Wikipedia · Fire alarm system", "url": "https://en.wikipedia.org/wiki/Fire_alarm_system", "kind": "reference"},
+  {"n": 44, "title": "Wikipedia · One-line diagram", "url": "https://en.wikipedia.org/wiki/One-line_diagram", "kind": "reference"},
+  {"n": 45, "title": "Wikipedia · Synchronization (alternating current)", "url": "https://en.wikipedia.org/wiki/Synchronization_(alternating_current)", "kind": "reference"},
+  {"n": 46, "title": "Wikipedia · Short circuit", "url": "https://en.wikipedia.org/wiki/Short_circuit", "kind": "reference"},
+  {"n": 47, "title": "Wikipedia · Lightning rod", "url": "https://en.wikipedia.org/wiki/Lightning_rod", "kind": "reference"}
+ ],
+ "caveat": "SpaceX(SpaceXSI)가 이 발전소의 전기 구조를 직접 발표한 자료는 찾지 못했고, 회사의 멤피스 소식 페이지(x.ai/memphis)는 자동 접근을 막아(403) 읽지 못했습니다. 회사 쪽 근거는 이 공고, 문장의 바탕인 호손 공고, 같은 현장 발전 공고 일곱 건, 회사의 멤피스 보고서이고, 발전소 규모는 보도와 Global Energy Monitor 집계입니다(숫자가 출처마다 조금씩 다릅니다). 설비의 뜻과 계산은 미국 규정(NFPA·IEEE·OSHA)과 공개 문서로 '보통 이런 것'을 보였습니다. 예시 계산의 터빈 대수·부하·임피던스는 예시값입니다. 회사 발표 영상은 찾지 못했습니다.",
+ "resources": [
+  {"id": "spacex-siblings", "title": "SpaceX 채용 · Electrical Engineer, Power Generation (Memphis)", "by": "SpaceX", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://boards.greenhouse.io/spacex/jobs/8962586002", "why": "같은 발전소의 전기 엔지니어 자리. 34.5kV·블랙스타트·스위칭 권한처럼 이 리드 공고가 뭉뚱그린 일이 구체적으로 적혀 있어 팀의 일이 보인다."},
+  {"id": "holt-nec", "title": "2023 Understanding the National Electrical Code, Vol. 1 (Art. 90-480)", "by": "Mike Holt · Mike Holt Enterprises · 2023", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.mikeholt.com/productitem.php?id=2520", "why": "NEC 앞쪽(배선·보호·접지·분전반·모터)을 그림으로 푼 책. 규정 검토 줄과 접지·배전 설계의 바탕."},
+  {"id": "nfpa70-free", "title": "NFPA 70 (NEC) 무료 열람", "by": "NFPA", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70", "why": "회원 가입 뒤 최신판을 읽기 전용으로 본다. 규정 검토 줄에서 조문을 원문으로 확인할 때."},
+  {"id": "nfpa70e", "title": "NFPA 70E · Standard for Electrical Safety in the Workplace", "by": "NFPA", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.nfpa.org/codes-and-standards/nfpa-70e-standard-development/70e", "why": "살아 있는 설비 작업 거리·보호구·아크 플래시 표지. 고장 지원과 아크 플래시 우대 요건의 안전 규칙."},
+  {"id": "schneider-eig", "title": "Electrical Installation Guide (Wiki)", "by": "Schneider Electric", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.electrical-installation.org/", "why": "수전·변압기·배전반·접지·비상 전원을 설계 순서대로 설명한 무료 안내서. IEC 기준이라 NEC 와 다른 곳이 있다는 점을 알고 읽는다."},
+  {"id": "wiki-3phase", "title": "Three-phase electric power", "by": "Wikipedia", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://en.wikipedia.org/wiki/Three-phase_electric_power", "why": "선간·상전압, 3상 전류 계산. 모든 배전·발전기 계산의 첫 식."},
+  {"id": "kr-kec", "title": "전기설비기술기준", "by": "산업통상자원부 고시 · 국가법령정보센터", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://www.law.go.kr/행정규칙/전기설비기술기준", "why": "한국판 전기 설비 기준. 접지·보호·전압 구분을 우리말로 먼저 잡고 NEC·NESC 로 넘어간다."},
+  {"id": "grainger-psa", "title": "Power System Analysis", "by": "John J. Grainger, William D. Stevenson · McGraw-Hill · 1994", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.amazon.com/s?k=Grainger+Stevenson+Power+System+Analysis", "why": "조류 계산·단락 계산·발전기 동기·안정도의 교과서. 조류 계산 업무 줄과 보호 협조·발전소 우대 요건의 이론."},
+  {"id": "petruzella-plc", "title": "Programmable Logic Controllers", "by": "Frank D. Petruzella · McGraw-Hill", "kind": "book", "lang": "en", "free": false, "level": "입문", "url": "https://www.amazon.com/s?k=Petruzella+Programmable+Logic+Controllers", "why": "래더 로직·PLC 입출력·모터 제어 회로를 처음부터. 제어 시스템·래더 로직 줄과 회로도 읽기·제어반 우대 요건."},
+  {"id": "modbus-spec", "title": "MODBUS Application Protocol Specification V1.1b3", "by": "Modbus Organization", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf", "why": "함수 코드·레지스터·오류 응답의 원본 명세. Modbus 우대 요건과 전력 감시 설비 연동."},
+  {"id": "ncees-power", "title": "PE Electrical and Computer: Power 시험 안내", "by": "NCEES", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://ncees.org/exams/pe-exam/electrical-and-computer/", "why": "PE 우대 요건. 출제 범위표가 미국 전력 엔지니어가 알아야 할 목록 그 자체다."}
+ ],
+ "study_path": [
+  {"title": "3상 배전과 단선도", "time": "2~3주", "goal": "발전기 → 34.5kV → 480V 로 내려가는 단선도를 그리고 각 지점의 정격 전류를 계산할 수 있다.", "resources": ["wiki-3phase", "schneider-eig", "kr-kec"], "task": "가상의 터빈 6대 발전소(대당 35MW)와 보조 설비(펌프 8대·팬 12대·조명)의 단선도를 그리고, 변압기·차단기 정격 전류 표를 만든다."},
+  {"title": "규정으로 설계 검토", "time": "4~6주", "goal": "접지·배선·비상 전원 결정을 NEC·NFPA 110 조문으로 근거 대며 설명할 수 있다.", "resources": ["holt-nec", "nfpa70-free"], "task": "1단계 발전소의 보조 설비 분전반 스케줄과 비상 발전기·ATS 구성을 만들고, 결정마다 조문 번호를 옆에 적는다."},
+  {"title": "조류·단락·보호 협조", "time": "4~6주", "goal": "단락 전류를 어림하고 차단기 두 개의 시간-전류 곡선이 겹치지 않게 설정을 고를 수 있다.", "resources": ["grainger-psa", "nfpa70e"], "task": "1단계 단선도의 480V 모선 단락 전류를 계산하고, 하류 차단기가 먼저 떨어지도록 상·하류 설정을 표로 정한 뒤 아크 플래시 표지에 들어갈 항목을 적는다."},
+  {"title": "제어반과 통신", "time": "3~4주", "goal": "모터 시동 래더 로직을 짜고 Modbus 로 계량기 값을 읽어 올 수 있다.", "resources": ["petruzella-plc", "modbus-spec"], "task": "무료 PLC 흉내 프로그램이나 파이썬으로 펌프 두 대 교대 운전 래더를 만들고, 가상 계량기 응답 바이트에서 전압·전력을 꺼내는 스크립트를 쓴다."},
+  {"title": "블랙스타트 절차와 면허", "time": "계속", "goal": "정전에서 발전소를 다시 세우는 순서를 쓰고 PE 범위에서 약한 곳을 채운다.", "resources": ["spacex-siblings", "ncees-power"], "task": "1~4단계 발전소의 블랙스타트 순서서(어느 차단기를 어떤 순서로)를 한 장으로 쓰고, PE 출제 범위표에 각 단계 결과물을 대응시킨다."}
+ ],
+ "pay": {
+  "summary": "이 멤피스 공고에는 급여 범위가 없다. 문장의 바탕인 호손 **Sr. Power Systems Engineer (Facilities)** 공고는 **L3 연 $140,000 ~ $230,000** 이다",
+  "rows": [
+   {"label": "이 공고 (Memphis, TN)", "value": "표기 없음", "basis": "공고 · 2026년", "note": "공고 원문에 급여·복지 칸이 없다 [1]"},
+   {"label": "같은 회사 Sr. Power Systems Engineer (Facilities) L3", "value": "연 $140,000 ~ $230,000", "amount": 19250, "basis": "같은 회사 다른 공고 · 2026년", "peer": true, "note": "업무·우대 줄 대부분이 이 공고와 같은 호손 공고, 캘리포니아 근무. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [2]"},
+   {"label": "주식·장기 보상", "value": "금액 없음", "basis": "같은 회사 다른 공고 · 2026년", "note": "회사 주식이나 장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [2]"}
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 호손 공고에만 숫자가 있다 [42]. 이 자리는 필수 경력이 3년(호손 5년)이지만 팀 리드라 단계가 같다고 볼 수 없고, 테네시 근무라 같은 숫자라고 볼 수도 없다 {추론}. SpaceX 는 직원 평균 급여 공시 숫자를 찾지 못했다."
+ },
+ "benefits": {
+  "items": [
+   {"name": "건강 보험", "detail": "의료·안과·치과"},
+   {"name": "은퇴 연금", "detail": "401(k)"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "휴가", "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"},
+   {"name": "병가", "detail": "회사 정책에 따라 적립(법 기준 이상)"},
+   {"name": "육아", "detail": "유급 육아 휴직"},
+   {"name": "주식 구매", "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"},
+   {"name": "기타", "detail": "여러 할인·혜택"}
+  ],
+  "note": "이 멤피스 공고에는 복지 칸이 없어, 문장의 바탕인 호손 공고(2026-12)의 '보상과 복지' 칸을 옮겼다 [2]. 멤피스 근무에 똑같이 적용되는지는 적혀 있지 않다 {추론}. 금액·회사 부담 비율은 없다."
+ },
+ "location": {
+  "name": "SpaceXSI Colossus I (멤피스)",
+  "address": "3231 Paul R. Lowry Road, Memphis, TN, USA",
+  "map_url": "https://map.naver.com/p/search/3231%20Paul%20R.%20Lowry%20Road%20Memphis%20TN",
+  "near": "남부 멤피스, 미시시피 주 경계 가까이. 영구 발전소는 경계 너머 사우스헤이븐 옛 듀크 에너지 발전소 자리 [10]",
+  "note": "공고 근무지는 'Memphis, TN' 이다 [1]. 주소는 멤피스 Colossus I 건물(CoStar 보도)이다 [14]. 같은 발전 조직의 관리자 공고는 사우스헤이븐 발전 시설 근무를 적어 [5] 실제 일터는 두 곳을 오갈 수 있다 {추론}."
+ }
+}
