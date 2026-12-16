@@ -1,0 +1,770 @@
+{
+  "id": "spacex-starlink-software-engineer-devops",
+  "company": "SpaceX",
+  "role": "DevOps 소프트웨어 엔지니어 (Starlink)",
+  "team": "Starlink 소프트웨어 — 개발 운영(빌드·시험·배포 도구) 담당",
+  "jobs": [
+    "ats-greenhouse:spacex:8573204002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "Starlink 개발자들이 코드를 **빨리, 틀리지 않고** 위성·단말·지상 장비까지 내보낼 수 있게 빌드·시험·배포 도구를 만드는 자리입니다.[1] 시험은 가상 환경, 실제 하드웨어를 엮은 시험대(HITL), 궤도 위 위성까지 이어집니다.[1][2]",
+    "env": "Starlink 소프트웨어는 거의 다 C++ 이고 매주 위성 함대에 배포됩니다 — 몇 기에 먼저 내보내 보고 넓히며, 문제가 나면 되돌립니다.[2] 회사의 자체 CI 는 한 달 약 100만 번 빌드를 돌리고, 시험 실행·빌드 조율·웹 서버는 Python 으로 짠다고 회사 엔지니어가 밝혔습니다(2021년 인터뷰).[3]",
+    "oneline": "제품을 만드는 사람이 아니라 **제품을 만드는 사람들의 공장 라인**을 만드는 사람입니다. 이 자리의 고객은 회사 안의 개발자입니다 {추론}."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Invent tools and processes that enable fast, accurate, and easy-to-use development and deployment systems",
+      "short": "개발자가 빨리·정확하게·쉽게 빌드하고 배포하도록 도구와 절차를 직접 만드는 일.",
+      "why": "공고는 이 팀이 Starlink 성공에 꼭 필요한 '빠른 개발 속도'를 맡는다고 적었습니다.[1] Starlink 소프트웨어 리드들은 자주 master 에 합치고 **매주** 위성 함대에 배포한다고 말했습니다.[2] 회사 자료에 따르면 2024년 한 해 게이트웨이 소프트웨어만 75번 배포했습니다.[6]",
+      "actually": {
+        "intro": "회사가 밝힌 방식과, 같은 일을 하는 곳의 공개 문서로 본 '보통 이런 것'입니다.",
+        "items": [
+          "**한 명령 배포** — 빌드 → 시험 → 묶기 → 배포가 버튼 하나로 이어지게 만든다. 구글 SRE 책은 사람 손을 뺀 자동·재현 가능한 출시를 릴리스 엔지니어링의 핵심으로 둔다.[10]",
+          "**단계 배포 도구** — 위성 몇 기에 먼저 올려 보고, 괜찮으면 나머지로 기하급수적으로 넓힌다. 실패하면 되돌린다.[2] 이 순서를 사람이 아니라 도구가 지키게 하는 것이 이 자리 일이다 {추론}.",
+          "**리뷰·병합 규칙** — SpaceX 는 PR 마다 리뷰 조건이 있고, 병합 뒤 master 의 다음 시험이 통과하는지까지 그 일을 맡은 엔지니어(책임 엔지니어)가 확인한다.[3] 이런 규칙을 CI 에 박아 넣는다 {추론}.",
+          "**빌드 도구** — 바뀐 부분만 다시 빌드하고 결과를 캐시하는 빌드 시스템(Bazel 등)을 들이고 관리한다.[13]",
+          "**설정도 코드로** — 배포할 상태를 Git 에 적고 도구가 실제를 거기에 맞추게 한다(GitOps).[14][15]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "위성 9,000기에 '4배씩 넓히기' 배포를 하면 몇 단계일까 — 직접 돌린 출력",
+          "body": "회사는 몇 기 → 기하급수로 넓힌다고만 밝혔습니다.[2] 처음 4기·4배씩은 가정이고, 위성 수는 회사 발표의 '9,000기 이상'을 썼습니다.[7]",
+          "lang": "python",
+          "code": "fleet, n, stage = 9_000, 4, 1\nwhile n < fleet:\n    print(f\"{stage}단계: {n:>5,} 기에 배포 → 지표 확인\")\n    n *= 4; stage += 1\nprint(f\"{stage}단계: {fleet:>5,} 기 전체\")",
+          "output": "1단계:     4 기에 배포 → 지표 확인\n2단계:    16 기에 배포 → 지표 확인\n3단계:    64 기에 배포 → 지표 확인\n4단계:   256 기에 배포 → 지표 확인\n5단계: 1,024 기에 배포 → 지표 확인\n6단계: 4,096 기에 배포 → 지표 확인\n7단계: 9,000 기 전체"
+        }
+      ],
+      "how_far": "무엇을 언제 출시할지는 각 소프트웨어 팀이 정합니다 {추론}. 이 자리는 **그 결정을 안전하고 빠르게 실행하는 장치**를 만듭니다.[1] 최소선은 작은 프로젝트에 CI(자동 빌드·시험)와 자동 배포, 되돌리기까지 처음부터 붙여 본 경험입니다 {추론}.",
+      "refs": [1, 2, 3, 6, 7, 10, 13, 14, 15],
+      "study": ["sre-book", "cd-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Provide fast and comprehensive software validation, including virtualized, hardware-in-the-loop, and on-orbit test platforms",
+      "short": "가상 환경 → 실제 부품을 엮은 시험대(HITL) → 궤도 위 위성까지, 소프트웨어를 빠르고 빠짐없이 시험하게 한다.",
+      "why": "Starlink 리드들은 단위 시험부터 큰 시뮬레이션까지 돌리고, 전체 망 시뮬레이션을 CI 안에서 고성능 계산 클러스터로 돌린다고 했습니다.[2] 생산 라인에서 나와 궤도로 가는 위성에서도 시험하고, 일부 위성은 전파가 새지 않는 방(무반향실)에서 통신을 시험합니다.[2] 회사의 다른 소프트웨어 전달 팀은 HITL 시험대 여러 대를 CI 에 연결해 쓴다고 밝혔습니다.[3]",
+      "actually": {
+        "intro": "시험 단계가 셋입니다. 위로 갈수록 실제에 가깝고, 느리고, 비쌉니다 {추론}.",
+        "items": [
+          "**가상(virtualized)** — 실제 장비 없이 소프트웨어만 가상 머신·컨테이너·시뮬레이터 위에서 돌린다. 망 전체를 흉내 내는 시뮬레이션이 여기 든다.[2]",
+          "**HITL**(hardware-in-the-loop, 실제 하드웨어를 시험 고리에 넣기) — 실제 컴퓨터·센서에 소프트웨어를 올리고, 나머지 세계는 시뮬레이터가 흉내 낸다.[30] SpaceX 의 시험대는 비행 컴퓨터·센서를 탁자 위에 펼친 맞춤 제작물이다.[3]",
+          "**궤도 위(on-orbit)** — 새 버전을 위성 몇 기에 먼저 올려 실제로 시험한 뒤 넓힌다.[2]",
+          "**시험대 줄 세우기** — HITL 시험대는 몇 대뿐이라 대기열·우선순위·자원 관리가 중요하다. SpaceX CI 는 이 때문에 HTCondor(작업 대기열·우선순위 관리 도구)를 쓴다고 했다.[3][29]",
+          "**결과 판정** — 시험에서 나온 텔레메트리(측정값)를 받아 그래프를 그리고 자동 판정(단정문)을 돌려 보고서를 내는 사내 웹 서비스가 있다.[3]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "코드 한 줄이 위성에 닿기까지 — 회사 인터뷰 두 개를 한 줄로 이은 것[2][3]",
+          "steps": [
+            "코드 변경·PR 리뷰",
+            "자동 빌드·단위 시험",
+            "망 시뮬레이션(가상)",
+            "HITL 시험대",
+            "위성 몇 기 배포",
+            "함대 전체로 넓히기·되돌리기"
+          ]
+        }
+      ],
+      "how_far": "시험 내용(무엇을 확인할지)은 각 기능 팀이 씁니다 {추론}. 이 자리는 **시험이 돌아갈 판** — 가상 환경, 시험대 예약·대기열, 결과 수집 — 을 빠르고 믿을 만하게 만드는 쪽입니다.[1] 최소선은 시험을 여러 단계(빠른 것 먼저, 느린 것 나중)로 나눈 CI 를 짜 보는 것입니다.[12] 하드웨어가 없으면 라즈베리파이 같은 작은 보드 하나를 시험대 삼아도 HITL 의 흐름(올리기 → 돌리기 → 결과 받기)을 연습할 수 있습니다 {추론}.",
+      "mine_from": "망 시뮬레이션(가상)",
+      "refs": [1, 2, 3, 12, 29, 30],
+      "study": ["swe-google-ko", "htcondor-manual"]
+    },
+    {
+      "section": "task",
+      "quote": "Monitoring and data analysis in support of a continuous integration and release system",
+      "short": "CI·출시 시스템이 잘 도는지 지표로 재고, 느려짐·실패 원인을 데이터로 찾는 일.",
+      "why": "SpaceX 의 자체 CI 는 한 달 약 100만 번 빌드를, 작은 것 2코어부터 큰 것 28코어·32GB 까지 약 550대 일꾼으로 돌린다고 했습니다(2021년).[3] 빌드 메타데이터·시험 결과·산출물은 PostgreSQL 에 쌓습니다.[3] 이 규모면 '어디가 막히나'를 사람이 눈으로 볼 수 없습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**대기·실행 시간** — 빌드가 줄에서 얼마나 기다리고 얼마나 도는지 재고, 일꾼이 모자란 시간대를 찾는다(아래 예).[3][18]",
+          "**불안정 시험**(flaky test) — 같은 코드에서 통과도 하고 실패도 하는 시험을 골라낸다(아래 예). 구글은 큰 시험일수록 이런 불안정이 늘어난다고 적었다.[12]",
+          "**출시 지표** — 배포 빈도·변경에서 배포까지 걸린 시간·배포 실패율·복구 시간(DORA 네 지표)을 잰다.[19]",
+          "**배포 뒤 감시** — 새 버전을 올린 위성·장비의 지표가 나빠지면 알리고 멈춘다.[2][33]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "월 100만 빌드를 일꾼 550대로 — 빌드가 길어지면 무슨 일이 생기나(직접 돌린 계산)",
+          "body": "빌드 수·일꾼 수는 2021년 인터뷰 숫자입니다.[3] 평균 빌드 시간은 가정입니다. 평균이 40분이 되면 일꾼이 모자라 줄이 끝없이 길어집니다.",
+          "lang": "python",
+          "code": "builds_month, workers = 1_000_000, 550\nper_min = builds_month / (30 * 24 * 60)\nprint(f\"한 달 빌드 {builds_month:,} 건 = 분당 약 {per_min:.1f} 건\")\nprint(f\"일꾼 {workers} 대면 한 대가 하루 약 {builds_month / 30 / workers:.0f} 건\")\nfor avg_min in (5, 20, 40):\n    busy = per_min * avg_min\n    print(f\"빌드 평균 {avg_min:>2}분이면 늘 {busy:5.0f} 대가 바쁘다 → 일꾼 {busy / workers:4.0%} 사용\")",
+          "output": "한 달 빌드 1,000,000 건 = 분당 약 23.1 건\n일꾼 550 대면 한 대가 하루 약 61 건\n빌드 평균  5분이면 늘   116 대가 바쁘다 → 일꾼  21% 사용\n빌드 평균 20분이면 늘   463 대가 바쁘다 → 일꾼  84% 사용\n빌드 평균 40분이면 늘   926 대가 바쁘다 → 일꾼 168% 사용"
+        },
+        {
+          "title": "같은 커밋에서 결과가 갈린 시험 찾기 — 직접 돌린 출력",
+          "body": "시험 결과 기록(가짜 데이터)에서 '같은 코드, 다른 결과'를 고릅니다. 실제로는 이 기록이 PostgreSQL 같은 데이터베이스에 쌓입니다.[3]",
+          "lang": "python",
+          "code": "from collections import defaultdict\nruns = [\n    (\"abc123\", \"test_route_table\", \"pass\"), (\"abc123\", \"test_route_table\", \"fail\"),\n    (\"abc123\", \"test_route_table\", \"pass\"), (\"abc123\", \"test_beam_plan\", \"fail\"),\n    (\"abc123\", \"test_beam_plan\", \"fail\"), (\"def456\", \"test_route_table\", \"pass\"),\n    (\"def456\", \"test_beam_plan\", \"pass\"), (\"def456\", \"test_tls_rotate\", \"pass\"),\n    (\"def456\", \"test_tls_rotate\", \"fail\"), (\"def456\", \"test_tls_rotate\", \"pass\"),\n]\nseen = defaultdict(set)\nfor commit, test, result in runs:\n    seen[(commit, test)].add(result)\nfor (commit, test), results in sorted(seen.items()):\n    if results == {\"pass\", \"fail\"}:\n        print(f\"불안정: {test} @ {commit} — 같은 코드에서 통과도 실패도 했다\")\n    elif results == {\"fail\"}:\n        print(f\"진짜 실패: {test} @ {commit}\")",
+          "output": "진짜 실패: test_beam_plan @ abc123\n불안정: test_route_table @ abc123 — 같은 코드에서 통과도 실패도 했다\n불안정: test_tls_rotate @ def456 — 같은 코드에서 통과도 실패도 했다"
+        }
+      ],
+      "how_far": "출시 여부는 각 팀이 정합니다 {추론}. 이 자리는 **판단할 숫자와 그 숫자를 내는 시스템**을 줍니다.[1] SQL 로 '최근 일주일 가장 자주 실패한 시험 10개'를 뽑고, Prometheus·Grafana 로 대기 시간을 그려 볼 수 있으면 출발선입니다 {추론}.",
+      "level": {
+        "basic": "시험 결과 표에서 실패율·평균 시간을 GROUP BY 로 센다",
+        "work": "대기·실행 시간을 지표로 내고 경보를 건다, 불안정 시험을 자동으로 표시한다",
+        "team": "월 100만 빌드 규모의 결과를 모아 병목·불안정을 찾는다[3]"
+      },
+      "refs": [1, 2, 3, 12, 18, 19, 33],
+      "study": ["dora", "prom-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Hands-on integration and troubleshooting across the entire Starlink stack",
+      "short": "위성·단말·게이트웨이·지상 서비스까지 Starlink 전체에서 직접 붙여 보고 고장을 찾는다.",
+      "why": "Starlink 는 위성·지상 소프트웨어를 거의 다 C++ 로 직접 쓰고, 그 코드는 맨 마이크로컨트롤러부터 임베디드 리눅스 컴퓨터까지 돕니다.[2] 빌드·배포 도구가 이 모든 대상을 지나가므로, 도구가 막히면 어느 층 문제인지 이 자리가 먼저 봅니다 {추론}. 2025년 7월 약 2시간 반 세계 장애는 핵심망을 운영하는 내부 소프트웨어 서비스 고장이었다고 회사가 밝혔습니다.[8]",
+      "actually": {
+        "items": [
+          "**빌드가 깨졌을 때** — 코드 문제인지, 빌드 도구·캐시 문제인지, 일꾼 서버 문제인지 가른다 {추론}.",
+          "**시험만 실패할 때** — 소프트웨어 버그인지, HITL 시험대의 하드웨어·배선 문제인지, 시뮬레이터 문제인지 가른다.[3][30]",
+          "**배포가 멈췄을 때** — 일부 위성·게이트웨이만 새 버전을 못 받으면 통신 구간·저장 공간·버전 호환을 차례로 본다 {추론}.",
+          "**맞는 팀 부르기** — 층을 좁힌 뒤 담당 팀에 재현 방법과 함께 넘긴다 {추론}."
+        ]
+      },
+      "how_far": "모든 층을 깊이 알 필요는 없습니다. **어느 층 문제인지 가르고 재현 방법을 남기는 데**까지가 기본입니다 {추론}. 리눅스·네트워크 기초와 C++ 빌드 오류를 읽는 힘이 있어야 이 일이 됩니다 {추론}.",
+      "refs": [2, 3, 8, 30]
+    },
+    {
+      "section": "task",
+      "quote": "Create and manage core infrastructure such as databases and software libraries",
+      "short": "여러 팀이 같이 쓰는 기반 — 시험 결과 데이터베이스, 공용 라이브러리 — 를 만들고 관리한다.",
+      "why": "SpaceX 소프트웨어 전달 팀은 빌드 메타데이터·시험 결과·산출물을 PostgreSQL 에 두고, 시험 텔레메트리를 받아 보고서를 만드는 웹 서비스를 직접 운영한다고 했습니다.[3] Starlink 의 사내 쿠버네티스 플랫폼도 같은 인프라 조직이 운영합니다.[4]",
+      "actually": {
+        "items": [
+          "**데이터베이스 운영** — 백업·복구 연습, 디스크 증가 감시, 느린 질의 찾기.[34]",
+          "**시험 결과 저장** — 빌드·시험 결과가 하루 수만 건씩 쌓이므로 오래된 것을 줄이거나 옮기는 보관 정책을 정한다 {추론}.",
+          "**공용 라이브러리** — 시험 실행·텔레메트리 읽기·배포 호출처럼 팀마다 반복하는 코드를 한 벌로 만들어 준다 {추론}.",
+          "**버전 관리** — 공용 라이브러리를 바꿀 때 쓰는 팀을 깨뜨리지 않게 버전 번호 규칙(호환 깨짐 = 큰 번호)을 지킨다.[35]"
+        ]
+      },
+      "how_far": "공용으로 쓰이므로 **바꿀 때 남을 깨뜨리지 않는 것**이 핵심입니다 {추론}. 최소선은 PostgreSQL 을 직접 띄워 백업을 받고, 그 백업으로 다른 서버에 되살려 본 경험입니다.[34]",
+      "refs": [3, 4, 34, 35],
+      "study": ["pg-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Identify areas for improvement and create innovative solutions that enable high developer velocity",
+      "short": "개발 속도를 늦추는 곳을 스스로 찾아 고친다 — 시키는 일만 하는 자리가 아니다.",
+      "why": "공고는 개발 속도를 이 팀의 존재 이유로 적었습니다.[1] 같은 Starlink 인프라 조직의 SRE 공고도 같은 문장을 씁니다.[5]",
+      "actually": {
+        "items": [
+          "**반복 수작업 줄이기** — 시험대 수동 예약·수동 재시도처럼 반복되는 일을 세고 자동화한다. 구글 SRE 책은 이런 일을 토일(toil)이라 부르고 줄일 대상으로 본다.[20]",
+          "**느린 빌드 고치기** — 캐시가 안 맞는 곳·순서대로만 도는 단계를 데이터로 찾아 캐시·병렬화를 붙인다.[13]",
+          "**불안정 시험 격리** — 자주 흔들리는 시험을 따로 표시해 개발자가 다시 돌리느라 기다리지 않게 한다.[12]",
+          "**개발자에게 묻기** — 공고는 다른 엔지니어의 시스템·작업 흐름·고충을 직접 배우라고 적었다.[1]"
+        ]
+      },
+      "how_far": "제안하고 증명하는 것까지가 일입니다 {추론}. 면접에서 '스스로 찾아 고친 것'을 숫자(빌드 시간 전후, 줄인 수작업 건수)로 말할 준비를 하면 좋습니다 {추론}.",
+      "refs": [1, 5, 12, 13, 20],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in computer science or a STEM discipline and 1+ years of combined software development experience (professional and/or internship); or 3+ years of professional experience in software development in lieu of a degree",
+      "short": "컴퓨터·이공계 학사 + 개발 경력 1년(인턴 포함), 또는 학위 없이 개발 경력 3년.",
+      "why": "SpaceX 공고들이 쓰는 틀입니다 — 학위는 경력 2년으로 바꿀 수 있습니다.[1][5]",
+      "actually": {
+        "items": [
+          "**인턴 경력도 센다** — 정규직과 인턴을 합쳐 1년이면 된다.[1] 같은 조직의 관측 SRE 공고는 '운영 경력'을 요구한 것과 달리, 이 자리는 '소프트웨어 개발' 경력이다.[1][5]",
+          "**전공** — 컴퓨터과학 또는 STEM(과학·기술·공학·수학) 전공.[1]"
+        ]
+      },
+      "how_far": "넘어야 하는 최소선입니다.[1] 학사와 인턴 경험이 있는 신입도 지원할 수 있는 문턱입니다 — 급여도 Level 1 부터 적혀 있습니다.[1]",
+      "refs": [1, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "Development experience in Python, Go, or C++",
+      "short": "Python·Go·C++ 중 하나로 실제 개발을 해 봤어야 한다.",
+      "why": "Starlink 의 위성·지상 소프트웨어는 거의 다 C++ 이고, 시제품은 Python 으로 만든다고 리드들이 말했습니다.[2] 회사의 소프트웨어 전달 팀은 시험 실행·빌드 조율·웹 서버를 Python 으로 짭니다.[3] 쿠버네티스·Prometheus 같은 인프라 도구는 Go 로 쓰인 것이 많습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**Python** — 빌드·시험 조율 스크립트, 보고서 웹 서비스.[3]",
+          "**Go** — 쿠버네티스 주변 도구·작은 서버 {추론}.",
+          "**C++** — 개발자들이 빌드하는 Starlink 코드 자체 — 빌드 오류·링크 오류를 읽어야 한다.[2] {추론}"
+        ]
+      },
+      "how_far": "하나만 잘하면 됩니다.[1] 우대사항이 'Python 에 능숙'을 따로 적었으니 Python 이 가장 안전하고, C++ 빌드 오류를 읽을 줄 알면 더 좋습니다.[1][2] {추론}",
+      "level": {
+        "basic": "한 언어로 파일·프로세스·HTTP·JSON 을 다루는 도구를 짠다",
+        "work": "시험이 붙은 CLI·웹 서비스를 만들어 다른 사람이 쓰게 운영한다",
+        "team": "Python 으로 빌드·시험을 조율하고 C++ 빌드 문제를 읽는다[2][3]"
+      },
+      "refs": [1, 2, 3],
+      "study": ["effective-python-ko", "go-tour"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be able to work extended hours and weekends as needed",
+      "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다.",
+      "why": "SpaceX Starlink 공고들이 공통으로 두는 조건입니다.[1][5] 배포 도구·CI 가 멈추면 모든 개발자가 멈추므로 급할 때 바로 고쳐야 할 수 있습니다 {추론}.",
+      "how_far": "조건입니다.[1] 연봉제 자리라 초과근무 수당은 공고에 없습니다.[1]",
+      "refs": [1, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원 가능(또는 국무부 허가).",
+      "why": "SpaceX 의 위성 사업은 ITAR(국제 무기 거래 규정)를 받는다고 회사가 투자설명서에 적었습니다.[9] ITAR 에서는 미국 **안에서라도** 외국인에게 통제 기술 자료를 보여 주면 '수출'로 봅니다(간주 수출).[24]",
+      "actually": {
+        "items": [
+          "ITAR 의 '미국인'은 시민권자만이 아니라 영주권자와 법이 정한 보호 대상자까지다.[24]",
+          "한국 국적으로 취업 비자만 있으면 이 공고에는 보통 지원할 수 없다 {추론}."
+        ]
+      },
+      "how_far": "한국에서 지원하는 개발자에게 **가장 큰 관문**입니다 {추론}. 국무부 허가 길이 적혀 있지만 회사가 받아 줄지는 공개되지 않았습니다.[1]",
+      "refs": [1, 9, 24]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+      "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지합니다.[25]",
+      "how_far": "지원자가 채울 요건이 아닙니다.[1] 위 ITAR 줄의 국적 조건은 차별 금지와 별개로 수출 법규에서 온 것입니다.[24] {추론}",
+      "refs": [1, 24, 25]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "요건이 아니라 안내 — 장애 등으로 면접에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+      "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획을 두게 돼 있고[26], SpaceX 는 미국 정부와 계약을 맺고 있습니다.[9]",
+      "how_far": "지원자가 채울 요건이 아닙니다. 맞춤 조정을 물을 창구가 있다는 안내입니다.[1]",
+      "refs": [1, 9, 26]
+    },
+    {
+      "section": "preference",
+      "quote": "DevOps, site reliability engineering, or systems administration experience",
+      "short": "DevOps·SRE·시스템 관리(서버를 직접 운영하는 일) 경험이 있으면 좋다.",
+      "why": "필수 요건은 '개발 경력'인데, 우대는 그중 운영 쪽 경험이기를 바랍니다.[1] 회사의 소프트웨어 전달 팀도 개발·시험·DevOps 를 한 팀이 같이 하고, SRE 팀은 따로 둔다고 했습니다.[3]",
+      "actually": {
+        "items": [
+          "**DevOps** — 개발과 운영을 한 사람·한 팀이 이어서 맡는 방식 — 빌드·배포 자동화가 중심이다.[10]",
+          "**SRE** — 소프트웨어로 운영 문제를 푸는 방식 — 목표 가용성·경보·당직·사후 보고서.[33][21]",
+          "**시스템 관리** — 서버·계정·패키지·디스크·네트워크를 직접 다룬다 {추론}."
+        ]
+      },
+      "how_far": "직함보다 **내가 직접 굴려 본 시스템**(빌드 서버, 배포 파이프라인, 당직)을 말할 수 있으면 됩니다 {추론}. 개인 프로젝트라도 서버를 띄워 몇 달 운영해 본 기록이 도움이 됩니다 {추론}.",
+      "refs": [1, 3, 10, 21, 33],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Deep understanding of testing, continuous integration, build, deployment and continuous monitoring",
+      "short": "시험 → 자동 통합(CI) → 빌드 → 배포 → 계속 감시로 이어지는 흐름 전체를 깊이 알면 좋다.",
+      "why": "이 자리 업무가 바로 이 흐름의 도구를 만드는 일입니다.[1] SpaceX 는 병합 뒤 master 의 다음 시험까지 통과해야 일이 끝난다고 했습니다 — PR 이 열려 있는 동안 들어온 다른 변경과 부딪히는지 보는 단계입니다.[3]",
+      "actually": {
+        "items": [
+          "**시험** — 빠른 단위 시험을 많이, 느린 큰 시험은 적게. 구글은 큰 시험이 느리고 불안정하기 쉽다고 적었다.[12]",
+          "**CI** — 모든 변경을 자주 합치고 그때마다 자동으로 빌드·시험한다.[11]",
+          "**빌드** — 같은 입력이면 같은 결과가 나오게(밀폐 빌드) 만든다.[10][13]",
+          "**배포** — 조금씩 넓히고 되돌릴 수 있게 한다.[2]",
+          "**계속 감시** — 배포 뒤 지표로 문제를 알아챈다.[33]"
+        ]
+      },
+      "how_far": "'깊이'는 각 단계가 **왜 그 순서인지, 어디서 시간이 새는지** 설명할 수 있는 정도입니다 {추론}. 위 '가상 → HITL → 궤도' 흐름 그림과 함께 보면 됩니다.[2][3]",
+      "refs": [1, 2, 3, 10, 11, 12, 13, 33],
+      "study": ["swe-google-ko", "cd-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong understanding of relevant technologies, such as:",
+      "short": "아래 줄들(빌드 도구·리눅스·컨테이너·GitOps)을 잘 알면 좋다는 머리말.",
+      "why": "다음 세 줄을 묶는 머리말입니다.[1]",
+      "how_far": "아래 줄을 보면 됩니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Bazel or other build systems",
+      "short": "Bazel 같은 빌드 도구(코드를 실행 파일로 만드는 규칙 엔진)를 알면 좋다.",
+      "why": "Bazel 은 바뀐 부분만 다시 빌드하고 결과를 캐시·원격 실행해 큰 저장소에서도 빠르게 빌드하는 도구입니다.[13] 같은 Starlink 인프라 조직의 쿠버네티스 공고도 Bazel 을 적었습니다.[4] Starlink 코드는 C++ 와 Python 이 섞여 있어 여러 언어를 한 도구로 빌드할 수 있는 것이 중요합니다.[2] {추론}",
+      "actually": {
+        "items": [
+          "BUILD 파일에 '무엇을 무엇으로 만든다'를 적고, 같은 입력이면 같은 출력이 나오게 한다.[13]",
+          "원격 캐시 — 누가 이미 빌드한 결과는 다시 빌드하지 않고 받아 쓴다.[13]",
+          "원격 실행 — 빌드 작업을 여러 서버에 나눠 돌린다.[13]",
+          "이 자리의 일은 보통 캐시 적중률·빌드 시간을 재고, 캐시가 안 맞는 원인(시간·경로가 섞인 입력)을 찾는 것이다 {추론}."
+        ]
+      },
+      "how_far": "Bazel 입문서로 C++ 한 개·Python 한 개가 섞인 작은 프로젝트를 빌드해 보면 충분합니다 {추론}. CMake·Make 같은 다른 빌드 도구 경험도 '또는'으로 인정됩니다.[1]",
+      "refs": [1, 2, 4, 13],
+      "study": ["bazel-start"]
+    },
+    {
+      "section": "preference",
+      "quote": "Linux, Docker, Kubernetes, or similar technologies",
+      "short": "리눅스·도커(프로그램 상자)·쿠버네티스(상자들을 여러 서버에 배치)를 알면 좋다.",
+      "why": "SpaceX CI 는 빌드마다 깨끗한 환경을 주려고 일회용 도커 컨테이너를 많이 쓰고, 쿠버네티스도 조금 쓴다고 했습니다(2021년).[3] Starlink 인프라 조직은 지금 사내 쿠버네티스 플랫폼을 운영합니다.[4]",
+      "actually": {
+        "items": [
+          "**리눅스** — 빌드 일꾼·시험 서버는 리눅스 위에서 돈다. Starlink 비행 소프트웨어도 임베디드 리눅스 컴퓨터에서 돈다.[2]",
+          "**도커** — 빌드에 필요한 컴파일러·라이브러리를 이미지 하나로 묶어, 어느 일꾼에서 돌려도 같은 결과가 나오게 한다.[3][17]",
+          "**쿠버네티스** — 사내 서비스(보고서 웹 서비스·대시보드)를 여러 서버에 띄우고, 죽으면 다시 띄운다.[16]"
+        ]
+      },
+      "how_far": "빌드 환경을 도커 이미지로 만들어 CI 에서 돌리고, 작은 웹 서비스를 쿠버네티스에 올려 본 경험이면 이 줄을 말할 수 있습니다 {추론}.",
+      "refs": [2, 3, 4, 16, 17],
+      "study": ["k8s-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "GitOps, ArgoCD, or other relevant experience",
+      "short": "Git 에 적힌 대로 서버 상태를 맞추는 방식(GitOps)과 그 도구 Argo CD 를 써 봤으면 좋다.",
+      "why": "GitOps 는 원하는 상태를 선언형으로 Git 같은 버전 저장소에 두고, 도구가 실제 상태를 계속 그쪽으로 맞추는 방식입니다.[15] Argo CD 는 이 방식을 쿠버네티스에 적용하는 도구입니다.[14] 같은 조직이 사내 쿠버네티스를 운영하므로 배포 방식으로 자연스럽습니다.[4] {추론}",
+      "actually": {
+        "items": [
+          "**선언** — '이 서비스는 이 이미지로 3개 띄운다'를 파일로 적어 Git 에 둔다.[15]",
+          "**검토** — 배포 변경도 코드처럼 PR 리뷰를 거친다 {추론}.",
+          "**맞추기** — Argo CD 가 Git 과 클러스터를 비교해 다르면 맞춘다(동기화).[14]",
+          "**되돌리기** — 잘못된 배포는 Git 에서 이전 커밋으로 되돌리면 클러스터도 따라간다.[14][15]"
+        ]
+      },
+      "how_far": "작은 클러스터(kind·minikube 등)에 Argo CD 를 올리고, Git 저장소의 값 하나를 바꿔 배포가 따라오는 것과 되돌리는 것을 직접 해 보면 충분합니다 {추론}.",
+      "refs": [4, 14, 15],
+      "study": ["argocd-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Fluency in Python",
+      "short": "Python 을 막힘없이 쓸 수 있으면 좋다 — 이 팀의 주 언어다.",
+      "why": "SpaceX 소프트웨어 전달 팀은 시험 실행·빌드 조율·모든 웹 서버를 Python 으로 짠다고 했습니다.[3] Starlink 쪽은 시제품을 Python 으로 만들고, 망 시뮬레이션도 Python 시제품 코드를 같이 돌립니다.[2]",
+      "actually": {
+        "items": [
+          "**프로세스 다루기** — 빌드·시험 명령을 띄우고 결과·종료 코드·시간 초과를 처리한다 {추론}.",
+          "**웹 서비스** — 시험 결과를 받아 보여 주는 작은 서버.[3]",
+          "**시험 코드** — pytest 로 내 도구에 시험을 붙인다.[23]",
+          "**읽기 좋은 코드** — 남이 고칠 공용 도구라서 관용적인 Python(형식 힌트·컨텍스트 관리자·제너레이터)을 쓴다 {추론}."
+        ]
+      },
+      "how_far": "스크립트 한 장을 넘어 **시험이 붙고 남이 쓰는 도구**를 유지해 본 경험이면 됩니다 {추론}.",
+      "level": {
+        "basic": "subprocess·파일·JSON·HTTP 를 다루는 스크립트",
+        "work": "pytest 가 붙은 CLI·웹 서비스를 패키지로 배포해 남이 쓰게 한다",
+        "team": "빌드·시험 조율과 사내 웹 서버를 Python 으로 운영한다[3]"
+      },
+      "refs": [2, 3, 23],
+      "study": ["effective-python-ko", "pytest-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong skills in debugging, performance optimization, and unit testing",
+      "short": "버그를 찾고, 느린 곳을 빠르게 하고, 단위 시험을 쓰는 실력이 좋으면 좋다.",
+      "why": "SpaceX 의 책임 엔지니어는 문제를 재현하고, 시험을 붙여 고치고, 리뷰를 받아 병합합니다.[3] 이 자리는 남의 빌드가 왜 깨지고 왜 느린지를 찾는 일이 많습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**디버깅** — 먼저 재현한다. 재현되면 범위를 반씩 줄인다(예: git bisect 로 문제를 만든 커밋 찾기) {추론}.[3]",
+          "**성능** — 감으로 고치지 않고 먼저 잰다. Python 은 cProfile 로 어느 함수가 시간을 쓰는지 본다.[31] 서버는 자원마다 사용률·포화·오류를 차례로 본다(USE 방법).[22]",
+          "**단위 시험** — 고친 버그마다 그 버그를 잡는 시험을 하나 남긴다.[3][23]"
+        ]
+      },
+      "how_far": "면접에서 **재현 → 원인 → 고침 → 재발 방지 시험**의 순서로 한 사례를 숫자와 함께 말할 수 있으면 됩니다 {추론}.",
+      "refs": [3, 22, 23, 31],
+      "study": ["pytest-docs", "systems-perf"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience managing large scale systems",
+      "short": "큰 규모(서버 수백 대, 하루 수만 건 작업)의 시스템을 운영해 봤으면 좋다.",
+      "why": "SpaceX CI 는 일꾼 약 550대로 한 달 약 100만 빌드를 돌렸습니다(2021년).[3] Starlink 는 위성 9,000기 이상과 고객 800만 이상을 받칩니다.[7]",
+      "actually": {
+        "items": [
+          "**대수가 많으면 고장이 일상** — 일꾼 수백 대 중 몇 대는 늘 고장 나 있다고 보고, 자동으로 빼고 다시 넣는다 {추론}.",
+          "**자원 관리** — 작업마다 필요한 코어·메모리를 받아 맞는 일꾼에 넣는다. HTCondor 가 이 일을 한다.[3][29]",
+          "**용량 계획** — 빌드가 늘어나는 속도로 언제 일꾼이 모자랄지 미리 계산한다(위 '월 100만 빌드' 예).[3]"
+        ]
+      },
+      "how_far": "대수보다 **'한 대가 죽어도 아무도 모르게'** 만들어 본 경험이 중요합니다 {추론}.",
+      "refs": [3, 7, 29],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Developed and deployed software that has been used in real world applications/projects",
+      "short": "만들어서 실제로 남이 쓴 소프트웨어가 있으면 좋다 — 과제·연습용이 아니라.",
+      "why": "공고는 이 자리가 만든 소프트웨어의 개발·시험·지원까지 전 생애를 맡는다고 적었습니다.[1] 남이 쓰기 시작해야 보이는 문제(호환·지원 요청·장애)를 겪어 봤는지 보는 줄로 읽힙니다 {추론}.",
+      "actually": {
+        "items": [
+          "회사·인턴에서 배포해 사용자가 있었던 서비스나 도구.",
+          "다른 사람이 쓰는 오픈소스 — 이슈·PR 을 받아 본 기록이 남는다 {추론}.",
+          "사용자 수·요청 수·고친 버그 수처럼 '실제로 쓰였다'를 보여 줄 숫자 {추론}."
+        ]
+      },
+      "how_far": "규모는 크지 않아도 됩니다. **배포한 뒤 고장을 받아 고쳐 본 경험**을 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Creative approach to problem solving, exceptional analytical skills and engineering fundamentals",
+      "short": "문제를 새롭게 푸는 힘, 뛰어난 분석력, 탄탄한 공학 기초가 있으면 좋다.",
+      "why": "공고는 항공우주 경험은 필요 없고 문제 풀기를 좋아하는 엔지니어를 찾는다고 적었습니다.[1] 업무 마지막 줄도 '개선할 곳을 스스로 찾아 새 해법을 만든다'입니다.[1]",
+      "actually": {
+        "items": [
+          "**분석** — 느낌이 아니라 데이터로 원인을 좁힌다(위 CI 감시 줄의 예).[3]",
+          "**기초** — 운영체제(프로세스·파일·메모리), 네트워크, 자료구조 — 도구가 이상할 때 결국 여기로 내려온다 {추론}.",
+          "**새로운 풀이** — 기존 도구가 안 맞으면 직접 만든다. SpaceX 는 CI 를 사서 쓰지 않고 직접 만들어 운영한다.[3]"
+        ]
+      },
+      "how_far": "면접 질문으로 확인되는 줄입니다 {추론}. 어려웠던 문제 하나를 **가설 → 측정 → 결론** 순서로 설명하는 연습이 가장 실용적입니다 {추론}.",
+      "refs": [1, 3]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent communication skills both written and verbal",
+      "short": "글과 말 모두로 소통을 잘하면 좋다.",
+      "why": "공고는 다른 Starlink 엔지니어와 만나 그들의 시스템·작업 흐름·고충을 배우는 일을 이 자리의 시작으로 적었습니다.[1] 도구를 쓰는 사람이 회사 안 개발자라서, 그들의 말을 듣고 설명하는 일이 많습니다 {추론}.",
+      "actually": {
+        "items": [
+          "새 도구·바뀐 절차를 짧은 안내 글로 알린다 {추론}.",
+          "CI 장애 때 상황을 공유하고, 장애 뒤 사람을 탓하지 않는 사후 보고서를 쓴다.[21]",
+          "개발자에게 '왜 이 규칙이 필요한지'를 숫자로 설명한다 {추론}."
+        ]
+      },
+      "how_far": "영어로 일하는 자리입니다 {추론}. 짧고 사실대로 쓰는 장애 보고서 연습이 가장 실용적입니다.[21]",
+      "refs": [1, 21]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements",
+      "short": "요구가 자주 바뀌는 환경에서도 일을 잘 해낼 수 있으면 좋다.",
+      "why": "Starlink 는 매주 배포하고, 생산 라인 위성으로도 시험하며, 개발자가 생산 현장에 같이 있습니다.[2] 하드웨어·위성 세대가 바뀌면 시험·배포 도구도 따라 바뀌어야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "새 위성·단말 세대가 나오면 시험대·시뮬레이터·배포 대상을 늘린다 {추론}.",
+          "우선순위가 바뀌어도 하던 일을 작게 나눠 두어, 멈췄다 다시 잡기 쉽게 한다 {추론}."
+        ]
+      },
+      "how_far": "면접 질문으로 확인되는 줄입니다 {추론}. 계획이 바뀐 상황에서 무엇을 먼저 하고 무엇을 미뤘는지 말할 사례 하나를 준비하면 됩니다 {추론}.",
+      "refs": [2]
+    }
+  ],
+  "fit": {
+    "good": [
+      "제품 기능보다 **개발자가 쓰는 도구·CI·배포**를 만드는 일이 재미있는 사람[1]",
+      "Python 으로 빌드·시험을 조율하는 일이 손에 맞는 사람[3]",
+      "가상 시험부터 실제 하드웨어 시험대, 궤도 위 위성까지 이어진 시험을 다뤄 보고 싶은 사람[1][2]",
+      "학사 + 인턴 경험으로 들어갈 수 있는 SpaceX 소프트웨어 자리를 찾는 사람[1]"
+    ],
+    "hard": [
+      "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][24]",
+      "연장·주말 근무가 조건이다[1]",
+      "레드먼드(시애틀 근교) 상주다[1]",
+      "도구가 멈추면 모든 개발자가 멈춰서, 급한 호출이 잦을 수 있다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "CI 대기 시간이 지난달보다 두 배가 됐어요. 무엇부터 보겠어요?",
+      "a": "빌드 수가 늘었나, 빌드가 길어졌나, 일꾼이 줄었나를 숫자로 가르는지 본다(위 '월 100만 빌드' 예).[3]"
+    },
+    {
+      "q": "어떤 시험이 같은 커밋에서 열 번 중 한 번 실패해요. 어떻게 하겠어요?",
+      "a": "불안정 시험을 찾아 격리하고, 원인(시간·순서·외부 의존)을 찾는 흐름을 묻는다.[12]"
+    },
+    {
+      "q": "HITL 시험대는 5대인데 시험 요청이 하루 500건이에요. 어떻게 나누겠어요?",
+      "a": "대기열·우선순위·싼 시험을 먼저 돌리기 — 회사가 HTCondor 를 쓰는 이유.[3][29]"
+    },
+    {
+      "q": "새 버전을 위성 몇 기에 먼저 올렸는데 한 기만 이상해요. 다음 단계로 넘어가겠어요?",
+      "a": "단계 배포와 되돌리기의 판단 기준을 묻는다.[2]"
+    },
+    {
+      "q": "만든 도구를 개발자들이 안 써요. 왜일까요?",
+      "a": "공고가 '쉬운 사용'과 다른 엔지니어의 고충을 듣는 일을 첫머리에 둔 이유 {추론}.[1]"
+    }
+  ],
+  "caveat": "이 팀의 내부 도구·규모는 공개된 자료가 없습니다. 회사 엔지니어 인터뷰 두 편(Starlink 소프트웨어 리드, SpaceX 소프트웨어 전달 팀 — 모두 2021년 5월)과 회사 자료(지연 개선 자료·ITU 발표·투자설명서), 같은 조직의 다른 공고로 팀이 다루는 일을 보였습니다. 2021년 인터뷰의 숫자(월 100만 빌드·일꾼 550대)는 지금과 다를 수 있고, 그 인터뷰의 소프트웨어 전달 팀이 이 Starlink DevOps 팀과 같은 팀이라는 근거는 없습니다. 도구 설명은 각 도구의 공식 문서, 운영 원칙은 구글 SRE 책·구글 소프트웨어 엔지니어링 책으로 '보통 이런 것'을 보였습니다.",
+  "resources": [
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering (구글 SRE 책)",
+      "by": "Google · O'Reilly, 2016 (온라인 무료)",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "why": "릴리스 엔지니어링·토일 줄이기·감시·사후 보고서 — 배포 도구 만들기와 '개선할 곳 찾기' 업무 줄의 바탕."
+    },
+    {
+      "id": "swe-google-ko",
+      "title": "구글 엔지니어는 이렇게 일한다",
+      "by": "타이터스 윈터스·톰 맨쉬렉·하이럼 라이트 · 한빛미디어 · 2022",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.hanbit.co.kr/store/books/look.php?p_code=B1207366943",
+      "why": "테스트(단위·큰 테스트)·빌드 시스템·CI 장 — '빠르고 빠짐없는 검증'과 시험·CI·빌드·배포 우대 줄을 한국어로 채운다. 원서는 abseil.io 에 무료로 공개돼 있다."
+    },
+    {
+      "id": "cd-book",
+      "title": "Continuous Delivery",
+      "by": "Jez Humble · David Farley · Addison-Wesley · 2010",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://continuousdelivery.com/",
+      "why": "배포 파이프라인을 단계로 나누고 자동화하는 고전 — '빠르고 정확하고 쉬운 개발·배포 시스템' 첫 업무 줄."
+    },
+    {
+      "id": "dora",
+      "title": "DORA's software delivery metrics: the four keys",
+      "by": "DORA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+      "why": "배포 빈도·리드 타임·실패율·복구 시간 — CI·출시 시스템을 '숫자로 감시'하는 업무 줄의 기준."
+    },
+    {
+      "id": "prom-docs",
+      "title": "Prometheus 공식 문서",
+      "by": "Prometheus 프로젝트",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "why": "빌드 대기·실행 시간을 지표로 내고 경보를 거는 법 — CI 감시 업무 줄."
+    },
+    {
+      "id": "htcondor-manual",
+      "title": "HTCondor Manual",
+      "by": "UW-Madison CHTC · 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://htcondor.readthedocs.io/en/latest/",
+      "why": "SpaceX CI 가 시험대 대기열·우선순위·자원 관리에 쓴다고 밝힌 도구 — 검증 플랫폼·대규모 시스템 줄."
+    },
+    {
+      "id": "bazel-start",
+      "title": "Bazel 시작하기(Getting started)",
+      "by": "Bazel 프로젝트",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://bazel.build/start",
+      "why": "BUILD 파일·타깃·캐시를 작은 프로젝트로 익힌다 — 빌드 도구 우대 줄."
+    },
+    {
+      "id": "k8s-docs",
+      "title": "쿠버네티스 공식 문서(한국어)",
+      "by": "Kubernetes 프로젝트",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://kubernetes.io/ko/docs/concepts/",
+      "why": "파드·디플로이먼트·서비스 — 리눅스·도커·쿠버네티스 우대 줄과 사내 서비스 운영."
+    },
+    {
+      "id": "argocd-docs",
+      "title": "Argo CD 문서",
+      "by": "Argo Project",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://argo-cd.readthedocs.io/en/stable/",
+      "why": "Git 과 클러스터를 맞추는 동기화·되돌리기 — GitOps·Argo CD 우대 줄."
+    },
+    {
+      "id": "effective-python-ko",
+      "title": "파이썬 코딩의 기술 (개정2판)",
+      "by": "브렛 슬라킨 · 길벗 · 2020",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%ED%8C%8C%EC%9D%B4%EC%8D%AC%20%EC%BD%94%EB%94%A9%EC%9D%98%20%EA%B8%B0%EC%88%A0",
+      "why": "관용적인 Python 습관 — 'Python 에 능숙' 우대 줄과 남이 쓰는 공용 도구를 짜는 일."
+    },
+    {
+      "id": "pytest-docs",
+      "title": "pytest 문서",
+      "by": "pytest",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.pytest.org/",
+      "why": "픽스처·매개변수 시험 — 단위 시험 우대 줄과 내 도구에 시험 붙이기."
+    },
+    {
+      "id": "go-tour",
+      "title": "A Tour of Go",
+      "by": "Go 공식",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://go.dev/tour/",
+      "why": "자격요건의 Go 를 고른다면 여기서 시작 — 인프라 도구를 읽고 작은 서버를 짠다."
+    },
+    {
+      "id": "pg-docs",
+      "title": "PostgreSQL 문서 · Backup and Restore",
+      "by": "PostgreSQL Global Development Group",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.postgresql.org/docs/current/backup.html",
+      "why": "SpaceX CI 가 시험 결과를 담는 데이터베이스 — '데이터베이스 같은 핵심 인프라 관리' 업무 줄의 백업·복구."
+    },
+    {
+      "id": "systems-perf",
+      "title": "Systems Performance (2판)",
+      "by": "Brendan Gregg · Addison-Wesley, 2020",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+      "why": "리눅스 서버의 병목을 찾는 순서(USE) — 성능 최적화 우대 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "Python 도구와 시험",
+      "time": "2~3주",
+      "goal": "남이 쓰는 작은 CLI 도구를 Python 으로 만들고 시험을 붙일 수 있다.",
+      "resources": ["effective-python-ko", "pytest-docs"],
+      "task": "가짜 '시험 결과 로그'(커밋·시험 이름·통과/실패·시간)를 읽어 불안정 시험과 느린 시험 10개를 뽑는 CLI 를 만들고 pytest 로 시험을 붙인다."
+    },
+    {
+      "title": "CI·배포 파이프라인 직접 짜기",
+      "time": "2주",
+      "goal": "변경이 빌드 → 단위 시험 → 큰 시험 → 배포 → 되돌리기로 이어지는 흐름을 만들 수 있다.",
+      "resources": ["swe-google-ko", "cd-book"],
+      "task": "C++ 라이브러리 하나와 Python 도구 하나가 있는 저장소를 만들고, 도커 이미지 안에서 빌드·시험하는 CI 를 붙인다. 빠른 시험과 느린 시험을 단계로 나눈다."
+    },
+    {
+      "title": "빌드 도구와 캐시",
+      "time": "1~2주",
+      "goal": "Bazel 로 여러 언어를 빌드하고 캐시가 왜 맞거나 틀리는지 설명할 수 있다.",
+      "resources": ["bazel-start"],
+      "task": "2단계 저장소를 Bazel 로 옮기고, 캐시를 켜고 끈 빌드 시간을 재서 표로 남긴다."
+    },
+    {
+      "title": "쿠버네티스와 GitOps 배포",
+      "time": "2주",
+      "goal": "Git 값 하나를 바꿔 서비스를 배포하고 되돌릴 수 있다.",
+      "resources": ["k8s-docs", "argocd-docs"],
+      "task": "kind 로 작은 클러스터를 띄우고 Argo CD 를 올린다. 1단계 도구를 웹 서비스로 감싸 배포하고, '몇 개 → 전부' 순서로 바꿔 내보낸 뒤 되돌려 본다."
+    },
+    {
+      "title": "CI 를 숫자로 감시하기",
+      "time": "1~2주",
+      "goal": "빌드 대기·실행 시간과 DORA 지표를 대시보드로 보여 줄 수 있다.",
+      "resources": ["prom-docs", "dora", "pg-docs"],
+      "task": "1단계 시험 결과를 PostgreSQL 에 쌓고, 대기·실행 시간을 Prometheus 지표로 내서 Grafana 에 그린다. 백업을 받아 다른 컨테이너에 되살려 본다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 기본급 **Level 1 연 12만 5천~15만 달러, Level 2 연 14만 5천~17만 5천 달러**(레드먼드).",
+    "rows": [
+      {
+        "label": "이 공고 · Level 1",
+        "value": "연 $125,000 ~ $150,000",
+        "amount": 17188,
+        "basis": "공고 · 2026년",
+        "note": "공고 원문의 기본급 범위. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+      },
+      {
+        "label": "이 공고 · Level 2",
+        "value": "연 $145,000 ~ $175,000",
+        "amount": 19938,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 두 번째 등급. 막대는 하한 [1]"
+      },
+      {
+        "label": "Site Reliability Engineer, Observability (Starlink) · 레드먼드",
+        "value": "연 $140,000 ~ $200,000 (Level 1~2)",
+        "amount": 19250,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 레드먼드 Starlink 인프라 조직의 관측 SRE. Level 1 $140,000~$165,000, Level 2 $160,000~$200,000. 막대는 하한 [5]"
+      },
+      {
+        "label": "Site Reliability Engineer (Starlink) · 호손",
+        "value": "연 $135,000 ~ $195,000 (Level 1~2)",
+        "amount": 18563,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "Starlink 서비스 SRE. 캘리포니아 근무. 막대는 하한 [36]"
+      }
+    ],
+    "how": "워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 이 공고에도 숫자가 있습니다 [28]. 실제 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 공고가 적었습니다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 회사 평균 급여 공시는 투자설명서에 없어 싣지 않았습니다 [9]."
+  },
+  "benefits": {
+    "items": [
+      { "name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다" },
+      { "name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다" },
+      { "name": "건강보험", "detail": "의료·안과·치과 보장" },
+      { "name": "퇴직연금", "detail": "401(k) 제도" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직" },
+      { "name": "병가", "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가를 적립" },
+      { "name": "통근 셔틀", "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 평일 왕복 회사 셔틀" },
+      { "name": "그 밖", "detail": "여러 할인과 혜택" }
+    ],
+    "note": "이 공고의 복리후생 문단을 옮겼다(2026-12 수집) [1]. 금액·조건의 세부는 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+    "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+    "postal": "98053",
+    "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+    "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+    "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [27]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+  },
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · Software Engineer, DevOps (Starlink) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8573204002?gh_jid=8573204002", "kind": "posting", "date": "2026-12-13 처음 수집", "note": "빠른 개발 속도를 받치는 팀, 가상·HITL·궤도 시험 검증, CI·출시 감시, 업무 6·자격 2·우대 13, Level 1 $125,000~$150,000 · Level 2 $145,000~$175,000, 레드먼드 셔틀, ITAR" },
+    { "n": 2, "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP", "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/", "kind": "company", "date": "2021-05-11", "note": "Starlink 소프트웨어 리드 Akash Badshah·Andy Bohn 인터뷰(12-16 다시 읽음) — 위성·지상 거의 전부 C++·Python 시제품, 마이크로컨트롤러·임베디드 리눅스, 매주 함대 배포(몇 기 → 기하급수, 되돌리기), 단위 시험~큰 시뮬레이션, CI 안의 HPC 전체 망 시뮬레이션, 무반향실·생산 라인 위성 시험, 개발자가 생산 현장에" },
+    { "n": 3, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05-11", "note": "Software Delivery Engineering 의 Erin Ishimoticha 인터뷰(12-16 다시 읽음) — 약 15명이 개발·시험·DevOps, SRE 팀 따로, 자체 CI·HTCondor(HITL 시험대 대기열·우선순위), 월 약 100만 빌드·일꾼 약 550대(작은 것 2코어, 큰 것 28코어·32GB), PostgreSQL, Python(시험 실행·빌드 조율·웹 서버)·C/C++, 일회용 Docker·약간의 Kubernetes, 텔레메트리 판정 웹 서비스, 책임 엔지니어·리뷰 조건·병합 뒤 시험" },
+    { "n": 4, "title": "SpaceX 채용 · Kubernetes Platform Infrastructure Engineer (Starlink) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8573281002", "kind": "posting", "date": "2026-12-08 처음 수집", "note": "같은 조직 소개 문단 — SRE·DevOps·사내 쿠버네티스 플랫폼, 온프레미스 쿠버네티스 클러스터 자동 배포, Bazel(같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 5, "title": "SpaceX 채용 · Site Reliability Engineer, Observability (Starlink) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8959037002?gh_jid=8959037002", "kind": "posting", "date": "2026-12-12 처음 수집", "note": "같은 레드먼드 Starlink 인프라 조직, '개선할 곳 찾기'·연장 근무 같은 문장, 학사+운영 경력 1년, Level 1 $140,000~$165,000 · Level 2 $160,000~$200,000(같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 6, "title": "Starlink · Improving Starlink's Latency", "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf", "kind": "company", "note": "2024년 게이트웨이 소프트웨어 75번 배포 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 7, "title": "SpaceX · Starlink Performance & Reliability (ITU 워크숍 발표)", "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20251204/Documents/David%20Goldman.pdf", "kind": "company", "date": "2025-12", "note": "고객 800만 이상·위성 9,000기 이상 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 8, "title": "ISPreview · Starlink says global broadband outage caused by internal software failure", "url": "https://www.ispreview.co.uk/index.php/2025/07/starlink-says-global-broadband-outage-caused-by-internal-software-failure.html", "kind": "news", "date": "2025-07", "note": "Starlink 엔지니어링 부사장 — 핵심망을 운영하는 내부 소프트웨어 서비스 장애, 약 2.5시간" },
+    { "n": 9, "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm", "kind": "company", "note": "정부 고객, ITAR/EAR, 직원 평균 급여 없음 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 10, "title": "Google SRE Book · Release Engineering", "url": "https://sre.google/sre-book/release-engineering/", "kind": "reference", "note": "자동·재현 가능한 출시, 밀폐 빌드, 셀프서비스" },
+    { "n": 11, "title": "Software Engineering at Google · 23장 Continuous Integration", "url": "https://abseil.io/resources/swe-book/html/ch23.html", "kind": "reference" },
+    { "n": 12, "title": "Software Engineering at Google · 14장 Larger Testing", "url": "https://abseil.io/resources/swe-book/html/ch14.html", "kind": "reference", "note": "큰 테스트는 느리고 불안정(비밀폐적)하기 쉽다" },
+    { "n": 13, "title": "Bazel · Intro to Bazel", "url": "https://bazel.build/about/intro", "kind": "reference", "note": "바뀐 부분만 다시 빌드, 원격 캐시·원격 실행, 여러 언어" },
+    { "n": 14, "title": "Argo CD 문서", "url": "https://argo-cd.readthedocs.io/en/stable/", "kind": "reference", "note": "Git 에 적힌 상태로 쿠버네티스를 맞추는 GitOps 도구, 동기화·되돌리기" },
+    { "n": 15, "title": "OpenGitOps — GitOps Principles", "url": "https://opengitops.dev/", "kind": "reference", "note": "선언형·버전 관리·자동으로 당겨 옴·계속 맞춤 — CNCF 작업 그룹" },
+    { "n": 16, "title": "Kubernetes 문서 · Concepts", "url": "https://kubernetes.io/docs/concepts/", "kind": "reference" },
+    { "n": 17, "title": "Docker 문서 · Docker overview", "url": "https://docs.docker.com/get-started/docker-overview/", "kind": "reference" },
+    { "n": 18, "title": "Prometheus · Overview", "url": "https://prometheus.io/docs/introduction/overview/", "kind": "reference", "note": "시계열 지표 수집·질의" },
+    { "n": 19, "title": "DORA · Software delivery metrics: the four keys", "url": "https://dora.dev/guides/dora-metrics-four-keys/", "kind": "reference", "note": "배포 빈도·변경 리드 타임·변경 실패율·복구 시간" },
+    { "n": 20, "title": "Google SRE Book · Eliminating Toil", "url": "https://sre.google/sre-book/eliminating-toil/", "kind": "reference" },
+    { "n": 21, "title": "Google SRE Book · Postmortem Culture: Learning from Failure", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference" },
+    { "n": 22, "title": "Brendan Gregg · The USE Method", "url": "https://www.brendangregg.com/usemethod.html", "kind": "reference", "note": "자원마다 사용률·포화·오류" },
+    { "n": 23, "title": "pytest 문서", "url": "https://docs.pytest.org/", "kind": "reference" },
+    { "n": 24, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)" },
+    { "n": 25, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference" },
+    { "n": 26, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치 의무" },
+    { "n": 27, "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND", "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352", "kind": "reference", "note": "22630 NE Marketplace Dr, Redmond WA 98053" },
+    { "n": 28, "title": "Washington L&I · Equal Pay and Opportunities Act", "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/", "kind": "reference", "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기" },
+    { "n": 29, "title": "HTCondor Manual", "url": "https://htcondor.readthedocs.io/en/latest/", "kind": "reference", "note": "작업 대기열·우선순위·자원 맞추기" },
+    { "n": 30, "title": "NI · What Is Hardware-in-the-Loop (HIL)?", "url": "https://www.ni.com/en/solutions/transportation/hardware-in-the-loop/what-is-hardware-in-the-loop-.html", "kind": "reference", "note": "실제 제어기에 소프트웨어를 올리고 나머지를 시뮬레이터로 흉내 내는 시험" },
+    { "n": 31, "title": "Python 문서 · The Python Profilers (cProfile)", "url": "https://docs.python.org/3/library/profile.html", "kind": "reference" },
+    { "n": 33, "title": "Google SRE Book · Monitoring Distributed Systems", "url": "https://sre.google/sre-book/monitoring-distributed-systems/", "kind": "reference", "note": "네 가지 황금 신호, 증상 기준 경보" },
+    { "n": 34, "title": "PostgreSQL 문서 · Backup and Restore", "url": "https://www.postgresql.org/docs/current/backup.html", "kind": "reference" },
+    { "n": 35, "title": "Semantic Versioning 2.0.0", "url": "https://semver.org/", "kind": "reference", "note": "호환을 깨는 변경은 주 버전을 올린다" },
+    { "n": 36, "title": "SpaceX 채용 · Site Reliability Engineer (Starlink) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8886620002", "kind": "posting", "date": "2026-12-12 처음 수집", "note": "Level 1~2 $135,000~$195,000(같은 회사 다른 풀이에서 쓴 출처)" }
+  ],
+  "updated_at": "2026-12-16"
+}
