@@ -1,0 +1,1547 @@
+{
+ "id": "spacex-starlink-network-operations-engineer",
+ "company": "SpaceX",
+ "role": "네트워크 운영 엔지니어 — Starlink",
+ "team": "Starlink 망 운영(NetOps) — 레드먼드",
+ "jobs": [
+  "ats-greenhouse:spacex:8571363002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "수백만 명이 쓰는 **Starlink 망을 운영하는 절차와 도구**를 만들고 키우는 자리입니다 — 감시·경보·분류, 장애 대응 절차, 개발팀과의 '운영을 위한 설계', 고객 경험 지키기.[1]",
+  "env": "Starlink 는 2026년 3월 기준 가입자 약 1,030만·164개 시장이고[6], 회사는 단말 라우터에서 15초마다 지연·가동률을 잽니다.[8] 우대 목록이 **통신사 망(BGP·MPLS·BNG·RADIUS)과 가정 망(WiFi·UPnP·소비자 기기)** 양쪽에 걸쳐 있습니다.[1] 근무지는 레드먼드(WA), 당직이 있고 ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][49]",
+  "oneline": "학사 또는 실무 2년 + Python·SQL·Bash 로 지원하는 **망 운영 절차·도구 엔지니어** — 기본급 L1 $105,000~$122,500 · L2 $120,000~$150,000.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop, implement and scale Starlink Network Operations processes and tools to provide global internet access",
+   "short": "망 운영(NetOps) 절차와 도구를 만들고 실제로 굴리며, 가입자가 늘어도 버티게 키우는 일.",
+   "why": "공고는 이 자리를 Starlink 망이 수백만 사용자로 커지는 동안 쓰일 **운영 시스템과 절차를 엔지니어링하는 사람**이라고 소개하고, 손이 거의 안 가는 수준까지 절차와 자동화를 끌어올리라고 적었습니다.[1] Starlink 는 2026년 3월 기준 가입자 약 1,030만·164개 시장입니다.[6] 사람 수를 가입자 수만큼 늘릴 수 없으니 절차와 도구가 대신 커져야 합니다. {추론}",
+   "actually": {
+    "intro": "같은 NOC 의 다른 공고들이 적은 일을 모으면 이런 모양입니다.",
+    "items": [
+     "**절차** — 경보마다 할 일(런북), 정기·긴급 작업 관리, 교대 인계. 같은 NOC 의 팰로앨토 엔지니어 공고는 작업 관리와 절차 개선을 따로 적었다.[2]",
+     "**도구** — 장비 상태를 한 번에 모으는 스크립트, 경보가 나면 그래프·최근 작업·담당 팀을 티켓에 자동으로 붙이는 도구. Starlink Mobile NOC 공고가 이 일을 적었다.[4]",
+     "**키우기(scale)** — 지역·시장이 늘 때 손으로 하던 확인을 코드로 바꾼다. 구글은 이런 반복 일을 '토일(toil)' 이라 부르고 줄일 대상으로 본다.[16]",
+     "**끝까지 맡기** — 공고는 맡은 과제의 개발·시험·배포·지원 전체를 책임진다고 적었다.[1]"
+    ]
+   },
+   "how_far": "도구 하나를 만들고 끝이 아니라, **다른 교대 근무자가 그 도구를 문서만 보고 쓰고, 고장 나면 내가 고치는 것**까지가 이 줄입니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    16
+   ],
+   "study": [
+    "sre-toil",
+    "npa-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with development engineering teams to drive design for operations, solve technical issues, and incorporate debugging tools and strategies into NetOps processes",
+   "short": "개발팀이 새 기능을 만들 때 '운영하기 쉬운가'를 같이 따지고, 디버깅 도구를 운영 절차에 넣는 일.",
+   "why": "공고는 하위 시스템 담당 엔지니어·소프트웨어·궤도 제어(GNC)·네트워크 엔지니어와 같이 경보·완화책·업그레이드를 만든다고 적었습니다.[1] 회사는 게이트웨이 소프트웨어를 한 해 75번 배포했다고 밝혔습니다.[7] 배포가 잦으면 새 기능마다 '운영자가 무엇을 볼 수 있나'를 미리 정해 두지 않으면 장애 때 볼 것이 없습니다. {추론}",
+   "actually": {
+    "intro": "'운영을 위한 설계'는 출시 전 점검표 모양으로 많이 정리됩니다. 구글의 출시 점검표가 흔한 예입니다.[17]",
+    "items": [
+     "**보이게 만들기** — 새 기능에 상태 지표·로그·끝에서 끝까지 확인하는 감시가 있나.[17]",
+     "**고장 상정** — 장비·랙·데이터센터 사이 회선이 죽으면 어떻게 되나, 되돌리기 방법은 있나.[17]",
+     "**천천히 내보내기** — 카나리(일부만 먼저)·단계적 배포가 있나.[17]",
+     "**디버깅 도구를 절차에** — 개발팀이 쓰는 진단 명령·대시보드를 런북 한 단계로 넣어 새벽 당직자도 쓰게 한다.[1] {추론}"
+    ]
+   },
+   "how_far": "설계 결정은 개발팀 몫입니다. 이 자리는 **'이게 없으면 운영 못 한다'는 요구를 근거(지난 장애 기록)와 함께 내고, 받아들여진 것을 절차에 넣는 것**까지입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    17
+   ],
+   "study": [
+    "sre-launch",
+    "sre-monitoring"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own and protect the overall Starlink customer experience, advocating for fast problem resolution with various teams inside SpaceX",
+   "short": "고객이 겪는 Starlink 품질을 내 일로 보고, 사내 여러 팀이 빨리 고치도록 밀어붙이는 일.",
+   "why": "회사는 단말 라우터에서 15초마다 지연·가동률을 재고, 세계 중앙 지연 약 26ms·하위 10% 사용자 가동률 99.9% 이상이라는 숫자를 밖에 내놓았습니다.[8] 고객 경험이 숫자로 약속돼 있어서, 그 숫자를 깎는 문제를 담당 팀이 미루지 않게 하는 사람이 필요합니다. {추론}",
+   "actually": {
+    "items": [
+     "**영향을 숫자로** — 몇 명이, 어느 지역에서, 몇 분 동안 무엇을 못 했나. 아래 사건 기록 예시처럼 '사용자·분'으로 세면 팀 사이 우선순위를 다투기 쉽다. {추론}",
+     "**고객 쪽에서 보기** — 장비 지표가 멀쩡해도 고객이 느리면 문제다. 구글은 사용자에게 보이는 증상을 먼저 감시하라고 권한다.[14]",
+     "**약속 숫자 관리** — 가동률 목표에서 이번 달에 남은 여유(오류 예산)를 숫자로 보면, 어느 문제가 더 급한지 팀끼리 합의하기 쉽다.[56]",
+     "**밀어붙이기(advocating)** — 담당 팀이 정해지지 않은 문제를 떠돌게 두지 않고, 담당자와 다음 확인 시각을 적어 둔다. {추론}"
+    ]
+   },
+   "how_far": "고치는 손은 담당 팀입니다. 이 자리는 **고객 영향을 숫자로 내밀고, 해결될 때까지 문제를 놓지 않는 것**을 맡습니다.[1] {추론}",
+   "refs": [
+    1,
+    8,
+    14,
+    56
+   ],
+   "study": [
+    "itu-deck",
+    "sre-monitoring"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Interact with key stakeholders to identify their desired outcomes, take their inputs and deliver improvements to Network Operations owned processes",
+   "short": "운영 절차를 쓰는 사내 사람들이 원하는 결과를 듣고, NOC 가 맡은 절차를 고쳐 내놓는 일.",
+   "why": "NOC 가 만든 절차는 다른 팀도 씁니다 — 현장 작업자는 작업 절차서대로 일하고[18], 고객 문제는 고객 응대 쪽에서 올라옵니다.[5] 공고는 이들의 요구를 받아 NOC 소유 절차를 개선하는 것을 업무로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**누가 이해관계자인가** — 개발 엔지니어링(배포 알림을 받고 싶다), 현장·협력 업체(작업 승인을 빨리), 고객 지원(장애 공지를 빨리). {추론}",
+     "**원하는 결과 묻기** — '무엇을 바꿔 달라'보다 '무엇이 나아지면 좋겠나(승인 대기 시간, 공지까지 걸리는 분)'를 숫자로 받는다. {추론}",
+     "**고쳐서 내놓기** — 바뀐 절차를 문서로 남기고 교대 근무자에게 알린다. 업계에서는 작업 절차(MOP)·표준 절차(SOP)·비상 절차(EOP)를 나눠 쓴다.[18]"
+    ]
+   },
+   "how_far": "요청을 다 받아 주는 것이 아니라 **목표 숫자를 합의하고, 고친 뒤 그 숫자가 움직였는지 보여 주는 것**까지입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    18
+   ],
+   "study": [
+    "uptime-mops"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure network incident response processes are rapid, organized, and minimize customer impact",
+   "short": "망 장애가 나면 대응이 빠르고 질서 있게 돌아가 고객 피해가 최소가 되도록 절차를 지키고 다듬는 일.",
+   "why": "2025년 7월 Starlink 는 핵심망을 운영하는 내부 소프트웨어 서비스가 실패해 약 2.5시간 세계 서비스가 끊겼습니다.[11] 이런 사건에서 누가 지휘하고 누가 고치고 누가 알리는지가 미리 정해져 있어야 혼란이 줄어듭니다.[12]",
+   "actually": {
+    "intro": "회사 절차는 공개되지 않았습니다. 구글 SRE 책이 정리한 흔한 틀입니다.[12]",
+    "items": [
+     "**역할 나누기** — 지휘·운영(시스템을 바꾸는 사람)·연락(정해진 간격으로 소식)·계획.[12]",
+     "**선언 기준** — 고객에게 보이거나, 다른 팀이 필요하거나, 한 시간 안에 못 풀면 사건으로 연다.[12]",
+     "**시간 재기** — 시작 → 경보 → 사건 선언 → 완화 → 해결 시각을 남겨 어디서 늦었는지 본다(아래 예시). {추론}",
+     "**뒤처리** — 비난 없는 사후 검토로 재발 방지 항목을 남긴다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "사건 시각표에서 어디가 늦었나 (직접 돌린 출력)",
+     "body": "가짜 사건 하나입니다. 경보까지 6분, 선언까지 5분, 완화까지 48분 — 다음 개선은 완화 쪽입니다. 영향 사용자 수를 곱하면 사건끼리 크기를 견줄 수 있습니다. {추론}",
+     "lang": "python",
+     "code": "from datetime import datetime as dt\nt = lambda s: dt.strptime(s, \"%H:%M\")\ntimeline = {\"start\": \"02:00\", \"alert\": \"02:06\", \"declared\": \"02:11\",\n            \"mitigated\": \"02:48\", \"resolved\": \"04:10\"}\ndetect = (t(timeline[\"alert\"]) - t(timeline[\"start\"])).seconds // 60\ndeclare = (t(timeline[\"declared\"]) - t(timeline[\"alert\"])).seconds // 60\nmitigate = (t(timeline[\"mitigated\"]) - t(timeline[\"start\"])).seconds // 60\nprint(f\"detect {detect}m | alert->declare {declare}m | impact {mitigate}m\")\nusers = 42_000\nprint(f\"user-minutes lost ~ {users * mitigate:,}\")\n# detect 6m | alert->declare 5m | impact 48m\n# user-minutes lost ~ 2,016,000"
+    }
+   ],
+   "how_far": "**사건 기록을 시각과 함께 남기고, 사후 검토에서 '어느 단계가 늦었나'를 숫자로 짚어 절차를 고치는 것**이 이 줄의 최소선입니다.[13] {추론}",
+   "refs": [
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "sre-incident",
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with the diverse teams across the Starlink program to develop monitoring, alerting and triage processes that quickly drive resolution to emergent problems",
+   "short": "여러 팀과 함께 감시·경보·분류 절차를 만들어, 막 생긴 문제가 빨리 맞는 팀에 닿게 하는 일.",
+   "why": "Starlink 트래픽은 단말 → 위성 → 게이트웨이(지상국) → 지상 회선 → PoP(인터넷으로 넘어가는 지점)를 지나고, 구간마다 담당 팀이 다릅니다.[7] 공고는 운영 엔지니어가 여러 분야 엔지니어와 경보와 완화책을 만든다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**감시** — 지연·트래픽·오류·포화도 네 신호를 기본으로 잰다.[14] Prometheus 같은 시계열 저장소가 흔한 도구다.[55] 이 팀의 실제 도구는 공고에 없다. {추론}",
+     "**경보** — 사람이 당장 움직일 가치가 있는 것만 호출하고 나머지는 티켓으로.[14]",
+     "**분류(triage)** — 어느 구간인지, 영향이 몇 명인지로 맞는 팀과 급한 정도를 정한다.[7][12] {추론}",
+     "**같이 만들기** — 경보 기준은 그 구간을 아는 팀이, 울렸을 때 할 일은 NOC 가 쓴다. {추론}"
+    ]
+   },
+   "how_far": "새 경보마다 **울렸을 때 할 일(런북)과 넘길 팀**이 붙어 있고, 아무도 대응하지 않는 경보는 지우는 데까지가 이 줄입니다.[14] {추론}",
+   "refs": [
+    1,
+    7,
+    12,
+    14,
+    55
+   ],
+   "study": [
+    "sre-monitoring",
+    "prom-docs",
+    "starlink-latency"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define and develop projects, milestones, and roadmaps, practicing flexible prioritization and scope management in order to deliver on program directives",
+   "short": "개선 과제를 스스로 정의하고 단계·일정을 짜되, 우선순위가 바뀌면 범위를 줄여서라도 끝내는 일.",
+   "why": "공고는 맡은 과제의 개발·시험·배포·지원 전체를 책임진다고 적었습니다.[1] 당직과 사건 대응이 수시로 끼어드는 자리라 계획대로만 가기 어렵습니다. {추론}",
+   "actually": {
+    "items": [
+     "**과제 정의** — '경보 소음 줄이기'처럼 크게 말하지 말고 '다음 달까지 호출 경보 30% 감소'처럼 끝을 숫자로. {추론}",
+     "**단계(milestone)** — 측정 → 상위 원인 정리 → 고치기 → 다시 측정. {추론}",
+     "**범위 관리** — 큰 장애로 시간이 빠지면 무엇을 빼고 무엇을 지킬지 먼저 알린다. {추론}",
+     "**고를 기준** — 구글은 토일을 줄이는 일과 새 기능 사이의 시간 비율을 관리한다.[16]"
+    ]
+   },
+   "how_far": "**석 달짜리 개선 과제 하나를 목표 숫자·단계·결과로 설명할 수 있으면** 이 줄의 면접 준비로 충분합니다. {추론}",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "sre-toil"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Take extreme ownership of deliverables and make risk-conscious decisions under pressure",
+   "short": "맡은 결과물은 끝까지 내 책임으로 보고, 급한 상황에서도 위험을 따져 결정하는 일.",
+   "why": "장애 중에는 '되돌릴까, 기다릴까'를 몇 분 안에 정해야 합니다. 구글 SRE 책은 사건 중 시스템을 바꾸는 사람을 운영 담당으로 정해 두고, 무엇을 바꿨는지 기록하라고 권합니다.[12] Starlink 는 정부·기업 고객도 있어 잘못된 결정의 비용이 큽니다.[6]",
+   "actually": {
+    "items": [
+     "**되돌릴 수 있나 먼저** — 되돌릴 수 있는 조치(설정 롤백, 트래픽 우회)를 되돌리기 어려운 조치보다 먼저 쓴다. {추론}",
+     "**바꾼 것 적기** — 사건 중 바꾼 것을 시각과 함께 남겨야 나중에 원인과 조치를 가를 수 있다.[12]",
+     "**끝까지** — 사후 검토의 재발 방지 항목이 실제로 들어갔는지 쫓는다.[13]"
+    ]
+   },
+   "how_far": "면접에서는 **압박 속에서 내린 결정 하나와, 그때 따진 위험·되돌리기 방법**을 구체적으로 말하면 됩니다. {추론}",
+   "refs": [
+    6,
+    12,
+    13
+   ],
+   "study": [
+    "sre-incident",
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, math, or science discipline; OR 2+ years of professional experience in software development, system administration, site reliability, or working in a network operations center",
+   "short": "컴퓨터·공학·수학·과학 학사, 또는 학위 대신 개발·시스템 관리·SRE·NOC 실무 2년 이상.",
+   "why": "공고의 기본 자격 첫 줄입니다.[1] 같은 NOC 의 팰로앨토 엔지니어 공고는 '운영 실무 경험 1년(인턴·프로젝트 인정)'으로 학위를 갈음하고 신입 환영을 적었는데[2], 이 레드먼드 공고는 학위가 없으면 **경력 2년**을 요구합니다.[1]",
+   "actually": {
+    "items": [
+     "**소프트웨어 개발** — 도구·자동화를 만드는 쪽.",
+     "**시스템 관리** — 서버·계정·패치를 운영하는 쪽.",
+     "**SRE(사이트 신뢰성 엔지니어링)** — 서비스 가용성을 코드로 지키는 쪽.",
+     "**NOC** — 망 경보를 받고 장애를 접수·전달·해결하는 쪽. 네 경력 모두 '운영 + 코드'라는 이 자리의 두 축 중 하나에 닿는다. {추론}"
+    ]
+   },
+   "how_far": "학사가 있으면 신입도 지원할 수 있는 문장입니다.[1] 다만 우대사항에 '빠르게 바뀌는 환경에서 2년 이상'이 있어 실무 경력이 있으면 유리합니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Python, SQL, and/or bash scripting",
+   "short": "Python·SQL·Bash 중 하나 이상으로 스크립트를 써 본 경험 — 운영 데이터를 세고 반복 일을 자동화하려고.",
+   "why": "공고는 절차와 자동화를 손이 거의 안 가는 수준까지 올리라고 적었습니다.[1] Starlink Mobile NOC 공고는 SQL 로 KPI 를 진단하고 변경 영향을 분석하는 일을 적었습니다.[4] 같은 NOC 기술자 공고에서는 이 세 언어가 우대였는데, 엔지니어 공고에서는 필수입니다.[3]",
+   "level": {
+    "basic": "Bash 로 로그에서 원하는 줄을 거르고(파이프·grep)[54], SQL group by 로 사건 원인별 건수를 낸다(아래 예시).",
+    "work": "장비 여러 대 상태를 한 번에 모으는 Python 스크립트, 다시 돌려도 안전한 자동화, 윈도 함수로 '평소 대비' 변화를 내는 SQL.[53]",
+    "team": "감시·경보·티켓 보강 도구를 코드로 유지하고 다른 교대 근무자가 같이 쓰게 만든다.[1][4] {추론}"
+   },
+   "examples": [
+    {
+     "title": "사건 기록을 원인별로 세어 다음 과제 고르기 (직접 돌린 출력)",
+     "body": "가짜 사건 여섯 건입니다. 한 번에 가장 오래 끊긴 것은 광케이블 절단(120분)이지만, 가장 자주·합쳐서 오래 끊긴 것은 PoP 설정 문제(4건·126분)라 그쪽 자동화가 먼저입니다. {추론}",
+     "lang": "python",
+     "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table incident(id int, week text, cause text, minutes int)\")\ndb.executemany(\"insert into incident values (?,?,?,?)\", [\n    (1, \"W48\", \"pop-config\", 35), (2, \"W48\", \"fiber-cut\", 120),\n    (3, \"W49\", \"pop-config\", 22), (4, \"W49\", \"pop-config\", 41),\n    (5, \"W50\", \"gw-software\", 15), (6, \"W50\", \"pop-config\", 28)])\nq = \"\"\"select cause, count(*) n, sum(minutes) total\n       from incident group by cause order by n desc, total desc\"\"\"\nfor row in db.execute(q):\n    print(row)\n# ('pop-config', 4, 126)\n# ('fiber-cut', 1, 120)\n# ('gw-software', 1, 15)"
+    }
+   ],
+   "how_far": "'and/or' 라서 셋 다 깊을 필요는 없습니다.[1] **Python 하나를 편하게 쓰고 SQL 로 묶어 셀 줄 알면** 입문선입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    53,
+    54
+   ],
+   "study": [
+    "automate-boring",
+    "pg-tutorial",
+    "bash-manual",
+    "npa-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with modern networking protocols: (TCP/IPv4/IPv6, voice, video, broadcast, streaming)",
+   "short": "TCP·IPv4/IPv6 와 음성·영상·방송·스트리밍이 망 위에서 어떻게 오가는지 다뤄 본 경험.",
+   "why": "Starlink 는 가정 인터넷뿐 아니라 기업·정부 고객도 받고[6], 사용자가 체감하는 품질은 화상통화·영상 같은 실시간 트래픽에서 먼저 드러납니다.[8] {추론} 가입자는 IPv4 와 IPv6 를 같이 받습니다.[10]",
+   "actually": {
+    "items": [
+     "**TCP** — 연결·재전송·혼잡 제어. 지연이 출렁이면 재전송이 늘어 속도가 떨어진다.[57]",
+     "**IPv4/IPv6** — Starlink 는 IPv4 를 기본 CGNAT(통신사 공유 주소)로, IPv6 는 /56 을 준다.[10][24]",
+     "**음성** — SIP 로 통화를 열고 RTP 로 음성 조각을 보낸다.[42][43] 지연·흔들림(jitter)·손실에 예민하다.",
+     "**영상·스트리밍** — HLS 처럼 짧은 조각 파일을 HTTP 로 받는 방식이 흔하다.[44] 대역이 모자라면 화질을 낮춰 버틴다.",
+     "**방송** — 한 원본을 여럿에게 보내는 멀티캐스트. 가입자는 IGMP 로 '이 채널을 받겠다'고 알린다.[45]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "음성 통화 한 통이 실제로 먹는 대역 (직접 돌린 출력)",
+     "body": "G.711 음성(64kbps)을 20ms 마다 보내면 헤더(RTP 12·UDP 8·IPv4 20바이트) 때문에 실제로는 약 80kbps, IPv6 면 약 88kbps 입니다. RTP 헤더 크기는 RFC 3550 이 정합니다.[42] 작은 패킷이 많은 트래픽은 헤더 비중이 크다는 것을 숫자로 봅니다.",
+     "lang": "python",
+     "code": "codec_bps = 64_000          # G.711 음성\nptime_ms = 20               # 20ms 마다 패킷 하나\npayload = codec_bps // 8 * ptime_ms // 1000\nheaders = {\"RTP\": 12, \"UDP\": 8, \"IPv4\": 20}\npkt = payload + sum(headers.values())\npps = 1000 // ptime_ms\nprint(f\"payload {payload}B + headers {sum(headers.values())}B = {pkt}B x {pps} pps\")\nprint(f\"on the wire ~ {pkt * 8 * pps / 1000:.0f} kbps per call (one direction)\")\npkt6 = payload + 12 + 8 + 40\nprint(f\"same call over IPv6 ~ {pkt6 * 8 * pps / 1000:.0f} kbps\")\n# payload 160B + headers 40B = 200B x 50 pps\n# on the wire ~ 80 kbps per call (one direction)\n# same call over IPv6 ~ 88 kbps"
+    }
+   ],
+   "how_far": "프로토콜을 설계하는 것이 아니라 **'통화가 끊긴다·영상이 멈춘다'는 신고를 지연·손실·흔들림 중 무엇의 문제인지 가를 줄 아는 수준**입니다. {추론}",
+   "refs": [
+    6,
+    8,
+    10,
+    24,
+    42,
+    43,
+    44,
+    45,
+    57
+   ],
+   "study": [
+    "net-ko",
+    "starlink-ipv6"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be able to participate in on-call rotation to support critical operations as needed",
+   "short": "필요할 때 돌아가며 맡는 당직에 들어갈 수 있어야 한다.",
+   "why": "Starlink 는 164개 시장에서 쓰여 미국 밤에도 다른 대륙은 낮입니다.[6] 공고는 이 조건을 '추가 요건'으로 따로 적었습니다.[1] 같은 NOC 기술자는 야간 12시간 교대를 서고[3], 엔지니어는 교대 대신 당직 순번으로 뒤를 받칩니다. {추론}",
+   "how_far": "선택이 아니라 조건입니다.[1] 구글 SRE 책은 당직 부담을 사람마다 한도 안으로 나누고 인계를 정확히 하라고 권합니다.[15]",
+   "refs": [
+    1,
+    3,
+    6,
+    15
+   ],
+   "study": [
+    "sre-oncall"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받아야 한다.",
+   "why": "ITAR(국제 무기 거래 규정)은 우주·방산 기술 자료를 미국 안에서라도 외국인에게 보여 주는 것을 '수출'로 봅니다.[49] SpaceX 투자설명서도 회사가 ITAR·EAR 통제를 받는다고 적었습니다.[6] 망 운영 화면에는 위성·지상국 정보가 그대로 나옵니다. {추론}",
+   "how_far": "한국 국적만 있다면 보통 국무부 허가가 필요해 지원이 어렵습니다.[49] {추론}",
+   "refs": [
+    6,
+    49
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않고 능력과 자격으로만 뽑는다는 법정 고지 — 요건이 아니다.",
+   "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등에 따른 고용 차별을 금지합니다.[50] 미국 회사 공고에 늘 붙는 문구입니다.",
+   "how_far": "지원자가 준비할 것은 없습니다. 위 ITAR 조건은 법이 정한 수출 통제라 이 고지와 따로 적용됩니다.[49]",
+   "refs": [
+    49,
+    50
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "재향군인·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 회사 메일로 요청하라는 안내.",
+   "why": "미국 정부와 계약한 회사는 장애인 고용 적극 조치 계획을 두어야 합니다(재활법 503조).[51] SpaceX 는 정부 고객이 있는 회사입니다.[6]",
+   "how_far": "필요할 때만 요청하면 됩니다.[1]",
+   "refs": [
+    1,
+    6,
+    51
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced degree in computer science, engineering, math, or science discipline",
+   "short": "컴퓨터·공학·수학·과학 석사 이상이면 더 좋다.",
+   "why": "기본 자격의 학사를 한 단계 올린 우대 줄입니다.[1] 이 자리는 위성 궤도 제어(GNC) 엔지니어와도 같이 일한다고 적혀 있어[1], 수학·과학 배경도 받는 것으로 읽힙니다. {추론}",
+   "how_far": "필수가 아닙니다.[1] 석사가 없다면 운영 자동화·데이터 분석 결과물이 그 자리를 채웁니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of experience developing software, processes, or projects in a rapidly changing, highly demanding environment and ability to run these projects independently",
+   "short": "빠르게 바뀌고 요구가 센 곳에서 소프트웨어·절차·과제를 2년 넘게 혼자 굴려 본 경험.",
+   "why": "Starlink 는 가입자와 망이 빠르게 늘고[6][8], 게이트웨이 소프트웨어를 한 해 75번 배포했습니다.[7] 공고는 맡은 과제의 개발부터 지원까지 전체를 책임진다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**혼자 굴리기** — 문제 정의 → 이해관계자 합의 → 만들기 → 배포 → 효과 측정을 남에게 미루지 않는다. {추론}",
+     "**절차도 결과물** — 코드만이 아니라 '바뀐 운영 절차'도 과제로 센다는 점이 이 줄의 특징이다.[1]"
+    ]
+   },
+   "how_far": "**2년 동안 혼자 맡아 끝낸 과제 두세 개를 목표·결과 숫자와 함께** 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of service provider and home networks technologies including but not limited to:",
+   "short": "통신사(ISP) 망과 가정 망 기술을 함께 알면 좋다 — 아래 여덟 줄이 그 목록이다.",
+   "why": "Starlink 는 위성을 쓰는 **인터넷 서비스 제공자**입니다. 통신사 쪽(라우팅·가입자 관리·PoP)과 고객 집 쪽(공유기·WiFi·기기)을 둘 다 운영합니다.[7][9][10] 같은 NOC 의 팰로앨토 공고 목록은 데이터센터 기술(VXLAN·RDMA)이 들어간 반면, 이 공고는 **가입자 관리·가정 WiFi 설계** 쪽이 더해졌습니다.[1][2]",
+   "actually": {
+    "items": [
+     "**통신사 망** — PoP 라우터·BGP·MPLS·가입자 인증(BNG·RADIUS)·DDoS 방어.",
+     "**가정 망** — 공유기·WiFi·NAT·UPnP·소비자 기기. 두 망이 만나는 곳에서 '인터넷이 안 된다' 신고의 대부분이 생긴다. {추론}"
+    ]
+   },
+   "how_far": "아래 각 줄에 나눠 적었습니다. 목록 전체를 깊게 알 필요는 없고 **경보·고객 신고에 나온 낱말을 알아듣는 수준**이 출발점입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    7,
+    9,
+    10
+   ],
+   "study": [
+    "net-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Connectivity (Ethernet, WiFi, WDM, IPv4 and IPv6)",
+   "short": "연결 기술 — 유선 이더넷, 무선 WiFi, 광 한 가닥에 여러 파장을 싣는 WDM, IPv4·IPv6 주소.",
+   "why": "Starlink 단말은 이더넷·WiFi 로 집 안에 연결되고[41], PoP 와 지상국 사이는 광 회선입니다.[9] {추론} 가입자는 DHCPv4 주소 하나와 IPv6 /56 을 받습니다.[10]",
+   "actually": {
+    "items": [
+     "**이더넷** — 같은 망 안 장비끼리 MAC 주소로 주고받는다(IEEE 802.1·802.3 계열).[21]",
+     "**WiFi** — IEEE 802.11 표준 무선 랜.[22]",
+     "**WDM** — 광섬유 한 가닥에 파장을 여러 개 실어 회선 용량을 늘린다.[23]",
+     "**IPv6 /56** — 집 하나가 /64 망 256개를 쓸 수 있다는 뜻이다(아래 예시).[24]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "IPv6 /56 하나로 집 안 망을 몇 개 만들 수 있나 (직접 돌린 출력)",
+     "body": "문서용 대역(2001:db8::/32)으로 셈한 것입니다. /56 은 /64 망 256개로 나뉩니다 — 손님 WiFi·IoT 망을 따로 둘 여유가 있습니다. {추론}",
+     "lang": "python",
+     "code": "import ipaddress\nsite = ipaddress.ip_network(\"2001:db8:1200:ab00::/56\")   # 문서용 대역\nlans = list(site.subnets(new_prefix=64))\nprint(len(lans), \"LANs of /64\")\nprint(lans[0], lans[1], \"...\", lans[-1])\n# 256 LANs of /64\n# 2001:db8:1200:ab00::/64 2001:db8:1200:ab01::/64 ... 2001:db8:1200:abff::/64"
+    }
+   ],
+   "how_far": "**주소 계획표를 쓰고, '이 기기가 어느 망에 있나'를 주소만 보고 말할 수 있는 수준**이면 됩니다. {추론}",
+   "refs": [
+    9,
+    10,
+    21,
+    22,
+    23,
+    24,
+    41
+   ],
+   "study": [
+    "net-ko",
+    "starlink-ipv6"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Switching (MPLS, QinQ)",
+   "short": "스위칭 — 꼬리표로 길을 정하는 MPLS, VLAN 꼬리표를 한 겹 더 씌우는 QinQ.",
+   "why": "통신사 망에서는 많은 고객 트래픽을 섞이지 않게 나눠 실어 나르는 기술이 필요합니다. 통신사 다섯 곳이 쓴 공개 BNG 요구 문서도 IP/MPLS 라우팅을 기본 기능으로 넣었습니다.[29]",
+   "actually": {
+    "items": [
+     "**MPLS** — 패킷마다 짧은 꼬리표(label)를 붙여 그 꼬리표로 전달한다. 가상 사설망(L2VPN·L3VPN)을 만드는 바탕이다.[28][29]",
+     "**QinQ(802.1ad)** — VLAN 꼬리표 위에 하나를 더 씌워, 바깥은 통신사가·안쪽은 고객이 쓴다. 가입자·고객별로 회선을 가르는 데 쓴다.[21] {추론}"
+    ]
+   },
+   "how_far": "설정을 짜는 것은 망 엔지니어 몫입니다. 운영자는 **장애 때 '어느 꼬리표 경로가 끊겼나'를 경보와 장비 출력에서 읽을 수 있는 수준**입니다. {추론}",
+   "refs": [
+    21,
+    28,
+    29
+   ],
+   "study": [
+    "huni-cisco",
+    "jncia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Routing (BGP, OSPF, IS-IS)",
+   "short": "라우팅 — 망끼리 길을 주고받는 BGP, 한 회사 망 안에서 길을 찾는 OSPF·IS-IS.",
+   "why": "Starlink 는 AS14593 으로 세계 여러 IX(인터넷 교환점)·데이터센터에서 다른 망과 BGP 로 연결돼 있습니다.[9] PoP 와 지상국 사이의 내부 망에는 OSPF 나 IS-IS 같은 내부 라우팅이 흔히 쓰입니다. {추론}",
+   "actually": {
+    "items": [
+     "**BGP** — 세션 상태(Idle·Active·Established)가 RFC 4271 에 정의돼 있다. 세션이 끊기면 그 상대로 가는 길이 사라진다.[25]",
+     "**OSPF**[26]·**IS-IS**[27] — 회사 망 안의 링크 상태를 퍼뜨려 가장 짧은 길을 계산한다. 링크가 출렁이면 경로가 계속 다시 계산된다.",
+     "**운영에서 보는 것** — 세션 끊김 횟수, 받은 경로 수의 급변, 경로가 다른 PoP 로 새는지. {추론}"
+    ]
+   },
+   "how_far": "**BGP 세션 상태와 경로 수 변화를 보고 '상대 쪽 문제인가, 우리 설정 문제인가'를 1차로 가르는 수준**입니다. {추론}",
+   "refs": [
+    9,
+    25,
+    26,
+    27
+   ],
+   "study": [
+    "rfc4271",
+    "peeringdb-starlink",
+    "ccna"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Subscriber Management (BNG, RADIUS/AAA, QoS, BSS/OSS integration)",
+   "short": "가입자 관리 — 가입자를 망에 들이고(BNG), 인증·과금(RADIUS)하고, 요금제대로 속도(QoS)를 주는 일.",
+   "why": "인터넷 회사는 '누가 가입자이고 어떤 요금제인가'를 망 장비가 알아야 속도와 접속을 맞게 줍니다. BT·보다폰·텔레포니카·도이치텔레콤·텔레콤이탈리아가 함께 쓴 공개 BNG 요구 문서는 인증·과금(AAA)·QoS 계층·멀티캐스트·합법 감청을 BNG 의 기능으로 나눠 적었습니다.[29] Starlink 가 같은 장비를 쓰는지는 공개되지 않았습니다. {추론}",
+   "actually": {
+    "intro": "통신사에서 보통 쓰는 모양입니다.[29]",
+    "items": [
+     "**BNG(광대역 망 관문)** — 가입자 세션을 끝단에서 받아 주소를 주고 정책을 건다.[29]",
+     "**RADIUS/AAA** — 인증(누구냐)·권한(무엇을 쓰나)·과금(얼마나 썼나)을 주고받는 규약.[30]",
+     "**QoS** — 요금제별 속도 제한과 트래픽 등급. IP 헤더의 DSCP 값으로 등급을 표시한다.[31]",
+     "**BSS/OSS 연동** — 가입·요금 시스템(BSS)과 망 운영 시스템(OSS)이 바뀐 요금제를 망 장비에 전달한다. 이 연결이 끊기면 '돈 냈는데 속도가 안 나온다' 신고가 생긴다. {추론}"
+    ]
+   },
+   "how_far": "BNG 를 설계하는 자리는 아닙니다. **가입자 신고를 받았을 때 인증 실패인지, 요금제 정책 문제인지, 망 혼잡인지 가르는 수준**이면 됩니다. {추론}",
+   "refs": [
+    29,
+    30,
+    31
+   ],
+   "study": [
+    "tip-openbng",
+    "rfc2865"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Network security and Anti-DDoS measures",
+   "short": "망 보안과 DDoS(대량 트래픽 공격)를 막는 방법을 알면 좋다.",
+   "why": "인터넷 회사의 PoP 는 고객을 겨냥한 대량 트래픽이 그대로 들어오는 곳입니다. {추론} 공개 BNG 요구 문서도 망 보안·합법 감청을 따로 다뤘습니다.[29]",
+   "actually": {
+    "items": [
+     "**블랙홀 라우팅** — 공격받는 주소로 가는 트래픽을 BGP 로 '버려 달라'고 상대 망에 알린다. 표준 BLACKHOLE 커뮤니티가 있다.[32]",
+     "**FlowSpec** — 출발지·포트 같은 조건으로 '이 흐름만 막아라'를 BGP 로 퍼뜨린다.[33]",
+     "**운영에서 보는 것** — 한 주소로 가는 트래픽이 평소의 몇 배인지, 공격 중 정상 고객까지 막히지 않는지. {추론}"
+    ]
+   },
+   "how_far": "방어 장비를 설계하는 것이 아니라 **공격 징후를 알아보고 정해진 완화 절차를 실행·확인하는 수준**입니다. {추론}",
+   "refs": [
+    29,
+    32,
+    33
+   ],
+   "study": [
+    "rfc4271"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Internet services (DNS, DHCP, NTP, UPnP, NAT etc.)",
+   "short": "인터넷 기본 서비스 — 이름(DNS)·주소 배정(DHCP)·시계(NTP)·자동 포트 열기(UPnP)·주소 변환(NAT).",
+   "why": "가입자가 '인터넷이 안 된다'고 할 때 상당수는 회선이 아니라 이 서비스들의 문제입니다. {추론} Starlink 의 IPv4 는 기본 CGNAT 라 밖에서 집 안 기기로 직접 접속하는 방식이 막힙니다.[10][38]",
+   "actually": {
+    "items": [
+     "**DNS** — 이름 → 주소.[34] 응답이 늦으면 '인터넷이 느리다'로 들린다. {추론}",
+     "**DHCP** — 단말에 주소를 나눠 준다.[35]",
+     "**NTP** — 시계를 맞춘다. 틀리면 로그 순서가 어긋나고 인증서 검사가 실패한다.[36] {추론}",
+     "**NAT·CGNAT** — 사설 주소를 공인 주소로 바꾼다.[37] CGNAT 용 대역은 100.64.0.0/10 이다.[38]",
+     "**UPnP·PCP** — 집 안 기기가 공유기에 포트를 열어 달라고 자동으로 요청한다. CGNAT 너머까지 여는 표준이 PCP 이고, UPnP 요청을 PCP 로 이어 주는 방법도 표준으로 있다.[39][40]"
+    ]
+   },
+   "how_far": "**'특정 게임·카메라만 안 된다'는 신고를 받으면 CGNAT·UPnP·DNS 순서로 확인할 줄 아는 수준**이면 됩니다. {추론}",
+   "refs": [
+    10,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "study": [
+    "starlink-ipv6",
+    "net-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge and troubleshooting about most common consumer devices (NAS, IoT, Smart devices, etc…)",
+   "short": "집 안의 NAS·IoT·스마트 기기가 Starlink 뒤에서 왜 안 붙는지 풀 수 있다.",
+   "why": "가정 고객의 문제는 결국 고객 기기에서 드러납니다. Starlink 의 기본 IPv4 는 CGNAT 라 집 밖에서 NAS·카메라에 직접 접속하는 방식이 막히고, 일부 요금제만 공인 IPv4 를 고를 수 있습니다.[10]",
+   "actually": {
+    "items": [
+     "**NAS 원격 접속** — 포트 포워딩이 CGNAT 에서 막혀, 제조사 중계 서비스나 IPv6 로 접속한다.[10][38]",
+     "**IoT 가 WiFi 에 안 붙음** — 많은 IoT 기기는 2.4GHz 만 지원한다.[22] {추론}",
+     "**공유기 겹침** — 고객 공유기를 Starlink 공유기 뒤에 두면 NAT 가 두 번 걸려 UPnP 가 안 먹는다.[37] {추론}"
+    ]
+   },
+   "how_far": "**CGNAT·주파수·NAT 겹침을 차례로 확인하는 순서**를 가지고 있으면 됩니다. {추론}",
+   "refs": [
+    10,
+    22,
+    37,
+    38
+   ],
+   "study": [
+    "starlink-ipv6"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Residential or enterprise WiFi design and remote troubleshooting",
+   "short": "집·사무실 WiFi 를 어디에 몇 대 둘지 설계하고, 현장에 가지 않고 원격으로 문제를 푸는 능력.",
+   "why": "Starlink 는 자기 메시(Mesh) 공유기를 팔고, 설치 안내서에서 노드를 방 한두 개 간격으로, 높고 트인 곳에 두라고 안내합니다.[41] 위성 회선이 멀쩡해도 집 안 WiFi 가 약하면 고객은 'Starlink 가 느리다'고 느낍니다. {추론}",
+   "actually": {
+    "items": [
+     "**설계** — 공간 크기·벽·층수로 공유기 수와 자리를 정한다. 메시 노드가 주 공유기에서 너무 멀면 서로 약하게 붙어 오히려 느려진다.[41]",
+     "**원격 진단** — 단말·공유기가 보내는 신호 세기·연결 기기 수·재접속 횟수를 보고 고객에게 옮길 자리를 안내한다. {추론}",
+     "**기업 WiFi** — 채널 겹침·AP 사이 넘겨주기(roaming)까지 따진다(IEEE 802.11).[22] {추론}"
+    ]
+   },
+   "how_far": "**고객의 집 구조를 묻고 원격 데이터만으로 '공유기를 어디로 옮기라'까지 안내할 수 있는 수준**입니다. {추론}",
+   "refs": [
+    22,
+    41
+   ],
+   "study": [
+    "starlink-mesh"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Residential or business customer interaction experience, customer support preferred",
+   "short": "가정·기업 고객을 직접 상대해 본 경험, 특히 고객 지원 경력이 있으면 좋다.",
+   "why": "공고는 고객 경험을 지키고 빠른 해결을 밀어붙이는 일을 업무로 적었습니다.[1] 같은 프로그램의 네트워크 엔지니어 공고도 고객사의 기술 창구 역할을 적었습니다.[5]",
+   "how_far": "통신사·인터넷 회사 고객 기술 지원, IT 헬프데스크 경력이 그대로 맞습니다. {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience creating documentation and procedures from scratch",
+   "short": "아무것도 없는 곳에서 운영 문서와 절차를 처음부터 써 본 경험.",
+   "why": "새 시장·새 서비스가 열릴 때마다 처음 쓰는 절차가 생깁니다.[1][6] {추론} 업계에서는 작업 절차(MOP)·표준 절차(SOP)·비상 절차(EOP)를 나눠 씁니다.[18]",
+   "actually": {
+    "items": [
+     "**런북** — 경보 하나에 '무엇을 확인 → 어떻게 판단 → 누구에게 넘김'. {추론}",
+     "**MOP** — 작업 순서·영향 범위·되돌리기 방법.[18]",
+     "**사후 검토 양식** — 시간 순서·영향·원인·재발 방지.[13]"
+    ]
+   },
+   "how_far": "**처음 온 사람이 문서만 보고 따라 할 수 있는지**가 기준입니다. {추론}",
+   "refs": [
+    1,
+    6,
+    13,
+    18
+   ],
+   "study": [
+    "uptime-mops",
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working within complex, software defined networking (SDN) and/or network function virtualization (NFV) environments",
+   "short": "망을 소프트웨어로 제어하는 SDN, 망 장비 기능을 일반 서버 위 소프트웨어로 돌리는 NFV 환경 경험.",
+   "why": "2025년 7월 Starlink 세계 장애는 핵심망을 운영하는 **내부 소프트웨어 서비스**가 실패해 일어났다고 회사가 밝혔습니다.[11] 망이 소프트웨어로 굴러가면 장애도 소프트웨어에서 옵니다. {추론}",
+   "actually": {
+    "items": [
+     "**SDN** — 장비마다 따로 설정하던 것을 중앙 제어 소프트웨어가 한꺼번에 정한다. 제어 쪽과 전달 쪽을 층으로 나눠 보는 정리가 RFC 7426 에 있다.[46][48]",
+     "**NFV** — 방화벽·BNG 같은 장비 기능을 전용 장비 대신 일반 서버의 가상 머신·컨테이너로 돌린다. 2012년 통신사들의 백서에서 시작됐다.[47]",
+     "**운영에서 달라지는 것** — 장애 원인이 '케이블'보다 '배포·설정·제어 소프트웨어'인 경우가 많아져, 배포 이력과 같이 봐야 한다. {추론}"
+    ]
+   },
+   "how_far": "**장애 때 '방금 바뀐 소프트웨어·설정이 있나'를 먼저 묻고 배포 이력과 지표를 맞대 보는 습관**이면 됩니다. {추론}",
+   "refs": [
+    11,
+    46,
+    47,
+    48
+   ],
+   "study": [
+    "etsi-nfv",
+    "sre-launch"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Current associate level or higher industry networking certification (JNCIA, CCNA or equivalent)",
+   "short": "JNCIA·CCNA 같은 입문급 이상 네트워크 자격증을 지금 유효하게 갖고 있으면 좋다.",
+   "why": "학위·경력 둘 중 하나로 지원할 수 있는 자리라[1], 네트워크 기본기를 보여 주는 객관적 증거로 자격증을 봅니다. {추론} 'current' 라서 만료되지 않은 것이어야 합니다.[1]",
+   "actually": {
+    "items": [
+     "**CCNA** — 시스코 장비 기준 스위칭·라우팅 입문 자격.[19]",
+     "**JNCIA-Junos** — 통신사망에서 많이 쓰는 주니퍼 장비 입문 자격.[20]"
+    ]
+   },
+   "how_far": "하나면 충분합니다. {추론} 통신사 망(BGP·MPLS) 쪽을 보여 주고 싶다면 JNCIA 가 이 공고의 결에 더 맞습니다. {추론}",
+   "refs": [
+    1,
+    19,
+    20
+   ],
+   "study": [
+    "ccna",
+    "jncia",
+    "huni-cisco"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "장애를 고치는 것보다 '다음엔 덜 나게' 절차와 도구를 바꾸는 데 재미를 느끼는 사람[1]",
+   "통신사·ISP 망 운영이나 고객 기술 지원을 해 보고 자동화·엔지니어링 쪽으로 넓히고 싶은 사람[1]",
+   "개발팀과 운영 사이에서 '운영하기 쉬운 설계'를 요구하는 역할이 맞는 사람[1][17]",
+   "SQL 로 사건·지표를 세어 우선순위를 숫자로 정하는 데 익숙한 사람[4]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][49]",
+   "당직 순번이 요건이다[1]",
+   "학위가 없으면 실무 2년이 필요하다 — 팰로앨토 공고보다 문턱이 높다[1][2]",
+   "우대 목록이 통신사 망부터 집 안 기기까지 넓어, 한 기술만 깊게 파고 싶은 사람에게는 산만할 수 있다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "새벽 2시에 한 지역 사용자 지연이 두 배가 됐습니다. 처음 15분 동안 무엇을 하겠어요?",
+   "a": "장애 대응·감시 줄 — 어느 구간인지, 영향 범위, 사건 선언 기준.[7][12]"
+  },
+  {
+   "q": "개발팀이 다음 주 게이트웨이 소프트웨어를 배포합니다. 운영 쪽에서 무엇을 요구하겠어요?",
+   "a": "운영을 위한 설계 줄 — 감시·되돌리기·단계적 배포.[7][17]"
+  },
+  {
+   "q": "지난 분기 사건 기록 200건이 있습니다. 다음 자동화 과제를 어떻게 고르겠어요?",
+   "a": "Python·SQL 자격 줄과 과제·로드맵 줄 — 원인별로 세어 숫자로 고르기.[16]"
+  },
+  {
+   "q": "고객이 요금제를 올렸는데 속도가 그대로라고 합니다. 원인 후보는?",
+   "a": "가입자 관리 줄 — BSS/OSS 연동, RADIUS 정책, 망 혼잡.[29][30]"
+  },
+  {
+   "q": "고객이 집 밖에서 NAS 에 접속이 안 된다고 합니다. 무엇을 묻겠어요?",
+   "a": "인터넷 서비스·소비자 기기 줄 — CGNAT, UPnP, 공유기 겹침, IPv6.[10][38][40]"
+  },
+  {
+   "q": "압박 속에서 되돌리기 어려운 결정을 내렸던 경험을 말해 주세요.",
+   "a": "주인의식·위험 판단 줄 — 따진 위험과 되돌리기 방법.[12]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Network Operations Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8571363002?gh_jid=8571363002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "운영 시스템·절차를 엔지니어링, 손이 거의 안 가는 수준까지 자동화, 과제의 개발·시험·배포·지원 전체 책임 · L1 $105,000~$122,500 · L2 $120,000~$150,000 · 복리후생 문단·시애틀 셔틀"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Network Operations Engineer (SpaceXSI/Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959339002?gh_jid=8959339002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 이름의 팰로앨토 자리 — 운영 경험 1년(인턴·프로젝트 인정), 신입 환영, VXLAN·RDMA, $127,000~$152,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Network Operations Technician (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959363002",
+   "kind": "posting",
+   "note": "같은 NOC 기술자 — 야간 12시간 교대, Python·SQL·Bash 는 우대(같은 회사 다른 풀이에서 읽음)"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Network Operations Engineer (Starlink Mobile)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8975263002",
+   "kind": "posting",
+   "note": "레드먼드 · 티켓 보강·KPI 진단 자동화, SQL 분석, 변경 영향 분석 · L1 $105,000~$145,000"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Network Engineer (Starlink Community Gateway)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8927070002",
+   "kind": "posting",
+   "date": "2026-11-02 게시",
+   "note": "고객 패킷 캡처·텔레메트리로 원인 찾기, 고객사 기술 창구"
+  },
+  {
+   "n": 6,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "가입자 약 1,030만·164개 시장(2026-03) · 정부·기업 고객 · ITAR/EAR"
+  },
+  {
+   "n": 7,
+   "title": "Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "지연 요인 구간별 설명, 게이트웨이 소프트웨어 한 해 75번 배포"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX · Starlink Performance & Reliability (ITU 워크숍 발표)",
+   "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20251204/Documents/David%20Goldman.pdf",
+   "kind": "company",
+   "date": "2025-12-04",
+   "note": "라우터에서 15초마다 측정, 세계 중앙 지연 약 26ms, 하위 10% 가동률 99.9% 이상"
+  },
+  {
+   "n": 9,
+   "title": "PeeringDB · SpaceX Starlink (AS14593)",
+   "url": "https://www.peeringdb.com/net/18747",
+   "kind": "company",
+   "note": "Starlink 가 관리하는 기록 — IX·시설 목록"
+  },
+  {
+   "n": 10,
+   "title": "Starlink 지원 문서 · IPv6 와 공인 IP",
+   "url": "https://starlink.com/support/article/1192f3ef-2a17-31d9-261a-a59d215629f4",
+   "kind": "company",
+   "note": "DHCPv4 주소 하나 + IPv6 /56, IPv4 기본 CGNAT, 공인 IPv4 는 일부 요금제"
+  },
+  {
+   "n": 11,
+   "title": "ISPreview · Starlink says global broadband outage caused by internal software failure",
+   "url": "https://www.ispreview.co.uk/index.php/2025/07/starlink-says-global-broadband-outage-caused-by-internal-software-failure.html",
+   "kind": "news",
+   "date": "2025-07",
+   "note": "핵심망을 운영하는 내부 소프트웨어 서비스 장애, 약 2.5시간"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Managing Incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "kind": "reference",
+   "note": "지휘·운영·연락·계획 역할, 사건 선언 기준"
+  },
+  {
+   "n": 13,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 기본 신호, 증상 먼저, 경보는 사람이 움직일 가치가 있는 것만"
+  },
+  {
+   "n": 15,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "반복 운영 일(토일)과 그 비율 관리"
+  },
+  {
+   "n": 17,
+   "title": "Google SRE Book · Appendix E — Launch Coordination Checklist",
+   "url": "https://sre.google/sre-book/launch-checklist/",
+   "kind": "reference",
+   "note": "출시 전 점검 — 구조·고장 상정·감시·자동화와 단계적 배포"
+  },
+  {
+   "n": 18,
+   "title": "Uptime Institute · Roundtable recap: MOPs, SOPs and EOPs",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Cisco · CCNA",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Juniper · JNCIA-Junos",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/junos/jncia-junos.html",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "IEEE 802.1 Working Group",
+   "url": "https://1.ieee802.org/",
+   "kind": "reference",
+   "note": "VLAN(802.1Q)·QinQ(802.1ad)"
+  },
+  {
+   "n": 22,
+   "title": "IEEE 802.11 Working Group",
+   "url": "https://www.ieee802.org/11/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "FOA · DWDM",
+   "url": "https://www.thefoa.org/tech/dwdm.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "RFC 8200 · Internet Protocol, Version 6 (IPv6) Specification",
+   "url": "https://www.rfc-editor.org/rfc/rfc8200",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "RFC 4271 · A Border Gateway Protocol 4 (BGP-4)",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271",
+   "kind": "reference",
+   "note": "세션 상태(Idle·Active·Established) 정의"
+  },
+  {
+   "n": 26,
+   "title": "RFC 2328 · OSPF Version 2",
+   "url": "https://www.rfc-editor.org/rfc/rfc2328",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "RFC 1195 · Use of OSI IS-IS for Routing in TCP/IP and Dual Environments",
+   "url": "https://www.rfc-editor.org/rfc/rfc1195",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "RFC 3031 · Multiprotocol Label Switching Architecture",
+   "url": "https://www.rfc-editor.org/rfc/rfc3031",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Telecom Infra Project · Open BNG Technical Requirements v2.0",
+   "url": "https://cdn.mediavalet.com/usva/telecominfraproject/EErgeuMFokmdf8vAQ6vGLQ/wlRLanWTRkmDrnQ5YBuHrg/Original/TIP-Open-BNG-Technical-Requirements-v20-FINAL-GREEN-PUBLIC_ACCESS.pdf",
+   "kind": "reference",
+   "date": "2021-06-16",
+   "note": "BT·보다폰·텔레포니카·도이치텔레콤·텔레콤이탈리아 저자 · AAA·QoS 계층·멀티캐스트·합법 감청·IP/MPLS 라우팅·CUPS(TR-459)"
+  },
+  {
+   "n": 30,
+   "title": "RFC 2865 · Remote Authentication Dial In User Service (RADIUS)",
+   "url": "https://www.rfc-editor.org/rfc/rfc2865",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "RFC 2474 · Definition of the Differentiated Services Field (DS Field)",
+   "url": "https://www.rfc-editor.org/rfc/rfc2474",
+   "kind": "reference",
+   "note": "DSCP"
+  },
+  {
+   "n": 32,
+   "title": "RFC 7999 · BLACKHOLE Community",
+   "url": "https://www.rfc-editor.org/rfc/rfc7999",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "RFC 8955 · Dissemination of Flow Specification Rules",
+   "url": "https://www.rfc-editor.org/rfc/rfc8955",
+   "kind": "reference",
+   "note": "BGP FlowSpec"
+  },
+  {
+   "n": 34,
+   "title": "RFC 1034 · Domain Names - Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "RFC 2131 · Dynamic Host Configuration Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc2131",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "RFC 5905 · Network Time Protocol Version 4",
+   "url": "https://www.rfc-editor.org/rfc/rfc5905",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "RFC 3022 · Traditional IP Network Address Translator (Traditional NAT)",
+   "url": "https://www.rfc-editor.org/rfc/rfc3022",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "RFC 6598 · IANA-Reserved IPv4 Prefix for Shared Address Space",
+   "url": "https://www.rfc-editor.org/rfc/rfc6598",
+   "kind": "reference",
+   "note": "CGNAT 용 100.64.0.0/10"
+  },
+  {
+   "n": 39,
+   "title": "RFC 6887 · Port Control Protocol (PCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc6887",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "RFC 6970 · UPnP IGD-PCP Interworking Function",
+   "url": "https://www.rfc-editor.org/rfc/rfc6970",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "Starlink Mesh Install Guide",
+   "url": "https://starlink.com/public-files/Starlink_Mesh_Installation_Guide.pdf",
+   "kind": "company",
+   "note": "노드는 방 한두 개 간격, 높고 트인 곳, 너무 멀면 약하게 붙음"
+  },
+  {
+   "n": 42,
+   "title": "RFC 3550 · RTP: A Transport Protocol for Real-Time Applications",
+   "url": "https://www.rfc-editor.org/rfc/rfc3550",
+   "kind": "reference",
+   "note": "RTP 고정 헤더 12바이트"
+  },
+  {
+   "n": 43,
+   "title": "RFC 3261 · SIP: Session Initiation Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc3261",
+   "kind": "reference"
+  },
+  {
+   "n": 44,
+   "title": "RFC 8216 · HTTP Live Streaming",
+   "url": "https://www.rfc-editor.org/rfc/rfc8216",
+   "kind": "reference"
+  },
+  {
+   "n": 45,
+   "title": "RFC 3376 · Internet Group Management Protocol, Version 3",
+   "url": "https://www.rfc-editor.org/rfc/rfc3376",
+   "kind": "reference"
+  },
+  {
+   "n": 46,
+   "title": "RFC 7426 · Software-Defined Networking (SDN): Layers and Architecture Terminology",
+   "url": "https://www.rfc-editor.org/rfc/rfc7426",
+   "kind": "reference"
+  },
+  {
+   "n": 47,
+   "title": "ETSI White Paper No. 53 · In the Light of Ten Years from the NFV Introductory White Paper",
+   "url": "https://www.etsi.org/images/files/ETSIWhitePapers/ETSI-WP-53-In-the-Light-of-Ten-ears-from-the-NFV-Introductory-Whitepaper.pdf",
+   "kind": "reference",
+   "date": "2023-02",
+   "note": "2012년 통신사 NFV 백서 이후 10년 정리"
+  },
+  {
+   "n": 48,
+   "title": "Open Networking Foundation · Software-Defined Networking (SDN) Definition",
+   "url": "https://opennetworking.org/sdn-definition/",
+   "kind": "reference"
+  },
+  {
+   "n": 49,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 50,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 51,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 52,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "레드먼드 사업장 주소 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 53,
+   "title": "Network Programmability and Automation, 2nd Edition (O'Reilly)",
+   "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/",
+   "kind": "reference",
+   "date": "2023",
+   "note": "Linux·Python·API 로 망 자동화"
+  },
+  {
+   "n": 54,
+   "title": "GNU Bash Reference Manual",
+   "url": "https://www.gnu.org/software/bash/manual/",
+   "kind": "reference"
+  },
+  {
+   "n": 55,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference",
+   "note": "시계열 지표 수집·질의·경보"
+  },
+  {
+   "n": 56,
+   "title": "Google SRE Workbook · Implementing SLOs",
+   "url": "https://sre.google/workbook/implementing-slos/",
+   "kind": "reference",
+   "note": "SLO 와 오류 예산"
+  },
+  {
+   "n": 57,
+   "title": "RFC 9293 · Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "kind": "reference",
+   "date": "2022-08"
+  }
+ ],
+ "caveat": "Starlink 망 운영 팀이 직접 쓴 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 NOC·같은 프로그램의 다른 공고, SpaceX 의 ITU 발표·지연 문서·지원 문서·메시 설치 안내서·투자설명서, PeeringDB 기록입니다. 장애 대응·경보·당직·출시 점검은 구글 SRE 책으로, 가입자 관리는 유럽 통신사들의 공개 BNG 요구 문서로, 네트워크 기술은 IETF·IEEE 표준으로 '보통 이런 것'을 보였습니다 — Starlink 가 같은 장비·절차를 쓰는지는 확인하지 않았습니다. 같은 이름의 팰로앨토 공고 풀이가 따로 있습니다(업무·우대 목록이 다르다). 예시 코드의 숫자·장비 이름은 모두 가짜입니다.",
+ "resources": [
+  {
+   "id": "itu-deck",
+   "title": "Starlink Performance & Reliability (ITU 워크숍 발표)",
+   "by": "SpaceX · 2025-12-04",
+   "kind": "doc",
+   "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20251204/Documents/David%20Goldman.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 직접 낸 품질 지표(15초마다 측정, 중앙 지연, 가동률). '고객 경험을 지킨다' 업무 줄의 기준 숫자를 회사 말로 본다."
+  },
+  {
+   "id": "starlink-latency",
+   "title": "Improving Starlink's Latency",
+   "by": "Starlink · 2024",
+   "kind": "doc",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "단말 → 위성 → 게이트웨이 → PoP 구간을 회사가 직접 설명한 문서. '감시·경보·분류' 업무 줄에서 경보를 구간별로 나누는 지도."
+  },
+  {
+   "id": "peeringdb-starlink",
+   "title": "PeeringDB · SpaceX Starlink (AS14593)",
+   "by": "PeeringDB",
+   "kind": "doc",
+   "url": "https://www.peeringdb.com/net/18747",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Starlink 가 연결한 IX·데이터센터 목록. 라우팅(BGP) 우대 줄의 경보가 어디서 오는지 실제 목록으로 본다."
+  },
+  {
+   "id": "starlink-ipv6",
+   "title": "Starlink 지원 문서 — IPv6·공인 IP",
+   "by": "Starlink",
+   "kind": "doc",
+   "url": "https://starlink.com/support/article/1192f3ef-2a17-31d9-261a-a59d215629f4",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "가입자가 받는 주소(DHCPv4 + IPv6 /56, 기본 CGNAT). 인터넷 서비스·소비자 기기 우대 줄의 첫 번째 확인 거리."
+  },
+  {
+   "id": "starlink-mesh",
+   "title": "Starlink Mesh Install Guide",
+   "by": "Starlink",
+   "kind": "doc",
+   "url": "https://starlink.com/public-files/Starlink_Mesh_Installation_Guide.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 고객에게 주는 메시 공유기 배치 안내. '가정 WiFi 설계·원격 진단' 우대 줄에서 고객에게 무엇을 안내하는지 그대로 본다."
+  },
+  {
+   "id": "net-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754029945",
+   "lang": "ko",
+   "level": "입문",
+   "why": "주소·스위치·라우터·DNS·DHCP 를 실무 눈높이로 설명하는 한국어 책(저자 고재성). 통신사·가정 망 우대 목록과 '현대 네트워크 프로토콜' 자격 줄의 바탕."
+  },
+  {
+   "id": "huni-cisco",
+   "title": "후니의 쉽게 쓴 시스코 네트워킹",
+   "by": "진강훈 · 성안당",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%9B%84%EB%8B%88%EC%9D%98%20%EC%89%BD%EA%B2%8C%20%EC%93%B4%20%EC%8B%9C%EC%8A%A4%EC%BD%94%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9",
+   "lang": "ko",
+   "level": "입문",
+   "why": "VLAN·라우팅을 장비 명령과 함께 설명하는 한국어 입문서. 스위칭 우대 줄과 CCNA 준비에 쓴다."
+  },
+  {
+   "id": "sre-incident",
+   "title": "Site Reliability Engineering — Managing Incidents",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사건 지휘·운영·연락 역할과 선언 기준. '장애 대응 절차를 빠르고 질서 있게' 업무 줄의 기본 틀."
+  },
+  {
+   "id": "sre-oncall",
+   "title": "Site Reliability Engineering — Being On-Call",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "당직 부담 나누기와 인계. 당직 순번 자격 줄을 준비한다."
+  },
+  {
+   "id": "sre-postmortem",
+   "title": "Site Reliability Engineering — Postmortem Culture",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "비난 없는 사후 검토 쓰는 법. 장애 대응·주인의식·문서화 줄에서 재발 방지를 남기는 형식."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Site Reliability Engineering — Monitoring Distributed Systems",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "네 신호와 '사람이 움직일 가치가 있는 경보만'. 감시·경보·분류 업무 줄의 기준."
+  },
+  {
+   "id": "sre-toil",
+   "title": "Site Reliability Engineering — Eliminating Toil",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "어떤 반복 일을 먼저 자동화할지 고르는 기준. '절차와 도구를 키운다'·'과제와 로드맵' 업무 줄을 위해."
+  },
+  {
+   "id": "sre-launch",
+   "title": "Site Reliability Engineering — Launch Coordination Checklist",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/launch-checklist/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "출시 전에 운영 쪽이 묻는 질문 목록(고장 상정·감시·단계적 배포). '운영을 위한 설계' 업무 줄에서 개발팀에 무엇을 요구할지 정리한다."
+  },
+  {
+   "id": "prom-docs",
+   "title": "Prometheus 문서",
+   "by": "Prometheus Authors",
+   "kind": "doc",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "지표 수집·질의·경보 규칙. 감시·경보 업무 줄을 직접 실습하기 위해."
+  },
+  {
+   "id": "uptime-mops",
+   "title": "Roundtable recap: MOPs, SOPs and EOPs",
+   "by": "Uptime Institute",
+   "kind": "doc",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "lang": "en",
+   "level": "입문",
+   "why": "작업·표준·비상 절차 문서의 쓰임. '이해관계자와 절차 개선'·'문서와 절차를 처음부터' 줄에 쓴다."
+  },
+  {
+   "id": "ccna",
+   "title": "Cisco CCNA 자격",
+   "by": "Cisco",
+   "kind": "doc",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "lang": "en",
+   "level": "입문",
+   "why": "공고가 이름을 든 자격. 라우팅·스위칭 우대 줄을 장비 실습으로 채운다."
+  },
+  {
+   "id": "jncia",
+   "title": "Juniper JNCIA-Junos 자격",
+   "by": "Juniper Networks",
+   "kind": "doc",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/junos/jncia-junos.html",
+   "lang": "en",
+   "level": "입문",
+   "why": "공고가 이름을 든 자격. 통신사망에서 많이 쓰는 Junos 장비 기초 — MPLS·BGP 쪽 우대 줄과 맞닿는다."
+  },
+  {
+   "id": "rfc4271",
+   "title": "RFC 4271 — A Border Gateway Protocol 4 (BGP-4)",
+   "by": "IETF · 2006",
+   "kind": "doc",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "BGP 세션 상태의 원본 정의. 라우팅·DDoS 우대 줄에서 경보를 정확히 읽는 기준."
+  },
+  {
+   "id": "tip-openbng",
+   "title": "Open BNG Technical Requirements v2.0",
+   "by": "Telecom Infra Project · 2021",
+   "kind": "doc",
+   "url": "https://cdn.mediavalet.com/usva/telecominfraproject/EErgeuMFokmdf8vAQ6vGLQ/wlRLanWTRkmDrnQ5YBuHrg/Original/TIP-Open-BNG-Technical-Requirements-v20-FINAL-GREEN-PUBLIC_ACCESS.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "유럽 통신사 다섯 곳이 쓴 BNG 요구 문서. '가입자 관리(BNG·RADIUS·QoS)' 우대 줄이 통신사에서 무슨 기능 묶음인지 목차만으로도 보인다."
+  },
+  {
+   "id": "rfc2865",
+   "title": "RFC 2865 — RADIUS",
+   "by": "IETF · 2000",
+   "kind": "doc",
+   "url": "https://www.rfc-editor.org/rfc/rfc2865",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "가입자 인증·과금 규약의 원본. 가입자 관리 우대 줄에서 '인증 실패'를 가를 때."
+  },
+  {
+   "id": "etsi-nfv",
+   "title": "ETSI White Paper No. 53 — In the Light of Ten Years from the NFV Introductory White Paper",
+   "by": "ETSI · 2023",
+   "kind": "doc",
+   "url": "https://www.etsi.org/images/files/ETSIWhitePapers/ETSI-WP-53-In-the-Light-of-Ten-ears-from-the-NFV-Introductory-Whitepaper.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "통신사들이 NFV 10년을 돌아본 백서. SDN/NFV 우대 줄에서 '장비 기능이 소프트웨어가 되면 운영이 어떻게 바뀌나'를 본다."
+  },
+  {
+   "id": "npa-book",
+   "title": "Network Programmability and Automation (2판)",
+   "by": "Matt Oswalt · Christian Adell · Scott S. Lowe · Jason Edelman · O'Reilly · 2023",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/",
+   "lang": "en",
+   "level": "실무",
+   "why": "Linux·Python·API 로 장비 상태를 모으고 반복 작업을 자동화하는 법. 'Python·SQL·Bash' 자격 줄과 '도구를 만들고 키운다' 업무 줄을 엔지니어 수준으로."
+  },
+  {
+   "id": "automate-boring",
+   "title": "Automate the Boring Stuff with Python",
+   "by": "Al Sweigart · No Starch Press",
+   "kind": "book",
+   "url": "https://automatetheboringstuff.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "파일·표·웹을 다루는 짧은 자동화 스크립트 모음(온라인 무료판). Python 자격 줄의 입문."
+  },
+  {
+   "id": "pg-tutorial",
+   "title": "PostgreSQL 공식 튜토리얼",
+   "by": "PostgreSQL Global Development Group",
+   "kind": "doc",
+   "url": "https://www.postgresql.org/docs/current/tutorial.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "select·group by·join·윈도 함수까지 짧게 실습. SQL 자격 줄과 사건 기록 세기 예시를 위해."
+  },
+  {
+   "id": "bash-manual",
+   "title": "GNU Bash Reference Manual",
+   "by": "Free Software Foundation",
+   "kind": "doc",
+   "url": "https://www.gnu.org/software/bash/manual/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "파이프·변수·반복문·종료 코드의 원본 설명. Bash 자격 줄을 위해."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Starlink 망 지도와 품질 숫자",
+   "time": "1주",
+   "goal": "단말 → 위성 → 지상국 → PoP → 인터넷 구간과, 회사가 내놓은 품질 숫자(지연·가동률)를 설명할 수 있다.",
+   "task": "지연 문서·ITU 발표를 읽고 PeeringDB 에서 Starlink IX 목록을 받아, 구간별 '이상 징후 → 먼저 볼 지표 → 넘길 팀' 표를 만든다.",
+   "resources": [
+    "starlink-latency",
+    "itu-deck",
+    "peeringdb-starlink"
+   ]
+  },
+  {
+   "title": "통신사·가정 망 기본기와 자격증",
+   "time": "6~8주",
+   "goal": "IPv4/IPv6·VLAN·QinQ·MPLS·BGP·OSPF·DNS·DHCP·NAT·CGNAT 를 설명하고 CCNA 나 JNCIA 를 딴다.",
+   "task": "가상 라우터 3대로 OSPF 와 BGP 세션을 세우고 일부러 끊었다 살리며 상태 변화를 기록한다. 가정용 IPv6 /56 을 손님·IoT·본 망 /64 로 나눈 주소 계획표와, CGNAT 뒤 NAS 원격 접속 방법 세 가지를 비교한 한 장을 쓴다.",
+   "resources": [
+    "net-ko",
+    "huni-cisco",
+    "ccna",
+    "jncia",
+    "rfc4271",
+    "starlink-ipv6"
+   ]
+  },
+  {
+   "title": "가입자 관리와 고객 기기",
+   "time": "2주",
+   "goal": "BNG·RADIUS·QoS 가 가입자 한 명에게 무엇을 하는지, 고객 신고를 인증·정책·혼잡·집 안 WiFi 중 어디로 가를지 말할 수 있다.",
+   "task": "가짜 고객 신고 10건(속도 안 나옴·카메라 원격 안 됨·특정 방만 느림 등)을 만들어 '확인 순서 → 판단 → 넘길 곳' 판정표를 쓴다. 메시 설치 안내서대로 내 집 평면도에 공유기 자리를 그린다.",
+   "resources": [
+    "tip-openbng",
+    "rfc2865",
+    "starlink-mesh"
+   ]
+  },
+  {
+   "title": "감시·경보와 운영을 위한 설계",
+   "time": "2~3주",
+   "goal": "지표를 그리고 사람이 움직일 가치가 있는 경보만 울리게 만들며, 새 기능에 운영 쪽 요구를 점검표로 낼 수 있다.",
+   "task": "Docker 로 Prometheus 를 띄우고 파이썬으로 가짜 PoP 지연·BGP 세션 상태를 내보낸다. '지연 15분간 평소 2배' 경보에 런북 한 장을 붙이고, 가상의 '게이트웨이 소프트웨어 새 버전'에 대해 출시 점검표 질문 10개를 쓴다.",
+   "resources": [
+    "prom-docs",
+    "sre-monitoring",
+    "sre-launch",
+    "etsi-nfv"
+   ]
+  },
+  {
+   "title": "사건 대응·자동화·과제 굴리기",
+   "time": "2주",
+   "goal": "가짜 장애에서 사건을 열고 시각표·사후 검토를 쓰고, 사건 기록을 SQL 로 세어 다음 자동화 과제를 숫자로 고를 수 있다.",
+   "task": "가짜 사건 20건을 SQLite 에 넣고 원인별 건수·분을 세어 1순위 과제를 고른다. 그 과제의 목표 숫자·단계·범위 축소 계획을 한 장으로 쓰고, 사건 하나는 시각표와 비난 없는 사후 검토로 남긴다.",
+   "resources": [
+    "sre-incident",
+    "sre-postmortem",
+    "sre-toil",
+    "sre-oncall",
+    "pg-tutorial",
+    "automate-boring",
+    "bash-manual",
+    "npa-book",
+    "uptime-mops"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 L1 $105,000~$122,500 · L2 $120,000~$150,000**(레드먼드)이 적혀 있다 — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "이 공고 Level 1 기본급",
+    "value": "$105,000~$122,500",
+    "amount": 14438,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 하한, 1달러 1,375원 가정 [1]"
+   },
+   {
+    "label": "이 공고 Level 2 기본급",
+    "value": "$120,000~$150,000",
+    "amount": 16500,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 둘째 단계. 막대는 하한 [1]"
+   },
+   {
+    "label": "같은 이름 팰로앨토 공고 (SpaceXSI/Starlink)",
+    "value": "$127,000~$152,000",
+    "amount": 17463,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "데이터센터 망까지 맡는 자리, 단계 구분 없음. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 회사 Network Operations Engineer (Starlink Mobile)",
+    "value": "L1 $105,000~$145,000",
+    "amount": 14438,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "레드먼드, 운영 데이터·자동화 자리. 막대는 하한 [4]"
+   }
+  ],
+  "how": "기본급만 적혀 있고 회사 주식·장기 현금 보상·재량 보너스는 '대상이 될 수 있다'고만 적었다 [1]. Level 1 과 2 의 범위가 겹쳐 있어 경력에 따라 어느 단계로 들어가는지가 기본급을 가른다 {추론}. 원화 막대는 미국 세금·생활비를 빼지 않은 값이다 {추론}. 회사 평균 급여 공시는 찾지 못해 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주·연방 법에 따라 유급 병가를 적립"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 일부 지점 ↔ 레드먼드 사무실 왕복 셔틀, 월~금"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단(2026-12 수집)을 옮겼다 [1]. 금액·회사 부담 비율은 적혀 있지 않다. 셔틀은 평일만이라 주말 당직에는 해당하지 않을 수 있다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Starlink)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [52]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀이 그 주소에 있는지는 확인하지 않았다 {추론}."
+ }
+}
