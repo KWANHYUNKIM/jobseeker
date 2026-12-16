@@ -1,0 +1,474 @@
+{
+  "id": "spacex-silicon-dsp-systems-engineer",
+  "company": "SpaceX",
+  "role": "Sr. DSP 시스템 엔지니어",
+  "team": "Starlink · Silicon Engineering",
+  "jobs": ["ats-greenhouse:spacex:8703186002"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "Starlink 위성·지상 장비에 들어갈 **자체 칩(ASIC)** 의 신호 처리 — 빔포밍(여러 안테나로 전파 방향 맞추기)·모뎀·센서 데이터 처리 — 알고리즘을 정하고, 수학 모델로 검증한 뒤, 칩 설계자에게 '정답 벡터'로 넘깁니다.[1]",
+    "env": "칩 설계·검증·펌웨어·RF/안테나 엔지니어와 한 조직에서 일하고, 칩이 나오면 첫 가동(bring-up)과 궤도 시연까지 따라갑니다.[1] 위성이 휴대폰과 직접 통화하는 Direct to Cell 도 이 회사가 **자체 실리콘과 위상 배열**로 만들었다고 밝혔습니다.[6]",
+    "oneline": "논문 속 통신 수식을 **비트 하나까지 맞는 칩 사양**으로 바꾸는 사람. 코드보다 수학·시뮬레이션·고정소수점이 중심이고, 경력 5년 이상의 시니어 자리입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Drive program-level decisions on sensor firmware, software, and AI-driven architecture for large-scale RF sensing and satellite broadband systems",
+      "short": "RF 감지·위성 인터넷 칩의 펌웨어·소프트웨어·AI 구조를 사업(프로그램) 단위로 정하는 일.",
+      "why": "공고는 이 팀이 우주와 지상 인프라에 깔릴 차세대 ASIC 을 만든다고 적습니다.[1] 칩은 한 번 찍으면 고치기 어려워서, 무엇을 하드웨어로 굳히고 무엇을 펌웨어·소프트웨어에 남길지 먼저 정해야 합니다 {추론}. 같은 회사 Starshield DSP 공고도 첫 줄이 똑같이 '펌웨어·소프트웨어 설계의 프로그램 수준 결정'입니다.[2]",
+      "actually": {
+        "intro": "공개된 회사 자료와 같은 조직 공고로 보면 결정은 대체로 이런 갈림길입니다 {추론}.",
+        "items": [
+          "**하드웨어 vs 펌웨어** — FFT·빔포밍 곱셈처럼 매 샘플 도는 계산은 칩 회로로, 드물게 바뀌는 보정·제어는 펌웨어로 나눈다.",
+          "**비트 폭 예산** — 데이터 경로를 몇 비트로 할지가 칩 면적·전력과 성능을 같이 정한다(아래 업무③ 예제).[12]",
+          "**AI 를 어디에** — 채널 추정·간섭 제거를 신경망으로 바꾸는 연구가 있다(물리층 딥러닝).[27] 이 공고가 'AI-driven architecture' 를 첫 줄에 넣은 까닭이 이쪽으로 보인다 {추론}.",
+          "**RF 감지(sensing)** — 통신 칩이 받은 전파로 주변을 재는 기능까지 같은 칩에 넣을지. Starshield 는 저궤도 '확산형 감지'를 목표로 적었다.[2]",
+          "**재사용 범위** — 위성·사용자 단말·지상국이 같은 칩 블록을 나눠 쓸지 {추론}."
+        ]
+      },
+      "how_far": "'Drive' 는 시니어에게 결정을 맡긴다는 뜻입니다. 혼자 정하지는 않고 ASIC·펌웨어·시스템 팀과 숫자(성능·면적·전력·일정)로 설득해 정합니다 {추론}. 최소한 **결정마다 근거가 된 시뮬레이션 결과를 문서로** 남길 수 있어야 합니다.",
+      "refs": [1, 2, 12, 27],
+      "study": ["oshea-dl-phy", "spacex-dtc"]
+    },
+    {
+      "section": "task",
+      "quote": "Research and develop novel solutions incorporating advanced digital beamforming, massive MIMO, and direct-to-device technology for on-orbit and ground-based applications",
+      "short": "디지털 빔포밍·대규모 MIMO·휴대폰 직접 연결(D2D) 기술을 위성·지상용으로 새로 연구한다.",
+      "why": "Starlink 는 위성과 단말 모두 위상 배열 안테나로 빔을 전자식으로 돌립니다.[10] Direct to Cell 위성은 이득이 작은 휴대폰 안테나를 상대하려고 2.7m × 2.3m 크기의 큰 배열과 자체 실리콘을 실었다고 회사가 밝혔습니다.[6] 휴대폰 모뎀에 Starlink 연결을 넣으려 칩 회사들과 일한다는 보도도 있습니다.[7]",
+      "actually": {
+        "items": [
+          "**디지털 빔포밍** — 안테나 소자마다 받은 신호에 복소수 가중치(위상·크기)를 곱해 더한다. 원하는 방향은 더해지고 다른 방향은 상쇄된다.[14][15]",
+          "**대규모 MIMO** — 안테나를 수십~수백 개 써서 같은 주파수로 여러 사용자에게 동시에 다른 빔을 쏜다.[16]",
+          "**D2D(direct-to-device)** — 위성이 별도 단말 없이 일반 휴대폰과 바로 붙는 것. 3GPP 는 이를 비지상 네트워크(NTN)로 표준화했다.[17]",
+          "**위성이라 생기는 문제** — 위성이 빠르게 지나가서 도플러(주파수 밀림)와 지연이 크고 빔을 계속 넘겨줘야 한다. 회사 소식지가 이를 난제로 꼽았다.[6]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "소자 16개로 20도 쪽 빔 만들기",
+          "body": "반 파장 간격 소자 16개에 20도용 위상을 맞추면 그 방향은 16배(12 dB) 세지고 다른 방향은 크게 줄어듭니다. 직접 돌린 결과입니다.",
+          "lang": "python",
+          "code": "import numpy as np\nN, d = 16, 0.5\nn = np.arange(N)\ndef steer(deg): return np.exp(1j*2*np.pi*d*n*np.sin(np.radians(deg)))\nw = steer(20) / N\nfor ang in (20, 0, -30):\n    g = abs(np.vdot(w, steer(ang)))**2 * N\n    print(f\"{ang:>4}도 배열 이득 {10*np.log10(g):6.1f} dB\")\n# 출력\n#   20도 배열 이득   12.0 dB\n#    0도 배열 이득   -8.9 dB\n#  -30도 배열 이득  -14.4 dB"
+        }
+      ],
+      "how_far": "연구(research)라고 적었지만 논문이 목표는 아닙니다. 새 방법이 **칩에 넣을 만큼 이득이 있나**를 시뮬레이션으로 보이고, 들어간다면 사양까지 쓰는 데서 끝납니다 {추론}.",
+      "refs": [6, 7, 10, 14, 15, 16, 17],
+      "study": ["adi-phased", "mathworks-bf", "massive-mimo-book", "spacex-dtc"]
+    },
+    {
+      "section": "task",
+      "quote": "Design, model, and test algorithms for system-level and link-level performance, including floating-point/fixed-point simulations of modem, beamforming, and sensor data processing",
+      "short": "모뎀·빔포밍 알고리즘을 실수(부동소수점)로 먼저, 칩과 같은 고정소수점으로 다시 시뮬레이션한다.",
+      "why": "칩 회로는 보통 소수점 위치가 고정된 정수(고정소수점)로 계산합니다.[12] 비트를 줄이면 면적·전력이 줄지만 반올림 오차가 커집니다. 그래서 '이상적인 실수 모델'과 '칩과 똑같은 비트 모델'을 둘 다 만들어 차이를 잽니다.[13]",
+      "actually": {
+        "items": [
+          "**링크 수준(link-level)** — 송신 → 채널 → 수신 한 줄을 샘플 단위로 흉내 내 비트 오류율(BER)을 잰다.",
+          "**시스템 수준(system-level)** — 위성 여러 대·사용자 수천 명·빔 배치를 놓고 전체 용량을 잰다 {추론}.",
+          "**부동 → 고정 변환** — 블록마다 정수부·소수부 비트를 정하고, 넘침(overflow)·반올림 규칙을 정한다.[12][13]",
+          "**지표** — 신호 대 양자화 잡음비(SQNR), EVM(별자리 점이 이상 위치에서 얼마나 벗어났나)[30], BER."
+        ]
+      },
+      "examples": [
+        {
+          "title": "소수부 비트를 늘리면 오차가 얼마나 줄까",
+          "body": "같은 복소 신호를 소수부 7·11·15비트로 반올림했습니다. 비트 하나에 약 6 dB 씩 좋아집니다 — 몇 비트로 할지 정하는 근거가 이런 표입니다.",
+          "lang": "python",
+          "code": "import numpy as np\nrng = np.random.default_rng(0)\nx = (rng.standard_normal(10000) + 1j*rng.standard_normal(10000)) / 4\ndef q(v, frac):\n    s = 2.0**frac\n    return (np.round(v.real*s) + 1j*np.round(v.imag*s)) / s\nfor frac in (7, 11, 15):\n    e = x - q(x, frac)\n    print(f\"Q1.{frac:<2d} SQNR = {10*np.log10(np.mean(abs(x)**2)/np.mean(abs(e)**2)):5.1f} dB\")\n# 출력\n# Q1.7  SQNR =  40.8 dB\n# Q1.11 SQNR =  65.0 dB\n# Q1.15 SQNR =  89.0 dB"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "알고리즘이 칩이 되기까지(보통의 흐름) {추론}",
+          "steps": [
+            "아이디어 · 논문·표준에서 방법을 고른다",
+            "부동소수점 모델 · MATLAB/Python 으로 성능 상한을 본다",
+            "고정소수점 모델 · 칩과 같은 비트 폭으로 다시 만든다",
+            "비트 정확 벡터 · 입력·출력 정답 파일을 뽑는다",
+            "RTL 설계·검증 · ASIC 팀이 회로를 만들고 벡터와 맞춘다",
+            "실리콘 첫 가동 · 나온 칩이 모델과 같은지 본다"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "고정소수점 모델에서 끝나지 않습니다. 다음 줄처럼 그 모델로 **칩 검증용 정답 벡터**까지 뽑아야 합니다.[1]",
+      "refs": [1, 12, 13, 30],
+      "study": ["lyons-dsp", "mathworks-fixed", "pysdr"]
+    },
+    {
+      "section": "task",
+      "quote": "Work in close collaboration with ASIC/FPGA, RF/antenna, and software engineers to design, validate, and bring up silicon-based RF sensing and communication systems",
+      "short": "칩·FPGA·RF·안테나·소프트웨어 엔지니어 사이에서 '이 신호가 맞나'를 같이 확인하는 자리.",
+      "why": "공고는 시스템·펌웨어·아키텍처·설계·검증·제품·ASIC 구현 팀과 함께 일한다고 적습니다.[1] 같은 회사 RF Silicon Software 공고는 자체 RF 칩을 처음 켜고 하드웨어 루프·FPGA 에뮬레이터로 회귀 시험한다고 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**ASIC/FPGA** — 칩을 찍기 전 같은 회로를 FPGA 에 올려 미리 돌려 본다. DSP 엔지니어는 그 출력이 모델과 같은지 본다 {추론}.",
+          "**RF/안테나** — 아날로그 쪽이 만드는 잡음·비선형을 받아 모델에 넣는다(우대④).",
+          "**소프트웨어** — 칩 레지스터를 설정하고 결과를 읽어 오는 드라이버·시험 도구를 같이 쓴다.[3]",
+          "**DFT(시험 용이 설계)** — 같은 조직 DFT 공고는 스캔·BIST(칩 스스로 하는 시험)를 맡는다 — 양산 결함 시험은 그쪽 몫이다.[5]"
+        ]
+      },
+      "how_far": "회로를 직접 그리지는 않습니다. 다만 **RTL(회로 설계 코드) 시뮬레이션 결과와 내 모델이 왜 다른지** 함께 짚을 만큼은 하드웨어 흐름을 알아야 합니다(우대⑦) {추론}.",
+      "refs": [1, 3, 5],
+      "study": ["harris-ddca", "spacex-sw-test"]
+    },
+    {
+      "section": "task",
+      "quote": "Generate spacecraft/consumer equipment specifications, requirements, test procedures, and bit-/cycle-accurate vectors; support silicon bring-up, on-orbit demonstrations, and system validation",
+      "short": "위성·단말 사양서와 시험 절차, 칩이 맞혀야 할 비트·클럭 단위 정답 데이터를 만든다.",
+      "why": "칩 설계자는 '이 입력이면 몇 번째 클럭에 이 비트가 나와야 한다'는 정답이 있어야 회로를 검증할 수 있습니다 {추론}. 그 정답이 비트 정확(bit-accurate)·사이클 정확(cycle-accurate) 벡터이고, 공고는 이걸 이 자리의 일로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**비트 정확 벡터** — 고정소수점 모델의 입력·출력을 파일로 뽑는다. RTL 시뮬레이션 출력과 비트 하나라도 다르면 실패.",
+          "**사이클 정확 벡터** — 값뿐 아니라 '몇 클럭 뒤에' 나오는지까지 맞춘다(파이프라인 지연 포함) {추론}.",
+          "**자동 대조** — cocotb(파이썬으로 하드웨어 시험을 쓰는 도구)·Verilator(무료 시뮬레이터)로 벡터를 넣고 비교하는 시험을 CI 에 건다.[28][29]",
+          "**실리콘 첫 가동** — 칩이 오면 같은 벡터를 실제 칩에 넣어 본다.[3]",
+          "**궤도 시연** — 위성에 올라간 뒤 실제 링크로 성능을 잰다. Starshield DSP 공고도 '궤도 시연·시험'을 업무로 적었다.[2]"
+        ]
+      },
+      "how_far": "사양서는 영어로, 시험 절차는 '누가 해도 같은 결과'가 나오게 씁니다. 회사는 소프트웨어 시험 글에서 하드웨어를 넣은 시험대로 실제와 같게 돌려 본다고 설명했습니다.[11]",
+      "refs": [1, 2, 3, 11, 28, 29],
+      "study": ["cocotb", "verilator", "spacex-sw-test"]
+    },
+    {
+      "section": "task",
+      "quote": "Analyze overall system performance (including link budgets, impairments, and multi-access schemes) and implement system test plans under dynamic program needs",
+      "short": "링크 버짓(신호가 얼마나 남나)·왜곡·다중 접속 방식으로 전체 성능을 계산하고 시험 계획을 세운다.",
+      "why": "위성까지 수백 km 를 날아가면 신호가 엄청나게 약해집니다(자유 공간 손실).[19] 링크 버짓은 송신 세기·안테나 이득·손실·잡음을 더하고 빼서 수신 쪽에 신호가 얼마나 남는지 세는 장부입니다.[18]",
+      "actually": {
+        "items": [
+          "**링크 버짓** — 송신 EIRP − 경로 손실 + 수신 G/T − 볼츠만 상수 − 대역폭 = C/N(반송파 대 잡음비).[18]",
+          "**왜곡(impairments)** — 다중 경로·위상 잡음·페이딩·비선형이 C/N 을 몇 dB 깎는지 따로 셈한다(우대④).",
+          "**다중 접속** — 시간(TDMA)·코드(CDMA)·주파수(OFDMA)로 사용자를 나눈다. 어떤 걸 쓰냐에 따라 용량이 달라진다.[24]",
+          "**바뀌는 요구** — 'dynamic program needs' 는 일정·목표가 자주 바뀐다는 뜻. 시험 계획도 거기 맞춰 고친다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "12 GHz · 550 km 링크 버짓(가정 숫자)",
+          "body": "EIRP 40 dBW, 수신 G/T 10 dB/K, 대역폭 240 MHz 는 계산을 보이려고 넣은 **가정값**입니다(Starlink 실제 값 아님).",
+          "lang": "python",
+          "code": "import math\nf, dist = 12e9, 550e3\nfspl = 20*math.log10(dist) + 20*math.log10(f) - 147.55\neirp, gt, k = 40.0, 10.0, -228.6\nbw = 10*math.log10(240e6)\nprint(f\"FSPL {fspl:.1f} dB, C/N {eirp - fspl + gt - k - bw:.1f} dB\")\n# 출력\n# FSPL 168.8 dB, C/N 26.0 dB"
+        }
+      ],
+      "how_far": "스프레드시트 한 장으로 끝나는 계산이 아닙니다. 위성 고도·각도·날씨별로 돌리고, 실제 시험 결과와 다른 곳을 찾아 모델을 고치는 데까지 갑니다 {추론}.",
+      "refs": [18, 19, 24],
+      "study": ["tse-wireless", "pysdr"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in computer science, electrical/computer engineering, physics, math, or other STEM discipline",
+      "short": "컴퓨터·전기전자·물리·수학 등 이공계 학사. 전공보다 신호·확률·선형대수 기초가 중요하다.",
+      "why": "공고는 이공계 전공을 넓게 받습니다.[1] 일의 바탕이 푸리에 변환·확률·선형대수(행렬)라서 물리·수학 전공도 들어옵니다 {추론}.",
+      "how_far": "학사가 최소선이고, 석사는 우대사항 첫 줄에 따로 있습니다.[1]",
+      "refs": [1],
+      "study": ["lyons-dsp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years of experience in system-level modeling, digital signal processing, or RF/wireless system design",
+      "short": "시스템 모델링·DSP·무선 시스템 설계 중 하나로 5년 이상. 시니어(Level 3) 자리라서.",
+      "why": "같은 회사 Starshield DSP 공고는 1년 이상(학위 없으면 3년)에 Level 1~2 입니다.[2] 이 공고는 5년 이상에 Level 3 만 적었습니다.[1] 혼자 결정을 끌고 가야 하는 자리라 그렇습니다 {추론}.",
+      "how_far": "세 분야 중 하나면 됩니다('or'). 휴대폰 모뎀·기지국·레이더·위성 단말 회사의 알고리즘·시스템 경력이 바로 들어맞습니다 {추론}.",
+      "refs": [1, 2],
+      "study": ["tse-wireless", "massive-mimo-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work extended hours and weekends as needed to support critical project and mission milestones",
+      "short": "칩 첫 가동·발사 같은 중요한 고비엔 야근·주말 근무가 있다는 뜻.",
+      "why": "SpaceX 공고 대부분에 같은 문장이 붙습니다.[1][2] 칩이 실험실에 처음 도착하거나 위성이 올라간 직후처럼 날짜가 정해진 일이 있기 때문입니다 {추론}.",
+      "how_far": "늘 그렇다는 뜻은 아니고 'as needed' 입니다.[1] 다만 지원 전에 받아들일 수 있는지 스스로 정해야 하는 조건입니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만, 아니면 국무부 허가가 필요하다.",
+      "why": "우주·방산 기술은 미국 국제무기거래규정(ITAR)으로 외국인에게 넘기는 것을 '수출'로 봅니다.[31] 허가는 국무부 방산무역통제국(DDTC)이 냅니다.[32]",
+      "how_far": "한국 국적이면 영주권이 없는 한 사실상 지원이 어렵습니다 {추론}. 회사가 허가를 대신 받아 주는지는 공고에 없습니다.",
+      "refs": [31, 32]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "능력·자격으로만 뽑고 인종·성별·나이 등으로 차별하지 않는다는 법정 고지 문구.",
+      "why": "미국 연방 정부와 계약하는 회사는 평등 고용 의무를 지고, 공고에 이런 문장을 붙입니다.[33]",
+      "how_far": "지원자가 준비할 것은 없습니다. 기술 요건이 아니라 고지입니다.",
+      "refs": [33]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "보훈자·장애인 우대 계획을 보거나 면접 편의가 필요하면 회사 담당 메일로 요청하라는 안내.",
+      "why": "연방 계약자는 보훈자·장애인 적극 고용 계획을 두고, 요청하면 지원 과정에 맞는 편의를 줘야 합니다.[33]",
+      "how_far": "필요한 사람만 쓰면 됩니다. 기술 요건이 아닙니다.",
+      "refs": [33]
+    },
+    {
+      "section": "preference",
+      "quote": "Master’s degree in electrical engineering with emphasis in communication systems, digital signal processing, or related fields",
+      "short": "통신·DSP 전공 전기공학 석사면 유리하다. 대학원에서 배우는 수학이 그대로 일이라서.",
+      "why": "업무가 빔포밍·대규모 MIMO·채널 모델링처럼 대학원 통신 과목의 주제와 겹칩니다.[1][16] 대표 교재가 대학원 강의 노트에서 나왔습니다.[38]",
+      "how_far": "필수는 아닙니다. 석사가 없으면 5년 경력 안에 같은 깊이(채널 모델·검파 이론)를 일로 보였는지가 대신합니다 {추론}.",
+      "refs": [1, 16, 38],
+      "study": ["tse-wireless", "massive-mimo-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with AI-driven architecture, advanced digital beamforming, massive MIMO, and direct-to-device technologies",
+      "short": "AI 기반 구조·디지털 빔포밍·대규모 MIMO·휴대폰 직결(D2D)을 실제로 해 봤으면 좋다.",
+      "why": "업무①②의 낱말을 그대로 우대사항에 옮겼습니다.[1] Direct to Cell 은 회사가 이미 서비스 중인 사업입니다.[6]",
+      "actually": {
+        "items": [
+          "**AI 기반** — 송수신기를 신경망 하나로 함께 학습시키는 '오토인코더' 방식이 대표 연구다.[27]",
+          "**빔포밍** — 고정 가중치(조향)와 간섭을 피하는 적응형(MVDR 등)을 구분해 설명할 수 있어야 한다.[15]",
+          "**대규모 MIMO** — 채널 추정·파일럿 오염·사용자 묶기 같은 실제 문제를 안다.[16]",
+          "**D2D** — 3GPP NTN(위성용 5G) 표준의 도플러·지연 보정 방식을 안다.[17]"
+        ]
+      },
+      "how_far": "넷 다 할 필요는 없습니다. 하나를 **제품에 넣어 본 경험**이 넷을 책으로 아는 것보다 강합니다 {추론}.",
+      "refs": [1, 6, 15, 16, 17, 27],
+      "study": ["mathworks-bf", "massive-mimo-book", "oshea-dl-phy", "ntn-3gpp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Professional experience working on RF sensors or wireless modems",
+      "short": "레이더 같은 RF 센서나 무선 모뎀(휴대폰·Wi-Fi 칩)을 일로 만들어 본 경험.",
+      "why": "이 팀의 칩은 통신과 RF 감지를 같이 다룹니다.[1] Starlink 단말 칩은 ST 와 10년 가까이 함께 설계해 50억 개 이상 출하됐다고 보도됐습니다 — 소비자 기기 양산 규모입니다.[8][9]",
+      "how_far": "'Professional' 이라 학교 과제보다 제품 경력을 봅니다.[1] 모뎀이면 동기화·채널 추정·등화·복조 중 맡았던 블록을 숫자로 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 8, 9],
+      "study": ["pysdr", "lyons-dsp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience modeling RF and channel impairments (multipath, phase noise, group delay, fading, nonlinear distortion) and building system-level simulators",
+      "short": "다중 경로·위상 잡음·군지연·페이딩·비선형 왜곡을 시뮬레이터에 넣어 본 경험.",
+      "why": "실제 칩과 전파는 이상적이지 않습니다. 이 왜곡들을 모델에 넣어야 시뮬레이션 성능이 실험실 성능과 맞습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**다중 경로(multipath)** — 같은 신호가 여러 길로 늦게 도착해 겹친다.[40]",
+          "**위상 잡음(phase noise)** — 발진기(클럭 원천)가 흔들려 별자리 점이 돌아간다.[21]",
+          "**군지연(group delay)** — 주파수마다 지연이 달라 넓은 대역 신호가 퍼진다.[23]",
+          "**페이딩(fading)** — 움직임·다중 경로로 신호 세기가 시간에 따라 출렁인다.[22]",
+          "**비선형 왜곡** — 증폭기가 포화되며 옆 대역으로 신호가 샌다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "OFDM 은 다중 경로를 한 번의 나눗셈으로 푼다",
+          "body": "경로 3개 채널을 지나면 EVM 이 54% 로 망가지지만, 순환 접두어(CP)를 붙인 OFDM 은 부반송파마다 채널값으로 나누기만 하면 복구됩니다.[20] 직접 돌린 결과입니다.",
+          "lang": "python",
+          "code": "import numpy as np\nrng = np.random.default_rng(1)\nN, cp = 64, 16\nbits = rng.integers(0, 2, (N, 2))\nX = ((1-2*bits[:,0]) + 1j*(1-2*bits[:,1]))/np.sqrt(2)\nx = np.fft.ifft(X); tx = np.r_[x[-cp:], x]\nh = np.array([1, 0, 0, 0.5j, 0, 0.2])\nrx = np.convolve(tx, h)[:len(tx)]\nY = np.fft.fft(rx[cp:cp+N]); H = np.fft.fft(h, N)\nprint(\"등화 전 EVM %.1f%%\" % (100*np.sqrt(np.mean(abs(Y-X)**2))))\nprint(\"등화 후 EVM %.1e%%\" % (100*np.sqrt(np.mean(abs(Y/H-X)**2))))\n# 출력\n# 등화 전 EVM 53.9%\n# 등화 후 EVM 3.9e-14%"
+        },
+        {
+          "title": "위상 잡음이 EVM 을 얼마나 깎나",
+          "body": "QPSK 에 rms 1·3·6도 위상 흔들림을 넣었습니다. 1도 ≈ 1.8%, 6도 ≈ 10% — 각도(라디안)와 EVM 이 거의 비례합니다.",
+          "lang": "python",
+          "code": "import numpy as np\nrng = np.random.default_rng(2)\ns = ((1-2*rng.integers(0,2,20000)) + 1j*(1-2*rng.integers(0,2,20000)))/np.sqrt(2)\nfor rms_deg in (1, 3, 6):\n    r = s*np.exp(1j*np.radians(rms_deg)*rng.standard_normal(s.size))\n    print(f\"{rms_deg}도 rms → EVM {100*np.sqrt(np.mean(abs(r-s)**2)):.1f}%\")\n# 출력\n# 1도 rms → EVM 1.8%\n# 3도 rms → EVM 5.2%\n# 6도 rms → EVM 10.4%"
+        }
+      ],
+      "how_far": "다섯 가지를 각각 모델로 넣고 끌 수 있는 시뮬레이터를 직접 만들어 본 정도가 기대선입니다 {추론}.",
+      "refs": [20, 21, 22, 23, 40],
+      "study": ["pysdr", "tse-wireless"]
+    },
+    {
+      "section": "preference",
+      "quote": "Expertise in multiple access schemes (TDMA, CDMA, OFDMA), high-data-rate modem design/verification, and wireless standards (LTE, WiFi, etc.)",
+      "short": "TDMA·CDMA·OFDMA 다중 접속, 고속 모뎀 설계·검증, LTE·Wi-Fi 같은 표준을 깊게 안다.",
+      "why": "업무⑥의 '다중 접속 방식'과 이어집니다.[1] D2D 는 휴대폰 표준(LTE·5G)을 따라야 해서 표준 지식이 바로 쓰입니다.[6][17]",
+      "actually": {
+        "items": [
+          "**TDMA** — 시간 칸을 나눠 준다. **CDMA** — 사용자마다 다른 부호를 곱한다. **OFDMA** — 부반송파 묶음을 나눠 준다.[24]",
+          "**고속 모뎀** — 대역이 넓을수록 샘플 속도·병렬 처리가 커져 칩 구조가 바뀐다 {추론}.",
+          "**표준 읽기** — LTE·Wi-Fi 표준서의 물리층 장을 읽고 비트 단위로 구현해 봤나가 실무 기준이다 {추론}."
+        ]
+      },
+      "how_far": "'Expertise' 라 이름을 아는 정도가 아니라, 셋의 장단점을 위성 환경(긴 지연·도플러)에서 비교해 설명할 수 있어야 합니다 {추론}.",
+      "refs": [1, 6, 17, 24],
+      "study": ["tse-wireless", "ntn-3gpp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency in MATLAB, C/C++, and/or Python; experience with software-defined radios (e.g., GNU Radio)",
+      "short": "MATLAB·C/C++·Python 중 하나 이상 능숙, GNU Radio 같은 SDR(소프트웨어 무선) 경험.",
+      "why": "모델은 MATLAB·Python 으로, 빠른 시뮬레이터나 펌웨어는 C/C++ 로 씁니다 {추론}. SDR 은 라디오의 신호 처리를 소프트웨어로 하는 장비이고, GNU Radio 는 그걸 블록으로 짜는 무료 도구입니다.[25][41]",
+      "level": {
+        "basic": "NumPy/MATLAB 벡터 연산 · FFT · 필터 설계 함수 · 그래프",
+        "work": "고정소수점 툴박스 · C/C++ 로 빠른 시뮬레이터 · 단위 시험 · 벡터 파일 입출력",
+        "team": "모델 → 비트 정확 벡터 → RTL 대조까지 한 흐름으로 자동화 · SDR 로 실제 전파 송수신 시연"
+      },
+      "how_far": "'and/or' 라 셋 다는 아닙니다.[1] SDR 은 우대의 우대입니다 — 값싼 SDR 수신기와 무료 교재로 혼자 해 볼 수 있습니다.[26]",
+      "refs": [1, 25, 26, 41],
+      "study": ["pysdr", "gnuradio", "mathworks-fixed"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong understanding of link budgets, modem algorithms, hardware architectures, ASIC/FPGA development flows, and lab equipment",
+      "short": "링크 버짓·모뎀 알고리즘·하드웨어 구조·ASIC/FPGA 개발 흐름·실험실 장비를 잘 안다.",
+      "why": "알고리즘에서 칩, 칩에서 실험실까지 한 사람이 이어 볼 수 있어야 업무④⑤를 합니다.[1]",
+      "actually": {
+        "items": [
+          "**링크 버짓** — 업무⑥ 예제처럼 dB 덧셈 장부.[18]",
+          "**ASIC/FPGA 흐름** — RTL → 시뮬레이션 → 합성 → 타이밍 → (FPGA 시제품) → 테이프아웃(칩 제조 발주) {추론}.",
+          "**실험실 장비** — 스펙트럼 분석기(주파수별 세기)·신호 발생기·오실로스코프. 분해능 대역폭과 잡음 바닥을 맞바꾸는 감각이 필요하다.[39]"
+        ]
+      },
+      "how_far": "장비를 직접 다뤄 측정값과 모델을 비교해 본 경험이 있으면 됩니다. 칩 설계 도구를 직접 돌릴 필요는 없습니다 {추론}.",
+      "refs": [1, 18, 39],
+      "study": ["harris-ddca", "keysight-sa"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with Git, Atlassian tools (JIRA, Confluence, Bitbucket, Bamboo), and cross-functional collaboration",
+      "short": "Git·Jira·Confluence·Bitbucket·Bamboo(빌드 자동화)로 여러 팀과 일해 본 경험.",
+      "why": "모델·벡터·사양서를 여러 팀이 같이 쓰니 판(version) 관리와 문서 공유가 필수입니다 {추론}. Jira 는 일감 관리, Confluence 는 문서, Bitbucket 은 Git 저장소, Bamboo 는 빌드·시험 자동화 도구입니다.[36]",
+      "how_far": "모델 코드와 벡터를 Git 으로 관리하고 태그로 '칩에 넘긴 판'을 남길 줄 알면 충분합니다.[35]",
+      "refs": [35, 36],
+      "study": ["pro-git"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "통신 수식을 코드로 옮겨 숫자로 확인하는 게 즐거운 사람",
+      "자기 알고리즘이 실제 칩과 위성에 들어가는 걸 보고 싶은 사람[1]",
+      "회로 팀과 '왜 1비트가 다르냐'를 끝까지 파는 꼼꼼한 사람 {추론}",
+      "모뎀·레이더·위성 단말 쪽 5년 이상 경력자[1]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자가 아니면 문이 거의 닫혀 있다[1][31]",
+      "중요한 고비엔 야근·주말 근무가 명시돼 있다[1]",
+      "웹·앱 개발 경력은 거의 이어지지 않는다 — 신호 처리·통신 이론이 중심이다 {추론}",
+      "시니어 한 자리(Level 3)만 열려 있다[1]"
+    ]
+  },
+  "interview": [
+    { "q": "고정소수점 비트 폭을 어떻게 정했는지, 그 결정이 면적·성능에 준 영향을 숫자로 설명해 보세요.", "a": "업무③ 부동/고정소수점 시뮬레이션이 핵심 일이라서.[1][12]" },
+    { "q": "RTL 출력이 비트 정확 모델과 1비트 다를 때 어디부터 보겠어요?", "a": "업무⑤ 비트·사이클 정확 벡터와 실리콘 첫 가동.[1]" },
+    { "q": "저궤도 위성과 휴대폰 사이 링크 버짓을 대략 세워 보세요. 무엇이 가장 큰 손실인가요?", "a": "업무⑥ 링크 버짓과 Direct to Cell 의 큰 배열이 필요한 이유.[6][18][19]" },
+    { "q": "적응형 빔포밍과 고정 조향 빔포밍의 차이, 그리고 위성에서 각각 언제 쓰겠어요?", "a": "업무② 디지털 빔포밍.[15]" },
+    { "q": "위성이 빨리 움직일 때 OFDM 이 겪는 문제(도플러)를 어떻게 보정하나요?", "a": "D2D·NTN 의 핵심 난제.[6][17][20]" }
+  ],
+  "resources": [
+    { "id": "spacex-dtc", "title": "Starlink Direct to Cell first text update", "by": "Starlink · 2024", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://starlink.com/public-files/DIRECT_TO_CELL_FIRST_TEXT_UPDATE.pdf", "why": "회사가 직접 쓴 세 쪽 소식지. 자체 실리콘·큰 위상 배열이 왜 필요했는지 회사 말로 읽는다 — 업무② D2D 줄의 배경." },
+    { "id": "spacex-sw-test", "title": "Testing software so it's reliable enough for space", "by": "Stack Overflow Blog · 2021", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "why": "SpaceX 엔지니어들이 하드웨어를 넣은 시험대로 검증하는 방식을 설명한다 — 업무⑤ 시험 절차·검증의 회사 쪽 감." },
+    { "id": "lyons-dsp", "title": "Understanding Digital Signal Processing (3판)", "by": "Richard G. Lyons · Pearson · 2010", "kind": "book", "url": "https://www.pearson.com/en-us/subject-catalog/p/understanding-digital-signal-processing/P200000000400", "lang": "en", "free": false, "level": "실무", "why": "FFT·필터와 고정소수점·양자화 오차를 그림으로. 자격요건 'DSP' 와 업무③ 고정소수점 시뮬레이션의 바탕." },
+    { "id": "tse-wireless", "title": "Fundamentals of Wireless Communication", "by": "David Tse · Pramod Viswanath · Cambridge University Press · 2005", "kind": "book", "url": "https://web.stanford.edu/~dntse/wireless_book.html", "lang": "en", "free": true, "level": "심화", "why": "페이딩·다이버시티·OFDM·MIMO 를 대학원 수준으로. 우대 '석사'·'채널 왜곡 모델링'·'다중 접속' 줄을 한 권으로 채운다(저자 페이지에서 무료로 읽을 수 있다)." },
+    { "id": "massive-mimo-book", "title": "Massive MIMO Networks: Spectral, Energy, and Hardware Efficiency", "by": "Emil Björnson · Jakob Hoydis · Luca Sanguinetti · now publishers · 2017", "kind": "book", "url": "https://massivemimobook.com/", "lang": "en", "free": true, "level": "심화", "why": "대규모 MIMO 의 채널 추정·파일럿 오염·하드웨어 결함을 다룬다. 업무②·우대② '대규모 MIMO' 줄용, 저자 사이트에 무료 PDF 와 시뮬레이션 코드가 있다." },
+    { "id": "pysdr", "title": "PySDR: A Guide to SDR and DSP using Python", "by": "Marc Lichtman", "kind": "doc", "url": "https://pysdr.org/", "lang": "en", "free": true, "level": "입문", "why": "파이썬으로 IQ 샘플·필터·동기화·OFDM·빔포밍을 직접 돌려 보는 무료 교재. 우대 'Python·SDR' 와 업무③ 모델링의 첫걸음." },
+    { "id": "gnuradio", "title": "GNU Radio Wiki · Tutorials", "by": "GNU Radio 프로젝트", "kind": "doc", "url": "https://wiki.gnuradio.org/index.php/Tutorials", "lang": "en", "free": true, "level": "실무", "why": "우대 'GNU Radio 경험' 줄 그대로. 블록을 이어 송수신 흐름을 만드는 공식 튜토리얼." },
+    { "id": "mathworks-fixed", "title": "Fixed-Point Designer 문서", "by": "MathWorks", "kind": "doc", "url": "https://www.mathworks.com/help/fixedpoint/", "lang": "en", "free": true, "level": "실무", "why": "MATLAB 에서 부동소수점 모델을 고정소수점으로 바꾸고 범위·정밀도를 재는 공식 문서 — 업무③과 우대 'MATLAB'." },
+    { "id": "adi-phased", "title": "Phased Array Antenna Patterns (1~3부)", "by": "Analog Devices · Analog Dialogue", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html", "why": "빔 조향 위상·소자 간격·부엽을 그림과 식으로. 업무② 빔포밍을 교과서 전에 감 잡기." },
+    { "id": "mathworks-bf", "title": "Conventional and Adaptive Beamformers", "by": "MathWorks · Phased Array System Toolbox 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.mathworks.com/help/phased/ug/conventional-and-adaptive-beamformers.html", "why": "고정 조향과 적응형(MVDR 등) 빔포머를 코드로 비교한다 — 우대② '디지털 빔포밍'." },
+    { "id": "ntn-3gpp", "title": "Non-Terrestrial Networks (NTN) overview", "by": "3GPP", "kind": "doc", "url": "https://www.3gpp.org/technologies/ntn-overview", "lang": "en", "free": true, "level": "입문", "why": "위성이 휴대폰과 바로 붙는 5G 표준(NTN)의 공식 개요. 업무②·우대② D2D 와 우대 '무선 표준' 줄." },
+    { "id": "oshea-dl-phy", "title": "An Introduction to Deep Learning for the Physical Layer", "by": "Timothy O'Shea · Jakob Hoydis · arXiv 1702.00832 · 2017", "kind": "doc", "url": "https://arxiv.org/abs/1702.00832", "lang": "en", "free": true, "level": "심화", "why": "송수신기를 신경망으로 함께 학습시키는 대표 논문. 업무①·우대② 'AI 기반 구조'가 무엇을 가리킬 수 있는지 감을 준다." },
+    { "id": "harris-ddca", "title": "Digital Design and Computer Architecture, RISC-V Edition", "by": "Sarah Harris · David Harris · Morgan Kaufmann(Elsevier) · 2021", "kind": "book", "url": "https://www.elsevier.com/books/digital-design-and-computer-architecture-risc-v-edition/harris/978-0-12-820064-3", "lang": "en", "free": false, "level": "입문", "why": "논리 회로·타이밍·HDL 기초. 우대 'ASIC/FPGA 개발 흐름'과 업무④ 칩 팀과의 대화를 위한 바탕." },
+    { "id": "cocotb", "title": "cocotb 문서", "by": "cocotb 프로젝트", "kind": "doc", "url": "https://docs.cocotb.org/en/stable/", "lang": "en", "free": true, "level": "실무", "why": "파이썬으로 하드웨어 시험을 쓰는 도구. 업무⑤ 비트 정확 벡터를 RTL 에 넣어 자동 대조하는 법." },
+    { "id": "verilator", "title": "Verilator User's Guide", "by": "verilator.org", "kind": "doc", "url": "https://verilator.org/guide/latest/", "lang": "en", "free": true, "level": "실무", "why": "무료 RTL 시뮬레이터. cocotb 와 묶어 벡터 대조 시험을 내 컴퓨터에서 돌려 본다 — 업무⑤." },
+    { "id": "keysight-sa", "title": "Spectrum Analysis Basics (Application Note 150)", "by": "Keysight", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf", "why": "스펙트럼 분석기의 분해능 대역폭·잡음 바닥 — 우대 '실험실 장비' 줄." },
+    { "id": "pro-git", "title": "Pro Git (2판, 한국어)", "by": "Scott Chacon · Ben Straub", "kind": "book", "lang": "ko", "free": true, "level": "입문", "url": "https://git-scm.com/book/ko/v2", "why": "우대 'Git' — 브랜치·태그로 칩에 넘긴 모델·벡터 판을 남기는 법." }
+  ],
+  "study_path": [
+    {
+      "title": "신호 처리 바탕 다지기",
+      "time": "3~4주",
+      "goal": "FFT·필터·IQ 샘플·QPSK 를 파이썬으로 직접 만들고 EVM·BER 을 잴 수 있다.",
+      "task": "가상 비트로 QPSK 송신기 → 잡음 채널 → 수신기를 만들고, SNR 별 BER 곡선을 이론값과 겹쳐 그린다.",
+      "resources": ["lyons-dsp", "pysdr"]
+    },
+    {
+      "title": "채널 왜곡과 OFDM",
+      "time": "3~4주",
+      "goal": "다중 경로·페이딩·위상 잡음·도플러를 시뮬레이터에 켜고 끌 수 있고, OFDM 이 왜 다중 경로에 강한지 설명할 수 있다.",
+      "task": "위 시뮬레이터를 OFDM 으로 바꾸고 왜곡 다섯 가지를 옵션으로 넣어, 왜곡별로 EVM 이 몇 % 나빠지는지 표로 만든다.",
+      "resources": ["tse-wireless", "pysdr", "ntn-3gpp"]
+    },
+    {
+      "title": "빔포밍과 대규모 MIMO",
+      "time": "3~4주",
+      "goal": "고정 조향과 적응형 빔포머를 구현하고, 사용자 여럿을 동시에 나눠 보낼 때 용량이 어떻게 늘어나는지 숫자로 보인다.",
+      "task": "소자 64개 배열로 사용자 4명에게 빔을 나눠 쏘는 시뮬레이션을 만들고, 고정 조향과 MVDR 의 간섭 억제를 비교한다.",
+      "resources": ["adi-phased", "mathworks-bf", "massive-mimo-book", "spacex-dtc"]
+    },
+    {
+      "title": "고정소수점과 칩 검증 벡터",
+      "time": "2~3주",
+      "goal": "모델을 고정소수점으로 바꾸고 비트 정확 벡터를 뽑아 RTL 시뮬레이션과 자동 대조할 수 있다.",
+      "task": "FIR 필터 하나를 Q1.15 로 만들고 벡터 파일을 뽑은 뒤, 같은 필터를 Verilog 로 짜서 cocotb·Verilator 로 비트 단위 일치를 확인한다. 결과를 Git 태그로 남긴다.",
+      "resources": ["mathworks-fixed", "harris-ddca", "cocotb", "verilator", "pro-git"]
+    },
+    {
+      "title": "실제 전파로 확인",
+      "time": "2주",
+      "goal": "SDR 로 실제 신호를 받아 시뮬레이션과 측정이 어디서 다른지 설명할 수 있다.",
+      "task": "GNU Radio 로 FM 방송이나 ADS-B 를 받아 스펙트럼을 찍고, 내 모델에 넣은 잡음·왜곡과 실측을 나란히 비교하는 한 쪽 보고서를 쓴다.",
+      "resources": ["gnuradio", "keysight-sa", "spacex-sw-test"]
+    }
+  ],
+  "pay": {
+    "summary": "공고 기본급 **Level 3 연 $175,000~$280,000**(팔로알토) — 같은 회사 DSP·실리콘 자리 Level 1~2 보다 한 단계 위다",
+    "rows": [
+      { "label": "이 공고 · Level 3", "value": "연 $175,000 ~ $280,000", "amount": 24063, "basis": "공고 · 2026년", "note": "기본급. 수준과 금액은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]" },
+      { "label": "같은 회사 DSP Engineer (Starshield)", "value": "L1 $125,000~$160,000 · L2 $145,000~$195,000", "amount": 17188, "peer": true, "basis": "공고 · 2026년", "note": "호손, 경력 1년 이상. 인가 보유 시 10% 수당(연 최대 $20,000). 막대는 Level 1 하한 [2]" },
+      { "label": "같은 조직 Site Reliability Engineer (Silicon Engineering)", "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000", "amount": 17188, "peer": true, "basis": "공고 · 2026년", "note": "레드먼드, 칩 개발용 HPC 인프라. 막대는 Level 1 하한 [4]" },
+      { "label": "같은 회사 RF Silicon Software Engineer", "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000", "amount": 17188, "peer": true, "basis": "공고 · 2026년", "note": "레드먼드, RF 칩 첫 가동·드라이버. 막대는 Level 1 하한 [3]" }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다 — 그래서 숫자가 있습니다 [34]. 기본급 밖에 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않은 값입니다 {추론}. 회사 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+  },
+  "benefits": {
+    "items": [
+      { "name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다" },
+      { "name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다" },
+      { "name": "건강보험", "detail": "의료·안과·치과 보장" },
+      { "name": "퇴직연금", "detail": "401(k) 제도" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직" },
+      { "name": "병가", "detail": "회사 정책에 따라 법이 정한 기준 이상으로 유급 병가 적립" },
+      { "name": "그 밖", "detail": "여러 할인과 혜택" }
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단(2026-12 수집)을 옮겼다 [1]. 금액·조건의 세부는 공고에 없다."
+  },
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · Sr. DSP Systems Engineer (Silicon Engineering) (Palo Alto, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8703186002?gh_jid=8703186002", "kind": "posting", "date": "2026-12 수집", "note": "Starlink 차세대 ASIC, 업무 6·자격 2·우대 8, Level 3 $175,000~$280,000, 복리후생, ITAR" },
+    { "n": 2, "title": "SpaceX 채용 · DSP Engineer (Starshield) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8972562002", "kind": "posting", "date": "2026-12 수집", "note": "저궤도 확산형 감지, 소프트웨어/FPGA 모뎀, 궤도 시연, 경력 1년↑, Level 1~2, TS 인가" },
+    { "n": 3, "title": "SpaceX 채용 · RF Silicon Software Engineer (RFIC Engineering) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8856971002?gh_jid=8856971002", "kind": "posting", "date": "2026-12 수집", "note": "자체 RF 칩 첫 가동·드라이버, HIL·FPGA 에뮬레이터 회귀 시험, Level 1~2" },
+    { "n": 4, "title": "SpaceX 채용 · Site Reliability Engineer (Silicon Engineering) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8973113002?gh_jid=8973113002", "kind": "posting", "date": "2026-12-12 처음 수집", "note": "같은 실리콘 조직의 칩 개발용 HPC 인프라, Level 1~2" },
+    { "n": 5, "title": "SpaceX 채용 · Principal DFT Engineer (Silicon Engineering) (Austin, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8654614002?gh_jid=8654614002", "kind": "posting", "date": "2026-12 수집", "note": "같은 조직 — 스캔 삽입·BIST·ATPG" },
+    { "n": 6, "title": "Starlink · Direct to Cell first text update", "url": "https://starlink.com/public-files/DIRECT_TO_CELL_FIRST_TEXT_UPDATE.pdf", "kind": "company", "date": "2024", "note": "자체 실리콘·위상 배열(2.7m × 2.3m), 저이득 휴대폰 안테나, 도플러·핸드오버 난제, 레이저 백홀" },
+    { "n": 7, "title": "Bloomberg · SpaceX Is Working With Chip Makers for Starlink Cell Service", "url": "https://www.bloomberg.com/news/articles/2025-09-16/spacex-is-working-with-chip-makers-for-starlink-mobile-service", "kind": "news", "date": "2025-09-16", "note": "휴대폰 칩에 Starlink 연결을 넣으려 칩 회사들과 협력" },
+    { "n": 8, "title": "STMicroelectronics · How SpaceX brought internet access to more places (고객 사례)", "url": "https://www.st.com/content/st_com/en/about/customer-success-stories/how-spacex-brought-internet-access-to-remote-areas.html", "kind": "reference", "note": "단말 위상 배열에 ST BiCMOS, 약 10년 공동 설계" },
+    { "n": 9, "title": "The Star (Reuters) · STMicro has shipped 5 billion chips for Starlink in past decade", "url": "https://www.thestar.com.my/tech/tech-news/2025/12/15/stmicro-has-shipped-5-billion-chips-for-starlink-in-past-decade-that-could-double-by-2027", "kind": "news", "date": "2025-12-15", "note": "Starlink 단말용 RF 칩 50억 개 이상 출하" },
+    { "n": 10, "title": "Starlink · Technology", "url": "https://starlink.com/technology", "kind": "company", "note": "위성·단말의 위상 배열 안테나, 레이저 링크" },
+    { "n": 11, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05-11", "note": "SpaceX 엔지니어 인터뷰 — 하드웨어를 넣은 시험대 검증" },
+    { "n": 12, "title": "Wikipedia · Q (number format)", "url": "https://en.wikipedia.org/wiki/Q_(number_format)", "kind": "reference", "note": "고정소수점 표기 Qm.n" },
+    { "n": 13, "title": "MathWorks · Fixed-Point Designer 문서", "url": "https://www.mathworks.com/help/fixedpoint/", "kind": "reference", "note": "부동 → 고정소수점 변환, 범위·정밀도 분석" },
+    { "n": 14, "title": "Analog Devices · Phased Array Antenna Patterns (1부)", "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html", "kind": "reference", "note": "빔 조향 위상과 배열 패턴" },
+    { "n": 15, "title": "MathWorks · Conventional and Adaptive Beamformers", "url": "https://www.mathworks.com/help/phased/ug/conventional-and-adaptive-beamformers.html", "kind": "reference", "note": "고정 조향 vs 적응형(MVDR 등)" },
+    { "n": 16, "title": "Björnson · Hoydis · Sanguinetti · Massive MIMO Networks", "url": "https://massivemimobook.com/", "kind": "reference", "date": "2017", "note": "대규모 MIMO 교재(무료 PDF)" },
+    { "n": 17, "title": "3GPP · Non-Terrestrial Networks (NTN) overview", "url": "https://www.3gpp.org/technologies/ntn-overview", "kind": "reference", "note": "위성-휴대폰 직결 5G 표준화" },
+    { "n": 18, "title": "Wikipedia · Link budget", "url": "https://en.wikipedia.org/wiki/Link_budget", "kind": "reference" },
+    { "n": 19, "title": "Wikipedia · Free-space path loss", "url": "https://en.wikipedia.org/wiki/Free-space_path_loss", "kind": "reference" },
+    { "n": 20, "title": "Wikipedia · Orthogonal frequency-division multiplexing", "url": "https://en.wikipedia.org/wiki/Orthogonal_frequency-division_multiplexing", "kind": "reference", "note": "순환 접두어와 한 탭 등화" },
+    { "n": 21, "title": "Wikipedia · Phase noise", "url": "https://en.wikipedia.org/wiki/Phase_noise", "kind": "reference" },
+    { "n": 22, "title": "Wikipedia · Fading", "url": "https://en.wikipedia.org/wiki/Fading", "kind": "reference" },
+    { "n": 23, "title": "Wikipedia · Group delay and phase delay", "url": "https://en.wikipedia.org/wiki/Group_delay_and_phase_delay", "kind": "reference" },
+    { "n": 24, "title": "Wikipedia · Channel access method", "url": "https://en.wikipedia.org/wiki/Channel_access_method", "kind": "reference", "note": "TDMA·CDMA·OFDMA" },
+    { "n": 25, "title": "GNU Radio Wiki", "url": "https://wiki.gnuradio.org/index.php/Main_Page", "kind": "reference" },
+    { "n": 26, "title": "PySDR: A Guide to SDR and DSP using Python", "url": "https://pysdr.org/", "kind": "reference", "note": "무료 온라인 교재" },
+    { "n": 27, "title": "O'Shea · Hoydis · An Introduction to Deep Learning for the Physical Layer (arXiv 1702.00832)", "url": "https://arxiv.org/abs/1702.00832", "kind": "reference", "date": "2017" },
+    { "n": 28, "title": "cocotb 문서", "url": "https://docs.cocotb.org/en/stable/", "kind": "reference", "note": "파이썬 기반 하드웨어 검증" },
+    { "n": 29, "title": "Verilator User's Guide", "url": "https://verilator.org/guide/latest/", "kind": "reference" },
+    { "n": 30, "title": "Wikipedia · Error vector magnitude", "url": "https://en.wikipedia.org/wiki/Error_vector_magnitude", "kind": "reference" },
+    { "n": 31, "title": "eCFR · 22 CFR Subchapter M (ITAR)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M", "kind": "reference" },
+    { "n": 32, "title": "미국 국무부 DDTC(방산 무역 통제국)", "url": "https://www.pmddtc.state.gov/", "kind": "reference" },
+    { "n": 33, "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference" },
+    { "n": 34, "title": "California Labor Code § 432.3", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위 기재(2023-01-01 시행)" },
+    { "n": 35, "title": "Pro Git (한국어판)", "url": "https://git-scm.com/book/ko/v2", "kind": "reference" },
+    { "n": 36, "title": "Atlassian · Jira·Confluence·Bitbucket·Bamboo 제품 문서", "url": "https://support.atlassian.com/", "kind": "reference" },
+    { "n": 37, "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A #1", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026039276/spaceexplorationtechnologi.htm", "kind": "company", "date": "2026", "note": "증권 신고서 — 팔로알토는 xAI 인수 뒤 AI 사업 본부(장기 임차)로 적혀 있음, 거리 주소는 찾지 못함" },
+    { "n": 38, "title": "Tse · Viswanath · Fundamentals of Wireless Communication (저자 페이지)", "url": "https://web.stanford.edu/~dntse/wireless_book.html", "kind": "reference", "date": "2005" },
+    { "n": 39, "title": "Keysight · Spectrum Analysis Basics (Application Note 150)", "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf", "kind": "reference" },
+    { "n": 40, "title": "Wikipedia · Multipath propagation", "url": "https://en.wikipedia.org/wiki/Multipath_propagation", "kind": "reference" },
+    { "n": 41, "title": "Wikipedia · Software-defined radio", "url": "https://en.wikipedia.org/wiki/Software-defined_radio", "kind": "reference" }
+  ],
+  "caveat": "이 팀(Silicon Engineering)이 만드는 칩의 구조·비트 폭·알고리즘은 공개 자료가 없어, 회사 소식지·같은 조직 공고와 교과서·표준 문서로 '보통 이런 일'을 보였습니다. 공고 근무지는 팔로알토지만 SpaceX 팔로알토 사무실의 거리 주소는 공시·공개 기록에서 확인하지 못해 위치 칸을 비웠습니다 — 증권 신고서는 팔로알토를 AI 사업 본부로 적었을 뿐 주소를 밝히지 않습니다 [37]. 링크 버짓 예제의 송신 세기·G/T·대역폭은 가정값입니다."
+}
