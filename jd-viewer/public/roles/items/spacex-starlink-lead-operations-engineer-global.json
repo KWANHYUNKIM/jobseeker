@@ -1,0 +1,1002 @@
+{
+  "id": "spacex-starlink-lead-operations-engineer-global",
+  "company": "SpaceX",
+  "role": "운영 엔지니어 리드, 글로벌 — 스타링크",
+  "team": "Starlink Growth 팀 (글로벌 운영 엔지니어링)",
+  "jobs": [
+    "ats-greenhouse:spacex:8949032002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "스타링크 **가입자를 붙잡고(이탈 줄이기) 한 사람이 오래 내는 돈(생애 가치)을 늘리는** Growth 팀에서, 고객 경험·물류·회계·공급망에 걸친 운영 문제를 찾아 고치는 **운영 엔지니어 팀을 꾸리고 이끄는** 자리입니다.[1] 같은 팀의 일반·시니어 운영 엔지니어 공고가 이 사람이 이끌 팀원의 일을 보여 줍니다 — 셀프서비스를 넓히고, 문의 해결을 빠르게 하고, 데이터 추적 도구를 만듭니다.[2][3]",
+    "env": "레드먼드(워싱턴주) 근무이고 사이트 사이 출장이 최대 50%입니다.[1] 스타링크 가입자는 2026년 12월 1,360만 명으로 보도됐습니다[8] — 문의 한 종류를 1% 줄여도 건수가 큽니다.{추론} ITAR(미국 수출 통제 규정) 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][29]",
+    "oneline": "코드를 짜는 자리가 아니라 **운영 개선 팀의 리드**입니다. 개발자에게 닿는 곳은 우대사항의 **Python·SQL·R·JavaScript 로 분석·자동화·도구 만들기** — 팀원(일반 공고는 Excel·SQL·Python 2년 이상 필수[2])이 만드는 추적 도구와 지표 틀을 설계하고 검토하는 일입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Set strategic priorities, quarter roadmaps, and aggressive timelines for high-impact operational initiatives that improve Starlink’s customer experience, logistics, accounting, supply chain, and cross-functional operations.",
+      "short": "고객 경험·물류·회계·공급망 개선 과제 중 무엇을 먼저 할지 정하고, 분기 로드맵과 빠듯한 일정을 세우는 일.",
+      "why": "공고 소개 문단은 Growth 팀이 깊은 분석·사업 전략·운영 역량으로 고객 유지와 생애 가치를 키운다고 적었고, 이 자리가 그 운영 과제의 우선순위와 일정을 정한다고 했습니다.[1] 팀원 공고는 리더십과 함께 과제 우선순위·자원 배분을 정한다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**후보 모으기** — 문의 사유 파레토·이탈 사유·물류 지연에서 과제 후보를 뽑는다.[15]",
+          "**점수 매기기** — 영향(줄어들 문의·지킬 가입자)× 확신 ÷ 노력(사람-주)처럼 같은 잣대로 줄 세운다.{추론}",
+          "**자르기** — 분기 인력 예산을 넘는 것은 다음 분기로 넘기거나 범위를 줄인다. 시니어 공고는 '덜 중요한 일은 없앤다'고 적었다.[3]",
+          "**목표 숫자** — 분기마다 '무엇을 얼마나'를 적는다(OKR 같은 틀).[23]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "분기 로드맵 줄 세우기 — 영향×확신÷노력 (직접 돌린 출력)",
+          "body": "과제 이름·숫자는 모두 가상입니다. 16 사람-주 예산에서 점수 순으로 담으면 세 과제가 들어가고, 영향이 가장 큰 '배송 지연 알림'은 노력 10이라 이번 분기에서 빠집니다 — 범위를 쪼개 다시 올릴지가 리드의 판단입니다.",
+          "lang": "python",
+          "code": "items = [(\"self return label\", 40000, 0.8, 6), (\"auto refund dup charge\", 25000, 0.9, 3),\n         (\"delay alert\", 60000, 0.5, 10), (\"self address change\", 15000, 0.8, 2),\n         (\"new BI dashboard\", 8000, 0.6, 8)]\nbudget, used = 16, 0\nfor name, impact, conf, effort in sorted(items, key=lambda x: x[1]*x[2]/x[3], reverse=True):\n    take = used + effort <= budget\n    if take: used += effort\n    print(f\"{name:24s} score={impact*conf/effort:6.0f} effort={effort:2d} {'IN' if take else 'cut'}\")\nprint(\"used\", used, \"of\", budget, \"person-weeks\")\n# auto refund dup charge   score=  7500 effort= 3 IN\n# self address change      score=  6000 effort= 2 IN\n# self return label        score=  5333 effort= 6 IN\n# delay alert              score=  3000 effort=10 cut\n# new BI dashboard         score=   600 effort= 8 cut\n# used 11 of 16 person-weeks"
+        }
+      ],
+      "how_far": "회사 전체 방향(어느 시장을 키울지)은 윗선이 정합니다 — 이 자리는 그 안에서 '운영 쪽 무엇을 이번 분기에'를 정하고 지키는 쪽입니다.{추론} 점수 공식은 이 팀이 쓰는 것이 공개되지 않았고, 위 식은 흔한 예입니다.{추론}",
+      "study": [
+        "high-output-ko",
+        "lss-toolbook"
+      ],
+      "refs": [
+        1,
+        2,
+        3,
+        15,
+        23
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build, hire, and coach a high-performing team of operations engineers; actively develop individual talent and raise overall team capability.",
+      "short": "운영 엔지니어를 뽑고 가르쳐 팀을 만들고, 한 사람씩 키워 팀 전체 실력을 올리는 일.",
+      "why": "공고는 이 자리가 엔지니어를 채용·코칭하며 팀을 만든다고 적었습니다.[1] 지금 같은 팀은 일반(경력 2년+)·시니어(5년+) 운영 엔지니어를 따로 뽑고 있어[2][3], 이 리드가 그 사람들을 받게 됩니다.{추론}",
+      "actually": {
+        "items": [
+          "**뽑기** — 일반 공고가 요구하는 Excel·SQL·Python 2년, 공정 개선 경험을 면접에서 어떻게 확인할지 정한다.[2]",
+          "**일대일** — 주기적으로 팀원과 막힌 것·성장 목표를 이야기한다. 그로브는 일대일을 관리자의 핵심 도구로 꼽았다.[24]",
+          "**과제로 키우기** — 일반 엔지니어에게 작은 과제를 끝까지 맡기고, 시니어에게는 여러 팀이 걸린 과제를 맡긴다.[2][3]",
+          "**검토** — 팀원의 원인 분석·대시보드를 같이 따진다.{추론}"
+        ]
+      },
+      "how_far": "사람을 '관리'하는 것보다 팀의 산출(고친 문제의 수와 크기)을 늘리는 것이 목표입니다 — 그로브는 관리자의 산출을 '자기 조직의 산출 + 영향을 준 이웃 조직의 산출'로 정의했습니다.[24]",
+      "study": [
+        "high-output-ko"
+      ],
+      "refs": [
+        1,
+        2,
+        3,
+        24
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Take extreme ownership of identifying systemic engineering and operational defects, driving rigorous root-cause analysis, and implementing comprehensive, scalable solutions.",
+      "short": "여러 고객에게 되풀이되는 제품·운영 결함을 찾아 근본 원인을 파고, 한 번에 크게 막는 해결책을 넣는 일.",
+      "why": "팀원 공고는 공학·운영 문제를 찾고 근본 원인을 밝혀 '당장의 완화'와 '긴 개선'을 함께 만든다고 적었습니다.[2] 고객 경험 운영 공고는 네트워크·하드웨어·화면·결제·배송 등 여러 조직에 걸친 나쁜 경험의 근본 원인을 없앤다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**구조적(systemic)** — 한 고객의 문제가 아니라 같은 원인으로 수천 건이 생기는 문제. 문의 기록을 사유별로 묶어야 보인다.[15]",
+          "**5 Why** — '왜?'를 다섯 번쯤 물어 증상에서 원인으로 내려간다.[16]",
+          "**물고기 뼈(Ishikawa)** — 원인 후보를 사람·절차·시스템·자재 같은 갈래로 펼친다.[17]",
+          "**임시 차단과 영구 대책** — 오늘 새는 것을 막고(수동 환불) 다시 안 생기게 고친다(결제 로직 수정). 8D 가 이 둘을 나눠 적는다.[18]"
+        ]
+      },
+      "how_far": "리드가 모든 원인 분석을 직접 하지는 않습니다 — 팀원이 낸 분석이 증상이 아니라 원인을 짚었는지, 대책이 '규모에 맞는지(사람 손 대신 시스템)' 따지는 쪽입니다.[3]{추론}",
+      "study": [
+        "asq-8d",
+        "lss-toolbook"
+      ],
+      "refs": [
+        2,
+        5,
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead process improvement efforts using first-principles thinking, lean methodologies, and bias for action—ruthlessly simplifying processes and removing unnecessary requirements/scope.",
+      "short": "기본 원리부터 다시 따지고(제1원리) 린 방법으로, 쓸데없는 요건·절차를 과감히 지워 단순하게 만드는 일.",
+      "why": "머스크가 SpaceX·테슬라에서 반복해 온 '알고리즘'은 ① 모든 요건을 의심하고(요건마다 만든 사람 이름을 붙인다) ② 지우고 ③ 단순화·최적화하고 ④ 빠르게 하고 ⑤ 마지막에 자동화하는 순서라고 전기 발췌가 전합니다.[7] 공고의 '불필요한 요건 제거'와 같은 말입니다.[1]",
+      "actually": {
+        "items": [
+          "**요건 의심** — '반품 때 사진 3장 필수'가 누구의 요구인지 찾아가 물어본다.[7]",
+          "**지우기** — 아무도 안 쓰는 승인 단계·보고서를 없앤다. 다시 넣는 일이 10%쯤 생기지 않으면 덜 지운 것이라는 말이 같이 전해진다.[7]",
+          "**린** — 기다림·재작업·과잉 처리 같은 낭비를 찾는다.[13]",
+          "**흐름 그리기** — 고객 문의 하나가 해결되기까지의 단계·대기를 가치 흐름도로 그려 막힌 곳을 본다.[26]",
+          "**자동화는 마지막** — 지울 수 있는 단계를 자동화하는 것이 흔한 실수라고 같은 발췌가 적었다.[7]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "머스크의 '알고리즘' 다섯 단계 (전기 발췌의 순서)",
+          "steps": [
+            "요건 의심 · 요건마다 만든 사람 이름을 붙인다",
+            "지우기 · 부품·절차를 지운다",
+            "단순화·최적화 · 남은 것만",
+            "빠르게 · 주기 시간을 줄인다",
+            "자동화 · 맨 마지막에"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "회사 철학을 외우는 것보다, 지원서·면접에서 '내가 실제로 지운 요건 하나와 그 결과 숫자'를 말할 수 있어야 합니다.{추론} 팀이 이 다섯 단계를 공식 절차로 쓰는지는 공개되지 않았습니다.{추론}",
+      "study": [
+        "isaacson-ko",
+        "learning-to-see"
+      ],
+      "refs": [
+        1,
+        7,
+        13,
+        26
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Design and own data frameworks and decision systems that translate complex operational data into clear strategic insights and actions.",
+      "short": "흩어진 운영 데이터를 몇 개의 핵심 숫자와 '이 숫자면 이렇게 한다'는 판단 규칙으로 묶어 책임지는 일.",
+      "why": "시니어 공고는 고객 여정과 내부 운영(물류·재무)에서 '중요한 신호만' 드러내는 가벼운 데이터 틀을 설계한다고 적었습니다.[3] 고객 경험 운영 공고는 NPS·고객 문의 비율·해지 비율·만족도를 핵심 지표로 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**지표 고르기** — 고객 1천 명당 문의 수(contact ratio), 해지율, NPS(추천 의향 점수).[5][21]",
+          "**돈으로 잇기** — 해지율이 내려가면 한 가입자가 머무는 기간과 생애 가치가 얼마나 오르나.[19][20]",
+          "**평소 흔들림 vs 진짜 변화** — 관리도로 선을 그어 선 밖일 때만 움직인다.[22]",
+          "**판단 규칙** — '문의 비율이 관리선을 넘으면 그날 사유 파레토를 본다'처럼 숫자와 행동을 짝짓는다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "해지율과 생애 가치 (직접 돌린 출력)",
+          "body": "월 요금 100달러·마진 40%는 가상 숫자입니다. 평균 가입 기간 ≈ 1 ÷ 월 해지율이라, 해지율을 3%에서 2%로 낮추면 생애 가치가 1.5배가 됩니다.[19][20]",
+          "lang": "python",
+          "code": "arpu, margin = 100, 0.4\nfor churn in (0.03, 0.025, 0.02):\n    life = 1 / churn\n    print(f\"churn {churn:.1%}: avg life {life:.0f} mo, LTV ${arpu*margin*life:,.0f}\")\n# churn 3.0%: avg life 33 mo, LTV $1,333\n# churn 2.5%: avg life 40 mo, LTV $1,600\n# churn 2.0%: avg life 50 mo, LTV $2,000"
+        },
+        {
+          "title": "일별 지표 관리도 — 평소 흔들림인지 진짜 변화인지 (직접 돌린 출력)",
+          "body": "하루 문의 비율(가상, 1천 명당)입니다. 처음 12일로 평균과 관리선(평균 ± 2.66 × 이웃한 날 차이의 평균)을 잡으면, 13·14일만 선 밖이라 그때 원인을 찾습니다.[22]",
+          "lang": "python",
+          "code": "x = [4.1,3.9,4.3,4.0,4.2,3.8,4.1,4.0,4.4,3.9,4.2,4.0,5.6,5.9]\nbase = x[:12]; mean = sum(base)/len(base)\nmr = [abs(a-b) for a, b in zip(base[1:], base)]; mrbar = sum(mr)/len(mr)\nucl, lcl = mean + 2.66*mrbar, mean - 2.66*mrbar\nprint(f\"mean={mean:.2f} UCL={ucl:.2f} LCL={lcl:.2f}\")\nfor d, v in enumerate(x, 1):\n    if v > ucl or v < lcl: print(f\"day {d}: {v} out of control\")\n# mean=4.08 UCL=4.87 LCL=3.28\n# day 13: 5.6 out of control\n# day 14: 5.9 out of control"
+        }
+      ],
+      "how_far": "대시보드를 많이 만드는 게 아니라 **적게** 만드는 일입니다 — 시니어 공고가 '중요한 신호만'이라고 적은 이유입니다.[3] 데이터 파이프라인 자체는 소프트웨어 팀이 맡고, 이 팀은 무엇을 어떤 정의로 볼지 정합니다.{추론}",
+      "study": [
+        "practical-stats",
+        "nist-spc"
+      ],
+      "refs": [
+        3,
+        5,
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Drive cross-functional alignment and influence senior leadership and partners across design, engineering, software, sales, marketing, customer service, logistics, accounting, and other teams.",
+      "short": "설계·소프트웨어·영업·마케팅·고객센터·물류·회계 팀과 윗선을 설득해 같은 방향으로 움직이게 하는 일.",
+      "why": "운영 문제의 원인은 대개 이 팀 밖(결제 로직은 소프트웨어, 배송은 물류)에 있습니다.{추론} 팀원 공고는 이 팀들과 '되먹임 고리'를 만든다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**되먹임 고리** — 고객센터 문의 사유가 설계·소프트웨어 팀의 다음 작업 목록으로 들어가게 한다.[2]",
+          "**숫자로 설득** — '이 버그가 주당 문의 1,600건·환불 얼마'처럼 상대 팀의 언어로 바꾼다.{추론}",
+          "**누가 무엇을** — 과제마다 책임·승인·상의·통보를 나눈 표(RACI)로 주인을 정한다.[28]",
+          "**윗선 보고** — 진행·위험·권고를 한 장으로.[4]"
+        ]
+      },
+      "how_far": "다른 팀에 명령할 권한은 없습니다 — 데이터와 관계로 상대 팀이 스스로 우선순위를 바꾸게 하는 것이 이 줄의 '영향(influence)'입니다.{추론}",
+      "study": [
+        "high-output-ko"
+      ],
+      "refs": [
+        2,
+        4,
+        28
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own complex, high-visibility projects end-to-end, removing blockers, de-scoping non-essentials, and delivering results on aggressive timelines.",
+      "short": "윗선이 지켜보는 큰 과제를 처음부터 끝까지 맡아, 막힌 것을 치우고 덜 중요한 범위를 덜어 내며 기한 안에 끝내는 일.",
+      "why": "시니어 공고는 '완벽한 조건을 기다리지 않고' 빠듯한 일정을 세워 결과를 낸다고 적었습니다.[3] 일반 공고도 빠듯한 일정에 과제를 실행하며 진행을 알린다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**막힌 것 치우기** — 데이터 접근 권한·다른 팀 일정·승인을 리드가 직접 뚫는다.{추론}",
+          "**범위 덜기** — 전 세계 대신 한 나라 먼저, 모든 사유 대신 상위 두 사유 먼저.[15]{추론}",
+          "**작은 시범** — 시니어 공고는 '가벼운 베타'를 돌린다고 적었다.[3]",
+          "**A3 한 장** — 문제·현재 상태·원인·대책·일정을 종이 한 장에 담아 공유한다(도요타식).[31]"
+        ]
+      },
+      "how_far": "범위를 덜어 내도 '무엇을 뺐고 왜 뺐나'를 적어 두는 데까지입니다 — 뺀 것이 나중에 다시 필요할 수 있습니다.[7]{추론}",
+      "refs": [
+        2,
+        3,
+        7,
+        15,
+        31
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Establish and continuously improve knowledge management systems, documentation standards, and team best practices that scale with the organization.",
+      "short": "팀이 커져도 쓸 수 있게 지식 저장소·문서 기준·일하는 방식을 만들고 계속 고치는 일.",
+      "why": "일반 공고는 고객 대면 시스템과 내부 시스템의 지식·모범 사례를 문서로 굳히고 최신으로 지킨다고 적었습니다.[2] 시니어 공고는 낡은 문서를 '계속 가지치기'한다고 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**고객용** — 셀프서비스 도움말이 맞아야 문의가 줄어든다.[2]",
+          "**내부용** — 고객센터 상담원이 쓰는 처리 절차서.[2]{추론}",
+          "**문서 기준** — 문서마다 주인·마지막 확인 날짜를 달아 오래된 것을 찾는다.{추론}",
+          "**지식 관리** — 사람 머릿속 지식을 찾을 수 있는 형태로 옮기는 일 전반.[27]"
+        ]
+      },
+      "how_far": "위키를 '많이' 쓰는 게 목표가 아닙니다 — 시니어 공고 말대로 꼭 필요한 것만 남기고 오래된 것은 지웁니다.[3]",
+      "refs": [
+        2,
+        3,
+        27
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Foster a culture of extreme ownership, bias for action, and continuous improvement within the team and across partner organizations.",
+      "short": "'내 일이다'라는 주인 의식, 먼저 움직이는 습관, 매일 조금씩 고치는 문화를 팀과 협업 팀에 심는 일.",
+      "why": "세 공고(리드·일반·시니어)가 모두 주인 의식과 실행 우선을 같은 말로 적었습니다.[1][2][3] 매일 조금씩 고치는 것을 제조 업계는 카이젠(改善)이라 부릅니다.[34]",
+      "actually": {
+        "items": [
+          "**본보기** — 리드가 먼저 현장(고객센터 통화·창고)에 간다.{추론}",
+          "**작은 개선 기록** — 주마다 팀이 고친 것을 숫자와 함께 돌아본다.[34]{추론}",
+          "**탓하지 않는 회고** — 사람보다 절차·시스템에서 원인을 찾는다.[16]{추론}"
+        ]
+      },
+      "refs": [
+        1,
+        2,
+        3,
+        16,
+        34
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in engineering, operations, business, or STEM field.",
+      "short": "공학·운영·경영 또는 이공계 학사 — 경영학도 된다.",
+      "why": "일반·시니어 운영 엔지니어 공고는 공학·수학·컴퓨터과학·이공계만 적었는데[2][3], 리드 공고는 '경영'과 '운영'을 더했습니다.[1] 사업 판단 비중이 큰 자리로 읽힙니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years of experience in an operations, process improvement, manufacturing, and/or consulting environment.",
+      "short": "운영·공정 개선·제조·컨설팅 중 한 곳에서 5년 이상.",
+      "why": "시니어 운영 엔지니어 공고와 같은 5년이지만[3], 시니어 공고에 있던 'Excel·SQL·Python 3년 이상' 필수 요건은 리드 공고에서 빠지고 우대로 내려갔습니다.[1]",
+      "how_far": "개발자 출신이라면 '운영 지표를 개선한 과제'를 5년 경력 안에서 보여 줘야 합니다 — 순수 기능 개발 경력만으로는 이 줄에 닿기 어렵습니다.{추론}",
+      "refs": [
+        1,
+        3
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be available to work extended hours and weekends as needed.",
+      "short": "필요하면 긴 근무·주말 근무가 있다.",
+      "why": "공고 추가 요건에 적힌 조건이고, 같은 팀 공고에도 같은 문장이 있습니다.[1][2]",
+      "refs": [
+        1,
+        2
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "This position may require travel between our sites to support Starlink Business Operations, potentially up to 50% travel.",
+      "short": "스타링크 사업 운영을 돕느라 사이트 사이 출장이 최대 50% — 절반은 밖에 있을 수 있다.",
+      "why": "같은 팀 공고들이 레드먼드·배스트럽(텍사스) 두 곳에 나뉘어 올라 있습니다.[2][3] 고객센터·물류 현장도 사이트마다 있습니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "ITAR 때문에 미국 시민·영주권자·난민·망명자 또는 국무부 허가를 받을 수 있는 사람만.",
+      "why": "ITAR(국제 무기 거래 규정)는 방산·우주 관련 기술 자료를 외국인에게 넘기는 것을 통제합니다.[29] 한국 국적자는 국무부 허가를 따로 받지 않는 한 지원하기 어렵습니다.{추론}",
+      "refs": [
+        29
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "평등 고용 문구 — 능력·자격으로만 뽑는다는 법적 고지.",
+      "why": "미국 연방 정부와 계약하는 회사는 평등 고용 의무를 집니다.[30]",
+      "refs": [
+        30
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "재향군인·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 회사 메일로 연락하라는 안내.",
+      "why": "연방 계약 회사는 재향군인·장애인 적극 고용 계획을 두고 요청하면 보여 줘야 합니다.[30]",
+      "refs": [
+        30
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Advanced degree or dual background (Engineering + Business/Operations).",
+      "short": "석사 이상, 또는 공학과 경영·운영을 둘 다 아는 배경.",
+      "why": "시니어 공고도 공학 + 경영·경제 이중 배경을 우대했습니다.[3] 같은 Growth 조직의 사업 운영 매니저 공고는 MBA·석사를 우대했습니다.[4]",
+      "refs": [
+        3,
+        4
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "7+ years of relevant experience, including building and scaling high-performing teams.",
+      "short": "관련 경력 7년 이상, 그중 팀을 만들고 키워 본 경험.",
+      "why": "필수 5년 위에 '팀을 만들어 본' 2년쯤을 더 바란다는 뜻으로 읽힙니다.[1]{추론} 업무 둘째 줄이 팀 채용·코칭입니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience hiring and developing technical talent in a high-growth or high-intensity environment.",
+      "short": "빠르게 크거나 강도 높은 곳에서 기술 인력을 뽑고 키워 본 경험.",
+      "why": "스타링크 가입자는 2026년 2월 1천만 명을 넘었고[9] 12월 1,360만 명으로 보도됐습니다[8] — 운영 규모가 해마다 크게 바뀌는 조직입니다.{추론}",
+      "how_far": "면접 질문 설계·채용 기준 세우기·신입 첫 과제 정하기를 해 봤다고 말할 수 있으면 됩니다.{추론}",
+      "study": [
+        "high-output-ko"
+      ],
+      "refs": [
+        1,
+        8,
+        9
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Deep hands-on experience with lean, Six Sigma, first-principles problem solving, and process excellence methodologies.",
+      "short": "린·식스 시그마·제1원리 문제 풀이 같은 공정 개선 방법을 직접 깊이 써 본 경험.",
+      "why": "업무에 린 방법과 제1원리로 절차를 단순화하는 줄이 있습니다.[1] 린은 흐름의 낭비를, 식스 시그마는 결과의 흩어짐을 줄이는 방법입니다.[13][14] 제1원리는 '원래 그렇게 해 왔다'가 아니라 더 쪼갤 수 없는 사실에서 다시 생각하는 방식입니다.[25]",
+      "actually": {
+        "items": [
+          "**린** — 가치 흐름도로 대기·재작업을 찾는다.[13][26]",
+          "**식스 시그마 DMAIC** — 정의·측정·분석·개선·관리 순서로 불량(여기선 '나쁜 고객 경험')을 줄인다.[14]",
+          "**제약 이론** — 가장 느린 단계가 전체 속도를 정한다(소설 『The Goal』).[32]",
+          "**자격증** — 그린벨트·블랙벨트가 흔하지만 공고는 '직접 깊이 써 본 경험'을 적었다.[1]"
+        ]
+      },
+      "how_far": "제조 공장이 아니라 **고객 문의·배송·청구 같은 서비스 흐름**에 이 도구를 써 본 사례가 이 팀에 더 가깝습니다.[2]{추론}",
+      "study": [
+        "lss-toolbook",
+        "learning-to-see",
+        "the-goal"
+      ],
+      "refs": [
+        1,
+        2,
+        13,
+        14,
+        25,
+        26,
+        32
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency with programming/scripting languages (Python, SQL, R, JavaScript, or similar) for analysis, automation, and tooling.",
+      "short": "Python·SQL·R·JavaScript 등으로 분석하고, 반복 일을 자동화하고, 작은 도구를 만드는 능력 — 개발자에게 닿는 줄.",
+      "why": "일반 공고는 Excel·SQL·Python 2년 이상을 필수로 적었고, 데이터 분석·추적 도구를 만들고 유지한다고 했습니다.[2] 고객 경험 운영 공고도 Python·SQL 분석을 우대했습니다.[5]",
+      "actually": {
+        "items": [
+          "**분석** — 문의·주문·환불 표를 SQL 로 묶어 사유 파레토·주별 추세를 낸다.[15][33]",
+          "**자동화** — 매일 손으로 하던 대조(예: 이중 결제 찾기)를 스크립트로.{추론}",
+          "**도구** — 상담원·물류 담당이 쓰는 작은 웹 화면(JavaScript)이나 알림.{추론}",
+          "**사내 시스템** — SpaceX 는 공급망·재고·작업 지시를 사내 소프트웨어로 다룬다고 소개했다 — 그 데이터가 분석 재료다.[10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "문의 사유 파레토와 1천 명당 문의 수 — SQLite (직접 돌린 출력)",
+          "body": "문의 기록·가입자 수는 가상입니다. 1주차는 상위 두 사유(배송 지연·이중 결제)가 60%입니다. 2주차에 이중 결제를 고쳐 그 사유가 220→60건이 되자 1천 명당 문의가 25.0→21.0 으로 내려갑니다.[15][33]",
+          "lang": "python",
+          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table contact(week int, reason text)\")\nreasons = [(\"shipping delay\", 380), (\"billing double charge\", 220), (\"dish offline\", 180),\n           (\"address change\", 120), (\"return label\", 60), (\"other\", 40)]\nrows = []\nfor r, n in reasons:\n    rows += [(1, r)] * n\n    rows += [(2, r)] * (60 if r == \"billing double charge\" else n)\ndb.executemany(\"insert into contact values(?,?)\", rows)\nq = \"\"\"select reason, count(*) n,\n round(100.0*sum(count(*)) over (order by count(*) desc rows unbounded preceding)/sum(count(*)) over (),1) cum\nfrom contact where week=1 group by reason order by n desc\"\"\"\nfor r in db.execute(q): print(r)\nfor w, n in db.execute(\"select week,count(*) from contact group by week\"):\n    print(f\"week {w}: {n} contacts, {n/40000*1000:.1f} per 1k customers\")\n# ('shipping delay', 380, 38.0)\n# ('billing double charge', 220, 60.0)\n# ('dish offline', 180, 78.0)\n# ('address change', 120, 90.0)\n# ('return label', 60, 96.0)\n# ('other', 40, 100.0)\n# week 1: 1000 contacts, 25.0 per 1k customers\n# week 2: 840 contacts, 21.0 per 1k customers"
+        }
+      ],
+      "level": {
+        "basic": "GROUP BY·JOIN 으로 사유별·주별 건수를 낸다. 파이썬으로 CSV 를 읽어 표·그림을 만든다.",
+        "work": "윈도우 함수로 누적 비율·이동 평균을 한 질의에서 내고, 매일 도는 스크립트로 이상치를 알린다.",
+        "team": "팀원이 만든 질의·도구의 지표 정의가 서로 같은지 검토하고, 손으로 하던 보고를 자동으로 바꾼다.{추론}"
+      },
+      "how_far": "리드 공고에서는 '우대'입니다[1] — 직접 시스템을 개발하기보다, 팀원이 만든 분석이 맞는지 읽고 고칠 수 있는 수준이면 됩니다.{추론}",
+      "study": [
+        "sqlite-window",
+        "sql-levelup",
+        "practical-stats"
+      ],
+      "refs": [
+        1,
+        2,
+        5,
+        10,
+        15,
+        33
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience operating across customer experience, logistics, accounting, supply chain, engineering, and other operational domains.",
+      "short": "고객 경험·물류·회계·공급망·엔지니어링 등 여러 운영 분야를 넘나들어 본 경험.",
+      "why": "이 팀이 맡는 과제가 이 분야들에 걸쳐 있습니다.[1][2] 같은 스타링크의 공급망 운영 엔지니어 공고는 자재 흐름·재고·정시 납품 개선을 따로 맡습니다[6] — 이 리드는 그런 분야 팀과 맞물려 일합니다.{추론}",
+      "actually": {
+        "items": [
+          "**고객 경험** — 문의 비율·해지율·NPS.[5]",
+          "**물류** — 배송 지연·반품 흐름.[2]",
+          "**회계** — 청구·환불·대사(장부 맞추기).[1]{추론}",
+          "**공급망** — 재고·정시 납품.[6]"
+        ]
+      },
+      "refs": [
+        1,
+        2,
+        5,
+        6
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Track record of driving organizational change and establishing scalable knowledge/documentation systems.",
+      "short": "조직의 일하는 방식을 바꿔 본 실적과, 커져도 버티는 지식·문서 체계를 세워 본 실적.",
+      "why": "업무에 지식 관리 체계·문서 기준을 세우는 줄이 있습니다.[1] 일반 공고는 지식과 모범 사례를 문서로 굳힌다고 적었습니다.[2]",
+      "how_far": "'위키를 만들었다'가 아니라 '문서를 바꾼 뒤 문의·처리 시간이 얼마나 줄었다'로 말할 수 있어야 실적입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        27
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "History of successfully de-scoping complex initiatives while still delivering outsized impact.",
+      "short": "복잡한 과제의 범위를 줄이고도 큰 성과를 낸 이력.",
+      "why": "업무에 '덜 중요한 범위를 덜어 낸다'가 두 번 나오고[1], 시니어 공고는 요청을 '공격적으로 덜어 낸다'고 적었습니다.[3] 전기 발췌가 전하는 '지우기' 단계와 같은 생각입니다.[7]",
+      "how_far": "면접에서는 '처음 범위 → 줄인 범위 → 그래도 얻은 숫자'를 한 사례로 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        1,
+        3,
+        7
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "제조·물류·고객센터 같은 운영 현장에서 린·식스 시그마로 숫자를 바꿔 본 사람[1][13][14]",
+      "SQL·Python 으로 직접 지표를 뽑고, 그 숫자로 다른 팀을 움직여 본 사람[1][2]",
+      "운영 엔지니어 여러 명을 뽑고 키워 본 팀장[1]",
+      "과제 범위를 줄이고도 결과를 낸 사례가 있는 사람[1][3]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][29]",
+      "개발 자리가 아니다 — 운영·공정 개선·제조·컨설팅 경력 5년이 필수다[1]",
+      "출장이 최대 50%이고 긴 근무·주말 근무가 있을 수 있다[1]",
+      "레드먼드 근무다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "고객 문의가 갑자기 늘었습니다. 무엇부터 보겠어요?",
+      "a": "관리선 밖의 변화인지 먼저 보고, 그날 사유 파레토로 늘어난 사유를 찾는다.[15][22]"
+    },
+    {
+      "q": "해지율을 0.5%p 낮추는 과제와 문의를 20% 줄이는 과제 중 무엇을 먼저 하겠어요?",
+      "a": "둘을 같은 돈 단위(생애 가치·처리 비용)로 바꿔 노력 대비로 견준다.[19][20]"
+    },
+    {
+      "q": "최근에 지운 요건이나 절차 하나를 말해 주세요. 누가 만든 요건이었나요?",
+      "a": "요건 의심 → 지우기 순서와 결과 숫자.[7]"
+    },
+    {
+      "q": "팀원이 낸 근본 원인이 '상담원 실수'라면 받아들이겠어요?",
+      "a": "왜 그 실수가 가능했는지 절차·시스템까지 묻는 5 Why·8D.[16][18]"
+    },
+    {
+      "q": "이번 분기 인력으로 다 못 하는 과제 목록을 받았습니다. 어떻게 자르겠어요?",
+      "a": "영향×확신÷노력으로 줄 세우고, 큰 과제는 범위를 쪼갠다.[3]{추론}"
+    }
+  ],
+  "resources": [
+    {
+      "id": "high-output-ko",
+      "title": "하이 아웃풋 매니지먼트 — 어떻게 성과를 높일 것인가",
+      "by": "앤디 그로브 · 청림출판 · 2018",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000003086758",
+      "why": "팀 채용·코칭과 분기 우선순위 줄을 위해 — 관리자의 산출, 일대일, 목표와 핵심 결과(OKR)를 인텔 사례로."
+    },
+    {
+      "id": "isaacson-ko",
+      "title": "일론 머스크",
+      "by": "월터 아이작슨 · 안진환 옮김 · 21세기북스 · 2023",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ridibooks.com/books/222003122",
+      "why": "제1원리·요건 지우기 줄을 위해 — 공고 말투의 출처인 '알고리즘' 다섯 단계가 SpaceX·테슬라 현장에서 어떻게 쓰였는지."
+    },
+    {
+      "id": "lss-toolbook",
+      "title": "The Lean Six Sigma Pocket Toolbook",
+      "by": "Michael L. George · John Maxey · David Rowlands · Malcolm Upton · McGraw-Hill · 2005",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "url": "https://www.mheducation.com/highered/product/lean-six-sigma-pocket-toolbook-quick-reference-guide-nearly-100-tools-improving-quality-speed-george-maxey/9780071441193.html",
+      "why": "린·식스 시그마 우대사항과 근본 원인 줄을 위해 — 파레토·물고기 뼈·5 Why·관리도를 한 장씩 찾아 쓴다."
+    },
+    {
+      "id": "learning-to-see",
+      "title": "Learning to See",
+      "by": "Mike Rother · John Shook · Lean Enterprise Institute",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "url": "https://www.lean.org/store/book/learning-to-see/",
+      "why": "절차 단순화 줄을 위해 — 가치 흐름도를 그려 대기·재작업을 찾는 법. 공장 예제지만 문의 처리 흐름에도 그대로 쓴다."
+    },
+    {
+      "id": "the-goal",
+      "title": "The Goal",
+      "by": "Eliyahu M. Goldratt · North River Press",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "url": "https://en.wikipedia.org/wiki/The_Goal_(novel)",
+      "why": "공정 개선 우대사항을 위해 — 가장 느린 단계(제약)가 전체를 정한다는 생각을 소설로 익힌다."
+    },
+    {
+      "id": "asq-8d",
+      "title": "What is 8D? Eight Disciplines Problem Solving",
+      "by": "ASQ",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://asq.org/quality-resources/eight-disciplines-8d",
+      "why": "근본 원인 분석 줄을 위해 — 임시 차단과 영구 대책을 나눠 적는 8단계 양식."
+    },
+    {
+      "id": "nist-spc",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods — 6장 Process or Product Monitoring and Control",
+      "by": "NIST",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+      "why": "데이터 판단 틀 줄을 위해 — 관리도로 평소 흔들림과 진짜 변화를 가르는 법을 무료로."
+    },
+    {
+      "id": "practical-stats",
+      "title": "Practical Statistics for Data Scientists (2판)",
+      "by": "Peter Bruce · Andrew Bruce · Peter Gedeck · O'Reilly · 2020",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/practical-statistics-for/9781492072935/",
+      "why": "통계·분석 줄을 위해 — A/B 검정·표본·분포를 파이썬·R 예제로. 개선 효과가 진짜인지 따질 때 쓴다."
+    },
+    {
+      "id": "sqlite-window",
+      "title": "SQLite Window Functions",
+      "by": "SQLite 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.sqlite.org/windowfunctions.html",
+      "why": "SQL 우대사항을 위해 — 설치 없이 파이썬 sqlite3 로 파레토 누적 비율·주별 추세를 연습한다."
+    },
+    {
+      "id": "sql-levelup",
+      "title": "SQL 레벨업",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+      "why": "SQL 우대사항을 위해 — CASE·윈도우 함수로 집계를 한 번에 하는 법을 한국어로."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "운영 지표 말 익히기",
+      "time": "1~2주",
+      "goal": "문의 비율·해지율·NPS·생애 가치를 작은 숫자로 계산하고 서로 어떻게 이어지는지 설명할 수 있다.",
+      "resources": [
+        "practical-stats",
+        "nist-spc"
+      ],
+      "task": "가상의 구독 서비스(가입자 4만 명, 월 해지 3%)를 정하고, 해지율 1%p 가 생애 가치와 연 매출에 주는 영향을 스프레드시트 한 장으로 만든다."
+    },
+    {
+      "title": "SQL·Python 으로 문의 파레토",
+      "time": "2주",
+      "goal": "문의 기록에서 사유별 파레토·주별 추세·관리선 이탈을 질의와 스크립트로 뽑을 수 있다.",
+      "resources": [
+        "sqlite-window",
+        "sql-levelup"
+      ],
+      "task": "가상 문의 기록 5,000건을 SQLite 에 넣고, 사유 파레토와 1천 명당 문의 추세, 관리선을 넘은 날 목록을 내는 스크립트를 만든다."
+    },
+    {
+      "title": "원인 찾기와 절차 지우기",
+      "time": "2주",
+      "goal": "한 운영 문제를 5 Why·물고기 뼈·8D 로 풀고, 가치 흐름도에서 지울 단계를 고를 수 있다.",
+      "resources": [
+        "asq-8d",
+        "lss-toolbook",
+        "learning-to-see",
+        "isaacson-ko"
+      ],
+      "task": "'반품 처리에 평균 9일'이라는 가상 문제의 가치 흐름도를 그리고, 지울 단계 둘과 남은 단계의 개선안을 A3 한 장으로 쓴다."
+    },
+    {
+      "title": "팀과 로드맵",
+      "time": "2~3주",
+      "goal": "과제 후보를 같은 잣대로 줄 세워 분기 로드맵을 짜고, 팀원 과제와 일대일 계획을 세울 수 있다.",
+      "resources": [
+        "high-output-ko",
+        "the-goal"
+      ],
+      "task": "가상 과제 8개(영향·확신·노력 숫자 포함)로 16 사람-주 분기 로드맵을 짜고, 빠진 과제마다 '범위를 줄이면 들어가나'를 한 줄씩 적는다."
+    }
+  ],
+  "pay": {
+    "summary": "이 공고는 기본급 **연 13만 5천~22만 달러**(직급 표기 없음) — 같은 레드먼드 팀의 일반 운영 엔지니어(Level 1~2, 10만~16만 5천 달러)보다 위다",
+    "rows": [
+      {
+        "label": "이 공고 · Lead Operations Engineer (Redmond, WA)",
+        "value": "연 $135,000 ~ $220,000",
+        "basis": "공고 · 2026년",
+        "note": "공고 보상 문단의 기본급 범위 — 직급(Level)은 적지 않았다 [1]"
+      },
+      {
+        "label": "Global Operations Engineer (Starlink) · 레드먼드 Level 1",
+        "value": "연 $100,000 ~ $135,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 Growth 팀 일반 운영 엔지니어 [2]"
+      },
+      {
+        "label": "Global Operations Engineer (Starlink) · 레드먼드 Level 2",
+        "value": "연 $115,000 ~ $165,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 공고의 다음 단계 [2]. 시니어(배스트럽) 공고는 급여 범위를 적지 않았다 [3]"
+      },
+      {
+        "label": "Business Operations Manager (Starlink Growth) · 레드먼드 Level 3",
+        "value": "연 $120,000 ~ $175,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 Growth 조직의 사업 운영 매니저 [4]"
+      },
+      {
+        "label": "Technical Operations Engineer, Customer Excellence (Starlink) · 레드먼드",
+        "value": "I $100,000 ~ $115,000 · II $110,000 ~ $135,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "고객 경험 지표(NPS·문의 비율·해지 비율)를 맡는 운영 엔지니어 [5]"
+      },
+      {
+        "label": "기본급 밖의 보상",
+        "value": "주식 또는 장기 현금 보상·재량 보너스·직원 주식 할인 구매",
+        "basis": "공고 · 2026년",
+        "note": "받을 수 '있다'고 적었다 [1]"
+      }
+    ],
+    "how": "SpaceX 공고는 실제 직급과 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 이 공고는 직급 없이 한 범위만 적어 폭이 넓습니다. 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았습니다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강 보험",
+        "detail": "의료·안과·치과"
+      },
+      {
+        "name": "퇴직 연금",
+        "detail": "401(k)"
+      },
+      {
+        "name": "보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "육아",
+        "detail": "유급 육아 휴가"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 워싱턴주 법에 따른 유급 병가"
+      },
+      {
+        "name": "주식",
+        "detail": "장기 보상(회사 주식 또는 장기 현금), 직원 주식 할인 구매(ESPP)"
+      },
+      {
+        "name": "통근",
+        "detail": "시애틀 몇 곳 ↔ 레드먼드 사무실 회사 셔틀(월~금)"
+      },
+      {
+        "name": "그 밖",
+        "detail": "재량 보너스, 각종 할인·혜택"
+      }
+    ],
+    "note": "이 공고(2026-11-19 게시, 12-12 갱신)의 보상·복리후생 문단을 옮겼다 [1]. 워싱턴주 근무자 기준이다."
+  },
+  "location": {
+    "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+    "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+    "postal": "98053",
+    "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+    "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+    "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [12]. 레드먼드 리지 시설은 2021년 스타링크 본거지로 보도됐다 [11]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+  },
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Lead Operations Engineer, Global (Starlink)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8949032002?gh_jid=8949032002",
+      "kind": "posting",
+      "date": "2026-12-16 확인",
+      "note": "그린하우스 API 로 확인(2026-11-19 게시, 12-12 갱신). Redmond, WA. Starlink Growth 팀 소개, 업무 9·자격 2·우대 8·추가 조건, $135k~220k, 보상·복지, 레드먼드 셔틀"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX 채용 · Global Operations Engineer (Starlink)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8687316002?gh_jid=8687316002",
+      "kind": "posting",
+      "date": "2026-08-06 게시",
+      "note": "레드먼드 — 같은 Growth 팀 소개, 셀프서비스·해결 가속, 추적 도구, 되먹임 고리, 지식 문서화, Excel·SQL·Python 2년 필수, 출장 50%. Level 1 $100k~135k·Level 2 $115k~165k"
+    },
+    {
+      "n": 3,
+      "title": "SpaceX 채용 · Sr. Global Operations Engineer (Starlink)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8679984002?gh_jid=8679984002",
+      "kind": "posting",
+      "date": "2026-08-04 게시",
+      "note": "배스트럽 — 제1원리·낭비 제거, '중요한 신호만' 데이터 틀, 요청 덜어 내기, 가벼운 베타, 문서 가지치기, 경력 5년·Excel·SQL·Python 3년, 공학+경영 이중 배경 우대. 급여 범위 표기 없음"
+    },
+    {
+      "n": 4,
+      "title": "SpaceX 채용 · Business Operations Manager (Starlink Growth)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8857387002?gh_jid=8857387002",
+      "kind": "posting",
+      "date": "2026-09-29 게시",
+      "note": "레드먼드 — 북미 사업개발 팀 운영, 리더십 보고, KPI 설계, MBA·석사 우대. Level 3 $120k~175k"
+    },
+    {
+      "n": 5,
+      "title": "SpaceX 채용 · Technical Operations Engineer, Customer Excellence (Starlink)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8948776002?gh_jid=8948776002",
+      "kind": "posting",
+      "date": "2026-11-17 게시",
+      "note": "레드먼드 — NPS·문의 비율·해지 비율·만족도, 여러 조직에 걸친 나쁜 경험의 근본 원인, Python·SQL. I $100k~115k·II $110k~135k"
+    },
+    {
+      "n": 6,
+      "title": "SpaceX 채용 · Operations Engineer, Supply Chain (Starlink)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8940404002?gh_jid=8940404002",
+      "kind": "posting",
+      "date": "2026-11-19 게시",
+      "note": "레드먼드 — 위성 자재 흐름·재고·정시 납품, KPI, 린·식스 시그마"
+    },
+    {
+      "n": 7,
+      "title": "Fortune · Elon Musk's 'algorithm' (Walter Isaacson 전기 발췌)",
+      "url": "https://fortune.com/2023/09/13/elon-musk-management-manufacturing-philosophy-the-algorithm/",
+      "kind": "news",
+      "date": "2023-09-13",
+      "note": "요건 의심(만든 사람 이름) → 지우기(10% 다시 넣기) → 단순화 → 빠르게 → 자동화"
+    },
+    {
+      "n": 8,
+      "title": "Advanced Television · Starlink reports 13.6m customers",
+      "url": "https://www.advanced-television.com/2026/12/03/starlink-reports-13-6m-customers/",
+      "kind": "news",
+      "date": "2026-12-03",
+      "note": "SpaceX 가 밝힌 전 세계 가입자 수를 전한 보도"
+    },
+    {
+      "n": 9,
+      "title": "Advanced Television · Starlink: 10m customers and counting",
+      "url": "https://www.advanced-television.com/2026/02/16/starlink-10m-customers-and-counting",
+      "kind": "news",
+      "date": "2026-02-16"
+    },
+    {
+      "n": 10,
+      "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+      "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+      "kind": "company",
+      "date": "2021-05-13",
+      "note": "사내 ERP(Warp Drive)가 공급망·조달·재고·작업 지시·품질을 다룬다"
+    },
+    {
+      "n": 11,
+      "title": "GeekWire · SpaceX leases new 125,000-square-foot complex in Seattle area as Starlink operation grows",
+      "url": "https://www.geekwire.com/2021/spacex-leases-new-125000-square-foot-complex-seattle-area-starlink-satellite-operation-grows/",
+      "kind": "news",
+      "date": "2021"
+    },
+    {
+      "n": 12,
+      "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+      "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+      "kind": "reference",
+      "note": "22630 NE Marketplace Dr, Redmond WA 98053"
+    },
+    {
+      "n": 13,
+      "title": "Wikipedia · Lean manufacturing",
+      "url": "https://en.wikipedia.org/wiki/Lean_manufacturing",
+      "kind": "reference"
+    },
+    {
+      "n": 14,
+      "title": "Wikipedia · Six Sigma",
+      "url": "https://en.wikipedia.org/wiki/Six_Sigma",
+      "kind": "reference",
+      "note": "DMAIC"
+    },
+    {
+      "n": 15,
+      "title": "Wikipedia · Pareto chart",
+      "url": "https://en.wikipedia.org/wiki/Pareto_chart",
+      "kind": "reference"
+    },
+    {
+      "n": 16,
+      "title": "Wikipedia · Five whys",
+      "url": "https://en.wikipedia.org/wiki/Five_whys",
+      "kind": "reference"
+    },
+    {
+      "n": 17,
+      "title": "Wikipedia · Ishikawa diagram",
+      "url": "https://en.wikipedia.org/wiki/Ishikawa_diagram",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "ASQ · What is 8D? Eight Disciplines Problem Solving",
+      "url": "https://asq.org/quality-resources/eight-disciplines-8d",
+      "kind": "reference",
+      "note": "임시 차단과 영구 대책"
+    },
+    {
+      "n": 19,
+      "title": "Wikipedia · Customer lifetime value",
+      "url": "https://en.wikipedia.org/wiki/Customer_lifetime_value",
+      "kind": "reference"
+    },
+    {
+      "n": 20,
+      "title": "Wikipedia · Churn rate",
+      "url": "https://en.wikipedia.org/wiki/Churn_rate",
+      "kind": "reference",
+      "note": "평균 가입 기간 ≈ 1 ÷ 해지율"
+    },
+    {
+      "n": 21,
+      "title": "Wikipedia · Net promoter score",
+      "url": "https://en.wikipedia.org/wiki/Net_promoter_score",
+      "kind": "reference"
+    },
+    {
+      "n": 22,
+      "title": "Wikipedia · Shewhart individuals control chart",
+      "url": "https://en.wikipedia.org/wiki/Shewhart_individuals_control_chart",
+      "kind": "reference",
+      "note": "관리선 = 평균 ± 2.66 × 이동 범위 평균"
+    },
+    {
+      "n": 23,
+      "title": "Wikipedia · OKR",
+      "url": "https://en.wikipedia.org/wiki/OKR",
+      "kind": "reference"
+    },
+    {
+      "n": 24,
+      "title": "Wikipedia · High Output Management",
+      "url": "https://en.wikipedia.org/wiki/High_Output_Management",
+      "kind": "reference",
+      "note": "앤디 그로브, 1983 — 관리자의 산출, 일대일"
+    },
+    {
+      "n": 25,
+      "title": "Wikipedia · First principle",
+      "url": "https://en.wikipedia.org/wiki/First_principle",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "Wikipedia · Value-stream mapping",
+      "url": "https://en.wikipedia.org/wiki/Value-stream_mapping",
+      "kind": "reference"
+    },
+    {
+      "n": 27,
+      "title": "Wikipedia · Knowledge management",
+      "url": "https://en.wikipedia.org/wiki/Knowledge_management",
+      "kind": "reference"
+    },
+    {
+      "n": 28,
+      "title": "Wikipedia · Responsibility assignment matrix (RACI)",
+      "url": "https://en.wikipedia.org/wiki/Responsibility_assignment_matrix",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "eCFR · 22 CFR Subchapter M — International Traffic in Arms Regulations",
+      "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+      "kind": "reference"
+    },
+    {
+      "n": 30,
+      "title": "U.S. Department of Labor · OFCCP",
+      "url": "https://www.dol.gov/agencies/ofccp",
+      "kind": "reference",
+      "note": "연방 계약 회사의 평등 고용·재향군인·장애인 의무"
+    },
+    {
+      "n": 31,
+      "title": "Wikipedia · A3 problem solving",
+      "url": "https://en.wikipedia.org/wiki/A3_problem_solving",
+      "kind": "reference"
+    },
+    {
+      "n": 32,
+      "title": "Wikipedia · The Goal (novel)",
+      "url": "https://en.wikipedia.org/wiki/The_Goal_(novel)",
+      "kind": "reference",
+      "note": "골드랫, 제약 이론"
+    },
+    {
+      "n": 33,
+      "title": "SQLite · Window Functions",
+      "url": "https://www.sqlite.org/windowfunctions.html",
+      "kind": "reference"
+    },
+    {
+      "n": 34,
+      "title": "Wikipedia · Kaizen",
+      "url": "https://en.wikipedia.org/wiki/Kaizen",
+      "kind": "reference"
+    }
+  ],
+  "caveat": "SpaceX Starlink Growth 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 팀의 일반·시니어 운영 엔지니어 공고, 같은 Growth 조직·고객 경험·공급망 운영 공고, 가입자 수 보도, 전기 발췌(머스크의 '알고리즘')입니다. 린·식스 시그마·5 Why·8D·관리도·생애 가치·OKR 은 공개 문서로 '보통 이런 것'을 보였고, 이 팀이 실제로 어떤 지표 정의·점수 공식을 쓰는지는 확인하지 않았습니다. 예제 숫자는 모두 가상입니다."
+}
