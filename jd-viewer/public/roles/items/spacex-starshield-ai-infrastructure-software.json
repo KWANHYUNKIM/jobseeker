@@ -1,0 +1,1608 @@
+{
+ "id": "spacex-starshield-ai-infrastructure-software",
+ "company": "SpaceX",
+ "role": "Software Engineer, AI Infrastructure",
+ "team": "Starshield · 소프트웨어·GPU 인프라",
+ "jobs": [
+  "ats-greenhouse:spacex:8861901002"
+ ],
+ "researched_at": "2026-12-16",
+ "updated_at": "2026-12-16",
+ "tldr": {
+  "what": "미국 정부용 위성망 **스타실드**의 국가 안보 임무를 받치는 **최고 기밀 데이터센터의 GPU·CPU 인프라** — GPU 10만 개 넘는 AI 클러스터, 바깥 고객에게 빌려주는 GPU 서비스, 쿠버네티스·DB·스토리지 — 를 자동화하고 운영합니다.[1]",
+  "env": "클라우드가 아니라 **회사가 직접 깐 서버(on-premise)**, 그것도 기밀 시설 안입니다. 도구는 리눅스·쿠버네티스·Terraform·Ansible·파이썬/C++/Go 이고, NVIDIA 최신 GPU(Blackwell·Rubin)가 우대 줄에 있습니다.[1]",
+  "oneline": "기밀 시설 안에 'GPU 클라우드'를 세우고 지키는 SRE·DevOps. 같은 줄의 SRE 공고와 업무·요건이 글자까지 같습니다.[1][4]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Manage GPU/CPU infrastructure deployments to Top Secret datacenters",
+   "short": "최고 기밀(Top Secret) 등급 데이터센터에 GPU·CPU 서버를 들이고 운영하는 일.",
+   "why": "스타실드는 스타링크 기술을 정부용으로 돌린 사업이고[6], 이 팀은 그 위에서 국가 안보 임무를 받치는 소프트웨어·GPU 인프라를 맡는다고 공고가 적었습니다.[1] 로이터는 2024년 스타실드가 미 정찰국(NRO)의 기밀 위성망을 만든다고 보도했습니다.[7] 같은 조직 네트워크 공고도 '최고 기밀 데이터센터'의 네트워크 배치를 첫 업무로 둡니다.[5] 2026-05 미 전쟁부(국방부)는 SpaceX 를 포함한 회사들과 기밀망(IL6·IL7)에서 AI 를 쓰는 협약을 맺었다고 발표했습니다.[8][9]",
+   "actually": {
+    "items": [
+     "**기밀 시설 안의 서버** — 최고 기밀을 다루는 공간은 정보공동체 지침(ICD 705)에 맞춘 시설(SCIF)이어야 하고 인가받은 사람만 들어갑니다.[39] 그래서 장비 반입·설치·폐기 절차가 일반 데이터센터보다 깁니다. {추론}",
+     "**인터넷이 끊긴(에어갭) 환경** — 패키지 저장소·컨테이너 이미지·드라이버를 안에 미리 들여와 둬야 합니다. 바깥 클라우드 관리형 서비스는 쓸 수 없다고 보는 것이 맞습니다. {추론}",
+     "**GPU 서버 들이기** — 랙 설치 뒤 펌웨어·BMC(원격 관리 칩)·운영체제·GPU 드라이버를 맞추고, GPU 가 모두 보이는지 진단한 뒤 클러스터에 넣습니다.[14][15]",
+     "**CPU 서버도 같이** — 스토리지·DB·감시 같은 받침 서비스는 CPU 서버에서 돕니다.[1]"
+    ]
+   },
+   "how_far": "건물·전력·보안 승인은 시설·보안 담당이 정하고, 이 자리는 **서버가 들어온 뒤 쓸 수 있는 상태로 만드는 소프트웨어 쪽**을 맡는 것으로 읽힙니다.[1] {추론} 최소선은 '인터넷 없이 서버 한 대를 처음부터 클러스터에 넣는 절차'를 혼자 끝까지 해 보는 것입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    7,
+    8,
+    9,
+    39
+   ],
+   "study": [
+    "k8s-textbook-ko",
+    "rhel-kickstart",
+    "gpu-operator-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage and provide support for GPU as a service for external customers on bare metal hardware and virtualized platforms",
+   "short": "바깥 고객에게 GPU 를 빌려주는 서비스 — 실제 서버째, 또는 가상 머신으로 — 를 운영·지원하는 일.",
+   "why": "SpaceX 는 2026년 Colossus 데이터센터의 GPU 를 Anthropic 같은 바깥 회사에 빌려주기 시작했고[10][11], 국방부에 AI 연산 용량을 공급하는 협의도 보도됐습니다.[10][12] 이 공고의 '바깥 고객'이 누구인지는 적혀 있지 않습니다. 다만 기밀 데이터센터라는 앞 줄과 함께 보면 정부 쪽 고객으로 읽힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**베어메탈(bare metal)** — 서버 한 대를 통째로 한 고객에게 줍니다. 성능은 제일 좋지만 고객이 바뀔 때 디스크·펌웨어를 지우고 다시 까는 일이 필요합니다. {추론}",
+     "**가상화 플랫폼** — 한 서버를 가상 머신 여러 대로 나눠 줍니다. 쿠버네티스 위에서 가상 머신을 돌리는 KubeVirt 같은 도구가 있습니다.[22]",
+     "**GPU 나누기** — NVIDIA MIG 는 GPU 한 장을 메모리·연산이 분리된 조각 여러 개로 나눕니다.[16]",
+     "**고객끼리 떼어 놓기** — 쿠버네티스에서 여러 고객이 한 클러스터를 쓸 때는 네임스페이스·권한·네트워크 정책·할당량으로 나눕니다.[51]",
+     "**지원** — 고객이 'GPU 가 안 보인다', '학습이 느리다'고 하면 드라이버·쿠버네티스 장치 플러그인·네트워크를 차례로 봅니다.[21] {추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "GPU 한 대를 고객에게 빌려주고 돌려받기 {추론}",
+     "steps": [
+      "요청 · 고객·기간·GPU 수",
+      "배정 · 빈 서버 고르기",
+      "준비 · 운영체제·드라이버·네트워크 분리",
+      "인계 · 접속 정보 전달",
+      "사용 중 감시 · GPU 오류·사용률",
+      "회수 · 디스크 지우기·펌웨어 확인",
+      "다시 대기열로"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "이 자리는 클라우드 회사의 운영자 쪽입니다. 우대 줄의 '클라우드 제공자로서의 가상화 경험'이 바로 이것입니다.[1] 처음에는 고객 요청 한 건(서버 배정 → 사용 → 회수·초기화)을 자동으로 도는 흐름으로 만드는 정도면 됩니다. {추론}",
+   "refs": [
+    1,
+    10,
+    11,
+    12,
+    16,
+    21,
+    22,
+    51
+   ],
+   "study": [
+    "kubevirt-docs",
+    "mig-guide",
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, validate, and productize solutions for AI clusters (100k+ GPU scale)",
+   "short": "GPU 10만 개 넘는 AI 클러스터의 구성을 설계·검증하고 반복해 찍어 낼 수 있게 만드는 일.",
+   "why": "같은 조직 네트워크 공고도 '10만 개 넘는 GPU 규모 AI 클러스터'의 연결을 설계한다고 적어 같은 규모를 가리킵니다.[5] SpaceX 의 Colossus 2 는 GB200·GB300 기반이라는 보도가 있습니다.[10] NVIDIA 는 GPU 72개를 NVLink 로 한 덩어리로 묶은 랙(NVL72)을 단위로 팝니다.[17][18]",
+   "actually": {
+    "items": [
+     "**단위 설계** — 'GPU 72개 랙 하나 + 스위치 + 스토리지'를 한 블록으로 정하고 그 블록을 복제합니다.[17] {추론}",
+     "**검증** — 새 블록마다 GPU 진단·통신 대역폭 시험·짧은 학습을 돌려 기준을 넘는지 봅니다.[15] {추론}",
+     "**고장이 일상** — 메타는 GPU 16,384개로 54일 학습하는 동안 예기치 않은 중단이 419번 있었고 절반 넘게 GPU·GPU 메모리 탓이었다고 보고했습니다.[13] 같은 비율이면 10만 개에서는 30분에 한 번꼴입니다(아래 계산). {추론}",
+     "**제품화** — 손으로 한 번 맞춘 구성을 코드·문서·점검표로 굳혀 다음 블록은 누구나 같은 결과를 내게 합니다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "규모가 커지면 고장 간격이 얼마나 짧아지나",
+     "body": "메타의 Llama 3 보고 숫자(GPU 16,384개 · 54일 · 예기치 않은 중단 419번)로 GPU 1개·하루당 중단율을 구해 10만 개에 곱했습니다.[13] 장비·소프트웨어가 다르므로 감을 잡는 용도입니다. {추론}",
+     "lang": "python",
+     "code": "interrupts, days, gpus = 419, 54, 16384\nper_gpu_day = interrupts / days / gpus\nfor n in (16384, 100000):\n    per_day = per_gpu_day * n\n    print(f\"GPU {n:>7,}개 → 하루 약 {per_day:5.1f}번 중단, {24 / per_day * 60:5.1f}분에 한 번\")\n# GPU  16,384개 → 하루 약   7.8번 중단, 185.6분에 한 번\n# GPU 100,000개 → 하루 약  47.4번 중단,  30.4분에 한 번"
+    },
+    {
+     "title": "10만 개를 손으로 깔면",
+     "body": "GPU 72개짜리 랙으로 세면 1,389개입니다.[17] 손으로 하루 10개씩이면 139일 — 그래서 다음 줄의 자동화가 업무로 붙어 있습니다. {추론}",
+     "lang": "python",
+     "code": "import math\nracks = math.ceil(100_000 / 72)\nprint(f\"GPU 100,000개 = 72개짜리 랙 {racks:,}개\")\nfor per_day in (10, 50):\n    print(f\"랙을 하루 {per_day}개씩 손으로 올리면 {math.ceil(racks / per_day):,}일\")\n# GPU 100,000개 = 72개짜리 랙 1,389개\n# 랙을 하루 10개씩 손으로 올리면 139일\n# 랙을 하루 50개씩 손으로 올리면 28일"
+    }
+   ],
+   "how_far": "전체 설계는 시니어가 이끕니다 — 같은 공고의 시니어판은 '결정이 팀을 이끈다'를 따로 적었습니다.[3] 이 자리(L1·L2)는 블록 하나의 검증 절차를 맡아 자동화하는 데서 시작한다고 보면 됩니다. {추론}",
+   "refs": [
+    5,
+    10,
+    13,
+    17,
+    18
+   ],
+   "study": [
+    "llama3-paper",
+    "dcgm-docs",
+    "nvl72-page"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop automation to deploy and manage on-premise Kubernetes\\AI clusters, and operating systems",
+   "short": "회사 안 서버에 쿠버네티스·AI 클러스터와 운영체제를 자동으로 깔고 관리하는 코드를 만드는 일.",
+   "why": "회사 소개 문단이 '사내(on-premise) 연산 자원을 배치·관리하는 자동화'를 이 팀의 핵심으로 적었습니다.[1] 자격요건의 Terraform·Ansible, 우대의 '서버 수천 대 자동 관리'가 같은 이야기입니다.[1]",
+   "actually": {
+    "items": [
+     "**운영체제 자동 설치** — 네트워크 부팅(PXE)과 응답 파일(Kickstart)로 사람 손 없이 리눅스를 깝니다.[26]",
+     "**설정 맞추기** — Ansible 플레이북으로 사용자·커널 설정·드라이버를 모든 서버에 같은 상태로 맞춥니다.[25]",
+     "**클러스터 만들기** — kubeadm 같은 도구로 제어부(control plane)와 노드를 묶습니다.[20]",
+     "**GPU 소프트웨어 묶음** — NVIDIA GPU Operator 는 드라이버·컨테이너 툴킷·장치 플러그인·감시(DCGM)를 쿠버네티스가 알아서 깔게 합니다.[14]",
+     "**바깥 자원 선언** — Terraform 으로 네트워크·가상 머신 같은 자원을 코드로 적고 바뀐 것만 반영합니다.[24]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "빈 서버 → AI 클러스터 노드 {추론}",
+     "steps": [
+      "랙 설치 · 전원·선 연결(시설 담당)",
+      "펌웨어·BMC 확인",
+      "네트워크 부팅 · OS 자동 설치[26]",
+      "설정 관리 · Ansible[25]",
+      "쿠버네티스 가입 · kubeadm[20]",
+      "GPU 스택 · GPU Operator[14]",
+      "진단 통과 → 일 받기"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "자동화의 기준은 '두 번 돌려도 같은 결과'(멱등성)와 '하나가 실패해도 나머지는 계속'입니다. {추론} 신입 쪽 최소선은 Ansible 로 서버 여러 대에 쿠버네티스를 깔고, 한 대를 지웠다가 같은 코드로 되살려 보는 것입니다. {추론}",
+   "refs": [
+    1,
+    19,
+    20,
+    24,
+    25,
+    26,
+    14
+   ],
+   "study": [
+    "ansible-docs",
+    "terraform-ko",
+    "rhel-kickstart",
+    "gpu-operator-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deploy and manage core infrastructure such as databases, monitoring and distributed storage",
+   "short": "DB·감시 시스템·분산 스토리지처럼 다른 서비스가 기대는 바닥 서비스를 깔고 운영하는 일.",
+   "why": "기밀 데이터센터는 바깥 클라우드의 관리형 DB·스토리지를 못 쓰므로 이런 바닥 서비스를 팀이 직접 띄워야 합니다. {추론} 공고는 DB·감시·분산 스토리지를 예로 들었습니다.[1]",
+   "actually": {
+    "items": [
+     "**분산 스토리지** — Ceph 는 데이터를 여러 서버에 복제해 두고, 계산식(CRUSH)으로 어디 있는지 찾아 중앙 목록 없이 커집니다.[23] 학습 데이터·체크포인트를 둡니다. {추론}",
+     "**감시** — Prometheus 가 서버·GPU 지표를 모으고 경보 규칙을 돌립니다.[27]",
+     "**DB** — 클러스터 상태·고객 배정 기록 같은 것을 둡니다. 여러 대에 복제하면 '몇 대가 확인해야 쓴 것으로 치나'를 정해야 합니다.[52]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "복제본 몇 개가 답해야 최신 값을 읽나",
+     "body": "복제 N개 중 쓰기는 W개, 읽기는 R개가 답하면 된다고 할 때 R+W>N 이면 읽기와 쓰기가 적어도 한 대 겹쳐 최신 값을 봅니다(아마존 Dynamo 논문의 정족수 규칙).[52]",
+     "lang": "python",
+     "code": "for N, W, R in ((3, 2, 2), (3, 1, 1), (5, 3, 3)):\n    ok = \"겹침(최신 값을 읽는다)\" if R + W > N else \"안 겹침(옛 값을 읽을 수 있다)\"\n    print(f\"N={N} W={W} R={R} → {ok}, 쓰기는 {N - W}대 고장까지 견딤\")\n# N=3 W=2 R=2 → 겹침(최신 값을 읽는다), 쓰기는 1대 고장까지 견딤\n# N=3 W=1 R=1 → 안 겹침(옛 값을 읽을 수 있다), 쓰기는 2대 고장까지 견딤\n# N=5 W=3 R=3 → 겹침(최신 값을 읽는다), 쓰기는 2대 고장까지 견딤"
+    }
+   ],
+   "how_far": "DB 를 설계하는 자리가 아니라 **띄우고, 백업하고, 한 대가 죽어도 버티게** 하는 쪽입니다. {추론} 우대 줄의 '분산 DB·데이터 모델링 이해'가 이 줄과 짝입니다.[1]",
+   "refs": [
+    1,
+    23,
+    27,
+    52
+   ],
+   "study": [
+    "ceph-docs",
+    "prometheus-docs",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Closely collaborate with AI engineers to create highly scalable, operable, and maintainable products",
+   "short": "AI 엔지니어 옆에서 그들이 쓸 인프라를 크게 늘려도 운영하기 쉽게 같이 만드는 일.",
+   "why": "공고는 이 자리를 '엔지니어링 전반과 직접 협업'한다고 소개합니다.[1] 같은 조직 네트워크 공고는 학습 팀의 통신 패턴을 연결 구조 요구로 바꾸는 일을 적었습니다 — 요구는 AI 쪽에서, 구현은 인프라 쪽에서 나온다는 뜻입니다.[5]",
+   "actually": {
+    "items": [
+     "AI 엔지니어가 '학습이 자꾸 멈춘다'고 하면 체크포인트 저장 주기·노드 자동 교체를 같이 정합니다.[13] {추론}",
+     "추론 서비스(모델 답변)를 띄울 때 GPU 배정·자동 확장·배포 방식을 같이 정합니다. {추론}",
+     "AI 엔지니어가 쓰기 쉬운 '버튼'(작업 제출 도구·템플릿)을 만듭니다. {추론}"
+    ]
+   },
+   "how_far": "모델을 만드는 것은 AI 엔지니어입니다. 이 자리는 그들의 요구를 듣고 '운영 가능한' 형태로 바꾸는 쪽입니다. {추론} 학습·추론이 GPU 를 어떻게 쓰는지 대강 아는 것이 대화의 최소선입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    13
+   ],
+   "study": [
+    "llama3-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engage in and improve the whole lifecycle of services -- from inception and design, through deployment, operation and refinement",
+   "short": "서비스를 기획·설계 단계부터 배포·운영·개선까지 처음부터 끝까지 맡는 일.",
+   "why": "구글 SRE 책이 말하는 SRE 의 일이 바로 이것입니다 — 출시 전 설계 검토부터 운영·개선까지 서비스 생애 전체에 관여합니다.[31] 이 공고도 이 자리가 SRE·DevOps·GPU 플랫폼을 넘나든다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**설계 단계** — 새 서비스가 어떻게 감시·배포·복구될지 미리 정합니다.[31]",
+     "**배포 단계** — 자동 배포·되돌리기 경로를 만듭니다.[31]",
+     "**운영 단계** — 장애가 나면 고치고 비난 없는 사후 분석을 씁니다.[32]",
+     "**개선 단계** — 사후 분석의 조치 항목을 실제로 고칩니다.[32]"
+    ]
+   },
+   "how_far": "모든 서비스를 혼자 맡는 것이 아니라, 맡은 서비스 하나는 '처음 설계 문서부터 장애 보고서까지' 내 이름으로 남는 정도입니다. {추론}",
+   "refs": [
+    1,
+    31,
+    32
+   ],
+   "study": [
+    "sre-book-ko",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitoring and alerting supporting systems to have high availability",
+   "short": "시스템이 늘 살아 있도록 상태를 재고, 이상하면 사람을 부르는 감시·경보를 만드는 일.",
+   "why": "구글 SRE 책은 감시를 지연·트래픽·오류·포화의 네 가지 신호로 시작하라고 권합니다.[28] GPU 클러스터에서는 여기에 GPU 오류·온도·메모리 오류 같은 장비 신호가 붙습니다 — NVIDIA DCGM 이 그 값을 모읍니다.[15]",
+   "actually": {
+    "items": [
+     "**지표 수집** — 서버·GPU·쿠버네티스 지표를 Prometheus 로 모읍니다.[27]",
+     "**경보 기준** — 가용성 목표(SLO)를 정하고 그 목표를 깨는 속도로 경보를 겁니다.[29]",
+     "**잡음 줄이기** — 사람이 바로 손쓸 일만 사람을 깨우게 합니다.[28]",
+     "**GPU 상태** — 노드에 GPU 가 덜 보이면 그 노드를 일 받기에서 빼고 점검합니다(아래 예). {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "목표가 99.9% 면 한 달에 몇 분까지 멈춰도 되나",
+     "body": "가용성 목표를 정하면 '허용 고장 시간(오류 예산)'이 나옵니다.[29]",
+     "lang": "python",
+     "code": "for slo in (0.99, 0.999, 0.9999):\n    print(f\"SLO {slo * 100:g}% → 30일 중 멈춰도 되는 시간 {30 * 24 * 60 * (1 - slo):.1f}분\")\n# SLO 99% → 30일 중 멈춰도 되는 시간 432.0분\n# SLO 99.9% → 30일 중 멈춰도 되는 시간 43.2분\n# SLO 99.99% → 30일 중 멈춰도 되는 시간 4.3분"
+    },
+    {
+     "title": "GPU 가 덜 보이는 노드 찾기",
+     "body": "쿠버네티스는 노드가 쓸 수 있는 GPU 수를 'nvidia.com/gpu' 로 알립니다.[21] 가상 데이터로 8개가 안 되는 노드를 골랐습니다.",
+     "lang": "python",
+     "code": "nodes = {\"items\": [\n    {\"metadata\": {\"name\": \"gpu-a01\"}, \"status\": {\"allocatable\": {\"nvidia.com/gpu\": \"8\"}}},\n    {\"metadata\": {\"name\": \"gpu-a02\"}, \"status\": {\"allocatable\": {\"nvidia.com/gpu\": \"7\"}}},\n    {\"metadata\": {\"name\": \"gpu-a03\"}, \"status\": {\"allocatable\": {}}},\n    {\"metadata\": {\"name\": \"gpu-a04\"}, \"status\": {\"allocatable\": {\"nvidia.com/gpu\": \"8\"}}},\n]}\nEXPECT, total = 8, 0\nfor n in nodes[\"items\"]:\n    g = int(n[\"status\"][\"allocatable\"].get(\"nvidia.com/gpu\", 0))\n    total += g\n    if g < EXPECT:\n        print(f\"{n['metadata']['name']}: GPU {g}/{EXPECT} — 격리(cordon) 후 점검\")\nprint(f\"쓸 수 있는 GPU {total} / 설치 {EXPECT * len(nodes['items'])}\")\n# gpu-a02: GPU 7/8 — 격리(cordon) 후 점검\n# gpu-a03: GPU 0/8 — 격리(cordon) 후 점검\n# 쓸 수 있는 GPU 23 / 설치 32"
+    }
+   ],
+   "how_far": "대시보드를 그리는 데서 끝나지 않고, **경보가 울리면 무엇을 할지 적힌 대응 문서까지** 붙어야 합니다. {추론}",
+   "refs": [
+    15,
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "prometheus-docs",
+    "dcgm-docs",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify areas for improvement and create innovative solutions that enable high system availability",
+   "short": "가용성을 떨어뜨리는 자리를 찾아 새 방법으로 고치는 일.",
+   "why": "구글 SRE 책은 반복되는 손일(toil)을 줄여 엔지니어링에 시간을 쓰라고 권합니다.[30] 이 줄은 장애·손일·느린 곳을 스스로 찾아 개선 과제로 만드는 것을 요구합니다.[1]",
+   "actually": {
+    "items": [
+     "사후 분석들을 모아 가장 자주 나는 고장(예: GPU 메모리 오류)을 자동 교체로 바꿉니다.[13] {추론}",
+     "손으로 하던 서버 교체·재설치를 자동화해 복구 시간을 줄입니다.[30]",
+     "병목을 사용률·포화·오류 순서(USE 방법)로 찾아 증설·설정 변경을 제안합니다.[36]"
+    ]
+   },
+   "how_far": "'혁신적'이라는 말에 겁먹을 필요는 없습니다. 측정 → 원인 → 고친 뒤 다시 측정, 이 한 바퀴를 숫자로 보여 주는 것이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    13,
+    30,
+    36
+   ],
+   "study": [
+    "use-method",
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, information systems/IT, or an engineering discipline and 1+ years of professional experience in site reliability engineering or DevOps; OR 3+ years of professional experience in site reliability engineering or DevOps in lieu of a degree",
+   "short": "컴퓨터·IT·공학 학사 + SRE·DevOps 경력 1년, 또는 학위 없이 그 경력 3년.",
+   "why": "학위 대신 경력 2년을 더 쳐 주는 구조입니다.[1] 같은 공고의 시니어판은 학사 + 리눅스 5년, 또는 학위 없이 7년을 요구합니다.[3]",
+   "how_far": "인턴·대학원 연구실 운영 경험이 '전문 경력'으로 인정되는지는 적혀 있지 않습니다. 같은 조직 네트워크 공고는 인턴 경험도 친다고 따로 적었습니다.[5] {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional experience with Linux operating systems",
+   "short": "리눅스 서버를 1년 넘게 실무로 다뤄 봤어야 한다 — 모든 서버가 리눅스라서.",
+   "why": "GPU 서버·쿠버네티스 노드·스토리지가 모두 리눅스 위에서 돕니다.[14][19] 우대 줄은 부팅 과정과 시스템 설정까지 요구합니다.[1]",
+   "level": {
+    "basic": "파일·권한·프로세스·패키지·systemd 서비스 켜고 끄기",
+    "work": "journalctl 로그 읽기·디스크/메모리/네트워크 확인·커널 모듈·셸 스크립트",
+    "team": "GPU 드라이버·커널 판 맞추기, 부팅 문제, 인터넷 없는 곳에서 패키지 관리 {추론}"
+   },
+   "how_far": "명령을 외우는 것보다 **서비스가 왜 안 뜨는지 로그·프로세스·디스크·네트워크로 찾을 수 있는** 정도가 기준입니다. {추론}",
+   "refs": [
+    1,
+    14,
+    19
+   ],
+   "study": [
+    "tlcl",
+    "sys-perf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Terraform, Ansible, or other infrastructure tools",
+   "short": "Terraform·Ansible 같은 인프라 코드 도구를 써 봤어야 한다.",
+   "why": "업무 4줄의 자동화와 우대의 '서버 수천 대 자동 관리'가 이 도구들로 이뤄집니다.[1] Terraform 은 자원을 선언하고 바뀐 것만 반영하고[24], Ansible 은 서버에 접속해 정해진 상태로 맞춥니다.[25]",
+   "level": {
+    "basic": "Ansible 플레이북 하나로 패키지 설치·파일 배포, Terraform plan·apply",
+    "work": "역할(role)·모듈 나누기, 변수·비밀값 분리, 상태 파일 관리",
+    "team": "수천 대를 나눠서 굴리기(일부 실패 허용), 인터넷 없는 곳의 모듈·컬렉션 관리 {추론}"
+   },
+   "how_far": "'써 봤다'가 요건이라 깊이는 우대 줄이 정합니다.[1] 두 번 돌렸을 때 바뀐 것이 없다고 나오게 만드는 것이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    24,
+    25
+   ],
+   "study": [
+    "terraform-ko",
+    "ansible-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with containerization technologies (i.e. OCI containers, Kubernetes)",
+   "short": "컨테이너(OCI 표준 이미지)와 쿠버네티스를 써 봤어야 한다.",
+   "why": "GPU 를 나눠 쓰는 일과 AI 클러스터 운영이 쿠버네티스 위에서 이뤄집니다.[1][14] OCI 는 컨테이너 이미지·실행 방식의 공개 표준입니다.[38]",
+   "level": {
+    "basic": "Dockerfile 로 이미지 만들기, 파드·디플로이먼트·서비스 띄우기",
+    "work": "리소스 요청·제한, 노드 선택, 로그·이벤트로 문제 찾기",
+    "team": "GPU 장치 플러그인·GPU Operator, 클러스터 업그레이드 {추론}"
+   },
+   "how_far": "이 줄은 '써 본 것', 우대 줄은 '관리해 본 것'입니다.[1] 신입 쪽은 앱을 띄워 본 경험에 GPU 노드 개념을 더하면 됩니다. {추론}",
+   "refs": [
+    1,
+    14,
+    19,
+    38
+   ],
+   "study": [
+    "k8s-textbook-ko",
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience scripting in Bash, Python, or other similar languages",
+   "short": "Bash·파이썬 같은 언어로 스크립트를 짜 본 경험.",
+   "why": "서버 점검·배포·자료 모으기 같은 반복 작업을 스크립트로 바꾸는 것이 이 팀 일의 기본입니다.[1][30]",
+   "level": {
+    "basic": "변수·반복·조건, 명령 결과 파싱, 종료 코드 확인",
+    "work": "set -euo pipefail, 재시도·시간 제한, JSON 다루기(jq·파이썬)",
+    "team": "수백 대에 동시에 돌려도 안전한 스크립트 {추론}"
+   },
+   "refs": [
+    1,
+    30
+   ],
+   "study": [
+    "tlcl"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Development experience in Python, C++, or Go",
+   "short": "파이썬·C++·Go 중 하나로 실제 프로그램을 만들어 본 경험.",
+   "why": "스크립트보다 큰 것 — 자동화 서비스·운영 도구·쿠버네티스 확장 — 을 만들기 때문입니다.[1] 쿠버네티스와 그 주변 도구 상당수가 Go 로 쓰여 있습니다. {추론}",
+   "how_far": "세 언어를 다 할 필요는 없고 하나로 시험·패키지·배포까지 해 본 프로그램이 있으면 됩니다. {추론} 우대 줄이 파이썬 1년을 따로 들었으니 파이썬이 가장 무난합니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": [
+    "pip-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다.",
+   "why": "SpaceX 공고 대부분에 붙는 문구입니다.[1][3] 클러스터 장애·배치 일정이 근무 시간에 맞춰 나지 않기 때문입니다. {추론}",
+   "how_far": "당직(on-call)이 있는지는 공고에 없습니다. SRE 책은 당직 부담을 정해진 비율 안으로 묶으라고 권합니다.[49] 면접에서 당직 주기를 물어볼 만합니다. {추론}",
+   "refs": [
+    1,
+    3,
+    49
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel domestically and globally in the future when needed",
+   "short": "앞으로 필요하면 미국 안팎으로 출장 갈 수 있어야 한다.",
+   "why": "데이터센터가 여러 곳에 있으면 장비 설치·점검을 현장에서 해야 할 때가 있습니다. {추론} 같은 공고가 워싱턴 DC·호손·레드먼드·팰로앨토 네 곳에 올라와 있습니다.[1][2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+   "short": "입사 뒤 미국 최고 기밀(Top Secret) 보안 인가를 받아 유지해야 한다 — 못 받으면 해고될 수 있다.",
+   "why": "업무 1줄이 최고 기밀 데이터센터입니다.[1] 인가는 개인이 따는 자격증이 아니라 회사가 정부에 조사를 요청하는 것이고, 최고 기밀 조사(Tier 5)는 SF-86 질문지로 시작합니다.[40]",
+   "actually": {
+    "items": [
+     "회사가 신청 → 본인이 SF-86(거주·직장·해외 접촉·재정 등)을 작성 → 국방방첩보안국(DCSA) 조사 → 판정 순서입니다.[40]",
+     "에너지부는 최고 기밀 수준 인가를 적어도 5년마다 다시 조사한다고 설명합니다.[41]"
+    ]
+   },
+   "how_far": "공고는 '바로 필요하지 않을 수도 있지만 입사하자마자 신청을 시작하라'고 적었습니다.[1] 미국 시민권이 없으면 최고 기밀 인가는 사실상 받기 어렵습니다. {추론}",
+   "refs": [
+    1,
+    40,
+    41
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "미국 국무부 수출 규제(ITAR)는 미국 안의 외국인에게 기술 자료를 보여 주는 것도 수출로 봅니다.[42] 이 자리는 국가 안보 위성 사업의 인프라를 다룹니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 필요하고, 앞 줄의 최고 기밀 인가까지 생각하면 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    42
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[43]",
+   "refs": [
+    43
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[44]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    44
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "1+ years of experience with Python and Python-based development frameworks",
+   "short": "파이썬과 파이썬 기반 프레임워크로 1년 넘게 개발해 본 경험.",
+   "why": "자동화 도구·운영 API·사내 대시보드를 파이썬으로 만드는 일이 많다는 뜻으로 읽힙니다. {추론} 같은 조직 SRE 공고에도 같은 줄이 있습니다.[4]",
+   "actually": {
+    "items": [
+     "운영 API(예: GPU 배정 요청을 받는 웹 서비스) {추론}",
+     "점검·배포 도구의 명령줄 프로그램 {추론}",
+     "쿠버네티스 API 를 부르는 자동화 {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "pip-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience managing Kubernetes clusters, not just using them",
+   "short": "쿠버네티스를 '써 본' 것이 아니라 클러스터 자체를 만들고 관리해 본 경험.",
+   "why": "이 팀은 클라우드의 관리형 쿠버네티스를 빌려 쓰는 것이 아니라 사내 서버에 직접 클러스터를 세웁니다.[1] 그러면 제어부·인증서·etcd·업그레이드가 모두 팀의 일이 됩니다.[20]",
+   "actually": {
+    "items": [
+     "kubeadm 으로 클러스터 만들기·판 올리기[20]",
+     "인증서 만료·갱신 {추론}",
+     "노드 추가·제거·격리(cordon·drain) {추론}",
+     "장치 플러그인으로 GPU 를 자원으로 알리기[21]"
+    ]
+   },
+   "level": {
+    "basic": "kubectl 로 앱 배포·확인",
+    "work": "클러스터 설치·업그레이드, 노드 교체, 제어부 백업",
+    "team": "GPU 노드 수천 대, 인터넷 없는 환경의 이미지 저장소 {추론}"
+   },
+   "refs": [
+    1,
+    20,
+    21
+   ],
+   "study": [
+    "k8s-textbook-ko",
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of Linux boot process and systems configuration",
+   "short": "리눅스가 켜지는 과정(부팅)과 시스템 설정을 아는 것.",
+   "why": "서버를 자동으로 까는 일(업무 4줄)은 결국 부팅 과정을 손대는 일입니다.[1][26] 서버가 안 켜지면 어느 단계에서 멈췄는지 알아야 고칩니다. {추론}",
+   "actually": {
+    "items": [
+     "펌웨어(UEFI) → 부트로더 → 커널 → initramfs → systemd 순서로 켜집니다.[37]",
+     "네트워크 부팅(PXE)으로 설치 프로그램을 받아 응답 파일대로 깝니다.[26]",
+     "GPU 드라이버 커널 모듈이 커널 판과 맞아야 합니다. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    26,
+    37
+   ],
+   "study": [
+    "rhel-kickstart",
+    "systemd-bootup"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep understanding of testing, continuous integration, build, deployment & continuous monitoring",
+   "short": "테스트·지속적 통합(CI)·빌드·배포·지속 감시를 깊이 이해하는 것.",
+   "why": "인프라 코드도 코드입니다 — 바꾸기 전에 시험하고, 자동으로 빌드·배포하고, 배포 뒤 감시합니다.[31] 수천 대에 잘못된 설정이 한꺼번에 나가면 클러스터 전체가 멈출 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "플레이북·Terraform 을 바꾸면 CI 가 문법 검사·시험 환경 적용을 돌립니다.[54] {추론}",
+     "배포는 몇 대 → 일부 → 전체로 나눠 나갑니다.[31]",
+     "배포 뒤 지표가 나빠지면 자동으로 멈추거나 되돌립니다.[27] {추론}"
+    ]
+   },
+   "refs": [
+    31,
+    54,
+    27
+   ],
+   "study": [
+    "gha-docs",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of relevant build technologies, such as Bazel and Makefiles",
+   "short": "Bazel·Makefile 같은 빌드 도구를 이해하는 것.",
+   "why": "Bazel 은 바뀐 것만 다시 빌드·시험해 큰 저장소를 빠르게 다룹니다.[33] Make 는 파일 사이의 의존 관계로 필요한 것만 다시 만듭니다.[34]",
+   "how_far": "빌드 시스템을 설계하라는 것이 아니라, 팀 저장소의 빌드 파일을 읽고 고칠 수 있는 정도로 보입니다. {추론}",
+   "refs": [
+    33,
+    34
+   ],
+   "study": [
+    "bazel-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Focus on performance bottlenecks and performance improvement techniques",
+   "short": "성능 병목을 찾아 고치는 데 관심이 많은 것.",
+   "why": "GPU 는 비싸서 놀면 손해가 큽니다 — 데이터 읽기·네트워크·CPU 가 느리면 GPU 가 기다립니다. {추론} 병목은 자원마다 사용률·포화·오류를 보는 순서로 찾습니다.[36]",
+   "actually": {
+    "items": [
+     "GPU 사용률이 낮으면 스토리지 읽기 속도·CPU 전처리를 봅니다. {추론}",
+     "DCGM 지표로 GPU 가 실제로 얼마나 일하는지 잽니다.[15]"
+    ]
+   },
+   "refs": [
+    36,
+    15
+   ],
+   "study": [
+    "use-method",
+    "sys-perf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of distributed databases and data modeling",
+   "short": "분산 데이터베이스와 데이터 모델링을 이해하는 것.",
+   "why": "업무 5줄의 DB 운영과 짝입니다.[1] 여러 대에 복제된 DB 는 고장과 일관성 사이에서 고르는 문제가 있습니다.[52]",
+   "refs": [
+    1,
+    52
+   ],
+   "study": [
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with automatically managing thousands of servers (eg: Terraform or Ansible)",
+   "short": "Terraform·Ansible 등으로 서버 수천 대를 자동으로 관리해 본 경험.",
+   "why": "GPU 10만 개면 서버만 수만 대 규모입니다.[1] {추론} 이 규모에서는 '전부 한 번에'가 아니라 묶음으로 나눠 돌리고, 일부 실패를 기록하고 넘어가는 방식이 필요합니다. {추론}",
+   "actually": {
+    "items": [
+     "Ansible 의 동시 실행 수·묶음 크기 조절[25]",
+     "실패한 서버만 따로 모아 다시 돌리기 {추론}",
+     "서버 목록(인벤토리)을 수작업이 아니라 자동으로 만들기 {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    24,
+    25
+   ],
+   "study": [
+    "ansible-docs",
+    "terraform-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong networking knowledge of TCP/IP",
+   "short": "TCP/IP 네트워킹을 깊이 아는 것.",
+   "why": "GPU 클러스터는 GPU 끼리 대량 통신을 하고, 스토리지도 네트워크로 붙습니다.[5] 연결이 끊기거나 느릴 때 TCP 창 크기·재전송을 알아야 원인을 찾습니다.[35]",
+   "examples": [
+    {
+     "title": "빠른 선을 꽉 채우려면 한 번에 얼마나 보내야 하나",
+     "body": "대역폭 × 왕복 지연(대역폭-지연 곱)만큼은 응답을 기다리지 않고 보낼 수 있어야 선을 다 씁니다.[35] 창이 작으면 400Gbps 선도 일부만 씁니다.",
+     "lang": "python",
+     "code": "for gbps, rtt_ms in ((10, 1), (400, 0.01), (400, 1)):\n    bdp = gbps * 1e9 / 8 * rtt_ms / 1000\n    print(f\"{gbps}Gbps × RTT {rtt_ms}ms → 창 {bdp / 1e6:.3f} MB 필요 (64KB 창이면 {min(1, 65535 / bdp) * 100:.1f}% 만 씀)\")\n# 10Gbps × RTT 1ms → 창 1.250 MB 필요 (64KB 창이면 5.2% 만 씀)\n# 400Gbps × RTT 0.01ms → 창 0.500 MB 필요 (64KB 창이면 13.1% 만 씀)\n# 400Gbps × RTT 1ms → 창 50.000 MB 필요 (64KB 창이면 0.1% 만 씀)"
+    }
+   ],
+   "how_far": "데이터센터 네트워크 설계는 같은 조직의 네트워크 엔지니어가 맡습니다.[5] 이 자리는 서버 쪽에서 연결 문제를 가려낼 수 있으면 됩니다. {추론}",
+   "refs": [
+    5,
+    35
+   ],
+   "study": [
+    "tcp-rfc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Cloud virtualization experience (as the cloud provider)",
+   "short": "클라우드를 '쓰는' 쪽이 아니라 '제공하는' 쪽에서 가상화를 해 본 경험.",
+   "why": "업무 2줄의 '가상화 플랫폼 위 GPU 서비스'가 이것입니다.[1] 제공자는 가상 머신을 만들고, 자원을 나누고, 고객끼리 떼어 놓는 쪽을 맡습니다.[22][51]",
+   "actually": {
+    "items": [
+     "KVM 기반 가상 머신을 쿠버네티스에서 관리(KubeVirt)[22]",
+     "GPU 를 가상 머신에 통째로 넘기거나(패스스루) MIG 로 나눠 주기[16] {추론}",
+     "고객별 네트워크·저장소 분리[51]"
+    ]
+   },
+   "refs": [
+    1,
+    16,
+    22,
+    51
+   ],
+   "study": [
+    "kubevirt-docs",
+    "mig-guide"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience using NVIDIA GPU deployment stacks (Blackwell/Rubin)",
+   "short": "NVIDIA 의 최신 GPU(Blackwell·Rubin) 배치 소프트웨어를 써 본 경험.",
+   "why": "Blackwell(GB200·GB300)은 현재 세대이고, Rubin 은 NVIDIA 가 다음 세대로 내놓는 랙(Vera Rubin NVL72 — GPU 72개·Vera CPU 36개)입니다.[17][18] SpaceX Colossus 2 는 GB200·GB300 기반이라는 보도가 있습니다.[10]",
+   "actually": {
+    "items": [
+     "드라이버·CUDA·컨테이너 툴킷·장치 플러그인·DCGM 을 판을 맞춰 깔기(GPU Operator)[14]",
+     "랙 단위 NVLink 영역 확인 — 72개가 한 덩어리로 보이는지[17] {추론}",
+     "GPU 진단으로 불량 GPU 걸러 내기[15]"
+    ]
+   },
+   "how_far": "최신 장비를 만져 본 사람은 드뭅니다. 우대 줄이니 이전 세대(A100·H100)에서 GPU Operator·DCGM 을 써 본 것만으로도 이야기할 거리가 됩니다. {추론}",
+   "refs": [
+    10,
+    14,
+    15,
+    17,
+    18
+   ],
+   "study": [
+    "gpu-operator-docs",
+    "dcgm-docs",
+    "nvl72-page"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communications skills with the ability to communicate with customers, peers, management etc. in both formal and informal situations",
+   "short": "고객·동료·관리자와 공식·비공식 자리에서 두루 잘 소통하는 능력.",
+   "why": "업무 2줄에 '바깥 고객 지원'이 있습니다.[1] 장애 때는 고객에게 무슨 일이 났고 언제 고쳐지는지를 짧고 정확하게 알려야 합니다. {추론}",
+   "how_far": "장애 보고서를 비난 없이, 사실 순서대로 쓰는 연습이 가장 직접적인 준비입니다.[32]",
+   "refs": [
+    1,
+    32
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Active Top Secret, Top Secret SCI, or DOE Level Q clearance",
+   "short": "지금 유효한 최고 기밀(TS·TS/SCI) 또는 에너지부 Q 인가를 이미 가진 것.",
+   "why": "인가를 받는 데 시간이 걸리므로, 이미 가진 사람은 바로 기밀 시설에서 일할 수 있습니다. {추론} 공고는 인가 보유자가 기밀 사업에 정식 투입되면 기본급의 10%(연 최대 2만 달러)를 더 준다고 적었습니다.[1]",
+   "how_far": "개인이 혼자 준비할 수 있는 것이 아닙니다. 우대 줄이므로 없어도 지원할 수 있습니다.[1]",
+   "refs": [
+    1,
+    41
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "업무 7~9줄(서비스 생애 전체·감시·개선)의 말이 모두 이 책에서 왔다. 구글 SRE 책의 한국어판."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (온라인 무료판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "번역서와 같은 책의 원문 — 감시·오류 예산·릴리스·사후 분석 장을 필요할 때 찾아 읽는다."
+  },
+  {
+   "id": "k8s-textbook-ko",
+   "title": "쿠버네티스 교과서",
+   "by": "엘튼 스톤맨 · 길벗 · 2023",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754039607",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "자격요건의 쿠버네티스 줄 — 실습 예제로 파드부터 클러스터 운영까지 한국어로 익힌다."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "Kubernetes 문서(한국어)",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "url": "https://kubernetes.io/ko/docs/home/",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "우대 '클러스터를 관리해 본 경험' — kubeadm 설치·업그레이드·장치 플러그인·멀티테넌시 장을 본다."
+  },
+  {
+   "id": "terraform-ko",
+   "title": "테라폼으로 시작하는 IaC",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000008932854",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "자격요건 Terraform 줄 — 프로바이더·상태·모듈을 한국어로. 개정판이 있다."
+  },
+  {
+   "id": "ansible-docs",
+   "title": "Ansible documentation",
+   "by": "Ansible 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.ansible.com/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 4줄·우대 '수천 대 자동 관리' — 플레이북·역할·동시 실행 조절."
+  },
+  {
+   "id": "rhel-kickstart",
+   "title": "Automatically installing RHEL (Kickstart)",
+   "by": "Red Hat 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/automatically_installing_rhel/index",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 4줄의 '운영체제 자동 설치'와 우대 부팅 줄 — 네트워크 부팅과 응답 파일."
+  },
+  {
+   "id": "systemd-bootup",
+   "title": "systemd · bootup(7)",
+   "by": "freedesktop.org",
+   "kind": "doc",
+   "url": "https://www.freedesktop.org/software/systemd/man/latest/bootup.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "우대 '리눅스 부팅 과정' — 커널 이후 무엇이 어떤 순서로 켜지는지."
+  },
+  {
+   "id": "gpu-operator-docs",
+   "title": "NVIDIA GPU Operator documentation",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 1·4줄과 우대 NVIDIA 스택 줄 — 쿠버네티스에 드라이버·툴킷·감시를 한 번에 까는 법."
+  },
+  {
+   "id": "dcgm-docs",
+   "title": "NVIDIA DCGM User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "업무 3·8줄 — GPU 상태·오류를 모으고 진단해 불량을 걸러 낸다."
+  },
+  {
+   "id": "mig-guide",
+   "title": "NVIDIA Multi-Instance GPU User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "업무 2줄 GPU 서비스 — GPU 한 장을 여러 고객에게 나눠 주는 법."
+  },
+  {
+   "id": "kubevirt-docs",
+   "title": "KubeVirt user guide",
+   "by": "KubeVirt",
+   "kind": "doc",
+   "url": "https://kubevirt.io/user-guide/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "업무 2줄·우대 '제공자로서의 가상화' — 쿠버네티스 위 가상 머신."
+  },
+  {
+   "id": "nvl72-page",
+   "title": "NVIDIA Vera Rubin NVL72",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "url": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 Blackwell·Rubin 줄 — 랙 하나에 무엇이 들어가는지 공식 구성."
+  },
+  {
+   "id": "llama3-paper",
+   "title": "The Llama 3 Herd of Models",
+   "by": "Meta · arXiv 2407.21783 · 2024",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "업무 3·6줄 — 대형 GPU 클러스터에서 실제로 무엇이 얼마나 고장 나는지(인프라 절)."
+  },
+  {
+   "id": "ceph-docs",
+   "title": "Ceph · Architecture",
+   "by": "Ceph 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.ceph.com/en/latest/architecture/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 5줄 분산 스토리지 — 복제·CRUSH·모니터."
+  },
+  {
+   "id": "prometheus-docs",
+   "title": "Prometheus documentation",
+   "by": "Prometheus 공식 문서",
+   "kind": "doc",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 5·8줄 감시 — 지표 수집과 경보 규칙."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "lang": "ko",
+   "level": "심화",
+   "why": "우대 '분산 DB·데이터 모델링' — 복제·정족수·일관성을 한 권으로."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts",
+   "kind": "book",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자격요건 리눅스·Bash 줄의 기본기."
+  },
+  {
+   "id": "sys-perf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "우대 성능 병목 줄 — 방법론(2장)과 리눅스 점검 도구."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 9줄·우대 성능 줄 — 자원마다 사용률·포화·오류를 보는 순서."
+  },
+  {
+   "id": "pip-docs",
+   "title": "Python Packaging User Guide",
+   "by": "PyPA",
+   "kind": "doc",
+   "url": "https://packaging.python.org/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "자격요건 개발 줄·우대 파이썬 1년 — 도구를 패키지로 만들고 판을 고정한다."
+  },
+  {
+   "id": "gha-docs",
+   "title": "Understanding GitHub Actions",
+   "by": "GitHub Docs",
+   "kind": "doc",
+   "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 CI·배포 줄 — 인프라 코드에 시험·배포 파이프라인을 붙여 보는 가장 쉬운 도구."
+  },
+  {
+   "id": "bazel-docs",
+   "title": "Bazel · Intro to Bazel",
+   "by": "Bazel 공식 문서",
+   "kind": "doc",
+   "url": "https://bazel.build/about/intro",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우대 빌드 도구 줄 — 바뀐 것만 다시 빌드·시험하는 원리."
+  },
+  {
+   "id": "tcp-rfc",
+   "title": "RFC 9293 · Transmission Control Protocol",
+   "by": "IETF · 2022",
+   "kind": "doc",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우대 TCP/IP 줄 — 창·재전송·흐름 제어의 원문. 필요한 절만."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스와 스크립트",
+   "time": "3~4주",
+   "goal": "리눅스 서버에서 서비스를 띄우고, 안 뜨면 로그로 원인을 찾고, 반복 점검을 Bash·파이썬 스크립트로 만든다.",
+   "task": "VM 하나에 가상 'GPU 상태 수집기'(nvidia-smi 대신 난수로 온도·오류를 내는 파이썬 서비스)를 systemd 로 띄우고, 일부러 깨뜨린 뒤 journalctl 로 찾아 고친다.",
+   "resources": [
+    "tlcl",
+    "systemd-bootup"
+   ]
+  },
+  {
+   "title": "서버를 코드로",
+   "time": "3주",
+   "goal": "빈 VM 여러 대를 사람 손 없이 같은 상태로 만들고, 다시 돌려도 바뀐 것이 없게 한다.",
+   "task": "VM 4대에 Kickstart 로 OS 를 자동 설치하고, Ansible 플레이북으로 사용자·커널 설정·패키지를 맞춘다. 한 대를 지웠다가 같은 코드로 되살린다.",
+   "resources": [
+    "rhel-kickstart",
+    "ansible-docs",
+    "terraform-ko"
+   ]
+  },
+  {
+   "title": "쿠버네티스를 직접 세우기",
+   "time": "3~4주",
+   "goal": "kubeadm 으로 클러스터를 만들고 판을 올리고, 노드를 빼고 넣을 수 있다.",
+   "task": "2단계의 VM 4대로 클러스터(제어부 1·노드 3)를 만들고, 앱을 띄운 채로 한 단계 높은 판으로 올린다. 노드 하나를 drain 해서 앱이 옮겨 가는지 확인한다.",
+   "resources": [
+    "k8s-textbook-ko",
+    "k8s-docs"
+   ]
+  },
+  {
+   "title": "감시·경보와 바닥 서비스",
+   "time": "2~3주",
+   "goal": "지표·경보·대응 문서를 갖추고, 복제된 스토리지·DB 가 한 대 고장을 버티게 한다.",
+   "task": "Prometheus 로 노드 지표와 가상 GPU 지표를 모으고 'GPU 수가 기대보다 적은 노드' 경보를 만든다. Ceph(또는 복제 3개 DB)를 깔고 한 대를 끈 뒤 읽기·쓰기가 되는지 확인한다.",
+   "resources": [
+    "prometheus-docs",
+    "ceph-docs",
+    "ddia-ko",
+    "sre-book-ko"
+   ]
+  },
+  {
+   "title": "GPU 스택 (선택·클라우드 GPU 한 대)",
+   "time": "계속",
+   "goal": "GPU Operator 로 드라이버부터 감시까지 깔고, GPU 를 나눠 주고 고장 난 GPU 를 걸러 낸다.",
+   "task": "클라우드 GPU 인스턴스 한 대에 단일 노드 쿠버네티스 + GPU Operator 를 깔고, DCGM 진단을 돌린다. MIG 를 지원하는 GPU 면 두 조각으로 나눠 파드 두 개에 따로 준다.",
+   "resources": [
+    "gpu-operator-docs",
+    "dcgm-docs",
+    "mig-guide",
+    "kubevirt-docs"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **L1 $125,000~$160,000 · L2 $145,000~$195,000** — 인가를 가진 사람이 기밀 사업에 들어가면 10%(연 최대 $20,000)를 더 받는다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 L1(하한)",
+    "value": "$125,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L1(상한)",
+    "value": "$160,000",
+    "amount": 22000,
+    "basis": "공고 · 2026년",
+    "note": "L1 범위 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L2(하한)",
+    "value": "$145,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "L2 범위 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L2(상한)",
+    "value": "$195,000",
+    "amount": 26813,
+    "basis": "공고 · 2026년",
+    "note": "L2 범위. 호손 근무판도 같은 범위 [1][2]"
+   },
+   {
+    "label": "보안 인가 수당",
+    "value": "기본급의 10%, 연 최대 $20,000",
+    "basis": "공고 · 2026년",
+    "note": "유효한 인가를 가진 사람이 기밀 사업에 정식 투입될 때 [1]"
+   },
+   {
+    "label": "같은 팀 Sr. Software Engineer, AI Infrastructure (Starshield)",
+    "value": "$165,000~$265,000 (Level 3)",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "학사 + 리눅스 5년 또는 학위 없이 7년, 쿠버네티스 5년. 후배 지도가 업무에 붙는다. 막대는 하한 [3]"
+   },
+   {
+    "label": "같은 조직 Site Reliability Engineer, AI Infrastructure (Starshield)",
+    "value": "$125,000~$195,000 (L1~L2)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "업무·요건 문장이 이 공고와 같고 범위도 같다. 막대는 하한 [4]"
+   },
+   {
+    "label": "같은 조직 Network Engineer, AI Infrastructure (Starshield)",
+    "value": "$125,000~$195,000 (L1~L2)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 데이터센터의 네트워크 자리. 막대는 하한 [5]"
+   }
+  ],
+  "how": "워싱턴 DC 는 2024-06-30 부터 모든 공고에 예상 최저·최고 급여를 적게 한다 — 그래서 숫자가 있다 [47]. L1·L2 범위가 겹치므로 등급은 면접 결과로 정해진다 [1]. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 '있다'고만 적혀 금액은 없다 [1]. 같은 조직의 SRE·네트워크 공고도 같은 범위다 [4][5]. 회사 평균 급여 공시는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "인가 수당",
+    "detail": "유효한 인가 보유자가 기밀 사업에 투입되면 기본급 10%(연 최대 $20,000)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12-16 그린하우스 API 로 확인) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 워싱턴 DC 사무실",
+  "address": "1155 F Street NW, Suite 475, Washington, DC 20004, USA",
+  "postal": "20004",
+  "map_url": "https://map.naver.com/p/search/1155%20F%20Street%20NW%20Washington%20DC",
+  "note": "공고 근무지는 'Washington, DC' 다 [1]. 주소는 회사가 상원에 낸 로비 등록 자료의 주소이고(검색 결과로 확인, 원문 API 는 이 PC 에서 열리지 않았다) [45], 같은 건물 24,100 제곱피트 임차 보도가 있다 [46]. 이 자리가 실제로 이 사무실에서 일하는지는 공고에 없다 — 기밀 데이터센터는 위치를 밝히지 않는다 {추론}. 같은 공고가 호손·레드먼드·팰로앨토 근무로도 올라와 있다 [2]. 회사 등록 본사는 텍사스 스타베이스다 [48]."
+ },
+ "fit": {
+  "good": [
+   "클라우드를 '빌려 쓰는' 쪽보다 '만드는' 쪽 — 서버·부팅·드라이버까지 내려가는 것이 즐거운 사람[1]",
+   "GPU 10만 개 규모의 고장·자동화 문제를 풀어 보고 싶은 사람[1][13]",
+   "운영과 개발(파이썬·Go 자동화)을 반반 하고 싶은 사람[1]",
+   "미국 시민이고 국가 안보 일에 인가를 받을 수 있는 사람[1]"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등만 지원할 수 있고(ITAR), 최고 기밀 인가가 필수다[1][42]",
+   "기밀 시설이라 집에서 원격으로 장애를 보기 어렵다 {추론}",
+   "인터넷이 끊긴 환경이라 흔한 클라우드 도구·관리형 서비스를 못 쓴다 {추론}",
+   "늦게까지·주말 근무와 국내외 출장이 조건에 있다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "GPU 8개짜리 노드에서 GPU 가 7개만 보입니다. 어디부터 보겠어요?",
+   "a": "하드웨어·드라이버·장치 플러그인·쿠버네티스 순으로 가르는 능력 — 업무 1·8줄과 우대 NVIDIA 스택 줄.[1][14][21]"
+  },
+  {
+   "q": "인터넷이 없는 데이터센터에 쿠버네티스 클러스터를 새로 세워야 합니다. 무엇을 미리 들여오겠어요?",
+   "a": "최고 기밀 데이터센터 운영(업무 1줄)과 사내 클러스터 자동화(업무 4줄).[1] {추론}"
+  },
+  {
+   "q": "서버 3,000대에 커널 보안 패치를 해야 합니다. 어떻게 나눠서 하고, 실패한 서버는 어떻게 처리하나요?",
+   "a": "우대 '수천 대 자동 관리'와 CI·배포 줄.[1][31]"
+  },
+  {
+   "q": "고객 A 가 쓰던 베어메탈 GPU 서버를 고객 B 에게 넘기기 전에 무엇을 확인하나요?",
+   "a": "바깥 고객용 GPU 서비스(업무 2줄) — 데이터·펌웨어 흔적과 고객 분리.[1][51] {추론}"
+  },
+  {
+   "q": "학습 작업이 30분마다 멈춘다는 AI 엔지니어의 말을 들었을 때, 함께 무엇을 정하겠어요?",
+   "a": "대형 클러스터의 고장 빈도와 AI 엔지니어 협업(업무 3·6줄).[1][13]"
+  },
+  {
+   "q": "Ansible 플레이북을 두 번 돌렸는데 두 번째에도 'changed' 가 나옵니다. 왜 문제인가요?",
+   "a": "멱등성 — 자격요건 인프라 도구 줄의 핵심.[25]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, AI Infrastructure (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8861901002?gh_jid=8861901002",
+   "kind": "posting",
+   "date": "2026-10-01",
+   "note": "그린하우스 API 로 12-16 확인(12-12 갱신). 스타실드 소개, 소프트웨어·GPU 인프라 — SRE·DevOps·GPU 플랫폼, 업무 9줄·자격 6줄·우대 13줄·추가 조건, 기본급 L1 $125k~160k·L2 $145k~195k, 인가 수당 10%(최대 $20k), ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Software Engineer, AI Infrastructure (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8861900002",
+   "kind": "posting",
+   "date": "2026-10-01",
+   "note": "같은 공고의 호손판 — 연봉 범위 같음. 레드먼드(8861902002)·팰로앨토(8861903002)판도 있다"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. Software Engineer, AI Infrastructure (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8861767002",
+   "kind": "posting",
+   "date": "2026-10-01",
+   "note": "같은 업무 + 후배 지도·기술 결정, 학사 + 리눅스 5년 또는 7년, 쿠버네티스 5년, Level 3 $165k~265k"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Site Reliability Engineer, AI Infrastructure (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8807783002",
+   "kind": "posting",
+   "date": "2026-09-14",
+   "note": "업무·자격·우대 문장이 이 공고와 같다, L1 $125k~160k·L2 $145k~195k"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Network Engineer, AI Infrastructure (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808182002",
+   "kind": "posting",
+   "date": "2026-09-14",
+   "note": "스타실드 데이터센터 네트워크 — 최고 기밀 데이터센터, GPU 10만 개 이상 AI 클러스터의 구리·광 연결, 학습 팀 통신 패턴을 연결 구조 요구로, 인턴 경험 인정, L1·L2 범위 같음"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX · Starshield",
+   "url": "https://www.spacex.com/starshield",
+   "kind": "company",
+   "note": "스타링크 기술·발사 능력으로 정부 고객 지원 — 지구 관측·통신·탑재체 호스팅(같은 회사 풀이에서 쓴 출처, 검색 결과로 확인)"
+  },
+  {
+   "n": 7,
+   "title": "Reuters · Musk's SpaceX is building spy satellite network for US intelligence agency (KSL 전재)",
+   "url": "https://www.ksl.com/article/50952595",
+   "kind": "news",
+   "date": "2024-03-16",
+   "note": "스타실드가 정찰국(NRO)과 18억 달러 계약으로 기밀 위성망을 만든다는 익명 소식통 보도"
+  },
+  {
+   "n": 8,
+   "title": "U.S. Department of War · Classified networks AI agreements",
+   "url": "https://war.gov/News/Releases/Release/Article/4475177/classified-networks-ai-agreements",
+   "kind": "news",
+   "date": "2026-05-01",
+   "note": "SpaceX·OpenAI·Google·NVIDIA·Reflection·Microsoft·AWS 등과 기밀망 AI 사용 협약(검색 결과로 확인)"
+  },
+  {
+   "n": 9,
+   "title": "SecurityWeek(AP) · US military reaches deals with 7 tech companies to use their AI on classified systems",
+   "url": "https://www.securityweek.com/us-military-reaches-deals-with-7-tech-companies-to-use-their-ai-on-classified-systems/",
+   "kind": "news",
+   "date": "2026-05-01",
+   "note": "협약 범위는 IL6·IL7 환경 — 국방부 클라우드의 가장 높은 보안 등급"
+  },
+  {
+   "n": 10,
+   "title": "Fortune · SpaceX's AI compute renting business",
+   "url": "https://fortune.com/2026/07/19/spacex-ai-compute-renting-business-google-anthropic-pentagon-deals-revenue-valuation-elon-musk-colossus-data-centers/",
+   "kind": "news",
+   "date": "2026-07-19",
+   "note": "Colossus 의 남는 연산을 빌려주는 사업, 국방부에 데이터센터 용량 공급 협의 보도(WSJ 인용), Colossus 2 의 GB200·GB300(검색 결과·다른 매체 요약으로 확인, 본문 전부는 못 읽었다)"
+  },
+  {
+   "n": 11,
+   "title": "Tom's Hardware · SpaceX has rented out access to its supercomputers to Anthropic",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/musks-spacex-has-rented-out-access-to-its-supercomputers-220-000-nvidia-gpus-and-300-megawatts-of-ai-compute-power-to-rival-anthropic-musk-says-no-one-set-off-my-evil-detector-antrhropic-also-interested-in-orbital-data-centers",
+   "kind": "news",
+   "date": "2026-05",
+   "note": "NVIDIA GPU 22만 개 이상·300MW 를 Anthropic 에 임대(검색 결과로 확인)"
+  },
+  {
+   "n": 12,
+   "title": "DatacenterDynamics · SpaceX in talks with Pentagon to provide compute capacity",
+   "url": "https://www.datacenterdynamics.com/en/news/spacex-in-talks-with-pentagon-to-provide-compute-capacity-report/",
+   "kind": "news",
+   "date": "2026-07",
+   "note": "협의 중, 미확정(검색 결과로 확인)"
+  },
+  {
+   "n": 13,
+   "title": "Meta · The Llama 3 Herd of Models (arXiv 2407.21783)",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "kind": "reference",
+   "date": "2024-07",
+   "note": "H100 16,384개로 54일 사전학습 중 중단 466번(계획 47·예기치 않음 419), 예기치 않은 중단의 58.7% 가 GPU 계열, 유효 학습 시간 90% 이상(보도 요약으로 확인)"
+  },
+  {
+   "n": 14,
+   "title": "NVIDIA · About the NVIDIA GPU Operator",
+   "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/",
+   "kind": "reference",
+   "note": "드라이버·장치 플러그인·컨테이너 툴킷·노드 라벨·DCGM 감시를 쿠버네티스 오퍼레이터로 자동화"
+  },
+  {
+   "n": 15,
+   "title": "NVIDIA · DCGM User Guide",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "kind": "reference",
+   "note": "GPU 상태·진단·오류 감시"
+  },
+  {
+   "n": 16,
+   "title": "NVIDIA · Multi-Instance GPU User Guide",
+   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/index.html",
+   "kind": "reference",
+   "note": "GPU 한 장을 메모리·연산이 분리된 인스턴스로 나눔"
+  },
+  {
+   "n": 17,
+   "title": "NVIDIA · Vera Rubin NVL72",
+   "url": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/",
+   "kind": "reference",
+   "note": "랙 하나에 Rubin GPU 72개·Vera CPU 36개·ConnectX-9·BlueField-4, 6세대 NVLink"
+  },
+  {
+   "n": 18,
+   "title": "NVIDIA Blog · Gigawatt AI factories, OCP and Vera Rubin",
+   "url": "https://blogs.nvidia.com/blog/gigawatt-ai-factories-ocp-vera-rubin",
+   "kind": "reference",
+   "note": "Vera Rubin NVL144 이름을 NVL72 로 바꿈, 같은 MGX 랙이 GB300 NVL72 와 Vera Rubin NVL72 를 받친다(검색 결과로 확인)"
+  },
+  {
+   "n": 19,
+   "title": "Kubernetes · Overview",
+   "url": "https://kubernetes.io/docs/concepts/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Kubernetes · Creating a cluster with kubeadm",
+   "url": "https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Kubernetes · Device Plugins",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/",
+   "kind": "reference",
+   "note": "GPU 같은 장치를 노드 자원(예: nvidia.com/gpu)으로 알리는 방법"
+  },
+  {
+   "n": 22,
+   "title": "KubeVirt user guide",
+   "url": "https://kubevirt.io/user-guide/",
+   "kind": "reference",
+   "note": "쿠버네티스 위 가상 머신 — VirtualMachine·VirtualMachineInstance 자원"
+  },
+  {
+   "n": 23,
+   "title": "Ceph · Architecture",
+   "url": "https://docs.ceph.com/en/latest/architecture/",
+   "kind": "reference",
+   "note": "RADOS·모니터·CRUSH 로 중앙 목록 없이 위치 계산, OSD 복제"
+  },
+  {
+   "n": 24,
+   "title": "HashiCorp · Terraform documentation",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Ansible documentation",
+   "url": "https://docs.ansible.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Red Hat · Automatically installing RHEL (Kickstart)",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/automatically_installing_rhel/index",
+   "kind": "reference",
+   "note": "Kickstart 파일·네트워크(PXE) 설치"
+  },
+  {
+   "n": 27,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호"
+  },
+  {
+   "n": 29,
+   "title": "Google SRE Book · Embracing Risk",
+   "url": "https://sre.google/sre-book/embracing-risk/",
+   "kind": "reference",
+   "note": "가용성 목표와 오류 예산"
+  },
+  {
+   "n": 30,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Google SRE Book · Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Bazel · Intro to Bazel",
+   "url": "https://bazel.build/about/intro",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "GNU Make Manual",
+   "url": "https://www.gnu.org/software/make/manual/make.html",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "RFC 9293 · Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference",
+   "note": "사용률·포화·오류"
+  },
+  {
+   "n": 37,
+   "title": "systemd · bootup(7)",
+   "url": "https://www.freedesktop.org/software/systemd/man/latest/bootup.html",
+   "kind": "reference",
+   "note": "펌웨어·부트로더·커널·initrd 이후 systemd 가 켜는 순서"
+  },
+  {
+   "n": 38,
+   "title": "Open Container Initiative",
+   "url": "https://opencontainers.org/",
+   "kind": "reference",
+   "note": "컨테이너 이미지·실행 형식의 공개 표준"
+  },
+  {
+   "n": 39,
+   "title": "ODNI · ICD 705 Sensitive Compartmented Information Facilities",
+   "url": "https://www.dni.gov/files/documents/ICD/ICD-705-SCIFs.pdf",
+   "kind": "reference",
+   "note": "기밀 정보 시설(SCIF)의 물리·기술 보안 기준 — 세부 사양은 ICS 705 기술 사양서"
+  },
+  {
+   "n": 40,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference",
+   "note": "Tier 5(최고 기밀) 조사는 SF-86 을 쓴다, 제출은 eApp(검색 결과로 확인)"
+  },
+  {
+   "n": 41,
+   "title": "U.S. Department of Energy · Departmental Personnel Security FAQ",
+   "url": "https://www.energy.gov/ehss/departmental-personnel-security-faqs",
+   "kind": "reference",
+   "note": "Q·최고 기밀은 적어도 5년마다 재조사 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 42,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 43,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 44,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 45,
+   "title": "U.S. Senate LDA · Space Exploration Technologies Corp. 로비 등록(registrant 86595)",
+   "url": "https://lda.senate.gov/api/v1/registrants/86595/",
+   "kind": "company",
+   "note": "주소 1155 F Street NW, Suite 475, Washington DC 20004(검색 결과로 확인)"
+  },
+  {
+   "n": 46,
+   "title": "Bisnow · SpaceX Inks Office Lease Downtown: The D.C. Deal Sheet",
+   "url": "https://www.bisnow.com/washington-dc/news/deal-sheet/the-dc-deal-sheet-131536",
+   "kind": "news",
+   "note": "1155 F St. NW 에 24,100 제곱피트 임차(검색 결과로 확인)"
+  },
+  {
+   "n": 47,
+   "title": "D.C. Law 25-138 · Wage Transparency Omnibus Amendment Act of 2023",
+   "url": "https://code.dccouncil.gov/us/dc/council/laws/25-138",
+   "kind": "reference",
+   "note": "2024-06-30 부터 모든 공고에 예상 최저·최고 급여 표기, 첫 면접 전 건강보험 안내, 이전 급여 질문 금지"
+  },
+  {
+   "n": 48,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "note": "회사 주소 1 Rocket Road, Starbase, TX 78521 — 같은 회사 풀이에서 쓴 출처"
+  },
+  {
+   "n": 49,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference"
+  },
+  {
+   "n": 50,
+   "title": "Quartz · Pentagon classified AI deals with Google, OpenAI, Microsoft, Amazon, SpaceX",
+   "url": "https://qz.com/pentagon-classified-ai-deals-google-openai-microsoft-amazon-spacex-050126",
+   "kind": "news",
+   "date": "2026-05-01",
+   "note": "Quartz — 국방부 기밀 AI 협약 회사 목록(검색 결과로 확인)"
+  },
+  {
+   "n": 51,
+   "title": "Kubernetes · Multi-tenancy",
+   "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+   "kind": "reference",
+   "note": "네임스페이스·RBAC·네트워크 정책·할당량으로 테넌트 분리"
+  },
+  {
+   "n": 52,
+   "title": "Amazon · Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)",
+   "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+   "kind": "reference",
+   "note": "R + W > N 정족수"
+  },
+  {
+   "n": 53,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Kubernetes Platform (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8597455002",
+   "kind": "posting",
+   "date": "2026-06-17",
+   "note": "같은 사업의 쿠버네티스 플랫폼 SRE 공고(목록으로 존재 확인)"
+  },
+  {
+   "n": 54,
+   "title": "GitHub Docs · Understanding GitHub Actions",
+   "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "스타실드 인프라 팀의 발표·블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 조직 공고(시니어·SRE·네트워크), 회사 로비 등록, 그리고 SpaceX 의 GPU 임대·국방부 협약 보도입니다. 기밀 데이터센터의 위치·규모·고객은 공개되지 않았고, '바깥 고객'이 누구인지도 공고에 없습니다 — 해당 문장은 {추론} 으로 표시했습니다. 쿠버네티스·GPU·스토리지 운영은 각 공식 문서와 구글 SRE 책, 메타 Llama 3 보고로 '보통 이런 일'을 보였습니다. 같은 조직 쿠버네티스 플랫폼 SRE 공고[53]·국방부 협약 목록[50]은 참고로만 달았습니다."
+}
