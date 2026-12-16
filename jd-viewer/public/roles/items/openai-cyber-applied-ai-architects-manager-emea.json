@@ -1,0 +1,945 @@
+{
+ "id": "openai-cyber-applied-ai-architects-manager-emea",
+ "company": "OpenAI",
+ "role": "사이버 Applied AI Architect 매니저 (EMEA · 런던)",
+ "team": "Go To Market · Technical Success · Cyber Applied AI Architect 팀 · 런던",
+ "jobs": [
+  "ats-ashby:OpenAI:3387b210-e788-4d36-b284-be9fa26b3080"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "기업 보안 조직(CISO·보안 운영센터·앱 보안 팀)이 OpenAI 모델·Codex·에이전트로 **보안 업무를 자동화하도록 설계해 주는 아키텍트들**을 뽑고 키우고 이끄는 관리자입니다. 계약 전 설계부터 계약 뒤 운영 정착까지 팀이 맡습니다.[1]",
+  "env": "다루는 업무는 보안 코드 리뷰·취약점 관리·위협 탐지·사고 대응·SOC 운영·GRC(거버넌스·위험·준수) 자동화입니다.[1] 회사는 이 일을 Daybreak(사이버 방어용 묶음)·Codex Security(코드 취약점 에이전트)로 팔고 있고[6][7], 유럽 고객은 NIS2·DORA 같은 보고 의무로 질문해 옵니다.[18][19]",
+  "oneline": "보안 실무 + 고객 앞 기술 팀 관리 경험이 둘 다 있어야 하는 자리입니다 — 같은 문장의 공고가 샌프란시스코·싱가포르에도 있고, 팀원 자리는 서울에도 있습니다.[3][27]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Hire, coach, and develop a team of Cyber Applied AI Architects, setting clear expectations for technical excellence, customer impact, and career growth.",
+   "short": "보안 고객을 맡는 아키텍트들을 뽑고 키우며, 기술·고객 성과·성장의 기준을 정하는 일.",
+   "why": "팀원 자리(Applied AI Architect, Cyber)는 더블린 공고로 올라와 있고 뮌헨·스톡홀름·파리·런던에서도 일할 수 있게 적혀 있습니다 — 이 관리자가 유럽 여러 도시에 흩어진 팀을 맡게 된다는 뜻으로 읽힙니다.[4] {추론} 팀원 공고는 CISO 앞 전략부터 실무자 수준의 보안 깊이, 직접 시제품 만들기까지 오가는 사람을 찾습니다.[4]",
+   "actually": {
+    "intro": "팀원 공고에 적힌 일이 곧 관리자가 키울 능력입니다.[4]",
+    "items": [
+     "**발굴** — 앱 보안·DevSecOps(개발 흐름 안에 보안 검사를 넣는 방식)·취약점 관리·SOC/사고 대응·탐지·레드팀·클라우드·신원·GRC 쓰임새를 고객과 찾는다.",
+     "**시연·시제품** — OpenAI API·Codex·에이전트에 스크립트·CLI·GitHub 워크플로·CI/CD·로그·티켓·스캐너를 붙여 직접 만든다.",
+     "**파일럿 범위 잡기** — 성공 기준·필요한 데이터·평가 방법·안전 경계·사람 승인 지점을 미리 적는다.",
+     "**증거 우선 판단** — 찾은 결과를 검증해 진짜 문제와 잡음을 가르고, 모델 성능을 부풀려 말하지 않는다.",
+     "**현장 자산** — 시연 대본·플레이북·FAQ·반론 대응·자격 확인 안내서를 만든다."
+    ]
+   },
+   "how_far": "관리자는 위 다섯 가지의 **기준을 글로 정하고**(예: '파일럿 문서에 사람 승인 지점이 없으면 고객에게 내지 않는다'), 1:1·고객 건 검토로 팀원마다 빈 곳을 짚는 수준입니다. {추론}",
+   "refs": [4],
+   "study": ["managers-path", "elegant-puzzle"]
+  },
+  {
+   "section": "task",
+   "quote": "Establish team priorities, allocate resources, and balance pre-sales engagements with post-sales implementation and adoption.",
+   "short": "팀 시간을 계약 전 설계·시연과 계약 뒤 구현·정착 사이에 나눠 우선순위를 정한다.",
+   "why": "이 팀은 계약 전에만 붙는 기술 영업 팀이 아닙니다 — 공고는 고객이 계약한 뒤에도 팀이 남아 운영 가능한 구현으로 옮긴다고 적었습니다.[1] 계약 뒤 일은 끝이 길어서 그대로 두면 새 고객 건에 쓸 시간이 사라집니다. {추론}",
+   "actually": {
+    "items": [
+     "**두 가지 일의 비중** — 영업 전(발굴·시연·PoC)과 영업 뒤(구현 안내·운영·정착)를 주마다 몇 시간씩 쓰는지 센다(아래 예시). {추론}",
+     "**넘길 곳** — 깊은 구현은 런던에도 있는 사이버 배포 엔지니어(FDE) 팀이 맡을 수 있다.[5]",
+     "**정할 것** — 어느 고객 건을 언제 FDE·파트너에게 넘기고 아키텍트는 빠질지. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "아키텍트 5명의 한 주를 영업 전·영업 뒤로 나누기 (가상 숫자)",
+     "body": "고객 일에 쓰는 시간 150시간에 필요한 시간이 153시간입니다(직접 돌린 출력). 계약 뒤 건이 72%를 먹고 있어서, 새 PoC 를 받으려면 계약 뒤 건 하나를 FDE 로 넘기는 결정이 필요합니다. {추론}",
+     "lang": "python",
+     "code": "# 예시 1 — 아키텍트 5명의 한 주: 영업 전(pre-sales) 건과 계약 뒤(post-sales) 건 나누기\nteam_hours = 5 * 30                      # 고객 일에 쓰는 주간 시간\npre = {\"은행 PoC\": 25, \"통신 워크숍\": 10, \"보험 시연\": 8}      # 영업 전\npost = {\"제조 SOC 운영\": 35, \"핀테크 코드 리뷰\": 30, \"공공 GRC\": 20, \"유통 탐지\": 25}  # 계약 뒤\nneed = sum(pre.values()) + sum(post.values())\nprint(\"필요:\", need, \"/ 있음:\", team_hours, \"| 모자람:\", need - team_hours)\nprint(f\"영업 전 비중 {sum(pre.values()) / need:.0%}, 계약 뒤 비중 {sum(post.values()) / need:.0%}\")",
+     "output": "필요: 153 / 있음: 150 | 모자람: 3\n영업 전 비중 28%, 계약 뒤 비중 72%"
+    }
+   ],
+   "how_far": "숫자 표는 출발점이고 **무엇을 넘기고 무엇을 거절할지** 근거를 대는 것이 관리자 몫입니다. 영업이 새 건을 들고 올 때 '이번 주는 못 받는다'를 표로 말할 수 있으면 됩니다. {추론}",
+   "refs": [1, 5],
+   "study": ["elegant-puzzle", "fde-openai"]
+  },
+  {
+   "section": "task",
+   "quote": "Lead technical discovery with security executives, practitioners, architects, and engineering teams.",
+   "short": "고객 보안 임원·실무자·아키텍트·개발팀과 만나 AI 로 바꿀 보안 업무를 찾아내는 일.",
+   "why": "팀 소개는 보안팀이 코드·로그·인프라·티켓·경보·취약점 데이터를 예전보다 훨씬 빨리 따져야 하는 압박을 받는다고 적었습니다.[4] 그 압박이 어디에 가장 큰지는 고객마다 달라서 먼저 물어야 합니다. {추론}",
+   "actually": {
+    "intro": "발굴 때 상대마다 묻는 것이 다릅니다.",
+    "items": [
+     "**CISO** — 올해 가장 큰 위험, 감사·규제 기한, 인력 부족이 큰 칸. {추론}",
+     "**SOC 실무자** — 하루 경보 수·한 건 처리 시간·오탐 비율. {추론}",
+     "**앱 보안 팀** — 저장소 수, 스캐너가 내는 결과 중 실제로 고치는 비율. Intuit 는 AI 가 낸 결과의 87%가 확인·수정됐다고 OpenAI 가 소개했다.[6]",
+     "**개발팀** — CI/CD 에 무엇이 붙어 있고 누가 고치나. {추론}",
+     "**공통 말** — 공격 기법은 MITRE ATT&CK 번호로, 보안 기능은 NIST CSF 여섯 기능(거버넌스·식별·보호·탐지·대응·복구)으로 맞춘다.[22][21]"
+    ]
+   },
+   "how_far": "관리자는 큰 고객의 첫 발굴에 직접 들어가고, 팀이 쓸 **발굴 질문지·자격 확인 기준**을 만들어 두는 수준입니다. 팀원 공고에 '자격 확인 안내서'가 현장 자산으로 적혀 있습니다.[4]",
+   "refs": [4, 6, 21, 22],
+   "study": ["nist-csf", "mitre-attack", "oai-cyber"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Sales and Solutions Engineering on AI solution design, demonstrations, workshops, technical validation, and proofs of concept.",
+   "short": "영업·솔루션 엔지니어링과 함께 설계·시연·워크숍·기술 검증·PoC 를 하는 일.",
+   "why": "OpenAI 는 사이버 전담 영업 직함(Account Director, Cyber)을 따로 뽑고 있어[26], 이 팀은 그 영업과 짝을 이뤄 기술 쪽을 맡습니다.[1] 보안 고객은 시연보다 '우리 코드·우리 로그에서 되나'를 보고 싶어 해서 PoC 가 거의 늘 붙습니다. {추론}",
+   "actually": {
+    "items": [
+     "**시연 재료** — Codex 안의 Daybreak 플러그인으로 코드 훑기, 개발 파이프라인 안의 자동 보안 검사, API 로 만든 맞춤 흐름.[6]",
+     "**Codex Security PoC** — 저장소를 읽고 고칠 수 있는 위협 모델을 만든 뒤, 찾은 결함을 격리된 환경(sandbox)에서 재현해 보고 고침안을 낸다. 2025-10 에 Aardvark 라는 이름으로 처음 소개된 에이전트다.[7][8]",
+     "**숫자 참고** — 베타 30일 동안 120만 개 넘는 커밋을 훑어 치명 792건·높음 10,561건을 찾았고, 오탐이 저장소 전체에서 절반 넘게 줄었다고 회사가 밝혔다.[7]",
+     "**사전 확인** — 전문 사이버 모델(Daybreak Red)은 초대제라 PoC 에 쓸 수 있는지 미리 확인한다.[9]"
+    ]
+   },
+   "how_far": "관리자가 모든 PoC 를 짜지 않습니다. **PoC 의 성공 기준을 계약 전에 고객과 글로 합의했는지**를 보는 사람입니다(다섯째 줄). 회사 사례 숫자는 회사 발표라는 점을 고객 앞에서 밝힙니다. {추론}",
+   "refs": [1, 6, 7, 9, 26],
+   "study": ["codex-security-docs", "oai-cyber"]
+  },
+  {
+   "section": "task",
+   "quote": "Guide your team in translating customer requirements into clear solution architectures, implementation plans, success criteria, and technical milestones.",
+   "short": "고객 요구를 구조도·구현 계획·성공 기준·이정표로 바꾸도록 팀을 이끈다.",
+   "why": "보안 업무에 AI 를 넣으면 '무엇을 모델이 혼자 하고 무엇을 사람이 승인하나'가 구조의 핵심이 됩니다. 팀원 공고는 파일럿마다 성공 기준·평가 방법·안전 경계·사람 승인 지점을 적으라고 했습니다.[4]",
+   "actually": {
+    "items": [
+     "**구조도** — 데이터 출처(로그·코드·티켓) → 모델·에이전트 → 도구(스캐너·SIEM·티켓 시스템) → 사람 승인 → 실제 조치.[4] {추론}",
+     "**성공 기준** — SOC 라면 정밀도·재현율·오탐률과 분석가 시간(아래 예시). 런던 FDE 공고는 탐지 시스템을 과거 공격과 평소 트래픽을 섞어 다시 돌려 탐지 속도·오탐을 재라고 적었다.[5]",
+     "**패치 에이전트** — 고친 코드가 알려진 공격을 막고 기존 동작은 지키는지 시험한다.[5]",
+     "**이정표** — 평가 통과 → 보안·법무 승인 → 일부 팀 운영 → 전사 확장. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "SOC 경보 분류 파일럿 채점 (가상 숫자)",
+     "body": "사람이 정답을 단 경보 200건으로 모델 판정을 잽니다(직접 돌린 출력). 분석가 시간은 77% 줄지만 진짜 공격 2건을 놓쳤습니다 — 성공 기준에 '놓침 몇 건까지'를 먼저 적어 두지 않으면 이 결과를 좋다고도 나쁘다고도 말할 수 없습니다. {추론}",
+     "lang": "python",
+     "code": "# 예시 2 — SOC 경보 분류 파일럿 채점: 사람이 정답을 단 경보 200건으로 모델 판정을 잰다\ntp, fp, fn, tn = 18, 12, 2, 168           # 진짜 공격을 맞힘/오탐/놓침/정상을 정상으로\nprecision = tp / (tp + fp)\nrecall = tp / (tp + fn)\nfpr = fp / (fp + tn)\nprint(f\"정밀도 {precision:.0%} · 재현율 {recall:.0%} · 오탐률 {fpr:.1%}\")\nminutes_before = 200 * 6                  # 전부 사람이 6분씩\nminutes_after = (tp + fp) * 6 + 200 * 0.5  # 모델이 올린 30건만 6분, 나머지는 30초 훑기\nprint(f\"분석가 시간 {minutes_before}분 → {minutes_after:.0f}분 ({1 - minutes_after / minutes_before:.0%} 줄어듦), 놓친 공격 {fn}건\")",
+     "output": "정밀도 60% · 재현율 90% · 오탐률 6.7%\n분석가 시간 1200분 → 280분 (77% 줄어듦), 놓친 공격 2건"
+    }
+   ],
+   "how_far": "관리자는 팀원의 구조도에서 **사람 승인 지점·평가 기준·되돌리기 방법** 셋이 빠졌는지 검토하는 수준이면 됩니다. 숫자 문턱 자체는 고객 보안 책임자가 정합니다. {추론}",
+   "refs": [4, 5],
+   "study": ["oai-evals", "oai-agents-guide", "sw-arch-101"]
+  },
+  {
+   "section": "task",
+   "quote": "Oversee solutions from pre-sales architecture and prototyping through production deployment and adoption.",
+   "short": "계약 전 설계·시제품부터 운영 배포·실제 사용 정착까지 고객 건 전체를 지켜보는 일.",
+   "why": "공고는 이 팀이 발견·설계부터 구현·배포·정착까지 고객 생애 전체를 함께한다고 적었습니다.[1] OpenAI 배포 엔지니어링 소개도 찾기 → 시제품 → 검증 → 운영 시작 → 확장 다섯 단계로 일하고 성공을 처음 합의한 업무 결과로 잰다고 밝힙니다.[13]",
+   "actually": {
+    "items": [
+     "**시제품 → 운영 사이** — 고객 보안팀의 접근 권한 승인, 데이터 보관 조건, 운영 팀의 감시 화면이 이 구간에서 막힌다. {추론}",
+     "**운영 정착** — 런던 FDE 공고는 운영할 엔지니어가 시스템 동작을 이해하고 필요할 때 끼어들 수 있도록 관측 도구와 통제 장치를 주라고 적었다.[5]",
+     "**정착 확인** — 출시 직후가 아니라 몇 달 뒤 몇 팀이 쓰나. {추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "보안 고객 한 곳의 여정 — 배포 엔지니어링 다섯 단계에 앞뒤를 붙인 것[13] {추론}",
+     "steps": [
+      "보안 임원 목표",
+      "발굴 · 자격 확인",
+      "시연 · PoC",
+      "평가 · 보안 승인",
+      "운영 시작",
+      "정착 · 확장"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "관리자는 각 고객 건이 지금 어느 칸에 있고 어디서 오래 멈췄는지 한눈에 보는 사람입니다. 오래 멈춘 건에 직접 들어가는 것이 열째 줄의 '문제 해결'입니다. {추론}",
+   "refs": [1, 5, 13],
+   "study": ["fde-openai", "jarvis-altimeter"]
+  },
+  {
+   "section": "task",
+   "quote": "Serve as a senior technical partner for strategic customers, coordinating stakeholders and internal Product, Engineering, Security, and GTM teams.",
+   "short": "큰 고객의 선임 기술 상대가 되어, 고객 쪽 관계자와 사내 제품·개발·보안·영업 팀을 묶는다.",
+   "why": "보안 고객의 질문은 혼자 답할 수 없는 것이 많습니다 — 모델 접근 범위는 회사 정책이, 데이터 보관은 플랫폼 설정이, 빠진 기능은 제품 팀이 정합니다.[9][15] {추론}",
+   "actually": {
+    "items": [
+     "**고객 쪽** — CISO·SOC 책임자·앱 보안 책임자·구매·법무가 각자 다른 승인을 쥔다. {추론}",
+     "**사내 보안** — 전문 사이버 모델은 본인 확인·시험 범위 지정·기록·감시·사람 감독 요건이 붙고, 모델 접근은 파트너에 머물며 고객에게 넘기지 않는다는 원칙이 파트너 프로그램에 적혀 있다.[11]",
+     "**사내 제품** — 고객 요구 중 Codex Security·Daybreak 에 없는 것을 모은다.[6][7]",
+     "**영업(GTM)** — 계약 일정과 기술 이정표를 맞춘다. {추론}"
+    ]
+   },
+   "how_far": "'선임 기술 상대'는 고객 임원이 기술 위기 때 전화하는 사람입니다. 계약·가격은 영업 몫이고 관리자는 **기술적으로 무엇을 약속할 수 있나**를 정합니다. {추론}",
+   "refs": [6, 7, 9, 11, 15],
+   "study": ["daybreak", "oai-data-controls", "trusted-advisor"]
+  },
+  {
+   "section": "task",
+   "quote": "Remain hands-on in designing, building, and troubleshooting complex integrations involving OpenAI models and APIs, Codex, agents, security tools, cloud platforms, and enterprise workflows.",
+   "short": "관리자이면서도 모델·Codex·에이전트를 보안 도구·클라우드에 붙이는 연동을 직접 짜고 고친다.",
+   "why": "공고는 이 관리자를 '직접 손을 쓰는 사람 관리자'라고 적었습니다.[1] 연동이 막히는 자리는 대개 보안 도구 쪽 권한·형식이라 문서만 봐서는 답이 안 나옵니다. {추론}",
+   "actually": {
+    "items": [
+     "**도구 호출** — 에이전트가 스캐너·SIEM(보안 로그를 모아 검색하는 시스템)·티켓 시스템을 함수 호출로 부르고, 결과를 정해진 JSON 형식(structured output)으로 돌려받게 한다.[4][12]",
+     "**격리 실행** — 코드나 공격 재현은 sandbox 안에서만 돌린다. Codex Security 가 결함을 sandbox 에서 재현한다.[7]",
+     "**부작용 승인** — 티켓 닫기·방화벽 규칙 바꾸기처럼 되돌리기 어려운 동작은 사람 승인을 거치게 한다(팀원 공고의 'approval-gated side effects').[4]",
+     "**클라우드** — 고객 클라우드의 권한(IAM)·네트워크 경로와 OpenAI API 사이 연결. {추론}"
+    ]
+   },
+   "how_far": "운영 코드를 혼자 다 짜는 자리는 아닙니다. 팀원이 막힌 연동을 **같이 디버깅할 수 있고, 시연용 에이전트 하나는 직접 만들 수 있는** 수준이 기준입니다. {추론}",
+   "refs": [1, 4, 7, 12],
+   "study": ["oai-agents-guide", "codex-security-docs", "ai-engineering"]
+  },
+  {
+   "section": "task",
+   "quote": "Set standards for architectural reviews, evaluation frameworks, governance controls, guardrails, monitoring, and human-review processes.",
+   "short": "구조 검토·평가 틀·거버넌스 통제·가드레일·감시·사람 검토 절차의 팀 표준을 세운다.",
+   "why": "OpenAI 는 전문 사이버 모델을 쓸 때 격리·행동 감시·범위 지정을 권하고[10], 파트너에게는 기록·감시·사람 감독을 요구합니다.[11] 팀원마다 다르게 설계하면 고객 보안 심사에서 같은 질문에 다른 답이 나갑니다. {추론}",
+   "actually": {
+    "intro": "표준을 세울 때 기대는 공개 틀입니다.",
+    "items": [
+     "**영국 NCSC 안전한 AI 개발 지침** — 설계·개발·배포·운영 네 단계별 보안 점검, 기본값부터 안전하게.[17]",
+     "**OWASP LLM Top 10** — 프롬프트 주입·민감정보 노출·과도한 권한.[20]",
+     "**NIST AI RMF** — Govern·Map·Measure·Manage 네 기능.[30]",
+     "**평가** — 정하기 → 재기 → 고치기, 정답을 달아 둔 시험 모음(골든셋).[14]",
+     "**사람 검토** — 에이전트가 무엇을 혼자 하고 어디서 멈추는지 쓰임새마다 표로 적는다.[12]"
+    ]
+   },
+   "how_far": "관리자는 **검토 양식과 통과 조건**을 정하고, 팀원은 그 양식을 채워 고객에게 냅니다. 고객 규제(아래 우대 줄의 NIS2·DORA)에 맞추는 일은 고객 준수 담당과 같이 합니다. {추론}",
+   "refs": [10, 11, 12, 14, 17, 20, 30],
+   "study": ["ncsc-ai", "owasp-llm", "nist-ai-rmf", "oai-evals"]
+  },
+  {
+   "section": "task",
+   "quote": "Identify technical risks, resolve escalations, and turn customer feedback into actionable product and engineering priorities.",
+   "short": "기술 위험을 미리 찾고, 올라온 문제를 풀고, 고객 목소리를 제품·개발 우선순위로 바꾼다.",
+   "why": "팀원 공고는 되풀이되는 고객 요구·막힘·제품 빈칸을 검증해 제품·연구·보안 팀에 넘기라고 적었습니다.[4] 런던 FDE 공고도 방어자에게 필요한 것과 지금 모델·제품이 할 수 있는 것 사이의 빈칸을 찾으면 연구·제품과 같이 만들고 시험한다고 했습니다.[5]",
+   "actually": {
+    "items": [
+     "**보안 쪽 기술 위험** — 에이전트가 읽는 로그·코드 안에 숨은 지시(프롬프트 주입), 너무 넓은 도구 권한, 자격 증명 노출.[20][5]",
+     "**문제가 올라올 때** — 오탐이 많아 SOC 가 쓰기를 멈춘 경우처럼, 숫자로 원인을 가르고 고칠 사람을 정한다. {추론}",
+     "**제품으로 넘기기** — 몇 고객이 같은 것을 요구하나, 지금은 어떻게 우회하나를 붙여 낸다. {추론}",
+     "**이른 일반화 경계** — 배포 엔지니어링 책임자는 고객 일에서 재사용 몫을 20%에서 50%로 늘려 가되 너무 이른 일반화를 경계했다고 말했다.[16]"
+    ]
+   },
+   "how_far": "한 고객의 요구와 여러 고객의 패턴을 가르는 눈이 핵심입니다. 문제가 올라왔을 때 **누가·언제까지**를 그 회의에서 정하는 수준이면 됩니다. {추론}",
+   "refs": [4, 5, 16, 20],
+   "study": ["owasp-llm", "jarvis-altimeter"]
+  },
+  {
+   "section": "task",
+   "quote": "Measure team performance, customer adoption, and business impact, ensuring AI-enabled solutions deliver meaningful security outcomes.",
+   "short": "팀 성과·고객 사용·사업 효과를 재서, AI 가 실제 보안 결과를 내는지 확인한다.",
+   "why": "보안에서 '의미 있는 결과'는 숫자로 말해야 합니다. OpenAI 가 내세운 사례도 Sophos 위협 조사 시간 96% 감소, Intuit AI 결과의 87% 확인·수정처럼 업무 숫자입니다.[6]",
+   "actually": {
+    "items": [
+     "**보안 결과** — 탐지까지 걸린 시간, 대응까지 걸린 시간, 고친 취약점 수와 고치기까지 날짜, 오탐률. {추론}",
+     "**사용** — 쓰는 팀 수, 주간 사용 분석가 수, 에이전트가 처리한 건 수. {추론}",
+     "**팀 성과** — 아키텍트 한 명이 맡은 고객 수, PoC → 운영 전환 비율. {추론}",
+     "**정직하게 재기** — 팀원 공고는 모델·보안 성능을 부풀려 말하지 말라고 적었다.[4]"
+    ]
+   },
+   "how_far": "고객 효과 숫자를 **처음 합의한 기준과 같은 방식으로** 잰 것만 보고서에 올리는 규칙을 세우는 수준입니다. 회사 자료도 성공을 처음 합의한 업무 결과로 잰다고 했습니다.[13]",
+   "refs": [4, 6, 13],
+   "study": ["oai-cyber", "oai-evals"]
+  },
+  {
+   "section": "task",
+   "quote": "Build reusable reference architectures, playbooks, demonstrations, and best practices that help the team scale.",
+   "short": "팀이 다음 고객에 그대로 쓸 참조 구조·플레이북·시연·모범 사례를 만든다.",
+   "why": "유럽 여러 나라 고객을 몇 사람이 맡으려면 매번 처음부터 설계할 수 없습니다. {추론} 팀원 공고는 시연 대본·플레이북·FAQ·반론 대응·평가 양식을 현장 자산으로 적었고[4], 같은 날 런던에 '응용 AI 아키텍처 EMEA 기술 영업 교육 리드' 공고도 올라왔습니다.[29]",
+   "actually": {
+    "items": [
+     "**참조 구조** — '앱 보안: 저장소 → 위협 모델 → 재현 → 패치 → 사람 검토'처럼 쓰임새마다 한 장.[7] {추론}",
+     "**플레이북** — SOC 경보 분류 파일럿의 성공 기준·데이터 요건·승인 지점 표준안(다섯째 줄 예시). {추론}",
+     "**시연** — 가짜 저장소·가짜 로그로 언제든 돌릴 수 있는 시연 환경. {추론}",
+     "**규제 답변 모음** — NIS2·DORA 고객이 묻는 보고 기한·기록 보관에 대한 표준 답.[18][19] {추론}"
+    ]
+   },
+   "how_far": "자산은 팀원이 만들고 관리자는 **무엇을 만들지 고르고 낡은 것을 버리는** 사람입니다. 세 고객 넘게 쓰인 자산만 팀 표준으로 올리는 식의 규칙을 둡니다. {추론}",
+   "refs": [4, 7, 18, 19, 29],
+   "study": ["fde-openai", "ncsc-ai"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience hiring, managing, and developing customer-facing technical teams across solutions architecture, engineering, implementation, or professional services.",
+   "short": "솔루션 아키텍트·구현·컨설팅처럼 고객 앞에 서는 기술팀을 뽑고 관리해 본 경력.",
+   "why": "업무 첫 줄이 채용·코칭·육성입니다.[1] 공고는 연수를 적지 않았지만, 같은 회사의 일반 Applied AI Architect 매니저 공고는 사람 관리 4년 이상을 요구했습니다.[31]",
+   "actually": {
+    "items": [
+     "**맞는 경력 예** — 보안 회사·클라우드 회사의 솔루션 아키텍트 팀장, 보안 컨설팅 회사의 납품 팀장. {추론}",
+     "**채용 경험** — 면접 과제와 합격 기준을 만들어 본 것.",
+     "**육성 경험** — 팀원이 고객 위기를 혼자 풀게 도운 것. {추론}"
+    ]
+   },
+   "how_far": "직접 보고하는 팀원이 있었던 기간이 기준입니다. 프로젝트 리드만 했다면 무엇을 결정했는지 따로 설명해야 합니다. {추론}",
+   "refs": [1, 31],
+   "study": ["managers-path", "elegant-puzzle"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring experience spanning both pre-sales technical engagement and post-sales delivery, with ownership of customer outcomes.",
+   "short": "계약 전 기술 영업과 계약 뒤 납품을 둘 다 해 보고, 고객 결과를 책임져 본 경험.",
+   "why": "이 팀은 두 구간을 다 맡습니다(업무 둘째 줄).[1] 한쪽만 해 본 사람은 다른 쪽에서 무엇이 막히는지 모르고 약속하기 쉽습니다. {추론}",
+   "actually": {
+    "items": [
+     "**영업 전** — 발굴·시연·PoC·제안서 기술 부분. {추론}",
+     "**영업 뒤** — 구현 감독·운영 전환·사용률 올리기. {추론}",
+     "**결과 책임** — '계약을 땄다'가 아니라 '몇 달 뒤 무엇이 얼마나 줄었다'로 말할 수 있는 이야기.[13]"
+    ]
+   },
+   "how_far": "면접에서 한 고객을 처음부터 운영 뒤까지 따라간 이야기를 숫자와 함께 말할 수 있으면 채워집니다. {추론}",
+   "refs": [1, 13],
+   "study": ["trusted-advisor", "fde-openai"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have hands-on cybersecurity expertise across areas such as AppSec, DevSecOps, cloud security, SOC, incident response, vulnerability management, identity, or security architecture.",
+   "short": "앱 보안·DevSecOps·클라우드 보안·SOC·사고 대응·취약점 관리·신원 중 몇 곳의 실무 경험.",
+   "why": "고객 보안 실무자와 같은 말로 이야기해야 신뢰를 얻습니다. 팀원 공고도 이 목록의 한 곳 이상에서 깊은 보안 지식을 요구했습니다.[4]",
+   "actually": {
+    "intro": "칸마다 이 자리에서 실제로 하게 될 이야기입니다.",
+    "items": [
+     "**앱 보안·DevSecOps** — 코드 리뷰·SAST(코드를 돌리지 않고 읽어서 찾는 검사)·의존성 취약점, CI 안의 보안 검사.[6][7]",
+     "**SOC·사고 대응** — 경보 분류·조사·대응 절차, 탐지 규칙(Sigma·KQL 같은 규칙 언어).[5]",
+     "**취약점 관리** — 무엇부터 고칠지 순서, 고치기까지 걸린 날짜. {추론}",
+     "**클라우드·신원** — IAM 역할 구조, 워크로드 신원 남용 조사.[5]",
+     "**보안 구조** — 공격 기법 목록(ATT&CK)과 방어 기능(CSF)으로 빈 곳 찾기.[22][21]"
+    ]
+   },
+   "level": {
+    "basic": "OWASP Top 10·CVE/CVSS 읽기·SIEM 검색·IAM 기본·CI 에 스캐너 붙이기",
+    "work": "한 분야(예: SOC 또는 앱 보안)를 운영해 본 경험 · 탐지 규칙·취약점 처리 흐름 설계",
+    "team": "여러 분야를 묶어 AI 에이전트가 넣을 자리를 고르고, 고객 CISO 와 위험·효과를 숫자로 말하기"
+   },
+   "how_far": "모든 칸을 깊게 알 필요는 없고 'such as' 목록 중 몇 곳의 **직접 해 본 경험**이 기준입니다.[1] 보안을 한 번도 운영해 보지 않은 개발자라면 이 줄에서 막힙니다. {추론}",
+   "refs": [1, 4, 5, 6, 7, 21, 22],
+   "study": ["nist-csf", "mitre-attack", "owasp-llm"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can coach architects, lead executive-level technical conversations, and remain comfortable designing, building, and troubleshooting solutions.",
+   "short": "아키텍트를 코칭하고, 임원급 기술 대화를 이끌고, 직접 설계·구현·문제 해결도 할 수 있는 사람.",
+   "why": "업무 첫째·여덟째 줄을 사람에 맞춰 다시 적은 줄입니다.[1] 팀원 공고는 CISO 수준의 결과와 실무 구현 세부 사이를 통역하라고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**임원 대화** — 위험이 얼마나 줄고 사람 시간이 얼마나 남나, 사고가 나면 누가 책임지나. {추론}",
+     "**실무 대화** — API·권한·평가 숫자·연동 순서. {추론}",
+     "**직접 만들기** — 작은 에이전트·평가 스크립트를 짜서 팀원의 판단을 따져 묻는다(업무 여덟째 줄).[1]"
+    ]
+   },
+   "how_far": "같은 구조를 **CISO 용 한 장과 엔지니어용 구조도** 두 가지로 설명할 수 있으면 됩니다. 영어로 하는 자리입니다. {추론}",
+   "refs": [1, 4],
+   "study": ["trusted-advisor", "ai-engineering"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience applying AI models, APIs, or agentic patterns to practical workflows and guiding pilots into production.",
+   "short": "AI 모델·API·에이전트를 실제 업무에 붙이고, 파일럿을 운영까지 끌고 가 본 경험.",
+   "why": "이 팀의 성과는 PoC 가 아니라 운영에서 쓰이는 것입니다.[1] 회사 안내서도 에이전트를 모델·도구·지시문 세 부품과 가드레일, 사람 개입으로 설계하라고 말합니다.[12]",
+   "actually": {
+    "items": [
+     "**에이전트 패턴** — 도구 호출, 정해진 형식 출력, 검색(RAG), 평가, 가드레일, 기록, sandbox, 사람 검토 — 팀원 공고의 목록 그대로.[4]",
+     "**파일럿 → 운영** — 평가 기준 통과, 보안 승인, 감시 화면, 되돌리기 방법을 갖춘 뒤 범위를 넓힌다.[5] {추론}",
+     "**보안 밖이어도** — 상담·문서 처리처럼 다른 업무에서 AI 파일럿을 운영으로 올린 경험도 같은 이야기가 된다. {추론}"
+    ]
+   },
+   "how_far": "직접 만든 에이전트 하나를 **평가 숫자와 함께** 설명할 수 있어야 합니다. 개인 프로젝트라도 평가·가드레일·사람 승인까지 갖췄다면 이야깃거리가 됩니다. {추론}",
+   "refs": [1, 4, 5, 12],
+   "study": ["oai-agents-guide", "ai-engineering", "oai-evals"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can prioritize across customer engagements, manage technical escalations, and communicate architectural decisions and tradeoffs clearly.",
+   "short": "여러 고객 건 사이 우선순위를 정하고, 올라온 기술 문제를 다루고, 설계 결정과 득실을 분명히 말한다.",
+   "why": "업무 둘째·열째 줄을 할 수 있었다는 증거를 묻는 줄입니다.[1] 보안에서는 '자동으로 고치기'와 '사람이 확인하기' 사이의 득실을 고객에게 설명할 일이 많습니다. {추론}",
+   "actually": {
+    "items": [
+     "**득실의 예** — 자동 조치는 빠르지만 틀리면 서비스가 멈춘다. Codex Security 는 고침안을 내고 사람이 검토하게 한다.[7]",
+     "**득실의 예 2** — 전문 사이버 모델은 방어 작업을 덜 거절하지만 접근 절차·범위 제한이 붙는다.[9][10]",
+     "**결정 기록** — 무엇을 골랐고 무엇을 포기했나를 한 쪽 글로 남긴다. {추론}"
+    ]
+   },
+   "how_far": "면접에서는 '무엇을 하지 않기로 했나'를 근거와 함께 말할 수 있어야 합니다(업무 둘째 줄의 예시처럼). {추론}",
+   "refs": [1, 7, 9, 10],
+   "study": ["sw-arch-101", "elegant-puzzle"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy building teams and operating models in ambiguous environments while taking ownership of measurable customer adoption and impact.",
+   "short": "정해진 틀이 없는 곳에서 팀과 일하는 방식을 새로 만들고, 고객 사용·효과를 책임지는 것을 즐기는 사람.",
+   "why": "EMEA 사이버 아키텍트 팀은 막 꾸려지는 중으로 보입니다 — 이 공고는 2026-12-15 에 올라왔고, 팀원 자리(더블린)도 2026-12-01 에 올라왔습니다.[2][4] {추론}",
+   "actually": {
+    "items": [
+     "**운영 모델 만들기** — 고객을 몇 등급으로 나눠 누가 얼마나 붙을지, 유럽 여러 나라를 누가 맡을지, FDE·파트너로 넘기는 규칙. {추론}",
+     "**모호함** — 같은 직함 미국 공고와 문장이 같아[3], 유럽 고객·규제에 맞춘 방식은 이 사람이 정하게 된다. {추론}",
+     "**측정 책임** — 사용·효과 숫자를 스스로 정의하고 잰다(업무 열한째 줄).[1]"
+    ]
+   },
+   "how_far": "새 팀이나 새 지역 조직을 처음 세워 본 경험이 있으면 가장 잘 맞습니다. 정해진 절차를 따르는 일이 편한 사람에게는 힘든 자리입니다. {추론}",
+   "refs": [1, 2, 3, 4],
+   "study": ["elegant-puzzle", "managers-path"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "보안 회사·클라우드 회사에서 솔루션 아키텍트나 보안 컨설팅 팀을 이끌어 본 사람[1] {추론}",
+   "SOC·앱 보안 같은 보안 실무를 직접 해 본 뒤 고객 일로 옮긴 사람[1]",
+   "AI 에이전트를 실제 업무에 붙여 평가 숫자로 말해 본 사람[1][4]",
+   "유럽 여러 나라 고객을 함께 보는 지역 일을 원하는 사람[4]"
+  ],
+  "hard": [
+   "보안 실무 + 고객 앞 기술 일 + 사람 관리 세 가지가 다 필요하다[1]",
+   "관리자이면서 직접 연동을 짜고 고쳐야 한다[1]",
+   "런던 하이브리드 근무다(채용 게시판 표기) — 같은 런던 사이버 FDE 공고는 주 3일 출근·출장 최대 50%[2][5]",
+   "공고에 급여가 적혀 있지 않다[2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "아키텍트 5명이 계약 뒤 건에 시간의 72%를 쓰고 있습니다. 새 은행 PoC 가 들어오면 어떻게 하겠어요?",
+   "a": "업무 둘째 줄 — 무엇을 FDE·파트너로 넘길지의 근거.[5]"
+  },
+  {
+   "q": "SOC 경보 분류 파일럿에서 분석가 시간은 77% 줄었지만 진짜 공격 2건을 놓쳤습니다. 성공인가요?",
+   "a": "성공 기준을 미리 합의했나 — 정밀도·재현율·놓침 허용치.[5]"
+  },
+  {
+   "q": "고객이 에이전트에게 방화벽 규칙을 직접 바꾸게 하자고 합니다. 어디서 멈추겠어요?",
+   "a": "되돌리기 어려운 동작은 사람 승인 — 팀원 공고의 승인 지점.[4][12]"
+  },
+  {
+   "q": "유럽 은행 CISO 가 'AI 가 사고를 놓치면 DORA 보고는 누가 하나'라고 묻습니다.",
+   "a": "보고 의무는 고객에게 있다는 것과, AI 는 탐지·정리를 돕는 자리라는 구분.[19] {추론}"
+  },
+  {
+   "q": "Codex Security 결과의 절반이 오탐이라고 고객 앱 보안 팀이 불만입니다. 무엇부터 보겠어요?",
+   "a": "위협 모델을 고객이 고쳤나, 재현 환경을 붙였나 — 회사가 밝힌 오탐 줄이기 방법.[7]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Manager, Cyber - Applied AI Architect EMEA (London)",
+   "url": "https://jobs.ashbyhq.com/openai/3387b210-e788-4d36-b284-be9fa26b3080",
+   "kind": "posting",
+   "date": "2026-12-15",
+   "note": "팀 소개(계약 전 설계부터 계약 뒤 구현·정착까지, 보안 코드 리뷰·취약점 관리·위협 탐지·사고 대응·SOC·GRC 자동화)·업무·이런 사람. 2026-12-16 수집"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 이 공고와 사이버 공고들의 근무지·근무 형태·급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "이 공고: Go To Market · Technical Success · London, UK · Hybrid · 2026-12-15 게시, 급여 칸 없음. 같은 문장의 싱가포르 공고(2026-12-14)도 급여 칸 없음"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용 · Manager, Cyber - Applied AI Architect (San Francisco)",
+   "url": "https://jobs.ashbyhq.com/openai/8ac9a248-4069-45cc-a00e-82f22f1e7ed2",
+   "kind": "posting",
+   "date": "2026-10-21",
+   "note": "같은 직함 미국 공고 — 본문이 이 공고와 같다. 급여 칸 $345K–$395K + 주식·커미션, 근무 형태 출근(OnSite)"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용 · Applied AI Architect, Cyber (Dublin)",
+   "url": "https://jobs.ashbyhq.com/openai/7ad26793-3f0d-4336-91e8-1aaf800cfdae",
+   "kind": "posting",
+   "date": "2026-12-01",
+   "note": "이 관리자가 이끌 유럽 팀원 공고 — 뮌헨·스톡홀름·파리·런던도 근무지, 5년 이상, 쓰임새 목록·파일럿 범위·안전한 구현 패턴(도구 호출·정해진 형식 출력·sandbox·승인 거친 부작용)·현장 자산·증거 우선 판단, 이주 지원"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용 · Forward Deployed Engineer (FDE), Cyber - London",
+   "url": "https://jobs.ashbyhq.com/openai/83b21911-d467-44ab-af3b-c0b898488ab4",
+   "kind": "posting",
+   "date": "2026-11-20",
+   "note": "같은 런던의 사이버 배포 엔지니어 — 주 3일 출근·이주 지원·출장 최대 50%, 패치 에이전트·탐지 시스템 평가 방법, 관측·통제, 모델·제품 빈칸을 연구·제품과 메우기, Sigma·KQL·IAM·에이전트 보안"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI · Cybersecurity (Daybreak) 사업 소개",
+   "url": "https://openai.com/business/solutions/cybersecurity/",
+   "kind": "company",
+   "note": "Codex 안의 Daybreak 플러그인·개발 파이프라인 자동 검사·API 맞춤 흐름, 고객 사례 제목(Intuit AI 결과 87% 확인·수정, Sophos 위협 조사 시간 96%↓, GoDaddy·Cloudflare), Daybreak Defense Network. 날짜 표기 없음, 2026-12-16 확인"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI · Codex Security: now in research preview",
+   "url": "https://openai.com/index/codex-security-now-in-research-preview/",
+   "kind": "company",
+   "date": "2026-03-06",
+   "note": "옛 이름 Aardvark. 고칠 수 있는 위협 모델 → 영향순 정렬·sandbox 재현 → 고침안. 베타 30일 커밋 120만+ 훑어 치명 792·높음 10,561, 오탐 50%+↓, 심각도 과대 보고 90%+↓"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · Introducing Aardvark (현 Codex Security)",
+   "url": "https://openai.com/index/introducing-aardvark/",
+   "kind": "company",
+   "date": "2025-10-30",
+   "note": "같은 회사 앞선 풀이(openai-applied-ai-architect-partner-tokyo)에서 읽은 것 — 저장소 위협 모델 → 커밋 점검 → 재현 확인 → 사람 검토 패치"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI · Daybreak(사이버 방어용 접근 프로그램)",
+   "url": "https://openai.com/daybreak/",
+   "kind": "company",
+   "note": "앞선 풀이에서 읽음 — Blue(일반 모델의 방어 작업 거절 줄임)·Red(전문 사이버 모델, 초대제)"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI · Expanding Daybreak as the cyber defense window narrows",
+   "url": "https://openai.com/index/expanding-daybreak-as-the-cyber-defense-window-narrows/",
+   "kind": "company",
+   "date": "2026-08-10",
+   "note": "앞선 풀이에서 읽음 — 전문 사이버 모델 쓰임새, 격리·행동 감시·범위 지정 권고"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI · Putting frontier cyber models in more trusted hands",
+   "url": "https://openai.com/index/putting-frontier-cyber-models-in-more-trusted-hands/",
+   "kind": "company",
+   "date": "2026-08-10",
+   "note": "앞선 풀이에서 읽음 — 파트너 요건(본인 확인·시험 범위·기록·감시·사람 감독), 모델 접근은 파트너에 머문다"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI · A practical guide to building agents",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "kind": "company",
+   "note": "앞선 풀이에서 읽음 — 에이전트 부품(모델·도구·지시문)·가드레일·사람 개입"
+  },
+  {
+   "n": 13,
+   "title": "OpenAI · Forward Deployed Engineering (사업 소개)",
+   "url": "https://openai.com/business/forward-deployed-engineering/",
+   "kind": "company",
+   "note": "앞선 풀이에서 읽음 — 찾기·시제품·검증·운영 시작·확장 다섯 단계, 성공 = 처음 합의한 업무 결과"
+  },
+  {
+   "n": 14,
+   "title": "OpenAI · How evals drive the next chapter in AI for businesses",
+   "url": "https://openai.com/index/evals-drive-next-chapter-of-ai/",
+   "kind": "company",
+   "note": "앞선 풀이에서 읽음 — 정하기 → 재기 → 고치기, 골든셋"
+  },
+  {
+   "n": 15,
+   "title": "OpenAI 문서 · Data controls in the OpenAI platform",
+   "url": "https://developers.openai.com/api/docs/guides/your-data",
+   "kind": "company",
+   "note": "앞선 풀이에서 읽음 — API 데이터 기본 학습 미사용, 남용 감시 기록 30일, ZDR 사전 승인"
+  },
+  {
+   "n": 16,
+   "title": "Altimeter · Colin Jarvis, Head of Forward Deployed Engineering at OpenAI",
+   "url": "https://www.youtube.com/watch?v=cBD7_R-Cizg",
+   "kind": "company",
+   "note": "같은 회사 앞선 풀이(openai-applied-ai-engineering-manager-enterprise)에서 자막 전부 읽음 — 재사용 20%→50%, 이른 일반화 경계"
+  },
+  {
+   "n": 17,
+   "title": "영국 NCSC · Guidelines for secure AI system development",
+   "url": "https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development",
+   "kind": "reference",
+   "date": "2023-11-27",
+   "note": "영국 NCSC·미국 CISA 공동, 여러 나라 기관 서명. 안전한 설계·개발·배포·운영 네 단계, 기본값부터 안전하게 — 다른 곳의 공개 문서"
+  },
+  {
+   "n": 18,
+   "title": "ENISA · NIS2 incident reporting (안내 그림)",
+   "url": "https://enisa.europa.eu/topics/cybersecurity-education/awareness-campaigns/network-and-information-systems-directive-2-nis2/files/enisa_nis2_infogr05_incident-reporting.pdf",
+   "kind": "reference",
+   "note": "중대 사고 24시간 안 조기 경보 → 72시간 안 사고 통지 → 통지 뒤 한 달 안 최종 보고 — 유럽 고객의 의무, 일반론"
+  },
+  {
+   "n": 19,
+   "title": "EUR-Lex · 디지털 운영 회복력법(DORA, Regulation (EU) 2022/2554)",
+   "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
+   "kind": "reference",
+   "note": "EU 금융회사의 ICT 위험 관리·중대 ICT 사고 보고·제3자 위험 — 2025-01-17 부터 적용. 일반론"
+  },
+  {
+   "n": 20,
+   "title": "OWASP · Top 10 for LLM Applications",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "kind": "reference",
+   "note": "프롬프트 주입·민감정보 노출·과도한 권한 — 일반론"
+  },
+  {
+   "n": 21,
+   "title": "NIST · Cybersecurity Framework 2.0",
+   "url": "https://www.nist.gov/cyberframework",
+   "kind": "reference",
+   "date": "2024-02-26",
+   "note": "Govern·Identify·Protect·Detect·Respond·Recover 여섯 기능 — 일반론"
+  },
+  {
+   "n": 22,
+   "title": "MITRE ATT&CK",
+   "url": "https://attack.mitre.org/",
+   "kind": "reference",
+   "note": "공격자 전술·기법 목록 — 탐지·보안 도구의 공통 말, 일반론"
+  },
+  {
+   "n": 23,
+   "title": "Companies House · OPENAI UK LTD (14367667)",
+   "url": "https://find-and-update.company-information.service.gov.uk/company/14367667",
+   "kind": "company",
+   "note": "같은 회사 앞선 풀이(openai-applied-ai-architect-education-london)에서 확인한 등록 주소"
+  },
+  {
+   "n": 24,
+   "title": "Tech.eu · OpenAI to move to first permanent London office",
+   "url": "https://tech.eu/2026/04/13/openai-to-move-to-first-permanent-london-office-with-capacity-to-more-than-double-headcount/",
+   "kind": "news",
+   "date": "2026-04-13",
+   "note": "앞선 풀이에서 읽음 — 킹스크로스 첫 상설 런던 사무실, 2027년"
+  },
+  {
+   "n": 25,
+   "title": "Resultsense · OpenAI London staff average pay 2025 (Guardian 보도 정리)",
+   "url": "https://www.resultsense.com/news/2026-10-15-openai-london-staff-average-pay-2025/",
+   "kind": "news",
+   "date": "2026-10-15",
+   "note": "앞선 풀이에서 읽음 — OpenAI UK Ltd 2025 회계: 직원 110명, 급여 £87m·주식 £168m"
+  },
+  {
+   "n": 26,
+   "title": "OpenAI 채용 · Account Director, Cyber (San Francisco)",
+   "url": "https://jobs.ashbyhq.com/openai/e8cb6c67-0b73-4be8-a35c-775c99c1c638",
+   "kind": "posting",
+   "date": "2026-10-09",
+   "note": "사이버 전담 영업 직함 — 제목·급여 칸($200K + 주식)만 봄"
+  },
+  {
+   "n": 27,
+   "title": "OpenAI 채용 · Applied AI Architect, Cyber | Korea (Seoul)",
+   "url": "https://jobs.ashbyhq.com/openai/f9c0b8a4-d62f-417d-9650-9cb36dd18ed2",
+   "kind": "posting",
+   "date": "2026-12-14",
+   "note": "같은 팀원 직함의 서울 공고, 하이브리드·급여 칸 없음 — 게시판 칸만 봄"
+  },
+  {
+   "n": 28,
+   "title": "OpenAI 채용 · Applied AI Architect, Cyber (San Francisco)",
+   "url": "https://jobs.ashbyhq.com/openai/b46ffd99-f9f2-440c-ac13-448eb7911ad6",
+   "kind": "posting",
+   "date": "2026-06-23",
+   "note": "팀원 직함 미국 공고 급여 칸 $295K–$345K + 주식·커미션('Multiple Ranges')"
+  },
+  {
+   "n": 29,
+   "title": "OpenAI 채용 · Technical Sales Enablement Lead, Applied AI Architecture EMEA (London)",
+   "url": "https://jobs.ashbyhq.com/openai/a4453a40-6853-4361-a7c0-99accafae797",
+   "kind": "posting",
+   "date": "2026-12-15",
+   "note": "같은 날 런던에 올라온 EMEA 아키텍처 교육 리드 — 제목·게시판 칸만 봄"
+  },
+  {
+   "n": 30,
+   "title": "NIST · AI Risk Management Framework",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "kind": "reference",
+   "note": "Govern·Map·Measure·Manage — 일반론"
+  },
+  {
+   "n": 31,
+   "title": "OpenAI 채용 · Manager, Applied AI Architects (Singapore)",
+   "url": "https://jobs.ashbyhq.com/openai/143198ab-45e9-4ece-8604-d402b50cc3a9",
+   "kind": "posting",
+   "date": "2026-11-24",
+   "note": "같은 회사 일반(사이버 아님) 아키텍트 매니저 공고 — 고객 앞 기술 일 10년+·사람 관리 4년+. 앞선 풀이(openai-applied-ai-architects-manager-singapore)에서 읽음"
+  }
+ ],
+ "caveat": "이 팀이 일하는 방식을 직접 설명한 발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고·같은 문장의 샌프란시스코 공고·유럽 팀원(더블린) 공고·런던 사이버 FDE 공고·Daybreak 사업 소개·Codex Security 발표이고, Daybreak 발표 두 편·에이전트 안내서·배포 엔지니어링 글·인터뷰·런던 주소와 영국 법인 보도는 같은 회사의 앞선 풀이에서 읽은 내용을 다시 썼습니다. 고객 사례 숫자(Intuit·Sophos)는 회사 페이지의 제목 수준이고 세부 조건은 확인하지 못했습니다. NCSC 지침·NIS2·DORA 는 유럽 고객이 따르는 공개 문서로 '보통 이런 질문'을 보인 것입니다. 예시 코드의 숫자는 설명용 가짜 값입니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "oai-cyber",
+   "title": "OpenAI for Cybersecurity (Daybreak)",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/business/solutions/cybersecurity/",
+   "why": "이 팀이 고객에게 들고 가는 제품과 사례 숫자. 발굴·시연 줄을 준비하기 전에 먼저 읽는다."
+  },
+  {
+   "id": "codex-security-docs",
+   "title": "Codex Security 문서",
+   "by": "OpenAI 개발 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/codex/security",
+   "why": "위협 모델·재현·고침안 흐름을 직접 켜 보고 PoC 를 설계하기 위해 — 시연·연동 줄에."
+  },
+  {
+   "id": "daybreak",
+   "title": "Daybreak (사이버 방어용 접근 프로그램)",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/daybreak/",
+   "why": "전문 사이버 모델의 접근 단계와 조건 — 고객에게 무엇을 약속할 수 있는지 가르는 줄에."
+  },
+  {
+   "id": "ncsc-ai",
+   "title": "Guidelines for secure AI system development",
+   "by": "영국 NCSC · 미국 CISA · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development",
+   "why": "영국·유럽 고객 보안 심사에서 기대는 네 단계 점검 — 팀 검토 표준을 세우는 줄에."
+  },
+  {
+   "id": "nist-csf",
+   "title": "NIST Cybersecurity Framework 2.0",
+   "by": "NIST · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nist.gov/cyberframework",
+   "why": "보안 기능 여섯 칸으로 고객의 빈 곳을 말하는 공통 틀 — 발굴·보안 실무 요건에."
+  },
+  {
+   "id": "mitre-attack",
+   "title": "MITRE ATT&CK",
+   "by": "MITRE",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://attack.mitre.org/",
+   "why": "SOC·탐지 쓰임새에서 공격 기법을 번호로 맞추기 위해."
+  },
+  {
+   "id": "owasp-llm",
+   "title": "OWASP Top 10 for LLM Applications",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "why": "에이전트를 보안 도구에 붙일 때 생기는 위험 목록 — 기술 위험·가드레일 줄에."
+  },
+  {
+   "id": "nist-ai-rmf",
+   "title": "AI Risk Management Framework",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "why": "거버넌스 통제 표준을 말할 때 쓰는 공통 틀."
+  },
+  {
+   "id": "oai-agents-guide",
+   "title": "A practical guide to building agents",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "why": "에이전트 부품·가드레일·사람 개입 — 구조도와 파일럿 요건의 바탕."
+  },
+  {
+   "id": "oai-evals",
+   "title": "OpenAI Evals 안내",
+   "by": "OpenAI API 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://platform.openai.com/docs/guides/evals",
+   "why": "정답셋으로 성공 기준을 숫자로 세우는 법 — 평가 틀·효과 재기 줄에."
+  },
+  {
+   "id": "oai-data-controls",
+   "title": "Data controls in the OpenAI platform",
+   "by": "OpenAI 개발 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/api/docs/guides/your-data",
+   "why": "보안 고객이 가장 먼저 묻는 학습 여부·보관 기간·무보관 조건에 정확히 답하기 위해."
+  },
+  {
+   "id": "fde-openai",
+   "title": "What FDE means at OpenAI",
+   "by": "Colin Jarvis · OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/forward-deployed-engineering-means/",
+   "why": "배포 엔지니어링 팀과 일을 나누는 법·재사용 원칙 — 넘기기·참조 구조 줄에."
+  },
+  {
+   "id": "jarvis-altimeter",
+   "title": "Colin Jarvis — Head of Forward Deployed Engineering at OpenAI: Trust. Product. Impact.",
+   "by": "Altimeter Capital · 40분",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=cBD7_R-Cizg",
+   "why": "고객 일을 고르고 평가로 신뢰를 쌓고 제품으로 돌려보내는 방식을 사례로 듣는다."
+  },
+  {
+   "id": "managers-path",
+   "title": "개발 7년차, 매니저 1일차 (원서 The Manager's Path)",
+   "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "why": "채용·1:1·코칭 — 팀을 뽑고 키우는 첫 줄과 관리 경력 요건을 준비할 때."
+  },
+  {
+   "id": "elegant-puzzle",
+   "title": "An Elegant Puzzle: Systems of Engineering Management",
+   "by": "Will Larson · Stripe Press · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://press.stripe.com/an-elegant-puzzle",
+   "why": "팀 크기·우선순위·운영 모델 — 시간 배분과 새 팀 운영 줄에."
+  },
+  {
+   "id": "sw-arch-101",
+   "title": "소프트웨어 아키텍처 101",
+   "by": "마크 리처즈 · 닐 포드 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%86%8C%ED%94%84%ED%8A%B8%EC%9B%A8%EC%96%B4%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%20101",
+   "why": "득실을 말로 설명하고 결정을 기록하는 법 — 구조도·득실 설명 요건에."
+  },
+  {
+   "id": "ai-engineering",
+   "title": "AI Engineering",
+   "by": "Chip Huyen · O'Reilly · 2025",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+   "why": "평가·RAG·에이전트·비용을 한 권에 — 직접 만들고 고치는 요건의 기본기."
+  },
+  {
+   "id": "trusted-advisor",
+   "title": "The Trusted Advisor",
+   "by": "David Maister · Charles Green · Robert Galford",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.simonandschuster.com/search/books/_/N-/Ntt-the%20trusted%20advisor",
+   "why": "고객 임원과 오래가는 신뢰 — 선임 기술 상대·임원 대화 줄에."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 회사가 보안 고객에게 파는 것",
+   "time": "1주",
+   "goal": "Daybreak·Codex Security 가 무엇을 하고, 아키텍트·FDE·영업이 각각 무엇을 맡는지 설명할 수 있다.",
+   "resources": ["oai-cyber", "daybreak", "fde-openai", "jarvis-altimeter"],
+   "task": "회사 사례 셋(Intuit·Sophos·GoDaddy)을 '쓰임새 → 제품 → 효과 숫자 → 다음 확장 후보' 표로 다시 쓴다."
+  },
+  {
+   "title": "보안 실무의 공통 말",
+   "time": "2주",
+   "goal": "고객의 보안 업무를 CSF 여섯 기능과 ATT&CK 기법으로 나눠 말하고, AI 가 들어갈 칸을 고를 수 있다.",
+   "resources": ["nist-csf", "mitre-attack", "owasp-llm"],
+   "task": "가상 기업 하나의 SOC·앱 보안·취약점 관리 업무를 CSF 칸에 놓고, AI 로 줄일 시간이 큰 칸 셋을 골라 이유를 적는다."
+  },
+  {
+   "title": "보안 에이전트 시제품과 평가",
+   "time": "2~3주",
+   "goal": "도구 호출·정해진 형식 출력·sandbox·사람 승인을 갖춘 작은 에이전트를 만들고 정답셋으로 잴 수 있다.",
+   "resources": ["oai-agents-guide", "codex-security-docs", "oai-evals", "ai-engineering"],
+   "task": "가짜 경보 200건에 정답을 달고, 경보 분류 에이전트를 만들어 정밀도·재현율·놓침을 재 본다(다섯째 줄 예시 코드를 출발점으로)."
+  },
+  {
+   "title": "유럽 고객의 거버넌스 질문",
+   "time": "1~2주",
+   "goal": "NCSC 지침·NIST AI RMF·NIS2/DORA 보고 의무로 고객 CISO 질문에 답할 점검표를 만들 수 있다.",
+   "resources": ["ncsc-ai", "nist-ai-rmf", "oai-data-controls"],
+   "task": "3단계 에이전트의 구조도 한 장과, NCSC 네 단계마다 '우리 설계의 답'을 적은 점검표를 만든다."
+  },
+  {
+   "title": "팀과 고객 묶음 운영",
+   "time": "계속",
+   "goal": "영업 전·영업 뒤 시간 배분, 넘기기 규칙, 팀 표준 검토 양식을 문서로 설계할 수 있다.",
+   "resources": ["managers-path", "elegant-puzzle", "sw-arch-101", "trusted-advisor"],
+   "task": "가상의 아키텍트 6명·고객 12곳으로 주간 배분표를 만들고(둘째 줄 예시 코드를 고쳐 FDE 넘기기 규칙을 넣는다), 분기 검토 안건을 한 장에 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "런던 공고에는 **급여가 적혀 있지 않다** — 같은 직함 샌프란시스코 공고는 기본급 연 34만 5천 ~ 39만 5천 달러 + 주식·커미션이다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉(런던)",
+    "value": "표기 없음",
+    "basis": "채용 게시판 · 2026년",
+    "note": "채용 게시판 API 의 급여 칸이 비어 있다 [2]"
+   },
+   {
+    "label": "같은 직함 Manager, Cyber - Applied AI Architect (샌프란시스코)",
+    "value": "연 $345K ~ $395K + 주식 · 커미션",
+    "basis": "채용 게시판 · 2026년",
+    "peer": true,
+    "note": "본문이 같은 미국 공고의 급여 칸, 기본급 기준 [3]"
+   },
+   {
+    "label": "팀원 직함 Applied AI Architect, Cyber (샌프란시스코)",
+    "value": "연 $295K ~ $345K + 주식 · 커미션",
+    "basis": "채용 게시판 · 2026년",
+    "peer": true,
+    "note": "'Multiple Ranges' — 등급마다 범위가 여럿 [28]"
+   },
+   {
+    "label": "OpenAI UK Ltd 직원 1인 평균 보수",
+    "value": "약 £2.3m (급여 £87m + 주식 £168m ÷ 110명)",
+    "basis": "영국 법인 회계 · 2025년",
+    "note": "Companies House 에 낸 회계를 옮긴 보도. 주식이 3분의 2이고 연구자를 포함한 전 직원 평균이다 [25]"
+   }
+  ],
+  "how": "미국 공고는 주 법에 따라 기본급 범위를 적지만 런던 공고에는 없다 [2]. 미국 숫자는 세금·생활비가 달라 런던 연봉으로 옮겨 읽지 않는다 {추론}. 영국 법인 평균은 주식 보상이 대부분이고 직원 수가 적어 몇 사람의 큰 주식에 크게 흔들린다 — 이 자리의 기본급으로 읽으면 안 된다 {추론}. 커미션이 붙는 직무라 기본급 밖의 몫이 있다는 점만 참고한다 [3]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "런던 하이브리드(채용 게시판 표기) — 같은 런던 사이버 FDE 공고는 주 3일 출근"
+   },
+   {
+    "name": "이주 지원",
+    "detail": "같은 런던 사이버 FDE·유럽 팀원 공고에 relocation 지원(금액 표기 없음)"
+   },
+   {
+    "name": "출장",
+    "detail": "같은 런던 사이버 FDE 공고는 출장 최대 50% — 이 공고에는 출장 표기 없음"
+   }
+  ],
+  "note": "이 공고 본문에는 복지·출근 조건이 없어, 채용 게시판의 근무 형태 [2] 와 같은 런던 사이버 FDE 공고 [5]·유럽 팀원 공고 [4] 의 문장만 실었다. OpenAI 채용 페이지의 복지 목록은 영국 근무 적용을 확인하지 못해 뺐다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI UK Ltd 등록 사무소 · 50 Broadway (웨스트민스터)",
+  "address": "Suite 1, 7th Floor, 50 Broadway, London SW1H 0BL, United Kingdom",
+  "postal": "SW1H 0BL",
+  "map_url": "https://map.naver.com/p/search/50%20Broadway%20London%20SW1H%200BL",
+  "near": "세인트 제임스 파크역(District·Circle 선) {추론}",
+  "note": "영국 법인 등록부의 등록 주소다 [23]. OpenAI 는 킹스크로스에 첫 상설 런던 사무실을 2027년 열 예정이라 근무지가 바뀔 수 있다 [24]. 수집 데이터에는 'London, UK (Remote)'로 들어왔지만 채용 게시판은 Hybrid 다 [2]."
+ }
+}
