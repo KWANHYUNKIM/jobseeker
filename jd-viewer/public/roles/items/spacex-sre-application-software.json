@@ -1,0 +1,1009 @@
+{
+ "id": "spacex-sre-application-software",
+ "company": "SpaceX",
+ "role": "Site Reliability Engineer (Application Software)",
+ "team": "Application Software · 사내 앱이 올라가는 연산·저장·네트워크 플랫폼 (Hawthorne)",
+ "jobs": [
+  "ats-greenhouse:spacex:8929638002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "회사 곳곳에서 쓰는 사내 앱(생산·발사·스타링크 운영)을 **깔고, 올리고, 늘리고, 안 죽게 지키는** SRE 자리입니다.[1] 공고는 이 팀을 회사의 '중추 신경계'라 부르고, 지금 연산·저장·네트워크를 쓰게 해 주는 플랫폼과 도구를 만드는 중이라고 적었습니다.[1]",
+  "env": "캘리포니아 호손 상주 근무이고 당직이 있습니다.[1] 우대사항에 사내(on-premise) 장비, 컨테이너·가상화(Docker·Kubernetes·vSphere·KVM), DB(Postgres·MySQL·ClickHouse), 코드형 인프라(Terraform·Ansible·Puppet)가 적혀 있습니다.[1] 기본급은 Level 1 연 12만 5천~16만 달러, Level 2 14만 5천~19만 5천 달러입니다.[1]",
+  "oneline": "클라우드 콘솔이 아니라 **회사 안 자체 장비 위에서 '클라우드 같은 경험'을 직접 만드는** SRE. 사용자 중에 로켓 소프트웨어 개발자가 있다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Deploy, upgrade, operate, maintain, and scale our suite of mission-critical products and services",
+   "short": "회사가 멈추면 안 되는 사내 앱·서비스들을 깔고, 판을 올리고, 돌리고, 늘리는 일.",
+   "why": "공고는 이 팀이 만드는 앱이 발사체 생산·비행을 앞당기고 스타링크가 세계 인터넷 서비스로 크게 하는 데 쓰인다고 적었습니다.[1] 같은 팀은 공급망·제조·재고·품질 시스템과 텔레메트리 저장소를 만들고, 회사 거의 모든 사람이 그 시스템을 쓴다고 말했습니다.[2] 그래서 '미션 크리티컬(멈추면 일이 서는)'이라는 말이 붙습니다.[1]",
+   "actually": {
+    "intro": "다섯 동사를 '보통 이런 일'로 풀면 이렇습니다. 이 팀의 실제 장비 구성은 공개되지 않았습니다.{추론}",
+    "items": [
+     "**Deploy(깔기)** — 새 서비스가 들어갈 Kubernetes·가상 머신 자리를 만들고, 앱을 처음 올린다.{추론}",
+     "**Upgrade(올리기)** — OS·Kubernetes·DB 판을 지원이 끝나기 전에 올린다. Kubernetes 는 최근 세 개 판만 고쳐 주고 판마다 약 1년 패치가 나온다.[16] PostgreSQL 은 큰 판마다 5년 지원한다.[17]",
+     "**Operate·Maintain(돌리기·손보기)** — 인증서 갱신, 백업 확인, 디스크 교체, 경보 대응.{추론}",
+     "**Scale(늘리기)** — 사용자가 늘기 전에 서버·저장 용량을 늘린다. 같은 팀의 텔레메트리 저장소는 옆으로 늘리는(수평 확장) 설계였다.[2][12]",
+     "**suite(여러 개)** — 앱 하나가 아니라 여러 제품 묶음을 맡는다. 같은 팀 Bastrop SRE 공고는 스타십·스타링크·스타쉴드 공장 시스템을 받친다고 적었다.[4]"
+    ]
+   },
+   "how_far": "앱의 기능은 앱 개발자가 만들고, 이 자리는 **그 앱이 올라가는 바닥과 배포·운영**을 맡습니다.[1] 최소선은 리눅스 서버 위의 서비스 하나를 코드로 깔고, 판을 올리고, 늘릴 때를 숫자로 말할 수 있는 것입니다.{추론}",
+   "refs": [1, 2, 4, 12, 16, 17],
+   "study": ["so-blog-build", "sre-book", "k8s-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Manage our underlying infrastructure as code and use modern observability tools to provide a complete picture of application health",
+   "short": "서버 설정을 손이 아니라 코드로 관리하고, 지표·로그로 앱이 건강한지 한눈에 보이게 한다.",
+   "why": "코드형 인프라(IaC)는 인프라를 사람이 읽는 설정 파일로 적어 판 관리·재사용·공유를 하는 방식입니다.[14] 사내 장비가 많아지면 손으로 맞춘 설정은 서로 어긋나기 쉽습니다.{추론} 같은 회사의 관측 SRE 공고는 Prometheus·Grafana·Alertmanager·ClickHouse 를 적어, 지표가 쌓이는 바닥이 무엇인지 보여 줍니다.[6]",
+   "actually": {
+    "items": [
+     "**코드로 만들기** — Terraform 으로 가상 머신·네트워크·DNS 같은 자원을, Ansible 로 서버 안 설정(패키지·서비스·파일)을 적는다.[14][15]",
+     "**두 번 돌려도 같게(멱등)** — 이미 맞는 서버는 건드리지 않고, 다른 서버만 고친다. 그래야 매일 돌려 어긋남을 되돌릴 수 있다.[15]",
+     "**바꾸기 전에 보기** — 코드 검토와 '무엇이 바뀌나' 미리보기를 거쳐 적용한다.[14]",
+     "**앱 건강 그림** — 서비스마다 지연·트래픽·오류·포화(네 가지 황금 신호)를 대시보드로.[9] 서버 자원은 사용률·포화·오류(USE)로.[18]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "두 번 돌려도 같은 결과 — 멱등 설정 (파이썬, 가상 데이터)",
+     "body": "NTP 서버 줄이 없을 때만 더합니다. 직접 돌린 출력은 `1번째 실행 changed=True 줄 수=2` / `2번째 실행 changed=False 줄 수=2` — Ansible 같은 도구의 모듈이 하는 일을 작게 흉내 낸 것입니다.[15]",
+     "lang": "python",
+     "code": "def ensure_line(lines, line):\n    if line in lines:\n        return lines, False\n    return lines + [line], True\n\nconf = [\"server ntp1.local\"]\nfor i in range(2):\n    conf, changed = ensure_line(conf, \"server ntp2.local\")\n    print(f\"{i + 1}번째 실행 changed={changed} 줄 수={len(conf)}\")"
+    }
+   ],
+   "how_far": "공고가 'application health(앱 건강)'라고 적은 점이 핵심입니다 — 서버가 살아 있는지가 아니라 **사용자가 쓰는 앱이 제대로 답하는지**를 보여야 합니다.[1][9] 도구 이름보다 '손으로 바꾼 것이 없다'는 상태를 지키는 습관이 먼저입니다.{추론}",
+   "refs": [1, 6, 9, 14, 15, 18],
+   "study": ["terraform-iac", "terraform-docs", "ansible-docs", "prom-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Closely collaborate with software engineers to design and build highly operable, maintainable, and testable systems",
+   "short": "앱 개발자 옆에서, 운영하기·고치기·시험하기 쉬운 시스템을 처음부터 같이 설계한다.",
+   "why": "이 팀은 사용자 옆에서 일하는 방식을 골랐습니다 — 엔지니어가 조립 라인 작업대를 교대로 맡아 보기도 했다고 말했습니다.[2] 구글은 새 서비스를 SRE 가 맡기 전에 '운영 준비 검토(PRR)'로 그 서비스에 필요한 신뢰성 조건을 찾아내고 모자란 것을 고친다고 적었습니다.[32]",
+   "actually": {
+    "items": [
+     "**operable(운영하기 쉬움)** — 상태 확인 주소, 지표, 로그 형식, 재시작해도 안전한지를 올리기 전에 정한다.[32]{추론}",
+     "**maintainable(고치기 쉬움)** — 새벽에 혼자 봐도 고칠 수 있게 경보마다 대응 안내서(runbook)를 붙인다.[11]",
+     "**testable(시험하기 쉬움)** — 운영과 같은 구성을 시험 환경에 코드로 한 번 더 띄울 수 있게 한다.[14]{추론}",
+     "**설계 검토** — 단일 장애점(한 대 죽으면 다 서는 곳), 백업, 용량 목표를 설계 문서 단계에서 짚는다.[13]{추론}"
+    ]
+   },
+   "how_far": "앱 설계 결정은 앱 팀이 하지만, **'이대로 올리면 운영이 힘들다'를 미리 말하고 대안을 내는** 것이 이 자리의 몫입니다.{추론} 공고 소개 문단이 '탄탄한 소프트웨어 엔지니어링 기초'를 먼저 적은 이유도 여기 있습니다.[1]",
+   "refs": [1, 2, 11, 13, 14, 32],
+   "study": ["so-blog-build", "sre-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Engage in and improve the entire software development lifecycle — from inception and design through deployment, operation, and continuous refinement",
+   "short": "기획·설계부터 배포·운영·개선까지 소프트웨어의 한 바퀴 전체에 끼어 들어가 낫게 만든다.",
+   "why": "SpaceX 소프트웨어 조직은 한 엔지니어가 문제를 재현하고, 고치고, 시험까지 끝내는 '책임 엔지니어' 방식으로 일한다고 소개됐습니다.[3] 공고도 이상적인 사람을 '공장이 기대는 일을 맡아 끝까지 책임지는 사람'으로 적었습니다.[1] 구글 SRE 책은 배포를 각 팀이 스스로 하게(셀프서비스) 하고, 자주 작게 내보내야 시험·문제 찾기가 쉬워진다고 적었습니다.[31]",
+   "actually": {
+    "items": [
+     "**기획·설계** — 이중화·백업·용량 목표를 처음에 같이 정한다.[13][32]",
+     "**빌드·배포** — 같은 코드면 어느 기계에서 빌드해도 같은 결과(밀폐 빌드), 승인 같은 규칙을 배포 도구에 넣는다.[31]",
+     "**운영** — 지표·경보·당직.[9][11]",
+     "**개선** — 사후 검토에서 나온 조치를 다음 설계에 넣는다.[10]"
+    ]
+   },
+   "how_far": "'continuous refinement' 는 한 번 짓고 끝이 아니라는 뜻입니다. 면접에서는 **만든 것을 운영하며 고친 이야기**(무엇이 틀렸고 어떻게 바꿨나)를 할 수 있으면 됩니다.{추론}",
+   "refs": [1, 3, 9, 10, 11, 13, 31, 32],
+   "study": ["so-blog-test", "sre-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Practice sustainable incident response and blameless postmortems",
+   "short": "사람이 지치지 않게 장애에 대응하고, 사람 탓 없이 원인과 재발 방지를 적는다.",
+   "why": "'sustainable(지속 가능한)'은 당직이 사람을 갈아 넣지 않게 한다는 뜻입니다. 구글은 당직에 쓰는 시간을 25% 아래로 두고, 12시간 당직 한 번에 사건이 2건을 넘지 않게 한다고 적었습니다.[11] 사람 탓 없는 사후 검토는 개인·팀을 탓하지 않고 원인을 찾는 데 집중하는 글입니다.[10] 같은 회사의 다른 SRE 공고들에도 같은 줄이 있습니다.[4][30]",
+   "actually": {
+    "items": [
+     "**대응** — 영향 확인 → 일단 살린다(되돌리기·우회) → 원인은 그다음.{추론}",
+     "**역할 나누기** — 지휘하는 사람, 고치는 사람, 사용자에게 알리는 사람을 나눈다.{추론}",
+     "**사후 검토 글** — 무슨 일이 언제, 영향, 원인, 잘된 것·안 된 것, 할 일(담당·기한).[10]",
+     "**당직이 지속되려면** — 24시간 두 사람 당직을 한 곳에서 돌리려면 최소 8명이 필요하다고 구글은 계산했다.[11]"
+    ]
+   },
+   "how_far": "장애가 났을 때 **차분히 영향부터 줄이고, 다음 날 남 탓 없는 글 한 편을 쓰는** 것이 최소선입니다. 이전 직장·프로젝트의 장애 경험을 이 틀로 다시 써 보면 면접 준비가 됩니다.{추론}",
+   "refs": [4, 10, 11, 30],
+   "study": ["sre-book", "sre-book-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Provide high-quality end-user support to vehicle software engineers",
+   "short": "로켓·우주선 소프트웨어 개발자가 사내 도구를 쓰다 막히면 빨리, 제대로 도와준다.",
+   "why": "'vehicle software(기체 소프트웨어)'는 로켓·우주선에 실려 나는 소프트웨어입니다. 그 소프트웨어는 실제 기체 하드웨어에 오르기 전 사내 CI(코드가 바뀔 때마다 자동 빌드·시험) 시스템 Gauntlet 을 통과해야 하고, 시험 범위는 하드웨어 없는 시뮬레이션부터 실제 비행 컴퓨터 위 시험까지입니다.[27] 비행 소프트웨어 개발자는 이 사내 빌드·시험 도구를 매일 씁니다.[3][26] 같은 팀 Bastrop 공고는 지원 대상을 '제조·엔지니어링 사용자'로 적어, 호손 자리가 비행 소프트웨어 쪽에 더 가깝다는 점이 드러납니다.[4]{추론}",
+   "actually": {
+    "items": [
+     "**문의 받기** — '빌드가 느리다'를 언제·어느 작업·어느 기계에서로 바꿔 묻는다.{추론}",
+     "**재현하기** — 같은 작업을 다시 돌려 앱 문제인지 바닥(디스크·네트워크·스케줄러) 문제인지 가른다.[18]{추론}",
+     "**스스로 해결할 길** — 자주 묻는 것은 안내 글·셀프 도구로 바꿔 같은 문의를 줄인다(손일 줄이기).[8][25]",
+     "**발사 일정 맞추기** — 발사 직전처럼 막히면 안 되는 때가 있다.{추론}"
+    ]
+   },
+   "how_far": "사용자는 개발자지만 인프라 전문가는 아닙니다. **'무엇이 고장이고 언제 돌아오는지, 당신 코드 문제인지 우리 문제인지'를 근거와 함께 말할 수 있으면** 됩니다.{추론}",
+   "refs": [3, 4, 8, 18, 25, 26, 27],
+   "study": ["so-blog-test", "sre-workbook-toil"]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in the team’s on-call rotation",
+   "short": "팀원끼리 돌아가며 당직을 서서, 업무 시간 밖 경보에도 누군가 응답한다.",
+   "why": "사내 앱이 생산·발사를 받치므로 밤에도 멈추면 안 됩니다.[1] 같은 호손 단지의 HPC SRE 공고도 당직 참여를 요건으로 적었습니다.[30]",
+   "actually": {
+    "items": [
+     "**응답** — 경보가 오면 정해진 시간 안에 확인하고, 혼자 못 고치면 다음 사람을 부른다.[11]",
+     "**경보 다듬기** — 사람을 깨우는 경보는 사용자가 느끼는 증상만 남기고, 나머지는 낮에 볼 표로 돌린다.[9]",
+     "**넘겨주기** — 당직이 끝나면 무엇이 있었고 무엇이 남았는지 적어 넘긴다.{추론}"
+    ]
+   },
+   "how_far": "당직 주기와 한 번에 받는 경보 수는 공고에 없습니다.[1] 면접에서 묻는 것이 좋습니다 — 구글 기준(12시간에 2건 이하)과 견줘 볼 수 있습니다.[11]{추론}",
+   "refs": [1, 9, 11, 30],
+   "study": ["sre-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Identify and eliminate performance bottlenecks using measurement and creative engineering",
+   "short": "느린 곳을 감이 아니라 측정으로 찾고, 머리를 써서 없앤다.",
+   "why": "사내 앱이 느리면 그걸 쓰는 생산·비행 소프트웨어 일이 같이 느려집니다.{추론} 자원마다 사용률·포화·오류를 차례로 보는 USE 방법은 병목을 빠짐없이 찾는 점검표입니다.[18] 구글은 지연을 평균이 아니라 분포(백분위)로 보라고 적었습니다.[9]",
+   "actually": {
+    "items": [
+     "**어디가 느린가** — 앱 지연을 단계별(네트워크·앱·DB·디스크)로 쪼개 잰다.{추론}",
+     "**자원 점검** — CPU·메모리·디스크·네트워크마다 사용률·포화(대기열)·오류.[18]",
+     "**평균 말고 꼬리** — 95·99 백분위가 사용자가 실제로 겪는 느림이다.[9]",
+     "**고친 뒤 다시 재기** — 바꾼 뒤 같은 지표가 실제로 줄었는지 확인한다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균이 숨기는 느림 — 백분위 (파이썬, 가상 데이터)",
+     "body": "요청 10건에 1건이 900ms 걸리는 경우입니다. 직접 돌린 출력: `평균 102.1ms, p50 14ms, p95 900ms, p99 900ms` — 평균만 보면 '조금 느림'이지만, 사용자 열에 하나는 거의 1초를 기다립니다.[9]",
+     "lang": "python",
+     "code": "import statistics\nlat = [12, 14, 13, 15, 12, 14, 13, 16, 12, 900] * 10   # 요청 지연(ms)\nlat.sort()\ndef pct(p):\n    return lat[min(len(lat) - 1, int(p / 100 * len(lat)))]\nprint(f\"평균 {statistics.mean(lat):.1f}ms, p50 {pct(50)}ms, p95 {pct(95)}ms, p99 {pct(99)}ms\")"
+    }
+   ],
+   "how_far": "최소선은 **'어디가 느린지'를 숫자로 보여 준 경험 하나**입니다(무엇을 쟀고, 무엇을 바꿨고, 몇 % 줄었나).{추론}",
+   "refs": [9, 18],
+   "study": ["use-method", "sysperf"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, information systems, or an engineering discipline; OR 3+ years of professional experience in SRE or DevOps in lieu of a degree",
+   "short": "컴퓨터·정보시스템·공학 학사, 아니면 학위 대신 SRE·DevOps 실무 3년 이상.",
+   "why": "'OR' 이라 학위 없이 실무 3년으로 갈음됩니다.[1] 같은 팀 Bastrop SRE 공고도 이 줄이 같습니다.[4] 공고는 '항공우주 경험은 필요 없다'고 따로 적었습니다.[1]",
+   "how_far": "신입(학사)도 지원할 수 있는 문턱입니다. 경력 요건이 따로 없는 대신 우대사항(코딩·사내 인프라·컨테이너·DB·IaC)을 경험으로 채워야 합니다.[1]{추론} 한 단계 위는 같은 팀 선임 SRE 공고입니다.[5]",
+   "refs": [1, 4, 5]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Linux operating systems",
+   "short": "서버가 리눅스라서 — 설치·서비스·로그·디스크·네트워크를 명령줄로 다룰 줄 알아야 한다.",
+   "why": "같은 회사의 SRE 공고들이 모두 이 줄을 기본 자격에 둡니다.[4][30] 이 공고가 우대하는 Kubernetes·KVM·DB 가 모두 리눅스 위에서 돕니다.[20][21]",
+   "level": {
+    "basic": "파일·권한·프로세스·패키지 설치, systemd 로 서비스 켜고 끄기, journalctl 로 로그 보기",
+    "work": "디스크·파일시스템·LVM, 네트워크(ip·ss·DNS), 성능 확인(top·vmstat·iostat)",
+    "team": "USE 방법으로 느린 서버의 병목 짚기, 네임스페이스·cgroup 으로 컨테이너가 어떻게 격리되는지 설명하기"
+   },
+   "how_far": "리눅스 서버 한 대를 처음부터 깔아 서비스를 올리고, **'왜 느린가·왜 안 뜨나'를 명령줄로 찾을 수 있으면** 됩니다.[18]{추론}",
+   "refs": [4, 18, 20, 21, 30],
+   "study": ["tlcl", "linux-kernel-story", "use-method"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be able to work extended hours and weekends as needed",
+   "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 추가 요건입니다.[4][30] 서비스를 멈춰야 하는 판 올리기는 사용자가 적은 시간에 하게 되고, 장애는 시간을 가리지 않습니다.{추론}",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.[1] 면접에서 정비 작업 시간대와 주말 근무 방식을 묻는 것이 좋습니다.{추론}",
+   "refs": [1, 4, 30]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role requires you to be onsite. Remote and/or hybrid work will not be considered",
+   "short": "호손 사업장 상주 근무 — 재택·혼합 근무는 받지 않는다.",
+   "why": "다루는 것이 회사 안의 실제 장비이고, 이 팀은 사용자 옆에서 일하는 방식을 택했습니다.[1][2] 같은 호손 단지 HPC SRE 공고도 상주가 기본입니다.[30]",
+   "how_far": "근무지는 캘리포니아 호손이고, 회사의 주 연구개발·생산 단지입니다.[1][29] 증권신고서는 호손에서 팰컨·드래곤·엔진을 만든다고 적었습니다.[7]",
+   "refs": [1, 2, 7, 29, 30]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[22] 이 자리 사용자에 기체 소프트웨어 개발자가 있어, 발사체 기술 자료가 오가는 시스템을 다룹니다.[1]{추론}",
+   "how_far": "영주권이 없으면 국무부 허가를 받아야 합니다.[1] 회사가 그 절차를 밟아 줄지는 공고에 없습니다.{추론}",
+   "refs": [1, 22]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[23]",
+   "refs": [23]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[24]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [1, 24]
+  },
+  {
+   "section": "preference",
+   "quote": "Programming experience in Python, C#, Go, JavaScript, etc",
+   "short": "운영만이 아니라 코드도 짠다 — 자동화 도구·사내 앱을 직접 읽고 고칠 언어 하나 이상.",
+   "why": "공고는 이상적인 사람을 '탄탄한 소프트웨어 엔지니어링 기초'를 가진 사람으로 적었습니다.[1] SRE 는 손일을 코드로 없애는 일이라 구글도 SRE 시간의 절반 이상을 개발에 쓰게 합니다.[8] 같은 팀 사내 앱은 C#·.NET 이 중심이었다고 소개됐고,[2] SpaceX 시험 자동화는 파이썬으로 짠다고 했습니다.[3]",
+   "level": {
+    "basic": "파이썬·Go·Bash 중 하나로 스크립트·작은 CLI 를 만들고 git 으로 관리",
+    "work": "테스트를 붙인 자동화 도구, API 호출·재시도·로그, 코드 리뷰",
+    "team": "사내 앱(C#·JavaScript)의 코드를 읽고 운영 문제(느린 쿼리·연결 누수)를 짚어 고치기"
+   },
+   "how_far": "넷 다는 아닙니다('etc'). **자동화에는 파이썬이나 Go 하나**, 사내 앱을 읽으려면 C# 을 볼 줄 아는 정도면 됩니다.[1][2]{추론}",
+   "refs": [1, 2, 3, 8],
+   "study": ["jump2py"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with on premise compute, storage, and/or networking infrastructure in production",
+   "short": "클라우드가 아니라 회사 안 자체 서버·저장소·네트워크를 실제 서비스로 운영해 본 경험.",
+   "why": "공고는 이 팀이 연산·저장·네트워크를 쓰게 해 주는 플랫폼을 만들고 있다고 적었습니다.[1] 'on premise(사내 설치)'는 남의 클라우드를 빌리지 않고 회사 장비를 직접 돌린다는 뜻입니다.{추론}",
+   "actually": {
+    "items": [
+     "**연산** — 서버 하드웨어, 하이퍼바이저, Kubernetes 노드.{추론}",
+     "**저장** — RAID·디스크 교체, 공유 저장소(NFS 등), 백업과 복구 시험.{추론}",
+     "**네트워크** — VLAN·라우팅·방화벽·DNS·로드밸런서.{추론}"
+    ]
+   },
+   "how_far": "'and/or' 라 하나만 깊어도 됩니다.[1] 개인 경험이라면 집 서버·학교 랩에서 **백업에서 실제로 되살려 본 경험**이 클라우드 콘솔 경험보다 이 자리에 가깝습니다.{추론}",
+   "refs": [1],
+   "study": ["net-intro", "sysperf"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with both container and virtualization technologies (Docker, Kubernetes, vSphere, QEMU, KVM, etc.)",
+   "short": "앱을 컨테이너(Docker·Kubernetes)와 가상 머신(vSphere·KVM) 위에 올려 돌리는 기술 둘 다.",
+   "why": "같은 팀은 텔레메트리 저장소를 Docker·Kubernetes 위에 올렸습니다.[2] 공고가 '둘 다(both)'라고 적은 것은 사내 앱 중 가상 머신에서 도는 것도 있다는 뜻으로 읽힙니다.[1]{추론}",
+   "actually": {
+    "items": [
+     "**Kubernetes** — 파드·디플로이먼트·서비스, 노드 판 올리기, 자원 한도.[20][16]",
+     "**가상화** — KVM 은 리눅스 커널의 가상화, QEMU 는 그 위의 장치 흉내, vSphere 는 VMware 의 상용 플랫폼.[21]",
+     "**둘의 경계** — 오래된 윈도우 앱은 가상 머신, 새 서비스는 컨테이너로 나누는 일이 흔하다.{추론}"
+    ]
+   },
+   "how_far": "Kubernetes 클러스터를 직접 세워 판을 한 번 올려 보고, KVM 으로 가상 머신을 띄워 본 경험이면 됩니다.{추론} 자격증(CKA)은 필수가 아니지만 공부 순서를 잡는 데 쓸 만합니다.{추론}",
+   "refs": [1, 2, 16, 20, 21],
+   "study": ["wiki-docker", "wiki-kubernetes", "k8s-docs", "cka", "rhel-virt"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with databases and data modeling (Postgres, MySQL, ClickHouse, etc.)",
+   "short": "사내 앱 DB(Postgres·MySQL)와 지표·로그용 분석 DB(ClickHouse)를 운영하고 표를 설계할 줄 아는 것.",
+   "why": "같은 팀 사내 앱은 관계형 DB 위에 서 있고 MSSQL 에서 PostgreSQL 로 옮겨 갔다고 소개됐습니다.[2] 관측 SRE 공고는 ClickHouse 를 적었습니다.[6] ClickHouse 는 분석용(OLAP) 열 지향 DB 입니다.[19]",
+   "actually": {
+    "items": [
+     "**Postgres·MySQL 운영** — 복제·백업·복구 시험, 큰 판 올리기(Postgres 는 5년 지원 주기).[17]",
+     "**ClickHouse** — 시간순으로 쏟아지는 지표·로그를 열 단위로 저장해 빠르게 집계.[19]",
+     "**모델링** — 자주 묻는 질문에 맞춰 키·파티션·인덱스를 정한다.{추론}"
+    ]
+   },
+   "how_far": "DBA 수준은 아니어도, **DB 가 느리거나 디스크가 찰 때 원인을 찾고, 백업에서 되살릴 수 있는** 운영자 수준이면 됩니다.{추론}",
+   "refs": [2, 6, 17, 19],
+   "study": ["pg-docs", "clickhouse-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with infrastructure as code (IaC) tools for managing fleets of servers (Terraform, Ansible, Puppet, etc.)",
+   "short": "서버 무리(fleet)를 코드로 관리하는 도구 — Terraform(자원 만들기)·Ansible/Puppet(서버 안 설정).",
+   "why": "업무 둘째 줄의 '코드형 인프라'를 실제로 하는 도구입니다.[1] Terraform 은 클라우드와 사내 자원을 둘 다 다룰 수 있습니다.[14] 'fleet(무리)'이라는 말은 서버 한 대가 아니라 수십~수백 대를 같은 설정으로 맞춘다는 뜻입니다.{추론}",
+   "actually": {
+    "items": [
+     "**Terraform** — 가상 머신·네트워크·DNS 기록을 선언하고, 적용 전에 바뀔 내용을 미리 본다.[14]",
+     "**Ansible** — SSH 로 서버에 붙어 패키지·설정 파일·서비스를 원하는 상태로 맞춘다.[15]",
+     "**Puppet** — 서버가 있어야 할 상태를 선언하고 주기적으로 맞추는 설정 관리 도구.[35]",
+     "**같이 쓰기** — Terraform 으로 자리를 만들고 Ansible 로 안을 채우는 흐름이 흔하다.{추론}"
+    ]
+   },
+   "how_far": "도구 하나로 **가상 머신 몇 대를 만들고 설정까지 한 번에 재현**해 봤으면 충분합니다. 'etc' 라 도구 이름에 매이지 않습니다.[1]",
+   "refs": [1, 14, 15, 35],
+   "study": ["terraform-iac", "terraform-docs", "ansible-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of the technologies that predate and underpin modern cloud infrastructure, with the ability to translate high-level developer experiences into specific implementations from first principles",
+   "short": "클라우드 밑에 깔린 옛 기술(리눅스·네트워크·가상화)을 알고, '클릭 한 번 배포' 같은 경험을 바닥부터 직접 짓는 힘.",
+   "why": "클라우드의 관리형 서비스 없이 사내 장비로 같은 경험(자동 배포·자가 복구·셀프서비스)을 만들어야 해서입니다.[1]{추론} 예컨대 컨테이너는 리눅스 커널의 두 기능 — 자원을 따로 가진 것처럼 보이게 하는 네임스페이스와, 프로세스 묶음의 자원을 제한·측정하는 cgroup — 위에 서 있습니다.[33][34]",
+   "actually": {
+    "items": [
+     "'앱 배포를 5분 안에' → 이미지 저장소·Kubernetes·자동 배포 흐름으로 쪼갠다.{추론}",
+     "'서버 하나 죽어도 앱이 안 멈추게' → 상태 확인 + 로드밸런서 + 여러 대로 쪼갠다.{추론}",
+     "'DB 가 한 대 죽어도' → 복제·자동 전환·재접속하는 앱으로 쪼갠다.{추론}",
+     "'로그를 1년 보관' → 하루 양 × 365 × 복제 수로 디스크를 계산한다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "로드밸런서를 바닥부터 — 죽은 서버 건너뛰기 (파이썬, 가상 데이터)",
+     "body": "클라우드 로드밸런서가 해 주는 일을 가장 작게 흉내 냈습니다. 상태 확인에 실패한 app-2 를 건너뛰고 차례로 나눕니다. 직접 돌린 출력: `요청1 → app-1` · `요청2 → app-3` · `요청3 → app-1` · `요청4 → app-3`.{추론}",
+     "lang": "python",
+     "code": "backends = {\"app-1\": True, \"app-2\": False, \"app-3\": True}   # 상태 확인 결과\norder = list(backends)\ni = 0\nfor req in range(4):\n    for _ in range(len(order)):\n        b = order[i % len(order)]; i += 1\n        if backends[b]:\n            print(f\"요청{req + 1} → {b}\"); break"
+    }
+   ],
+   "how_far": "면접에서 **요구 한 줄을 구성 요소와 숫자(용량·대역·지연)로 풀어 내는** 설계 질문을 받을 수 있습니다.{추론} '컨테이너는 무엇으로 격리되나'를 네임스페이스·cgroup 으로 답할 수 있으면 이 줄의 바닥은 갖춘 셈입니다.[33][34]{추론}",
+   "refs": [1, 33, 34],
+   "study": ["man-namespaces", "sre-book", "net-intro"]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work with mission-critical and sensitive systems with appropriate urgency and care",
+   "short": "멈추면 생산·발사가 서는 민감한 시스템을 다룬다 — 급할 땐 빠르게, 바꿀 땐 조심스럽게.",
+   "why": "공고는 이상적인 사람을 '바꾸기 전에 시스템을 이해하는 사람'으로 적었습니다.[1] 'sensitive(민감한)'는 수출 통제 자료가 오가는 시스템이라는 뜻으로 읽힙니다.[1][22]{추론}",
+   "actually": {
+    "items": [
+     "**조심** — 바꾸기 전 되돌리는 방법을 먼저 적는다, 작은 범위에서 먼저 해 본다.{추론}",
+     "**급함** — 사용자가 막혔으면 원인 분석보다 복구가 먼저.{추론}",
+     "**오류 예산** — 얼마나 조심할지를 감이 아니라 남은 허용 고장 시간으로 정한다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "목표 가용성별 한 달 허용 고장 시간 (파이썬)",
+     "body": "30일 기준으로 직접 계산한 출력입니다: `99.00% → 30일에 432.0분`, `99.90% → 30일에 43.2분`, `99.99% → 30일에 4.3분`. 9 하나를 더할 때마다 허용 시간이 10분의 1로 줄어, 그만큼 설계·운영 비용이 커집니다.[13]",
+     "lang": "python",
+     "code": "for slo in (0.99, 0.999, 0.9999):\n    print(f\"{slo:.2%} → 30일에 {(1 - slo) * 30 * 24 * 60:.1f}분\")"
+    }
+   ],
+   "how_far": "'작업 중 실수로 장애를 낸 적이 있나, 그 뒤 무엇을 바꿨나'에 솔직하게 답할 수 있으면 됩니다.{추론}",
+   "refs": [1, 13, 22]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to communicate effectively with customers, peers, and management in both formal and informal settings",
+   "short": "사용자·동료·관리자에게, 회의에서든 메신저에서든 각자 필요한 수준으로 말하는 능력.",
+   "why": "업무에 사용자 지원과 개발자 협업이 따로 적혀 있고, 공고 소개 문단도 '이해관계자·팀원과 분명히 소통한다'를 꼽았습니다.[1]",
+   "actually": {
+    "items": [
+     "**사용자에게** — 무엇이 언제 돌아오나.{추론}",
+     "**동료에게** — 무엇을 했고 무엇을 남겼나(인수인계).{추론}",
+     "**관리자에게** — 장비·인력을 왜 더 들여야 하나를 용량 숫자로.[12]{추론}",
+     "**formal(공식)** — 설계 문서·사후 검토 글.[10] **informal(비공식)** — 장애 중 채팅 알림.{추론}"
+    ]
+   },
+   "how_far": "영어로 일합니다. 글로 남기는 소통(장애 알림·사후 검토)이 많아 **짧은 영어 글을 정확히 쓰는 연습**이 실제로 도움이 됩니다.{추론}",
+   "refs": [1, 10, 12]
+  }
+ ],
+ "fit": {
+  "good": [
+   "클라우드가 해 주던 일을 직접 짓는 게 더 재밌는 사람[1]",
+   "같은 일을 두 번 하면 스크립트로 만들고 싶어지는 사람[8]",
+   "로켓 소프트웨어 개발자를 사용자로 두고 싶은 사람[1][27]",
+   "학위가 없어도 SRE·DevOps 실무 3년으로 문을 두드릴 사람 — 요건이 'OR' 다[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][22]",
+   "호손 상주, 당직, 늦게·주말 근무가 다 붙는다[1]",
+   "이 팀의 인프라 구성을 직접 말한 발표가 없어 지금의 도구는 면접에서 확인해야 한다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 설정을 서버 300대에 넣고, 누가 손으로 바꾼 것도 되돌리려면요?",
+   "a": "업무② 코드형 인프라와 멱등.[14][15]"
+  },
+  {
+   "q": "Kubernetes 판이 곧 지원 종료입니다. 사용자를 끊지 않고 어떻게 올리죠?",
+   "a": "업무① 판 올리기 — 지원 주기와 노드 하나씩 비우며 올리기.[16]"
+  },
+  {
+   "q": "비행 소프트웨어 개발자가 '빌드가 어제부터 두 배 느리다'고 합니다. 무엇부터 보나요?",
+   "a": "업무⑥⑧ — 재현, USE 로 자원 점검, 평균 말고 백분위.[18][9]"
+  },
+  {
+   "q": "컨테이너는 가상 머신과 무엇이 다르고, 리눅스의 무엇으로 격리되나요?",
+   "a": "우대 '바닥 원리' 줄 — 네임스페이스·cgroup.[33][34]"
+  },
+  {
+   "q": "어젯밤 장애의 사후 검토 글을 써 보세요. 무엇을 빼면 안 되나요?",
+   "a": "업무⑤ 사람 탓 없는 사후 검토의 칸.[10]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Application Software) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8929638002?gh_jid=8929638002",
+   "kind": "posting",
+   "date": "2026-11-04 게시 · 12-12 갱신",
+   "note": "12-16 Greenhouse 공개 API 로 확인. 팀 소개(회사의 중추 신경계, 연산·저장·네트워크 플랫폼·도구), 업무 8·자격 2·우대 8·추가 요건 2. 기본급 Level 1 $125,000~$160,000 · Level 2 $145,000~$195,000, 보상·복리후생 문단, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "news",
+   "date": "2021-05-13",
+   "note": "Application Software 매니저 인터뷰 — 사내 ERP·MES(C#·.NET), MSSQL→PostgreSQL, 텔레메트리 저장소(.NET 5·Kafka·HBase·HDFS·Docker·Kubernetes, 수평 확장), 조립 라인 옆 자리·교대 체험"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "news",
+   "date": "2021-05-11",
+   "note": "SpaceX 소프트웨어 엔지니어 인터뷰 — 책임 엔지니어 방식, 파이썬 시험 자동화, HTCondor 위의 사내 CI"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Platform Infrastructure (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8776746002?gh_jid=8776746002",
+   "kind": "posting",
+   "note": "같은 Application Software 조직 SRE — 스타십·스타링크·스타쉴드·Terafab 공장 시스템, 제조·엔지니어링 사용자 지원. 같은 학위/3년 줄 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Sr. Site Reliability Engineer (Application Software) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8611174002",
+   "kind": "posting",
+   "note": "같은 팀 선임 SRE, 급여 $165,000~$230,000 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Observability (Starlink) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959038002",
+   "kind": "posting",
+   "note": "Prometheus·Grafana·Alertmanager, Mimir·Loki·VictoriaMetrics·ClickHouse (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Form S-1 증권신고서 (SEC EDGAR)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000162828026036936/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "사업장 — 호손(팰컨·드래곤·엔진·단말 생산) 등"
+  },
+  {
+   "n": 8,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "손일의 정의, SRE 시간의 50% 아래"
+  },
+  {
+   "n": 9,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 증상 기준 경보, 백분위"
+  },
+  {
+   "n": 10,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "사람 탓 없는 사후 검토"
+  },
+  {
+   "n": 11,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "note": "당직 25% 규칙, 12시간 당직에 사건 2건, 한 곳 팀 최소 8명"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Introduction (Demand Forecasting and Capacity Planning)",
+   "url": "https://sre.google/sre-book/introduction/",
+   "kind": "reference",
+   "note": "수요 예측과 용량 계획"
+  },
+  {
+   "n": 13,
+   "title": "Google SRE Book · Embracing Risk",
+   "url": "https://sre.google/sre-book/embracing-risk/",
+   "kind": "reference",
+   "note": "목표 가용성과 오류 예산"
+  },
+  {
+   "n": 14,
+   "title": "HashiCorp · What is Terraform",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "kind": "reference",
+   "note": "클라우드·사내 자원을 사람이 읽는 설정 파일로, 판 관리·재사용"
+  },
+  {
+   "n": 15,
+   "title": "Ansible Documentation · Glossary (Idempotency)",
+   "url": "https://docs.ansible.com/ansible/2.7/reference_appendices/glossary.html",
+   "kind": "reference",
+   "note": "모듈은 현재 상태와 원하는 상태를 견줘 필요할 때만 바꾼다 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 16,
+   "title": "Kubernetes · Releases",
+   "url": "https://kubernetes.io/releases/",
+   "kind": "reference",
+   "note": "최근 세 개 판만 유지, 판마다 약 1년 패치 지원"
+  },
+  {
+   "n": 17,
+   "title": "PostgreSQL · Versioning Policy",
+   "url": "https://www.postgresql.org/support/versioning/",
+   "kind": "reference",
+   "note": "큰 판마다 첫 출시 뒤 5년 지원"
+  },
+  {
+   "n": 18,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference",
+   "note": "자원마다 사용률·포화·오류"
+  },
+  {
+   "n": 19,
+   "title": "ClickHouse · What is ClickHouse?",
+   "url": "https://clickhouse.com/docs/intro",
+   "kind": "reference",
+   "note": "분석용(OLAP) 열 지향 DB"
+  },
+  {
+   "n": 20,
+   "title": "Kubernetes · 개념(Concepts)",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Red Hat · Configuring and managing virtualization (RHEL 9)",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_virtualization/index",
+   "kind": "reference",
+   "note": "KVM·QEMU 기반 가상화 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 23,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 25,
+   "title": "Google SRE Workbook · Eliminating Toil",
+   "url": "https://sre.google/workbook/eliminating-toil/",
+   "kind": "reference",
+   "note": "손일을 세고 자동화 순서를 정하는 사례"
+  },
+  {
+   "n": 26,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "news",
+   "date": "2021-05-10",
+   "note": "SpaceX 비행 소프트웨어 쪽 인터뷰 — 기체에 실리는 소프트웨어와 운영 (12-16 페이지 존재 확인)"
+  },
+  {
+   "n": 27,
+   "title": "SpaceX 채용 · Full Stack Software Engineer (CI/CD) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8987261002?gh_jid=8987261002",
+   "kind": "posting",
+   "note": "Gauntlet(사내 CI) — 비행 소프트웨어가 기체 하드웨어에 오르기 전 거치는 빌드·시험·릴리스 관문, HOOTL 시뮬레이션부터 HITL 시험까지 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 28,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 29,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리 — 주 연구개발·생산 단지 (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 30,
+   "title": "SpaceX 채용 · Site Reliability Engineer (High Performance Computing) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8831632002",
+   "kind": "posting",
+   "note": "같은 호손 단지 SRE — 당직·사람 탓 없는 사후 검토, 상주, 늦게·주말 근무. 기본급 L1 $125k~160k·L2 $145k~195k (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 31,
+   "title": "Google SRE Book · Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference",
+   "note": "12-16 직접 읽음 — 셀프서비스 배포, 자주 작게 내보내기, 밀폐 빌드(같은 판이면 어느 기계에서도 같은 결과), 배포 규칙·권한 강제"
+  },
+  {
+   "n": 32,
+   "title": "Google SRE Book · The Evolving SRE Engagement Model",
+   "url": "https://sre.google/sre-book/evolving-sre-engagement-model/",
+   "kind": "reference",
+   "note": "12-16 직접 읽음 — 운영 준비 검토(PRR)로 서비스의 신뢰성 요구를 찾고 모자란 것을 고친 뒤 SRE 가 맡는다(onboarding)"
+  },
+  {
+   "n": 33,
+   "title": "Linux man-pages · namespaces(7)",
+   "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+   "kind": "reference",
+   "note": "12-16 직접 읽음 — 전역 자원을 감싸 안의 프로세스에는 자기만의 사본처럼 보이게 한다"
+  },
+  {
+   "n": 34,
+   "title": "Linux man-pages · cgroups(7)",
+   "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html",
+   "kind": "reference",
+   "note": "12-16 직접 읽음 — 프로세스를 계층 묶음으로 나눠 자원 사용을 제한·측정하는 커널 기능"
+  },
+  {
+   "n": 35,
+   "title": "Puppet (GitHub · puppetlabs/puppet)",
+   "url": "https://github.com/puppetlabs/puppet",
+   "kind": "reference",
+   "note": "서버가 있어야 할 상태를 선언하고 맞추는 설정 관리 도구 (같은 회사 다른 풀이에서 쓴 출처)"
+  }
+ ],
+ "caveat": "이 팀이 사내 인프라를 직접 설명한 발표·기술 블로그는 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고, 같은 조직의 다른 SRE·CI 공고들(Bastrop·호손 선임·HPC·Gauntlet), 2021년 Stack Overflow Blog 인터뷰 세 편입니다. 운영 준비 검토·배포·당직·사후 검토의 구체 방법은 구글 SRE 책과 각 프로젝트 공식 문서로 '보통 이런 것'을 보였습니다. 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다.",
+ "resources": [
+  {
+   "id": "so-blog-build",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "이 팀이 무엇을 만들고 어떻게 일하는지(사용자 옆 자리, C#·PostgreSQL, 수평 확장) 회사 사람 입으로 듣는다. 업무①③의 배경."
+  },
+  {
+   "id": "so-blog-test",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "책임 엔지니어 방식과 사내 시험·CI — 업무④ '한 바퀴 전체'와 업무⑥ '기체 소프트웨어 개발자 지원'의 배경."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (온라인 무료판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "3장(위험·오류 예산)·5장(손일)·6장(모니터링)·8장(배포)·11장(당직)·15장(사후 검토)·32장(운영 준비 검토)만 먼저. 이 공고 업무 여덟 줄 대부분의 원전."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "위 구글 SRE 책의 한국어판. 당직·사후 검토 장을 우리말로 꼼꼼히 읽을 때."
+  },
+  {
+   "id": "sre-workbook-toil",
+   "title": "The Site Reliability Workbook · Eliminating Toil",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/eliminating-toil/",
+   "why": "같은 문의·같은 손일을 세고 셀프 도구로 바꾸는 사례 — 업무⑥ 사용자 지원을 줄이는 법."
+  },
+  {
+   "id": "terraform-iac",
+   "title": "테라폼으로 시작하는 IaC (개정판)",
+   "by": "김민수·김재준·이규석·이유종 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=346369474",
+   "why": "코드형 인프라의 개념부터 Terraform 사용까지 한국어로 — 업무②와 우대 IaC 줄."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform Documentation",
+   "by": "HashiCorp 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "why": "plan·apply·상태 파일·모듈의 정확한 정의. 책과 함께 본다."
+  },
+  {
+   "id": "ansible-docs",
+   "title": "Ansible Documentation",
+   "by": "Red Hat · Ansible 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.ansible.com/",
+   "why": "플레이북·인벤토리·멱등 — 서버 무리의 설정을 코드로 맞추는 법."
+  },
+  {
+   "id": "prom-docs",
+   "title": "Prometheus 공식 문서",
+   "by": "Prometheus",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "why": "같은 회사 관측 SRE 가 쓰는 지표 바닥. 업무② '앱 건강 그림'의 지표·경보 쓰는 법."
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "직접 친 명령과 출력으로 컨테이너를 익힌다 — 우대 컨테이너 줄의 출발점."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "Pending·CrashLoopBackOff 읽기부터 — 업무①의 Kubernetes 자리 만들기."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "쿠버네티스 공식 문서(한국어)",
+   "by": "Kubernetes 프로젝트",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "why": "노드·파드·자원 한도와 판 올리기 — 운영자 쪽에서 봐야 할 개념."
+  },
+  {
+   "id": "cka",
+   "title": "Certified Kubernetes Administrator (CKA)",
+   "by": "The Linux Foundation · CNCF",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+   "why": "클러스터 설치·판 올리기·장애 해결 시험 범위가 이 자리 Kubernetes 일과 겹친다. 필수는 아니고 공부 순서 잡기용."
+  },
+  {
+   "id": "rhel-virt",
+   "title": "Configuring and managing virtualization (RHEL 9)",
+   "by": "Red Hat 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_virtualization/index",
+   "why": "KVM·QEMU 로 가상 머신을 만들고 관리하는 법 — 우대 가상화 줄."
+  },
+  {
+   "id": "man-namespaces",
+   "title": "namespaces(7) · cgroups(7)",
+   "by": "Linux man-pages (Michael Kerrisk)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+   "why": "컨테이너가 서 있는 커널 기능 두 가지 — 우대 '클라우드 밑에 깔린 기술' 줄의 바닥."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts (한국어판: 리눅스 커맨드라인 완벽 입문서, 비제이퍼블릭)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "why": "리눅스 명령줄 기본기 — 자격 리눅스 줄의 'basic' 칸."
+  },
+  {
+   "id": "linux-kernel-story",
+   "title": "DevOps와 SE를 위한 리눅스 커널 이야기",
+   "by": "강진우 · 인사이트 · 2017",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=115452679",
+   "why": "운영자가 보는 커널 — 메모리·디스크 I/O·네트워크 문제를 서버에서 읽는 법."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "why": "자원마다 사용률·포화·오류를 보는 점검표 — 업무⑧ '측정으로 병목 찾기'의 첫 도구."
+  },
+  {
+   "id": "sysperf",
+   "title": "시스템 성능 분석과 최적화",
+   "by": "브렌던 그레그 · 오현석·서형국 옮김 · 위키북스 · 2015",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=71353228",
+   "why": "CPU·메모리·디스크·네트워크 성능을 깊게 — 병목을 숫자로 설명해야 할 때."
+  },
+  {
+   "id": "net-intro",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 · 이상훈 · 길벗 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "VLAN·라우팅·로드밸런서·방화벽 — 우대 사내 네트워크 줄과 '바닥 원리' 줄."
+  },
+  {
+   "id": "pg-docs",
+   "title": "PostgreSQL Documentation",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.postgresql.org/docs/current/",
+   "why": "백업·복구(Backup and Restore)·복제(High Availability) 장 — 우대 DB 줄의 운영자 쪽."
+  },
+  {
+   "id": "clickhouse-docs",
+   "title": "ClickHouse Docs",
+   "by": "ClickHouse 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://clickhouse.com/docs/intro",
+   "why": "열 지향 저장과 MergeTree 표 — 지표·로그를 쌓는 분석 DB."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "자동화 스크립트를 짤 파이썬 기초 — 우대 프로그래밍 줄의 출발점."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스와 파이썬 기본기",
+   "time": "3~4주",
+   "goal": "리눅스 서버에 서비스를 올리고, 반복 작업을 파이썬 스크립트로 만든다.",
+   "resources": ["tlcl", "jump2py", "use-method"],
+   "task": "가상 머신에 리눅스를 깔고 nginx·PostgreSQL 을 systemd 서비스로 올린다. 디스크 사용률·서비스 상태를 모아 하루 한 번 보고하는 파이썬 스크립트를 만들고, 일부러 디스크를 채워 USE 로 원인을 짚어 본다."
+  },
+  {
+   "title": "코드형 인프라",
+   "time": "2~3주",
+   "goal": "가상 머신 여러 대를 코드로 만들고 설정까지 한 번에 재현한다.",
+   "resources": ["terraform-iac", "terraform-docs", "ansible-docs"],
+   "task": "Terraform(로컬 libvirt 또는 무료 클라우드)으로 VM 3대를 만들고, Ansible 로 1단계 구성을 그대로 입힌다. 한 대의 설정을 손으로 바꾼 뒤 Ansible 을 다시 돌려 되돌아오는지 확인한다."
+  },
+  {
+   "title": "컨테이너·Kubernetes·가상화와 그 바닥",
+   "time": "3~4주",
+   "goal": "Kubernetes 클러스터를 세우고, 앱을 올리고, 판을 올린다. 컨테이너 격리를 커널 기능으로 설명한다.",
+   "resources": ["wiki-docker", "wiki-kubernetes", "k8s-docs", "rhel-virt", "man-namespaces", "cka"],
+   "task": "2단계 VM 위에 kubeadm 으로 클러스터를 세우고 가상의 '사내 빌드 결과 조회' 앱(웹 + PostgreSQL)을 올린다. 노드를 하나씩 비우며 Kubernetes 한 판을 올리고 그동안 앱이 끊겼는지 기록한다. unshare 로 네임스페이스를 직접 만들어 컨테이너 없이 격리를 흉내 내 본다."
+  },
+  {
+   "title": "관측·당직·사후 검토",
+   "time": "2주",
+   "goal": "지표·경보를 걸고, 장애를 일으켜 대응하고 사후 검토 글을 쓴다.",
+   "resources": ["prom-docs", "sre-book", "sre-book-ko"],
+   "task": "Prometheus·Grafana 로 3단계 앱의 네 가지 황금 신호 대시보드(지연은 p50·p95·p99)와 증상 기준 경보를 건다. DB 파드를 죽여 경보 → 복구 → 1쪽짜리 사람 탓 없는 사후 검토 글까지 해 본다."
+  },
+  {
+   "title": "사용자 지원을 셀프서비스로 (선택)",
+   "time": "1~2주",
+   "goal": "자주 오는 문의를 세어 도구·안내 글로 바꾼다.",
+   "resources": ["sre-workbook-toil", "so-blog-test", "sysperf"],
+   "task": "3·4단계 앱에 대해 가상의 사용자 문의 20건을 만들고 종류별로 센다. 가장 많은 두 종류를 '스스로 확인하는 명령'이나 안내 글로 바꾸고, 한 건은 느린 쿼리를 EXPLAIN 으로 찾아 고친 뒤 p95 변화를 기록한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 Level 1 **연 12만 5천~16만 달러**, Level 2 **14만 5천~19만 5천 달러** — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "연 $125,000 ~ $160,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "연 $145,000 ~ $195,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [1]"
+   },
+   {
+    "label": "SRE (High Performance Computing) · 호손 L1~L2",
+    "value": "연 $125,000 ~ $195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 호손 단지의 다른 SRE 공고 — 범위가 같다. 막대는 하한 [30]"
+   },
+   {
+    "label": "Sr. SRE (Application Software) · 호손",
+    "value": "연 $165,000 ~ $230,000",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 팀 선임 자리 — 이 공고의 한 단계 위. 막대는 하한 [5]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [1]. 기본급 밖에 회사 주식·장기 현금 보상, 재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다. 원화는 1달러 1,375원 가정입니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+   {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+   {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+   {"name": "퇴직연금", "detail": "401(k) 제도"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 법 기준 이상의 유급 병가(회사 규정)"},
+   {"name": "그 밖", "detail": "여러 할인과 혜택"}
+  ],
+  "note": "이 공고(2026-11 게시)의 보상·복리후생 문단을 우리 말로 옮겼다 [1]. 금액·조건의 세부는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [29]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [28]. 공고 근무지는 'Hawthorne, CA'다 [1]. 이 팀 자리가 단지 안 어느 건물인지는 확인하지 않았다 {추론}."
+ }
+}
