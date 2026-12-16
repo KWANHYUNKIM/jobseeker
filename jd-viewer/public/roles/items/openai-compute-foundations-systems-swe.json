@@ -1,0 +1,1291 @@
+{
+ "id": "openai-compute-foundations-systems-swe",
+ "company": "OpenAI",
+ "role": "Software Engineer, Compute Foundations Systems",
+ "team": "Scaling › Supercomputing — Compute Foundations 안의 Frontier Systems Foundations 팀",
+ "jobs": [
+  "ats-ashby:OpenAI:770d5c3f-4e72-4b49-aec4-d444e8ad7a64"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "프런티어 모델 학습용 GPU 클러스터의 **호스트 소프트웨어 바닥** — 우분투 이미지·커널·드라이버·패키지·디스크·부팅·펌웨어 — 을 만들고, 새 기종을 켜고, 바꾼 것을 안전하게 내보내는 시스템 개발자를 뽑습니다.[1]",
+  "env": "학습은 동기식이라 클러스터가 가장 느린 노드 속도로 돌고[5], 회사는 2029년 목표였던 10GW 를 1년 남짓 만에 넘길 만큼 빠르게 기계를 들이고 있습니다.[9] 커널 한 줄이 주당 수일치 컴퓨트를 좌우하는 규모입니다.[5]",
+  "oneline": "모델이 아니라 **GPU 서버가 켜졌을 때 깔려 있는 모든 것**을 책임지는 리눅스 시스템 엔지니어. 커널·이미지·부팅·펌웨어 중 한 갈래를 깊게 알면 됩니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and maintain the Linux host software stack for large GPU clusters, including Ubuntu and OS images, kernel configuration and modules, drivers, packages, disks and storage configuration, and machine configuration.",
+   "short": "GPU 서버가 켜졌을 때 깔려 있는 모든 것 — 우분투 이미지·커널·드라이버·디스크 설정 — 을 만들고 지키는 일.",
+   "why": "팀 소개가 이 팀의 일을 '기계에 가장 가까운 소프트웨어'라고 적고, 그 목록으로 리눅스·우분투 이미지, 커널과 모듈, 드라이버, 패키지와 저장소, 디스크·부팅 설정, 펌웨어 연동, 프로비저닝(provisioning, 빈 서버를 쓸 수 있게 준비하는 일)을 들었습니다.[1] 학습은 GPU 전부가 스텝마다 결과를 맞추는 동기식이라 클러스터 전체가 가장 느린 노드 속도로 돈다고 회사가 여러 번 말했습니다.[5][7] 호스트 하나의 설정이 어긋나면 그 한 대가 수천 장을 붙잡습니다.{추론}",
+   "actually": {
+    "intro": "'호스트 소프트웨어 스택'을 위에서 아래로 쪼개면 이런 것들입니다. 회사가 구체 구성을 공개하지 않아, 같은 일을 한 다른 곳의 공개 기록으로 보였습니다.",
+    "items": [
+     "**OS 이미지** — 우분투 위에 GPU 드라이버·컨테이너 런타임·모니터링 수집기를 미리 넣은 '구운' 디스크 이미지. 4,088장 H100 클러스터를 세운 Imbue 는 우분투 22.04 에 도커·데이터센터 GPU 드라이버·Prometheus node exporter·DCGM exporter 를 모든 호스트의 기본으로 깔았습니다.[10]",
+     "**커널 설정과 모듈** — 커널 버전·부팅 인자(kernel command line)·들일 모듈. 예: GPU 가 NIC 메모리에 직접 쓰는 GPUDirect RDMA 는 nvidia-peermem 모듈이 있어야 하고, 멈춤을 피하려고 PCIe ACS 를 꺼야 했습니다.[10]",
+     "**드라이버** — GPU 드라이버·네트워크 카드(InfiniBand) 드라이버·펌웨어 도구. NVIDIA 데이터센터 드라이버는 우분투용 설치 경로와 커널 모듈 방식(미리 빌드된 것 / DKMS 로 그 자리에서 빌드)을 따로 안내합니다.[14]",
+     "**디스크·스토리지 설정** — OS 디스크와 데이터 디스크를 나누고 묶기. Imbue 는 OS 가 아닌 NVMe 들을 ZFS RAIDZ 풀로 묶었습니다.[10]",
+     "**기계 설정(machine configuration)** — 시간 동기화·sysctl·CPU 고정 같은 호스트 설정. OpenAI 엔지니어는 시스템 프로세스를 특정 CPU 에 고정해 연구 작업과 부딪치지 않게 하는 일을 예로 들었습니다.[5]"
+    ]
+   },
+   "how_far": "어느 GPU·어느 데이터센터를 들일지는 회사가 정합니다.[9] 이 자리는 **그 기계가 켜졌을 때 무엇이 어떤 버전으로 깔려 있는지 전부를 코드로 정의하고 책임지는** 쪽입니다. 공고 본문도 모든 층의 전문가를 기대하지 않는다고 적었으니, 한두 층을 깊게 알고 나머지는 읽을 수 있으면 됩니다.[1]",
+   "refs": [
+    1,
+    5,
+    7,
+    9,
+    10,
+    14
+   ],
+   "study": [
+    "openai-minutiae",
+    "imbue-70b",
+    "how-linux-works"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design reproducible OS-image builds, package and repository workflows, and system configuration for heterogeneous bare-metal and cloud compute fleets.",
+   "short": "같은 입력이면 언제 구워도 똑같은 OS 이미지가 나오게 하고, 패키지를 회사 저장소로 관리하는 길을 설계하는 일.",
+   "why": "팀 소개가 구성 요소를 '재현 가능하고, 서로 맞고, 이질적인 플릿에서 안전하게' 만든다고 적었습니다.[1] OpenAI 는 자체 베어메탈(bare-metal, 가상화 없이 직접 쓰는 물리 서버)과 클라우드 업체 위의 기계를 같이 쓰고, 같은 조직의 다른 공고는 하드웨어·위치(topology)·공급자마다 다른 것을 감추고 같은 인터페이스를 주는 것이 목표라고 적었습니다.[3] 이미지가 재현되지 않으면 '어제 잘 되던 기계와 오늘 기계가 뭐가 다른가'에 답할 수 없습니다.{추론}",
+   "actually": {
+    "items": [
+     "**재현 가능한 빌드** — 시각·파일 순서·사용자 이름처럼 빌드할 때마다 바뀌는 값을 고정해, 같은 소스에서 바이트까지 같은 결과가 나오게 한다. 시각은 SOURCE_DATE_EPOCH 환경 변수로 고정하는 것이 공통 약속입니다.[17]",
+     "**패키지·저장소 흐름** — 외부 우분투 저장소를 그대로 쓰지 않고 특정 시점의 사본(스냅숏)을 회사 저장소에 두고, 우리 패키지(설정·도구·패치한 커널)를 .deb 로 만들어 같이 올린다. .deb 의 형식과 의존성 규칙은 Debian Policy 가 정합니다.[18]",
+     "**버전 고정** — 이미지 하나가 '커널 x · 드라이버 y · 펌웨어 z' 묶음을 뜻하게 한다. NVIDIA 는 570 버전부터 미리 빌드된 모듈과 DKMS 모듈을 섞는 것을 지원하지 않는다고 적었습니다 — 섞이면 안 되는 조합을 이미지 단계에서 막는 이유입니다.[15]",
+     "**설정은 이미지 밖으로** — 호스트마다 다른 것(이름·네트워크·디스크 배치)은 cloud-init 같은 첫 부팅 설정 도구로 넣고, 이미지는 모두 같게 둔다.[21]",
+     "**클라우드와 베어메탈 둘 다** — 같은 정의에서 물리 서버용 이미지와 클라우드 VM 이미지를 같이 뽑는다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "시각 하나 때문에 같은 이미지가 다른 이미지가 된다",
+     "body": "설정 파일 두 개를 tar 로 묶어 해시를 비교한 것입니다(가상 파일). 파일 시각을 '지금'으로 두면 빌드마다 해시가 달라지고, SOURCE_DATE_EPOCH 처럼 고정하면 두 번 구워도 같습니다[17](직접 돌린 출력).",
+     "lang": "python",
+     "code": "import io, tarfile, hashlib, time\n\ndef build(mtime):\n    buf = io.BytesIO()\n    with tarfile.open(fileobj=buf, mode=\"w\", format=tarfile.PAX_FORMAT) as tar:\n        for name, data in [(\"etc/motd\", b\"gpu-node\\n\"), (\"etc/sysctl.d/90-gpu.conf\", b\"vm.swappiness=0\\n\")]:\n            info = tarfile.TarInfo(name)\n            info.size = len(data)\n            info.mtime = mtime\n            info.uid = info.gid = 0\n            info.uname = info.gname = \"root\"\n            tar.addfile(info, io.BytesIO(data))\n    return hashlib.sha256(buf.getvalue()).hexdigest()[:16]\n\nprint(\"now  #1:\", build(int(time.time())))\ntime.sleep(1.1)\nprint(\"now  #2:\", build(int(time.time())))\nSOURCE_DATE_EPOCH = 1767225600  # 2026-01-01 00:00:00 UTC\nprint(\"fixed#1:\", build(SOURCE_DATE_EPOCH))\nprint(\"fixed#2:\", build(SOURCE_DATE_EPOCH))\n# now  #1: 1a045099f3ab0dd3\n# now  #2: 604efa5aac71502e\n# fixed#1: ecb480a0ae11decc\n# fixed#2: ecb480a0ae11decc"
+    }
+   ],
+   "how_far": "무슨 패키지를 넣을지는 쓰는 팀(학습·건강 검진·보안)과 같이 정합니다.{추론} 개발자는 **이미지 빌드 파이프라인과 저장소 흐름 자체**를 맡아, 이미지 하나가 어떤 버전 묶음인지 언제든 답할 수 있게 만듭니다. 최소선은 .deb 를 직접 만들고 apt 저장소를 굴려 본 경험, 그리고 '빌드마다 바뀌는 것'을 찾아 없애 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    15,
+    17,
+    18,
+    21
+   ],
+   "study": [
+    "repro-builds",
+    "debian-policy",
+    "nvidia-driver-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Integrate, test, and qualify kernels, modules, drivers, packages, and firmware across new and existing hardware platforms; build safe canary, rollback, and recovery paths for system changes.",
+   "short": "새 커널·드라이버·펌웨어를 '써도 된다'고 판정하는 시험을 만들고, 조금씩 내보내다 문제면 되돌리는 길을 짓는 일.",
+   "why": "OpenAI 엔지니어는 커널 한 줄 수정이 메인라인에 들어가 플릿 전체에서 일주일에 약 6일치 컴퓨트를 아낀다고 말했습니다.[5] 거꾸로 말하면 커널·드라이버 한 줄이 그만큼을 잃게도 합니다.{추론} 다른 회사 사례로, Meta 는 광고 서버 플릿을 새 커널로 올리다가 스케줄러 변화로 지연이 늘어 일부 플릿이 옛 커널에 묶였고, 문제를 풀고서야 넘어갈 수 있었습니다.[11] 회사도 2024-12 장애 뒤 단계적 배포를 후속 조치로 꼽은 적이 있고[35], 같은 조직 공고도 노드·랙·클러스터 단위로 충격을 줄이는 단계 배포를 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**통합(integrate)** — 새 커널에 GPU·NIC 드라이버 모듈이 빌드되고 서명되는지 확인한다. 우분투가 서명하지 않은 DKMS 모듈은 Secure Boot 에서 막힌다고 우분투 문서가 적었습니다.[16][30]",
+     "**시험(test)** — 한 대 안 시험(GPU 개수·ECC·NVLink 상태·Xid 오류 없음)부터 여러 대 통신 시험까지. Imbue 가 쓴 점검 목록에는 드라이버·펌웨어·VBIOS 버전이 기대값인지 보는 항목이 있습니다.[10]",
+     "**판정(qualify)** — 성능·안정성 기준을 정해 '이 조합은 이 플랫폼에서 써도 된다'는 결정을 남긴다. Meta 는 새 커널이 건강한지 약 10개 지표로 보고, 플릿에 대략 네 개의 커널 메이저 버전이 같이 돈다고 발표했습니다.[12]",
+     "**카나리(canary)** — 일부 호스트에만 먼저 깔고, 정해진 시간 동안 지표를 본 뒤 계속 여부를 정한다.[27]",
+     "**롤백·복구** — 새 커널로 부팅이 안 되면 옛 커널로 돌아오는 길(부트로더에 이전 항목 남기기, 이미지 다시 깔기)을 미리 만들어 둔다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "카나리가 작으면 드문 고장을 못 본다",
+     "body": "새 커널에서 호스트 0.2% 가 문제를 낸다고 가정한 가상 숫자입니다. 10대 카나리로는 문제를 볼 확률이 2% 뿐이고, 1,000대는 돼야 86% 입니다. 그래서 카나리 크기와 관찰 시간을 '보고 싶은 고장률'에서 거꾸로 정합니다[27](직접 돌린 출력).",
+     "lang": "python",
+     "code": "p = 0.002   # 새 커널에서 호스트 하나가 부팅·시험에 실패할 확률(가상)\nfor n in [10, 50, 200, 1000]:\n    detect = 1 - (1 - p) ** n\n    print(f\"canary {n:5d} hosts: P(at least one failure seen) = {detect:5.1%}\")\n# canary    10 hosts: P(at least one failure seen) =  2.0%\n# canary    50 hosts: P(at least one failure seen) =  9.5%\n# canary   200 hosts: P(at least one failure seen) = 33.0%\n# canary  1000 hosts: P(at least one failure seen) = 86.5%"
+    }
+   ],
+   "how_far": "언제 새 커널·드라이버로 넘어갈지는 하드웨어·연구 쪽 요구와 함께 정해집니다.{추론} 개발자는 **판정 시험과 카나리·롤백 장치를 만들고, 그 결과로 '써도 된다 / 안 된다'를 근거와 함께 내는** 쪽입니다. 최소선은 커널을 바꿔 부팅하고, 실패하면 이전 커널로 돌아오는 과정을 손으로 끝까지 해 본 경험입니다.{추론}",
+   "refs": [
+    3,
+    5,
+    10,
+    11,
+    12,
+    16,
+    27,
+    30,
+    35
+   ],
+   "study": [
+    "sre-canary",
+    "nvidia-driver-guide",
+    "imbue-cluster-health"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Bring up new hardware platforms and compute SKUs, working with hardware engineers and vendors to resolve firmware, driver, operating-system, and compatibility issues.",
+   "short": "처음 들어온 서버 기종에 OS 를 처음 올리고, 안 되는 것을 제조사와 같이 펌웨어·드라이버 단에서 풀어내는 일.",
+   "why": "회사는 GB200 같은 새 세대 칩을 계속 들이고 있고[9], GPT-4.5 학습 영상에서 새 하드웨어는 초기 고장률이 높다는 점을 직접 말했습니다.[8] OpenAI 엔지니어는 하드웨어 업체들이 'OpenAI 에서 처음 보는 문제'를 겪는다고, 한 덩어리에 넣는 하드웨어가 많고 성능 기대가 높아서라고 설명했습니다.[5] 팀 소개도 새 플랫폼·클러스터를 켜는 것을 첫 일로 들었습니다.[1]",
+   "actually": {
+    "intro": "'브링업(bring-up)'은 새 기종을 처음 켜서 쓸 수 있게 만드는 과정입니다. 다른 곳이 공개한 기록에서 실제로 막힌 곳들입니다.",
+    "items": [
+     "**장치가 안 보인다** — GPU·NIC 가 OS 에 잡히지 않음, PCIe 폭이 x16 대신 x4 로 잡힘. Imbue 는 PCIe 스위치 펌웨어를 올린 뒤 호스트 약 4분의 1 에서 내부 PCIe 케이블을 다시 꽂아야 했습니다.[10]",
+     "**디스크 순서가 매번 다르다** — 디스크가 무작위 순서로 잡혀 OS 가 엉뚱한 디스크에 깔린 사례.[10]",
+     "**온도 값이 틀리다** — 잘못된 온도 값 때문에 팬이 100% 로 고정됐고, 원인 하나가 GPU 드라이버라 버전을 내려 풀었습니다.[10]",
+     "**CPU 클럭이 묶인다** — 일하는 코어가 2GHz 에 묶여 있던 사례(제조사 펌웨어로 해결).[10]",
+     "**제조사와 일하는 법** — 재현 절차·로그·버전 묶음을 정리해 넘기고, 받은 펌웨어로 다시 시험한다. 서버 원격 관리는 BMC(서버 안의 작은 관리용 컴퓨터)와 Redfish 같은 표준 API 로 한다.[20]"
+    ]
+   },
+   "how_far": "기종 선정과 계약은 하드웨어 쪽이 합니다.{추론} 이 자리는 **그 기종이 우리 이미지로 부팅해서 시험을 통과하기까지**를 맡고, 막히면 문제를 '펌웨어 x 버전에서 y 조건이면 z 가 난다'까지 좁혀 제조사에 넘깁니다. 펌웨어를 직접 고치는 것은 보통 제조사 몫입니다.{추론}",
+   "refs": [
+    1,
+    5,
+    8,
+    9,
+    10,
+    20
+   ],
+   "study": [
+    "imbue-70b",
+    "gpt45-pretraining",
+    "redfish"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Debug complex system failures across boot and provisioning, firmware, disks, kernels and drivers, and workload interactions; turn recurring failure modes into durable fixes, tests, and automation.",
+   "short": "부팅·펌웨어·디스크·커널·드라이버·학습 작업 사이 어디서 났는지 모를 고장을 좁혀 찾고, 다시 안 나게 시험·자동화로 막는 일.",
+   "why": "OpenAI 엔지니어는 연구자에게서 오는 보고가 '어제보다 느리다'처럼 막연한 것에서 시작한다고 했고, 이더넷으로 30Gbps 넘게 보내면 커널 패닉이 날 수 있다는 보고를 예로 들었습니다.[5] 찾은 문제는 설계 문서·핫픽스, 또는 고장 난 하드웨어를 클러스터에 못 들어오게 하는 건강 검진 로직이 된다고 했습니다.[5] 2021 쿠버네티스 글에도 부팅 때 미리 시험(preflight)을 돌리고 GPU 오류를 늘 지켜보는 장치가 나옵니다.[6]",
+   "actually": {
+    "items": [
+     "**층 좁히기** — 같은 증상(작업이 멈춤)이 NIC 링크 불량·GPU 가 버스에서 떨어짐·드라이버 버그·작업 코드 문제 중 무엇인지, dmesg·드라이버 오류 코드·하드웨어 로그로 가른다. NVIDIA 는 Xid 오류 번호마다 뜻을 공개합니다(예: 79 = GPU 가 버스에서 떨어짐).[25]",
+     "**PCIe 오류 읽기** — 커널의 AER(Advanced Error Reporting)이 남긴 수정 가능·불가 오류를 읽는다.[24]",
+     "**커널 패닉** — kdump 로 패닉 순간의 메모리를 떠서 나중에 본다.[23]",
+     "**어느 커널에서 깨졌나** — 잘 되던 버전과 깨진 버전 사이를 반씩 잘라 찾는 bisect. 커널 문서가 이 절차를 따로 안내합니다.[22]",
+     "**되풀이를 막기** — 한 번 찾은 고장은 건강 검진 항목·이미지 판정 시험·자동 격리로 바꾼다. Imbue 는 dmesg 에 기대 목록에 없는 줄이 나오면 실패로 보는 검진까지 만들었습니다.[10]"
+    ]
+   },
+   "how_far": "고장 난 부품 교체·RMA(반품 수리)는 같은 조직의 Hardware Health 팀 공고가 맡는 일로 적혀 있습니다.[4] 이 자리는 **원인이 소프트웨어 스택(부팅·커널·드라이버·설정)에 걸쳐 있을 때 끝까지 좁히고, 고친 것을 시험과 자동화로 남기는** 쪽입니다. 같은 고장을 두 번 손으로 고치면 그건 아직 안 끝난 것입니다.{추론}",
+   "refs": [
+    4,
+    5,
+    6,
+    10,
+    22,
+    23,
+    24,
+    25
+   ],
+   "study": [
+    "kim-kernel-ko",
+    "kernel-bisect",
+    "bpf-perf-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve provisioning, repave, maintenance, and recovery correctness by eliminating manual host-by-host intervention and making system behavior predictable at fleet scale.",
+   "short": "서버를 깔고·밀고 다시 깔고·점검하고·살리는 과정에서 사람이 한 대씩 손대는 일을 없애 늘 같은 결과가 나오게 하는 일.",
+   "why": "같은 조직의 Compute Foundations 공고는 베어메탈 노드가 전원을 켠 순간부터 작업을 받을 수 있게 되기까지를 아는 사람을 찾고, 그 과정으로 네트워크 부팅(PXE)·DHCP/DNS·BMC·펌웨어·이미지·설정을 들었습니다.[3] 수만 대에서 한 대씩 손으로 고치는 방식은 늘지 않고, 손으로 한 일은 대마다 결과가 달라집니다.{추론} 구글 SRE 책은 손으로 되풀이하는 운영 일(toil)을 줄여야 할 대상으로 정의합니다.[28]",
+   "actually": {
+    "items": [
+     "**프로비저닝** — 전원 켜기 → PXE 로 네트워크 부팅 → 이미지 설치 → 첫 부팅 설정 → 검진 통과 → 작업 받기. Imbue 는 우분투 MAAS 로 이 흐름을 돌렸고, MAAS 의 BMC 연동이 불안해 제조사 BMC API 로 MAC 주소를 먼저 모았습니다.[10][19]",
+     "**리페이브(repave)** — 디스크를 밀고 새 이미지로 다시 까는 것. 설정이 조금씩 어긋난(drift) 기계를 고치는 가장 확실한 방법이라 자주 씁니다.{추론}",
+     "**정비·복구** — 노드를 빼고(drain) 고치고 다시 넣는 흐름. 같은 조직 공고들은 이 수명 주기를 API·컨트롤러로 관리한다고 적었습니다.[3][4]",
+     "**예측 가능하게** — 같은 명령을 두 번 해도 같은 상태가 되게(멱등성), 중간에 끊겨도 이어서 끝낼 수 있게.[3]",
+     "**대량 재시작 조심** — Imbue 는 GPU 호스트를 한꺼번에 재시작하면 네트워크 관리 서버가 넘쳐 다시 띄워야 했다고 적었습니다 — 한 번에 몇 대씩 할지도 설계 대상입니다.[10]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "베어메탈 한 대가 일을 받기까지 (보통 이런 흐름)",
+     "steps": [
+      "등록 · BMC 로 기계 정보·MAC 수집",
+      "전원·부팅 · BMC 로 전원, PXE 로 네트워크 부팅",
+      "설치 · 판정된 OS 이미지를 디스크에",
+      "첫 부팅 설정 · 호스트 이름·네트워크·디스크(cloud-init 등)",
+      "검진 · GPU·NIC·버전 확인, 부하 시험",
+      "투입 · 클러스터에 넣어 작업 받기",
+      "정비·리페이브 · 빼고 고치고 다시 깔기"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "흐름 전체를 움직이는 컨트롤러·API 는 Compute Foundations 공고 쪽 일에 가깝고[3], 이 자리는 **그 흐름 안에서 기계 위에서 일어나는 것 — 부팅·설치·첫 설정·복구 — 이 언제나 맞게 끝나도록** 만드는 쪽입니다.{추론} 최소선은 VM 몇 대라도 PXE 로 사람 손 없이 깔아 본 경험입니다.{추론}",
+   "refs": [
+    3,
+    4,
+    10,
+    19,
+    21,
+    28
+   ],
+   "study": [
+    "maas",
+    "imbue-70b",
+    "sre-toil"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build focused systems tooling and diagnostics that make the host software stack easier to validate, troubleshoot, and operate across the installed fleet.",
+   "short": "설치된 서버들이 '기대한 버전·설정 그대로인가'를 한 번에 보고 고장 원인을 빨리 찾게 해 주는 도구를 만드는 일.",
+   "why": "팀 소개가 이미 깔린 플릿을 안전하게 유지하는 것을 핵심 일로 적었습니다.[1] 기계가 수만 대면 '이 노드만 왜 다른가'를 사람이 ssh 로 한 대씩 보며 찾을 수 없습니다.{추론} OpenAI 는 2021년에도 GPU 오류를 늘 점검해 이상한 노드를 자동으로 빼는 장치를 두었습니다.[6]",
+   "actually": {
+    "items": [
+     "**버전 어긋남(drift) 찾기** — 호스트마다 커널·드라이버·BIOS·NIC 펌웨어 버전을 모아 기준 묶음과 비교한다(아래 예).",
+     "**한 줄짜리 검진** — '이 호스트는 쓸 수 있나'에 예/아니오로 답하는 진입점. Imbue 가 공개한 검진 저장소가 이런 모양입니다.[10][38]",
+     "**진단 묶음** — 문제가 나면 dmesg·드라이버 로그·하드웨어 상태를 한 번에 떠서 붙이는 도구. NVIDIA DCGM 은 GPU 상태 지표와 진단 시험을 제공합니다.[26]",
+     "**점검 순서** — 자원마다 사용률·포화·오류를 보는 USE 방법처럼 정해진 순서로 보게 한다.[33]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "기준 묶음과 다른 호스트 찾기",
+     "body": "기계 세 대의 버전 목록을 기준과 비교하는 가상 예입니다. 실제로는 수집 에이전트가 모은 값을 같은 방식으로 비교합니다{추론}(직접 돌린 출력).",
+     "lang": "python",
+     "code": "golden = {\"kernel\": \"6.8.0-60-generic\", \"nvidia\": \"580.95.05\", \"bios\": \"2.4.1\", \"nic_fw\": \"28.43.1014\"}\nfleet = {\n    \"gpu-a001\": {\"kernel\": \"6.8.0-60-generic\", \"nvidia\": \"580.95.05\", \"bios\": \"2.4.1\", \"nic_fw\": \"28.43.1014\"},\n    \"gpu-a002\": {\"kernel\": \"6.8.0-57-generic\", \"nvidia\": \"580.95.05\", \"bios\": \"2.4.1\", \"nic_fw\": \"28.43.1014\"},\n    \"gpu-a003\": {\"kernel\": \"6.8.0-60-generic\", \"nvidia\": \"570.172.08\", \"bios\": \"2.3.0\", \"nic_fw\": \"28.43.1014\"},\n}\nfor host, inv in fleet.items():\n    drift = [f\"{k}: {inv[k]} != {v}\" for k, v in golden.items() if inv.get(k) != v]\n    print(host, \"OK\" if not drift else \"DRIFT -> \" + \"; \".join(drift))\n# gpu-a001 OK\n# gpu-a002 DRIFT -> kernel: 6.8.0-57-generic != 6.8.0-60-generic\n# gpu-a003 DRIFT -> nvidia: 570.172.08 != 580.95.05; bios: 2.3.0 != 2.4.1"
+    }
+   ],
+   "how_far": "도구를 쓰는 사람은 당번 엔지니어·하드웨어 팀·이 팀 자신입니다.{추론} '거대한 플랫폼'이 아니라 **좁고 확실한 도구**(focused)를 만들라는 줄이라, 이미 있는 모니터링에 붙는 작은 진단·검사 도구가 먼저입니다.[1]",
+   "refs": [
+    1,
+    6,
+    10,
+    26,
+    33,
+    38
+   ],
+   "study": [
+    "imbue-cluster-health",
+    "dcgm",
+    "sysperf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have significant experience building, integrating, or operating production Linux systems, particularly Ubuntu, Debian, or another major Linux distribution.",
+   "short": "실서비스 리눅스(특히 우분투·데비안)를 만들거나 엮거나 운영해 본 경험이 상당해야 한다.",
+   "why": "이 팀이 관리하는 호스트 이미지가 우분투라고 팀 소개와 업무 줄에 적혀 있습니다.[1] 우분투는 데비안 계열이라 패키지(.deb)·저장소(apt)·설정 방식이 같습니다.[18] 우분투는 LTS 커널과 새 하드웨어용 HWE 커널의 수명 주기를 따로 공개하는데, 어느 줄기를 탈지가 곧 이 팀의 판단입니다.[13]",
+   "actually": {
+    "items": [
+     "apt·dpkg 로 패키지를 고정·보류·되돌리기, 저장소 우선순위(pinning) 다루기[18]",
+     "systemd 서비스·부팅 순서·journald 로그 읽기{추론}",
+     "우분투 커널 줄기(GA·HWE)와 수명 주기를 알고 고르기[13]",
+     "운영 중인 서버에서 무엇을 바꾸면 어떤 위험이 있는지 아는 감{추론}"
+    ]
+   },
+   "level": {
+    "basic": "우분투 서버를 깔고 패키지·서비스·로그를 다룬다",
+    "work": "회사 서버 이미지나 설정 관리 도구(Ansible 등)로 여러 대를 같은 상태로 유지해 봤다",
+    "team": "배포판 단위로 생각한다 — 커널 줄기·패키지 저장소·이미지를 직접 정하고 수천 대에 내보낸다"
+   },
+   "how_far": "'significant'는 개인 서버가 아니라 **남이 쓰는 실서비스 리눅스**를 책임져 본 경험을 뜻합니다.{추론} 레드햇 계열만 했어도 '또는 다른 주요 배포판'이라 문은 열려 있지만, 우분투·데비안 도구로 옮겨 설명할 수 있어야 합니다.[1]",
+   "refs": [
+    1,
+    13,
+    18
+   ],
+   "study": [
+    "how-linux-works",
+    "debian-policy"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have deep experience in one or more of: Linux kernels, modules, or device drivers; Linux distribution, package, repository, or OS-image engineering;",
+   "short": "네 갈래 중 하나 이상을 깊게 — 앞의 둘: 커널·모듈·드라이버, 또는 배포판·패키지·저장소·이미지.",
+   "why": "공고 본문이 모든 층의 전문가를 기대하지 않는다고 분명히 적었고, 관련 배경으로 커널·모듈 개발, 배포판·이미지, 패키지 관리, 펌웨어·드라이버 연동, 디스크·부팅, 베어메탈 프로비저닝을 들었습니다.[1] 이 줄은 길어서 두 칸으로 나눠 풀었고, 네 갈래가 곧 업무 줄의 네 덩어리입니다.{추론}",
+   "actually": {
+    "intro": "갈래마다 '깊다'가 보통 무엇을 뜻하는지입니다.{추론}",
+    "items": [
+     "**커널·모듈·드라이버** — 모듈을 직접 쓰거나 고쳐 봤고, 커널 설정을 바꿔 빌드하고 패치를 관리해 봤다. 교재로는 LDD3 가 무료로 공개돼 있습니다.[32]",
+     "**배포판·패키지·저장소·이미지** — .deb 를 만들고 저장소를 운영했고, 이미지 빌드를 재현 가능하게 만들어 봤다.[17][18]"
+    ]
+   },
+   "level": {
+    "basic": "네 갈래가 각각 무엇인지 설명한다",
+    "work": "한 갈래에서 실서비스 문제를 직접 풀었다",
+    "team": "한 갈래는 원리까지 깊고, 다른 갈래와 맞닿는 곳(예: 새 커널이 드라이버 빌드를 깨는 지점)을 안다"
+   },
+   "how_far": "**하나면 된다**는 줄입니다.[1] 지원서에는 고른 갈래에서 '무엇이 왜 깨졌고 어떻게 막았는지' 사례 하나를 깊게 적는 것이 넓게 나열하는 것보다 이 줄에 맞습니다.{추론}",
+   "refs": [
+    1,
+    17,
+    18,
+    32
+   ],
+   "study": [
+    "ldd3",
+    "kim-kernel-ko",
+    "debian-policy"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "boot, provisioning, disks, or machine configuration; firmware and driver integration, qualification, or rollout.",
+   "short": "네 갈래 중 뒤의 둘: 부팅·프로비저닝·디스크·기계 설정, 또는 펌웨어·드라이버 연동·판정·배포.",
+   "why": "앞 칸에 이어지는 같은 요건 줄입니다.[1] 같은 조직 Compute Foundations 공고도 PXE·DHCP/DNS·BMC·펌웨어·리눅스·드라이버·이미지·설정 관리 중 하나 이상을 깊게 아는 사람을 찾는다고 적어, 이 두 갈래가 조직 전체에 걸친 요구임을 보여 줍니다.[3]",
+   "actually": {
+    "intro": "갈래마다 '깊다'가 보통 무엇을 뜻하는지입니다.{추론}",
+    "items": [
+     "**부팅·프로비저닝·디스크·기계 설정** — PXE·UEFI 부팅, 자동 설치, RAID·파일시스템 배치, cloud-init.[19][21]",
+     "**펌웨어·드라이버 연동·판정·배포** — 펌웨어 업데이트를 플릿에 내보내 봤다. 리눅스에서는 fwupd/LVFS 가 펌웨어 배포의 공개 도구입니다.[31]"
+    ]
+   },
+   "how_far": "앞 칸과 합쳐 네 갈래 중 **하나면 된다**.[1] 부팅·프로비저닝 쪽이라면 '전원 켜기부터 작업 투입까지'를 단계별로 그리고 각 단계에서 겪은 고장을 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    3,
+    19,
+    21,
+    31
+   ],
+   "study": [
+    "maas",
+    "redfish",
+    "nvidia-driver-guide"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can write, debug, and maintain production-quality systems software and automation using appropriate systems languages, scripting, and Linux tooling.",
+   "short": "시스템 언어(Go·C·Rust 등)와 스크립트로 실서비스 수준 시스템 소프트웨어·자동화를 짜고 고치고 유지할 수 있어야 한다.",
+   "why": "공고는 이 자리를 '시스템 소프트웨어 엔지니어'로 부르고, 실서비스 품질의 코드와 자동화를 쓰고 유지하는 것을 편해야 한다고 적었습니다.[1] 수집기가 이 공고에 붙인 기술 태그에 Go 가 있습니다(공고 원문에 언어 이름은 없습니다).[1] 같은 조직 Hardware Health 공고는 파이썬·셸 스크립트를 요구했습니다.[4]",
+   "actually": {
+    "items": [
+     "**호스트 에이전트·검진 도구** — 수만 대에서 도는 작은 프로그램이라 메모리·CPU 를 적게 쓰고 죽지 않아야 한다{추론}",
+     "**빌드·배포 자동화** — 이미지 빌드, 패키지 생성, 카나리 진행을 코드로[27]",
+     "**리눅스 도구** — 셸, systemd, dmesg·journalctl, ip·ethtool, lspci, nvidia-smi 같은 것을 스크립트에서 다룬다{추론}",
+     "**커널 쪽 코드** — 모듈·패치를 다루는 사람은 C 와 커널 코딩 규칙.[32]"
+    ]
+   },
+   "level": {
+    "basic": "셸·파이썬으로 리눅스 작업을 자동화한다",
+    "work": "Go·C·Rust 중 하나로 테스트와 함께 실서비스 도구를 운영해 봤다",
+    "team": "기계 수만 대에서 도는 코드를 쓴다 — 실패 시 동작·재시도·로그까지 설계한다"
+   },
+   "how_far": "'appropriate'라고만 적어 언어를 못 박지 않았습니다.[1] 셸 한 줄로 끝날 일과 제대로 된 프로그램으로 짤 일을 가를 줄 알고, 짠 것을 남이 유지할 수 있게 테스트·문서를 붙이는 것이 '실서비스 품질'의 최소선입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    27,
+    32
+   ],
+   "study": [
+    "how-linux-works",
+    "sysperf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand how to build, test, package, qualify, and safely deliver system-level changes, including compatibility testing, staged rollout, rollback, and recovery.",
+   "short": "커널·드라이버 같은 시스템 변경을 빌드→시험→패키지→판정→단계 배포→되돌리기까지 안전하게 내보내는 법을 알아야 한다.",
+   "why": "업무 셋째 줄(판정·카나리·롤백)의 자격 쪽 짝입니다.[1] 시스템 변경은 앱 배포와 달리 잘못되면 기계가 부팅하지 않아 원격으로 고칠 수 없을 때가 있습니다.{추론} 회사는 2024-12 장애에서 한꺼번에 내보낸 설정 변경이 전체를 멈춘 경험을 공개했고[35], 같은 조직 공고는 노드·랙·클러스터 단위의 단계 배포를 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**호환성 시험** — 새 커널 × 기존 드라이버, 새 드라이버 × 옛 펌웨어처럼 조합을 표로 시험한다. NVIDIA 는 드라이버 설치 안내에서 지원 배포판·커널 모듈 방식을 갈래별로 적습니다.[14][15]",
+     "**단계 배포** — 몇 대 → 랙 하나 → 클러스터 하나 → 전체로, 단계마다 지표를 보고 넘어간다.[27]",
+     "**롤백** — 패키지 버전 되돌리기, 이전 이미지로 리페이브, 부트로더의 이전 커널 항목.{추론}",
+     "**복구** — 부팅이 안 되는 기계는 BMC 로 전원을 다루고 네트워크 부팅으로 다시 깐다.[19][20]"
+    ]
+   },
+   "how_far": "배포 일정은 쓰는 팀과 맞춥니다.{추론} 면접에서는 '이 커널을 1만 대에 어떻게 내보내겠나, 3% 째에서 부팅 실패가 나면?' 같은 질문에 단계·멈춤 조건·되돌리는 길을 순서대로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    3,
+    14,
+    15,
+    19,
+    20,
+    27,
+    35
+   ],
+   "study": [
+    "sre-canary",
+    "nvidia-driver-guide"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can systematically debug failures that cross hardware, firmware, boot, operating-system, kernel, and driver boundaries, and collaborate effectively with hardware and software partners.",
+   "short": "하드웨어·펌웨어·부팅·OS·커널·드라이버 경계를 넘나드는 고장을 체계적으로 좁히고, 하드웨어·소프트웨어 협력사와 같이 풀 수 있어야 한다.",
+   "why": "업무 다섯째 줄(층을 넘는 디버깅)의 자격 쪽 짝입니다.[1] OpenAI 엔지니어는 업체들이 OpenAI 에서 처음 보는 문제를 겪는다고 했고, 드라이버 릴리스에 OpenAI 조사에서 나온 수정이 들어가 업스트림됐다고 말했습니다.[5] 협력사와 같이 푸는 것이 실제로 일어나는 일입니다.",
+   "actually": {
+    "items": [
+     "**체계적으로** — 가설 하나씩, 한 번에 한 가지만 바꾸고, 결과를 적는다. 잘 되는 기계와 안 되는 기계의 차이(버전·설정·위치)부터 본다.{추론}",
+     "**증거 읽기** — Xid·AER·커널 로그·BMC 이벤트 로그.[24][25]",
+     "**재현 만들기** — 수천 대 중 한 대에서만 나는 문제를 한 대에서 다시 나게 하는 조건 찾기. Imbue 는 여러 대 통신 시험이 문제를 드러내는 데 12~24시간 걸리기도 했다고 적었습니다.[10]",
+     "**넘기기** — 제조사가 바로 볼 수 있게 버전 묶음·재현 절차·로그를 정리한 보고서.{추론}"
+    ]
+   },
+   "level": {
+    "basic": "로그를 읽고 증상을 한 층으로 좁힌다",
+    "work": "펌웨어·드라이버 문제를 업체와 함께 원인까지 갔다",
+    "team": "수만 대에서 드물게 나는 문제를 통계·재현으로 잡고, 수정을 업스트림까지 보낸다[5]"
+   },
+   "how_far": "모든 층을 혼자 고칠 필요는 없습니다.[1] 대신 **어느 층의 누구에게 무엇을 들고 가야 하는지**까지는 스스로 좁혀야 합니다.{추론}",
+   "refs": [
+    1,
+    5,
+    10,
+    24,
+    25
+   ],
+   "study": [
+    "kim-kernel-ko",
+    "bpf-perf-ko",
+    "imbue-70b"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy investigating difficult system behavior, identifying underlying failure modes, and building pragmatic fixes that make production systems more reliable.",
+   "short": "이상한 시스템 동작을 파고드는 것을 즐기고, 밑바닥 고장 원인을 찾아 실용적인 수정으로 신뢰성을 올리는 사람.",
+   "why": "OpenAI 엔지니어는 이 일의 재미를 '막연한 보고에서 구체적인 원인으로 가는 것'으로 설명했고, 다른 곳이라면 넘어갈 성능 저하도 학습 클러스터가 수십억 달러짜리라 끝까지 쫓는다고 했습니다.[5] 공고 본문도 어려운 시스템 문제를 깊게 파는 기회라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**밑바닥 원인(failure mode)** — '이 노드가 죽었다'가 아니라 '이 펌웨어에서 이 조건이면 이 장치가 떨어진다'까지.[5]",
+     "**실용적인 수정** — 완벽한 근본 수정을 기다리는 동안 검진 항목·자동 격리·설정 회피로 먼저 막고, 근본 수정은 업체·업스트림과 같이 간다.[5]",
+     "**사후 검토** — 남 탓 없이 원인과 재발 방지를 글로 남기는 문화.[29]"
+    ]
+   },
+   "how_far": "성향 줄이라 면접에서 사례로 봅니다.{추론} '가장 오래 걸린 디버깅'을 증상 → 가설들 → 결정적 증거 → 수정 → 재발 방지 순서로 말할 수 있게 준비합니다.{추론}",
+   "refs": [
+    1,
+    5,
+    29
+   ],
+   "study": [
+    "openai-minutiae",
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have built bare-metal provisioning, machine-bootstrap, OS-reprovisioning, or system-lifecycle tooling.",
+   "short": "베어메탈 설치·기계 초기화·OS 다시 깔기·수명 주기 관리 도구를 직접 만들어 본 경험.",
+   "why": "업무 여섯째 줄(프로비저닝·리페이브·복구)을 이미 해 본 사람이라는 뜻입니다.[1] 같은 조직 공고도 발견·할당·프로비저닝·업그레이드·정비·복구·폐기까지의 수명 주기를 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "공개 도구로는 우분투 MAAS[19], OpenStack Ironic[37] 같은 것이 이 일을 한다",
+     "BMC 의 표준 API(Redfish)로 전원·부팅 순서·가상 미디어를 다룬다[20]",
+     "첫 부팅 설정은 cloud-init 같은 도구로[21]",
+     "Imbue 는 사람 손으로는 한 대만 깔고 나머지는 전부 자동으로 깔도록 만들었다[10]"
+    ]
+   },
+   "how_far": "기존 도구를 운영만 해 봤어도 도움이 되지만, '도구를 만들었다'를 우대하므로 **그 도구가 못 하는 것을 메운 코드**를 보여 주면 더 맞습니다.{추론}",
+   "refs": [
+    1,
+    3,
+    10,
+    19,
+    20,
+    21,
+    37
+   ],
+   "study": [
+    "maas",
+    "redfish"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have worked with GPU systems, AI infrastructure, HPC clusters, accelerators, or other heterogeneous and performance-sensitive compute environments.",
+   "short": "GPU 서버·AI 인프라·HPC 클러스터·가속기처럼 성능에 예민한 이질적 컴퓨팅 환경을 다뤄 본 경험.",
+   "why": "이 팀의 손님은 프런티어 모델 학습이고[1], 학습은 동기식이라 한 대의 느림이 전체를 늦춥니다.[5][7] OpenAI 엔지니어가 든 일 — NUMA 에 맞춘 통신, GPU 가 같은 쪽 NVMe·InfiniBand 장치를 쓰게 하는 GPUDirect, CPU 고정 — 은 GPU 서버를 다뤄 봐야 아는 감각입니다.[5]",
+   "actually": {
+    "items": [
+     "GPU 드라이버·NVLink·NVSwitch, Fabric Manager 같은 GPU 서버 전용 구성 요소[14]",
+     "InfiniBand·RDMA 드라이버와 펌웨어 버전 맞추기[10]",
+     "GPU 오류 코드(Xid)와 DCGM 진단 읽기[25][26]",
+     "서로 다른 세대·제조사·클라우드가 섞인(heterogeneous) 플릿[3]"
+    ]
+   },
+   "how_far": "GPU 를 써서 모델을 학습시켜 본 경험보다 **GPU 서버를 운영·설치해 본 경험**이 이 줄에 더 가깝습니다.{추론} 없으면 클라우드 GPU 한 대에 드라이버를 직접 깔고 DCGM 진단을 돌려 보는 것부터.{추론}",
+   "refs": [
+    1,
+    3,
+    5,
+    7,
+    10,
+    14,
+    25,
+    26
+   ],
+   "study": [
+    "dcgm",
+    "nvidia-driver-guide",
+    "cs153-gigawatt"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have experience bringing up new server platforms or working directly with hardware and software vendors on firmware, driver, or operating-system compatibility issues.",
+   "short": "새 서버 플랫폼을 처음 켜 보거나, 펌웨어·드라이버·OS 호환 문제를 제조사와 직접 풀어 본 경험.",
+   "why": "업무 넷째 줄(브링업)을 해 본 사람입니다.[1] 회사는 새 세대 하드웨어를 빠르게 들이고 있고[9], 새 하드웨어 초기에는 고장이 많다고 학습 팀이 직접 말했습니다.[8]",
+   "actually": {
+    "items": [
+     "엔지니어링 샘플 단계의 서버에 OS 를 처음 올리고 안 되는 장치 목록을 만든다{추론}",
+     "제조사 펌웨어 릴리스를 받아 우리 판정 시험을 돌리고 결과를 돌려준다{추론}",
+     "Imbue 사례처럼 PCIe 폭·온도 센서·CPU 클럭 문제를 서버 제조사 펌웨어로 해결해 본 일[10]"
+    ]
+   },
+   "how_far": "대기업 서버 팀·서버 제조사·클라우드 하드웨어 팀 경력이 가장 가깝습니다.{추론} 없다면 업무 넷째 줄의 '제조사에 넘길 보고서'를 써 본 경험(오픈소스 버그 리포트 포함)으로 대신 보여 줄 수 있습니다.{추론}",
+   "refs": [
+    1,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "imbue-70b",
+    "gpt45-pretraining"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have contributed to Linux, kernel subsystems or modules, distributions, package ecosystems, drivers, firmware tooling, or other open-source systems software.",
+   "short": "리눅스 커널·배포판·패키지 생태계·드라이버·펌웨어 도구 같은 오픈소스 시스템 소프트웨어에 기여해 본 경험.",
+   "why": "OpenAI 엔지니어는 한 줄짜리 수정이 메인라인 커널에 들어간 일과 드라이버 수정이 업스트림된 일을 직접 꼽았습니다.[5] 고친 것을 업스트림에 보내면 다음 버전마다 같은 패치를 다시 붙이지 않아도 됩니다.{추론}",
+   "actually": {
+    "items": [
+     "커널 패치는 메일링 리스트로 보내고, 형식·서명·설명 규칙이 문서로 정해져 있다[32]",
+     "배포판 쪽 기여는 패키지 고치기·버그 리포트·보안 패치 백포트{추론}",
+     "펌웨어 도구로는 fwupd 같은 프로젝트가 있다[31]"
+    ]
+   },
+   "how_far": "큰 기능이 아니어도 됩니다 — 받아들여진 작은 수정 하나가 '리뷰를 거쳐 들어가는 과정'을 안다는 증거입니다.{추론}",
+   "refs": [
+    5,
+    31,
+    32
+   ],
+   "study": [
+    "kernel-patches",
+    "kim-kernel-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Have delivered or supported system-software changes across large production compute fleets.",
+   "short": "커다란 실서비스 컴퓨팅 플릿 전체에 시스템 소프트웨어 변경을 내보내거나 지원해 본 경험.",
+   "why": "회사는 2029년 목표였던 미국 10GW 를 1년 남짓 만에 넘겼다고 밝혔습니다.[9] 이 규모에서는 같은 변경도 수천 대에서는 드문 문제가 '늘' 나는 문제가 됩니다.[8] Meta 의 커널 이전 사례처럼, 큰 플릿에서는 여러 커널 버전이 같이 돌고 넘어가는 데 몇 달이 걸리기도 합니다.[11][12]",
+   "actually": {
+    "items": [
+     "여러 버전이 동시에 도는 상태를 관리한다 — Meta 는 대략 네 개의 커널 메이저가 같이 돈다고 발표했다[12]",
+     "넘어가지 못한 기계(옛 버전에 묶인 것)를 추적하고 이유를 없앤다[11]",
+     "재부팅 없이 보안 수정을 넣는 라이브 패치 같은 선택지도 따진다{추론}"
+    ]
+   },
+   "how_far": "몇 대인지보다 **'전체에 내보냈고, 중간에 문제가 났을 때 어떻게 멈추고 돌렸나'**를 말할 수 있는지가 중요합니다.{추론}",
+   "refs": [
+    8,
+    9,
+    11,
+    12
+   ],
+   "study": [
+    "sre-canary",
+    "imbue-cluster-health"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "리눅스가 부팅해서 장치를 잡기까지의 과정이 궁금한 사람",
+   "'왜 이 한 대만 다르지'를 끝까지 파는 사람[5]",
+   "같은 일을 두 번 손으로 하면 자동화하고 싶어지는 사람",
+   "제조사·오픈소스 커뮤니티와 같이 문제를 푸는 것을 즐기는 사람[5]"
+  ],
+  "hard": [
+   "화면·제품 기능을 만드는 일이 아니다 — 결과물은 이미지·패키지·검진·배포 장치다",
+   "고장은 밤낮을 가리지 않는다 — 운영 압박 속 디버깅이 일의 큰 부분이다{추론}",
+   "샌프란시스코 근무이고 원격 표기는 없다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "새 커널을 GPU 서버 1만 대에 내보내려 합니다. 단계와 멈춤 조건, 되돌리는 길을 말해 보세요.",
+   "a": "업무③·자격④ — 판정·카나리·롤백이 이 자리의 중심.[1][27]"
+  },
+  {
+   "q": "같은 이미지로 깐 기계 중 한 대만 학습이 느립니다. 무엇부터 보겠어요?",
+   "a": "가장 느린 노드가 전체를 정한다는 회사 설명과 층을 넘는 디버깅 요건.[5][10]"
+  },
+  {
+   "q": "이미지를 두 번 구웠더니 해시가 다릅니다. 무엇이 다를 수 있고 어떻게 고정하나요?",
+   "a": "재현 가능한 이미지 빌드 업무.[17]"
+  },
+  {
+   "q": "전원을 켠 베어메탈 서버가 작업을 받기까지 무슨 일이 일어나나요? 어디서 가장 자주 막히나요?",
+   "a": "같은 조직 공고가 요구하는 '전원 켜기부터 작업 투입까지'의 이해.[3][10]"
+  },
+  {
+   "q": "새 기종에서 GPU 하나가 가끔 버스에서 떨어집니다. 제조사에 무엇을 들고 가겠어요?",
+   "a": "브링업과 업체 협업 줄 — Xid·AER 로그, 버전 묶음, 재현 조건.[24][25]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Compute Foundations Systems",
+   "url": "https://jobs.ashbyhq.com/openai/770d5c3f-4e72-4b49-aec4-d444e8ad7a64",
+   "kind": "posting",
+   "date": "2026-07-21",
+   "note": "Scaling › Supercomputing. 팀(Frontier Systems Foundations) 소개·업무·자격·우대, 기본급 $230K~$490K + 주식, 샌프란시스코"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 · Software Engineer, Compute Foundations Systems (San Francisco)",
+   "url": "https://openai.com/careers/software-engineer-compute-foundations-systems-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 공고의 회사 채용 페이지 — 급여 범위와 미국 직원 복지 목록"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Compute Foundations",
+   "url": "https://jobs.ashbyhq.com/openai/40f2f959-20f8-40ca-8b8c-154b6774193a",
+   "kind": "posting",
+   "date": "2026-09-16",
+   "note": "같은 Supercomputing 조직 — 쿠버네티스 기반 수명 주기 컨트롤러, 전원 켜기부터 작업 투입까지(PXE·DHCP/DNS·BMC·펌웨어·이미지), 단계 배포, $255K~$490K"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Hardware Health",
+   "url": "https://jobs.ashbyhq.com/openai/d7efc55b-2fde-4d3f-ae34-2e467f02a57c",
+   "kind": "posting",
+   "date": "2026-05-11",
+   "note": "같은 Scaling 조직 — 건강 신호·자동 복구, drain·격리·수리·RMA, 파이썬·셸, $250K~$445K"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI · Discovering the minutiae of backend systems",
+   "url": "https://openai.com/index/discovering-the-minutiae-of-backend-systems/",
+   "kind": "company",
+   "date": "2022-12-08",
+   "note": "슈퍼컴퓨팅 클러스터 지원 팀 엔지니어 인터뷰 — 가장 느린 노드, 메인라인 커널 한 줄로 주당 약 6일치 컴퓨트 절약, 업스트림된 드라이버 수정, 30Gbps 커널 패닉 보고, NUMA·GPUDirect·CPU 고정"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI · Scaling Kubernetes to 7,500 nodes",
+   "url": "https://openai.com/index/scaling-kubernetes-to-7500-nodes/",
+   "kind": "company",
+   "date": "2021-01-25",
+   "note": "GPU 오류 상시 점검과 노드 빼기, 부팅 때 preflight 시험"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI Podcast Ep.18 · Why AI needs a new kind of supercomputer network",
+   "url": "https://www.youtube.com/watch?v=TiW96H5HmAw",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "동기식 학습에서 한 대가 늦으면 모두 기다림(같은 회사 다른 풀이에서 대본 전부를 읽은 것)"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · Pre-Training GPT-4.5 (영상)",
+   "url": "https://www.youtube.com/watch?v=6nJZopACRuQ",
+   "kind": "company",
+   "date": "2025-04",
+   "note": "새 하드웨어 초기 고장률, 규모에서 드문 고장이 치명적이 됨(같은 회사 다른 풀이에서 대본 전부를 읽은 것)"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI · Building the compute infrastructure for the Intelligence Age",
+   "url": "https://openai.com/index/building-the-compute-infrastructure-for-the-intelligence-age/",
+   "kind": "company",
+   "date": "2026-04-29",
+   "note": "2029년 10GW 목표를 1년 남짓 만에 넘김, GB200"
+  },
+  {
+   "n": 10,
+   "title": "Imbue · From bare metal to a 70B model: infrastructure set-up and scripts",
+   "url": "https://imbue.com/blog/70b-infrastructure",
+   "kind": "reference",
+   "date": "2024-06-25",
+   "note": "4,088 H100 · 511 호스트. MAAS·PXE 설치, 부팅 실패 약 10%, PCIe 폭·디스크 순서·온도·CPU 클럭 문제, 검진 목록, nvidia-peermem·ACS"
+  },
+  {
+   "n": 11,
+   "title": "Meta Engineering · Modernizing the Meta ads service with an open source kernel scheduler",
+   "url": "https://engineering.fb.com/2026/07/13/ml-applications/modernizing-the-meta-ads-service-with-an-open-source-kernel-scheduler/",
+   "kind": "reference",
+   "date": "2026-07-13",
+   "note": "플릿 커널 6.4 → 6.9 이전 중 스케줄러 지연 퇴행으로 일부가 옛 커널에 묶임, sched_ext 로 해결"
+  },
+  {
+   "n": 12,
+   "title": "Linux Plumbers Conference · Scaling Kernel Production Monitoring @ Meta (발표 자료)",
+   "url": "https://lpc.events/event/19/contributions/2203/attachments/1849/3952/Scaling%20Kernel%20Production%20Monitoring%20@%20Meta%20(1).pdf",
+   "kind": "reference",
+   "date": "2025",
+   "note": "새 커널 건강을 약 10개 지표로 판단, 플릿에 커널 메이저 약 4개가 동시에"
+  },
+  {
+   "n": 13,
+   "title": "Ubuntu · Kernel lifecycle and enablement stack",
+   "url": "https://ubuntu.com/kernel/lifecycle",
+   "kind": "reference",
+   "note": "LTS 의 GA·HWE 커널 줄기와 지원 기간"
+  },
+  {
+   "n": 14,
+   "title": "NVIDIA · Driver Installation Guide (데이터센터)",
+   "url": "https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/index.html",
+   "kind": "reference",
+   "note": "배포판별 설치, 우분투 22.04·24.04·26.04"
+  },
+  {
+   "n": 15,
+   "title": "NVIDIA · Driver Installation Guide — Optional Components",
+   "url": "https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/optional-components.html",
+   "kind": "reference",
+   "note": "570 부터 미리 빌드된 모듈과 DKMS 모듈 섞기 미지원"
+  },
+  {
+   "n": 16,
+   "title": "Ubuntu 문서 · NVIDIA driver packages",
+   "url": "https://ubuntu.com/desktop/docs/en/latest/how-to/graphics/nvidia-driver-packages/",
+   "kind": "reference",
+   "note": "DKMS 모듈은 캐노니컬 키로 서명되지 않아 Secure Boot 에서 직접 키 등록 필요"
+  },
+  {
+   "n": 17,
+   "title": "reproducible-builds.org · SOURCE_DATE_EPOCH",
+   "url": "https://reproducible-builds.org/docs/source-date-epoch/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Debian Policy Manual",
+   "url": "https://www.debian.org/doc/debian-policy/",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Canonical · MAAS (Metal as a Service)",
+   "url": "https://maas.io/",
+   "kind": "reference",
+   "note": "PXE 기반 베어메탈 프로비저닝"
+  },
+  {
+   "n": 20,
+   "title": "DMTF · Redfish",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "kind": "reference",
+   "note": "서버 관리(BMC) 표준 API"
+  },
+  {
+   "n": 21,
+   "title": "cloud-init 문서",
+   "url": "https://cloudinit.readthedocs.io/",
+   "kind": "reference",
+   "note": "첫 부팅 설정"
+  },
+  {
+   "n": 22,
+   "title": "Linux 커널 문서 · How to verify bugs and bisect regressions",
+   "url": "https://docs.kernel.org/admin-guide/verify-bugs-and-bisect-regressions.html",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Linux 커널 문서 · kdump",
+   "url": "https://docs.kernel.org/admin-guide/kdump/kdump.html",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Linux 커널 문서 · PCI Express Advanced Error Reporting",
+   "url": "https://docs.kernel.org/PCI/pcieaer-howto.html",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "NVIDIA · Xid Errors",
+   "url": "https://docs.nvidia.com/deploy/xid-errors/index.html",
+   "kind": "reference",
+   "note": "Xid 79 = GPU 가 버스에서 떨어짐"
+  },
+  {
+   "n": 26,
+   "title": "NVIDIA · DCGM User Guide",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Google SRE Workbook · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Google SRE Book · Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Linux 커널 문서 · Kernel module signing facility",
+   "url": "https://docs.kernel.org/admin-guide/module-signing.html",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "fwupd / LVFS",
+   "url": "https://fwupd.org/",
+   "kind": "reference",
+   "note": "리눅스 펌웨어 업데이트 도구와 배포 서비스"
+  },
+  {
+   "n": 32,
+   "title": "Linux 커널 문서 · Submitting patches",
+   "url": "https://docs.kernel.org/process/submitting-patches.html",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+   "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+   "kind": "news",
+   "date": "2023"
+  },
+  {
+   "n": 35,
+   "title": "OpenAI Status · 2024-12-11 장애 보고서",
+   "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up",
+   "kind": "company",
+   "date": "2024-12",
+   "note": "전 클러스터 동시 배포가 장애로, 후속 조치로 단계적 배포"
+  },
+  {
+   "n": 36,
+   "title": "OpenAI 채용 · Software Engineer, Cloud Infrastructure (San Francisco)",
+   "url": "https://openai.com/careers/software-engineer-cloud-infrastructure-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 회사 공고 — 같은 미국 복지 목록(비교용)"
+  },
+  {
+   "n": 37,
+   "title": "OpenStack Ironic 문서",
+   "url": "https://docs.openstack.org/ironic/latest/",
+   "kind": "reference",
+   "note": "베어메탈 프로비저닝 서비스"
+  },
+  {
+   "n": 38,
+   "title": "imbue-ai/cluster-health (GitHub)",
+   "url": "https://github.com/imbue-ai/cluster-health",
+   "kind": "reference",
+   "note": "호스트 검진·GPU 부하 시험·InfiniBand 번인"
+  }
+ ],
+ "caveat": "OpenAI 는 이 팀의 이미지 구성·커널 버전·도구 이름을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 조직 공고 둘, 2022년 슈퍼컴퓨팅 클러스터 팀 인터뷰(4년 전 이야기), 2021 쿠버네티스 글, 학습·네트워크 영상(같은 회사 다른 풀이에서 대본을 읽은 것)이고, 프로비저닝·고장 사례는 Imbue 의 공개 기록, 커널 이전은 Meta 의 공개 사례, 나머지는 우분투·NVIDIA·커널 공식 문서로 '보통 이런 것'을 보였습니다. 예시의 버전·숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "openai-minutiae",
+   "title": "Discovering the minutiae of backend systems",
+   "by": "OpenAI · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/discovering-the-minutiae-of-backend-systems/",
+   "why": "OpenAI 슈퍼컴퓨팅 클러스터 팀 엔지니어가 말하는 일 — 가장 느린 노드, 커널 한 줄 수정, 업체가 처음 보는 문제. 지원 전에 먼저 읽는다."
+  },
+  {
+   "id": "gpt45-pretraining",
+   "title": "Pre-Training GPT-4.5",
+   "by": "OpenAI · 2025",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=6nJZopACRuQ",
+   "why": "새 하드웨어 초기 고장률과 규모에서 드문 고장이 치명적이 되는 이야기 — 브링업·판정 줄의 회사 쪽 배경."
+  },
+  {
+   "id": "imbue-70b",
+   "title": "From bare metal to a 70B model: infrastructure set-up and scripts",
+   "by": "Imbue · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://imbue.com/blog/70b-infrastructure",
+   "why": "4,088장 H100 클러스터를 베어메탈부터 세운 기록 — 프로비저닝·부팅 실패·펌웨어·검진·디버깅이 이 공고의 업무 줄과 거의 한 대 한 대 맞는다."
+  },
+  {
+   "id": "imbue-cluster-health",
+   "title": "imbue-ai/cluster-health (GitHub)",
+   "by": "Imbue",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/imbue-ai/cluster-health",
+   "why": "호스트 검진·GPU 부하 시험·InfiniBand 번인 스크립트 — 진단 도구와 판정 시험을 만들 때 본보기로 읽는다."
+  },
+  {
+   "id": "how-linux-works",
+   "title": "How Linux Works, 3rd Edition",
+   "by": "Brian Ward · No Starch Press · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://nostarch.com/howlinuxworks3",
+   "why": "부팅·커널·장치·디스크·systemd·네트워크를 사용자 쪽에서 차례로. 호스트 스택 전체를 처음 한 장에 그리는 책."
+  },
+  {
+   "id": "kim-kernel-ko",
+   "title": "디버깅을 통해 배우는 리눅스 커널의 구조와 원리",
+   "by": "김동현(Austin Kim) · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ridibooks.com/books/1160000032",
+   "why": "ftrace 로 커널 함수 흐름을 따라가며 프로세스·인터럽트·메모리를 한국어로. 커널 갈래를 고를 사람과 '층을 넘는 디버깅' 요건에."
+  },
+  {
+   "id": "inflearn-kernel-debug",
+   "title": "리눅스 커널의 구조와 원리: 디버깅 - Basic [저자 직강 1부-2]",
+   "by": "김동현 · 인프런",
+   "kind": "course",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.inflearn.com/course/리눅스-커널-basic-2",
+   "why": "위 책 저자의 강의, 커널 v6.1 기준. 책보다 새 커널로 디버깅 도구를 손으로 익힌다."
+  },
+  {
+   "id": "ldd3",
+   "title": "Linux Device Drivers (3판)",
+   "by": "Jonathan Corbet · Alessandro Rubini · Greg Kroah-Hartman · O'Reilly · 2005",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://lwn.net/Kernel/LDD3/",
+   "why": "모듈·드라이버의 기본기. API 는 낡았지만 '커널·모듈·드라이버' 갈래의 뼈대."
+  },
+  {
+   "id": "bpf-perf-ko",
+   "title": "BPF 성능 분석 도구",
+   "by": "브렌던 그레그 · 이호연 옮김",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000003160869",
+   "why": "운영 중인 기계에서 커널·디스크·네트워크 동작을 bpftrace 로 들여다보기 — 재현이 어려운 고장을 볼 때."
+  },
+  {
+   "id": "sysperf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Pearson · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.pearson.com/en-us/subject-catalog/p/systems-performance/P200000000233/9780136821694",
+   "why": "USE 방법·지연 분석 — 진단 도구가 어떤 순서로 무엇을 보게 할지의 틀."
+  },
+  {
+   "id": "debian-policy",
+   "title": "Debian Policy Manual",
+   "by": "Debian 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.debian.org/doc/debian-policy/",
+   "why": ".deb 패키지 형식·의존성·설정 파일 규칙의 원문 — 패키지·저장소 흐름 업무."
+  },
+  {
+   "id": "repro-builds",
+   "title": "SOURCE_DATE_EPOCH · Reproducible Builds",
+   "by": "reproducible-builds.org",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://reproducible-builds.org/docs/source-date-epoch/",
+   "why": "빌드 결과에 시각이 섞이지 않게 하는 공통 약속 — 재현 가능한 이미지 빌드 업무."
+  },
+  {
+   "id": "nvidia-driver-guide",
+   "title": "NVIDIA Driver Installation Guide",
+   "by": "NVIDIA 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/index.html",
+   "why": "데이터센터 GPU 드라이버의 배포판별 설치·커널 모듈 방식 — 드라이버 통합·판정 줄."
+  },
+  {
+   "id": "maas",
+   "title": "MAAS (Metal as a Service)",
+   "by": "Canonical",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://maas.io/",
+   "why": "우분투 쪽 베어메탈 프로비저닝 도구 — PXE·이미지·첫 설정 흐름을 실제로 굴려 본다."
+  },
+  {
+   "id": "redfish",
+   "title": "DMTF Redfish",
+   "by": "DMTF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "why": "BMC 를 다루는 표준 REST API — 전원·부팅 순서·펌웨어 목록을 코드로."
+  },
+  {
+   "id": "kernel-bisect",
+   "title": "How to verify bugs and bisect regressions",
+   "by": "Linux 커널 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.kernel.org/admin-guide/verify-bugs-and-bisect-regressions.html",
+   "why": "어느 커널 버전에서 깨졌는지 반씩 잘라 찾는 절차 — 판정·디버깅 줄."
+  },
+  {
+   "id": "dcgm",
+   "title": "DCGM User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "why": "GPU 상태 지표와 진단 시험 — 검진·판정 도구에 붙일 GPU 쪽 재료."
+  },
+  {
+   "id": "sre-canary",
+   "title": "Canarying Releases",
+   "by": "Google SRE Workbook 16장",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "why": "일부에만 먼저 내보내고 지표로 계속 여부를 정하는 법 — 카나리·단계 배포 줄."
+  },
+  {
+   "id": "sre-toil",
+   "title": "Eliminating Toil",
+   "by": "Google SRE Book 5장",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "why": "손으로 되풀이하는 운영 일을 어떻게 정의하고 줄이나 — '한 대씩 손대는 일을 없앤다' 줄."
+  },
+  {
+   "id": "sre-postmortem",
+   "title": "Postmortem Culture: Learning from Failure",
+   "by": "Google SRE Book 15장",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "why": "찾은 고장을 글로 남기고 재발을 막는 틀."
+  },
+  {
+   "id": "kernel-patches",
+   "title": "Submitting patches",
+   "by": "Linux 커널 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.kernel.org/process/submitting-patches.html",
+   "why": "커널에 받아들여지는 패치를 만드는 규칙 — 오픈소스 기여 우대사항."
+  },
+  {
+   "id": "cs153-gigawatt",
+   "title": "CS153 5강 — 기가와트당 가치를 전달하는 규율",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/lectures/VeTqsCpcDgg",
+   "why": "AI 데이터센터에서 신뢰성·시스템 균형이 왜 돈 문제인지 — GPU 인프라 우대 줄의 큰 그림."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 팀이 푸는 문제 감 잡기",
+   "time": "1주",
+   "goal": "GPU 클러스터에서 호스트 소프트웨어가 왜 학습 속도를 좌우하는지 예를 들어 설명할 수 있다.",
+   "resources": [
+    "openai-minutiae",
+    "gpt45-pretraining",
+    "imbue-70b"
+   ],
+   "task": "Imbue 글의 고장 사례를 층(펌웨어·부팅·디스크·커널·드라이버·작업)별 표로 다시 정리하고, 칸마다 '어떤 검진이 이걸 미리 잡았을까'를 한 줄씩 적는다."
+  },
+  {
+   "title": "리눅스 바닥 — 부팅부터 드라이버까지",
+   "time": "3~4주",
+   "goal": "커널을 직접 빌드해 부팅하고, 모듈을 넣고, 패닉을 떠서 읽을 수 있다.",
+   "resources": [
+    "how-linux-works",
+    "kim-kernel-ko",
+    "inflearn-kernel-debug",
+    "ldd3"
+   ],
+   "task": "VM 에 커널을 설정만 바꿔 빌드해 부팅하고, 작은 모듈 하나를 만들어 넣고 빼며 dmesg 를 본다. kdump 를 켜고 일부러 패닉을 낸 뒤 덤프에서 원인 함수를 찾는다."
+  },
+  {
+   "title": "이미지와 패키지",
+   "time": "2~3주",
+   "goal": "재현 가능한 OS 이미지와 회사 apt 저장소를 만들 수 있다.",
+   "resources": [
+    "debian-policy",
+    "repro-builds",
+    "nvidia-driver-guide"
+   ],
+   "task": "설정 파일을 담은 .deb 하나를 만들어 로컬 apt 저장소에 올리고, 그 패키지가 들어간 우분투 이미지를 두 번 구워 해시가 같은지 확인한다. 다르면 무엇이 달라졌는지 찾아 고정한다."
+  },
+  {
+   "title": "프로비저닝과 단계 배포",
+   "time": "2~3주",
+   "goal": "사람 손 없이 기계를 깔고, 새 커널을 카나리→전체로 내보내고 되돌릴 수 있다.",
+   "resources": [
+    "maas",
+    "redfish",
+    "sre-canary",
+    "sre-toil"
+   ],
+   "task": "VM 세 대를 PXE 로 자동 설치하고 cloud-init 으로 이름·디스크를 설정한다. 기준 버전 묶음과 다른 기계를 찾는 검사기를 쓰고, 새 커널을 한 대 → 세 대로 내보내다 검진 실패면 이전 커널로 돌아오는 스크립트를 만든다."
+  },
+  {
+   "title": "고장 읽기 (계속)",
+   "time": "계속",
+   "goal": "층을 넘는 고장을 증거로 좁히고 검진·시험으로 바꿀 수 있다.",
+   "resources": [
+    "kernel-bisect",
+    "bpf-perf-ko",
+    "dcgm",
+    "imbue-cluster-health",
+    "kernel-patches"
+   ],
+   "task": "두 커널 버전 사이에서 일부러 넣은 동작 차이를 bisect 로 찾아 본다. cluster-health 의 검진 하나를 읽고, 내 VM 에 맞게 '예/아니오' 검진 스크립트로 다시 써 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $230K ~ $490K + 주식**이 적혀 있다 — 같은 Supercomputing 조직의 Compute Foundations 공고($255K~$490K)와 상한이 같다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $230,000",
+    "amount": 33580,
+    "basis": "공고 · 2026년",
+    "note": "Ashby 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $490,000",
+    "amount": 71540,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 범위 상한. 주식은 금액 없이 '제공'으로만 적었다 [1][2]"
+   },
+   {
+    "label": "같은 조직 Compute Foundations 공고",
+    "value": "연 $255,000 ~ $490,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Supercomputing 조직의 수명 주기 컨트롤러 개발 공고 [3]"
+   },
+   {
+    "label": "같은 Scaling 조직 Hardware Health 공고",
+    "value": "연 $250,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "건강 검진·자동 복구 공고, 7년 이상 경력 요구 [4]"
+   }
+  ],
+  "how": "공고 범위는 미국 근무 기준의 기본급이고, 채용 페이지는 지역·지식·기술·경험에 따라 달라지며 주식과 성과 보너스(대상자)가 따로 있다고 적었다 [2]. 범위가 넓은 것은 여러 등급(경력)을 한 공고로 뽑기 때문으로 읽힌다 {추론}. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "본인·가족 의료·치과·안과 보험, 회사가 건강저축계좌(HSA)에 돈을 넣어 줌, 정신 건강·웰니스 지원"
+   },
+   {
+    "name": "세전 계좌",
+    "detail": "의료 FSA·부양가족 돌봄 FSA, 통근(주차·대중교통) 계좌"
+   },
+   {
+    "name": "퇴직",
+    "detail": "401(k) 회사 매칭"
+   },
+   {
+    "name": "출산·육아 휴가",
+    "detail": "출산한 부모 최대 24주, 그 밖의 부모 최대 20주 유급 — 의료·간병 휴가 최대 8주 유급"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(exempt)은 자율 휴가(비exempt 는 연 15일까지), 유급 공휴일 13일 이상과 회사 전체 휴무 몇 차례, 유급 병가(30시간 근무당 1시간 이상)"
+   },
+   {
+    "name": "보험",
+    "detail": "회사가 내는 기본 생명·장애 보험"
+   },
+   {
+    "name": "성장",
+    "detail": "연간 학습·성장 지원금(금액은 적혀 있지 않음)"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실 매일 식사와 배달 식사 지원금(대상자)"
+   },
+   {
+    "name": "이주",
+    "detail": "대상 직원에게 이주 지원"
+   },
+   {
+    "name": "그 밖",
+    "detail": "기부 매칭·웰니스 지원금 같은 과세 복지가 더 있을 수 있음"
+   }
+  ],
+  "note": "이 공고의 OpenAI 채용 페이지(2026-12)에 적힌 미국 직원 복지 목록이다 [2]. 같은 회사 다른 미국 공고에도 같은 목록이 있다 [36]. 세부는 채용 과정에서 안내한다고 적었다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고의 근무지는 샌프란시스코 한 곳이다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥을 빌렸다는 보도의 주소이고 [34], 이 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+ }
+}
