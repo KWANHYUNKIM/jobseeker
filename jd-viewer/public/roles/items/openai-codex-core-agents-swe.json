@@ -1,0 +1,998 @@
+{
+  "id": "openai-codex-core-agents-swe",
+  "company": "OpenAI",
+  "role": "Software Engineer, Codex Core Agents",
+  "team": "Codex Core Agents (Codex - Engineering)",
+  "jobs": [
+    "ats-ashby:OpenAI:7ade7a12-845c-4e3a-af23-c028420bd181"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "Codex(코딩 에이전트)가 **모델 바깥에서 실제로 일하게 하는 기반**을 만듭니다 — 명령을 가둬 돌리는 실행 환경(샌드박스), 여러 단계 작업의 순서 관리(오케스트레이션), 긴 작업의 상태·기억, 그리고 운영 함대의 토큰·지연·비용·용량입니다.[1]",
+    "env": "하네스(harness — 모델의 답을 읽고 도구를 실행해 결과를 되돌려 주는 틀)는 Rust 로 쓰인 오픈소스(Apache-2.0)이고, CLI·IDE·데스크톱·웹이 App Server 라는 같은 루프를 나눠 씁니다.[11][4] 로컬은 OS 샌드박스, 클라우드 작업은 작업마다 따로 띄운 컨테이너에서 돕니다.[6][17][18]",
+    "oneline": "같은 팀의 'AI Systems Engineer' 공고가 평가·실험 쪽이라면, 이 공고는 **인프라 쪽** — 에이전트가 안전하게, 싸게, 오래 돌게 하는 시스템을 만드는 자리입니다.[1][28]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design and build execution environments for AI agents, including sandboxing, isolation, and reproducibility.",
+      "short": "에이전트가 명령을 돌리는 공간을 만든다 — 밖을 못 건드리게 가두고, 같은 조건을 언제든 다시 띄울 수 있게.",
+      "why": "공고가 샌드박스 실행을 이 자리의 첫 일로 적었습니다.[1] Codex 는 로컬에서는 사람 컴퓨터의 셸을, 클라우드에서는 작업마다 띄운 컨테이너를 쓰는데, 두 곳 모두 '에이전트가 실제 명령을 돌려도 사고가 안 나게' 하는 장치가 필요합니다.[6][17]",
+      "actually": {
+        "intro": "회사가 공개한 실행 환경은 두 갈래입니다.",
+        "items": [
+          "**로컬 — OS 샌드박스** — macOS 는 Seatbelt, Linux 는 bubblewrap(네임스페이스로 파일·네트워크를 떼어 내는 도구) + seccomp(시스템 호출 거르개). Docker·VM 대신 OS 기능을 고른 이유로 macOS 에서만 도는 빌드 도구를 들었다.[6][25]",
+          "**기본 범위** — 작업 폴더만 쓰기, `.git`·`.codex` 는 읽기만, 네트워크는 끔. 바깥 연결은 샌드박스 밖 프록시가 허용된 호스트만 통과시킨다.[6]",
+          "**클라우드 — 작업마다 컨테이너** — 저장소를 미리 넣은 격리 환경에서 작업 하나가 보통 1~30분 돈다.[17]",
+          "**재현성** — 클라우드는 `universal` 기본 이미지 위에 setup 스크립트로 의존성을 깔고, 컨테이너 상태를 최대 12시간 캐시한다. setup·유지 스크립트·환경 변수·비밀 값 중 하나라도 바뀌면 캐시를 버린다.[18][30]",
+          "**비밀 값 분리** — 비밀 값(secret)은 setup 단계에서만 보이고 에이전트 단계 전에 지운다. 인터넷도 setup 에선 열고 에이전트 단계에선 기본으로 끈다.[18]",
+          "**가상 머신 쪽 선택지** — 커널까지 따로 두는 microVM(예: Firecracker)은 격리가 더 강하지만 무겁다. 어떤 층을 쓸지가 설계의 저울질이다.[26] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "환경을 '열쇠'로 만들어 재사용하기 (흉내, 직접 돌림)",
+          "body": "이미지·setup 스크립트·환경 변수를 묶어 해시를 만들면, 같은 조건은 캐시를 재사용하고 하나라도 바뀌면 새로 만든다 — 클라우드 문서가 적은 무효화 규칙을 줄여 옮긴 것이다.",
+          "lang": "python",
+          "code": "import hashlib, json\ndef env_key(image, setup, env):\n    return hashlib.sha256(json.dumps([image, setup, sorted(env.items())]).encode()).hexdigest()[:8]\ncache = {}\ndef get_container(image, setup, env):\n    k = env_key(image, setup, env)\n    if k in cache: return f\"{k} 재사용(설치 생략)\"\n    cache[k] = True; return f\"{k} 새로 만듦(setup 실행)\"\nbase = (\"universal@sha256:ab12\", \"pip install -r requirements.txt\", {\"PYTHON\": \"3.12\"})\nprint(\"작업 1:\", get_container(*base))\nprint(\"작업 2:\", get_container(*base))\nprint(\"setup 바꿈:\", get_container(base[0], \"pip install -r requirements.txt && npm ci\", base[2]))\nprint(\"변수 바꿈:\", get_container(base[0], base[1], {\"PYTHON\": \"3.13\"}))\n# 출력:\n# 작업 1: 9a45778a 새로 만듦(setup 실행)\n# 작업 2: 9a45778a 재사용(설치 생략)\n# setup 바꿈: d2e41b1a 새로 만듦(setup 실행)\n# 변수 바꿈: 6a97079d 새로 만듦(setup 실행)"
+        }
+      ],
+      "how_far": "커널을 새로 짜는 일이 아니라 OS·컨테이너가 주는 장치를 조합하고 그 틈을 아는 일입니다 — 회사 글도 읽기를 넓게 연 대가를 스스로 적었습니다.[6] 최소선은 **bubblewrap 이나 Docker 로 '한 폴더만 쓰기·네트워크 차단' 환경을 띄워 막힘을 확인하고, 같은 환경을 이미지 해시로 다시 띄워 본 것**입니다 {추론}.",
+      "refs": [6, 17, 18, 25, 26, 30],
+      "study": ["codex-sandbox", "codex-cloud-env", "bubblewrap", "ostep"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop systems for agent orchestration across multi-step, tool-using workflows.",
+      "short": "도구를 여러 번 쓰는 여러 단계 작업을 순서대로·나란히 돌리고, 멈추거나 실패하면 이어 가게 관리한다.",
+      "why": "Codex 의 한 턴은 모델 호출과 도구 실행이 수십 번 오가는 묶음이고, 사용자 승인이 필요하면 턴을 멈추고 기다립니다.[3][4] 데스크톱 앱이 여러 에이전트를 나란히 돌리면서 이 관리를 App Server 로 따로 떼어 냈다고 회사가 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "**단위** — 항목(item: 메시지·명령 실행·파일 변경·승인 요청)·턴·스레드(대화 한 줄기) 세 겹으로 일을 센다.[4]",
+          "**멈춤과 재개** — 승인이 필요한 명령에서 턴을 세우고 클라이언트 답이 오면 이어 간다.[4]",
+          "**나란히** — 같은 저장소에서 여러 작업을 동시에 돌린다. 같은 회사의 다른 팀 글은 Codex 로 늘어난 동시 작업이 사내 Git 서버의 부하까지 바꿨다고 적었다.[21]",
+          "**의존과 재시도** — 설치 → 수정 → 테스트·린트(나란히) → PR 처럼 앞 단계가 끝나야 다음이 돈다. 일시 오류는 다시 시도하고, 계속 실패하면 멈춘다(아래 예) {추론}.",
+          "**외부에 내주기** — SDK 로 스레드를 만들고 id 로 다시 이어 가거나 갈라 낼 수 있다 — 오케스트레이션의 바깥 손잡이다.[20]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "단계 의존 + 재시도 (가상 작업, 직접 돌림)",
+          "body": "앞 단계가 끝난 것만 돌리고, install 의 일시 실패는 한 번 더 시도한다. test 와 lint 는 서로 기다리지 않는다.",
+          "lang": "python",
+          "code": "steps = {\"clone\": [], \"install\": [\"clone\"], \"edit\": [\"install\"],\n         \"test\": [\"edit\"], \"lint\": [\"edit\"], \"pr\": [\"test\", \"lint\"]}\nflaky = {\"install\": 1}   # 첫 시도는 네트워크 오류로 실패한다고 가정\ndone, log = set(), []\ndef run(step):\n    for attempt in range(1, 4):\n        if flaky.get(step, 0) >= attempt:\n            log.append(f\"{step} 시도{attempt} 실패 -> 다시\"); continue\n        log.append(f\"{step} 완료(시도{attempt})\"); return True\n    return False\nwhile len(done) < len(steps):\n    ready = [s for s, deps in steps.items() if s not in done and all(d in done for d in deps)]\n    log.append(\"이번에 돌릴 것: \" + \", \".join(ready))\n    for s in ready:\n        if run(s): done.add(s)\nprint(\"\\n\".join(log))\n# 출력(앞부분):\n# 이번에 돌릴 것: clone\n# clone 완료(시도1)\n# 이번에 돌릴 것: install\n# install 시도1 실패 -> 다시\n# install 완료(시도2)\n# ...\n# 이번에 돌릴 것: test, lint\n# 이번에 돌릴 것: pr"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "Codex 작업 하나가 지나는 길 (회사 글 기준)",
+          "steps": [
+            "요청 · CLI·IDE·웹·SDK 가 스레드를 열거나 잇는다",
+            "환경 준비 · 로컬 샌드박스 또는 클라우드 컨테이너",
+            "루프 · 모델 호출 → 도구 실행 → 결과 붙이기",
+            "승인 대기 · 경계를 넘는 명령이면 멈추고 묻는다",
+            "검증 · 테스트·린트 출력을 근거로 남긴다",
+            "결과 · 변경 내역·로그와 함께 돌려준다"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "워크플로 엔진을 처음부터 짤 일은 드물고, **에이전트 특유의 상태 — 멈춤·승인·재개·갈라짐**을 다루는 것이 핵심입니다 {추론}. 최소선은 **여러 단계 작업을 상태 기계로 짜서, 중간에 프로세스를 죽였다 살려도 이어 가게 만들어 본 것**입니다 {추론}.",
+      "refs": [3, 4, 20, 21],
+      "study": ["codex-app-server", "codex-loop", "ddia"]
+    },
+    {
+      "section": "task",
+      "quote": "Build infrastructure for running, testing, and debugging code generated by models.",
+      "short": "모델이 쓴 코드를 실제로 돌리고 테스트해, 맞는지 틀린지·왜 틀렸는지 증거를 남기는 기반을 만든다.",
+      "why": "Codex 는 작업을 끝내면 터미널 로그와 테스트 출력을 근거로 붙여, 사람이 단계마다 따라가 확인할 수 있게 합니다.[17] 모델이 '고쳤다'고 말하는 것과 테스트가 실제로 통과한 것은 다르다는 점은 평가 쪽 공개 글도 강조합니다.[12]",
+      "actually": {
+        "items": [
+          "**실행** — 테스트 하네스·린터·타입 검사기를 에이전트가 직접 돌린다. 어떤 명령을 쓸지는 저장소의 AGENTS.md 가 알려 준다.[17][3]",
+          "**제한** — 무한 루프·과한 메모리를 막으려면 시간·자원 한도를 걸고, 넘으면 죽이고 그 사실을 기록한다(아래 예) {추론}.",
+          "**결과를 증거로** — 종료 코드와 마지막 출력을 그대로 남겨 사람이 다시 볼 수 있게 한다.[17]",
+          "**깨끗한 시작** — 앞 시도가 남긴 파일·캐시는 다음 시도의 결과를 흐린다 — 시도마다 새 환경에서 시작한다.[12]",
+          "**사내 CI 와의 연결** — 같은 회사는 Codex 저장소에 Cargo 옆으로 Bazel 빌드를 붙이고 잠금 파일을 CI 에서 검사한다.[22]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "모델이 쓴 코드를 격리해 돌리기 (직접 돌림)",
+          "body": "임시 폴더·격리 모드 파이썬·시간 한도 2초. 맞은 코드, 틀린 코드, 끝나지 않는 코드를 세 가지 결과로 가른다.",
+          "lang": "python",
+          "code": "import subprocess, sys, tempfile, os\ndef run_generated(code, timeout=2):\n    with tempfile.TemporaryDirectory() as d:\n        p = os.path.join(d, \"gen.py\"); open(p, \"w\").write(code)\n        try:\n            r = subprocess.run([sys.executable, \"-I\", p], cwd=d, capture_output=True, text=True, timeout=timeout)\n            tail = (r.stdout + r.stderr).strip().splitlines()[-1:]\n            return (\"통과\" if r.returncode == 0 else f\"실패(exit {r.returncode})\"), tail\n        except subprocess.TimeoutExpired:\n            return \"시간 초과\", [f\"{timeout}초 넘게 돎 - 강제 종료\"]\ncases = {\n  \"정상\": \"def add(a,b): return a+b\\nassert add(2,3)==5\\nprint('ok')\",\n  \"틀린 답\": \"def add(a,b): return a-b\\nassert add(2,3)==5, 'add(2,3) != 5'\",\n  \"무한 루프\": \"while True: pass\",\n}\nfor name, code in cases.items():\n    status, tail = run_generated(code)\n    print(f\"{name:6} -> {status} | {tail[0] if tail else ''}\")\n# 출력:\n# 정상     -> 통과 | ok\n# 틀린 답   -> 실패(exit 1) | AssertionError: add(2,3) != 5\n# 무한 루프  -> 시간 초과 | 2초 넘게 돎 - 강제 종료"
+        }
+      ],
+      "how_far": "이 예는 시간만 막고 파일·네트워크는 막지 않습니다 — 실제로는 첫 줄의 샌드박스 안에서 돌려야 합니다 {추론}. 최소선은 **남이 쓴 코드를 컨테이너에서 시간·메모리 한도를 걸어 돌리고, 결과(통과·실패·시간 초과·자원 초과)를 구분해 기록하는 작은 채점기**를 만들어 본 것입니다 {추론}.",
+      "refs": [3, 12, 17, 22],
+      "study": ["anthropic-evals", "swe-bench", "codex-cloud-env"]
+    },
+    {
+      "section": "task",
+      "quote": "Create state and memory systems that allow agents to persist context across long-running tasks.",
+      "short": "몇 시간짜리 작업에서도 맥락을 잃지 않게 — 대화 기록을 저장·압축하고, 작업 사이에 남길 기억을 만든다.",
+      "why": "같은 회사 팀은 에이전트 한 번 실행이 6시간 넘게 일한 경우를 적었습니다.[5] 모델이 한 번에 볼 수 있는 양(컨텍스트 창)은 한정돼 있어서, Codex 는 기록이 넘치기 전에 압축(compaction)합니다.[3]",
+      "actually": {
+        "items": [
+          "**한 작업 안의 상태** — 스레드 기록을 저장해 다시 열기·갈라 내기·보관을 한다. SDK 도 스레드 id 로 이어 가기를 지원한다.[4][20]",
+          "**압축** — 지금은 Responses API 의 압축 엔드포인트가 앞선 기록을 암호화된 요약 항목으로 바꿔 돌려준다.[3]",
+          "**작업 사이의 기억** — Codex 에는 지난 대화에서 쓸 만한 맥락을 뽑아 로컬 파일(`~/.codex` 아래)로 남기는 '메모리' 기능이 있다. 기본은 꺼져 있고, 짧은·진행 중 세션은 건너뛰며, 비밀 값은 지운다.[19]",
+          "**사람이 써 둔 기억** — 저장소의 AGENTS.md 가 테스트 명령·규칙을 알려 주는 오래가는 맥락이다. 하네스는 기본 32KiB 까지 읽는다.[3][17]",
+          "**캐시와의 충돌** — 앞부분을 고치면 프롬프트 캐시가 빗나가므로, 기록은 뒤에 덧붙이는 쪽으로 설계한다.[3]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "넘치기 전에 압축하기 (가상 토큰 수, 직접 돌림)",
+          "body": "한도 60 토큰. 첫 요청과 최근 두 항목은 그대로 두고 가운데를 요약 하나로 바꾼다. 다음 작업에도 쓸 사실은 따로 '기억'으로 남긴다.",
+          "lang": "python",
+          "code": "BUDGET = 60  # 가상의 컨텍스트 한도(토큰)\nhistory = [(\"user\", 20, \"로그인 버그 고쳐 줘\")] + [(\"tool\", 12, f\"테스트 출력 {i}\") for i in range(1, 6)]\nmemory = {\"테스트 명령\": \"pytest -q\", \"주의\": \"auth.py 는 건드리지 말 것\"}\ndef tokens(h): return sum(t for _, t, _ in h)\nprint(\"압축 전:\", tokens(history), \"토큰,\", len(history), \"항목\")\nif tokens(history) > BUDGET:\n    keep = history[-2:]\n    summary = (\"summary\", 8, f\"앞선 {len(history)-2}개 항목 요약\")\n    history = [history[0], summary] + keep\nprint(\"압축 후:\", tokens(history), \"토큰,\", [h[2] for h in history])\nprint(\"다음 작업에 넘길 기억:\", memory)\n# 출력:\n# 압축 전: 80 토큰, 6 항목\n# 압축 후: 52 토큰, ['로그인 버그 고쳐 줘', '앞선 4개 항목 요약', '테스트 출력 4', '테스트 출력 5']\n# 다음 작업에 넘길 기억: {'테스트 명령': 'pytest -q', '주의': 'auth.py 는 건드리지 말 것'}"
+        }
+      ],
+      "how_far": "어려운 곳은 '무엇을 버려도 되나'입니다 — 요약에서 빠진 한 줄 때문에 에이전트가 같은 실수를 되풀이할 수 있습니다 {추론}. 최소선은 **자기 에이전트에 기록 저장·재개와 압축을 넣고, 압축 전후로 같은 과제의 성공률이 떨어지지 않는지 재 본 것**입니다 {추론}.",
+      "refs": [3, 4, 5, 17, 19, 20],
+      "study": ["codex-loop", "codex-memories", "ddia"]
+    },
+    {
+      "section": "task",
+      "quote": "Optimize tokens, latency, reliability, and cost across Codex’s production fleet.",
+      "short": "운영 중인 모든 Codex 작업에서 토큰 수·응답 시간·안정성·비용을 줄이고 올린다.",
+      "why": "팀 소개가 토큰·지연·안정성·비용·용량을 '운영 성능의 울타리'라고 부르며 이 팀 몫으로 적었습니다.[1] 회사는 WebSocket 으로 연결을 유지하고 앞 응답 상태를 메모리에 두어, API 로 도는 에이전트 루프를 끝에서 끝까지 약 40% 빠르게 했다고 공개했습니다.[10]",
+      "actually": {
+        "items": [
+          "**시간 나눠 재기** — 한 턴을 API 처리·모델 추론·클라이언트(도구 실행·조립)로 나눠, 가장 큰 구간부터 줄인다.[10]",
+          "**프롬프트 캐시** — 앞부분이 같으면 다시 계산하지 않는다. 도구 목록 순서·모델·샌드박스 설정이 중간에 바뀌면 캐시가 빗나간다.[3]",
+          "**토큰 줄이기** — 도구 출력을 다 넣지 않고 자르기, 압축으로 기록 줄이기.[3]",
+          "**안정성** — 재시도·시간 초과, 실패를 층별로 나눠 세기.[12]",
+          "**관찰** — 클라이언트는 OpenTelemetry 로 API 요청·도구 결과 사건과 소요 시간을 내보낼 수 있다.[9][32]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "캐시가 맞을 때와 안 맞을 때의 비용 (가상 단가, 직접 돌림)",
+          "body": "30턴짜리 작업, 고정 앞부분 2만 토큰, 턴마다 기록 3천 토큰 증가. 단가는 설명용 가상 값이다 — 실제 요금표가 아니다.",
+          "lang": "python",
+          "code": "IN, CACHED, OUT = 1.00, 0.10, 8.00   # 100만 토큰당 $ (가상)\nturns, prefix, grow, out = 30, 20_000, 3_000, 400\ndef cost(hit):\n    total = 0.0\n    for t in range(turns):\n        ctx = prefix + grow * t\n        cached = (prefix + grow * (t - 1)) if (hit and t > 0) else 0\n        total += ((ctx - cached) * IN + cached * CACHED + out * OUT) / 1e6\n    return total\na, b = cost(False), cost(True)\nprint(f\"캐시 없음  ${a:.3f}\")\nprint(f\"캐시 적중  ${b:.3f}  ({1 - b/a:.0%} 절약)\")\n# 출력:\n# 캐시 없음  $2.001\n# 캐시 적중  $0.383  (81% 절약)"
+        }
+      ],
+      "how_far": "넷은 서로 당깁니다 — 토큰을 아끼려 기록을 세게 자르면 해결률이 떨어질 수 있습니다 {추론}. 최소선은 **에이전트 한 턴을 구간별로 재고, 캐시 적중률·토큰 수·지연을 바꾸기 전후 숫자로 보여 줄 수 있는 것**입니다 {추론}.",
+      "refs": [1, 3, 9, 10, 12, 32],
+      "study": ["codex-loop", "otel-traces", "systems-perf"]
+    },
+    {
+      "section": "task",
+      "quote": "Support model rollouts, capacity planning, and the core tradeoffs between quality, speed, and economics to manage a fleet of frontier agents at scale.",
+      "short": "새 모델을 조금씩 내보내며 지표를 보고, 필요한 계산 자원을 미리 세며, 품질·속도·비용 사이에서 고른다.",
+      "why": "공고 소개가 이 자리를 샌드박스·오케스트레이션과 함께 '모델 출시'까지 설계·운영하는 자리라고 적었습니다.[1] 회사는 계산 자원이 사업의 가장 큰 제약이라 데이터센터를 몇 GW 단위로 늘리고 있다고 밝혔습니다 — 에이전트 한 작업이 오래 돌수록 그 자원을 더 붙잡습니다.[27] {추론}",
+      "actually": {
+        "items": [
+          "**단계적 출시(카나리)** — 새 모델·새 하네스를 일부 사용자에게만 내보내 지표를 기존 판과 견주고, 나쁘면 되돌린다.[23]",
+          "**견줄 지표** — 해결률(품질)·지연(속도)·턴당 토큰(비용). 셋이 같이 좋아지는 일은 드물다(아래 예) {추론}.",
+          "**용량 계산** — 자연 증가와 출시 같은 큰 사건의 수요를 따로 예측하고 여유분을 둔다.[24]",
+          "**리틀의 법칙** — 동시에 도는 작업 수 = 도착률 × 작업 하나의 평균 시간. 모델이 더 오래 생각하면 같은 사용자 수에도 동시 작업이 는다 {추론}.",
+          "**경제성** — 더 똑똑하지만 비싼 모델을 기본값으로 할지, 작업 종류마다 다른 모델을 쓸지 고른다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "카나리 지표와 용량 (가상 수치, 직접 돌림)",
+          "body": "새 모델이 해결률은 올리지만 작업이 34% 길어지면, 같은 사용자 수에도 동시에 붙잡는 세션이 그만큼 는다.",
+          "lang": "python",
+          "code": "import math\n# 리틀의 법칙: 동시에 도는 작업 수 = 분당 도착 수 x 작업 하나의 평균 시간(분)\narrivals_per_min, avg_minutes = 1200, 12        # 가상 수치\nconcurrent = arrivals_per_min * avg_minutes\nper_worker = 40                                   # 작업자 하나가 동시에 맡는 세션(가상)\nneed = math.ceil(concurrent * 1.3 / per_worker)   # 30% 여유\nprint(f\"동시 세션 약 {concurrent:,}개 -> 작업자 {need}대 (여유 30%)\")\nold = {\"해결률\": 0.62, \"p50지연s\": 41, \"턴당토큰\": 18_000}\nnew = {\"해결률\": 0.66, \"p50지연s\": 55, \"턴당토큰\": 21_500}\nfor k in old:\n    print(f\"{k:6} {old[k]} -> {new[k]} ({(new[k]-old[k])/old[k]:+.0%})\")\nprint(\"작업 시간이 34% 길어지면 동시 세션도\", f\"{concurrent*55/41:,.0f}개로 는다\")\n# 출력:\n# 동시 세션 약 14,400개 -> 작업자 468대 (여유 30%)\n# 해결률    0.62 -> 0.66 (+6%)\n# p50지연s 41 -> 55 (+34%)\n# 턴당토큰   18000 -> 21500 (+19%)\n# 작업 시간이 34% 길어지면 동시 세션도 19,317개로 는다"
+        }
+      ],
+      "how_far": "공고는 'Support'라고 적었습니다 — 출시 결정은 연구·제품과 함께 하고, 이 자리는 **그 결정을 숫자로 받쳐 주고 안전하게 내보내는 장치**를 맡습니다.[1] {추론} 최소선은 **기능 플래그로 일부 트래픽에만 새 판을 내보내고, 지표 비교로 되돌린 경험**과 간단한 용량 계산을 말할 수 있는 것입니다 {추론}.",
+      "refs": [1, 23, 24, 27],
+      "study": ["sre-book-ko", "sre-canary"]
+    },
+    {
+      "section": "task",
+      "quote": "Build shared platform capabilities that unblock product teams, partner teams, and open source Codex.",
+      "short": "제품팀·파트너·오픈소스 사용자가 Codex 위에 기능을 지을 수 있게 공용 부품(API·SDK·프로토콜)을 만든다.",
+      "why": "App Server 는 처음엔 VS Code 확장에 하네스를 다시 쓰려고 만든 비공식 프로토콜이었는데, JetBrains·Xcode·데스크톱 앱의 요구로 하위 호환을 지키는 플랫폼이 됐다고 회사가 적었습니다.[4] 하네스 저장소는 Apache-2.0 공개입니다.[11]",
+      "actually": {
+        "items": [
+          "**프로토콜** — JSON-RPC 위에 item·turn·thread 사건을 흘려보낸다.[4]",
+          "**언어별 클라이언트** — 스키마에서 Go·Python·TypeScript·Swift·Kotlin 연결을 만든다.[4]",
+          "**SDK** — 프로그램에서 스레드를 열고·이어 가고·갈라 낼 수 있다.[20]",
+          "**하위 호환** — 클라이언트는 그대로 두고 서버만 새로 올려도 돌게 한다.[4]",
+          "**파트너** — 공용 API 개선(WebSocket 모드)은 다른 코딩 에이전트 회사들도 쓰게 됐다.[10]"
+        ]
+      },
+      "how_far": "한 번 내보낸 API 모양은 쉽게 못 바꿉니다 {추론}. 최소선은 **다른 사람이 쓰는 라이브러리·API 를 버전을 올려 가며 하위 호환을 지켜 본 경험**입니다 {추론}.",
+      "refs": [4, 10, 11, 20],
+      "study": ["codex-app-server", "codex-repo"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You Might Be a Good Fit If You Have strong experience in distributed systems or infrastructure engineering.",
+      "short": "분산 시스템이나 인프라 엔지니어링을 운영 환경에서 깊게 해 본 경력.",
+      "why": "이 자리의 일 — 작업마다 환경 띄우기, 수많은 에이전트를 나란히 돌리기, 상태 저장, 용량 — 이 모두 분산 시스템 문제입니다.[1] 공고 소개도 이 자리를 '분산 시스템·개발자 도구·AI 의 교차점'이라고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**상태를 여러 기계에** — 스레드 기록을 어디에 두고, 기계가 죽으면 어떻게 이어 가나 {추론}.",
+          "**부하가 몰릴 때** — 같은 회사 Git 백엔드 글은 에이전트 작업이 늘자 서비스 신뢰도가 90% 아래로 떨어져 새 시스템을 10주 만에 올린 일을 적었다.[21]",
+          "**용량** — 수요 예측과 여유분.[24]"
+        ]
+      },
+      "level": {
+        "basic": "큐·캐시·DB 복제 같은 기본 부품을 이해하고 장애를 겪어 봤다",
+        "work": "여러 서비스에 걸친 상태·재시도·멱등성(같은 요청을 두 번 받아도 결과가 같게)을 설계한다",
+        "team": "수많은 장시간 에이전트 세션의 상태·용량을 한 함대로 운영한다 {추론}"
+      },
+      "how_far": "연차는 적혀 있지 않지만 기본급 하한이 $230K 이고 'strong experience'라고 적어 신입 자리는 아닙니다.[1] {추론}",
+      "refs": [1, 21, 24],
+      "study": ["ddia", "sre-book-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have built systems involving containers, sandboxing, or virtualization.",
+      "short": "컨테이너·샌드박스·가상화가 들어간 시스템을 직접 만들어 봤다.",
+      "why": "업무 첫 줄이 그대로 이것입니다 — 로컬은 OS 샌드박스, 클라우드는 컨테이너에서 에이전트가 돕니다.[6][18]",
+      "actually": {
+        "items": [
+          "**컨테이너** — 이미지·레이어·캐시, setup 단계와 실행 단계 나누기.[18][30]",
+          "**샌드박스** — 같은 커널 위에서 권한만 좁힌다(네임스페이스·seccomp·Seatbelt).[6][25]",
+          "**가상화** — 커널까지 따로 두는 VM·microVM.[26]",
+          "**차이를 말할 수 있기** — 무엇을 막고 무엇을 못 막는지, 띄우는 데 얼마나 걸리는지 {추론}."
+        ]
+      },
+      "how_far": "'또는(or)'이라 셋 다 필요하지는 않습니다.[1] 최소선은 **컨테이너 기반 실행 서비스를 만들거나 운영해 보고, 그 격리 경계를 설명할 수 있는 것**입니다 {추론}.",
+      "refs": [1, 6, 18, 25, 26, 30],
+      "study": ["ostep", "bubblewrap", "codex-sandbox"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are comfortable working across backend systems, APIs, and developer tooling.",
+      "short": "백엔드 시스템·API·개발자 도구(CLI·IDE 확장 등)를 넘나들며 일하는 게 편하다.",
+      "why": "같은 하네스가 CLI·IDE 확장·데스크톱 앱·웹 뒤의 서버로 동시에 쓰여서, 한 변경이 이 모든 층에 닿습니다.[4]",
+      "actually": {
+        "items": [
+          "**백엔드** — 클라우드 작업 실행, 상태 저장 {추론}.",
+          "**API** — Responses API 호출, App Server JSON-RPC, SDK.[3][4][20]",
+          "**개발자 도구** — Rust CLI, IDE 확장, 설정 파일.[11]"
+        ]
+      },
+      "level": {
+        "basic": "HTTP API 서버와 CLI 도구를 하나씩 만들어 봤다",
+        "work": "한 기능을 서버·API·클라이언트 도구까지 끝에서 끝까지 낸다",
+        "team": "하네스 변경을 CLI·IDE·웹이 같이 받도록 프로토콜을 설계한다 {추론}"
+      },
+      "how_far": "최소선은 **자기 API 를 쓰는 CLI 를 직접 만들어 배포해 본 것**입니다 {추론}.",
+      "refs": [3, 4, 11, 20],
+      "study": ["codex-repo", "comprehensive-rust"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Care deeply about system reliability, performance, and security.",
+      "short": "잘 안 죽고, 빠르고, 안전한 시스템을 중요하게 여긴다.",
+      "why": "에이전트는 사람 대신 명령을 돌리므로 보안이 기능만큼 중요합니다 — 회사는 샌드박스(기술 경계)와 승인 정책(판단 경계)을 나눠 설계했습니다.[7][8]",
+      "actually": {
+        "items": [
+          "**안전** — 관리형 설정으로 허용 모드를 강제하고, 네트워크는 허용 목록으로 연다.[7]",
+          "**감사** — 승인 결정·도구 결과·네트워크 허용/거부를 OpenTelemetry 로 남긴다.[7][9]",
+          "**성능** — 턴 시간을 구간으로 나눠 줄인다.[10]",
+          "**안정성** — 실패를 층별로 갈라 센다.[12]"
+        ]
+      },
+      "how_far": "면접에서는 '그 설계에서 무엇을 포기했나'를 물을 가능성이 큽니다 {추론}. 회사 글이 읽기를 넓게 연 이유와 대가를 스스로 적은 것처럼 저울질을 말할 수 있으면 됩니다.[6]",
+      "refs": [6, 7, 8, 9, 10, 12],
+      "study": ["codex-sandbox", "sre-book-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Enjoy working on ambiguous, zero-to-one problems.",
+      "short": "정답이 정해지지 않은, 처음부터 만들어야 하는 문제를 즐긴다.",
+      "why": "Codex 의 공용 부품은 대부분 쓰면서 모양이 정해졌습니다 — App Server 도 비공식 프로토콜에서 출발해 플랫폼이 됐습니다.[4] 사내 Git 백엔드도 기존 방식이 버티지 못하자 10주 만에 새로 올렸습니다.[21]",
+      "actually": {
+        "items": [
+          "**요구가 바뀐다** — 새 클라이언트(데스크톱 앱 등)가 생기면 프로토콜이 다시 바뀐다.[4]",
+          "**본보기가 없다** — 장시간 에이전트 함대의 운영 방법은 업계에 정답이 아직 없다 {추론}.",
+          "**작게 내고 고친다** — 실험적인 기능은 꺼진 채로 내보내 쓰는 사람을 보며 키운다(메모리 기능이 기본 꺼짐인 것처럼).[19]"
+        ]
+      },
+      "how_far": "최소선은 **요구가 흐릿한 상태에서 첫 판을 내고, 사용 데이터로 구조를 고친 경험** 하나를 처음부터 끝까지 말할 수 있는 것입니다 {추론}.",
+      "refs": [4, 19, 21],
+      "study": ["harness-eng"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Want to help build the systems that turn model capability into a dependable software engineering agent.",
+      "short": "모델의 능력을 믿고 맡길 수 있는 소프트웨어 엔지니어링 에이전트로 바꾸는 시스템을 만들고 싶은 사람.",
+      "why": "팀 소개가 스스로를 'Codex 의 커널'이라 부르고, 에이전트를 더 낫게 만들고 연구를 빠르게 하며 그 개선을 운영에 내보내는 것을 일로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**믿을 수 있게** — 테스트 출력·로그를 근거로 남긴다.[17]",
+          "**되먹임** — 실제 사용에서 얻은 경험을 더 나은 모델·에이전트 동작으로 돌려보낸다.[1]",
+          "**사용자의 눈** — 같은 회사 팀은 사람이 방향을 잡고 에이전트가 코드를 쓰는 방식으로 몇 달 일했다 — 이 팀의 시스템을 매일 쓰는 사람들의 기록이다.[5]"
+        ]
+      },
+      "how_far": "최소선은 **코딩 에이전트를 자기 일에 매일 써 보고, 어디서 믿을 수 없었는지 구체적으로 말할 수 있는 것**입니다 {추론}.",
+      "refs": [1, 5, 17],
+      "study": ["harness-eng", "codex-loop"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with code execution platforms, CI/CD systems, or build systems.",
+      "short": "코드 실행 플랫폼·CI/CD·빌드 시스템을 다뤄 봤으면 더 좋다.",
+      "why": "에이전트가 하는 일의 절반은 빌드하고 테스트를 돌리는 것이라, 이 자리의 실행 환경은 사실상 '에이전트용 CI'입니다.[17] {추론} 같은 회사는 Codex 저장소에 Bazel 빌드를 붙였습니다.[22]",
+      "actually": {
+        "items": [
+          "**코드 실행 플랫폼** — 남의 코드를 격리해 돌리고 결과를 돌려주는 서비스(온라인 채점기 같은).[12] {추론}",
+          "**CI/CD** — 깨끗한 환경에서 빌드·테스트, 캐시, 결과 보고.[18]",
+          "**빌드 시스템** — 같은 입력이면 같은 결과(재현성), 바뀐 것만 다시 빌드.[22][31]"
+        ]
+      },
+      "how_far": "최소선은 **CI 파이프라인의 캐시·병렬화를 손봐 빌드 시간을 줄여 본 경험**입니다 {추론}.",
+      "refs": [12, 17, 18, 22, 31],
+      "study": ["codex-cloud-env", "repro-builds"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience coding in Rust",
+      "short": "Rust 로 코드를 써 봤으면 더 좋다.",
+      "why": "하네스 본체(저장소의 codex-rs)와 Linux 샌드박스 도우미가 Rust 입니다.[11][6]",
+      "actually": {
+        "items": [
+          "**읽기** — 소유권·Result 에러 처리·async 를 알아야 코드를 따라간다 {추론}.",
+          "**빌드** — Cargo 와 Bazel 두 가지로 빌드된다.[22]",
+          "**시스템 호출** — 자식 프로세스 띄우기·seccomp 같은 저수준 작업이 Rust 로 되어 있다.[6]"
+        ]
+      },
+      "how_far": "우대사항이므로 처음엔 **읽고 작은 수정을 넣을 수 있는 수준**이면 됩니다 {추론}. 최소선은 **openai/codex 를 받아 빌드하고 로그 한 줄을 넣어 돌려 본 것**입니다 {추론}.",
+      "refs": [6, 11, 22],
+      "study": ["comprehensive-rust", "codex-repo"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with LLMs, agents, or tool-use frameworks.",
+      "short": "LLM·에이전트·도구 호출 프레임워크에 익숙하면 더 좋다.",
+      "why": "이 자리는 인프라 쪽이지만, 그 인프라가 받는 손님이 모델입니다 — 도구 호출·프롬프트 캐시·컨텍스트 창을 모르면 설계가 어긋납니다.[3] {추론}",
+      "actually": {
+        "items": [
+          "**도구 호출** — 모델이 함수 이름·인자를 내면 하네스가 실행해 결과를 돌려준다.[3]",
+          "**MCP** — 외부 도구를 붙이는 공개 프로토콜. App Server 는 MCP 로는 Codex 고유의 뜻이 안 맞아 따로 만들었다.[4]",
+          "**평가** — SWE-bench·Terminal-Bench 같은 과제 묶음.[13][14]"
+        ]
+      },
+      "how_far": "'익숙함(familiarity)'이라 깊이는 요구하지 않습니다.[1] 최소선은 **도구 두세 개를 가진 에이전트를 직접 짜 본 것**입니다 {추론}.",
+      "refs": [1, 3, 4, 13, 14],
+      "study": ["cs329z-tools", "llm-app-ko", "terminal-bench-note"]
+    },
+    {
+      "section": "preference",
+      "quote": "Background in security engineering or isolation systems.",
+      "short": "보안 엔지니어링이나 격리 시스템 배경이 있으면 더 좋다.",
+      "why": "에이전트가 돌리는 명령은 사람이 하나하나 보지 않으므로, 격리 경계가 곧 보안 경계입니다.[6][7]",
+      "actually": {
+        "items": [
+          "**데이터 새는 길** — DNS 조회만으로도 데이터가 샐 수 있어서, 허용 뒤에야 이름을 푼다.[6]",
+          "**비밀 값** — 클라우드에서는 setup 단계에만 보이고 에이전트 단계 전에 지운다.[18]",
+          "**나중에 터지는 것** — 작업 폴더에 쓴 파일(예: 의존성 폴더)이 나중에 샌드박스 밖에서 실행될 수 있다는 점을 회사가 스스로 짚었다.[6]",
+          "**사내 통제** — 관리형 설정·허용 목록·감사 로그.[7]"
+        ]
+      },
+      "how_far": "최소선은 **샌드박스 하나를 띄우고 '빠져나가는 길'(파일·네트워크·환경 변수)을 직접 찾아 막아 본 기록**입니다 {추론}.",
+      "refs": [6, 7, 18],
+      "study": ["codex-sandbox", "bubblewrap"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building developer platforms, IDE tooling, or open source infrastructure.",
+      "short": "개발자 플랫폼·IDE 도구·오픈소스 인프라를 만들어 봤으면 더 좋다.",
+      "why": "Codex 는 IDE 확장(VS Code·JetBrains·Xcode)과 오픈소스 CLI 로 나가고, App Server 가 그 밑을 받칩니다.[4][11]",
+      "actually": {
+        "items": [
+          "**IDE 도구** — 확장이 하네스와 JSON-RPC 로 이야기한다.[4]",
+          "**오픈소스** — 이슈·PR·릴리스를 공개로 다룬다. 저장소는 Apache-2.0 이다.[11]",
+          "**개발자 플랫폼** — 다른 팀이 SDK 로 Codex 를 자기 제품에 넣는다.[20]"
+        ]
+      },
+      "how_far": "최소선은 **오픈소스 프로젝트에 받아들여진 PR 몇 개**, 또는 자기 도구를 공개해 사용자 의견으로 고쳐 본 경험입니다 {추론}.",
+      "refs": [4, 11, 20],
+      "study": ["codex-app-server", "codex-repo"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "에이전트를 '모델'이 아니라 '그 모델이 도는 시스템'으로 보고 싶은 사람[1]",
+      "샌드박스·컨테이너처럼 경계를 긋는 일과, 그 경계의 빈틈을 찾는 일을 좋아하는 사람[6]",
+      "토큰·지연·비용 숫자를 재고 줄이는 일이 즐거운 사람[10]",
+      "오픈소스로 공개된 코드에서 일하고 싶은 사람[11]"
+    ],
+    "hard": [
+      "범위가 넓다 — 실행 환경·오케스트레이션·상태·비용·출시·공용 부품이 한 자리에 있다[1]",
+      "안전과 편의(덜 묻기·빠르기) 사이에서 계속 저울질해야 한다[6][8]",
+      "요구가 계속 바뀌는 처음 만드는 일이 많다[4]",
+      "근무지는 샌프란시스코·뉴욕·시애틀이다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "에이전트가 돌리는 명령을 Docker 대신 OS 샌드박스로 가두면 무엇을 얻고 무엇을 잃나요?",
+      "a": "macOS 고유 도구가 그대로 돈다 vs 읽기가 넓고 작업 폴더에 쓴 것이 나중에 밖에서 실행될 수 있다.[6]"
+    },
+    {
+      "q": "클라우드 작업용 컨테이너를 매번 새로 띄우면 느리고, 캐시하면 오염될 수 있습니다. 어떻게 하겠어요?",
+      "a": "환경을 정하는 입력(이미지·setup·변수·비밀)을 열쇠로 캐시하고 바뀌면 버린다. 캐시는 기한을 둔다.[18]"
+    },
+    {
+      "q": "6시간짜리 에이전트 작업 도중 그 작업을 돌리던 기계가 죽었습니다. 어디서부터 이어 가나요?",
+      "a": "스레드 기록·압축 항목을 어디에 언제 저장하는지, 도구 실행이 두 번 돌아도 괜찮은지(멱등성)를 묻는 질문이다.[3][4][5]"
+    },
+    {
+      "q": "새 모델이 해결률은 4%p 올렸지만 작업 시간이 30% 늘었습니다. 내보내겠어요?",
+      "a": "카나리 지표 비교와 용량(동시 세션 증가)·비용을 같이 본다 — 품질·속도·경제성 저울질 자체가 공고의 줄이다.[1][23][24]"
+    },
+    {
+      "q": "프롬프트 캐시 적중률이 갑자기 떨어졌습니다. 무엇을 의심하겠어요?",
+      "a": "대화 중간에 도구 목록·모델·샌드박스 설정·작업 폴더가 바뀌었는지, 도구 순서가 일정한지.[3]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "OpenAI 채용 · Software Engineer, Codex Core Agents",
+      "url": "https://openai.com/careers/software-engineer-codex-core-agents-san-francisco/",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "팀 소개('Codex 의 커널')·업무·이런 사람·우대·근무지(샌프란시스코·뉴욕·시애틀)·기본급 $230K–$385K + 주식·성과 상여·복지 목록·부서 Codex - Engineering"
+    },
+    {
+      "n": 2,
+      "title": "OpenAI 채용(Ashby) · Software Engineer, Codex Core Agents",
+      "url": "https://jobs.ashbyhq.com/openai/7ade7a12-845c-4e3a-af23-c028420bd181",
+      "kind": "posting",
+      "note": "같은 공고의 지원 페이지 — 수집 때 근무지 San Francisco"
+    },
+    {
+      "n": 3,
+      "title": "OpenAI · Unrolling the Codex agent loop (Michael Bolin)",
+      "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+      "kind": "company",
+      "date": "2026-01-23",
+      "note": "같은 팀 풀이(openai-codex-agents-ai-systems)에서 읽은 것을 다시 씀 — 루프·프롬프트 조립·AGENTS.md 32KiB·캐시가 빗나가는 원인·압축 엔드포인트"
+    },
+    {
+      "n": 4,
+      "title": "OpenAI · Unlocking the Codex harness: how we built the App Server (Celia Chen)",
+      "url": "https://openai.com/index/unlocking-the-codex-harness/",
+      "kind": "company",
+      "date": "2026-02-04",
+      "note": "JSON-RPC App Server — item·turn·thread, 승인 대기, 언어별 클라이언트, MCP 를 안 쓴 이유, 하위 호환"
+    },
+    {
+      "n": 5,
+      "title": "OpenAI · Harness engineering: leveraging Codex in an agent-first world (Ryan Lopopolo)",
+      "url": "https://openai.com/index/harness-engineering/",
+      "kind": "company",
+      "date": "2026-02-11",
+      "note": "6시간 넘는 실행, 사람이 방향을 잡고 에이전트가 코드를 씀"
+    },
+    {
+      "n": 6,
+      "title": "OpenAI · Inside the Codex sandbox (Michael Bolin)",
+      "url": "https://openai.com/index/inside-the-codex-sandbox/",
+      "kind": "company",
+      "date": "2026-11-18",
+      "note": "Docker·VM 대신 OS 샌드박스 — Seatbelt, bubblewrap+seccomp, 네트워크 프록시·DNS, 기본 범위와 그 대가"
+    },
+    {
+      "n": 7,
+      "title": "OpenAI · Running Codex safely at OpenAI",
+      "url": "https://openai.com/index/running-codex-safely/",
+      "kind": "company",
+      "date": "2026-05-08",
+      "note": "샌드박스와 승인 정책, 관리형 설정, 네트워크 허용 목록, OpenTelemetry 감사 로그"
+    },
+    {
+      "n": 8,
+      "title": "Codex 문서 · Sandboxing",
+      "url": "https://learn.chatgpt.com/docs/sandboxing",
+      "kind": "reference",
+      "note": "읽기 전용·작업 폴더 쓰기·전체 접근 모드, 승인 정책"
+    },
+    {
+      "n": 9,
+      "title": "Codex 문서 · Advanced configuration (OpenTelemetry)",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+      "kind": "reference",
+      "note": "[otel] 설정 — API 요청·도구 결과 사건, 소요 시간 히스토그램"
+    },
+    {
+      "n": 10,
+      "title": "OpenAI · Speeding up agentic workflows with WebSockets in the Responses API (Brian Yu · Ashwin Nathan)",
+      "url": "https://openai.com/index/speeding-up-agentic-workflows-with-websockets/",
+      "kind": "company",
+      "date": "2026-04-22",
+      "note": "루프 시간을 API·추론·클라이언트로 나눔, 연결 단위 상태 캐시, 끝에서 끝까지 약 40% 단축"
+    },
+    {
+      "n": 11,
+      "title": "GitHub · openai/codex",
+      "url": "https://github.com/openai/codex",
+      "kind": "company",
+      "note": "Apache-2.0 공개 하네스 — codex-rs(Rust)·codex-cli·sdk"
+    },
+    {
+      "n": 12,
+      "title": "Anthropic Engineering · Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "kind": "reference",
+      "date": "2026-01-09",
+      "note": "최종 상태로 채점, 시도마다 깨끗한 환경, 실패를 층별로 나누기"
+    },
+    {
+      "n": 13,
+      "title": "Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces",
+      "url": "https://arxiv.org/abs/2601.11868",
+      "kind": "reference",
+      "date": "2026-01"
+    },
+    {
+      "n": 14,
+      "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+      "url": "https://arxiv.org/abs/2310.06770",
+      "kind": "reference",
+      "date": "2023"
+    },
+    {
+      "n": 15,
+      "title": "OpenAI Careers · Benefits",
+      "url": "https://openai.com/careers/",
+      "kind": "company",
+      "note": "회사 전체 복지 목록"
+    },
+    {
+      "n": 16,
+      "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+      "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+      "kind": "news",
+      "date": "2023"
+    },
+    {
+      "n": 17,
+      "title": "OpenAI · Introducing Codex",
+      "url": "https://openai.com/index/introducing-codex/",
+      "kind": "company",
+      "date": "2025-05-16",
+      "note": "작업마다 저장소를 넣은 격리 환경, 보통 1~30분, 터미널 로그·테스트 출력을 근거로 붙임, AGENTS.md 의 역할. 2025-06-03 갱신(작업 중 인터넷 선택), 지금은 '오래된 글' 표시가 붙어 있다"
+    },
+    {
+      "n": 18,
+      "title": "Codex 문서 · Cloud environments (Legacy)",
+      "url": "https://learn.chatgpt.com/docs/environments/cloud-environment",
+      "kind": "reference",
+      "note": "기본 이미지 universal, setup·유지 스크립트, 컨테이너 최대 12시간 캐시·무효화 조건, setup 단계에만 보이는 비밀 값, 에이전트 단계 인터넷 기본 꺼짐·프록시"
+    },
+    {
+      "n": 19,
+      "title": "Codex 문서 · Memories",
+      "url": "https://learn.chatgpt.com/docs/customization/memories?surface=app",
+      "kind": "reference",
+      "note": "지난 대화에서 로컬 메모리 파일 생성(~/.codex 아래), 기본 꺼짐, 짧은·진행 중 세션 제외, 비밀 값 지움"
+    },
+    {
+      "n": 20,
+      "title": "Codex 문서 · Codex SDK",
+      "url": "https://learn.chatgpt.com/docs/codex-sdk",
+      "kind": "reference",
+      "note": "스레드 id 로 이어 가기(resumeThread·thread_resume), 갈라 내기(thread_fork)"
+    },
+    {
+      "n": 21,
+      "title": "OpenAI · Scaling Git at OpenAI",
+      "url": "https://openai.com/index/scaling-git-at-openai/",
+      "kind": "company",
+      "date": "2026-11-02",
+      "note": "같은 회사 풀이(openai-build-systems-ci)에서 읽은 것을 다시 씀 — Codex 로 늘어난 동시 작업, 신뢰도 90% 아래, 새 Git 백엔드를 10주 만에 운영"
+    },
+    {
+      "n": 22,
+      "title": "openai/codex · Bazel 빌드 추가 (PR #8875)",
+      "url": "https://github.com/openai/codex/pull/8875",
+      "kind": "company",
+      "note": "같은 회사 풀이(openai-build-systems-ci)에서 확인 — Cargo 옆에 Bazel 빌드, 잠금 파일 CI 검사"
+    },
+    {
+      "n": 23,
+      "title": "Google SRE Workbook · Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "kind": "reference",
+      "note": "일부에만 내보내 지표를 기준 판과 견주고, 나쁘면 되돌리는 단계적 출시"
+    },
+    {
+      "n": 24,
+      "title": "Google SRE Book · Introduction (Demand Forecasting and Capacity Planning)",
+      "url": "https://sre.google/sre-book/introduction/",
+      "kind": "reference",
+      "note": "자연 증가·큰 사건 수요를 나눠 예측, 여유분 확보"
+    },
+    {
+      "n": 25,
+      "title": "GitHub · containers/bubblewrap",
+      "url": "https://github.com/containers/bubblewrap",
+      "kind": "reference",
+      "note": "권한 없는 사용자용 샌드박스 도구 — 네임스페이스로 파일 시스템·네트워크를 떼어 냄"
+    },
+    {
+      "n": 26,
+      "title": "Firecracker: Lightweight Virtualization for Serverless Applications (USENIX NSDI 2020)",
+      "url": "https://www.usenix.org/conference/nsdi20/presentation/agache",
+      "kind": "reference",
+      "date": "2020"
+    },
+    {
+      "n": 27,
+      "title": "OpenAI · Building the compute infrastructure for the Intelligence Age",
+      "url": "https://openai.com/index/building-the-compute-infrastructure-for-the-intelligence-age/",
+      "kind": "company",
+      "date": "2026-04-29",
+      "note": "같은 회사 풀이(openai-capacity-systems-swe)에서 읽은 것을 다시 씀 — 계산 자원 확충, 최근 90일 3GW+"
+    },
+    {
+      "n": 28,
+      "title": "OpenAI 채용 · AI Systems Engineer, Codex Agents",
+      "url": "https://openai.com/careers/ai-systems-engineer-codex-agents-san-francisco/",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "같은 팀의 다른 공고 — 하네스·평가·제거 실험 쪽, 기본급 $230K–$385K"
+    },
+    {
+      "n": 29,
+      "title": "OpenAI 채용 · Software Engineer, Build Systems / CI",
+      "url": "https://openai.com/careers/software-engineer-build-systems-ci-san-francisco/",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "같은 회사 개발자 인프라 공고 — 기본급 범위 비교용(같은 회사 풀이가 읽은 값)"
+    },
+    {
+      "n": 30,
+      "title": "GitHub · openai/codex-universal",
+      "url": "https://github.com/openai/codex-universal",
+      "kind": "company",
+      "note": "클라우드 기본 이미지의 참고 Dockerfile"
+    },
+    {
+      "n": 31,
+      "title": "Reproducible Builds",
+      "url": "https://reproducible-builds.org/",
+      "kind": "reference",
+      "note": "같은 소스에서 같은 결과물이 나오게 하는 빌드 — 정의와 방법"
+    },
+    {
+      "n": 32,
+      "title": "OpenTelemetry 문서 · Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+      "kind": "reference"
+    }
+  ],
+  "caveat": "이 팀의 실행 환경 내부 구조(클라우드 컨테이너의 격리 층·스케줄러·상태 저장소)와 운영 지표 값은 공개되지 않았습니다. 회사 근거는 이 공고와 같은 팀의 다른 공고, Codex 엔지니어링 글(에이전트 루프·App Server·샌드박스·WebSocket·사내 안전 운영·Git 확장), Codex 문서(클라우드 환경·메모리·SDK)와 공개 저장소이고, 출시·용량은 Google SRE 공개 문서로 '보통 이런 것'을 보였습니다. 클라우드 환경 문서는 'Legacy' 표시가 붙어 있어 지금 구조와 다를 수 있습니다. 이 팀의 발표 영상은 찾지 못했습니다.",
+  "resources": [
+    {
+      "id": "codex-sandbox",
+      "title": "Inside the Codex sandbox",
+      "by": "Michael Bolin · OpenAI Engineering · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://openai.com/index/inside-the-codex-sandbox/",
+      "why": "업무 첫 줄의 실행 환경 — OS 별 샌드박스 장치와 설계에서 포기한 것을 회사가 직접 적었다."
+    },
+    {
+      "id": "codex-cloud-env",
+      "title": "Codex Cloud environments",
+      "by": "OpenAI Codex 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://learn.chatgpt.com/docs/environments/cloud-environment",
+      "why": "클라우드 작업 환경의 setup·캐시·비밀 값·인터넷 단계 — 재현성과 격리를 컨테이너 쪽에서 어떻게 푸는지 본다."
+    },
+    {
+      "id": "codex-loop",
+      "title": "Unrolling the Codex agent loop",
+      "by": "Michael Bolin · OpenAI Engineering · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+      "why": "상태·압축·프롬프트 캐시 — 업무 넷째·다섯째 줄의 바탕이 되는 루프를 이 팀 사람이 직접 설명한다."
+    },
+    {
+      "id": "codex-app-server",
+      "title": "Unlocking the Codex harness: how we built the App Server",
+      "by": "Celia Chen · OpenAI Engineering · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://openai.com/index/unlocking-the-codex-harness/",
+      "why": "오케스트레이션 단위(item·turn·thread)와 공용 부품 설계 — 업무 둘째·마지막 줄."
+    },
+    {
+      "id": "codex-memories",
+      "title": "Codex Memories",
+      "by": "OpenAI Codex 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://learn.chatgpt.com/docs/customization/memories?surface=app",
+      "why": "업무 넷째 줄 '기억 시스템'이 제품에서 어떤 모양인지 — 무엇을 남기고 무엇을 거르는지 본다."
+    },
+    {
+      "id": "harness-eng",
+      "title": "Harness engineering: leveraging Codex in an agent-first world",
+      "by": "Ryan Lopopolo · OpenAI Engineering · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://openai.com/index/harness-engineering/",
+      "why": "이 팀의 시스템을 매일 쓰는 팀의 기록 — 장시간 작업에서 무엇이 필요한지 사용자 눈으로 본다."
+    },
+    {
+      "id": "codex-repo",
+      "title": "openai/codex 저장소",
+      "by": "OpenAI · GitHub · Apache-2.0",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://github.com/openai/codex",
+      "why": "하네스 본체(Rust)·샌드박스·SDK 를 직접 읽고 빌드해 본다."
+    },
+    {
+      "id": "anthropic-evals",
+      "title": "Demystifying evals for AI agents",
+      "by": "Anthropic Engineering · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "why": "모델이 쓴 코드를 돌려 채점할 때 — 깨끗한 환경·최종 상태 채점·채점기 버그를 익힌다."
+    },
+    {
+      "id": "swe-bench",
+      "title": "SWE-bench (논문·과제 묶음)",
+      "by": "Jimenez 외 · ICLR 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2310.06770",
+      "why": "저장소마다 환경을 띄워 테스트를 돌리는 대표 과제 묶음 — 코드 실행 기반을 시험해 볼 재료."
+    },
+    {
+      "id": "terminal-bench-note",
+      "title": "Stanford CS329Z Guest Lecture: Terminal-Bench — Evaluating AI Agents (강의 노트)",
+      "by": "우리 사이트의 강의 노트",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "url": "/lectures/7GW-9ug2nvw",
+      "why": "과제마다 컨테이너·정답·검증 테스트를 두는 방식을 한국어로 읽는다."
+    },
+    {
+      "id": "cs329z-tools",
+      "title": "Stanford CS329Z Lecture 4: How AI Agents Use Tools — Function Calling & MCP (강의 노트)",
+      "by": "우리 사이트의 강의 노트",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "/lectures/s0S38lz6O7M",
+      "why": "우대사항 'LLM·도구 호출' — 에이전트 루프를 처음 짜기 전에 본다."
+    },
+    {
+      "id": "llm-app-ko",
+      "title": "LLM을 활용한 실전 AI 애플리케이션 개발",
+      "by": "허정준",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=LLM%EC%9D%84%20%ED%99%9C%EC%9A%A9%ED%95%9C%20%EC%8B%A4%EC%A0%84%20AI%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EA%B0%9C%EB%B0%9C",
+      "why": "인프라 출신이 LLM·에이전트를 한국어로 빠르게 익힌다 — 우대사항 셋째 줄."
+    },
+    {
+      "id": "comprehensive-rust",
+      "title": "Comprehensive Rust (한국어)",
+      "by": "Google 안드로이드 팀",
+      "kind": "course",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://google.github.io/comprehensive-rust/ko/",
+      "why": "우대사항 Rust — 하네스 코드를 읽고 고칠 만큼을 한국어로 며칠 안에."
+    },
+    {
+      "id": "ostep",
+      "title": "Operating Systems: Three Easy Pieces",
+      "by": "Remzi H. Arpaci-Dusseau · Andrea C. Arpaci-Dusseau (온라인 무료)",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "why": "프로세스·가상화·파일 시스템 — 샌드박스·컨테이너가 무엇을 막는지 이해하는 바탕."
+    },
+    {
+      "id": "bubblewrap",
+      "title": "bubblewrap",
+      "by": "containers · GitHub",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://github.com/containers/bubblewrap",
+      "why": "Codex 의 Linux 샌드박스가 쓰는 도구 — 직접 띄워 보며 격리를 손으로 익힌다."
+    },
+    {
+      "id": "ddia",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 정재부 외 옮김 · 위키북스",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+      "why": "자격요건 첫 줄 '분산 시스템' — 상태 복제·재시도·멱등성을 오케스트레이션·기억 시스템 설계에 쓸 말로 익힌다."
+    },
+    {
+      "id": "sre-book-ko",
+      "title": "사이트 신뢰성 엔지니어링",
+      "by": "벳시 베이어 외 · 장현희 옮김 · 제이펍",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+      "why": "업무 여섯째 줄의 용량 계획·출시와 '안정성' 요건 — 구글이 운영을 숫자로 다루는 법(영어 원문은 sre.google 에서 무료)."
+    },
+    {
+      "id": "sre-canary",
+      "title": "The Site Reliability Workbook — Canarying Releases",
+      "by": "Google SRE",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "why": "모델·하네스 출시를 일부에만 내보내 지표로 판단하는 법 — 업무 여섯째 줄."
+    },
+    {
+      "id": "repro-builds",
+      "title": "Reproducible Builds — Documentation",
+      "by": "Reproducible Builds 프로젝트",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://reproducible-builds.org/docs/",
+      "why": "업무 첫 줄의 '재현성'과 우대사항 빌드 시스템 — 같은 입력이 같은 결과를 내게 하는 실제 방법들."
+    },
+    {
+      "id": "systems-perf",
+      "title": "시스템 성능 분석과 최적화",
+      "by": "브렌던 그레그 · 오현석·서형국 옮김 · 위키북스 · 2015",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=71353228",
+      "why": "업무 다섯째 줄 지연·비용 최적화 — 느린 곳을 재고 좁히는 방법론."
+    },
+    {
+      "id": "otel-traces",
+      "title": "OpenTelemetry Concepts — Traces",
+      "by": "OpenTelemetry 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+      "why": "에이전트 한 턴을 구간으로 나눠 보는 추적의 기본 — 토큰·지연 최적화의 첫걸음."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "격리된 실행 환경 만들기",
+      "time": "2주",
+      "goal": "한 폴더만 쓰고 네트워크가 막힌 실행 공간을 로컬(bubblewrap)과 컨테이너 두 가지로 띄우고, 막힘을 확인한다.",
+      "resources": ["ostep", "bubblewrap", "codex-sandbox", "codex-cloud-env"],
+      "task": "가상 저장소(파일 5개·테스트 3개)를 넣은 컨테이너 이미지를 만들고, setup 단계에서만 의존성을 받게 한 뒤 실행 단계에서 curl·바깥 파일 쓰기가 실패하는 것을 확인하는 스크립트를 쓴다. 이미지 해시로 같은 환경을 다시 띄워 본다."
+    },
+    {
+      "title": "모델이 쓴 코드 돌려 채점하기",
+      "time": "1~2주",
+      "goal": "남의 코드를 시간·메모리 한도 안에서 돌리고 통과·실패·시간 초과·자원 초과를 구분해 기록한다.",
+      "resources": ["anthropic-evals", "swe-bench", "terminal-bench-note"],
+      "task": "1단계 환경 위에 '코드 + 테스트를 받아 결과를 JSON 으로 돌려주는' 작은 채점 서비스를 만든다. 일부러 틀린 코드·무한 루프·메모리 폭주 코드 10개로 시험한다."
+    },
+    {
+      "title": "에이전트 루프와 오케스트레이션",
+      "time": "2주",
+      "goal": "도구를 쓰는 여러 단계 작업을 상태 기계로 돌리고, 중간에 죽여도 이어 가게 한다.",
+      "resources": ["cs329z-tools", "codex-loop", "codex-app-server", "ddia"],
+      "task": "셸·파일 읽기 도구를 가진 에이전트를 2단계 채점 서비스 위에서 돌린다. 스레드 기록을 파일에 저장하고, 프로세스를 강제 종료한 뒤 같은 스레드를 이어 가 테스트를 통과시키는지 확인한다."
+    },
+    {
+      "title": "기억과 비용",
+      "time": "1~2주",
+      "goal": "기록 압축과 작업 사이 기억을 넣고, 토큰·지연·해결률을 전후 숫자로 비교한다.",
+      "resources": ["codex-memories", "otel-traces", "systems-perf"],
+      "task": "3단계 에이전트에 한도를 넘으면 가운데를 요약하는 압축과, 테스트 명령 같은 사실을 남기는 메모리 파일을 넣는다. OpenTelemetry 로 턴마다 토큰·시간을 찍어 가상 과제 20개에서 넣기 전후를 표로 낸다."
+    },
+    {
+      "title": "출시와 용량",
+      "time": "계속",
+      "goal": "새 판을 일부에만 내보내 지표로 판단하고, 동시 세션 수로 필요한 자원을 계산한다.",
+      "resources": ["sre-canary", "sre-book-ko", "comprehensive-rust", "codex-repo"],
+      "task": "에이전트 설정 두 판(모델·지시문 다름)을 기능 플래그로 10% 대 90% 로 나눠 돌리고, 해결률·지연·토큰을 견주는 대시보드를 만든다. 리틀의 법칙으로 가상 트래픽에 필요한 작업자 수를 계산해 적는다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 $230K ~ $385K + 주식**이 적혀 있다 — 같은 팀의 AI Systems Engineer 공고와 같은 범위다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $230,000",
+        "amount": 33580,
+        "basis": "공고 · 2026년",
+        "note": "OpenAI 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $385,000",
+        "amount": 56210,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 범위 상한. 주식은 금액 없이 'Offers Equity' 로만 적었고, 자격이 되면 성과 상여가 있다고 적었다 [1]"
+      },
+      {
+        "label": "같은 팀 AI Systems Engineer, Codex Agents 공고",
+        "value": "연 $230,000 ~ $385,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 Codex Core Agents 팀의 평가·실험 쪽 공고 [28]"
+      },
+      {
+        "label": "같은 회사 Build Systems / CI 공고",
+        "value": "연 $230,000 ~ $490,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "개발자 인프라 쪽 공고의 범위 [29]"
+      }
+    ],
+    "how": "기본급은 근무 지역·직무 지식·기술·경력에 따라 다르다고 공고가 적었다 [1]. 주식 금액은 적혀 있지 않다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "건강", "detail": "본인·가족 의료·치과·안과 보험, 회사가 HSA(건강 저축 계좌)에 적립, 정신 건강 지원" },
+      { "name": "세전 계좌", "detail": "의료·부양가족 돌봄 FSA, 통근(주차·대중교통) 세전 계좌" },
+      { "name": "퇴직", "detail": "401(k) 회사 매칭" },
+      { "name": "출산·육아 휴가", "detail": "출산한 부모 최대 24주, 그 밖의 부모 최대 20주 유급" },
+      { "name": "병가·돌봄 휴가", "detail": "유급 의료·돌봄 휴가 최대 8주, 유급 병가" },
+      { "name": "휴가", "detail": "면제 직원은 유연 유급 휴가, 비면제 직원은 연 최대 15일. 유급 공휴일 13일 이상과 회사 전체 휴무" },
+      { "name": "보험", "detail": "회사가 내는 기본 생명·장애 보험" },
+      { "name": "성장", "detail": "연간 학습·성장 지원금" },
+      { "name": "식사", "detail": "사무실에서 매일 식사, 자격이 되면 배달 식사 지원금" },
+      { "name": "이주", "detail": "자격이 되는 직원에게 이주 지원" }
+    ],
+    "note": "이 공고 페이지에 적힌 복지 목록이다(미국 기준) [1]. 회사 전체 목록은 채용 페이지에 있다 [15]. 금액이 적힌 항목은 없고, 자세한 내용은 채용 과정에서 알려 준다고 적었다 [1]."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+    "note": "공고 근무지는 샌프란시스코·뉴욕·시애틀 세 곳이다 [1]. 수집한 지원 페이지에는 San Francisco 만 적혀 있었다 [2]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소이고 [16], 이 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+  }
+}
