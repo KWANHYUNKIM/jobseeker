@@ -1,0 +1,499 @@
+{
+  "id": "spacex-silicon-principal-dft",
+  "company": "SpaceX",
+  "role": "Principal DFT 엔지니어",
+  "team": "Starlink · Silicon Engineering",
+  "jobs": ["ats-greenhouse:spacex:8654614002"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "Starlink 위성·지상 장비에 들어갈 **자체 칩(ASIC)** 에 '시험할 수 있는 길'을 심는 일입니다. 공장에서 나온 칩 하나하나가 멀쩡한지 몇 초 안에 가려낼 수 있게, 설계 단계에서 스캔 체인·자가 시험 회로(BIST)를 넣고 시험 패턴(ATPG)을 만듭니다.[1][35]",
+    "env": "시스템·펌웨어·아키텍처·설계·검증·제품·ASIC 구현 팀과 한 조직에서 일합니다.[1] Starlink 는 위성과 단말 모두 위상 배열 안테나로 빔을 돌리고 [7], 같은 조직은 디지털 빔포머·모뎀용 자체 ASIC·RFIC 를 만들고 [5], 회사는 오스틴 근처 배스트롭에 칩 패키징 공장을 세우고 있다고 보도됐습니다.[6]",
+    "oneline": "칩 안을 들여다볼 창문을 설계하는 사람. 웹·앱 코드가 아니라 회로 넷리스트·Tessent 같은 EDA 도구·Tcl 스크립트가 일의 중심이고, ASIC 10년 이상의 최상급(Principal) 자리입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Lead implementation and optimization of DFT architectures, including scan insertion, compression/decompression logic, memory BIST, and logic BIST, leveraging Siemens Tessent tools for RTL and gate netlist DFT implementation",
+      "short": "스캔 체인·압축 회로·메모리/로직 자가 시험(BIST)을 칩에 심는 구조를 Tessent 로 이끌어 만드는 일.",
+      "why": "칩은 핀 수백 개로 수백만 개의 저장 소자(플립플롭)를 시험해야 합니다. 그래서 설계할 때부터 플립플롭을 줄줄이 꿰어(스캔 체인) 밖에서 값을 넣고 뺄 수 있게 만듭니다.[13][35] 공고는 이 팀이 우주·지상 인프라에 깔릴 차세대 ASIC 을 만든다고 적었습니다 — 양산 칩 수가 많을수록 시험 시간이 곧 돈입니다 {추론}.[1] 참고로 Starlink 단말의 위상 배열 칩은 ST 와 함께 설계해 지난 10년 동안 50억 개 넘게 출하됐다고 보도됐습니다.[8][9]",
+      "actually": {
+        "intro": "공고가 적은 네 가지 회로는 각각 이런 일을 합니다.",
+        "items": [
+          "**스캔 삽입(scan insertion)** — 보통 플립플롭을 '시험 모드에서는 옆 칸으로 값을 밀어 주는' 스캔 플립플롭으로 바꾸고 줄로 꿴다.[13]",
+          "**압축/압축 해제(compression)** — 칩 밖 핀 몇 개로 받은 데이터를 안에서 수천 개 짧은 체인으로 풀어 넣고, 결과를 다시 줄여 내보낸다. Siemens 는 이 방식(EDT)으로 패턴 양을 흔히 100배 이상 줄인다고 설명한다.[10]",
+          "**메모리 BIST** — 칩 안 SRAM 마다 '써 보고 읽어 보는' 시험 회로를 붙여 칩이 스스로 시험·진단·수리한다.[12][15]",
+          "**로직 BIST** — 의사 난수 발생기(LFSR)로 입력을 만들고 응답을 서명(MISR) 하나로 압축해 정답과 비교한다. 칩이 현장에 나간 뒤에도 스스로 돌릴 수 있다.[11][16]",
+          "**RTL 단계와 넷리스트 단계** — 일부 시험 회로는 설계 코드(RTL)에 미리 넣고, 스캔은 합성된 게이트 넷리스트에 넣는다. Tessent 가 두 단계를 다 지원한다.[10][12]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "체인을 짧게 쪼개면 시험 시간이 얼마나 줄까(가정 숫자)",
+          "body": "플립플롭 200만 개, 패턴 1만 개, 스캔 클럭 100 MHz 를 **가정**했습니다. 체인 16개면 패턴마다 12만 5천 클럭씩 밀어 넣어야 하지만, 압축으로 내부 체인을 2,000개로 쪼개면 125배 빨라집니다. 직접 돌린 결과입니다.",
+          "lang": "python",
+          "code": "flops, patterns, scan_mhz = 2_000_000, 10_000, 100\nfor name, chains in ((\"압축 없음 · 체인 16개\", 16), (\"압축 · 내부 체인 2,000개\", 2000)):\n    shift = -(-flops // chains)            # 체인 하나의 길이 = 패턴마다 넣는 클럭 수\n    sec = patterns * (shift + 1) / (scan_mhz * 1e6)\n    print(f\"{name}: 체인 길이 {shift:,} · 시험 시간 {sec:,.2f}초\")\n# 출력\n# 압축 없음 · 체인 16개: 체인 길이 125,000 · 시험 시간 12.50초\n# 압축 · 내부 체인 2,000개: 체인 길이 1,000 · 시험 시간 0.10초"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "칩에 시험 회로가 들어가는 보통의 흐름 {추론}",
+          "steps": [
+            "DFT 구조 결정 · 체인 수·압축 비율·BIST 붙일 메모리를 정한다",
+            "RTL 단계 삽입 · 메모리 BIST·시험 제어 회로를 설계 코드에 넣는다",
+            "합성 · RTL 을 게이트 넷리스트로 바꾼다",
+            "스캔 삽입 · 플립플롭을 스캔 셀로 바꾸고 체인을 꿴다",
+            "ATPG · 시험 패턴을 만들고 고장 검출률을 잰다",
+            "게이트 수준 시뮬레이션 · 패턴이 실제 회로에서 맞게 도는지 본다",
+            "테이프아웃 · 칩 제조 발주",
+            "실리콘 시험 · ATE 에서 패턴을 돌려 불량을 가른다"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "'Lead' 라 도구를 돌리는 데서 끝나지 않습니다. 체인 몇 개·압축 몇 배·BIST 를 어디에 붙일지를 **면적·시험 시간·검출률 숫자로 정하고** 다른 팀을 설득하는 자리입니다 {추론}. 최소한 Tessent 흐름(스캔·EDT·MBIST·LBIST)을 처음부터 끝까지 한 칩에 적용해 봤어야 합니다.[1]",
+      "refs": [1, 5, 6, 10, 11, 12, 13, 15, 16, 35],
+      "study": ["vlsi-test-book", "siemens-testkompress", "siemens-memorybist", "siemens-logicbist"]
+    },
+    {
+      "section": "task",
+      "quote": "Own ATPG tools and methodologies, including generating patterns for stuck-at, transition, and path delay fault models, while focusing on pattern compression, diagnosis, and hierarchical test flows.",
+      "short": "고착·전이·경로 지연 고장을 잡는 시험 패턴(ATPG)을 만들고, 줄이고, 불량 원인을 거꾸로 찾는 일.",
+      "why": "칩 결함을 직접 볼 수는 없어서 '어느 선이 0이나 1에 붙어 버렸다' 같은 **고장 모델**로 바꿔 생각하고, 그 고장을 드러내는 입력(패턴)을 도구가 자동으로 찾습니다 — 이게 ATPG(자동 시험 패턴 생성)입니다.[14][36]",
+      "actually": {
+        "items": [
+          "**고착 고장(stuck-at)** — 선 하나가 0 또는 1에 붙었다고 보고 그걸 드러내는 입력을 찾는다. 가장 기본 모델.[14][36]",
+          "**전이 고장(transition)** — 값이 0→1(1→0)로 '제때' 바뀌는지 본다. 느린 클럭으로는 못 잡는 결함이라 실제 속도(at-speed)로 두 번 클럭을 준다.[36]",
+          "**경로 지연(path delay)** — 가장 긴 경로를 따라 신호가 한 클럭 안에 도착하는지 본다.[36]",
+          "**패턴 압축** — 패턴 하나가 고장을 최대한 많이 잡도록 합치고 순서를 바꾼다(아래 예제).[14]",
+          "**진단(diagnosis)** — 실패한 칩의 응답으로 '어느 넷의 어떤 고장이면 이 응답이 나오나'를 거꾸로 추적해 불량 분석 팀에 넘긴다.[27]",
+          "**계층 시험(hierarchical)** — 블록(코어)마다 따로 패턴을 만들고 꼭대기에서 재사용해, 큰 SoC 전체를 한 번에 ATPG 돌리는 부담을 던다.[12][19]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "게이트 2개 회로의 고착 고장 10개를 패턴 몇 개로 잡나",
+          "body": "y = (a AND b) OR c 에서 다섯 선의 0·1 고착 10개를 모두 시뮬레이션하고, 남은 고장을 가장 많이 잡는 패턴부터 고르는 욕심쟁이(greedy) 압축을 했습니다. 입력 8가지 중 4개면 전부 잡힙니다. 직접 돌린 결과입니다.",
+          "lang": "python",
+          "code": "from itertools import product\nnets = [\"a\", \"b\", \"c\", \"n1\", \"y\"]\ndef sim(a, b, c, fault=None):\n    v = {\"a\": a, \"b\": b, \"c\": c}\n    if fault and fault[0] in v: v[fault[0]] = fault[1]\n    v[\"n1\"] = v[\"a\"] & v[\"b\"]\n    if fault and fault[0] == \"n1\": v[\"n1\"] = fault[1]\n    v[\"y\"] = v[\"n1\"] | v[\"c\"]\n    if fault and fault[0] == \"y\": v[\"y\"] = fault[1]\n    return v[\"y\"]\nfaults = [(n, s) for n in nets for s in (0, 1)]\ndetect = {p: {f for f in faults if sim(*p) != sim(*p, fault=f)} for p in product((0, 1), repeat=3)}\nleft, chosen = set(faults), []\nwhile left:  # 남은 고장을 가장 많이 잡는 패턴부터 고른다(압축)\n    p = max(detect, key=lambda q: len(detect[q] & left))\n    chosen.append(p); left -= detect[p]\nprint(\"고장\", len(faults), \"개, 패턴\", len(chosen), \"개로 전부 검출\")\nfor p in chosen: print(\" abc =\", \"\".join(map(str, p)))\n# 출력\n# 고장 10 개, 패턴 4 개로 전부 검출\n#  abc = 010\n#  abc = 110\n#  abc = 001\n#  abc = 100"
+        }
+      ],
+      "how_far": "'Own' 은 이 칩의 시험 패턴 품질을 책임진다는 뜻입니다.[1] 고장 검출률 목표(보통 고착 99% 안팎)를 정하고 못 잡는 고장이 왜 남았는지 설명할 수 있어야 합니다 {추론}.",
+      "refs": [1, 12, 14, 19, 27, 36],
+      "study": ["vlsi-test-book", "bushnell-agrawal", "siemens-testkompress", "fault-atpg"]
+    },
+    {
+      "section": "task",
+      "quote": "Provide post-silicon testing and validation support",
+      "short": "칩이 공장에서 나온 뒤 실제 칩으로 시험·검증할 때 패턴·진단 쪽을 받쳐 주는 일.",
+      "why": "같은 문장 안에서 ATPG 소유에 바로 이어 붙은 일입니다.[1] 시뮬레이션에서 통과한 패턴도 실제 칩과 장비(ATE)에서는 실패할 수 있어, 패턴을 만든 사람이 원인을 같이 가려야 합니다 {추론}.[24]",
+      "actually": {
+        "items": [
+          "**첫 칩 가동(bring-up)** — 스캔 체인이 끊기지 않고 값이 들어갔다 나오는지부터 본다(체인 시험) {추론}.",
+          "**실패 패턴 재현** — 장비에서 실패한 패턴을 시뮬레이션으로 다시 돌려 패턴 문제인지 칩 문제인지 가른다 {추론}.",
+          "**진단** — 실패 응답으로 결함이 있을 만한 넷·셀 후보를 뽑아 불량 분석 팀에 넘긴다.[27]",
+          "**같은 조직의 다른 칩 일** — RF 칩 공고도 첫 칩 가동과 하드웨어를 넣은 회귀 시험을 업무로 적었다.[4]"
+        ]
+      },
+      "how_far": "장비 프로그램을 직접 짜는 것은 시험 팀 몫이고, 이 자리는 **패턴·진단 데이터의 주인**으로 원인 분석에 붙습니다(우대⑦) {추론}.",
+      "refs": [1, 4, 24, 27],
+      "study": ["bushnell-agrawal", "vlsi-test-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Responsible for evaluating design readiness for scan insertion through RTL and physical design Scan Design Rule Check (DRC) tools",
+      "short": "설계가 스캔을 넣을 수 있는 상태인지 '스캔 설계 규칙 검사(DRC)'로 미리 걸러 내는 일.",
+      "why": "스캔은 '시험 모드에서 모든 플립플롭을 밖에서 다룰 수 있다'는 전제 위에 섭니다. 클럭이 내부 로직으로 만들어지거나 리셋이 밖에서 안 잡히면 그 플립플롭은 체인에 못 들어가 검출률이 떨어집니다.[13][27]",
+      "actually": {
+        "items": [
+          "**클럭 규칙** — 시험 모드에서 모든 스캔 플립플롭의 클럭이 칩 밖 시험 클럭으로 잡히는가.[27]",
+          "**리셋·셋 규칙** — 비동기 리셋이 시험 중 마음대로 튀지 않게 막을 수 있는가.[27]",
+          "**조합 루프** — 플립플롭 없이 돌아오는 고리가 있으면 ATPG 가 값을 못 정한다.[28]",
+          "**X 원천** — 메모리 출력·아날로그 블록처럼 값을 모르는(X) 곳이 압축 결과를 망가뜨리지 않게 막는다.[10]",
+          "**RTL 과 물리 설계 두 번** — 코드 단계에서 미리 보고, 배치·배선 뒤에 체인 순서를 다시 꿴 다음 또 본다 {추론}.",
+          "주의: 여기 DRC 는 반도체 공정의 물리 '설계 규칙 검사'(선 간격 등)와 이름만 같고 다른 검사다 {추론}."
+        ]
+      },
+      "how_far": "규칙 위반 목록을 뽑는 데서 끝나지 않고 **RTL 설계자에게 무엇을 어떻게 고쳐 달라고 할지**까지 정리해 넘깁니다(우대② RTL 연결 디버그와 이어짐) {추론}.",
+      "refs": [10, 13, 27, 28],
+      "study": ["vlsi-test-book", "bushnell-agrawal"]
+    },
+    {
+      "section": "task",
+      "quote": "Integration and verification of Design for Test (DFT) fabrics and IP within Subsystems",
+      "short": "블록(서브시스템)마다 들어간 시험 회로망·IP 를 하나로 잇고 제대로 도는지 검증하는 일.",
+      "why": "큰 칩은 여러 블록을 붙여 만들고, 블록마다 스캔·BIST·시험 제어기가 따로 들어 있습니다. 이걸 꼭대기의 시험 접근 통로(JTAG·IJTAG)로 이어야 칩 밖에서 하나하나 켜고 결과를 읽을 수 있습니다.[18][19]",
+      "actually": {
+        "items": [
+          "**DFT fabric** — 블록 사이를 잇는 시험 전용 배선·스위치망. 어느 블록의 체인을 칩 핀에 붙일지 고른다 {추론}.",
+          "**JTAG(IEEE 1149.1)** — 칩 핀 4~5개로 칩 안 시험 회로에 명령을 넣는 표준 입구.[18]",
+          "**IJTAG(IEEE 1687)** — 칩 안에 흩어진 시험·측정 '기구'(BIST 제어기·센서)를 표준 방식으로 찾아가 다루는 망.[19]",
+          "**IP 통합** — 사 온 메모리·PHY·PLL 같은 IP 에 딸린 시험 기능을 같은 망에 붙인다 {추론}.",
+          "**검증** — 시뮬레이션으로 '명령 → BIST 시작 → 통과 비트 읽기'가 끝까지 되는지 본다 {추론}."
+        ]
+      },
+      "how_far": "블록 설계자가 아니라 **이음매 담당**입니다. 블록마다 다른 시험 방식을 하나의 규칙으로 맞추는 기준을 세우는 데까지 맡습니다 {추론}.",
+      "refs": [18, 19],
+      "study": ["ijtag-tutorial", "vlsi-test-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Run and debug non-timing and SDF annotated gate level simulations",
+      "short": "합성된 회로(게이트) 그대로, 지연 없이 한 번·실제 지연(SDF)을 얹어 한 번 시험 패턴을 돌려 보는 일.",
+      "why": "ATPG 도구가 만든 패턴이 실제 넷리스트에서도 같은 결과를 내는지 시뮬레이터로 확인해야 실리콘에서 '도구는 통과, 칩은 실패'를 줄입니다 {추론}. SDF 는 게이트·배선마다 지연 숫자를 담은 표준 파일입니다.[17]",
+      "actually": {
+        "items": [
+          "**지연 없는(non-timing) 시뮬레이션** — 논리만 맞는지 본다. 체인 연결이 끊겼거나 순서가 틀린 걸 빨리 찾는다 {추론}.",
+          "**SDF 를 얹은 시뮬레이션** — 배치·배선 뒤 실제 지연을 붙여 at-speed(전이·경로 지연) 패턴이 제때 도는지 본다.[17][36]",
+          "**디버그** — 파형에서 어느 클럭·어느 플립플롭부터 정답과 달라졌는지 거꾸로 따라간다 {추론}.",
+          "**시간 문제** — 게이트 수준 시뮬레이션은 매우 느려서 패턴 일부만 골라 돌린다 {추론}."
+        ]
+      },
+      "how_far": "타이밍 분석(STA) 자체는 다른 팀 몫이지만, SDF 시뮬레이션에서 나온 실패가 **패턴 문제인지 타이밍 문제인지** 가를 줄은 알아야 합니다 {추론}. 회사 엔지니어들도 '실제와 같은 조건으로 돌려 보는 시험'을 검증의 중심으로 꼽았습니다(소프트웨어 쪽 인터뷰).[34]",
+      "refs": [17, 34, 36],
+      "study": ["vlsi-test-book", "verilator"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop test scripts, automate processes, and analyze data using programming languages such as Perl, Python, Tcl, or C+",
+      "short": "Tcl·Python·Perl 로 DFT 흐름을 자동화하고 시험 결과 데이터를 분석하는 스크립트를 짠다.",
+      "why": "EDA 도구는 대부분 Tcl 명령으로 움직입니다 — Siemens 는 TestKompress 가 Tcl 기반 스크립트로 자동화된다고 밝혔습니다.[10] 블록이 수십 개면 같은 흐름을 손으로 돌릴 수 없습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**Tcl** — 도구 안에서 스캔 삽입·ATPG 순서를 짜는 흐름 스크립트.[10]",
+          "**Python·Perl** — 도구 로그·보고서를 긁어 검출률·패턴 수를 표로 모으고, 블록별 회귀를 돌린다 {추론}.",
+          "**데이터 분석** — ATE 에서 나온 실패 로그를 모아 어느 블록·어느 패턴에서 실패가 몰리나 본다(수율 분석) {추론}.",
+          "공고의 'C+' 는 C/C++ 를 가리키는 오타로 보인다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "로직 BIST 의 핵심: LFSR 과 응답 서명(MISR)",
+          "body": "8비트 LFSR 은 0 을 뺀 255가지 값을 한 바퀴 돕니다. 응답 1,000개 중 한 비트만 틀려도 서명이 달라집니다(서명 길이가 짧으면 우연히 같아질 확률 약 1/256 이 남습니다).[16] 직접 돌린 결과입니다.",
+          "lang": "python",
+          "code": "def lfsr8(state):  # x^8+x^6+x^5+x^4+1 (최대 길이 255)\n    bit = ((state >> 7) ^ (state >> 5) ^ (state >> 4) ^ (state >> 3)) & 1\n    return ((state << 1) | bit) & 0xFF\ns, seen = 1, set()\nwhile s not in seen: seen.add(s); s = lfsr8(s)\nprint(\"LFSR 주기:\", len(seen))\ndef misr(outputs, sig=0):\n    for o in outputs: sig = lfsr8(sig) ^ o\n    return sig\ngood = [(i * 37) & 0xFF for i in range(1000)]\nbad = good.copy(); bad[613] ^= 0x04          # 1000개 응답 중 한 비트만 틀림\nprint(f\"정상 서명 {misr(good):#04x} · 고장 서명 {misr(bad):#04x}\")\n# 출력\n# LFSR 주기: 255\n# 정상 서명 0xa2 · 고장 서명 0xcb"
+        }
+      ],
+      "level": {
+        "basic": "Tcl 변수·리스트·반복문 · Python 으로 로그 파일 읽고 정규식으로 숫자 뽑기",
+        "work": "블록별 DFT 흐름을 한 스크립트로 돌리는 회귀 · 검출률·패턴 수 표 자동 생성 · Git 으로 흐름 관리",
+        "team": "칩 전체 계층 흐름 자동화 · ATE 실패 로그로 진단·수율 분석까지 잇는 도구"
+      },
+      "how_far": "'such as' 라 넷 다는 아닙니다.[1] Tcl 하나와 Python·Perl 중 하나로 **도구 흐름을 처음부터 끝까지 사람 손 없이** 돌릴 수 있으면 됩니다 {추론}. 오픈소스 Fault 도 스캔 꿰기 → ATPG → 압축을 명령 단계로 나눠 두어, 흐름 자동화를 연습하기 좋습니다.[26]",
+      "refs": [1, 10, 16, 26],
+      "study": ["siemens-testkompress", "fault-atpg"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in electrical engineering, computer engineering or computer science",
+      "short": "전기전자·컴퓨터공학·컴퓨터과학 학사. 디지털 논리 회로를 배운 전공이면 된다.",
+      "why": "일의 바탕이 논리 회로·디지털 설계·회로 시험 이론이라 세 전공을 적었습니다.[1] 회로 시험은 대학 학부·대학원 과목으로 가르쳐지고 교재도 그 수업에서 나왔습니다.[27][28]",
+      "how_far": "학사가 최소선입니다. 석사는 공고에 따로 적혀 있지 않습니다.[1]",
+      "refs": [1, 27, 28],
+      "study": ["harris-ddca", "bushnell-agrawal"]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years of experience working with ASICs",
+      "short": "ASIC(주문형 반도체) 일을 10년 이상. 칩을 여러 번 찍어 본 최상급 자리라서.",
+      "why": "Principal 은 SpaceX 공고 가운데 가장 높은 급입니다 — 같은 조직 DSP 자리는 Sr.(Level 3) 이 5년 이상입니다.[2] DFT 결정은 칩 전체 일정과 비용을 바꾸므로 여러 번 테이프아웃을 겪은 사람을 찾습니다 {추론}.",
+      "how_far": "칩 회사(통신 모뎀·서버 CPU·모바일 SoC 등)에서 설계·검증·DFT 어느 쪽이든 ASIC 경력이면 셉니다 {추론}. 다음 줄의 DFT 10년과 겹쳐도 됩니다.",
+      "refs": [2],
+      "study": ["vlsi-test-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years of experience in scan insertion and DFT setup, integration and validation",
+      "short": "스캔 삽입과 DFT 설정·통합·검증을 직접 해 온 경력 10년 이상.",
+      "why": "업무①~④ 를 혼자 이끌어야 하는 자리라 DFT 자체 경력을 따로 요구했습니다.[1]",
+      "how_far": "'scan insertion' 을 콕 집었으니 **스캔을 실제로 넣고 체인을 꿴 경험**이 핵심입니다.[1] 도구는 Tessent 를 적었지만 다른 회사 도구 경력도 개념이 같아 옮겨 갈 수 있습니다 {추론}.",
+      "refs": [1],
+      "study": ["siemens-testkompress", "vlsi-test-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work extended hours and weekends as needed to meet critical milestones",
+      "short": "테이프아웃·첫 칩 시험 같은 고비엔 야근·주말 근무가 있다는 뜻.",
+      "why": "SpaceX 공고 대부분에 같은 문장이 붙습니다.[1][2] 테이프아웃 날짜와 칩이 실험실에 처음 오는 날처럼 미룰 수 없는 일정이 있습니다 {추론}.",
+      "how_far": "늘 그렇다는 뜻은 아니고 'as needed' 입니다.[1] 지원 전에 받아들일 수 있는지 스스로 정할 조건입니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만, 아니면 국무부 허가가 필요하다.",
+      "why": "우주·방산 기술은 미국 국제무기거래규정(ITAR)으로 외국인에게 넘기는 것도 '수출'로 봅니다.[29] 허가는 국무부 방산무역통제국(DDTC)이 냅니다.[30]",
+      "how_far": "한국 국적이면 영주권이 없는 한 사실상 지원이 어렵습니다 {추론}. 회사가 허가를 대신 받아 주는지는 공고에 없습니다.",
+      "refs": [29, 30]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "능력·자격으로만 뽑고 인종·성별·나이 등으로 차별하지 않는다는 법정 고지 문구.",
+      "why": "미국 연방 정부와 계약하는 회사는 평등 고용 의무를 지고 공고에 이런 문장을 붙입니다.[31]",
+      "how_far": "지원자가 준비할 것은 없습니다. 기술 요건이 아니라 고지입니다.",
+      "refs": [31]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "보훈자·장애인 우대 계획을 보거나 면접 편의가 필요하면 회사 담당 메일로 요청하라는 안내.",
+      "why": "연방 계약자는 보훈자·장애인 적극 고용 계획을 두고, 요청하면 지원 과정에 맞는 편의를 줘야 합니다.[31]",
+      "how_far": "필요한 사람만 쓰면 됩니다. 기술 요건이 아닙니다.",
+      "refs": [31]
+    },
+    {
+      "section": "preference",
+      "quote": "Leadership experience driving SOC DFT execution from concept through tapeout and product deployment",
+      "short": "SoC 하나의 DFT 를 구상부터 테이프아웃·양산 투입까지 이끌어 본 경험.",
+      "why": "테이프아웃(칩 설계를 공장에 넘기는 일)[25] 뒤에는 시험 회로를 고칠 수 없습니다. 처음 구상 때 정한 체인·BIST 구조가 양산 시험 시간과 불량 분석 능력을 끝까지 좌우합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**구상** — 시험 시간·핀 수·면적 예산으로 압축 비율과 BIST 범위를 정한다 {추론}.",
+          "**실행** — 블록 팀마다 DFT 규칙을 나눠 주고 일정에 맞춰 통합한다 {추론}.",
+          "**테이프아웃 전** — 검출률·시뮬레이션 통과를 확인하고 서명한다 {추론}.",
+          "**양산 투입** — ATE 프로그램을 넘기고 첫 수율 데이터를 본다(우대⑦).[24]"
+        ]
+      },
+      "how_far": "한 칩을 처음부터 끝까지 **DFT 책임자로** 끌고 간 이력을 한 번 이상 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [24, 25],
+      "study": ["vlsi-test-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "RTL experience to understand, trace and debug RTL connectivity issues as they pertain to DFT",
+      "short": "RTL(회로 설계 코드)을 읽고, 시험 신호가 어디서 끊겼는지 따라가 고쳐 본 경험.",
+      "why": "업무③ 스캔 DRC 와 업무④ 통합에서 생기는 문제는 대개 '시험 클럭·시험 모드 신호가 이 블록까지 안 내려왔다' 같은 연결 문제입니다 {추론}. 그 원인은 RTL 에 있습니다.",
+      "how_far": "RTL 을 처음부터 짤 필요는 없지만, 남이 짠 Verilog 계층을 따라 내려가 **어느 줄의 연결이 빠졌는지** 짚어 설계자에게 고칠 곳을 말할 수 있어야 합니다 {추론}.",
+      "refs": [],
+      "study": ["harris-ddca", "verilator"]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to solve complex problems including clock domain crossings and power optimization",
+      "short": "서로 다른 클럭 사이로 신호가 넘어가는 문제(CDC)와 전력 줄이기를 풀어 본 경험.",
+      "why": "칩 안에는 클럭이 여러 개 있고, 한 클럭에서 다른 클럭으로 넘어가는 신호는 '0도 1도 아닌' 준안정 상태에 빠질 수 있습니다.[21] 시험 모드는 클럭을 바꿔 끼우므로 CDC 문제가 새로 생기기도 합니다 {추론}. 스캔 시험 중에는 모든 플립플롭이 한꺼번에 바뀌어 평소보다 전력을 많이 먹습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**동기화기** — 다른 클럭에서 온 신호를 플립플롭 두세 단으로 받아 준안정이 퍼질 확률을 줄인다(아래 예제).[21][22]",
+          "**여러 비트 신호** — 한 번에 바뀌는 여러 비트는 동기화기만으로 안 되고 비동기 FIFO·핸드셰이크를 쓴다.[22]",
+          "**시험 전력** — 체인을 나눠 번갈아 밀거나, 밀어 넣는 값을 덜 출렁이게 골라 순간 전력을 줄인다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "동기화기 단수와 고장 간격(MTBF)",
+          "body": "준안정이 빠져나갈 시간이 늘면 MTBF 가 지수로 커집니다. 클럭 1 GHz·데이터 100 MHz·소자 상수 60 ps 는 **가정값**이고, 정착 여유에서 100 ps 를 뺐습니다. 1단이면 1.6초마다, 2단이면 약 0.9년마다 한 번 — 그래서 최소 2단을 씁니다. 직접 돌린 결과입니다.",
+          "lang": "python",
+          "code": "import math\ntau, Tw, f_clk, f_data = 60e-12, 20e-12, 1e9, 100e6\nfor stages in (1, 2, 3):\n    t_res = stages * (1 / f_clk) - 100e-12   # 정착에 쓸 수 있는 시간(가정: 셋업 등 100ps 제외)\n    mtbf = math.exp(t_res / tau) / (Tw * f_clk * f_data)\n    print(f\"플립플롭 {stages}단: MTBF ≈ {mtbf:.1e}초\")\n# 출력\n# 플립플롭 1단: MTBF ≈ 1.6e+00초\n# 플립플롭 2단: MTBF ≈ 2.8e+07초\n# 플립플롭 3단: MTBF ≈ 4.9e+14초"
+        }
+      ],
+      "how_far": "CDC 검사 도구가 낸 경고 중 **진짜 위험과 거짓 경보를 가르고** 설계자와 고칠 방법을 정할 수 있으면 됩니다 {추론}.",
+      "refs": [21, 22],
+      "study": ["cdc-formal", "harris-ddca"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with UPF (Unified Power Format), formal verification, and DRC rule checking experience",
+      "short": "전원 구역 설계 파일(UPF)·수학적 동등성 검사(포멀)·규칙 검사 도구를 써 본 경험.",
+      "why": "저전력 칩은 쓰지 않는 블록의 전원을 끕니다. UPF 는 '어느 블록이 어느 전원에 붙고 언제 꺼지나'를 적는 IEEE 1801 표준 파일입니다.[20] 전원이 꺼질 수 있는 블록을 지나는 스캔 체인은 격리·레벨 변환 셀을 거쳐야 해서 DFT 도 UPF 를 알아야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**UPF** — 전원 구역·격리 셀·레벨 변환기·전원 스위치를 설계 코드 밖에서 따로 적는다.[20]",
+          "**포멀(동등성 검사)** — 스캔을 넣기 전과 후 회로가 기능 모드에서 똑같이 동작하는지 시뮬레이션 없이 수학적으로 증명한다.[23]",
+          "**DRC 규칙 검사** — 업무③의 스캔 DRC 와 같은 계열. 규칙을 직접 추가·조정할 줄 아느냐가 차이 {추론}."
+        ]
+      },
+      "how_far": "세 도구를 다 만질 필요는 없지만, 스캔을 넣은 뒤 **기능이 안 바뀌었다는 동등성 검사 결과**를 직접 확인할 줄은 알아야 합니다 {추론}.",
+      "refs": [20, 23],
+      "study": ["vlsi-test-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiar with advanced silicon process and technology nodes for high speed and low power consumption",
+      "short": "빠르고 전기를 적게 먹는 첨단 공정(미세 공정 노드)에 익숙하다.",
+      "why": "공정이 미세해질수록 고착 고장만으로는 못 잡는 '느려지는' 결함이 늘어 전이·경로 지연 시험(업무②)이 중요해집니다 {추론}. 위성·단말 칩은 전력이 한정돼 저전력 공정을 씁니다 {추론}.",
+      "how_far": "공정 엔지니어가 될 필요는 없습니다. 공정 노드가 바뀔 때 **어떤 결함 모델을 더 써야 하는지** 판단할 수 있을 정도면 됩니다 {추론}.",
+      "refs": [],
+      "study": ["vlsi-test-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong implementation or integration of design blocks using Verilog/SystemVerilog",
+      "short": "Verilog·SystemVerilog 로 설계 블록을 만들거나 이어 붙인 경험이 탄탄하다.",
+      "why": "메모리 BIST 제어기·시험 모드 제어 같은 회로는 RTL 로 직접 쓰거나 생성된 코드를 붙여야 합니다.[12] Verilog 는 칩 설계의 표준 언어입니다.[37]",
+      "level": {
+        "basic": "모듈·always 블록·플립플롭과 조합 회로 구분 · 시뮬레이터로 파형 보기",
+        "work": "계층 연결·파라미터·generate 로 블록 통합 · 시험 모드 신호를 블록 사이로 내려보내기",
+        "team": "칩 꼭대기 DFT 제어 회로 RTL · SystemVerilog 단언(assertion)으로 시험 경로 검사"
+      },
+      "how_far": "'implementation or integration' 이라 새 블록을 짜거나 기존 블록을 이어 붙이는 것 중 하나면 됩니다.[1]",
+      "refs": [1, 12, 37],
+      "study": ["harris-ddca", "verilator"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working with ATE testers and test teams",
+      "short": "ATE(자동 시험 장비)와 시험 팀과 함께 칩을 실제로 시험해 본 경험.",
+      "why": "만든 패턴은 결국 ATE 라는 장비에서 칩마다 돌아갑니다.[24] 공고의 '실리콘 이후 시험·검증 지원'(업무②)이 이 자리입니다.[1]",
+      "actually": {
+        "items": [
+          "**패턴 넘기기** — ATPG 결과를 장비가 읽는 형식으로 바꿔 시험 팀에 넘긴다 {추론}.",
+          "**첫 칩 시험** — 장비에서 실패한 패턴을 다시 시뮬레이션과 맞춰 본다 {추론}.",
+          "**메모리 수리** — 메모리 BIST 가 찾은 불량 칸을 예비 칸으로 바꾸는 정보를 기록한다.[12]",
+          "**수율 진단** — 실패 칩들의 진단 결과를 모아 공정·설계 원인을 찾는다(업무②).[27]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "메모리 BIST 가 쓰는 March C- 시험",
+          "body": "모든 칸에 0을 쓰고 오름·내림 순서로 '읽고 반대로 쓰기'를 반복합니다. 칸 n 개에 10n 번 읽고 씁니다. 37번지가 1에 붙어 있으면 바로 잡힙니다.[28] 직접 돌린 결과입니다.",
+          "lang": "python",
+          "code": "def march_cminus(n, stuck=None):\n    mem = [0] * n\n    def w(a, v): mem[a] = stuck[1] if stuck and a == stuck[0] else v\n    def r(a, exp):\n        if mem[a] != exp: raise AssertionError(f\"주소 {a}: {exp} 기대, {mem[a]} 읽음\")\n    up, down = range(n), range(n - 1, -1, -1)\n    try:\n        for a in up: w(a, 0)\n        for a in up: r(a, 0); w(a, 1)\n        for a in up: r(a, 1); w(a, 0)\n        for a in down: r(a, 0); w(a, 1)\n        for a in down: r(a, 1); w(a, 0)\n        for a in up: r(a, 0)\n        return \"통과\"\n    except AssertionError as e:\n        return \"실패 · \" + str(e)\nprint(\"정상 메모리:\", march_cminus(1024))\nprint(\"37번지 1 고착:\", march_cminus(1024, stuck=(37, 1)))\nprint(\"읽기·쓰기 횟수 = 10n =\", 10 * 1024)\n# 출력\n# 정상 메모리: 통과\n# 37번지 1 고착: 실패 · 주소 37: 0 기대, 1 읽음\n# 읽기·쓰기 횟수 = 10n = 10240"
+        }
+      ],
+      "how_far": "장비를 직접 프로그래밍할 필요는 없습니다. 시험 팀이 '이 패턴이 칩마다 실패한다'고 할 때 **원인이 패턴·장비·칩 중 어디인지** 함께 가를 수 있으면 됩니다 {추론}.",
+      "refs": [1, 12, 24, 27, 28],
+      "study": ["bushnell-agrawal", "siemens-memorybist"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "회로 설계보다 '설계가 제대로 만들어졌는지 확인하는 구조'에 끌리는 사람",
+      "Tessent 같은 DFT 도구로 칩을 여러 번 테이프아웃해 본 10년 이상 경력자[1]",
+      "자기가 심은 시험 회로가 위성·단말 칩에 들어가 양산되는 걸 보고 싶은 사람[1][5]",
+      "Tcl·Python 으로 지루한 도구 흐름을 자동화하는 게 즐거운 사람 {추론}"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자가 아니면 문이 거의 닫혀 있다[1][29]",
+      "중요한 고비엔 야근·주말 근무가 명시돼 있다[1]",
+      "웹·앱 개발 경력은 거의 이어지지 않는다 — 디지털 회로·EDA 도구가 중심이다 {추론}",
+      "이 공고에는 급여 범위가 적혀 있지 않다[1]"
+    ]
+  },
+  "interview": [
+    { "q": "압축 비율을 높이면 시험 시간은 줄지만 무엇이 나빠지나요? 비율을 어떻게 정했는지 숫자로 설명해 보세요.", "a": "업무① 압축 회로 — X 값·라우팅 혼잡·검출률 손실과의 맞바꿈.[10]" },
+    { "q": "고착 고장 검출률은 99% 인데 실리콘에서 불량이 새어 나왔습니다. 어떤 고장 모델을 더 보겠어요?", "a": "업무② 전이·경로 지연 고장.[14][36]" },
+    { "q": "스캔 DRC 에서 '클럭을 제어할 수 없음' 경고가 났을 때 RTL 에서 무엇부터 찾나요?", "a": "업무③ 스캔 DRC 와 우대② RTL 연결 디버그.[27]" },
+    { "q": "전원이 꺼질 수 있는 블록을 지나는 스캔 체인은 어떻게 설계하나요?", "a": "우대④ UPF 와 DFT 의 만남.[20]" },
+    { "q": "로직 BIST 와 압축 스캔(ATPG)을 둘 다 넣는다면 각각 언제 쓰나요?", "a": "업무① — 양산 시험은 압축 스캔, 현장 자가 시험은 LBIST.[10][11]" }
+  ],
+  "resources": [
+    { "id": "vlsi-test-book", "title": "VLSI Test Principles and Architectures: Design for Testability", "by": "Laung-Terng Wang · Cheng-Wen Wu · Xiaoqing Wen 엮음 · Morgan Kaufmann(Elsevier) · 2006", "kind": "book", "url": "https://shop.elsevier.com/books/vlsi-test-principles-and-architectures/wang/978-0-12-370597-6", "lang": "en", "free": false, "level": "실무", "why": "스캔·고장 시뮬레이션·ATPG·로직 BIST·시험 압축·진단·메모리 시험·경계 스캔을 한 권으로. 업무①~⑤ 전부의 교과서이고, 상용 DFT 도구가 쓰는 방식까지 다룬다." },
+    { "id": "bushnell-agrawal", "title": "Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits", "by": "Michael L. Bushnell · Vishwani D. Agrawal · Springer · 2000", "kind": "book", "url": "https://link.springer.com/book/10.1007/b117406", "lang": "en", "free": false, "level": "입문", "why": "학부 '회로 시험 기초' 수업용 교재. 고장 모델·시험 생성·메모리 시험(March)·BIST 를 처음부터 — 자격요건 학위 줄과 업무② 의 바탕." },
+    { "id": "siemens-testkompress", "title": "Tessent TestKompress", "by": "Siemens EDA", "kind": "doc", "url": "https://www.siemens.com/en-us/products/ic/tessent/test/testkompress/", "lang": "en", "free": true, "level": "입문", "why": "공고가 이름을 댄 도구의 압축 스캔(EDT) 제품 설명. 압축 비율·지원 고장 모델·Tcl 자동화가 무엇인지 회사 말로 본다 — 업무①②⑥." },
+    { "id": "siemens-memorybist", "title": "Tessent MemoryBIST", "by": "Siemens EDA", "kind": "doc", "url": "https://www.siemens.com/en-us/products/ic/tessent/test/memorybist/", "lang": "en", "free": true, "level": "입문", "why": "메모리 자가 시험·진단·수리를 블록과 꼭대기에 계층으로 넣는 방식 — 업무①과 우대⑦." },
+    { "id": "siemens-logicbist", "title": "Tessent LogicBIST", "by": "Siemens EDA", "kind": "doc", "url": "https://www.siemens.com/en-gb/products/ic/tessent/test/logicbist/", "lang": "en", "free": true, "level": "입문", "why": "로직 BIST 와 압축 스캔을 하드웨어를 나눠 함께 쓰는 방식 — 업무① 'logic BIST' 줄." },
+    { "id": "ijtag-tutorial", "title": "IEEE 1687 IJTAG Tutorial (3판)", "by": "ASSET InterTech", "kind": "doc", "url": "https://www.asset-intertech.com/wp-content/uploads/2023/01/IJTAG-Tutorial-third-edition.pdf", "lang": "en", "free": true, "level": "실무", "why": "칩 안 시험 기구를 표준 망으로 잇는 IJTAG 를 JTAG 부터 풀어 쓴 무료 안내서 — 업무④ DFT 망 통합." },
+    { "id": "fault-atpg", "title": "Fault — 오픈소스 DFT 도구 모음 문서", "by": "American University in Cairo(AUCOHL)", "kind": "doc", "url": "https://fault.readthedocs.io/en/stable/", "lang": "en", "free": true, "level": "실무", "why": "스캔 체인 꿰기·고착 고장 ATPG·패턴 압축·JTAG 삽입을 무료 도구로 내 컴퓨터에서 해 본다. 상용 도구 없이 업무①②를 손으로 익히는 길(일부 엔진은 비상업용 한정)." },
+    { "id": "cdc-formal", "title": "Pragmatic Formal Verification Methodology for Clock Domain Crossing (CDC)", "by": "arXiv 2406.06533 · 2024", "kind": "doc", "url": "https://arxiv.org/abs/2406.06533", "lang": "en", "free": true, "level": "심화", "why": "CDC 문제 유형과 동기화기·포멀 검사 방식을 정리한 무료 논문 — 우대③ CDC 와 우대④ 포멀." },
+    { "id": "harris-ddca", "title": "Digital Design and Computer Architecture, RISC-V Edition", "by": "Sarah Harris · David Harris · Morgan Kaufmann(Elsevier) · 2021", "kind": "book", "url": "https://www.elsevier.com/books/digital-design-and-computer-architecture-risc-v-edition/harris/978-0-12-820064-3", "lang": "en", "free": false, "level": "입문", "why": "논리 회로·플립플롭·타이밍·준안정·HDL 기초. 우대② RTL 읽기와 우대⑥ Verilog 의 출발점." },
+    { "id": "verilator", "title": "Verilator User's Guide", "by": "verilator.org", "kind": "doc", "url": "https://verilator.org/guide/latest/", "lang": "en", "free": true, "level": "실무", "why": "무료 Verilog/SystemVerilog 시뮬레이터. 직접 짠 스캔 체인 RTL 을 돌려 보며 우대②⑥과 업무⑤ 감을 잡는다." }
+  ],
+  "study_path": [
+    {
+      "title": "디지털 회로와 HDL 다지기",
+      "time": "3~4주",
+      "goal": "플립플롭·조합 회로·클럭·준안정을 설명하고 Verilog 로 작은 블록을 짜서 시뮬레이션할 수 있다.",
+      "task": "8비트 카운터와 FIFO 를 Verilog 로 짜고 Verilator 로 돌려 파형을 확인한다. 클럭이 다른 두 블록 사이에 2단 동기화기를 넣어 본다.",
+      "resources": ["harris-ddca", "verilator"]
+    },
+    {
+      "title": "고장 모델과 ATPG 원리",
+      "time": "3~4주",
+      "goal": "고착·전이·경로 지연 고장이 무엇인지, 패턴이 어떻게 고장을 드러내는지 손으로 계산할 수 있다.",
+      "task": "게이트 20개짜리 가상 회로를 파이썬으로 시뮬레이션하고 고착 고장 전부에 대한 검출률과 최소 패턴 집합을 구한다.",
+      "resources": ["bushnell-agrawal", "vlsi-test-book"]
+    },
+    {
+      "title": "스캔 체인을 직접 꿰기",
+      "time": "2~3주",
+      "goal": "넷리스트의 플립플롭을 스캔 셀로 바꾸고 체인을 꿰어 ATPG 패턴을 돌릴 수 있다.",
+      "task": "1단계의 카운터를 오픈소스 흐름으로 합성한 뒤 Fault 로 스캔 체인을 꿰고 ATPG·패턴 압축을 돌려 검출률 보고서를 만든다.",
+      "resources": ["fault-atpg", "vlsi-test-book"]
+    },
+    {
+      "title": "BIST 와 시험 접근망",
+      "time": "3주",
+      "goal": "LFSR/MISR 로직 BIST 와 March 메모리 BIST 를 만들고 JTAG/IJTAG 로 켜고 읽는 구조를 설명할 수 있다.",
+      "task": "Verilog 로 작은 SRAM 모델과 March C- BIST 제어기를 짜서, 일부러 넣은 고착 칸을 찾아내는지 시뮬레이션한다. 결과 비트를 JTAG 데이터 레지스터로 읽는 그림을 그린다.",
+      "resources": ["siemens-memorybist", "siemens-logicbist", "ijtag-tutorial"]
+    },
+    {
+      "title": "상용 흐름과 저전력·CDC",
+      "time": "2~3주",
+      "goal": "압축 스캔(EDT)·계층 DFT·UPF·CDC 가 실제 칩에서 어떻게 엮이는지 설명할 수 있다.",
+      "task": "가상 SoC(블록 4개, 전원 구역 2개, 클럭 3개)의 DFT 계획서 한 쪽을 쓴다 — 체인 수·압축 비율·BIST 붙일 메모리·전원 구역을 지나는 체인 처리·CDC 위험 목록.",
+      "resources": ["siemens-testkompress", "cdc-formal", "vlsi-test-book"]
+    }
+  ],
+  "pay": {
+    "summary": "이 공고(오스틴)에는 **급여 범위가 없다** — 같은 Silicon Engineering 조직의 Sr. DSP 공고(Level 3, 팔로알토)는 기본급 $175,000~$280,000 이다",
+    "rows": [
+      { "label": "이 공고 · Principal(오스틴)", "value": "공고에 급여 범위 없음", "basis": "공고 · 2026년", "note": "공고 본문에 기본급·보상 문단이 없다 [1]" },
+      { "label": "같은 조직 Sr. DSP Systems Engineer · Level 3", "value": "연 $175,000 ~ $280,000", "amount": 24063, "peer": true, "basis": "공고 · 2026년", "note": "팔로알토, 경력 5년 이상. 막대는 하한, 1달러 1,375원 가정 [2]" },
+      { "label": "같은 조직 Site Reliability Engineer (Silicon Engineering)", "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000", "amount": 17188, "peer": true, "basis": "공고 · 2026년", "note": "레드먼드, 칩 개발용 HPC 인프라. 막대는 Level 1 하한 [3]" },
+      { "label": "같은 회사 RF Silicon Software Engineer", "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000", "amount": 17188, "peer": true, "basis": "공고 · 2026년", "note": "레드먼드, RF 칩 첫 가동·드라이버. 막대는 Level 1 하한 [4]" }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 팔로알토 공고에는 숫자가 있습니다 [32]. 텍사스 근무인 이 공고에는 숫자가 없습니다 [1] — 텍사스에는 같은 공개 의무가 없는 것으로 보입니다 {추론}. Principal 은 비교 줄의 Level 3 보다 위 급이라 비교 줄은 하한 참고로만 봐야 합니다 {추론}. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않았습니다. 회사 평균 급여 공시는 찾지 못했습니다."
+  },
+  "benefits": {
+    "items": [
+      { "name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다" },
+      { "name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다" },
+      { "name": "건강보험", "detail": "의료·안과·치과 보장" },
+      { "name": "퇴직연금", "detail": "401(k) 제도" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직" },
+      { "name": "병가", "detail": "회사 정책에 따라 법이 정한 기준 이상으로 유급 병가 적립" },
+      { "name": "그 밖", "detail": "여러 할인과 혜택" }
+    ],
+    "note": "이 공고에는 복리후생 문단이 없어, 같은 Silicon Engineering 조직의 Sr. DSP 공고 '보상과 복리후생' 문단(2026-12 수집)을 옮겼다 [2]. 오스틴 근무에도 똑같이 적용되는지는 공고로 확인하지 못했다 {추론}."
+  },
+  "location": {
+    "name": "SpaceX 본사 (Starbase, 텍사스) — 이 공고 근무지는 Austin, TX",
+    "address": "1 Rocket Road, Starbase, TX 78521, USA",
+    "postal": "78521",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+    "note": "본사 주소는 회사가 SEC 에 낸 증권 신고서의 주소다 [33]. 공고 근무지는 오스틴이지만 사무실 주소는 공고에 없다 [1]. 오스틴 동쪽 배스트롭에 Starlink RF 칩 패키징 공장을 세운다는 보도가 있으나 [6], 이 DFT 팀이 어느 건물에 앉는지는 확인하지 못했다 {추론}."
+  },
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · Principal DFT Engineer (Silicon Engineering) (Austin, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8654614002?gh_jid=8654614002", "kind": "posting", "date": "2026-12-09 처음 수집", "note": "Starlink 차세대 ASIC, 업무 6·자격 3·우대 7, Tessent, 급여·복리후생 문단 없음, ITAR" },
+    { "n": 2, "title": "SpaceX 채용 · Sr. DSP Systems Engineer (Silicon Engineering) (Palo Alto, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8703186002?gh_jid=8703186002", "kind": "posting", "date": "2026-12 수집", "note": "같은 조직, 경력 5년 이상, Level 3 $175,000~$280,000, 복리후생 문단" },
+    { "n": 3, "title": "SpaceX 채용 · Site Reliability Engineer (Silicon Engineering) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8973113002?gh_jid=8973113002", "kind": "posting", "date": "2026-12 수집", "note": "같은 조직의 칩 개발용 HPC 인프라, Level 1~2" },
+    { "n": 4, "title": "SpaceX 채용 · RF Silicon Software Engineer (RFIC Engineering) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8856971002?gh_jid=8856971002", "kind": "posting", "date": "2026-12 수집", "note": "자체 RF 칩 첫 가동·드라이버, Level 1~2" },
+    { "n": 5, "title": "SpaceX 채용 · Sr. IC Package Design Engineer (Silicon Engineering) — 공고 사본", "url": "https://jobs.thrivecap.com/companies/spacex/jobs/79678305-sr-ic-package-design-engineer-silicon-engineering", "kind": "posting", "date": "2026", "note": "같은 조직 — 디지털 빔포머·모뎀용 자체 ASIC·RFIC 패키징" },
+    { "n": 6, "title": "Reuters(Yahoo Finance) · SpaceX begins installing equipment at Texas facility, eyes year-end production", "url": "https://finance.yahoo.com/sectors/technology/articles/spacex-begins-installing-equipment-texas-074636873.html", "kind": "news", "date": "2026-04", "note": "배스트롭 칩 패키징 공장에 장비 설치, Starlink RF 칩 패키징 내재화" },
+    { "n": 7, "title": "Starlink · Technology", "url": "https://starlink.com/technology", "kind": "company", "note": "위성·단말의 위상 배열 안테나" },
+    { "n": 8, "title": "STMicroelectronics · How SpaceX brought internet access to more places (고객 사례)", "url": "https://www.st.com/content/st_com/en/about/customer-success-stories/how-spacex-brought-internet-access-to-remote-areas.html", "kind": "reference", "note": "단말 위상 배열 칩 공동 설계" },
+    { "n": 9, "title": "The Star (Reuters) · STMicro has shipped 5 billion chips for Starlink in past decade", "url": "https://www.thestar.com.my/tech/tech-news/2025/12/15/stmicro-has-shipped-5-billion-chips-for-starlink-in-past-decade-that-could-double-by-2027", "kind": "news", "date": "2025-12-15", "note": "Starlink 단말용 칩 50억 개 이상 출하 — 양산 규모" },
+    { "n": 10, "title": "Siemens EDA · Tessent TestKompress", "url": "https://www.siemens.com/en-us/products/ic/tessent/test/testkompress/", "kind": "reference", "note": "EDT 압축 스캔(흔히 100배 이상), 전통 고장 모델·사용자 정의 모델, Tcl 스크립트, 분산 ATPG" },
+    { "n": 11, "title": "Siemens EDA · Tessent LogicBIST", "url": "https://www.siemens.com/en-gb/products/ic/tessent/test/logicbist/", "kind": "reference", "note": "로직 자가 시험, 관측 스캔으로 패턴 수 감소, 압축 스캔과 하드웨어 공유" },
+    { "n": 12, "title": "Siemens EDA · Tessent MemoryBIST", "url": "https://www.siemens.com/en-us/products/ic/tessent/test/memorybist/", "kind": "reference", "note": "내장 메모리의 at-speed 시험·진단·수리, 계층 구조(코어·꼭대기)" },
+    { "n": 13, "title": "Wikipedia · Scan chain", "url": "https://en.wikipedia.org/wiki/Scan_chain", "kind": "reference" },
+    { "n": 14, "title": "Wikipedia · Automatic test pattern generation", "url": "https://en.wikipedia.org/wiki/Automatic_test_pattern_generation", "kind": "reference" },
+    { "n": 15, "title": "Wikipedia · Built-in self-test", "url": "https://en.wikipedia.org/wiki/Built-in_self-test", "kind": "reference" },
+    { "n": 16, "title": "Wikipedia · Linear-feedback shift register", "url": "https://en.wikipedia.org/wiki/Linear-feedback_shift_register", "kind": "reference", "note": "최대 길이 수열, 시험 패턴·서명 분석 용도" },
+    { "n": 17, "title": "Wikipedia · Standard Delay Format", "url": "https://en.wikipedia.org/wiki/Standard_Delay_Format", "kind": "reference", "note": "IEEE 1497, 게이트·배선 지연 표기" },
+    { "n": 18, "title": "Wikipedia · JTAG (IEEE 1149.1)", "url": "https://en.wikipedia.org/wiki/JTAG", "kind": "reference" },
+    { "n": 19, "title": "ASSET InterTech · IEEE 1687 IJTAG Tutorial (3판)", "url": "https://www.asset-intertech.com/wp-content/uploads/2023/01/IJTAG-Tutorial-third-edition.pdf", "kind": "reference", "date": "2023", "note": "칩 내장 기구 접근 표준, 1149.1(2013)·1687(2014)" },
+    { "n": 20, "title": "Wikipedia · Unified Power Format (IEEE 1801)", "url": "https://en.wikipedia.org/wiki/Unified_Power_Format", "kind": "reference" },
+    { "n": 21, "title": "Wikipedia · Metastability (electronics)", "url": "https://en.wikipedia.org/wiki/Metastability_(electronics)", "kind": "reference", "note": "동기화기와 MTBF 식" },
+    { "n": 22, "title": "Pragmatic Formal Verification Methodology for Clock Domain Crossing (CDC) (arXiv 2406.06533)", "url": "https://arxiv.org/abs/2406.06533", "kind": "reference", "date": "2024" },
+    { "n": 23, "title": "Wikipedia · Formal equivalence checking", "url": "https://en.wikipedia.org/wiki/Formal_equivalence_checking", "kind": "reference" },
+    { "n": 24, "title": "Wikipedia · Automatic test equipment", "url": "https://en.wikipedia.org/wiki/Automatic_test_equipment", "kind": "reference" },
+    { "n": 25, "title": "Wikipedia · Tape-out", "url": "https://en.wikipedia.org/wiki/Tape-out", "kind": "reference" },
+    { "n": 26, "title": "Fault 문서 (AUCOHL)", "url": "https://fault.readthedocs.io/en/stable/", "kind": "reference", "note": "오픈소스 ATPG·스캔 꿰기·압축·JTAG 삽입" },
+    { "n": 27, "title": "Wang · Wu · Wen · VLSI Test Principles and Architectures (Elsevier)", "url": "https://shop.elsevier.com/books/vlsi-test-principles-and-architectures/wang/978-0-12-370597-6", "kind": "reference", "date": "2006", "note": "DFT·스캔 설계 규칙·ATPG·BIST·압축·진단·메모리 시험" },
+    { "n": 28, "title": "Bushnell · Agrawal · Essentials of Electronic Testing (Springer)", "url": "https://link.springer.com/book/10.1007/b117406", "kind": "reference", "date": "2000", "note": "고장 모델·시험 생성·메모리 시험(March)·BIST" },
+    { "n": 29, "title": "eCFR · 22 CFR Subchapter M (ITAR)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M", "kind": "reference" },
+    { "n": 30, "title": "미국 국무부 DDTC(방산 무역 통제국)", "url": "https://www.pmddtc.state.gov/", "kind": "reference" },
+    { "n": 31, "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference" },
+    { "n": 32, "title": "California Labor Code § 432.3", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위 기재(2023-01-01 시행)" },
+    { "n": 33, "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A", "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm", "kind": "company", "date": "2026-06", "note": "회사 주소 1 Rocket Road, Starbase, TX 78521" },
+    { "n": 34, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05-11", "note": "SpaceX 엔지니어 인터뷰 — 하드웨어를 넣은 시험대 검증" },
+    { "n": 35, "title": "Wikipedia · Design for testing", "url": "https://en.wikipedia.org/wiki/Design_for_testing", "kind": "reference" },
+    { "n": 36, "title": "Wikipedia · Fault model", "url": "https://en.wikipedia.org/wiki/Fault_model", "kind": "reference", "note": "고착·전이·지연 고장" },
+    { "n": 37, "title": "Wikipedia · Verilog", "url": "https://en.wikipedia.org/wiki/Verilog", "kind": "reference" }
+  ],
+  "caveat": "이 팀(Silicon Engineering)의 칩 구조·체인 수·압축 비율·검출률 목표는 공개 자료가 없어, 같은 조직 공고·보도와 DFT 교과서·도구 제조사 문서로 '보통 이런 일'을 보였습니다. 예제의 플립플롭 수·클럭·소자 상수는 가정값입니다. 이 공고에는 급여·복리후생 문단이 없어 같은 조직의 다른 공고 값을 참고로 실었습니다."
+}
