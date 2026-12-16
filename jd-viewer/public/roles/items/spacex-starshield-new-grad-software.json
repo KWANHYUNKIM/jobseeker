@@ -8,7 +8,8 @@
     "ats-greenhouse:spacex:8621463002",
     "ats-greenhouse:spacex:8621649002",
     "ats-greenhouse:spacex:8621621002",
-    "ats-greenhouse:spacex:8593183002"
+    "ats-greenhouse:spacex:8593183002",
+    "ats-greenhouse:spacex:8621508002"
   ],
   "researched_at": "2026-12-16",
   "tldr": {
@@ -483,6 +484,209 @@
       ]
     },
     {
+      "section": "task",
+      "quote": "Developing systems to provide secure command and control capability of our satellites",
+      "short": "위성에 보내는 명령이 진짜 우리 것인지 확인하고, 엿듣거나 되풀이해도 안 먹히게 만드는 일.",
+      "why": "스타실드는 국가 안보용이라 고객이 정보 기관·국방 쪽입니다.[3][50] 위성은 지상 명령으로 움직이니, 남이 명령을 꾸며 보내거나 옛 명령을 다시 보내면 위성을 빼앗길 수 있습니다 {추론}. 회사는 스타링크 장비에서도 보안 부팅·장비 신원·최소 권한을 원칙으로 적었습니다.[39]",
+      "actually": {
+        "intro": "회사는 명령 체계 구조를 공개하지 않았습니다. 같은 일을 하는 국제 우주 표준(CCSDS)이 보통 이렇게 합니다.",
+        "items": [
+          "**인증** — 명령 프레임 끝에 MAC(메시지 인증 코드, 키를 아는 쪽만 만들 수 있는 짧은 꼬리표)을 붙여, 키 없는 쪽이 꾸민 명령을 위성이 버리게 합니다.[51]",
+          "**재전송 방지** — 프레임 머리에 순번을 넣어, 예전에 가로챈 명령을 다시 보내도 통하지 않게 합니다.[51]",
+          "**암호화** — 필요하면 내용도 숨깁니다. 어떤 키·알고리즘을 쓸지는 '보안 연관(SA)'이라는 약속으로 묶습니다.[51] 미국 국가 안보 시스템의 알고리즘 목록은 NSA 가 CNSA 2.0 으로 공개했습니다.[38]",
+          "**키 관리** — 키를 언제 바꾸고 어떻게 폐기하나가 알고리즘보다 어렵습니다.[41]",
+          "**위성 위 판정 코드** — 받은 프레임을 확인·거절하는 코드는 위성 위 C++ 로 돌고, 실수 하나가 곧 취약점이 됩니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "서명과 순번으로 가짜·재전송 명령 거르기",
+          "body": "가상 키로 명령에 HMAC 꼬리표와 순번을 붙였습니다. 같은 프레임을 두 번 보내면 순번에서, 한 바이트를 바꾸면 서명에서 걸립니다. 실제 위성의 형식·알고리즘이 아니라 원리만 보인 예입니다.",
+          "lang": "python",
+          "code": "import hmac, hashlib\nKEY = b\"demo-key-not-real\"\nlast_seq = 0\ndef sign(seq, cmd):\n    msg = seq.to_bytes(4, \"big\") + cmd\n    return msg + hmac.new(KEY, msg, hashlib.sha256).digest()[:8]\ndef accept(frame):\n    global last_seq\n    msg, tag = frame[:-8], frame[-8:]\n    if not hmac.compare_digest(tag, hmac.new(KEY, msg, hashlib.sha256).digest()[:8]):\n        return \"거부: 서명 불일치\"\n    seq = int.from_bytes(msg[:4], \"big\")\n    if seq <= last_seq:\n        return f\"거부: 재전송(순번 {seq} <= {last_seq})\"\n    last_seq = seq\n    return f\"실행: {msg[4:].decode()} (순번 {seq})\"\nf1 = sign(1, b\"THRUST_OFF\")\nprint(accept(f1))\nprint(accept(f1))\nbad = bytearray(sign(2, b\"THRUST_OFF\")); bad[5] ^= 1\nprint(accept(bytes(bad)))\nprint(accept(sign(2, b\"SAFE_MODE\")))\n# 실행: THRUST_OFF (순번 1)\n# 거부: 재전송(순번 1 <= 1)\n# 거부: 서명 불일치\n# 실행: SAFE_MODE (순번 2)"
+        }
+      ],
+      "how_far": "암호 알고리즘을 새로 만드는 자리가 아닙니다 — 검증된 라이브러리·표준을 바르게 엮고, 순번·키 교체·실패 처리를 빈틈 없이 짜는 것이 일입니다 {추론}. 최소선은 인증과 암호화의 차이, 재전송 공격, 상수 시간 비교(hmac.compare_digest 같은)를 설명할 수 있는 정도입니다.[51] {추론}",
+      "refs": [
+        3,
+        38,
+        39,
+        41,
+        50,
+        51
+      ],
+      "study": [
+        "ccsds-sdls",
+        "realworld-crypto-ko",
+        "serious-crypto"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Designing systems for rapidly distributing and executing software updates across all components of the network",
+      "short": "위성·지상국·서버 등 망의 모든 부품에 새 소프트웨어를 빨리, 안전하게 나눠 깔고 실행시키는 시스템을 만드는 일.",
+      "why": "공고는 이 팀이 망을 통제·감시·키우는 소프트웨어 전체를 맡는다고 적었습니다.[50] 스타링크 쪽은 매주 궤도의 위성 무리에 새 소프트웨어를 올리고, 몇 대에 먼저 올린 뒤 기하급수로 넓히며, 문제가 보이면 되돌린다고 회사 리드가 설명했습니다.[9]",
+      "actually": {
+        "items": [
+          "**단계 배포** — 한두 대에 먼저 올려 지표를 보고, 괜찮으면 대상 수를 몇 배씩 늘립니다.[9]",
+          "**되돌리기** — 새 버전이 이상하면 이전 버전으로 돌아갈 수 있어야 합니다.[9]",
+          "**대역이 좁은 곳에 보내기** — 위성으로 가는 링크는 지상 서버 사이보다 좁고 끊기기 쉬우니, 차이만 보내기·이어 받기 같은 방법이 필요합니다 {추론}.",
+          "**갱신 자체의 보안** — 갱신 경로는 공격자가 노리는 길입니다. 공개 명세 TUF 는 임의 파일 설치, 더 옛 버전으로 되돌리기, 갱신을 무기한 멈춰 두기를 막아야 할 공격으로 꼽습니다.[52]",
+          "**상태 기록** — 어느 부품에 어떤 버전이 깔렸는지를 잃지 않고 저장합니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "몇 대부터 몇 번에 걸쳐 넓히나",
+          "body": "가상 위성 500대에 1대 → 4배씩 넓히면 여섯 단계 만에 전부 깔립니다. 단계 사이에 지표를 보는 시간이 곧 배포 속도를 정합니다 {추론}.",
+          "lang": "python",
+          "code": "fleet, done, wave = 500, 0, 1\nwhile done < fleet:\n    n = min(wave, fleet - done)\n    done += n\n    print(f\"{wave:>3}대 단계: 이번 {n:>3}대 · 누적 {done:>3}/{fleet}\")\n    wave *= 4\n#   1대 단계: 이번   1대 · 누적   1/500\n#   4대 단계: 이번   4대 · 누적   5/500\n#  16대 단계: 이번  16대 · 누적  21/500\n#  64대 단계: 이번  64대 · 누적  85/500\n# 256대 단계: 이번 256대 · 누적 341/500\n# 1024대 단계: 이번 159대 · 누적 500/500"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "단계 배포 한 바퀴(스타링크 설명을 옮긴 모양)",
+          "steps": [
+            "빌드·서명 · 새 버전을 만들고 출처를 증명한다",
+            "시험 · 시뮬레이션·시험대에서 통과시킨다",
+            "첫 몇 대 · 일부에만 올린다",
+            "지표 확인 · 이상이 없나 본다",
+            "넓히기 또는 되돌리기 · 몇 배로 늘리거나 이전 버전으로"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "배포 시스템을 처음부터 혼자 설계하는 것은 경력자 몫이고, 들어가서는 단계·확인·되돌리기 규칙 중 한 부분을 맡는다고 보는 것이 자연스럽습니다 {추론}. 최소선은 '버전이 섞여 도는 기간'을 전제로 설계하고, 서명 확인 없이 받은 파일을 실행하지 않는 습관입니다.[52] {추론}",
+      "refs": [
+        9,
+        50,
+        52
+      ],
+      "study": [
+        "so-isp",
+        "tuf-spec",
+        "fowler-ci"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Iterating on critical high throughput networking systems across our ground network",
+      "short": "위성과 오가는 대량의 데이터가 지나가는 지상망 시스템을 계속 고쳐 더 많이, 더 빨리 흐르게 하는 일.",
+      "why": "공고는 팀 코드가 분산 지상 시스템에서도 돈다고 적었습니다.[50] 스타링크 쪽은 지상 서비스가 망 구조를 계산해 배포하고[9], 게이트웨이에서 인터넷 연결점(PoP)까지의 지상망과 경로를 줄여 지연을 낮췄다고 공개했습니다.[15] 위성 간 레이저 링크 무리는 하루 수십 페타바이트를 나른다고 보도됐습니다.[14]",
+      "actually": {
+        "items": [
+          "**패킷을 여러 CPU 로 나누기** — 리눅스는 받은 패킷을 흐름별로 나눠 여러 CPU 가 동시에 처리하게 하는 기능(RSS·RPS 등)을 제공합니다.[54]",
+          "**복사·할당 줄이기** — 패킷마다 메모리를 새로 잡거나 복사하면 처리량이 떨어집니다. C++ 로 버퍼를 다시 쓰는 설계가 흔합니다 {추론}.",
+          "**지연 꼬리 보기** — 평균보다 느린 1% 요청(p99)이 사용자 경험을 정합니다.[15]",
+          "**경로·구조 바꾸기** — 위성이 움직여 연결이 늘 바뀌니, 지상 쪽이 경로를 다시 계산해 내려보냅니다.[9][14]"
+        ]
+      },
+      "how_far": "TCP·UDP·소켓을 다뤄 보고, 리눅스에서 처리량·지연을 재서(예: CPU 별 사용률, 패킷 손실) 병목을 찾아본 경험이면 출발선입니다.[54] {추론} 커널 우회 같은 깊은 최적화는 들어가서 배우는 영역입니다 {추론}.",
+      "refs": [
+        9,
+        14,
+        15,
+        50,
+        54
+      ],
+      "study": [
+        "beej",
+        "kurose-ko",
+        "tlpi",
+        "flamegraph"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Creating new monitoring and observability tools to allow operators to fly our satellites safely and securely",
+      "short": "운영자가 위성 상태를 한눈에 보고 이상을 바로 알아채도록, 감시·관측 화면과 경보 도구를 만드는 일.",
+      "why": "회사 비행 소프트웨어 리드는 로켓 위에서는 디버거를 붙일 수 없으니 모든 것을 지표로 남기고 경보를 자동화하라고 했습니다.[12] 드래곤 소프트웨어도 오류를 텔레메트리(원격 측정값)로 알리고, 운영자가 손으로 덮어쓸 수 있게 만듭니다.[11] 회사는 스타링크 텔레메트리 저장소를 Kafka·HBase·Kubernetes 로 지었다고 밝혔습니다.[45]",
+      "actually": {
+        "items": [
+          "**무엇을 재나** — 구글 SRE 책은 지연·트래픽·오류·포화를 '네 가지 황금 신호'로 꼽습니다.[53] 위성이면 명령 왕복 시간, 텔레메트리 양, 거절된 명령 수, 배터리·저장 공간 여유로 옮길 수 있습니다 {추론}.",
+          "**평균에 속지 않기** — 실패한 요청의 지연을 따로 봐야 한다고 SRE 책은 말합니다.[53]",
+          "**경보는 적게** — 사람을 부르는 경보는 진짜 문제일 때만 울려야 무시당하지 않습니다.[53]",
+          "**보안 관측** — 거절된 명령·이상한 접속도 운영자가 봐야 할 신호입니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "평균 하나로는 안 보이는 것",
+          "body": "가상 명령 왕복 10번 중 한 번이 900ms 로 늦고 실패했습니다. 평균은 130ms 로 '조금 느림'처럼 보이지만, 중앙값·최대·오류율을 같이 보면 '대부분 정상, 가끔 크게 실패'라는 전혀 다른 그림입니다.",
+          "lang": "python",
+          "code": "import statistics\nlat = [42, 45, 44, 43, 47, 46, 44, 900, 45, 43]   # 명령 왕복(ms), 가상\nok  = [1, 1, 1, 1, 1, 1, 1, 0, 1, 1]\nprint(\"평균:\", statistics.mean(lat), \"ms\")\nprint(\"중앙:\", statistics.median(lat), \"ms\")\nprint(\"최대:\", max(lat), \"ms\")\nprint(\"오류율:\", f\"{1 - sum(ok)/len(ok):.0%}\")\n# 평균: 129.9 ms\n# 중앙: 44.5 ms\n# 최대: 900 ms\n# 오류율: 10%"
+        }
+      ],
+      "how_far": "사용자가 운영자라서, 화면을 그리는 것보다 '어떤 지표를 어떤 문턱으로 경보할지'를 운영자와 함께 정하는 일이 중심입니다 {추론}. 최소선은 지표·로그·추적의 차이를 알고, 대시보드 하나를 직접 만들어 본 경험입니다 {추론}.",
+      "refs": [
+        11,
+        12,
+        45,
+        53
+      ],
+      "study": [
+        "sre-book",
+        "lwn-elc",
+        "so-dragon"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Designing development and testing tooling to accelerate teams across the Starshield organization",
+      "short": "스타실드의 다른 팀들이 더 빨리 개발·시험하도록 빌드·시험 도구를 만들어 주는 일.",
+      "why": "회사 시험 조직은 비행 컴퓨터와 센서를 붙인 맞춤 시험대(HITL)를 만들고, 한 달에 약 100만 번 CI 빌드를 돌린다고 설명했습니다.[10] 스타링크 쪽은 CI 안에서 고성능 컴퓨터로 망 전체를 시뮬레이션한다고 했습니다.[9]",
+      "actually": {
+        "items": [
+          "**빌드 시간 줄이기** — 빌드·시험이 느리면 모든 팀이 기다립니다. 작업을 여러 기계로 나눠 돌립니다(회사는 HTCondor 로 약 550대).[10]",
+          "**가상 장비** — 실제 보드 없이 QEMU 같은 에뮬레이터로 위성 컴퓨터를 흉내 내 시험합니다.[17]",
+          "**흔들리는 시험 잡기** — 같은 코드에서 통과·실패가 섞이는 시험은 팀 시간을 크게 잡아먹습니다.[19]",
+          "**자주 합치기** — 매번 자동 빌드·시험을 돌리고 깨진 빌드를 바로 고칩니다.[18]"
+        ]
+      },
+      "how_far": "사용자가 사내 개발자라서, 도구를 만들고 끝이 아니라 그들이 실제로 쓰게 하고 불편을 들어 고치는 것까지가 일입니다 {추론}. 최소선은 CI 파이프라인을 직접 구성하고 시험 결과를 읽어 본 경험입니다.[18] {추론}",
+      "refs": [
+        9,
+        10,
+        17,
+        18,
+        19
+      ],
+      "study": [
+        "so-testing",
+        "fowler-ci",
+        "googletest",
+        "qemu"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Owning datacenter software and hardware used in controlling the Starshield network",
+      "short": "스타실드 망을 통제하는 서버실의 소프트웨어와 장비까지 직접 맡아 운영하는 일.",
+      "why": "공고는 이 팀이 망을 통제·감시·키우는 소프트웨어를 전부 책임진다고 적었습니다.[50] 회사는 엔지니어가 문제 정의부터 운영까지 끝까지 맡는 방식을 설명했고[45], 시험 조직도 CI 작업 기계 수백 대를 직접 굴린다고 했습니다.[10]",
+      "actually": {
+        "items": [
+          "**장비** — 서버·네트워크 장비를 들이고, 고장 나면 바꾸고, 용량을 늘립니다 {추론}.",
+          "**운영 소프트웨어** — 서버를 같은 설정으로 찍어 내고, 컨테이너로 서비스를 띄웁니다. 스타실드 공고들은 Docker·Kubernetes 를 이름으로 적었습니다.[44][46]",
+          "**죽지 않게** — 일부 장비가 죽어도 통제가 끊기지 않도록 여러 벌로 둡니다. 분산 DB 는 노드 장애에도 계속 답하도록 복제합니다.[47]",
+          "**기밀 환경** — 인터넷에 안 붙는 폐쇄망일 가능성이 커서, 패키지·이미지를 안에서 들고 다녀야 합니다 {추론}."
+        ]
+      },
+      "how_far": "'Owning'은 맡은 장비가 멈추면 내가 고친다는 뜻입니다 {추론}. 들어가서 배워도 되지만, 리눅스 서버를 직접 설치·설정하고 장애를 겪어 본 경험이 있으면 크게 앞섭니다 {추론}.",
+      "refs": [
+        10,
+        44,
+        45,
+        46,
+        47,
+        50
+      ],
+      "study": [
+        "sre-book",
+        "wiki-kubernetes",
+        "tlpi"
+      ]
+    },
+    {
       "section": "qualification",
       "quote": "Bachelor’s degree in computer science, engineering, math, or other STEM discipline",
       "short": "컴퓨터공학·공학·수학 등 이공계(STEM) 학사. 컴퓨터공학이 아니어도 된다.",
@@ -623,6 +827,38 @@
         "learncpp",
         "rust-book-ko",
         "nsa-memsafe"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Development experience in C++ and developing on a Linux platform",
+      "short": "C++ 로, 리눅스 위에서 개발해 본 경험이 필수 — 위성 위 코드와 지상 시스템이 둘 다 그렇게 돌아서.",
+      "why": "스타링크 소프트웨어는 위성·지상 모두 거의 C++ 이고, 비행체 제어는 임베디드 리눅스 컴퓨터에서 돈다고 회사 리드가 말했습니다.[9] 회사는 비행 제어부터 지상국·개발자 책상까지 리눅스를 쓴다고도 발표했습니다.[12] 이 공고는 신입 공고와 달리 언어를 C++ 하나로 못 박았습니다.[1][50]",
+      "actually": {
+        "items": [
+          "**리눅스에서 빌드** — 컴파일러·빌드 도구로 프로그램을 만들고, gdb 로 멈춰 봅니다.[12]",
+          "**시스템 호출** — 파일·소켓·프로세스·시그널을 리눅스 API 로 직접 다룹니다 {추론}.",
+          "**C++ 의 자원 관리** — 메모리·파일·소켓을 객체 수명에 묶어 새지 않게 합니다(RAII) {추론}.",
+          "**위성 위 규칙** — 실행 중 동적 할당을 피하고 시작 때 다 잡는 방식은 회사 비행 코드의 특징입니다.[9]"
+        ]
+      },
+      "level": {
+        "basic": "클래스·포인터·참조·STL, 리눅스에서 컴파일·실행·gdb",
+        "work": "소켓·스레드·시스템 호출, RAII, 빌드 시스템(CMake 등)",
+        "team": "할당 없는 비행 코드와 고처리량 지상 네트워크 코드[9][54]"
+      },
+      "how_far": "'Development experience'라 경력 연수를 정하지 않았지만, 리눅스에서 C++ 로 실제 동작하는 프로그램(예: 소켓 서버)을 끝까지 만들고 디버깅해 본 경험이 최소선입니다 {추론}.",
+      "refs": [
+        1,
+        9,
+        12,
+        50,
+        54
+      ],
+      "study": [
+        "learncpp",
+        "tlpi",
+        "csapp"
       ]
     },
     {
@@ -1487,6 +1723,39 @@
       "level": "실무",
       "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
       "why": "복제·분할·트랜잭션·스트림 처리. 관계형 DB 우대 줄과 '센서 데이터를 사용자에게' 업무를 설명할 말을 준다."
+    },
+    {
+      "id": "ccsds-sdls",
+      "title": "Space Data Link Security Protocol (CCSDS 355.0-B-2)",
+      "by": "CCSDS · 2022",
+      "kind": "doc",
+      "url": "https://public.ccsds.org/Pubs/355x0b2.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "업무 '보안 명령·제어' 줄을 위해 — 우주 명령 프레임에 인증·재전송 방지를 어떻게 붙이는지 공개 표준으로 본다."
+    },
+    {
+      "id": "tuf-spec",
+      "title": "The Update Framework Specification",
+      "by": "TUF 프로젝트(CNCF)",
+      "kind": "doc",
+      "url": "https://theupdateframework.github.io/specification/latest/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "업무 '망 전체 소프트웨어 갱신' 줄을 위해 — 갱신 시스템이 막아야 할 공격(되돌리기·정지·임의 설치)을 목록으로 익힌다."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering (온라인 무료판)",
+      "by": "Google · O'Reilly 2016",
+      "kind": "book",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "업무 '감시·관측 도구'와 '데이터센터 소프트웨어 운영' 줄을 위해 — 무엇을 재고 언제 사람을 부르나."
     }
   ],
   "study_path": [
@@ -2057,6 +2326,41 @@
       "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
       "kind": "reference",
       "note": "여러 변경을 한 덩어리로 — 전부 되거나 전부 안 되거나"
+    },
+    {
+      "n": 50,
+      "title": "SpaceX Careers · Software Engineer, Satellite Systems (Starshield) (Hawthorne, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8621508002?gh_jid=8621508002",
+      "kind": "posting",
+      "note": "그린하우스 원문(12-16 수집본) — Starshield Core 팀, 망 전체를 통제·감시·확장하는 소프트웨어를 끝까지 맡음, 분산 지상 시스템과 위성 위 양쪽 코드, 업무 6줄(보안 명령·제어, 망 전체 소프트웨어 갱신, 지상망 고처리량 네트워킹, 운영자용 감시·관측 도구, 개발·시험 도구, 데이터센터 소프트웨어·하드웨어), C++·리눅스 필수, 연봉 L1 $125k~150k·L2 $145k~175k"
+    },
+    {
+      "n": 51,
+      "title": "CCSDS 355.0-B-2 · Space Data Link Security Protocol (Blue Book, 2022-07)",
+      "url": "https://public.ccsds.org/Pubs/355x0b2.pdf",
+      "kind": "reference",
+      "note": "다른 기관(국제 우주 데이터 표준 위원회) 표준 — 원격 명령(TC)·텔레메트리(TM) 프레임에 인증·암호화를 붙이는 보안 헤더(SPI·초기화 벡터·재전송 방지 순번)와 트레일러(MAC), 보안 연관(SA)"
+    },
+    {
+      "n": 52,
+      "title": "The Update Framework (TUF) Specification",
+      "url": "https://theupdateframework.github.io/specification/latest/",
+      "kind": "reference",
+      "note": "다른 곳(CNCF 졸업 프로젝트)의 공개 명세 — 소프트웨어 갱신 시스템이 막아야 할 공격: 임의 설치·되돌리기(rollback)·무기한 정지(freeze)·키 일부 탈취, 타임스탬프 역할이 주기적으로 서명"
+    },
+    {
+      "n": 53,
+      "title": "Google SRE Book · Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "reference",
+      "note": "다른 회사 공개 책 — 네 가지 황금 신호(지연·트래픽·오류·포화), 오류 요청의 지연을 따로 보기, 사람을 깨우는 경보는 진짜 문제일 때만"
+    },
+    {
+      "n": 54,
+      "title": "The Linux Kernel documentation · Scaling in the Linux Networking Stack",
+      "url": "https://docs.kernel.org/networking/scaling.html",
+      "kind": "reference",
+      "note": "멀티 프로세서에서 패킷 처리를 여러 CPU 로 나누는 RSS·RPS·RFS·XPS"
     }
   ],
   "caveat": "스페이스X 는 스타실드 소프트웨어 팀의 구조·코드·시험 환경을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 팀·같은 사업의 공고들, 스타실드 소개 페이지, 그리고 2021년 스택오버플로 블로그에 실린 스타링크·드래곤·시험 조직 엔지니어 인터뷰와 2013년 비행 소프트웨어 리드의 리눅스 컨퍼런스 발표 보도입니다 — 스타실드가 스타링크 기술을 쓴다는 공고 문장에 기대 스타링크 쪽 설명을 옮겼고, 스타실드에서도 똑같은지는 확인할 수 없습니다. 인터뷰는 몇 년 전 것이라 숫자(월 빌드 수 등)는 지금과 다를 수 있습니다. 정찰국 계약 내용은 익명 소식통 보도입니다. 예제 코드의 위성·거리·패킷·지표는 모두 가상입니다. 미국 공고라 연봉은 공고의 기본급만 실었고, 회사 전체 평균 급여 공시는 찾지 못했습니다. 팀 발표 영상은 찾지 못해 받은 영상이 없습니다.",
