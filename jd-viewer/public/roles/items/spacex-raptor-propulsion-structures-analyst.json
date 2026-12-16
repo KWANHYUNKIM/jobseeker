@@ -1,0 +1,905 @@
+{
+ "id": "spacex-raptor-propulsion-structures-analyst",
+ "company": "SpaceX",
+ "role": "추진 구조 해석가",
+ "team": "Raptor 엔진 구조 해석",
+ "jobs": [
+  "ats-greenhouse:spacex:8961622002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십의 Raptor 엔진이 이륙부터 착륙까지 받는 **압력·온도·진동·가속·공기력**을 견디는지 FEA(유한요소해석 — 부품을 작은 조각으로 나눠 컴퓨터로 응력을 푸는 것)와 손 계산으로 보이는 자리입니다.[1] 해석 종류는 정적(가만히 걸린 힘)·열(온도 차로 생기는 힘)·동적(진동)·피로(반복 하중으로 쌓이는 손상) 넷이고, 엔진과 기체(stage)가 맞닿는 곳의 하중 요구 조건도 냅니다.[1]",
+  "env": "호손(캘리포니아)입니다.[1] 같은 Raptor 조직에는 흐름·열을 계산하는 유체 해석가,[2] 엔진 전체 모델을 맡는 시뮬레이션 소프트웨어 팀,[3] 해석 프로그램이 도는 HPC(고성능 계산) 서버를 맡는 SRE[4]가 따로 있습니다. 이 자리는 그 가운데 **부품이 부서지지 않는가**를 맡습니다 {추론}.",
+  "oneline": "**소프트웨어 개발자 자리가 아니라 기계 구조 해석 엔지니어 자리입니다.** 자격은 공학 학사 + 구조 해석·설계·제작 경험 1년(동아리·인턴 포함)으로 낮은 편이고,[1] 우대사항이 재료역학·피로·동역학과 '손 계산으로 모델 검증'입니다.[1] 기본급은 Level 1 $100,000~$130,000 입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Conduct, document, and present static, thermal, dynamic, and fatigue analyses on the Raptor engine through FEA and first principles to ensure performance requirements are met",
+   "short": "엔진 부품이 힘·열·진동·반복 하중을 견디는지 FEA 와 기본 식으로 계산하고, 문서로 남겨 발표하는 일.",
+   "why": "공고 소개는 이 자리가 엔진을 극한의 압력·온도·진동·가속·공기력에서 버티게 만든다고 적었습니다.[1] Raptor 는 산소·메탄을 각각 예연소기에서 태워 두 터보펌프를 돌리는 전유량 다단 연소 엔진이라 압력이 매우 높고,[7] 3세대는 냉각 통로를 엔진 몸체 속에 넣고 열 차폐를 없애 더 가볍게 만들었습니다.[7] 무게를 깎을수록 '얼마나 남았나'를 숫자로 보여야 해서 해석이 필요합니다 {추론}. 엔진 안은 센서를 다 달 수 없어 계산으로 봐야 한다는 말을 SpaceX 연구 책임자가 2015년 발표에서 했습니다 — 연소 시뮬레이션 이야기입니다.[6]",
+   "actually": {
+    "intro": "'FEA 와 first principles(기본 원리 — 교과서 식)'이라고 둘을 나란히 적었습니다.[1] 보통 이렇게 나뉩니다 {추론}.",
+    "items": [
+     "**정적 해석** — 내압·볼트 체결력·추력이 만드는 응력을 구해 재료 허용값과 비교한다. 얇은 관의 원주 응력(내압 × 반지름 ÷ 두께) 같은 식이 첫 잣대다.[12]",
+     "**열 해석** — 뜨거운 쪽과 차가운 쪽의 온도 차로 늘어나려는 것을 막아서 생기는 응력(열응력). 국내 연소기 연구도 변형 대부분이 압력보다 열 하중에서 온다고 보고했다.[17]",
+     "**동적 해석** — 부품의 고유 진동수(혼자 흔들리기 좋아하는 빠르기)를 구해 펌프 회전·연소 진동과 겹치지 않는지 본다.[11][32]",
+     "**피로 해석** — 시동·정지마다, 그리고 진동마다 쌓이는 손상을 더해 수명을 낸다.[12][14]",
+     "**문서·발표** — 가정·하중·결과·여유(margin)를 정리해 설계 검토에서 발표한다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "얇은 관의 원주 응력과 안전 여유(MS) — 두께를 1mm 줄이면 (설명용 숫자)",
+     "body": "내압 30MPa, 반지름 50mm 관을 두께 4mm → 3mm 로 놓았습니다. 여유 MS = 허용 응력 ÷ (안전계수 × 실제 응력) − 1 이고, 0 보다 크면 버틴다는 뜻입니다. 안전계수 1.25(항복)·1.4(극한)는 NASA 표준이 발사체 구조에 쓰는 꼴을 빌린 것이고,[10] 그 표준은 **엔진을 적용 범위에서 뺐습니다** — Raptor 의 실제 기준은 공개되지 않았습니다. 재료값도 가정입니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "P, r, t = 30e6, 0.05, 0.004\ns_h = P * r / t\nFy, Fu, FSy, FSu = 900e6, 1100e6, 1.25, 1.4\nprint(f\"hoop {s_h/1e6:.0f} MPa, MS_yield {Fy/(FSy*s_h)-1:+.2f}, MS_ult {Fu/(FSu*s_h)-1:+.2f}\")\ns2 = P * r / 0.003\nprint(f\"t=3mm -> hoop {s2/1e6:.0f} MPa, MS_yield {Fy/(FSy*s2)-1:+.2f}\")\n# hoop 375 MPa, MS_yield +0.92, MS_ult +1.10\n# t=3mm -> hoop 500 MPa, MS_yield +0.44"
+    },
+    {
+     "title": "막힌 판의 열응력 — 온도 차가 크면 압력보다 무섭다 (설명용 숫자)",
+     "body": "구리 합금 비슷한 값(탄성계수 120GPa, 열팽창계수 17×10⁻⁶/K, 푸아송비 0.33)으로 사방이 막힌 판의 열응력 E·α·ΔT/(1−ν) 를 냈습니다.[12] 온도 차 300K 만으로 900MPa 를 넘습니다 — 실제로는 막힘이 완전하지 않고 재료가 소성(되돌아오지 않는 변형)으로 들어가서 이 값보다 작지만, 크기를 먼저 아는 데 쓰입니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "E, a, nu = 120e9, 17e-6, 0.33\nfor dT in (100, 300, 500):\n    print(f\"dT {dT} K -> {E*a*dT/(1-nu)/1e6:.0f} MPa\")\n# dT 100 K -> 304 MPa\n# dT 300 K -> 913 MPa\n# dT 500 K -> 1522 MPa"
+    }
+   ],
+   "how_far": "결과마다 **여유(MS)와 그 근거(하중·재료값·안전계수의 출처)**를 한 표로 내는 데까지가 이 자리입니다 {추론}. 설계를 바꿀지는 부품 책임 엔지니어와 같이 정합니다 {추론}. 최소선은 위 같은 손 계산과 FEA 결과를 나란히 놓고 차이를 설명하는 것입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    10,
+    11,
+    12,
+    14,
+    17,
+    32
+   ],
+   "study": [
+    "shigley",
+    "cook-fea",
+    "gere-mom",
+    "nasa-std-5001"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Output requirements and capabilities for engine/stage interfaces for all phases of flight",
+   "short": "엔진과 기체가 붙는 자리의 하중을 비행 단계마다 정리해 '여기까지 견딘다'는 요구·능력 값을 내는 일.",
+   "why": "엔진은 기체에 매달려 추력을 넘기고, 배관으로 추진제를 받습니다 — 추력 구조·짐벌 같은 엔진-기체 연결은 표준 교재가 다룹니다.[21] 7차 비행 손실은 비행 중 진동(하모닉 응답)이 시험 때보다 몇 배 강해 추진 계통 하드웨어에 응력이 걸리고 누설이 난 것이 가장 유력한 원인이라고 SpaceX 가 밝혔고, 진공 엔진으로 가는 연료 공급관을 바꿨습니다.[8] 엔진 쪽과 기체 쪽이 서로 주고받는 하중을 비행 단계마다 맞춰 두지 않으면 이런 틈이 생깁니다 {추론}.",
+   "actually": {
+    "items": [
+     "**비행 단계 나누기** — 발사대 대기·시동·이륙·최대 공기압·엔진 짐벌(방향 틀기)·정지·재시동·착륙처럼 하중이 바뀌는 구간을 나눈다 {추론}.",
+     "**경계 하중 표** — 엔진 마운트·추력 구조물·배관 이음부가 받는 힘·모멘트·진동 수준을 단계마다 표로 낸다 {추론}.",
+     "**능력 값** — 엔진 쪽이 '이 이상이면 못 버틴다'는 한계를 반대로 내 기체 팀이 설계에 쓴다 {추론}.",
+     "**바뀔 때마다 갱신** — 기체 설계나 운전 추력이 바뀌면 표를 다시 낸다. 7차 비행 뒤 SpaceX 는 새 운전 추력 목표를 정했다.[8]"
+    ]
+   },
+   "how_far": "하중 자체는 기체 쪽 하중·동역학 팀과 같이 만들고, 이 자리는 **엔진 쪽 숫자를 책임지고 내는 것**입니다 {추론}. 지원자는 '경계 조건이 바뀌면 결과가 어떻게 바뀌나'를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    7,
+    8,
+    21
+   ],
+   "study": [
+    "nasa-std-5001",
+    "sutton-rpe",
+    "roark"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate in driving necessary analyses throughout engine component design cycles",
+   "short": "부품 설계가 도는 동안 처음부터 끝까지 붙어서, 필요한 해석을 먼저 짚어 끌고 가는 일.",
+   "why": "같은 Raptor 의 유체 해석가 공고도 '부품 설계 주기 내내 해석을 먼저 내다보고 이끈다'를 거의 같은 말로 적었습니다.[2] 유체 해석가의 온도 분포가 구조 해석의 열응력 입력이 되므로 두 자리는 이어 붙어 일합니다.[2] {추론}",
+   "actually": {
+    "items": [
+     "**초기 크기 정하기** — 설계 초안 단계에서 손 계산으로 두께·볼트 수 같은 크기를 먼저 준다 {추론}.",
+     "**설계 검토** — 도면이 나올 때마다 응력이 몰리는 곳(모서리·용접부·구멍)을 짚는다 {추론}.",
+     "**입력 받기** — 유체 해석가에게서 압력·온도, 시험 팀에게서 계측 진동을 받아 하중으로 쓴다.[2] {추론}",
+     "**제작 조건 반영** — 국내 연소기 연구는 브레이징(땜질) 뒤 재료 강도가 크게 떨어지고, 얇은 냉각 채널은 제작 공차가 구조 안정성에 크게 영향을 준다고 보고했다.[15][16] 그래서 제작 쪽과도 숫자를 맞춘다 {추론}."
+    ]
+   },
+   "how_far": "설계 결정권은 부품 담당에게 있고, 이 자리는 **결정 전에 근거를 갖다 놓는 쪽**입니다 {추론}.",
+   "refs": [
+    2,
+    15,
+    16
+   ],
+   "study": [
+    "kari-chamber",
+    "shigley"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure model predictions are grounded in reality through a practical hands-on approach",
+   "short": "계산 결과를 실제 부품·시험 데이터와 손으로 직접 맞대어 현실과 맞는지 확인하는 일.",
+   "why": "공고 소개는 이 자리가 '가끔 엔진 하드웨어를 직접 만진다'고 적었습니다.[1] 8차 비행 엔진 고장은 McGregor 시험장에서 100번 넘는 긴 연소 시험으로 재현했고,[9] 7차 비행 뒤에도 긴 정지 연소 시험으로 진동 조건을 다시 만들었습니다.[8] 모델이 시험과 맞지 않으면 그 모델로 낸 여유도 믿을 수 없습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**변형률 게이지 대조** — 시험 때 붙인 게이지 값과 FEA 의 같은 자리 값을 비교한다 {추론}.",
+     "**진동 시험 대조** — 망치로 두드려 잰 고유 진동수와 모델 값을 맞춘다 {추론}.",
+     "**하드웨어 보기** — 시험 뒤 부품의 변형·균열 자리를 직접 보고 모델의 응력 집중 자리와 겹치는지 본다 {추론}.",
+     "**국내 사례** — 연소기 챔버 시편의 구조해석이 예측한 항복 압력이 수압 시험과 거의 맞았다는 보고가 있다 — 이런 '예측 → 시험' 한 쌍이 신뢰를 만든다.[15]"
+    ]
+   },
+   "how_far": "시험 장비는 시험 엔지니어가 돌리고, 이 자리는 **어디에 무엇을 재야 하는지 요청하고 결과로 모델을 고치는 쪽**입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    9,
+    15
+   ],
+   "study": [
+    "kari-chamber",
+    "nparc-gci"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree or higher in an engineering discipline",
+   "short": "공학 계열 학사 이상 — 기계·항공이 보통이지만 공학이면 된다.",
+   "why": "같은 Raptor 유체 해석가도 공학 학사가 기본이고,[2] Raptor 시뮬레이션 소프트웨어 자리는 이공계로 더 넓게 열어 두었습니다.[3] 이 자리는 '공학'으로 적었습니다.[1]",
+   "how_far": "재료역학·동역학·열전달 과목을 듣고 그걸로 무언가 계산해 본 흔적(과제·프로젝트)이 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "gere-mom",
+    "shigley"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years in structural analysis, design, or manufacturing via extracurricular, internship, or full-time experience",
+   "short": "구조 해석·설계·제작 경험 1년 이상 — 동아리·인턴도 센다.",
+   "why": "공고가 직접 동아리(extracurricular)·인턴·정규직을 다 넣는다고 적었습니다.[1] 해석만이 아니라 설계·제작도 받는 것은 '손으로 확인하는' 업무 넷째 줄과 이어집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**해석** — 부품 하나를 FEA 로 풀고 손 계산과 비교해 본 것.[11]",
+     "**설계** — 학생 로켓·포뮬러·드론 팀에서 하중을 잡고 두께·재료를 정해 본 것 {추론}.",
+     "**제작** — 직접 깎고 붙여 보고 시험에서 어디가 부러졌는지 본 것 {추론}."
+    ]
+   },
+   "how_far": "셋 중 하나라도 **하중 → 계산 → 시험 결과**가 이어진 이야기가 있으면 좋습니다 {추론}. 없다면 무료 공개 프로그램(CalculiX)으로 브래킷 하나를 풀어 보는 것부터 시작할 수 있습니다.[18]",
+   "refs": [
+    1,
+    11,
+    18
+   ],
+   "study": [
+    "cook-fea",
+    "calculix"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national",
+   "short": "미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다 — 로켓 기술이 수출 통제 대상이라서.",
+   "why": "미국 무기 수출 규정(ITAR)은 통제 기술 자료를 미국 안에 있는 외국인에게 보여 주는 것도 수출로 봅니다.[23] 로켓 엔진 해석 자료가 그 대상이라 지원 자격을 막습니다 {추론}.",
+   "how_far": "한국 국적만 있다면 현실적으로 지원이 어렵습니다. 허가 가능성은 공고가 열어 두었지만 회사가 신청할지는 공고에 없습니다.[1]",
+   "refs": [
+    1,
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지합니다.[24]",
+   "refs": [
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities",
+   "short": "참전 군인·장애인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 — 요건이 아니다.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[25]",
+   "how_far": "면접에 편의가 필요하면 공고에 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    25
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficient in statics, mechanics of materials, fatigue, dynamics, and/or heat transfer",
+   "short": "정역학·재료역학·피로·동역학·열전달 중 하나 이상을 잘 다루는 것 — 업무 넷(정적·열·동적·피로)의 바탕.",
+   "why": "업무 첫 줄의 해석 넷이 이 과목들과 하나씩 짝을 이룹니다.[1] 피로가 따로 적힌 것은 엔진이 재사용되고 터보펌프가 빠르게 돌아 반복 하중이 많기 때문으로 보입니다 {추론}. NASA 도 로켓 터보펌프 부품의 고주기 피로 수명을 마이너 법칙(반복마다 수명의 몫을 쓴다고 보고 더하는 법)으로 따진 보고서를 냈습니다.[14]",
+   "actually": {
+    "items": [
+     "**정역학** — 자유물체도로 볼트·브래킷에 걸리는 힘을 나눈다.[30]",
+     "**재료역학** — 굽힘·비틀림·원주 응력, 조합 응력(폰 미세스).[30][12]",
+     "**피로** — S-N 곡선(응력 크기별 버티는 횟수), 평균 응력 보정(굿맨), 누적 손상(마이너).[12]",
+     "**동역학** — 고유 진동수와 공진, 진동 응답.[32]",
+     "**열전달** — 온도 분포를 구해 열응력 입력으로 넘긴다.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "피로 — 굿맨 보정 + 마이너 누적 손상 (설명용 숫자)",
+     "body": "Basquin 식(응력 진폭과 수명이 거듭제곱 관계)과 굿맨 보정으로 블록마다 수명 N 을 구하고, 실제 횟수 n 과의 비를 더했습니다.[12] 합 D 가 1 이 되면 수명을 다 쓴 것으로 봅니다. 재료 상수·횟수는 모두 가정입니다. 진동은 하나하나는 작아도 횟수가 많아 손상의 대부분을 만든다는 점이 보입니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "Su, sf, b = 1000e6, 1200e6, -0.1\ndef N(sa, sm):\n    return 0.5 * ((sa / (1 - sm / Su)) / sf) ** (1 / b)\nD = 0\nfor name, sa, sm, n in [(\"startup/shutdown\", 400e6, 300e6, 50),\n                        (\"mainstage vibration\", 200e6, 300e6, 2.0e5),\n                        (\"vibration peak\", 260e6, 300e6, 5000)]:\n    Ni = N(sa, sm); D += n / Ni\n    print(f\"{name:20s} n={n:>7.0f} N={Ni:9.3g} n/N={n/Ni:.3f}\")\nprint(f\"Miner sum D={D:.2f}\")\n# startup/shutdown     n=     50 N=      834 n/N=0.060\n# mainstage vibration  n= 200000 N= 8.54e+05 n/N=0.234\n# vibration peak       n=   5000 N= 6.19e+04 n/N=0.081\n# Miner sum D=0.37"
+    },
+    {
+     "title": "동역학 — 외팔보 배관의 첫 고유 진동수 (설명용 숫자)",
+     "body": "바깥지름 25mm·안지름 21mm 강관을 한쪽만 고정했다고 놓고, 오일러-베르누이 보의 첫 모드(계수 1.875)로 고유 진동수를 냈습니다.[32] 길이를 40cm → 30cm 로 줄이면 진동수가 1.8배 오릅니다(길이 제곱에 반비례). 펌프·연소 진동과 겹치면 지지대를 더하거나 길이를 바꾸는 이유입니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\nE, rho = 200e9, 8000.0\nDo, Di = 0.025, 0.021\nA = math.pi * (Do**2 - Di**2) / 4\nI = math.pi * (Do**4 - Di**4) / 64\nfor L in (0.40, 0.30):\n    f1 = 1.8751**2 / (2 * math.pi) * math.sqrt(E * I / (rho * A * L**4))\n    print(f\"L={L:.2f} m: f1 = {f1:.0f} Hz\")\n# L=0.40 m: f1 = 143 Hz\n# L=0.30 m: f1 = 254 Hz"
+    }
+   ],
+   "how_far": "'and/or'라서 다섯 과목을 다 깊게 알 필요는 없습니다.[1] 면접에서 **식을 세워 손으로 크기를 내는 것**을 볼 가능성이 큽니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    14,
+    20,
+    30,
+    32
+   ],
+   "study": [
+    "gere-mom",
+    "shigley",
+    "nasa-hcf-dither",
+    "incropera"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with FEA setup and post-processing",
+   "short": "FEA 모델을 세우고(형상·격자·재료·하중·구속) 결과를 정리해 본 경험.",
+   "why": "업무 첫 줄이 FEA 해석입니다.[1] Raptor 조직의 SRE 공고는 ANSYS 같은 해석 프로그램을 HPC 에 배포하는 것을 업무로 적어, 이 조직이 상용 해석기를 큰 계산 자원에서 돌린다는 것을 보여 줍니다.[4]",
+   "actually": {
+    "items": [
+     "**형상 정리** — 해석에 필요 없는 작은 모따기·글자를 지워 격자 수를 줄인다 {추론}.",
+     "**격자** — 응력이 몰리는 모서리는 촘촘히. 격자를 바꿔도 답이 안 변하는지(격자 수렴) 본다.[11][19]",
+     "**재료·하중·구속** — 온도에 따라 바뀌는 재료값, 볼트 체결·접촉, 고정 조건을 넣는다. 구속을 잘못 주면 응력이 엉뚱한 곳에 생긴다.[11]",
+     "**후처리** — 최대 응력 자리를 찾고, 격자 특이점(모서리에서 끝없이 커지는 가짜 응력)인지 진짜인지 가린다 {추론}. 결과를 여유(MS) 표로 낸다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "작은 FEA — 단면이 줄어드는 봉, 요소 수를 늘리며 손 계산과 비교",
+     "body": "한쪽 고정, 끝에 10kN 을 당기는 봉(단면 2→1cm², 길이 0.5m)을 1차원 봉 요소로 풀었습니다. 정답은 적분으로 나오는 손 계산 F·L/(E·(A1−A2))·ln(A1/A2) 입니다. 요소 1개는 3.8% 작게, 16개는 0.02% 차이로 다가갑니다 — FEA 결과는 요소를 늘려 수렴을 보여야 믿을 수 있다는 것이 이 예의 요점입니다.[11] 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\nimport numpy as np\nE, F, L, A1, A2 = 110e9, 10e3, 0.5, 2e-4, 1e-4\ndef fe(m):\n    le = L / m\n    K = np.zeros((m + 1, m + 1))\n    for i in range(m):\n        A = A1 + (A2 - A1) * (i + 0.5) * le / L\n        K[i:i+2, i:i+2] += E * A / le * np.array([[1, -1], [-1, 1]])\n    f = np.zeros(m + 1); f[-1] = F\n    return np.linalg.solve(K[1:, 1:], f[1:])[-1]\nhand = F * L / (E * (A1 - A2)) * math.log(A1 / A2)\nfor m in (1, 2, 4, 16):\n    print(f\"{m:2d} elements tip {fe(m)*1e6:.3f} um, error {(fe(m)/hand-1)*100:+.2f}%\")\nprint(f\"hand calc   tip {hand*1e6:.3f} um\")\n#  1 elements tip 303.030 um, error -3.82%\n#  2 elements tip 311.688 um, error -1.07%\n#  4 elements tip 314.191 um, error -0.28%\n# 16 elements tip 315.011 um, error -0.02%\n# hand calc   tip 315.067 um"
+    }
+   ],
+   "how_far": "상용 프로그램 이름보다 **한 바퀴를 끝까지 돌리고, 왜 그 격자·구속을 골랐는지 설명**하는 것이 중요합니다 {추론}. CalculiX 같은 공개 도구로 한 경험도 같은 흐름입니다.[18] {추론}",
+   "refs": [
+    1,
+    4,
+    11,
+    18,
+    19
+   ],
+   "study": [
+    "cook-fea",
+    "calculix",
+    "nparc-gci"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to perform hand-calculations to validate and improve models",
+   "short": "손 계산으로 FEA 결과가 맞는 자릿수인지 확인하고, 모델을 고칠 수 있는 것.",
+   "why": "업무 첫 줄이 FEA 와 first principles 를 나란히 적었고, 넷째 줄이 '현실에 맞는 예측'입니다.[1] FEA 는 구속·하중 하나가 틀려도 그럴듯한 색 그림을 내서, 크기를 먼저 아는 사람이 필요합니다 {추론}. 액체 로켓 엔진 설계 고전 교재도 냉각·계통을 손 계산 중심으로 풉니다.[22]",
+   "actually": {
+    "items": [
+     "**공식집 찾기** — 판·관·보·볼트의 응력 식을 공식집(Roark)에서 골라 쓴다.[13]",
+     "**크기 대조** — FEA 최대 응력이 손 계산과 같은 자릿수인지, 반력 합이 걸어 준 하중과 같은지 본다 {추론}.",
+     "**모델 고치기** — 차이가 크면 구속·접촉·재료값·격자 순으로 의심한다 {추론}.",
+     "**거꾸로 쓰기** — 손 계산으로 위험한 곳을 먼저 골라 거기만 정밀 FEA 를 한다 {추론}."
+    ]
+   },
+   "how_far": "해석 결과마다 '손 계산으로는 이만큼, FEA 는 이만큼, 차이는 이 때문'을 한 줄로 붙일 수 있으면 됩니다 {추론}. 위 업무 첫 줄의 원주 응력·열응력, 앞 줄의 봉 예가 그 꼴입니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    22
+   ],
+   "study": [
+    "roark",
+    "shigley",
+    "cook-fea"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent interpersonal and communication skills",
+   "short": "부품·시험·유체·기체 팀과 말이 잘 통하고, 해석 결과를 짧고 분명하게 전하는 능력.",
+   "why": "업무 첫 줄에 '문서로 남기고 발표'가 들어 있고,[1] 셋째 줄이 설계 주기 내내 협업입니다.[1] 경계 하중(업무 둘째 줄)은 기체 팀과 숫자를 맞춰야 나옵니다 {추론}.",
+   "actually": {
+    "items": [
+     "**결론 먼저** — '이 브래킷은 최대 진동에서 여유 +0.3, 피로 손상 합 0.4' 같은 한 줄 {추론}.",
+     "**가정 밝히기** — 무엇을 단순화했고 그게 결론을 바꿀 수 있는지 {추론}.",
+     "**나쁜 소식 빨리** — 여유가 음수면 대안(두께·재료·지지대)과 같이 바로 알린다 {추론}."
+    ]
+   },
+   "how_far": "해석 한 건을 그림 한 장과 세 줄 요약으로 정리해 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to deliver on schedule",
+   "short": "일정 안에 결과를 내는 것 — 해석이 늦으면 엔진 설계·시험 일정이 같이 밀린다.",
+   "why": "해석이 설계 결정과 시험 앞에 놓여 있습니다 {추론}. SpaceX 는 빠른 반복을 위해 시험 자동화를 들였다고 2021년 인터뷰에서 설명했습니다 — 소프트웨어 팀 이야기입니다.[29] 스타십 열·유체 해석 팀은 해석 처리량을 늘리려고 흐름 자동화를 맡는 소프트웨어 엔지니어를 따로 뽑습니다 — 같은 압박이 해석 자리에 있다는 뜻으로 읽힙니다.[5] {추론}",
+   "how_far": "마감이 짧았던 해석·프로젝트에서 **무엇을 줄이고(정밀도) 무엇은 끝까지 지켰는지(여유 판단)**를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    5,
+    29
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "기계·항공을 전공하고 재료역학·피로·진동 과목을 손 계산으로 풀 수 있는 사람[1]",
+   "학생 로켓·포뮬러·드론 팀에서 부품을 설계하고 FEA 로 확인한 뒤 실제로 시험해 본 사람[1]",
+   "FEA 색 그림을 그대로 믿지 않고 손 계산·시험 데이터로 대조하는 습관이 있는 사람[1][13]",
+   "해석 결과를 여유 표와 짧은 결론으로 정리해 발표해 본 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][23]",
+   "호손 근무이고 가끔 엔진 하드웨어를 직접 다룬다[1]",
+   "역학 공부 없이 소프트웨어만 해 온 개발자에게는 맞지 않는 자리다 — 같은 조직의 시뮬레이션 소프트웨어 자리를 보는 편이 낫다[3] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "FEA 에서 볼트 구멍 모서리 응력이 재료 강도의 두 배로 나왔습니다. 설계를 바꾸기 전에 무엇을 확인하겠어요?",
+   "a": "FEA 후처리(격자 특이점·수렴)와 손 계산 우대 줄.[11][13]"
+  },
+  {
+   "q": "내압 30MPa, 지름 100mm 관에 필요한 두께를 손으로 구해 보세요. 안전계수는 어떻게 정하나요?",
+   "a": "원주 응력과 안전 여유 — 업무 첫 줄 예.[10][12]"
+  },
+  {
+   "q": "같은 부품이 시동·정지 50번보다 비행 중 진동에서 피로 손상을 더 받을 수 있는 이유는?",
+   "a": "피로 우대 줄 — 굿맨·마이너.[12][14]"
+  },
+  {
+   "q": "배관의 고유 진동수가 터보펌프 회전 진동수와 겹칩니다. 무엇을 바꿀 수 있나요?",
+   "a": "동역학 우대 줄과 7차 비행 진동 사례.[8][32]"
+  },
+  {
+   "q": "뜨거운 벽과 차가운 벽이 붙은 부품에서 압력보다 열 하중이 더 큰 응력을 만드는 이유를 설명해 보세요.",
+   "a": "열응력 — 업무 첫 줄 예와 국내 연소기 연구.[12][17]"
+  },
+  {
+   "q": "시험의 변형률 게이지 값이 FEA 보다 30% 낮습니다. 어떤 순서로 원인을 좁히겠어요?",
+   "a": "업무 넷째 줄 — 모델을 현실에 맞대기.[1][15]"
+  }
+ ],
+ "resources": [
+  {
+   "id": "gtc2015",
+   "title": "GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)",
+   "by": "SpaceX Adam Lichtl · Stephen Jones",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI",
+   "why": "회사 사람이 직접 말한 '왜 엔진을 계산으로 보나'. 구조 해석은 아니지만 Raptor 해석 조직의 배경."
+  },
+  {
+   "id": "gere-mom",
+   "title": "Mechanics of Materials (9판)",
+   "by": "Barry J. Goodno · James M. Gere · Cengage",
+   "kind": "book",
+   "lang": "en",
+   "level": "입문",
+   "url": "https://www.cengage.com/c/mechanics-of-materials-9e-goodno-gere/9781337093347/",
+   "why": "인장·비틀림·굽힘·조합 응력의 표준 교재. 우대 '정역학·재료역학' 줄과 자격 '공학 학사'의 바탕."
+  },
+  {
+   "id": "shigley",
+   "title": "Shigley's Mechanical Engineering Design (11판)",
+   "by": "Richard G. Budynas · J. Keith Nisbett · McGraw-Hill · 2020",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://www.mheducation.com/highered/product/shigley-s-mechanical-engineering-design-budynas-nisbett/0073398217.html",
+   "why": "6장 '변동 하중에 의한 피로 파괴'가 S-N 곡선·굿맨·마이너를 다룬다. 우대 '피로' 줄과 업무 첫 줄의 피로 해석."
+  },
+  {
+   "id": "cook-fea",
+   "title": "Concepts and Applications of Finite Element Analysis (4판)",
+   "by": "Robert D. Cook · David S. Malkus · Michael E. Plesha · Robert J. Witt · Wiley · 2001",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0471356050,descCd-description.html",
+   "why": "구조역학 중심 FEA 교재 — 요소·모델링 실수·좌굴·진동까지. 우대 'FEA 설정·후처리' 줄에서 상용 프로그램 속을 이해하려면."
+  },
+  {
+   "id": "roark",
+   "title": "Roark's Formulas for Stress and Strain (9판)",
+   "by": "Richard G. Budynas · Ali M. Sadegh · McGraw-Hill · 2020",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://www.mhprofessional.com/9781260453751-usa-roarks-formulas-for-stress-and-strain-9e",
+   "why": "판·관·보의 응력 공식집. 우대 '손 계산으로 모델 검증' 줄에서 바로 꺼내 쓰는 책."
+  },
+  {
+   "id": "nasa-std-5001",
+   "title": "NASA-STD-5001B · Structural Design and Test Factors of Safety for Spaceflight Hardware",
+   "by": "NASA · 2022(Change 3)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://standards.nasa.gov/standard/nasa/nasa-std-5001",
+   "why": "우주 구조물의 설계·시험 안전계수를 정한 공개 표준 — 여유(MS)를 어떻게 매기는지 '보통 이런 것'. 단, 엔진은 적용 범위에서 빠졌다."
+  },
+  {
+   "id": "calculix",
+   "title": "CalculiX — 공개 3차원 구조 유한요소 프로그램",
+   "by": "Guido Dhondt · Klaus Wittig",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "http://www.calculix.de/",
+   "why": "선형·비선형 정적·열·진동 해석을 무료로 해 본다. 자격 '구조 해석 1년'을 집에서 채우는 출발점."
+  },
+  {
+   "id": "nparc-gci",
+   "title": "Examining Spatial (Grid) Convergence",
+   "by": "NASA Glenn · NPARC Alliance CFD V&V",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html",
+   "why": "격자 여러 벌로 수렴을 보이는 법(CFD 문서지만 FEA 에도 같은 생각). 우대 'FEA 후처리'·업무 넷째 줄."
+  },
+  {
+   "id": "kari-chamber",
+   "title": "액체로켓엔진 연소기 챔버 구조 설계 (한국추진공학회지 8권 4호, 2004)",
+   "by": "한국추진공학회 · KoreaScience",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://koreascience.kr/article/JAKO200414714178823.page?lang=ko",
+   "why": "국내 연소기의 인장 시험 → 구조해석 → 수압 시험 대조를 한국어로 본다. 업무 넷째 줄 '현실과 맞는 예측'의 작은 본보기."
+  },
+  {
+   "id": "nasa-hcf-dither",
+   "title": "NASA NTRS 20100021009 · 터보펌프 회전수 흔들림(dither)과 고주기 피로 — 마이너 법칙 적용",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://ntrs.nasa.gov/citations/20100021009",
+   "why": "로켓 터보펌프 부품의 피로 수명을 마이너 법칙으로 따진 공개 보고서. 우대 '피로' 줄의 실제 쓰임."
+  },
+  {
+   "id": "sutton-rpe",
+   "title": "Rocket Propulsion Elements (9판)",
+   "by": "George P. Sutton · Oscar Biblarz · Wiley · 2017",
+   "kind": "book",
+   "lang": "en",
+   "level": "입문",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/rocket-propulsion-elements-978-1-118-75365-1",
+   "why": "엔진 사이클·추력 구조·짐벌 등 엔진이 어떤 하중을 받는지의 배경. 업무 둘째 줄 '엔진/기체 경계'."
+  },
+  {
+   "id": "kr-liquid-rocket",
+   "title": "액체로켓엔진",
+   "by": "김철웅 · 경문사 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%95%A1%EC%B2%B4%EB%A1%9C%EC%BC%93%EC%97%94%EC%A7%84%20%EA%B9%80%EC%B2%A0%EC%9B%85",
+   "why": "액체 로켓 엔진 용어를 우리말로 먼저 잡는다. 존재는 출판사 정오표로 확인했고[31] 목차는 보지 못했다."
+  },
+  {
+   "id": "incropera",
+   "title": "Fundamentals of Heat and Mass Transfer (8판)",
+   "by": "Bergman · Lavine · Incropera · DeWitt · Wiley · 2018",
+   "kind": "book",
+   "lang": "en",
+   "level": "입문",
+   "url": "https://www.wileyplus.com/incropera-fundamentals-heat-mass-transfer-8e/",
+   "why": "온도 분포를 구하는 법 — 열응력 해석의 입력. 우대 '열전달' 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "1. 재료역학을 손 계산으로 다시",
+   "time": "3~4주",
+   "goal": "원주 응력·굽힘·비틀림·조합 응력(폰 미세스)·열응력을 식 하나로 내고 안전 여유(MS)를 매길 수 있다.",
+   "task": "가상 고압 배관과 브래킷(치수·하중을 직접 정함)의 응력과 여유를 손 계산 노트(파이썬 노트북)로 만든다.",
+   "resources": [
+    "gere-mom",
+    "roark",
+    "nasa-std-5001",
+    "kr-liquid-rocket"
+   ]
+  },
+  {
+   "title": "2. 피로와 진동",
+   "time": "3주",
+   "goal": "S-N 곡선·굿맨 보정·마이너 합으로 수명을 내고, 보·배관의 고유 진동수를 구해 공진을 피할 수 있다.",
+   "task": "가상 비행 하중 이력(시동·정지·진동 블록)으로 브래킷의 손상 합을 내고, 배관 지지 길이를 바꿔 첫 고유 진동수를 원하는 범위로 옮긴다.",
+   "resources": [
+    "shigley",
+    "nasa-hcf-dither"
+   ]
+  },
+  {
+   "title": "3. FEA 한 바퀴와 수렴",
+   "time": "4주",
+   "goal": "형상 정리 → 격자 → 재료·하중·구속 → 풀이 → 격자 수렴 → 손 계산 대조를 끝까지 한 번 한다.",
+   "task": "CalculiX(또는 FreeCAD FEM)로 1단계의 브래킷을 격자 세 벌로 풀어 최대 응력 수렴과 손 계산을 한 표로 비교하고, 모드 해석으로 2단계의 진동수와도 맞대 본다.",
+   "resources": [
+    "cook-fea",
+    "calculix",
+    "nparc-gci"
+   ]
+  },
+  {
+   "title": "4. 열-구조 연결과 시험 대조",
+   "time": "2~3주",
+   "goal": "온도 분포를 열응력 입력으로 넘기고, 예측을 시험값과 견줘 모델을 고칠 수 있다.",
+   "task": "안쪽이 뜨겁고 바깥이 차가운 가상 관 벽의 온도 분포를 구해 열응력을 FEA 로 풀고, 국내 연소기 논문의 '구조해석 대 수압 시험' 비교 방식을 따라 내 결과에 가상 시험값을 놓고 차이 원인 목록을 쓴다.",
+   "resources": [
+    "incropera",
+    "kari-chamber",
+    "sutton-rpe"
+   ]
+  },
+  {
+   "title": "5. 해석 보고 한 장",
+   "time": "1주",
+   "goal": "가정·하중·결과·여유를 한 장으로 정리해 3분 안에 발표할 수 있다.",
+   "task": "1~4단계 결과를 여유 표 + 그림 한 장 + 결론 세 줄로 정리한 한 쪽 보고서를 쓴다.",
+   "resources": [
+    "gtc2015",
+    "shigley"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **Level 1 $100,000~$130,000 · Level 2 $115,000~$160,000** — 같은 Raptor 의 유체 해석가와 하한은 같고 상한이 높으며, 시뮬레이션 소프트웨어 자리보다 하한이 $25,000 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level 1(하한~상한)",
+    "value": "$100,000 ~ $130,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "note": "단계와 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level 2(하한~상한)",
+    "value": "$115,000 ~ $160,000",
+    "amount": 15813,
+    "basis": "공고 · 2026년",
+    "note": "다음 단계. 막대는 하한 [1]"
+   },
+   {
+    "label": "같은 Raptor · Propulsion Fluids Analyst · L1",
+    "value": "L1 $100,000 ~ $117,500 · L2 $115,000 ~ $140,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "흐름·열 해석가 자리 — 하한은 같고 상한이 낮다. 막대는 L1 하한 [2]"
+   },
+   {
+    "label": "같은 Raptor · Software Engineer, Propulsion Simulation & Data Analysis · L1",
+    "value": "L1 $125,000 ~ $150,000 · L2 $145,000 ~ $175,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "엔진 시스템 모델을 맡는 소프트웨어 자리. 막대는 L1 하한 [3]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"
+   }
+  ],
+  "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 범위가 공개돼 있습니다 [26]. 같은 Raptor 조직 안에서도 소프트웨어 직군의 하한이 해석 엔지니어 직군보다 $25,000 높습니다.[2][3] 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 회사 정책에 따른 유급 병가(법 기준 이상)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [28]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [27]. 공고 근무지는 'Hawthorne, CA'다 [1]."
+ },
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Propulsion Analyst, Structures (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8961622002?gh_jid=8961622002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "우리 수집본으로 읽음 — 소개(극한 압력·온도·진동·가속·공기력, 이륙~착륙, 가끔 엔진 하드웨어), 업무 4·자격 2·우대 5, Level 1·2 기본급, 복리후생, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Propulsion Fluids Analyst (Raptor Systems Engineering) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8605143002?gh_jid=8605143002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 Raptor 의 흐름·열 해석 — 설계 주기 내내 해석, Level I $100k~117.5k, II $115k~140k(같은 회사 다른 풀이 spacex-raptor-propulsion-fluids-analyst 에서 가져옴)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Software Engineer, Propulsion Simulation & Data Analysis (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8581299002?gh_jid=8581299002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "Raptor 엔진 시스템 모델 팀, Level I $125k~150k, II $145k~175k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8633999002",
+   "kind": "posting",
+   "date": "2026-12-12 수집",
+   "note": "Raptor 조직의 HPC·저장소, ANSYS·StarCCM+ 배포(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Software Engineer (Thermal & Fluid Analysis) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8976476002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "스타십 열·유체 해석 팀 — 해석 처리량을 늘리는 소프트웨어·흐름 자동화(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 6,
+   "title": "insideHPC · GPUs to Mars: Full-Scale Simulation of SpaceX's Mars Rocket Engine (GTC 2015)",
+   "url": "https://www.youtube.com/watch?v=vYA0f6R5KAI",
+   "kind": "company",
+   "date": "2015",
+   "note": "SpaceX 연구 책임자·시뮬레이션 그룹 리드의 발표(자막은 같은 회사 다른 풀이에서 전부 읽은 것). 연소 시뮬레이션 이야기이고 구조 해석은 다루지 않는다"
+  },
+  {
+   "n": 7,
+   "title": "Wikipedia · SpaceX Raptor",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Raptor",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "전유량 다단 연소, 액체산소·메탄. Raptor 3 — 부품을 줄이고 냉각 통로를 몸체 속에 넣어 엔진별 열 차폐를 없앰, 해수면 추력 목표 280톤(검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 8,
+   "title": "The Register · SpaceX says bad vibes most likely cause of Starship 7 flop",
+   "url": "https://www.theregister.com/2025/02/26/spacex_harmonic_response_starship/",
+   "kind": "news",
+   "date": "2025-02-26",
+   "note": "SpaceX 발표 전달 — 비행 중 하모닉 응답이 시험보다 몇 배 강해 추진 계통 하드웨어 응력 증가·누설, 긴 정지 연소 시험으로 재현, 진공 엔진 연료 공급관 변경·추진제 온도·새 운전 추력 목표, 장기적으로 Raptor 3 로 누설 이음부 줄임(검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 9,
+   "title": "Space.com · SpaceX reveals why its Starship Flight 8 Ship exploded, failure traced to 'flash' in rocket's engines",
+   "url": "https://www.space.com/space-exploration/private-spaceflight/spacex-knows-why-its-starship-flight-8-ship-exploded-traced-to-flash-in-rocket-engines",
+   "kind": "news",
+   "date": "2025-05",
+   "note": "상단 Raptor 한 대의 하드웨어 고장, McGregor 에서 100번 넘는 긴 연소 시험으로 재현(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 10,
+   "title": "NASA-STD-5001B (Change 3) · Structural Design and Test Factors of Safety for Spaceflight Hardware",
+   "url": "https://standards.nasa.gov/standard/nasa/nasa-std-5001",
+   "kind": "reference",
+   "date": "2022-10-24",
+   "note": "발사체·탑재체 구조의 최소 설계·시험 안전계수. 엔진·회전체는 적용 범위에서 뺐다(검색 결과 요약으로 확인). 예의 1.25·1.4 는 이 꼴을 빌린 설명용 값"
+  },
+  {
+   "n": 11,
+   "title": "Cook · Malkus · Plesha · Witt · Concepts and Applications of Finite Element Analysis (4판, Wiley)",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0471356050,descCd-description.html",
+   "kind": "reference",
+   "date": "2001",
+   "note": "구조역학 중심 FEA 교재 — 행렬법, 판·쉘, 응력 강성·좌굴, 고유값"
+  },
+  {
+   "n": 12,
+   "title": "Budynas · Nisbett · Shigley's Mechanical Engineering Design (11판, McGraw-Hill)",
+   "url": "https://www.mheducation.com/highered/product/shigley-s-mechanical-engineering-design-budynas-nisbett/0073398217.html",
+   "kind": "reference",
+   "date": "2020",
+   "note": "5장 정적 하중 파괴, 6장 변동 하중 피로(S-N·굿맨·누적 손상), 응력 해석(얇은 압력 용기·열응력)"
+  },
+  {
+   "n": 13,
+   "title": "Budynas · Sadegh · Roark's Formulas for Stress and Strain (9판, McGraw-Hill)",
+   "url": "https://www.mhprofessional.com/9781260453751-usa-roarks-formulas-for-stress-and-strain-9e",
+   "kind": "reference",
+   "date": "2020",
+   "note": "판·관·보 응력 공식집, 피로·파괴역학 내용 보강"
+  },
+  {
+   "n": 14,
+   "title": "NASA NTRS 20100021009 · 터보펌프 회전수 흔들림(dither)의 고주기 피로 영향",
+   "url": "https://ntrs.nasa.gov/citations/20100021009",
+   "kind": "reference",
+   "date": "2010",
+   "note": "모사 터보펌프 부품의 피로 수명 변화를 마이너 법칙으로 정량화(검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 15,
+   "title": "한국추진공학회지 · 액체로켓엔진 연소기 챔버 구조 설계 (8권 4호, 2004)",
+   "url": "https://koreascience.kr/article/JAKO200414714178823.page?lang=ko",
+   "kind": "reference",
+   "date": "2004",
+   "note": "크롬동 인장 시험 물성으로 구조해석, 예측 항복 압력이 시험과 거의 일치, 브레이징 뒤 물성 크게 저하(초록)"
+  },
+  {
+   "n": 16,
+   "title": "한국추진공학회지 · 재생냉각 채널 상온 구조해석 (9권 4호, 2005)",
+   "url": "https://koreascience.kr/article/JAKO200518717930830.page",
+   "kind": "reference",
+   "date": "2005",
+   "note": "구리합금 탄소성 해석·수압 시험, 얇은 채널은 제작 공차가 구조 안정성에 크게 영향(초록)"
+  },
+  {
+   "n": 17,
+   "title": "한국추진공학회 학술대회 · 재생냉각 챔버 점소성 해석 (2006)",
+   "url": "https://koreascience.kr/article/CFKO200629734319333.page",
+   "kind": "reference",
+   "date": "2006",
+   "note": "Bodner-Partom 점소성 모델, 변형 대부분이 압력보다 열 하중에서 발생(초록)"
+  },
+  {
+   "n": 18,
+   "title": "CalculiX — A Free Software Three-Dimensional Structural Finite Element Program",
+   "url": "http://www.calculix.de/",
+   "kind": "reference",
+   "note": "선형·비선형 계산을 하는 무료 구조 FEA, 해석기 ccx·전후처리 cgx"
+  },
+  {
+   "n": 19,
+   "title": "NASA Glenn · NPARC Alliance CFD V&V · Examining Spatial (Grid) Convergence",
+   "url": "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html",
+   "kind": "reference",
+   "note": "격자 여러 벌·리처드슨 외삽·GCI"
+  },
+  {
+   "n": 20,
+   "title": "Bergman · Lavine · Incropera · DeWitt · Fundamentals of Heat and Mass Transfer (8판, Wiley)",
+   "url": "https://www.wileyplus.com/incropera-fundamentals-heat-mass-transfer-8e/",
+   "kind": "reference",
+   "date": "2018",
+   "note": "전도·대류·복사"
+  },
+  {
+   "n": 21,
+   "title": "Sutton · Biblarz · Rocket Propulsion Elements (9판, Wiley)",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/rocket-propulsion-elements-978-1-118-75365-1",
+   "kind": "reference",
+   "date": "2017",
+   "note": "엔진 사이클·추력 구조"
+  },
+  {
+   "n": 22,
+   "title": "Huzel · Huang · Design of Liquid Propellant Rocket Engines (NASA SP-125, 2판)",
+   "url": "https://ntrs.nasa.gov/citations/19710019929",
+   "kind": "reference",
+   "date": "1971",
+   "note": "실제 엔진 설계 — 연소실 냉각·계통의 손 계산"
+  },
+  {
+   "n": 23,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 24,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 26,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 27,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 28,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 29,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "SpaceX Software Delivery Engineering 인터뷰 — 자체 CI·시험 자동화(소프트웨어 팀 이야기)"
+  },
+  {
+   "n": 30,
+   "title": "Goodno · Gere · Mechanics of Materials (9판, Cengage)",
+   "url": "https://www.cengage.com/c/mechanics-of-materials-9e-goodno-gere/9781337093347/",
+   "kind": "reference",
+   "note": "인장·압축·비틀림·굽힘 부재의 해석과 설계"
+  },
+  {
+   "n": 31,
+   "title": "경문사 · 『액체로켓엔진』 정오표 (김철웅, 2020-11-20 펴냄)",
+   "url": "https://www.kyungmoon.com/data/item/1652669751/file/982985700_n4EUQC0c_2aa2f5795805237acf21d03c3351cdb1824a527b.pdf",
+   "kind": "reference",
+   "note": "출판사 정오표로 책 이름·지은이·펴낸날 확인(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 32,
+   "title": "Wikipedia · Euler–Bernoulli beam theory (Dynamic analysis — cantilever modes)",
+   "url": "https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory",
+   "kind": "reference",
+   "note": "외팔보 고유 진동수 — 첫 모드 계수 βL ≈ 1.875"
+  }
+ ],
+ "caveat": "Raptor 구조 해석 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고, 같은 Raptor 조직의 유체 해석가·시뮬레이션 소프트웨어·SRE 공고(같은 회사 다른 풀이에서 가져옴), 7·8차 비행 원인에 대한 SpaceX 발표를 옮긴 보도입니다. 이번 회차에 받은 영상은 없습니다. 안전 여유·피로·FEA 수렴의 '보통 이런 것'은 NASA 공개 표준·보고서(NASA-STD-5001 은 엔진을 적용 범위에서 뺐다)와 교재, 국내 연소기 구조해석 논문 초록으로 보였고, 이 팀이 그대로 하는지는 공개되지 않았습니다. NASA-STD-5001·dither 보고서·Raptor 3 내용·7차 비행 보도는 검색 결과 요약으로 확인했습니다. 예시 숫자(관 압력·열응력·피로·배관 진동·봉 FEA)는 모두 설명용 가정이고 코드는 직접 돌렸습니다."
+}
