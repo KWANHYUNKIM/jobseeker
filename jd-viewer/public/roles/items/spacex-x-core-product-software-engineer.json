@@ -1,0 +1,860 @@
+{
+ "id": "spacex-x-core-product-software-engineer",
+ "company": "SpaceX",
+ "role": "Software Engineer, X Core Product",
+ "team": "SpaceXSI · X Platform 핵심 제품 팀(30명)",
+ "jobs": [
+  "ats-greenhouse:spacex:8966716002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "X 앱의 **백엔드 서비스·API·데이터 모델부터 대시보드 같은 풀스택 기능까지** 한 덩어리를 혼자 끝까지 맡고, 결제·성장·수익화·참여를 받치는 마이크로서비스를 설계하는 자리입니다.[1]",
+  "env": "SpaceXSI 는 2026년 2월 SpaceX 가 Grok·X 를 가진 xAI 를 인수해 생긴 조직이고[5], 공고는 이 자리를 X 를 만드는 **30명 팀**이라고 적었습니다.[1] 2026년 7월 X 앱 안에 송금·예금·직불카드인 X Money 가 유료 구독자에게 열렸고[6], 10월에는 Grok·X 를 묶은 The X Subscription 이 나왔습니다.[30]",
+  "oneline": "필수는 '큰 소비자 앱 2년 · 분산 시스템 · Rust/Go/Python/Java 중 하나와 스트리밍'이지만, 30명이 6억 사용자 서비스를 맡으니 **한 사람이 맡는 범위가 넓다**는 것이 핵심입니다. {추론}"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop backend services, APIs, and data models to support high-volume, multi-user environments.",
+   "short": "수억 명이 동시에 읽고 쓰는 X 의 서버·API·데이터 구조를 만드는 일.",
+   "why": "공고는 이 팀이 전 세계 6억 명 넘게 쓰는 제품을 만든다고 적었습니다.[1] 6억은 머스크가 2024년 5월에 밝힌 월간 사용자 수이고[7], 2025년 2분기 하루 사용자는 1년 전보다 10% 가량 줄었다는 외부 집계도 있습니다.[8] 어느 쪽이든 한 API 가 받는 요청이 아주 많다는 점은 같습니다. {추론}",
+   "actually": {
+    "intro": "X(옛 트위터)가 공개한 구조와, 같은 일을 하는 곳의 공개 문서로 본 '보통 이런 것'입니다.",
+    "items": [
+     "**작은 서비스 여럿** — 트위터는 백엔드를 작은 JVM 서비스로 쪼개고, 서비스끼리는 직접 만든 RPC(원격 함수 호출) 도구 Finagle 로 부르게 했다.[12]",
+     "**앱이 부르는 API 한 겹** — 2017년부터 트위터 앱들은 내부 전용 GraphQL(앱이 필요한 칸만 골라 묻는 질의 언어) API 를 썼고, 2020년에는 공개 API 도 같은 층 위로 다시 지었다.[13][14]",
+     "**데이터 모델** — 게시물·사용자·팔로우 관계처럼 읽기가 쓰기보다 훨씬 많은 데이터는 미리 계산해 둔 사본(캐시·비정규화)을 두는 것이 보통이다.[24]",
+     "**여럿이 동시에 쓰는 환경** — 같은 게시물에 '좋아요'가 동시에 몰려도 숫자가 맞아야 한다. 여기서 원자적 증가·낙관적 잠금 같은 동시성 기법을 쓴다.[24]"
+    ]
+   },
+   "how_far": "어떤 기능을 만들지는 제품 쪽과 같이 정하지만, **API 모양·데이터 저장 방식·트래픽 대비**는 개발자가 정합니다. {추론} 공고가 '독립적으로 끝에서 끝까지(end-to-end) 맡는다'고 적은 만큼, 남이 설계한 API 를 구현만 하는 자리는 아닙니다.[1]",
+   "refs": [
+    1,
+    7,
+    8,
+    12,
+    13,
+    14,
+    24
+   ],
+   "study": [
+    "ddia",
+    "sdi-alex-xu"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with iOS, Android & Web client engineers to ship products.",
+   "short": "아이폰·안드로이드·웹 개발자와 API 약속을 맞춰, 한 기능을 세 앱에 같이 내보내는 일.",
+   "why": "X 는 iOS·안드로이드·웹 세 앱이 같은 서버를 씁니다. 트위터가 앱용 API 를 GraphQL 한 겹으로 모은 이유도 여러 앱이 필요한 데이터를 한곳에서 받게 하려는 것이었습니다.[13][14]",
+   "actually": {
+    "items": [
+     "**API 계약 먼저** — 화면 개발과 서버 개발이 동시에 시작하도록 응답 모양(스키마)을 먼저 합의한다. {추론}",
+     "**옛 앱 버전 지키기** — 앱스토어 앱은 사용자가 업데이트하지 않으면 옛 버전이 계속 돈다. 그래서 칸을 지우거나 뜻을 바꾸지 않고 새 칸을 더한다. {추론}",
+     "**기능 켜고 끄기** — 서버 쪽 스위치(feature flag)로 일부에게만 먼저 켜고, 문제가 있으면 앱 배포 없이 끈다. 트위터의 실험 도구 DDG 도 사용자 일부에게만 기능을 켜서 지표를 비교했다.[16]",
+     "**Rust 공용 코어** — X 의 메시지 암호화 도구(Chat XDK)는 Rust 크레이트와 TypeScript·Python·Go·Java 등 여러 언어 묶음으로 나온다.[10] 같은 로직을 앱마다 다시 짜지 않으려는 방식이다. {추론}"
+    ]
+   },
+   "how_far": "앱 화면을 직접 짤 필요는 없지만, **앱 개발자가 쓰기 편한 API**를 내놓고, 앱의 옛 버전이 깨지지 않게 하는 책임은 백엔드 쪽에 있습니다. {추론}",
+   "refs": [
+    10,
+    13,
+    14,
+    16
+   ],
+   "study": [
+    "graphql-learn"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design robust infrastructure and microservices for payments, transactions, growth, monetization, and engagement across platforms.",
+   "short": "결제·거래·성장·수익화·참여를 받치는 서비스를, 하나가 죽어도 전체가 안 죽게 쪼개 설계하는 일.",
+   "why": "2026년 7월 27일 X 는 앱 안 예금 계좌·송금·Visa 직불카드인 X Money 를 미국 Premium 구독자에게 열었습니다.[6] 같은 회사에 X Money 전담 선임 백엔드 공고도 따로 있습니다.[3] 2026년 10월에는 X 와 Grok 을 한 구독으로 묶은 요금제가 나왔습니다.[30] 이 자리는 그 결제·구독과 맞물리는 핵심 서비스 쪽입니다. {추론}",
+   "flows": [
+    {
+     "caption": "돈이 오가는 요청 한 건 — 공개 문서로 본 보통의 흐름[20][21][17]",
+     "steps": [
+      "앱 요청 · 멱등 키를 붙여 보낸다",
+      "API 관문 · 인증·호출량 제한",
+      "결제 서비스 · 같은 키면 이전 결과를 돌려준다",
+      "원장에 기록 · 트랜잭션 안에서",
+      "이벤트 발행 · 알림·통계·추천이 받아 간다"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "actually": {
+    "items": [
+     "**두 번 처리 막기** — 네트워크가 끊겨 재시도해도 한 번만 처리되게 요청에 멱등 키(같은 요청임을 알리는 이름표)를 붙인다. Stripe 는 키를 최소 24시간 둔다.[21]",
+     "**메시지 전달 보장** — 서비스끼리 이벤트를 주고받을 때 '최대 한 번·최소 한 번·정확히 한 번' 가운데 무엇이 필요한지 정한다. Kafka 는 멱등 생산자와 트랜잭션으로 정확히 한 번을 지원한다.[17]",
+     "**서비스 나누는 기준** — 마이크로서비스는 업무 능력 단위로 나누고, 각자 자기 데이터를 가진다.[23]",
+     "**넘치는 요청 막기** — 요청마다 토큰을 하나씩 쓰는 토큰 버킷으로 호출량을 제한한다.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "토큰 버킷 — 초당 2건, 한꺼번에 3건까지",
+     "body": "Stripe 가 설명한 방식[20]을 줄여 쓴 것입니다. 처음 3건은 통과하고, 빈 통에 토큰이 다시 차기 전 요청은 429(너무 많은 요청)로 돌려보냅니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "class TokenBucket:\n    \"\"\"초당 rate 개씩 채워지고 최대 burst 개까지 쌓이는 통.\"\"\"\n    def __init__(self, rate, burst):\n        self.rate, self.burst = rate, burst\n        self.tokens, self.last = burst, 0.0\n\n    def allow(self, now):\n        self.tokens = min(self.burst, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\n\nb = TokenBucket(rate=2, burst=3)          # 초당 2건, 한꺼번에 3건까지\nfor now in [0.0, 0.1, 0.2, 0.3, 0.4, 1.0, 1.1, 1.2]:\n    print(f\"{now:.1f}초 요청 -> {'통과' if b.allow(now) else '429 거절'}\")\n# 출력:\n# 0.0초 요청 -> 통과\n# 0.1초 요청 -> 통과\n# 0.2초 요청 -> 통과\n# 0.3초 요청 -> 429 거절\n# 0.4초 요청 -> 429 거절\n# 1.0초 요청 -> 통과\n# 1.1초 요청 -> 통과\n# 1.2초 요청 -> 429 거절"
+    }
+   ],
+   "how_far": "결제 규제·은행 연동은 X Money 전담 쪽과 사업·법무가 맡을 가능성이 큽니다. {추론} 이 자리는 **돈이 걸린 요청을 한 번만, 틀림없이** 처리하는 서비스 구조를 설계하고 직접 짓는 쪽입니다. {추론}",
+   "refs": [
+    3,
+    6,
+    17,
+    20,
+    21,
+    23,
+    30
+   ],
+   "study": [
+    "ddia",
+    "stripe-rate-limit",
+    "kafka-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and maintain fullstack features, including user dashboards, personalized experiences, content delivery, interactive tools, assessments, and real-time analytics.",
+   "short": "사용자 대시보드·개인화·콘텐츠 전달·실시간 통계 같은 기능을 화면부터 서버까지 직접 만드는 일.",
+   "why": "30명이 X 전체를 맡으니 백엔드만 하는 사람과 화면만 하는 사람을 따로 두기 어렵습니다. {추론} 공고도 사용자 화면부터 데이터 인프라·AI 연동까지 한 사람이 끝까지 맡는다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**실시간 통계** — 트위터는 하루 약 4,000억 건의 이벤트를 Kafka → Pub/Sub → Dataflow(중복 제거·집계) → Bigtable 로 흘려 분 단위 숫자를 만들었다.[15] 대시보드의 '조회수·반응'은 이런 흐름의 끝이다. {추론}",
+     "**사용자 행동 한 줄기** — X 는 클라이언트·서버 이벤트를 합친 사용자 행동 스트림(Unified User Actions)을 Kafka 로 내보내 제품·ML 팀이 같이 쓰게 했다.[31]",
+     "**개인화** — X 가 공개한 'For You' 피드 코드는 사람마다 행동 확률을 예측해 순서를 정하고, 서빙은 Rust, 학습은 Python(JAX)이다.[11]",
+     "**assessments(평가 도구)** — 공고에 설명이 없어 무엇을 뜻하는지는 확인되지 않았습니다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "분 단위 실시간 집계 — 두 번 온 것과 너무 늦은 것 거르기",
+     "body": "실시간 통계 파이프라인이 하는 일을 줄인 가상 예입니다. 같은 id 는 한 번만 세고, 지금까지 본 시각보다 70초 넘게 늦은 이벤트는 버립니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "from collections import defaultdict\n# (이벤트 id, 이벤트가 일어난 초, 종류) — 늦게 오거나 두 번 오는 것 포함(가상)\nevents = [(\"e1\", 3, \"like\"), (\"e2\", 61, \"like\"), (\"e1\", 3, \"like\"),\n          (\"e3\", 59, \"repost\"), (\"e4\", 125, \"like\"), (\"e5\", 50, \"like\")]\nLATE_LIMIT = 70\nseen, counts, max_t = set(), defaultdict(int), 0\nfor eid, t, kind in events:\n    max_t = max(max_t, t)\n    if eid in seen:\n        print(f\"{eid}: 중복이라 버림\")\n        continue\n    if t < max_t - LATE_LIMIT:\n        print(f\"{eid}: 너무 늦어 버림(t={t}, 지금까지 최대 {max_t})\")\n        continue\n    seen.add(eid)\n    counts[(t // 60, kind)] += 1\nfor (minute, kind), n in sorted(counts.items()):\n    print(f\"{minute}분 칸 {kind}: {n}\")\n# 출력:\n# e1: 중복이라 버림\n# e5: 너무 늦어 버림(t=50, 지금까지 최대 125)\n# 0분 칸 like: 1\n# 0분 칸 repost: 1\n# 1분 칸 like: 1\n# 2분 칸 like: 1"
+    }
+   ],
+   "how_far": "모든 칸을 깊게 알 필요는 없지만, **화면 하나를 서버·데이터까지 혼자 완성**할 수 있어야 합니다. {추론} 웹 화면 쪽 기술은 공고에 적혀 있지 않습니다.[1]",
+   "refs": [
+    1,
+    11,
+    15,
+    31
+   ],
+   "study": [
+    "kafka-docs",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead architecture, scalability, and reliability decisions for high-concurrency, low-latency systems.",
+   "short": "동시 요청이 많고 빨라야 하는 시스템에서, 구조·확장·장애 대비를 앞장서 정하는 일.",
+   "why": "한 화면을 그리려고 서버 수십·수백 대에 동시에 물으면, 드물게 느린 서버 하나가 전체를 느리게 만듭니다. 구글의 딘·바로소는 서버 한 대가 1% 확률로 1초 걸릴 때 100대에 동시에 물으면 요청의 63% 가 1초를 넘는다고 계산했습니다.[18] 피드처럼 여러 서비스에서 후보를 모으는 X 의 구조[11]도 같은 문제를 안습니다. {추론}",
+   "actually": {
+    "items": [
+     "**꼬리 지연 재기** — 평균이 아니라 99번째 백분위(p99, 가장 느린 1%)를 본다.[18][19]",
+     "**늦은 서버 피하기** — 같은 요청을 다른 서버에 조금 늦게 한 번 더 보내고 먼저 온 답을 쓰는 방법(hedged request)이 있다.[18]",
+     "**과부하 막기** — 호출량 제한[20], 타임아웃, 실패가 번지지 않게 끊기(circuit breaker). {추론}",
+     "**결정 남기기** — 왜 이 구조를 골랐는지 설계 문서에 적고 팀이 검토한다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "동시에 묻는 서버가 늘면 느린 요청이 얼마나 늘까",
+     "body": "서버 한 대가 99% 는 10ms 안, 1% 는 1초 걸린다고 가정한 가상 실험입니다. 100대에 동시에 물으면 63% 가 1초를 넘는다는 논문의 숫자[18]가 그대로 나옵니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import random\nrandom.seed(3)\ndef one_call():\n    return 1000 if random.random() < 0.01 else random.uniform(5, 10)\n\nfor fanout in (1, 10, 100):\n    trials = 20000\n    slow = 0\n    for _ in range(trials):\n        if max(one_call() for _ in range(fanout)) >= 1000:\n            slow += 1\n    print(f\"서버 {fanout:>3}대에 동시에 묻기: 1초 넘는 요청 {slow / trials:.1%}  (공식 {1 - 0.99 ** fanout:.1%})\")\n# 출력:\n# 서버   1대에 동시에 묻기: 1초 넘는 요청 1.1%  (공식 1.0%)\n# 서버  10대에 동시에 묻기: 1초 넘는 요청 9.7%  (공식 9.6%)\n# 서버 100대에 동시에 묻기: 1초 넘는 요청 63.6%  (공식 63.4%)"
+    }
+   ],
+   "how_far": "'Lead'라고 했지만 관리자 자리는 아닙니다 — 필수 경력이 2년입니다.[1] 자기가 맡은 부분에서 **어떤 구조로 할지 근거를 들어 정하고 끝까지 책임지는 것**이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    11,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "tail-at-scale",
+    "sdi-alex-xu"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Uphold engineering excellence via testing, monitoring, deployment, and secure data handling.",
+   "short": "테스트·모니터링·배포·개인정보 보호를 기본으로 지켜, 고친 것이 사고가 되지 않게 하는 일.",
+   "why": "30명이 6억 사용자 서비스를 돌리면 사람이 하나하나 확인할 수 없으니 자동 테스트·감시·배포가 기본이 됩니다.[1] {추론} 이 팀은 결제 데이터도 다루고[1], X 는 메시지 암호화 키를 사용자 비밀번호 없이는 X 도 되살릴 수 없게 설계했다고 문서로 밝혔습니다.[9]",
+   "actually": {
+    "items": [
+     "**감시할 네 숫자** — 구글 SRE 책은 지연·트래픽·오류·포화(얼마나 꽉 찼나)를 '네 가지 황금 신호'로 꼽는다.[19]",
+     "**배포** — 일부 서버·사용자에게 먼저 내보내고(카나리) 신호가 나빠지면 되돌린다.[19]",
+     "**API 보안** — OWASP 의 2023 API 보안 위험 1위는 '객체 단위 권한 확인 누락'(남의 id 를 넣으면 남의 데이터가 나오는 것)이다.[22]",
+     "**암호화 설계 예** — XChat 은 대화마다 대칭 키를 두고, 개인 키는 세 곳에 나눠 보관해 둘 이상과 사용자 비밀번호가 있어야 되살린다. 비밀번호를 20번 틀리면 그곳의 조각이 지워진다.[9]"
+    ]
+   },
+   "how_far": "보안 전담 팀은 따로 있지만, **내가 만든 API 의 권한 확인·로그에 개인정보 안 남기기·테스트와 경보**는 기능을 만든 개발자 몫입니다. {추론}",
+   "refs": [
+    1,
+    9,
+    19,
+    22
+   ],
+   "study": [
+    "sre-book",
+    "owasp-api"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of experience working on large scale consumer applications.",
+   "short": "많은 일반 사용자가 쓰는 서비스에서 2년 이상 일한 경험.",
+   "why": "같은 SpaceXSI 의 구독 결제 공고도 2년[2], 광고 제품 공고는 1년[4], X Money 선임 백엔드는 5년[3]을 요구합니다. 이 자리는 그 가운데쯤입니다.",
+   "how_far": "회사 규모보다 **내가 만든 것을 실제로 많은 사람이 썼는가**가 중요합니다. 이력서에 사용자 수·요청 수·바뀐 지표를 숫자로 적습니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with distributed systems for high-scale, low-latency environments.",
+   "short": "많은 요청을 빠르게 처리하는, 여러 서버에 나뉜 시스템을 다뤄 본 경험.",
+   "why": "업무 ⑤의 꼬리 지연[18]과 업무 ③의 메시지 전달 보장[17]이 이 요건의 실제 모습입니다. 트위터는 처음부터 백엔드를 작은 서비스 여럿으로 나눠 RPC 로 묶었습니다.[12]",
+   "actually": {
+    "items": [
+     "**복제와 나누기** — 데이터를 여러 서버에 복사(복제)하고 나눠(샤딩) 둘 때 생기는 문제를 안다.[24]",
+     "**부분 실패** — 서버 하나가 죽거나 느려도 전체 응답은 나가야 한다.[18]",
+     "**재시도와 중복** — 재시도하면 같은 요청이 두 번 갈 수 있으니 멱등하게 만든다.[21]"
+    ]
+   },
+   "how_far": "직접 분산 데이터베이스를 만들 필요는 없습니다. 캐시·큐·샤딩된 DB 를 쓰는 서비스를 운영하며 **장애와 지연을 겪고 고쳐 본 이야기**가 최소선입니다. {추론}",
+   "level": {
+    "basic": "캐시·메시지 큐·DB 복제가 왜 필요한지 설명하고, p50·p99 지연을 구분해 잰다",
+    "work": "타임아웃·재시도·멱등 키를 넣은 서비스를 운영하고, 장애 원인을 로그와 지표로 찾는다",
+    "team": "서버 수백 대에 퍼지는 요청의 꼬리 지연을 줄이고, 트래픽이 몇 배로 늘어도 버티는 구조를 정한다"
+   },
+   "refs": [
+    12,
+    17,
+    18,
+    21,
+    24
+   ],
+   "study": [
+    "ddia",
+    "tail-at-scale"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Rust, Go, Python and/or Java, and high volume streaming systems.",
+   "short": "Rust·Go·Python·Java 중 하나 이상과, 대량 이벤트 스트리밍을 다뤄 본 경험.",
+   "why": "X 가 공개한 피드 코드는 서빙이 Rust, 학습이 Python 입니다.[11] 옛 트위터 백엔드는 JVM(스칼라·자바) 위의 서비스였습니다.[12] 사용자 행동 스트림은 Kafka 로 흐릅니다.[31]",
+   "actually": {
+    "items": [
+     "**스트리밍** — 하루 수천억 건의 이벤트를 Kafka·Pub/Sub 로 받아 중복을 지우고 묶어 센다.[15]",
+     "**전달 보장** — 소비자가 처리 중 죽으면 같은 메시지를 다시 받는다. 그래서 처리 결과와 읽은 위치(offset)를 함께 저장하거나 멱등하게 처리한다.[17]",
+     "**언어** — 'and/or'라서 넷 다는 아니다.[1] Chat XDK 도 Rust 크레이트와 Go·Python·Java 묶음을 같이 낸다.[10]"
+    ]
+   },
+   "how_far": "한 언어로 실제 서비스를 짜 봤고, Kafka 같은 스트림에서 **중복·늦은 이벤트를 다뤄 본** 경험이면 이 줄을 채웁니다. {추론}",
+   "level": {
+    "basic": "한 언어로 HTTP 서버와 테스트를 쓰고, Kafka 에 메시지를 넣고 읽는다",
+    "work": "컨슈머 그룹·offset 커밋·재처리를 다루고, 중복 이벤트에도 결과가 같게 만든다",
+    "team": "Rust·Go 로 초당 수십만 건 이벤트를 처리하는 서비스를 짜고, JVM 시절 코드도 읽고 고친다"
+   },
+   "refs": [
+    1,
+    10,
+    11,
+    12,
+    15,
+    17,
+    31
+   ],
+   "study": [
+    "kafka-docs",
+    "rust-book",
+    "go-tour"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[25] 그래서 X 앱처럼 로켓과 무관한 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[26]",
+   "how_far": "지원 자격이 아니라 회사의 약속입니다.[1]",
+   "refs": [
+    1,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[27]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "5+ years of experience working on large scale consumer applications or early-mid stage startup experience as a founding engineer, emphasizing rapid prototyping, user-centric design, and AI solutions.",
+   "short": "큰 소비자 서비스 5년 이상, 또는 초기 스타트업 창업 멤버로 빠르게 만들고 AI 를 붙여 본 경험.",
+   "why": "30명이 6억 사용자 제품을 맡고 한 사람이 큰 덩어리를 끝까지 책임지는 팀이라[1], 작은 회사에서 혼자 처음부터 만들어 본 사람과 결이 맞습니다. {추론} SpaceXSI 는 공고 머리말에서 더 많은 연산 → 더 나은 모델 → 더 쓸모 있는 제품의 순환을 말하고, 이 자리도 'AI 깊은 연동'을 맡는다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**빠른 시제품** — 일부 사용자에게만 켜서 지표를 비교하는 실험으로 '될까'를 빨리 확인한다. 트위터 실험 도구 DDG 는 사용자별·시간별 지표를 계산해 실험 결과를 냈다.[16]",
+     "**사용자 중심** — 기능을 낸 뒤 사용자 행동 스트림으로 실제 쓰임을 본다.[31]",
+     "**AI 붙이기** — X 의 피드 순위는 Grok 기반 모델이 행동 확률을 예측한다.[11] 제품 기능에 모델 호출을 넣고 응답 지연·비용을 다루는 일이 따라온다. {추론}"
+    ]
+   },
+   "how_far": "둘 중 하나면 됩니다('or').[1] 창업 경험이 없다면 **혼자 기획부터 배포까지 끝낸 기능과 그 결과 숫자** 하나를 준비합니다. {추론}",
+   "refs": [
+    1,
+    11,
+    16,
+    31
+   ],
+   "study": [
+    "kohavi"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "작은 팀에서 서버·데이터·화면을 가리지 않고 혼자 끝까지 만드는 게 즐거운 사람[1]",
+   "수억 명이 쓰는 서비스의 지연·장애를 숫자로 다루고 싶은 사람[18][19]",
+   "송금·구독 같은 돈이 걸린 기능을 틀림없이 만들고 싶은 사람[6][21]",
+   "Rust·Go 로 대량 스트림을 다뤄 보고 싶은 사람[11][15]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][25]",
+   "30명이 X 를 맡아 한 사람이 맡는 범위가 넓다[1]",
+   "옛 트위터의 JVM 서비스와 새 Rust 코드가 섞여 있을 수 있다 {추론}",
+   "사용자 수 공식 발표가 2024년 이후 없고 하루 사용자 감소 집계도 있다[7][8]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "한 화면을 그리려고 서비스 100개에 동시에 묻습니다. 각각 1% 확률로 느리면 어떤 일이 생기고 어떻게 줄이나요?",
+   "a": "꼬리 지연과 hedged request — 업무⑤의 예시.[18]"
+  },
+  {
+   "q": "송금 요청 뒤 응답 전에 연결이 끊겼습니다. 앱이 다시 보내면 두 번 송금되지 않게 하려면?",
+   "a": "멱등 키 — 업무③.[21]"
+  },
+  {
+   "q": "실시간 조회수 대시보드에서 같은 이벤트가 두 번 오거나 몇 분 늦게 오면 어떻게 세나요?",
+   "a": "id 로 중복 제거, 늦은 이벤트의 허용 범위 — 업무④의 예시.[15][17]"
+  },
+  {
+   "q": "옛 버전 앱이 아직 쓰는 API 응답의 칸 이름을 바꿔야 합니다. 어떻게 하나요?",
+   "a": "새 칸을 더하고 옛 칸은 남긴 뒤 사용량을 보고 지운다 — 업무②. {추론}"
+  },
+  {
+   "q": "다른 사용자의 id 를 넣으면 그 사람의 결제 내역이 보이는 버그를 어떻게 막나요?",
+   "a": "객체 단위 권한 확인 — 업무⑥.[22]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, X Core Product (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966716002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "SpaceXSI · X Platform 30명 팀 · 6억 명 넘는 사용자 · 필수 경력 2년 · 기본급 $140,000~$225,000 · 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Software Engineer, Consumer Subscriptions",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8971811002",
+   "kind": "posting",
+   "note": "같은 SpaceXSI 의 구독 결제 · 경력 2년 · $140,000~$225,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. Software Engineer, X Money",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957074002",
+   "kind": "posting",
+   "note": "같은 SpaceXSI 의 선임 결제 백엔드 · 경력 5년 · $180,000~$330,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Software Engineer, Ads Product",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946067002",
+   "kind": "posting",
+   "note": "같은 SpaceXSI 의 X 광고 · 경력 1년(인턴 포함) · $140,000~$225,000"
+  },
+  {
+   "n": 5,
+   "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+   "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"
+  },
+  {
+   "n": 6,
+   "title": "Engadget · X Money begins limited US rollout",
+   "url": "https://engadget.com/2224633/x-money-begins-limited-us-rollout",
+   "kind": "news",
+   "date": "2026-07-27",
+   "note": "미국 18세 이상 Premium·Premium+ 구독자 · 예금 계좌·송금·직불카드 · Visa·Apple Wallet · 예금은 Cross River Bank"
+  },
+  {
+   "n": 7,
+   "title": "Social Media Today · Elon Musk says X now has 600 million monthly active users",
+   "url": "https://www.socialmediatoday.com/news/elon-musk-x-now-600-million-monthly-active-users/717078/",
+   "kind": "news",
+   "date": "2024-05",
+   "note": "머스크 발표 — 월 6억, 그 절반쯤이 매일 · 회사 공시가 아니라 게시물 기준"
+  },
+  {
+   "n": 8,
+   "title": "TechCrunch · As X loses its CEO, daily usage is down and competition is growing",
+   "url": "https://techcrunch.com/2025/07/10/as-x-loses-its-ceo-daily-usage-is-down-and-competition-is-growing",
+   "kind": "news",
+   "date": "2025-07-10",
+   "note": "Sensor Tower 집계 — 2025년 2분기 하루 사용자 1년 전보다 약 10% 감소"
+  },
+  {
+   "n": 9,
+   "title": "X Developer Platform · XChat — Cryptography primer",
+   "url": "https://docs.x.com/xchat/cryptography-primer",
+   "kind": "company",
+   "note": "신원·서명 키쌍과 대화 키 · P-256 · 개인 키는 Juicebox 로 세 곳에 나눠 보관(둘 이상 + 비밀번호) · 20번 틀리면 조각 삭제 · 전방 비밀성 없음"
+  },
+  {
+   "n": 10,
+   "title": "X Developer Platform · Chat XDK — Getting started",
+   "url": "https://docs.x.com/xchat/getting-started",
+   "kind": "company",
+   "note": "암호화·서명·키 보관 담당 · TypeScript·Python·Rust(chat-xdk-core)·Go·C#·Java·Ruby·PHP 묶음 · v0.8.2"
+  },
+  {
+   "n": 11,
+   "title": "xai-org/x-algorithm — X For You 피드 추천 코드",
+   "url": "https://github.com/xai-org/x-algorithm",
+   "kind": "company",
+   "date": "2026",
+   "note": "Rust 서빙 · JAX 학습 · Grok 기반 모델로 행동 확률 예측 · 여러 후보 원천을 병렬로 모음"
+  },
+  {
+   "n": 12,
+   "title": "Twitter Engineering · Finagle: A Protocol-Agnostic RPC System",
+   "url": "https://blog.twitter.com/2011/finagle-protocol-agnostic-rpc-system",
+   "kind": "company",
+   "date": "2011",
+   "note": "스칼라 RPC 도구 · 백엔드를 작은 JVM 서비스로 쪼갬"
+  },
+  {
+   "n": 13,
+   "title": "X Engineering · Rebuilding Twitter's public API",
+   "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2020/rebuild_twitter_public_api_2020",
+   "kind": "company",
+   "date": "2020",
+   "note": "데이터 조회를 하나의 GraphQL 층으로 모음"
+  },
+  {
+   "n": 14,
+   "title": "InfoQ · Steve Cosenza — Twitter public API 발표",
+   "url": "https://www.infoq.com/presentations/twitter-public-api",
+   "kind": "company",
+   "note": "2017년부터 앱들이 내부 전용 GraphQL API 사용 · 스칼라와 GraphQL — 발표 요약으로 확인"
+  },
+  {
+   "n": 15,
+   "title": "X Engineering · Processing billions of events in real time at Twitter",
+   "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2021/processing-billions-of-events-in-real-time-at-twitter-",
+   "kind": "company",
+   "date": "2021",
+   "note": "하루 약 4,000억 이벤트 · Kafka → Pub/Sub → Dataflow(중복 제거·집계) → Bigtable"
+  },
+  {
+   "n": 16,
+   "title": "X Engineering · Twitter experimentation: technical overview",
+   "url": "https://blog.x.com/engineering/en_us/a/2015/twitter-experimentation-technical-overview",
+   "kind": "company",
+   "date": "2015",
+   "note": "실험 도구 DDG · 사용자·시간별 지표 → 실험별 집계"
+  },
+  {
+   "n": 17,
+   "title": "Apache Kafka 문서 · Message Delivery Semantics",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "kind": "reference",
+   "note": "최대 한 번·최소 한 번·정확히 한 번 · 멱등 생산자·트랜잭션 · offset 과 결과를 함께 저장"
+  },
+  {
+   "n": 18,
+   "title": "Jeffrey Dean · Luiz André Barroso · The Tail at Scale (Communications of the ACM 56, 2013)",
+   "url": "https://research.google/pubs/pub40801/",
+   "kind": "reference",
+   "date": "2013",
+   "note": "1% 가 1초 걸리는 서버 100대에 동시에 물으면 63% 가 1초 넘음 · hedged request"
+  },
+  {
+   "n": 19,
+   "title": "Google · Site Reliability Engineering — Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호: 지연·트래픽·오류·포화"
+  },
+  {
+   "n": 20,
+   "title": "Stripe 블로그 · Scaling your API with rate limiters (Paul Tarjan)",
+   "url": "https://stripe.com/blog/rate-limiters",
+   "kind": "reference",
+   "note": "토큰 버킷 · 사용자마다 통 하나 · 잠깐의 폭주 허용"
+  },
+  {
+   "n": 21,
+   "title": "Stripe 문서 · Idempotent requests",
+   "url": "https://docs.stripe.com/api/idempotent_requests",
+   "kind": "reference",
+   "note": "Idempotency-Key · 최소 24시간 보관"
+  },
+  {
+   "n": 22,
+   "title": "OWASP · API Security Top 10 2023",
+   "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+   "kind": "reference",
+   "note": "API1:2023 Broken Object Level Authorization"
+  },
+  {
+   "n": 23,
+   "title": "Martin Fowler · James Lewis · Microservices",
+   "url": "https://martinfowler.com/articles/microservices.html",
+   "kind": "reference",
+   "date": "2014",
+   "note": "업무 능력 단위로 나누기 · 서비스마다 자기 데이터"
+  },
+  {
+   "n": 24,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly, 2017)",
+   "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
+   "kind": "reference",
+   "date": "2017"
+  },
+  {
+   "n": 25,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 26,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 28,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값"
+  },
+  {
+   "n": 29,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차"
+  },
+  {
+   "n": 30,
+   "title": "SpaceXSI · Introducing The X Subscription",
+   "url": "https://grok.com/news/x-subscription",
+   "kind": "company",
+   "date": "2026-10-12",
+   "note": "Grok·X 를 묶은 다섯 등급 구독"
+  },
+  {
+   "n": 31,
+   "title": "X · the-algorithm 저장소 · Unified User Actions (UUA) README",
+   "url": "https://github.com/twitter/the-algorithm/tree/main/unified_user_actions",
+   "kind": "company",
+   "note": "클라이언트·서버 이벤트를 합친 사용자 행동 실시간 스트림 · Kafka · 제품·ML 팀이 같이 씀"
+  }
+ ],
+ "caveat": "이 팀(X Core Product)이 직접 쓴 기술 발표·블로그는 찾지 못했습니다. 그래서 X(옛 트위터)가 공개한 구조 글과 코드[11][12][13][15][16][31], 회사 문서[9][10]로 '이 회사가 쓰는 방식'을 보이고, 나머지는 구글·Stripe·Kafka·OWASP 의 공개 문서로 '보통 이렇게 한다'를 보였습니다. 옛 트위터 글은 2011~2021년 것이라 지금 구조와 다를 수 있습니다. 공고의 'assessments' 는 무엇을 뜻하는지 확인하지 못했습니다. 6억 사용자는 2024년 머스크 발표이고 회사 공시가 아닙니다.[7] 코드 예시의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·샤딩·트랜잭션·스트림 처리 — 필수 요건 '분산 시스템'과 '대량 스트리밍'의 원리를 한 권으로. 원서는 O'Reilly 2017."
+  },
+  {
+   "id": "sdi-alex-xu",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "why": "처리율 제한·뉴스 피드·알림 시스템을 면접 형식으로 설계해 본다. 업무①⑤의 '구조를 근거 들어 정하기'를 연습하기 좋다."
+  },
+  {
+   "id": "tail-at-scale",
+   "title": "The Tail at Scale",
+   "by": "Jeffrey Dean · Luiz André Barroso · Communications of the ACM 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://research.google/pubs/pub40801/",
+   "why": "여러 서버에 동시에 물을 때 느린 꼬리가 왜 커지고 어떻게 줄이는지. 업무⑤ '저지연 시스템' 결정의 교과서인 짧은 논문."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016(온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "모니터링·배포·장애 대응 — 업무⑥ '테스트·모니터링·배포'를 무엇을 기준으로 할지 잡아 준다."
+  },
+  {
+   "id": "owasp-api",
+   "title": "OWASP API Security Top 10 2023",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+   "why": "API 에서 가장 흔한 보안 구멍 열 가지. 업무⑥ '안전한 데이터 처리'를 내 API 에 바로 점검해 볼 목록."
+  },
+  {
+   "id": "kafka-docs",
+   "title": "Apache Kafka Documentation — Design · Message Delivery Semantics",
+   "by": "Apache Kafka",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "why": "필수 요건 '대량 스트리밍'의 바닥. 전달 보장과 offset 을 이해하면 업무④ 실시간 통계의 중복 문제가 보인다."
+  },
+  {
+   "id": "stripe-rate-limit",
+   "title": "Scaling your API with rate limiters",
+   "by": "Paul Tarjan · Stripe 블로그",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stripe.com/blog/rate-limiters",
+   "why": "결제 API 를 지키는 호출량 제한 네 가지와 토큰 버킷. 업무③의 예시를 실제 서비스 규모로 넓혀 본다."
+  },
+  {
+   "id": "graphql-learn",
+   "title": "Learn GraphQL",
+   "by": "GraphQL Foundation 공식",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://graphql.org/learn/",
+   "why": "트위터 앱들이 쓰는 API 방식. 업무② 앱 개발자와의 API 계약을 스키마로 적는 법을 익힌다."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cambridge.org/9781108724265",
+   "why": "우대사항의 '빠른 시제품·사용자 중심'을 실험으로 확인하는 법. 일부에게만 켜고 지표를 믿을 수 있게 비교한다."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "공고 언어 중 동시 요청을 다루는 서버를 가장 빨리 써 볼 수 있다. 고루틴·채널까지."
+  },
+  {
+   "id": "rust-book",
+   "title": "The Rust Programming Language",
+   "by": "Steve Klabnik · Carol Nichols · Rust 공식",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://doc.rust-lang.org/book/",
+   "why": "X 가 공개한 피드 서빙 코드와 Chat XDK 코어가 Rust 다. 소유권·비동기까지 읽으면 그 코드를 따라갈 수 있다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "분산 시스템의 바닥 다지기",
+   "time": "2~3주",
+   "goal": "복제·샤딩·캐시·멱등성이 왜 필요한지와 p99 지연의 뜻을 설명할 수 있다.",
+   "resources": [
+    "ddia",
+    "tail-at-scale"
+   ],
+   "task": "업무⑤의 예시를 늘려, 서버 수·느린 확률·hedged request(10ms 뒤 한 번 더 보내기)를 바꿔 가며 p50·p99 지연이 어떻게 바뀌는지 표로 만든다."
+  },
+  {
+   "title": "많은 요청을 받는 API 서버",
+   "time": "2~3주",
+   "goal": "Go 나 Rust 로 호출량 제한·멱등 키·권한 확인이 들어간 API 를 만든다.",
+   "resources": [
+    "go-tour",
+    "rust-book",
+    "stripe-rate-limit",
+    "owasp-api"
+   ],
+   "task": "가상 'X 같은' 서비스의 게시물·좋아요·송금 API 를 Go 로 짓는다. 사용자별 토큰 버킷, 송금 요청의 멱등 키, '남의 id 로 조회 막기' 테스트를 넣고 부하 도구로 초당 수천 건을 보내 429 와 p99 를 잰다."
+  },
+  {
+   "title": "실시간 이벤트 스트림",
+   "time": "2주",
+   "goal": "Kafka 로 이벤트를 받아 중복·늦은 이벤트를 거르며 분 단위로 세는 파이프라인을 만든다.",
+   "resources": [
+    "kafka-docs",
+    "ddia"
+   ],
+   "task": "2단계 서버가 좋아요 이벤트를 Kafka 에 내보내게 하고, 컨슈머가 중복 5%·늦은 이벤트를 섞은 가상 트래픽을 받아 업무④ 예시처럼 분 단위로 세어 대시보드 API 로 내놓는다. 컨슈머를 중간에 죽였다 살려도 숫자가 같은지 확인한다."
+  },
+  {
+   "title": "앱과 맞추고, 지켜보고, 내보내기",
+   "time": "1~2주",
+   "goal": "앱용 API 계약을 스키마로 쓰고, 네 가지 황금 신호로 감시하며 일부에게만 기능을 켠다.",
+   "resources": [
+    "graphql-learn",
+    "sre-book",
+    "kohavi"
+   ],
+   "task": "대시보드 API 를 GraphQL 스키마로 다시 적고, 지연·트래픽·오류·포화 지표와 경보를 붙인다. 새 칸을 사용자 10% 에만 켜는 스위치를 만들고 옛 클라이언트 요청이 깨지지 않는지 테스트한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **기본급 $140,000~$225,000** — 주식·보너스는 따로, 같은 SpaceXSI 의 구독·광고 자리와 범위가 같다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$140,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$225,000",
+    "amount": 30938,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Software Engineer, Consumer Subscriptions",
+    "value": "$140,000~$225,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 2년 자리, 팰로앨토. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Sr. Software Engineer, X Money",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 5년 이상 선임 결제 백엔드. 막대는 하한 [3]"
+   }
+  ],
+  "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 같은 2년 요건의 구독 결제 자리와 범위가 같다 [2]. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [28], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [29]. X 핵심 제품 팀이 어느 건물인지는 확인되지 않았다 {추론}."
+ }
+}
