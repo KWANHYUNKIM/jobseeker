@@ -1,0 +1,1146 @@
+{
+ "id": "spacex-starbase-controls-software",
+ "company": "SpaceX",
+ "role": "Software Engineer (Controls Software)",
+ "team": "Starbase · Controls Software 팀 (Starship 시험대·발사 설비)",
+ "jobs": [
+  "ats-greenhouse:spacex:8822280002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starship 을 시험하는 **시험대(test stand)와 발사 설비의 센서를 읽고 밸브를 움직이는 소프트웨어**를 만듭니다. 센서 값을 받아(데이터 수집) 화면에 띄우고 저장하고, 시험이 끝나면 분석할 수 있게 다듬고, 엔지니어의 반복 업무를 자동화합니다.[1] 공고는 '당신의 소프트웨어가 매일 로켓 시험을 제어한다'고 적었습니다.[1]",
+  "env": "텍사스 스타베이스 상주, 재택·하이브리드 없음, 근무 시간·주말·교대가 현장 사정에 따라 바뀝니다.[1] 우대 기술은 NI 장비(cDAQ·cRIO·PXI)와 LabVIEW, C++·파이썬입니다.[1] 같은 회사 시험 엔지니어 공고는 시험대 데이터 수집 장비가 **주로 NI 기반**이라고 밝혔습니다.[3]",
+  "oneline": "하드웨어 옆에서 일하는 소프트웨어 엔지니어. 웹 서비스보다 **센서·밸브·네트워크·실시간 데이터**가 중심이고, 항공우주 경험은 필요 없습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Architect and develop software and systems for",
+   "short": "아래 세 가지(데이터 수집·제어, 저장·분석, 자동화)를 맡는 소프트웨어와 시스템을 설계하고 만든다.",
+   "why": "공고는 팀을 '시험대·발사 설비의 데이터 수집과 제어, 데이터 후처리, 그 밖의 엔지니어링 소프트웨어'를 설계·개발·시험·유지하는 팀으로 소개했습니다.[1] 이 줄은 그 세 갈래를 묶는 머리말입니다. 'Architect'가 먼저 나온 것은 기존 코드를 고치는 것을 넘어 구조를 정하는 일까지 맡긴다는 뜻으로 읽힙니다.{추론}",
+   "actually": {
+    "intro": "같은 일을 하는 NASA 스테니스 시험장의 공개 시스템(NDAS)은 이렇게 나뉩니다 — SpaceX 내부 구조는 공개되지 않았습니다.[11][12]",
+    "items": [
+     "**장비 추상화 층** — 시험장마다 다른 수집 장비의 차이를 가려, 위쪽 프로그램이 장비를 몰라도 되게 한다.[11]",
+     "**운영·제어 본체** — 설정을 불러 검증하고, 수집을 켜고 끄고, 데이터를 네트워크로 흘려보낸다.[11]",
+     "**공학 단위 변환** — 전압·카운트를 압력·온도 같은 실제 값으로 바꾼다.[11]",
+     "**화면·기록·보정** — 실시간 화면, 파일 기록, 센서 보정을 따로 떼어 둔 모듈.[11]",
+     "**설정 데이터베이스** — 어떤 센서가 어느 채널에 꽂혔고 어떤 계수로 바꾸는지 적어 둔 '로드맵'.[11]"
+    ]
+   },
+   "how_far": "신입·주니어라도 '이 모듈 하나를 처음부터 끝까지' 맡을 수 있어야 하고, 시간이 지나면 모듈 사이 경계를 정하는 데까지 가는 자리로 보입니다.{추론}",
+   "refs": [
+    1,
+    11,
+    12
+   ],
+   "study": [
+    "ndas-paper",
+    "ndas-slides"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Data acquisition and control for test stands",
+   "short": "시험대의 센서 값을 빠르게 읽고(수집), 밸브·점화 같은 장치에 명령을 보내는(제어) 소프트웨어.",
+   "why": "로켓 시험은 압력·온도·유량·진동을 재면서 밸브를 정해진 순서로 여닫아야 합니다. 같은 회사 시험 엔지니어 공고는 압력 센서·열전대·RTD·스트레인 게이지·가속도계·유량계·로드셀·솔레노이드·공압 밸브를 다룬다고 적었고, 수집 장비는 주로 NI 기반이라고 했습니다.[3] 계측·제어 전기 엔지니어 공고는 센서·구동기의 실시간 데이터를 시험대 운영자와 책임 엔지니어에게 넘기는 것이 핵심이라고 했습니다.[4]",
+   "actually": {
+    "items": [
+     "**읽기** — 수집 장비에서 숫자(카운트)를 받아 전압으로, 다시 압력(psi)·온도로 바꾼다.[11]",
+     "**찍는 속도 정하기** — NASA 의 저속 수집 시스템은 초당 250번이 기본이고, 진동처럼 빠른 신호는 따로 고속으로 찍는다.[12][13]",
+     "**명령 보내기** — 밸브 열기·닫기, 시퀀스(정해진 순서) 실행. 설정을 바꿀 때는 두 번 확인을 받게 만든 사례도 있다.[12]",
+     "**지켜보기** — 값이 한계(레드라인)를 넘으면 경고하거나 시험을 멈추게 하는 규칙.{추론}",
+     "**시간 맞추기** — 모든 채널에 같은 시각표를 찍어 나중에 서로 비교할 수 있게 한다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "카운트 → 전압 → 압력, 그리고 세 번 연속일 때만 멈추기 (파이썬, 가상 값)",
+     "body": "16비트 ±10V 장비, 0.5~4.5V 를 0~5,000psi 로 내는 압력 센서를 가정했습니다. 한 번 튄 값에 시험을 멈추지 않도록 4,000psi 를 **세 번 연속** 넘을 때만 멈춥니다(직접 돌린 출력). 실제 한계와 판정 규칙은 시험 엔지니어가 정합니다.{추론}",
+     "lang": "python",
+     "code": "def counts_to_volts(c, bits=16, vmin=-10.0, vmax=10.0):\n    return vmin + (c / (2**bits - 1)) * (vmax - vmin)\n\ndef volts_to_psi(v, v0=0.5, v1=4.5, full=5000.0):\n    return (v - v0) / (v1 - v0) * full\n\ndef redline(values, limit, n=3):\n    run = 0\n    for i, x in enumerate(values):\n        run = run + 1 if x > limit else 0\n        if run >= n:\n            return i\n    return None\n\ncounts = [34406, 39321, 45875, 45875, 45875, 45875]\npsi = [round(volts_to_psi(counts_to_volts(c)), 1) for c in counts]\nprint(psi)                                # [0.0, 1875.0, 4375.2, 4375.2, 4375.2, 4375.2]\nprint('abort at sample', redline(psi, 4000.0))  # abort at sample 4"
+    }
+   ],
+   "how_far": "센서를 고르고 배선하는 일은 전기·시험 엔지니어 몫입니다.[3][4] 이 자리는 **그 장비에서 값이 끊기지 않고 정확한 시각과 함께 들어오고, 명령이 정확히 나가게** 하는 쪽입니다. 신호가 이상할 때 소프트웨어 문제인지 배선 문제인지 같이 가려낼 수 있으면 됩니다.{추론}",
+   "refs": [
+    3,
+    4,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "ndas-paper",
+    "nidaqmx-py",
+    "labview-everyone"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Data storage and analysis",
+   "short": "시험 한 번에 쏟아지는 수천 채널의 시계열을 잃지 않고 저장하고, 엔지니어가 바로 볼 수 있게 다듬는다.",
+   "why": "시험 데이터는 다시 얻을 수 없습니다. 엔진을 한 번 더 태우는 것은 비싸기 때문입니다.{추론} NASA 시스템은 수집과 동시에 공학 단위로 바꿔 두어 '시험 뒤 데이터 처리 시간'을 줄이는 것을 설계 목표로 삼았습니다.[12]",
+   "actually": {
+    "items": [
+     "**원본과 변환값 둘 다** — NASA 시스템은 카운트·전압·공학 단위를 묶음별로 같이 기록하고, 나중에 새 보정 계수로 다시 계산할 수 있게 한다.[11]",
+     "**파일 형식** — NI 의 TDMS 로 기록하고 CSV·MATLAB·HDF5 로 바꿔 내보낸다.[11][31]",
+     "**계속 돌리기** — 시험이 없을 때도 하루 24시간 시설 상태를 기록한다.[12]",
+     "**분석 도구** — 시험 끝나자마자 피크·평균·이상 구간을 뽑아 보여 주는 후처리.[1]",
+     "**표본 속도와 착시** — 너무 느리게 찍으면 빠른 진동이 느린 진동처럼 보인다(아래 예).[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "1,100Hz 진동을 초당 1,000번 찍으면 100Hz 로 보인다 (NumPy)",
+     "body": "같은 신호를 초당 5,000번 찍으면 1,100Hz 가 제대로 보입니다(직접 돌린 출력). 표본 속도는 보려는 가장 빠른 신호의 두 배보다 빨라야 한다는 나이퀴스트 원리입니다.[19]",
+     "lang": "python",
+     "code": "import numpy as np\nf = 1100\nfor fs in (1000, 5000):\n    t = np.arange(fs) / fs            # 1초\n    x = np.sin(2 * np.pi * f * t)\n    peak = np.argmax(np.abs(np.fft.rfft(x))) * fs / fs\n    print(fs, 'S/s -> seen at', peak, 'Hz')\n# 1000 S/s -> seen at 100.0 Hz\n# 5000 S/s -> seen at 1100.0 Hz"
+    }
+   ],
+   "how_far": "어떤 값을 얼마나 빨리 재야 하는지는 시험 엔지니어가 정합니다. 개발자는 **그 속도로 빠짐없이 저장되고, 나중에 찾기 쉽게 이름·메타데이터가 붙고, 형식을 바꿔 꺼낼 수 있게** 합니다.{추론}",
+   "refs": [
+    1,
+    11,
+    12,
+    19,
+    31
+   ],
+   "study": [
+    "ndas-paper",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automation of engineering and business functions",
+   "short": "엔지니어가 손으로 하던 반복 작업(보정·보고서·점검)과 업무 처리를 프로그램으로 바꾼다.",
+   "why": "SpaceX 는 회사 업무 대부분을 사내에서 만든 소프트웨어로 돌린다고 소개했습니다 — 사내 ERP 가 조달·재고·작업 지시·품질을 다룹니다.[29] 시험 쪽에서도 같은 회사 시험 엔지니어 공고는 '반복되는 시험 작업을 자동화해 효율과 안전을 높이라'고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**센서 보정 자동화** — NASA 시스템은 전압 주입·션트·주파수 보정을 '보정 지시서'로 묶어 순서대로 자동 실행하고 결과를 데이터베이스에 남긴다.[11][12]",
+     "**시험 보고서** — 시험이 끝나면 정해진 그래프·표를 자동으로 만든다.{추론}",
+     "**설정 관리** — 시험마다 센서 배치를 문서(로드맵)로 남기고 시험 사이에 무엇이 바뀌었는지 보고서로 낸다.[12]",
+     "**업무 쪽** — 부품 반입·작업 기록처럼 시험장 운영에 붙는 사무 업무를 사내 시스템과 잇는다.[29]{추론}"
+    ]
+   },
+   "how_far": "'business functions'까지 들어간 것은 시험 소프트웨어만이 아니라 현장 사람들이 귀찮아하는 일이면 무엇이든 맡는다는 뜻으로 읽힙니다.{추론} 파이썬으로 작은 자동화 도구를 빨리 만들어 실제로 쓰이게 해 본 경험이 바로 통합니다.{추론}",
+   "refs": [
+    3,
+    11,
+    12,
+    29
+   ],
+   "study": [
+    "nidaqmx-py",
+    "missing-semester"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with electrical engineers, test engineers, and IT to develop computing and network solutions for test stand data and control needs",
+   "short": "전기·시험 엔지니어, IT 팀과 함께 시험대에 놓을 컴퓨터·네트워크 구성을 정하고 만든다.",
+   "why": "시험대는 센서·배선(전기 엔지니어), 시험 절차(시험 엔지니어), 서버·망(IT)이 겹치는 곳입니다.[3][4] 같은 회사 IT 네트워크 공고들은 공장·시험장의 제어망(OT)을 사무망과 따로 다룹니다.{추론}",
+   "actually": {
+    "items": [
+     "**어디에 무엇을 둘지** — 시험대 옆 수집 장비(cRIO·PXI), 통제실 화면 PC, 저장 서버를 어떻게 나누고 잇나.[15][16]",
+     "**망 나누기** — 제어 명령이 흐르는 망과 데이터를 보는 망을 분리하고, 바깥 접근을 막는다.{추론}",
+     "**데이터 흐름** — NASA 시스템은 빠짐없이 받아야 하는 쪽엔 TCP, 여러 화면에 뿌리는 쪽엔 UDP 를 썼다.[12]",
+     "**산업 장비와 잇기** — 발사대 제어는 PLC 와 Modbus·Profinet·EtherNet/IP 같은 산업용 통신을 쓴다.[5]"
+    ]
+   },
+   "how_far": "망 장비 설정은 IT, 배선은 전기 팀이 합니다. 이 자리는 **소프트웨어가 필요로 하는 대역폭·지연·안정성을 숫자로 말하고, 그에 맞는 구성을 같이 정하는** 정도입니다.{추론}",
+   "refs": [
+    3,
+    4,
+    5,
+    12,
+    15,
+    16
+   ],
+   "study": [
+    "ndas-slides",
+    "py-socket"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support active operations when software issues are encountered",
+   "short": "시험이 진행 중일 때 소프트웨어 문제가 생기면 그 자리에서 함께 고친다.",
+   "why": "시험은 정해진 시간에 사람·추진제·장비가 다 모여서 합니다. 소프트웨어 때문에 멈추면 그날 시험 전체가 밀립니다.{추론} 공고가 근무 시간·주말·교대가 현장 사정에 따라 바뀐다고 적은 이유이기도 합니다.[1]",
+   "actually": {
+    "items": [
+     "**통제실 대기** — 시험 중 화면이 멈추거나 채널이 비면 바로 원인을 찾는다.{추론}",
+     "**먼저 살리고 나중에 고친다** — 사고 대응의 기본은 피해를 줄이는 것이 먼저, 근본 원인은 그다음이다.[20]",
+     "**역할 나누기** — 누가 지휘하고 누가 고치고 누가 기록하나를 정해 둔다.[20]",
+     "**사후 기록** — 무엇이 왜 일어났고 다음엔 무엇을 바꾸나를 남긴다.[20]"
+    ]
+   },
+   "how_far": "새벽·주말 시험에 불려 나올 수 있다는 것을 받아들여야 합니다.{추론} 기술적으로는 **로그만 보고 어디가 문제인지 좁혀 갈 수 있게, 처음부터 로그·상태 표시를 잘 남기는 코드**를 짜는 것이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    20
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own all aspects of software development, including design, testing, and test stand integration",
+   "short": "설계·코딩·테스트에 더해 실제 시험대에 붙여 돌려 보는 것까지 한 사람이 책임진다.",
+   "why": "SpaceX 엔지니어들은 한 사람이 맡은 것을 끝까지 책임지는 '책임 엔지니어' 방식으로 일한다고 설명했습니다.[8] 시험대 소프트웨어는 책상에서 테스트가 통과해도 실제 장비에 붙여 봐야 끝납니다.{추론}",
+   "flows": [
+    {
+     "caption": "시험대 소프트웨어 한 기능이 끝나는 길 {추론}",
+     "steps": [
+      "요구 듣기 · 시험 엔지니어",
+      "설계 · 모듈 경계·데이터 형식",
+      "코드·단위 테스트",
+      "가짜 장비로 돌려 보기 · 시뮬레이터",
+      "시험대에 붙이기 · 실제 센서·밸브",
+      "운영 · 시험 중 대기·수정"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "actually": {
+    "items": [
+     "**설계** — 무엇을 어디서 처리할지(수집 장비 안 FPGA·실시간 OS, 서버) 정한다.[15]",
+     "**테스트** — 실제 장비 없이도 돌 수 있게 장비 층을 가짜로 바꿔 끼울 수 있게 짠다.[11]",
+     "**시험대 통합** — 실제 채널 수·속도에서 끊김이 없는지, 명령이 제때 나가는지 확인한다.{추론}"
+    ]
+   },
+   "how_far": "'all aspects'라 남에게 넘길 단계가 없다고 생각하는 편이 맞습니다.{추론} 내 코드를 실제 장비 앞에서 켜고, 안 되면 그 자리에서 고친 경험을 이야기할 수 있으면 좋습니다.{추론}",
+   "refs": [
+    8,
+    11,
+    15
+   ],
+   "study": [
+    "so-test",
+    "googletest"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide strong technical leadership, focus on continuous improvement, and training",
+   "short": "기술 방향을 이끌고, 계속 고쳐 나가고, 시험 엔지니어·기술자에게 도구 쓰는 법을 가르친다.",
+   "why": "시험 소프트웨어를 쓰는 사람은 대부분 개발자가 아닙니다.[3][4] NASA 는 공통 소프트웨어를 만든 이유 중 하나로 '모든 사람이 한 시스템으로 훈련받아 효율이 오른다'는 점을 들었습니다.[12]",
+   "actually": {
+    "items": [
+     "**훈련** — 새 기능이 나오면 시험 엔지니어에게 쓰는 법과 주의점을 알려 준다.[12]{추론}",
+     "**계속 고치기** — 시험마다 나온 불편과 사고 기록을 다음 판에 반영한다.[20]",
+     "**리더십** — 코드 리뷰와 설계 검토로 팀 코드의 기준을 지킨다.{추론}"
+    ]
+   },
+   "how_far": "자격 요건이 경력 1년 이상이라, 처음부터 팀을 이끌라는 뜻보다 **맡은 도구에 대해서는 내가 가장 잘 아는 사람이 되어 남을 가르치라**는 뜻으로 읽힙니다.{추론}",
+   "refs": [
+    3,
+    4,
+    12,
+    20
+   ],
+   "study": [
+    "pragmatic"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, math, or other science discipline",
+   "short": "컴퓨터공학·공학·수학 또는 다른 과학 전공 학사면 된다.",
+   "why": "공고가 전공을 넓게 열어 두었습니다.[1] 같은 내용의 McGregor 시험 소프트웨어 공고도 같은 문장입니다.[2] 하드웨어 옆에서 일하므로 전기·기계 전공도 반기는 것으로 읽힙니다.{추론}",
+   "actually": {
+    "items": [
+     "컴퓨터공학 외에 전기·기계·항공 같은 공학, 수학, 물리·화학 같은 과학 전공도 들어간다.[1]",
+     "학위 대신 경력으로 바꾸는 조건(OR)은 이 공고에 없다.[1]"
+    ]
+   },
+   "how_far": "기본 관문입니다. 한국 학사도 해당한다고 읽히지만 학력 인정 방식은 공고에 없습니다.{추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in software development (internship experience qualifies)",
+   "short": "소프트웨어 개발 경력 1년 이상 — 인턴 경력도 센다.",
+   "why": "공고는 인턴도 경력으로 인정한다고 밝혔고, 항공우주 경험은 필요 없다고 따로 적었습니다.[1] 사실상 졸업 직후 지원자에게도 열린 자리입니다.{추론}",
+   "actually": {
+    "items": [
+     "인턴·연구실·동아리(예: 대학 로켓 동아리의 시험대 소프트웨어)도 설명하기에 따라 들어간다.{추론}",
+     "같은 회사 계측·제어 공고는 '데이터 수집 장비 경험 1년'에 동아리 활동도 센다고 적었다.[4]"
+    ]
+   },
+   "how_far": "1년의 깊이는 면접에서 봅니다. **하드웨어와 맞닿은 코드를 짜 본 이야기**(센서 읽기·장비 제어·시리얼/네트워크 통신) 하나가 있으면 이 자리와 바로 이어집니다.{추론}",
+   "refs": [
+    1,
+    4
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "This is not a remote or hybrid position and will require all work to be completed in the office",
+   "short": "재택·하이브리드가 없고 모든 일을 현장 사무실에서 한다.",
+   "why": "시험대와 장비가 현장에 있어서 붙여 보고 고치는 일은 거기서만 할 수 있습니다.[1] 스타베이스는 2025년에 시가 된 작은 도시로, 주민 대부분이 SpaceX 직원입니다.[10]",
+   "actually": {
+    "items": [
+     "근무지는 텍사스 스타베이스(브라운즈빌 동쪽 해안)다.[1][10]",
+     "주거·통근을 미리 알아봐야 한다.[10]{추론}"
+    ]
+   },
+   "how_far": "협상 대상이 아닌 조건입니다. 이사를 전제로 지원해야 합니다.{추론}",
+   "refs": [
+    1,
+    10
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be available to work extended hours, weekends, and shifts, which vary depending on site operational needs; flexibility required",
+   "short": "현장 사정에 따라 늦게까지·주말·교대 근무를 할 수 있어야 한다.",
+   "why": "시험·발사 일정은 날씨·장비·안전 사정으로 자주 바뀝니다.{추론} 업무 ⑥(시험 중 문제 대응)과 같은 이유이고, 같은 회사 시험 엔지니어 공고에도 같은 문장이 있습니다.[1][3]",
+   "actually": {
+    "items": [
+     "시험이 밤이나 주말로 잡히면 통제실에서 대기할 수 있다.{추론}",
+     "'shifts'가 들어가 있어 고정 근무 시간이 아닐 수 있다.[1]"
+    ]
+   },
+   "how_far": "가족·생활 여건을 먼저 따져 보는 것이 좋습니다.{추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자 등만 지원할 수 있다.",
+   "why": "로켓 기술은 미국 국무부 국제무기거래규정(ITAR)의 통제를 받아, 통제된 기술 자료를 볼 수 있는 사람이 정해져 있습니다.[21] 시험 데이터와 시험대 설정에는 엔진·기체 성능이 그대로 담깁니다.{추론}",
+   "actually": {
+    "items": [
+     "허용: (i) 미국 시민·국민 (ii) 영주권자 (iii) 난민 (iv) 망명자.[1]",
+     "그 밖에는 국무부 승인을 받을 수 있는 사람이어야 한다.[1]",
+     "취업 비자만으로는 이 조건을 채우지 못한다고 읽힌다.[21]{추론}"
+    ]
+   },
+   "how_far": "한국 국적만 있으면 사실상 지원이 어렵습니다. 지원 전에 가장 먼저 확인할 줄입니다.{추론}",
+   "refs": [
+    1,
+    21
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등과 상관없이 능력으로만 뽑는다는 평등 고용 고지다.",
+   "why": "미국 연방법은 채용에서 인종·피부색·종교·성별·출신국·나이·장애 등으로 차별하는 것을 금지하고, 고용평등위원회(EEOC)가 이를 집행합니다.[22] 미국 공고에 거의 늘 붙는 문구입니다.",
+   "actually": {
+    "items": [
+     "지원자가 해야 할 일은 없다.",
+     "면접에서 나이·결혼 여부 같은 질문을 받으면 이 고지와 맞지 않는다.[22]"
+    ]
+   },
+   "how_far": "읽고 넘어가면 됩니다.",
+   "refs": [
+    1,
+    22
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈·장애인 적극 고용 계획 열람이나 면접 편의 요청은 EEOCompliance 메일로 하라는 안내다.",
+   "why": "연방 정부와 계약하는 회사는 장애인·보훈 대상자 고용을 위한 적극 조치 계획을 두어야 하고, 노동부 OFCCP 가 감독합니다.[23] SpaceX 는 정부 계약이 있어 이 문구를 붙입니다.{추론}",
+   "actually": {
+    "items": [
+     "면접 중 편의(예: 화면 읽기 프로그램, 시간 연장)가 필요하면 미리 요청할 수 있다.[1]",
+     "적극 조치 계획 사본도 요청해 볼 수 있다.[1]"
+    ]
+   },
+   "how_far": "필요할 때만 쓰는 안내입니다.",
+   "refs": [
+    1,
+    23
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with National Instruments hardware (cDAQ, cRIO, PXI) and software (LabVIEW)",
+   "short": "시험장 계측 표준 장비인 NI 의 cDAQ·cRIO·PXI 와 LabVIEW 를 써 봤으면 좋다.",
+   "why": "같은 회사 시험 엔지니어 공고가 시험대 수집 장비는 주로 NI 기반이라고 밝혔습니다.[3] 로켓 시험장에서 NI 장비는 흔합니다 — NASA 스테니스의 공통 수집 소프트웨어도 LabVIEW 로 쓰였고[11], NI 는 로켓 시험용 구성을 따로 소개합니다.[27]",
+   "actually": {
+    "items": [
+     "**cDAQ(CompactDAQ)** — 작은 섀시에 측정 모듈(전압·열전대·스트레인 등)을 꽂아 PC 에 USB·이더넷으로 잇는 수집 장비.[14]",
+     "**cRIO(CompactRIO)** — 같은 모듈에 실시간 OS 프로세서와 FPGA 가 붙어, PC 없이도 정해진 시간 안에 제어를 도는 장비.[15]",
+     "**PXI** — 랙에 계측 카드를 꽂는 큰 섀시. 채널이 많고 시각 동기가 정밀할 때 쓴다.[16]",
+     "**LabVIEW** — 선으로 데이터 흐름을 잇는 그래픽 언어. NASA 는 이것으로 큰 시스템을 짜며 액터 프레임워크·객체지향을 썼다.[11][17]",
+     "**텍스트 언어로도** — NI 는 같은 장비를 파이썬에서 다루는 공식 라이브러리(nidaqmx)를 공개했다.[18]"
+    ]
+   },
+   "how_far": "우대 사항이라 없어도 됩니다. 대신 **'채널 설정 → 샘플 속도 → 버퍼 → 읽기 → 저장'** 흐름을 장비 하나로라도 직접 해 봤다고 말할 수 있으면 크게 앞섭니다.{추론}",
+   "refs": [
+    3,
+    11,
+    14,
+    15,
+    16,
+    17,
+    18,
+    27
+   ],
+   "study": [
+    "labview-everyone",
+    "nidaqmx-py",
+    "ndas-paper"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven skills and knowledge with C++, Python, or other text-based programming languages",
+   "short": "C++ 나 파이썬 같은 텍스트 언어를 잘 쓰면 좋다 — 빠른 처리는 C++, 도구·분석은 파이썬.",
+   "why": "공고 기술 목록이 C++·파이썬이고, 'text-based'라는 말은 그래픽 언어인 LabVIEW 와 대비해 적은 것으로 읽힙니다.[1]{추론} SpaceX 엔지니어들은 회사가 파이썬과 C/C++ 을 많이 쓴다고 설명했습니다.[8]",
+   "actually": {
+    "items": [
+     "**C++** — 많은 채널을 빠르게 받아 넘기는 서버, 실시간 처리. 같은 회사 Raptor 제작 장비 팀도 제어·데이터 수집을 C++ 로 짠다.[7]",
+     "**파이썬** — 시험 자동화, 장비 제어 스크립트, 후처리·분석. Starlink 시험 자동화 팀은 파이썬을 첫 언어로 적었다.[6]",
+     "**둘을 잇기** — 빠른 부분은 C++, 바꾸기 쉬워야 하는 부분은 파이썬으로 나눈다.{추론}"
+    ]
+   },
+   "level": {
+    "basic": "파이썬으로 파일·CSV 를 읽고 간단한 장비 통신 스크립트를 쓴다.",
+    "work": "C++ 로 스레드·큐·소켓을 쓰는 서버를 만들고 메모리 수명을 관리한다.",
+    "team": "많은 채널을 끊김 없이 넘기는 C++ 코드와, 시험 엔지니어가 고쳐 쓸 수 있는 파이썬 도구를 함께 설계한다.{추론}"
+   },
+   "how_far": "'or'라 하나만 깊어도 됩니다. 다만 시험대 쪽은 두 언어를 오가는 일이 많아 **하나는 깊게, 다른 하나는 읽고 고칠 수 있게**가 현실적인 목표입니다.{추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    8
+   ],
+   "study": [
+    "emcpp",
+    "nidaqmx-py"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven experience in architecting, managing, and integrating large distributed systems",
+   "short": "여러 컴퓨터에 나눠 도는 큰 시스템을 설계하고 엮고 운영해 본 경험이 있으면 좋다.",
+   "why": "시험대 하나에도 수집 장비·제어 장비·통제실 화면·저장 서버가 따로 돌고, 시험대가 여러 개면 더 커집니다.{추론} NASA 시스템도 수집 본체가 여러 화면·기록기·보정 프로그램에 데이터를 나눠 주는 구조입니다.[11][12]",
+   "actually": {
+    "items": [
+     "**한 곳이 죽어도** — 화면 PC 하나가 멈춰도 수집과 기록은 계속 돌아야 한다.{추론}",
+     "**설정을 한 곳에** — 센서·채널·계수를 데이터베이스 한 곳에 두고 모든 프로그램이 거기서 읽는다.[11]",
+     "**시각 맞추기** — 여러 장비의 데이터를 같은 시간축에 놓는다.[16]",
+     "**장비 중복** — 수집 장비를 이중으로 두는 것을 처리할 수 있어야 한다는 요건도 있다.[12]"
+    ]
+   },
+   "how_far": "'Proven'이라 높은 기준이지만 우대 사항입니다. 주니어라면 **메시지 큐·서버 여러 개로 된 시스템을 만들어 보고, 하나가 죽었을 때 어떻게 되는지** 설명할 수 있는 정도면 됩니다.{추론}",
+   "refs": [
+    11,
+    12,
+    16
+   ],
+   "study": [
+    "ddia-ko",
+    "ndas-paper"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong communication/mentorship skills and experience in technical leadership",
+   "short": "말과 글로 잘 전하고, 후배를 이끌고, 기술 방향을 잡아 본 경험이 있으면 좋다.",
+   "why": "업무 ⑧(리더십·훈련)과 짝을 이루는 우대 사항입니다.[1] 시험 소프트웨어의 사용자는 전기·시험 엔지니어와 기술자라, 기술 용어 없이 설명하는 일이 많습니다.[3][4]{추론}",
+   "actually": {
+    "items": [
+     "설계를 짧은 문서로 남겨 다른 사람이 읽고 반대할 수 있게 한다.{추론}",
+     "코드 리뷰에서 '왜'를 설명한다.{추론}",
+     "시험 엔지니어에게 새 도구 쓰는 법을 짧게 가르친다.[12]"
+    ]
+   },
+   "how_far": "동아리·프로젝트에서 누군가에게 도구를 가르쳐 본 일, 작은 팀의 기술 결정을 이끈 일을 구체적으로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    12
+   ],
+   "study": [
+    "pragmatic"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Examples of working directly with customers to gather requirements",
+   "short": "사용자(여기서는 시험·전기 엔지니어)를 직접 만나 필요한 것을 알아낸 경험이 있으면 좋다.",
+   "why": "이 팀의 '고객'은 회사 안의 시험 엔지니어입니다. 공고는 팀이 '독특한 시험 요구'에 맞춘 소프트웨어를 빠르게 내놓는다고 소개했습니다.[1] NASA 도 공통 수집 소프트웨어를 만들 때 먼저 시험장들을 찾아가 운영 방식을 듣고 요건을 모았습니다.[11]",
+   "actually": {
+    "items": [
+     "**현장에서 듣기** — NASA 는 2010년 가을 세 시험장을 직접 방문해 요건을 모았다.[11]",
+     "**다른 점 찾기** — 같은 일도 시험장마다 운영 방식·보정 방식이 달랐다.[12]",
+     "**다시 묻기** — '이 채널을 초당 몇 번 봐야 하나요?'처럼 숫자로 바꿔 확인한다.{추론}"
+    ]
+   },
+   "how_far": "'Examples'라 이야기가 있어야 합니다. 사용자에게 들은 요구가 처음과 어떻게 달라졌고, 그래서 무엇을 바꿨는지 한 사례면 충분합니다.{추론}",
+   "refs": [
+    1,
+    11,
+    12
+   ],
+   "study": [
+    "ndas-paper"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with network communication",
+   "short": "TCP·UDP 같은 네트워크 통신으로 장비와 프로그램 사이에 데이터를 주고받아 봤으면 좋다.",
+   "why": "수집 장비 → 서버 → 화면이 모두 네트워크로 이어집니다.[12] 업무 ⑤의 '네트워크 해법'도 같은 이야기입니다.[1]",
+   "actually": {
+    "items": [
+     "**TCP** — 하나도 빠지면 안 되는 기록용 데이터. NASA 시스템은 '손실 없는 데이터'를 TCP 로 보냈다.[12][28]",
+     "**UDP** — 여러 화면에 빠르게 뿌리는 데이터. 몇 개 잃어도 다음 값이 곧 온다.[12][28]",
+     "**산업용 통신** — 발사대 PLC 쪽은 Modbus·Profinet·EtherNet/IP.[5]",
+     "**잃은 것 알아내기** — 묶음마다 일련번호를 붙여 빈 번호를 센다(아래 예).{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "UDP 묶음 번호로 잃어버린 것 찾기 (파이썬, 가상 값)",
+     "body": "받은 번호 사이의 빈 번호가 잃어버린 묶음입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "seq = [100, 101, 102, 105, 106, 108]\nlost = [s for a, b in zip(seq, seq[1:]) for s in range(a + 1, b)]\nprint('lost', lost)  # lost [103, 104, 107]"
+    }
+   ],
+   "how_far": "소켓으로 서버·클라이언트를 직접 짜 보고, TCP 와 UDP 를 언제 고르는지 이유를 댈 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    5,
+    12,
+    28
+   ],
+   "study": [
+    "py-socket",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong skills in debugging, performance optimization, and unit testing",
+   "short": "버그를 빠르게 찾고, 느린 곳을 빠르게 하고, 단위 테스트를 꼼꼼히 다는 실력이 있으면 좋다.",
+   "why": "시험 중 소프트웨어 문제는 그 자리에서 풀어야 하고(업무 ⑥), 수천 채널을 끊김 없이 받으려면 성능이 중요합니다.[1]{추론} SpaceX 엔지니어들은 자동 테스트를 우주에 갈 만큼 믿을 수 있는 소프트웨어의 기본으로 설명했습니다.[8]",
+   "actually": {
+    "items": [
+     "**디버깅** — 하드웨어 문제인지 소프트웨어 문제인지부터 가른다. 같은 입력을 가짜 장비로 재현해 본다.{추론}",
+     "**성능** — 측정 먼저. 수집 루프에서 메모리 할당·파일 쓰기·화면 그리기를 떼어 낸다 — NASA 화면 모듈도 생산자·소비자 루프로 나눴다.[11]",
+     "**단위 테스트** — 공학 단위 변환·한계 판정 같은 계산을 '알려진 입력 → 기대 출력'으로 고정한다.[24][25]"
+    ]
+   },
+   "how_far": "변환·판정 같은 핵심 계산에 테스트가 달려 있고, 느린 곳을 **측정해서** 고친 경험 하나면 됩니다.{추론}",
+   "refs": [
+    1,
+    8,
+    11,
+    24,
+    25
+   ],
+   "study": [
+    "googletest",
+    "pytest-docs",
+    "so-test"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Creative approach to problem solving",
+   "short": "정해진 방법이 없을 때 새 방법을 만들어 문제를 푸는 태도.",
+   "why": "공고는 팀이 '독특한 시험 요구'에 맞춘 소프트웨어를 만든다고 했습니다.[1] 시험마다 처음 해 보는 측정이 생기기 쉽습니다.{추론}",
+   "actually": {
+    "items": [
+     "새 센서·새 장비가 들어오면 기존 구조에 어떻게 끼울지 정한다.{추론}",
+     "같은 회사 시험 엔지니어 공고도 '시험 능력과 속도를 높이는 새 방법'을 요구했다.[3]"
+    ]
+   },
+   "how_far": "면접에서는 '정답이 없던 문제를 어떻게 풀었나' 이야기로 봅니다.{추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements",
+   "short": "요구가 자주 바뀌는 환경에서도 흔들리지 않고 일할 수 있으면 좋다.",
+   "why": "Starship 은 개발 중인 기체라 시험 내용이 자주 바뀝니다.{추론} 같은 회사 시험 엔지니어 공고는 '불확실함을 받아들이고 예상 못 한 시험 결과를 반긴다'고 팀을 소개했습니다.[3]",
+   "actually": {
+    "items": [
+     "다음 주 시험에 채널이 몇십 개 늘 수 있다 — 설정만 바꿔 대응할 수 있게 짠다.[11]{추론}",
+     "급한 요구와 긴 개선 작업 사이에서 우선순위를 정한다.{추론}"
+    ]
+   },
+   "how_far": "바뀌는 요구를 코드 구조로 흡수한 경험(설정 파일·플러그인)이 있으면 설득력이 큽니다.{추론}",
+   "refs": [
+    3,
+    11
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work independently and in a team, take initiative, and communicate effectively",
+   "short": "혼자서도, 팀으로도 일하고, 먼저 나서고, 분명하게 말하는 사람.",
+   "why": "책임 엔지니어 방식은 혼자 끝까지 맡는 동시에 다른 팀과 계속 맞물립니다.[8] 업무 ⑤처럼 전기·시험·IT 와 같이 일하는 자리입니다.[1]",
+   "actually": {
+    "items": [
+     "누가 시키기 전에 시험 엔지니어의 불편을 찾아 도구로 만든다.{추론}",
+     "막히면 빨리 알리고 도움을 청한다.{추론}"
+    ]
+   },
+   "how_far": "읽고 넘어가도 되는 일반 문장이지만, 면접 이야기 하나는 준비해 두는 것이 좋습니다.{추론}",
+   "refs": [
+    1,
+    8
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "화면 속 숫자보다 실제로 움직이는 기계에 끌리는 개발자[1]",
+   "센서·아두이노·라즈베리파이·로켓 동아리처럼 하드웨어와 붙은 코드를 짜 본 사람",
+   "시험 엔지니어 옆에 앉아 '이거 자동으로 되면 좋겠다'를 듣고 바로 만드는 걸 즐기는 사람[3]",
+   "항공우주 경험 없이 1년 차로 문을 두드릴 사람 — 공고가 경험 불필요를 밝혔다[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][21]",
+   "스타베이스 상주, 재택 없음, 근무 시간·주말·교대가 바뀐다[1][10]",
+   "텍사스 공고라 급여 범위가 적혀 있지 않다[1]",
+   "팀 자체 발표·글은 찾지 못해 실제 구조(LabVIEW 와 C++ 의 비중 등)는 면접에서 확인해야 한다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "압력 센서 하나가 시험 중 한 번 크게 튀었습니다. 시험을 멈추게 하겠어요?",
+   "a": "업무 ② 레드라인 판정 — 연속 횟수와 누가 한계를 정하나.[3]"
+  },
+  {
+   "q": "진동 센서를 초당 몇 번 찍어야 하나요? 너무 느리면 무슨 일이 생기죠?",
+   "a": "업무 ③ 나이퀴스트와 착시(aliasing).[19]"
+  },
+  {
+   "q": "수집 데이터를 여러 화면과 기록기에 보낼 때 TCP 와 UDP 중 무엇을 쓰겠어요?",
+   "a": "우대 네트워크 줄 — NASA 시스템이 둘을 나눠 쓴 이유.[12]"
+  },
+  {
+   "q": "실제 시험대 없이 수집 소프트웨어를 어떻게 테스트하겠어요?",
+   "a": "업무 ⑦ — 장비 추상화 층과 가짜 장비.[11]"
+  },
+  {
+   "q": "시험 10분 전에 화면 PC 하나가 멈췄습니다. 무엇부터 하죠?",
+   "a": "업무 ⑥ — 먼저 살리고 나중에 원인, 역할 나누기.[20]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer (Controls Software) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8822280002?gh_jid=8822280002",
+   "kind": "posting",
+   "date": "2026-09-18 게시 · 12-12 갱신",
+   "note": "Greenhouse 공개 API 로 확인 — 부서 'Texas - Software', 프로그램 Starship. 팀 소개(시험대·발사 설비 데이터 수집·제어, 후처리), 업무 8·자격 2·우대 10·추가 요건. 급여·복리후생 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Software Engineer (McGregor, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8563110002",
+   "kind": "posting",
+   "date": "2026-12-16 열려 있음 확인",
+   "note": "텍사스 로켓 개발 시설의 Test Software 팀 — 이 공고와 업무·자격·우대 문장이 같다. 급여 칸 없음"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Test Engineer (Starship Development) (McGregor, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8747613002",
+   "kind": "posting",
+   "date": "2026-12-16 열려 있음 확인",
+   "note": "개발 시험 팀 — 수집·제어 장비는 주로 NI 기반, 다루는 센서·밸브 목록, 반복 시험 작업 자동화, 불확실함을 받아들이는 팀"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Electrical Engineer - Instrumentation and Controls (McGregor, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8621275002",
+   "kind": "posting",
+   "date": "2026-12-16 열려 있음 확인",
+   "note": "센서·구동기의 실시간 데이터를 시험대 운영자·책임 엔지니어에게 넘기는 일, PLC·수집 장비·엔진 제어기, 동아리 경험도 인정"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Automation & Controls Engineer, Launch Pad (Starship) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8984318002",
+   "kind": "posting",
+   "date": "2026-12-16 열려 있음 확인",
+   "note": "발사대 제어 — PLC·HMI·PID·VFD, Modbus·Profinet·EtherNet/IP"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Software Engineer, Development Test (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8943795002",
+   "kind": "posting",
+   "date": "2026-12-16 열려 있음 확인",
+   "note": "시험 자동화 소프트웨어(파이썬 중심, 계측 장비·DAQ 연동). 급여 L1 $125,000~$165,000 · L2 $145,000~$200,000, 보상·복리후생 문단"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Software Engineer, C++ (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8598038002",
+   "kind": "posting",
+   "date": "2026-12-16 열려 있음 확인",
+   "note": "Raptor 3D 프린터 실시간 제어·데이터 수집 C++ 소프트웨어. 급여 L1 $120,000~$145,000 · L2 $140,000~$170,000"
+  },
+  {
+   "n": 8,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "news",
+   "date": "2021-05-11",
+   "note": "SpaceX 엔지니어 인터뷰 — 책임 엔지니어 방식, 파이썬·C/C++, 자동 테스트"
+  },
+  {
+   "n": 9,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "회사 주소 1 Rocket Road, Starbase, TX 78521 (같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 10,
+   "title": "Planning Magazine · SpaceX Gets a Crash Course in Launching a Company Town",
+   "url": "https://planning.org/planning/2026/feb/spacex-gets-a-crash-course-in-launching-a-company-town",
+   "kind": "news",
+   "date": "2026-02-19",
+   "note": "2025년 시 설립, 주민 대부분이 SpaceX 직원 (같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "NASA · NASA Data Acquisition System Software Development for Rocket Propulsion Test Facilities (AIAA 논문)",
+   "url": "https://ntrs.nasa.gov/citations/20150010686",
+   "kind": "reference",
+   "date": "2015",
+   "note": "다른 곳(NASA 스테니스)의 로켓 시험장 수집 소프트웨어 — 장비 추상화 층·운영 본체·공학 단위 변환·보정·TDMS 기록·화면(생산자·소비자 루프)·설정 DB, LabVIEW 액터 프레임워크, 2010년 시험장 방문으로 요건 수집. 본문 전부 읽음"
+  },
+  {
+   "n": 12,
+   "title": "NASA · NDAS Software Project (27th Aerospace Testing Seminar 발표 자료)",
+   "url": "https://ntrs.nasa.gov/citations/20120015921",
+   "kind": "reference",
+   "date": "2012-10",
+   "note": "저속 수집 초당 250회 기본, 24시간 연속 기록, 로드맵 문서, 장비 이중화, 보정 종류, 손실 없는 TCP·방송 UDP 데이터 서버, 설정 변경 두 번 확인, 한 시스템으로 훈련"
+  },
+  {
+   "n": 13,
+   "title": "NASA · Stennis Tool Enables Unified Collection of Test Data",
+   "url": "https://www.nasa.gov/centers-and-facilities/stennis/stennis-tool-enables-unified-collection-of-test-data",
+   "kind": "reference",
+   "date": "2025-05-08",
+   "note": "시험 중 고속·저속 센서 데이터를 함께 받아 공학 단위로 바꿔 실시간 감시·시험 후 분석에 쓴다"
+  },
+  {
+   "n": 14,
+   "title": "NI · CompactDAQ",
+   "url": "https://www.ni.com/en/shop/compactdaq.html",
+   "kind": "reference",
+   "note": "모듈형 수집 섀시"
+  },
+  {
+   "n": 15,
+   "title": "NI · CompactRIO",
+   "url": "https://www.ni.com/en/shop/compactrio.html",
+   "kind": "reference",
+   "note": "실시간 프로세서 + FPGA 제어기"
+  },
+  {
+   "n": 16,
+   "title": "NI · PXI",
+   "url": "https://www.ni.com/en/shop/pxi.html",
+   "kind": "reference",
+   "note": "계측 카드 섀시, 시각 동기"
+  },
+  {
+   "n": 17,
+   "title": "NI · LabVIEW",
+   "url": "https://www.ni.com/en/shop/labview.html",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "NI · nidaqmx-python (GitHub)",
+   "url": "https://github.com/ni/nidaqmx-python",
+   "kind": "reference",
+   "note": "NI 수집 장비를 파이썬에서 다루는 공식 라이브러리"
+  },
+  {
+   "n": 19,
+   "title": "Wikipedia · Nyquist–Shannon sampling theorem",
+   "url": "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Google SRE Book · Managing Incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "kind": "reference",
+   "note": "사고 대응 — 역할 나누기, 먼저 피해 줄이기, 사후 기록"
+  },
+  {
+   "n": 21,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 국무부 국제무기거래규정 — 'U.S. person' 정의"
+  },
+  {
+   "n": 22,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 24,
+   "title": "GoogleTest · User's Guide",
+   "url": "https://google.github.io/googletest/",
+   "kind": "reference",
+   "note": "C++ 단위 테스트"
+  },
+  {
+   "n": 25,
+   "title": "pytest · Documentation",
+   "url": "https://docs.pytest.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "NI · Rocket Test Solution Brochure (2024)",
+   "url": "https://www.ni.com/content/dam/web/pdfs/Rocket%20Test%20Solution%20Brochure_2024.pdf",
+   "kind": "reference",
+   "note": "NI 의 로켓 시험용 수집·제어 구성 소개"
+  },
+  {
+   "n": 28,
+   "title": "Python 문서 · socket — 저수준 네트워킹 인터페이스",
+   "url": "https://docs.python.org/ko/3/library/socket.html",
+   "kind": "reference",
+   "note": "TCP(SOCK_STREAM)·UDP(SOCK_DGRAM)"
+  },
+  {
+   "n": 29,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "news",
+   "date": "2021-05-13",
+   "note": "사내 ERP 가 조달·재고·작업 지시·품질을 다룬다, 회사 대부분이 쓴다 (같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 31,
+   "title": "NI · The NI TDMS File Format",
+   "url": "https://www.ni.com/en/support/documentation/supplemental/06/the-ni-tdms-file-format.html",
+   "kind": "reference",
+   "note": "측정 데이터용 파일 형식"
+  }
+ ],
+ "caveat": "Starbase Controls Software 팀이 직접 말한 자료(발표 영상·블로그)는 찾지 못했습니다(받은 영상 없음). 팀 설명은 이 공고, 같은 문장의 McGregor Test Software 공고, 12-16 에 열려 있는 같은 회사의 시험·계측·제어 공고로 채웠습니다. 시험대 수집 소프트웨어의 구조·속도·보정은 SpaceX 가 공개하지 않아 NASA 스테니스의 공개 시스템(NDAS)과 NI 공식 자료로 '보통 이런 것'을 보였습니다 — SpaceX 가 같은 방식이라는 뜻이 아닙니다. 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다. 급여·복리후생은 다른 주의 같은 회사 공고에서 옮긴 것입니다.",
+ "resources": [
+  {
+   "id": "ndas-paper",
+   "title": "NASA Data Acquisition System Software Development for Rocket Propulsion Test Facilities",
+   "by": "NASA 스테니스 · AIAA · 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/20150010686",
+   "why": "로켓 시험장 수집 소프트웨어가 어떤 모듈로 나뉘고 데이터가 어떻게 흐르는지 16쪽에 정리돼 있다. 업무 ①~③의 전체 그림."
+  },
+  {
+   "id": "ndas-slides",
+   "title": "NDAS Software Project (발표 자료)",
+   "by": "NASA 스테니스 · Aerospace Testing Seminar · 2012",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://ntrs.nasa.gov/citations/20120015921",
+   "why": "요건 정리(샘플 속도·24시간 기록·보정·이중화)와 TCP/UDP 데이터 서버 그림. 시험장 소프트웨어 요구가 무엇인지 빠르게 보기."
+  },
+  {
+   "id": "nidaqmx-py",
+   "title": "nidaqmx-python",
+   "by": "NI 공식 · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/ni/nidaqmx-python",
+   "why": "NI 수집 장비를 파이썬으로 다루는 공식 라이브러리와 예제. 채널 설정 → 샘플 속도 → 읽기 흐름을 텍스트 언어로 익힌다(우대 NI·C++/파이썬 줄)."
+  },
+  {
+   "id": "labview-everyone",
+   "title": "LabVIEW for Everyone (3판)",
+   "by": "Jeffrey Travis · Jim Kring · Prentice Hall · 2006",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.informit.com/search/index.aspx?query=LabVIEW+for+Everyone",
+   "why": "LabVIEW 의 데이터 흐름·루프·수집 기초를 그림으로. 판이 오래돼 최신 기능은 NI 문서로 보충한다."
+  },
+  {
+   "id": "emcpp",
+   "title": "이펙티브 모던 C++",
+   "by": "스콧 마이어스 · 인사이트 · 2015",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+   "why": "스마트 포인터·이동·람다·동시성 — 수집 서버를 C++ 로 짤 때 실수를 줄이는 규칙 모음(우대 C++ 줄)."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "분산 시스템의 장애·복제·시각 문제와 저장 구조. 우대 '큰 분산 시스템'·네트워크 줄을 말로 설명할 수 있게 한다."
+  },
+  {
+   "id": "py-socket",
+   "title": "socket — 저수준 네트워킹 인터페이스",
+   "by": "Python 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.python.org/ko/3/library/socket.html",
+   "why": "TCP·UDP 서버와 클라이언트를 직접 짜 보는 출발점(우대 네트워크 줄)."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 웹 무료 공개",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "'사고 관리'·'사후 검토' 장만 먼저. 시험 중 문제 대응(업무 ⑥)을 어떻게 나눠 하는지."
+  },
+  {
+   "id": "missing-semester",
+   "title": "The Missing Semester of Your CS Education",
+   "by": "MIT",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://missing.csail.mit.edu/",
+   "why": "셸·스크립트·디버깅·버전 관리 — 작은 자동화 도구를 빨리 만드는 기본기(업무 ④)."
+  },
+  {
+   "id": "googletest",
+   "title": "GoogleTest User's Guide",
+   "by": "Google 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://google.github.io/googletest/",
+   "why": "C++ 단위 테스트와 가짜 객체(mock). 장비 층을 바꿔 끼워 테스트하는 법(업무 ⑦·우대 테스트 줄)."
+  },
+  {
+   "id": "pytest-docs",
+   "title": "pytest Documentation",
+   "by": "pytest 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.pytest.org/",
+   "why": "파이썬 계산(단위 변환·한계 판정)에 테스트를 다는 법."
+  },
+  {
+   "id": "so-test",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "SpaceX 엔지니어들이 직접 말한 일하는 방식(책임 엔지니어·자동 테스트). 지원 전에 읽을 회사 자료."
+  },
+  {
+   "id": "pragmatic",
+   "title": "실용주의 프로그래머 (20주년 기념판)",
+   "by": "데이비드 토머스 · 앤드류 헌트 · 인사이트 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8B%A4%EC%9A%A9%EC%A3%BC%EC%9D%98%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%A8%B8",
+   "why": "책임지는 태도·소통·작게 자주 고치기 — 업무 ⑧·우대 리더십 줄에 필요한 습관."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "시험장 소프트웨어 감 잡기",
+   "time": "1주",
+   "goal": "시험대 수집·제어 소프트웨어가 어떤 모듈로 나뉘고 데이터가 어떻게 흐르는지 그림으로 설명할 수 있다.",
+   "resources": [
+    "ndas-slides",
+    "ndas-paper",
+    "so-test"
+   ],
+   "task": "NDAS 논문의 모듈(장비 층·운영 본체·변환·기록·화면·설정 DB)을 상자 그림 한 장으로 다시 그리고, 상자마다 '무엇을 받고 무엇을 내보내나'를 한 줄씩 적는다."
+  },
+  {
+   "title": "센서 값 읽고 바꾸기",
+   "time": "2~3주",
+   "goal": "카운트 → 전압 → 공학 단위 변환과 레드라인 판정을 테스트가 달린 코드로 만든다.",
+   "resources": [
+    "nidaqmx-py",
+    "pytest-docs",
+    "labview-everyone"
+   ],
+   "task": "가상 센서 20채널(압력·온도)을 초당 250번 만들어 내는 파이썬 시뮬레이터를 짜고, 변환·한계 판정 함수에 pytest 테스트를 단다. 아두이노가 있으면 실제 센서 하나를 붙여 본다."
+  },
+  {
+   "title": "네트워크로 흘리고 저장하기",
+   "time": "2~3주",
+   "goal": "수집 프로그램이 TCP 로 기록기에, UDP 로 화면에 데이터를 보내고, 잃은 묶음을 셀 수 있다.",
+   "resources": [
+    "py-socket",
+    "ddia-ko"
+   ],
+   "task": "2단계 시뮬레이터를 서버로 바꿔 기록기(TCP, 파일 저장)와 화면(UDP, 실시간 그래프) 두 클라이언트를 붙인다. 화면을 끄고 켜도 기록이 끊기지 않는지, 잃은 UDP 묶음이 몇 개인지 보고한다."
+  },
+  {
+   "title": "C++ 로 빠르게",
+   "time": "3~4주",
+   "goal": "많은 채널을 끊김 없이 받는 수집 서버를 C++ 로 짜고 테스트한다.",
+   "resources": [
+    "emcpp",
+    "googletest"
+   ],
+   "task": "3단계 서버를 C++ 로 다시 쓴다(생산자 스레드·큐·소비자 스레드). 장비 층을 인터페이스로 빼 가짜 장비로 GoogleTest 를 돌리고, 채널을 1,000개로 늘렸을 때 걸리는 시간을 재서 느린 곳 하나를 고친다."
+  },
+  {
+   "title": "운영해 보기 (선택)",
+   "time": "계속",
+   "goal": "문제가 났을 때 로그로 좁혀 가고 사후 기록을 쓸 수 있다.",
+   "resources": [
+    "sre-book",
+    "missing-semester",
+    "pragmatic"
+   ],
+   "task": "4단계 시스템에 일부러 장애(기록기 디스크 가득 참·네트워크 끊김)를 넣고, 로그만 보고 원인을 찾은 뒤 한 쪽짜리 사후 기록을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "이 텍사스 공고에는 금액이 없다 — 같은 회사 시험 자동화 소프트웨어 공고(워싱턴주)는 기본급 Level 1 **연 12만 5천~16만 5천 달러**, Level 2 **14만 5천~20만 달러**를 적었다",
+  "rows": [
+   {
+    "label": "이 공고 (Starbase, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문·공개 API 에 급여·복리후생 칸이 없다 [1]"
+   },
+   {
+    "label": "Software Engineer, Development Test (Starlink) · 레드먼드 Level 1",
+    "value": "연 $125,000 ~ $165,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사 시험 자동화 소프트웨어 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [6]"
+   },
+   {
+    "label": "Software Engineer, Development Test (Starlink) · 레드먼드 Level 2",
+    "value": "연 $145,000 ~ $200,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [6]"
+   },
+   {
+    "label": "Software Engineer, C++ (Raptor) · 호손 Level 1~2",
+    "value": "연 $120,000 ~ $170,000",
+    "amount": 16500,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "실시간 제어·데이터 수집 C++ 공고 — Level 1 $120,000~$145,000, Level 2 $140,000~$170,000. 막대는 하한 [7]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [6][7]. 이 스타베이스 공고와 같은 문장의 McGregor 공고에도 금액이 없어 [1][2], 다른 주의 비슷한 소프트웨어 공고를 비교로 실었습니다 — 지역이 달라 실제 제안과 다를 수 있습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [6]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 스타베이스 공고에는 복리후생 문단이 없어 [1], 같은 회사 Software Engineer, Development Test (Starlink, 레드먼드) 공고의 보상·복리후생 문단을 옮겼다 [6]. 호손 C++ 공고도 같은 항목을 적었다 [7]. 워싱턴주 병가·시애틀 셔틀처럼 그 지역에만 해당하는 항목은 뺐다. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 스타베이스 (Starbase, 텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "near": "브라운즈빌 동쪽 해안 — 2025년 시가 된 회사 도시 [10]",
+  "note": "주소는 회사가 2026년 SEC 에 낸 증권 신고서(S-1/A)의 회사 주소다 [9]. 공고 근무지는 'Starbase, TX' [1]. 이 팀 자리가 이 주소 건물인지, 시험대 옆인지는 확인하지 않았다 {추론}."
+ }
+}
