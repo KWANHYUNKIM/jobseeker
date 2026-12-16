@@ -4,7 +4,9 @@
  "role": "Software Engineer, AI Infrastructure",
  "team": "Starshield · 소프트웨어·GPU 인프라",
  "jobs": [
-  "ats-greenhouse:spacex:8861901002"
+  "ats-greenhouse:spacex:8861901002",
+  "ats-greenhouse:spacex:8807783002",
+  "ats-greenhouse:spacex:8597455002"
  ],
  "researched_at": "2026-12-16",
  "updated_at": "2026-12-16",
@@ -178,6 +180,32 @@
   },
   {
    "section": "task",
+   "quote": "Develop automation to deploy and manage on-premise Kubernetes clusters",
+   "short": "회사가 직접 가진 서버 위에 쿠버네티스 클러스터를 자동으로 깔고 고치는 코드를 만드는 일.",
+   "why": "쿠버네티스 플랫폼 SRE 공고는 이 자리를 '사내 쿠버네티스 플랫폼'을 맡는 자리로 소개하고, 사내(on-premise) 연산 자원을 배치·관리하는 자동화를 첫 업무로 둡니다.[53] 같은 사업의 AI 인프라 공고는 같은 줄에 'AI 클러스터·운영체제'를 더 붙였습니다 — 이 공고는 GPU 보다 **쿠버네티스 자체**에 무게가 있습니다.[1][53]",
+   "actually": {
+    "items": [
+     "**클러스터를 코드로** — Kubespray 는 Ansible 플레이북으로 운영용 쿠버네티스를 까는 공식 하위 프로젝트이고, 안에서 kubeadm 을 씁니다.[55][20]",
+     "**제어부 여러 대** — API 서버·etcd(클러스터 상태 저장소)를 여러 대로 두어 한 대가 죽어도 클러스터가 서게 합니다.[20]",
+     "**버전 올리기** — 노드를 한 대씩 비우고(drain) 올린 뒤 다시 넣는 순서를 자동화합니다.[20] {추론}",
+     "**클러스터 여러 개** — 기밀 환경·시험 환경처럼 클러스터를 여러 벌 두면, 같은 코드로 찍어 내야 서로 어긋나지 않습니다. {추론}"
+    ]
+   },
+   "how_far": "자동화의 기준은 위 AI 클러스터 줄과 같습니다 — 두 번 돌려도 같은 결과, 한 대를 지웠다가 같은 코드로 되살릴 수 있을 것. {추론} 최소선은 가상 머신 3~4대에 Kubespray(또는 kubeadm + Ansible)로 제어부 여러 대짜리 클러스터를 깔고, 한 단계 버전을 올려 보는 것입니다.[55][20] {추론}",
+   "refs": [
+    53,
+    1,
+    55,
+    20
+   ],
+   "study": [
+    "k8s-docs",
+    "ansible-docs",
+    "kubespray-repo"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Deploy and manage core infrastructure such as databases, monitoring and distributed storage",
    "short": "DB·감시 시스템·분산 스토리지처럼 다른 서비스가 기대는 바닥 서비스를 깔고 운영하는 일.",
    "why": "기밀 데이터센터는 바깥 클라우드의 관리형 DB·스토리지를 못 쓰므로 이런 바닥 서비스를 팀이 직접 띄워야 합니다. {추론} 공고는 DB·감시·분산 스토리지를 예로 들었습니다.[1]",
@@ -229,6 +257,33 @@
    ],
    "study": [
     "llama3-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Closely collaborate with software engineers to create highly scalable, operable, and maintainable products",
+   "short": "스타실드 소프트웨어를 만드는 개발자 옆에서 크게 늘려도 운영하기 쉬운 서비스를 같이 만드는 일.",
+   "why": "공고는 스타실드가 단말부터 그것을 묶는 소프트웨어까지 시스템 전부를 직접 설계·운영한다고 적었고, 이 자리를 '엔지니어링 전반과 직접 협업'하는 자리로 소개합니다.[53] AI 인프라 공고의 같은 줄은 상대가 'AI 엔지니어'였는데, 여기서는 **소프트웨어 엔지니어**입니다.[1][53]",
+   "actually": {
+    "items": [
+     "**출시 전 운영 점검** — 구글 SRE 책은 서비스를 받기 전에 감시·용량·장애 대응을 같이 점검하고(PRR), 더 나아가 설계 단계부터 SRE 가 같이 들어가라고 권합니다.[58]",
+     "**배포 틀 만들기** — 개발자가 같은 방식으로 컨테이너를 올리도록 배포 틀·파이프라인을 플랫폼이 줍니다.[31] {추론}",
+     "**운영하기 쉬운 코드** — 상태 확인 주소·지표·로그를 서비스가 처음부터 내도록 요구합니다.[28] {추론}",
+     "**장애 뒤 같이 고치기** — 장애 회고를 비난 없이 쓰고 고칠 일을 양쪽이 나눕니다.[32]"
+    ]
+   },
+   "how_far": "서비스 기능은 소프트웨어 엔지니어가 만들고, 이 자리는 그 서비스가 클러스터에서 '운영 가능한 모양'이 되도록 요구·도구를 주는 쪽입니다. {추론} 최소선은 남이 만든 작은 서비스를 받아 상태 확인·지표·배포 설정을 붙여 쿠버네티스에 올려 보는 것입니다. {추론}",
+   "refs": [
+    53,
+    1,
+    58,
+    31,
+    28,
+    32
+   ],
+   "study": [
+    "sre-book-ko",
+    "sre-book"
    ]
   },
   {
@@ -293,6 +348,33 @@
     "prometheus-docs",
     "dcgm-docs",
     "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Hands-on integration and troubleshooting across the entire Starshield stack",
+   "short": "위성·단말·지상 소프트웨어로 이어진 스타실드 전체에서 직접 붙여 보고 고장을 찾는 일.",
+   "why": "공고는 스타실드를 세계 최대의 미국 정부 위성망으로 소개하고, 사용자 단말(receiver)부터 그것을 묶는 소프트웨어까지 **시스템 전부**를 SpaceX 가 설계·시험·운영한다고 적었습니다.[53] 회사 소개 페이지도 스타링크 기술로 정부 고객에게 통신·지구 관측·탑재체 호스팅을 준다고 합니다.[6][56] 플랫폼이 다른 팀 소프트웨어를 다 받치므로, 고장이 나면 어느 층의 문제인지 가르는 일이 플랫폼에 먼저 옵니다. {추론}",
+   "actually": {
+    "items": [
+     "**층 나누기** — 서비스 오류가 앱 코드인지, 쿠버네티스(스케줄·네트워크 정책)인지, 서버·네트워크인지부터 가릅니다.[57] {추론}",
+     "**고장 찾기 순서** — 구글 SRE 책은 보고 → 심각도 분류 → 살피기(지표·로그) → 가설·진단 → 시험·처치 순서를 권합니다.[57]",
+     "**네트워크부터 의심할 때** — 연결이 느리거나 끊기면 TCP 재전송·지연을 봅니다(우대 TCP/IP 줄).[35]",
+     "**새 구성요소 붙이기(통합)** — 다른 팀의 새 서비스·장비를 플랫폼에 처음 올릴 때 함께 시험하고 막히는 곳을 풉니다. {추론}"
+    ]
+   },
+   "how_far": "위성·단말 하드웨어 자체는 그 팀이 맡고, 이 자리는 그 사이를 잇는 **서버·소프트웨어 층**에서 원인을 좁혀 넘기는 쪽으로 읽힙니다. {추론} 스타실드의 내부 구조는 공개되지 않았습니다. 최소선은 '느리다'는 보고 하나를 받아 지표·로그·네트워크 순으로 원인을 좁혀 기록해 보는 연습입니다.[57] {추론}",
+   "refs": [
+    53,
+    6,
+    56,
+    57,
+    35
+   ],
+   "study": [
+    "sre-book-ko",
+    "sys-perf",
+    "use-method"
    ]
   },
   {
@@ -659,6 +741,39 @@
   },
   {
    "section": "preference",
+   "quote": "Experience with automatically managing dozens, hundreds, or thousands of servers (eg: Terraform or Ansible)",
+   "short": "Terraform·Ansible 등으로 서버 수십~수천 대를 한꺼번에 자동 관리해 본 경험.",
+   "why": "AI 인프라 공고의 같은 줄은 '수천 대'였고, 이 공고는 '수십·수백·수천 대'로 문을 넓혔습니다 — 작은 규모의 경험도 쳐 준다는 뜻으로 읽힙니다.[1][53] {추론} 대수가 늘면 '전부 한 번에'가 아니라 묶음으로 나눠 돌리는 방식이 필요합니다.[25]",
+   "actually": {
+    "items": [
+     "**수십 대** — 인벤토리(서버 목록) 파일 하나와 플레이북으로 같은 설정을 맞춥니다.[25]",
+     "**수백 대** — 한 번에 바꾸는 대수(묶음 크기)를 나누고, 실패율이 기준을 넘으면 멈춥니다.[25]",
+     "**수천 대** — 서버 목록을 손으로 쓰지 않고 자동으로 만들고, 실패한 서버만 모아 다시 돌립니다. {추론}",
+     "**Terraform 은 만드는 쪽** — 네트워크·가상 머신 같은 자원을 선언하고 바뀐 것만 반영합니다.[24]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "대수가 늘면 묶음마다 실패가 생긴다",
+     "body": "한 번에 10%씩 바꾸고 서버 하나가 실패할 확률을 2%로 가정했습니다(가상 값). 수천 대면 묶음마다 실패가 몇 대씩 나오므로, '실패하면 전부 멈춤'이 아니라 실패 비율 기준이 필요합니다. {추론}",
+     "lang": "python",
+     "code": "import math\ndef plan(n, serial_pct, fail_rate):\n    size = max(1, math.ceil(n * serial_pct / 100))\n    batches = math.ceil(n / size)\n    print(f'서버 {n:>5,}대 · 한 번에 {serial_pct}%({size:,}대) → {batches}묶음, 묶음마다 실패 예상 {size*fail_rate:.1f}대')\nfor n in (30, 300, 3000):\n    plan(n, 10, 0.02)\n# 서버    30대 · 한 번에 10%(3대) → 10묶음, 묶음마다 실패 예상 0.1대\n# 서버   300대 · 한 번에 10%(30대) → 10묶음, 묶음마다 실패 예상 0.6대\n# 서버 3,000대 · 한 번에 10%(300대) → 10묶음, 묶음마다 실패 예상 6.0대"
+    }
+   ],
+   "how_far": "수천 대를 실제로 만져 본 사람은 드뭅니다. {추론} 우대 줄이므로 가상 머신 수십 대로 묶음 배포·실패 재시도를 해 본 경험을 숫자와 함께 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    53,
+    24,
+    25
+   ],
+   "study": [
+    "ansible-docs",
+    "terraform-ko"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Strong networking knowledge of TCP/IP",
    "short": "TCP/IP 네트워킹을 깊이 아는 것.",
    "why": "GPU 클러스터는 GPU 끼리 대량 통신을 하고, 스토리지도 네트워크로 붙습니다.[5] 연결이 끊기거나 느릴 때 TCP 창 크기·재전송을 알아야 원인을 찾습니다.[35]",
@@ -1013,6 +1128,17 @@
    "free": true,
    "level": "심화",
    "why": "우대 TCP/IP 줄 — 창·재전송·흐름 제어의 원문. 필요한 절만."
+  },
+  {
+   "id": "kubespray-repo",
+   "title": "Kubespray",
+   "by": "kubernetes-sigs(쿠버네티스 공식 하위 프로젝트)",
+   "kind": "doc",
+   "url": "https://github.com/kubernetes-sigs/kubespray",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 '사내 쿠버네티스 클러스터 배치 자동화' — Ansible 로 제어부 여러 대짜리 클러스터를 깔고 올리는 실제 플레이북을 읽고 돌려 본다."
   }
  ],
  "study_path": [
@@ -1595,13 +1721,41 @@
    "url": "https://boards.greenhouse.io/spacex/jobs/8597455002",
    "kind": "posting",
    "date": "2026-06-17",
-   "note": "같은 사업의 쿠버네티스 플랫폼 SRE 공고(목록으로 존재 확인)"
+   "note": "같은 사업의 쿠버네티스 플랫폼 SRE 공고 — 12-16 이 풀이에 키를 붙였다. 업무 7줄 중 4줄·자격·우대가 AI 인프라 공고와 같고, 새 줄은 '쿠버네티스 클러스터 자동화(AI 빠짐)'·'소프트웨어 엔지니어와 협업'·'스타실드 스택 전체 통합·고장 찾기'·'서버 수십·수백·수천 대 자동 관리'. 기본급 L1 $125k~160k·L2 $145k~195k(호손)"
   },
   {
    "n": 54,
    "title": "GitHub Docs · Understanding GitHub Actions",
    "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
    "kind": "reference"
+  },
+  {
+   "n": 55,
+   "title": "kubernetes-sigs · Kubespray",
+   "url": "https://github.com/kubernetes-sigs/kubespray",
+   "kind": "reference",
+   "note": "Ansible 플레이북으로 운영용 쿠버네티스를 까는 공식 하위 프로젝트 — 인벤토리 복사 후 cluster.yml 실행, 안에서 kubeadm 을 쓴다(검색 결과로 확인)"
+  },
+  {
+   "n": 56,
+   "title": "Space.com · What is Starshield? A look at SpaceX's military satellite network",
+   "url": "https://space.com/space-exploration/satellites/what-is-starshield-a-look-at-spacexs-military-satellite-network",
+   "kind": "news",
+   "note": "스타실드 개요 — 정부용 단말·암호화·탑재체(검색 결과로 확인)"
+  },
+  {
+   "n": 57,
+   "title": "Google SRE Book · Effective Troubleshooting",
+   "url": "https://sre.google/sre-book/effective-troubleshooting/",
+   "kind": "reference",
+   "note": "문제 보고 → 분류 → 살피기 → 진단 → 시험·처치의 고장 찾기 순서"
+  },
+  {
+   "n": 58,
+   "title": "Google SRE Book · The Evolving SRE Engagement Model",
+   "url": "https://sre.google/sre-book/evolving-sre-engagement-model/",
+   "kind": "reference",
+   "note": "제품 출시 전 운영 준비 검토(PRR)와 설계 단계부터 SRE 가 같이 들어가는 방식"
   }
  ],
  "caveat": "스타실드 인프라 팀의 발표·블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 조직 공고(시니어·SRE·네트워크), 회사 로비 등록, 그리고 SpaceX 의 GPU 임대·국방부 협약 보도입니다. 기밀 데이터센터의 위치·규모·고객은 공개되지 않았고, '바깥 고객'이 누구인지도 공고에 없습니다 — 해당 문장은 {추론} 으로 표시했습니다. 쿠버네티스·GPU·스토리지 운영은 각 공식 문서와 구글 SRE 책, 메타 Llama 3 보고로 '보통 이런 일'을 보였습니다. 같은 조직 쿠버네티스 플랫폼 SRE 공고[53]·국방부 협약 목록[50]은 참고로만 달았습니다."
