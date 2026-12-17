@@ -88,7 +88,7 @@ def test_text_check_bad_shape_does_not_echo(member):
 
 
 def test_text_check_too_long(member, allow):
-    c, _uid, _rid = member()
+    c, uid, _rid = member()
     allow(uid, review_body_max=50)
     r = c.post(f"{A}/ai-check/text", json={"sections": {"career": MARKER * 10}})
     assert r.status_code == 400 and r.json()["detail"]["code"] == "too_long" and MARKER not in r.text

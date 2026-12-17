@@ -36,8 +36,36 @@ def test_expert_pair_must_be_a_resume_sentence_not_speech_or_typo_fix():
 
 
 def test_level_guess_and_inbox_path():
+    assert resumes._level("2026년 개발 프로젝트, 학부생") == "신입"
     assert resumes._level("컴퓨터공학과 재학 중이며 졸업 예정입니다") == "신입"
     assert resumes._level("백엔드 개발 경력 7년 차입니다") == "시니어"
     assert resumes._level("2년 경력 백엔드 개발자") == "주니어"
     path = resumes.target("https://github.com/a/b/blob/main/resume.md", "AI/ML")
     assert path.parent.name == "AI_ML" and path.parent.parent == resumes.INBOX                   # '/' 는 폴더 이름에 못 쓴다
+
+
+def test_target_search_precedes_general_keywords_and_does_not_require_experience():
+    queries = list(resumes.queries())
+    assert len({(word, suffix) for _, word, suffix in queries}) == len(queries)
+    first_general = next(i for i, (group, _, _) in enumerate(queries) if group == "AI/ML")
+    focused = queries[:first_general]
+    assert {g for g, _, _ in focused} == {"데이터", "풀스택", "펌웨어/임베디드", "게임"}
+    for group in ("게임", "펌웨어/임베디드"):
+        assert any(g == group and suffix == "filename:resume.md" for g, _, suffix in focused)
+
+
+def test_github_role_must_match_body_not_source_header(tmp_path, monkeypatch):
+    assert resumes._personal_path("dev/dev", "README.md")
+    assert resumes._personal_path("dev/portfolio", "README.md")
+    assert not resumes._personal_path("dev/machine-learning", "README.md")
+    assert not resumes._personal_path("dev/book", "chapter1/README.md")
+    assert not resumes._personal_path("dev/oss", "FutureCV.md")
+    monkeypatch.setattr(resumes, "INBOX", tmp_path)
+    url = "https://github.com/user/cv/blob/main/resume.md"
+    monkeypatch.setattr(resumes, "all_sources", lambda: [(url, "데이터", "시니어", "github-code:데이터 엔지니어")])
+    path = resumes.target(url, "데이터")
+    path.parent.mkdir()
+    for body, expected in [("데이터 처리, 7년차 차량 엔지니어", 0), ("7년차 데이터엔지니어", 1),
+                           ("가상의 이력서 7년차 데이터 엔지니어", 0), ("Future CV 7년차 데이터 엔지니어", 0)]:
+        path.write_text(f"<!-- source: 데이터 엔지니어 -->\n{body}", "utf-8")
+        assert resumes.cells()["데이터 · 시니어"] == expected

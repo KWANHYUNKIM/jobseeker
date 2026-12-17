@@ -44,11 +44,11 @@ TEXT_EXT = {".txt", ".md"}
 _FIND = """
 WITH v AS (
     SELECT id, row_number() OVER (ORDER BY embedding <=> %(vec)s::vector) AS r FROM app_review_exemplar
-    WHERE rubric_id = ANY(%(rubrics)s) AND embedding IS NOT NULL AND %(vec)s::text IS NOT NULL
+    WHERE source <> 'quarantine' AND rubric_id = ANY(%(rubrics)s) AND embedding IS NOT NULL AND %(vec)s::text IS NOT NULL
     ORDER BY embedding <=> %(vec)s::vector LIMIT %(pool)s),
 t AS (
     SELECT id, row_number() OVER (ORDER BY similarity(text, %(q)s) DESC) AS r FROM app_review_exemplar
-    WHERE rubric_id = ANY(%(rubrics)s) ORDER BY similarity(text, %(q)s) DESC LIMIT %(pool)s),
+    WHERE source <> 'quarantine' AND rubric_id = ANY(%(rubrics)s) ORDER BY similarity(text, %(q)s) DESC LIMIT %(pool)s),
 s AS (SELECT id, sum(1.0 / (%(rrf)s + r)) AS score FROM (SELECT * FROM v UNION ALL SELECT * FROM t) u GROUP BY id)
 SELECT e.id, e.text, e.embedding::text AS vec FROM s JOIN app_review_exemplar e USING (id)
 ORDER BY s.score + CASE WHEN e.role_group = %(rg)s THEN 0.5 / %(rrf)s ELSE 0 END DESC, e.id
@@ -82,12 +82,20 @@ def find(conn: psycopg.Connection, quote: str, rubric_id: str | None, role_group
         return []
     try:
         rubrics = list(RELATED.get(rubric_id, (rubric_id,)))
-        if not conn.execute("SELECT 1 FROM app_review_exemplar WHERE rubric_id = ANY(%s) LIMIT 1", (rubrics,)).fetchone():
+        if not conn.execute("SELECT 1 FROM app_review_exemplar WHERE source <> 'quarantine' AND rubric_id = ANY(%s) LIMIT 1",
+                            (rubrics,)).fetchone():
             return []                                                # 빈 표면 임베딩을 부르지 않는다
         q = " ".join([quote, *(answers or [])])
         vec = embed_query(q, cache=False)
-        rows = conn.execute(_FIND, {"vec": str(vec) if vec else None, "q": q, "rubrics": rubrics, "rg": role_group,
-                                    "pool": POOL, "rrf": RRF_K, "k": POOL if select == "mmr" else k}).fetchall()
+        params = {"vec": str(vec) if vec else None, "q": q, "rubrics": rubrics, "rg": role_group,
+                  "pool": POOL, "rrf": RRF_K, "k": POOL if select == "mmr" else k}
+        # 작은 표는 TOAST 벡터 읽기 비용이 싸게 잡혀 041 대신 전체 정렬을 택한다.
+        # 정렬 비용 보정으로 JIT가 켜지지 않게 한다. 호출자의 트랜잭션 안에서도 이 조회 뒤 설정을 복구한다.
+        with conn.transaction(force_rollback=True):
+            if vec:
+                conn.execute("SET LOCAL enable_sort = off")
+                conn.execute("SET LOCAL jit = off")
+            rows = conn.execute(_FIND, params, prepare=False).fetchall()
     except psycopg.Error as e:
         print(f"[exemplars] 건너뜀: {type(e).__name__}", file=sys.stderr, flush=True)
         return []
@@ -142,22 +150,24 @@ _RESULT = re.compile(r"줄였|줄임|줄여|단축|높였|높임|높여|낮췄|�
                      r"증가|달성|처리했|처리함|확보")
 # 규모를 보여 주는 문장('사용자 1,200명이 쓰는 메신저를 운영')도 수치 본보기다 — 전→후가 없어도 크기를 잴 수 있다.
 _SCALE = re.compile(r"\d[\d.,]*\s*(?:명|건|만|천|억|TPS|QPS|rps|대|곳)[^.]{0,30}(?:운영|처리|서비스|배포|수용)")
-_ROLE = re.compile(r"맡아|맡았|맡음|담당|직접\s|단독으로|혼자")
+_ROLE = re.compile(r"맡아|맡았|맡음|담당|직접\s|단독으로|독자적으로|혼자")
 # 역할 본보기는 무엇을 맡았는지 보여야 한다 — 기술·숫자·만든 물건이 없는 '문의 대응 업무를 맡았다'·'입사하여 …담당'은 아니다.
 _ROLE_OBJECT = re.compile(r"[A-Za-z]{2,}|\d|모듈|배치|서버|화면|파이프라인|설계|구현|리팩터링|이관|구축|자동화|원장|결제|정산")
 _ROLE_NOT = re.compile(r"입사|재직|근무하며")
 # 이력서 문장이 아닌 글 — 후기·블로그에서 온 1인칭 서술, 계획·다짐, 전해 들은 말, 감탄·물음, 표·인용.
-_NOT_RESUME = re.compile(r"(?:^|\s)(?:나는|내가|저는|제가|저의|나의|우리는)\s|하려고|할\s?예정|해야겠|해야\s?한다|것\s?같|싶다|"
+_NOT_RESUME = re.compile(r"(?:^|\s)(?:나는|내가|저는|제가|저의|나의|우리는)\s|하려고|할\s?예정|해야겠|해야\s?한다|야\s?했습니다|것\s?같|싶다|"
                          r"했다고|라고|다는|니다\.\.|[!?ㅠㅋㅎ|\x22\u201c\u201d]|^[a-zA-Z]{1,2}\d?\.|^P\d|님과|분이|경험이\s?있는\s?분|우대")
 # 끝맺음이 한 일로 끝난다(~했습니다·~함·~구축·~개선 같은 개조식). '~했다'·'~한다' 로 끝나는 서술체는 후기 문체다.
 _RESUME_END = re.compile(r"(?:습니다|함|음|됨|구축|개발|개선|단축|절감|구현|설계|적용|달성|운영|담당|도입|자동화|이관|향상|감소|증가)\.?$")
-_STACK_USE = re.compile(r"[A-Za-z][A-Za-z0-9+#.]+\s?(?:으로|로|를|을|와|과)\s[^.]{0,50}(?:구현|개발|구축|만들|설계|자동화|적용|도입)")
+_STACK_USE = re.compile(r"[A-Za-z][A-Za-z0-9+#.]+\s?(?:으로|로|를|을|와|과|기반)\s[^.]{0,50}(?:구현|개발|구축|만들|설계|자동화|적용|도입)")
 
 
 def sentences(text: str) -> list[str]:
     """글 → 문장(글머리표·마크다운 머리 뺌, 15~TEXT_MAX 자, 꼬리표 뺌)."""
     out: list[str] = []
     for line in text.replace("\r", "").split("\n"):
+        line = re.sub(r"^\s*<li>(.*?)</li>\s*$", r"\1", line, flags=re.I)
+        line = re.sub(r"\*\*([^*]+)\*\*", r"\1", line)
         line = _LEAD.sub("", _BULLET.sub("", line.strip().lstrip("#").strip()))
         for part in _SENT_END.split(line):
             part = _LEAD.sub("", " ".join(part.split()))
@@ -176,7 +186,9 @@ def tag(sentence: str) -> str | None:
         return None
     if _NUM_UNIT.search(sentence) and _RESULT.search(sentence) or _SCALE.search(sentence):
         return "R-METRIC-01"
-    if _ROLE.search(sentence) and _ROLE_OBJECT.search(sentence) and not _ROLE_NOT.search(sentence):
+    # 재직 소개와 그 뒤의 구체적인 단독 구현을 구분한다.
+    if _ROLE.search(sentence) and _ROLE_OBJECT.search(sentence) and (
+            not _ROLE_NOT.search(sentence) or re.search(r"독자적으로 (?:구현|설계|구축)", sentence)):
         return "R-ROLE-01"
     if _STACK_USE.search(sentence):
         return "R-STACK-01"
@@ -265,7 +277,7 @@ def ingest_inbox(conn: psycopg.Connection, client=None) -> list[dict]:  # noqa: 
 
 def stats(conn: psycopg.Connection) -> list[dict]:
     return conn.execute("SELECT rubric_id, source, count(*) AS n, count(embedding) AS with_vector "
-                        "FROM app_review_exemplar GROUP BY 1, 2 ORDER BY 1, 2").fetchall()
+                        "FROM app_review_exemplar WHERE source <> 'quarantine' GROUP BY 1, 2 ORDER BY 1, 2").fetchall()
 
 
 def main(argv: list[str] | None = None) -> int:

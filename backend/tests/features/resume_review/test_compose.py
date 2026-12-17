@@ -305,7 +305,7 @@ def exemplar_rows(db, wconn, monkeypatch):
 
 
 @pytest.mark.db
-def test_exemplars_are_loaded_once_and_found_by_rubric_meaning_and_role(exemplar_rows, wconn):
+def test_exemplars_are_loaded_once_and_found_by_rubric_meaning_and_role(exemplar_rows, wconn, monkeypatch):
     ex = exemplar_rows
     rows = [{"rubric_id": "R-METRIC-01", "role_group": "백엔드", "source": "pytest", "text": "- Redis 캐시를 붙여 상품 목록 조회를 900ms 에서 120ms 로 줄였습니다."},
             {"rubric_id": "R-METRIC-01", "role_group": "프론트엔드", "source": "pytest", "text": "- 온보딩 화면 이탈률을 41% 에서 18% 로 낮췄습니다."},
@@ -314,16 +314,28 @@ def test_exemplars_are_loaded_once_and_found_by_rubric_meaning_and_role(exemplar
             {"rubric_id": "NOPE", "source": "pytest", "text": "- 아무 문장이나 길게 적었습니다."}]
     n = ex.load(wconn, rows + rows[:1])
     assert n == {"in": 6, "inserted": 3, "rejected": 2, "duplicate": 1, "no_vector": 0}
-    got = ex.find(wconn, QUOTE, "R-METRIC-01", "백엔드", k=2)
+    settings = "SELECT current_setting('enable_sort') AS sort, current_setting('jit') AS jit"
+    with wconn.transaction():
+        before = wconn.execute(settings).fetchone()
+        got = ex.find(wconn, QUOTE, "R-METRIC-01", "백엔드", k=2)
+        assert wconn.execute(settings).fetchone() == before
     assert [g["text"].split()[1] for g in got] == ["Redis", "온보딩"]                  # 의미가 가까운 것이 먼저
     assert all("정산 재구축" not in g["text"] for g in got)                               # 다른 채점표는 안 섞인다
     assert ex.find(wconn, QUOTE, "R-STACK-01", "백엔드") == []                             # 그 채점표 예시가 없으면 빈 목록
+    wconn.execute("UPDATE app_review_exemplar SET source = 'quarantine' WHERE role_group = '백엔드'")
+    assert ex.find(wconn, QUOTE, "R-METRIC-01", "백엔드") == got[1:]
+    monkeypatch.setattr(ex, "embed_query", lambda *args, **kwargs: None)
+    assert ex.find(wconn, QUOTE, "R-METRIC-01", "백엔드") == got[1:]
 
 
 @pytest.mark.parametrize(("sentence", "expect"), [
     ("상품 목록 쿼리에 복합 인덱스를 추가해 p95 응답 시간을 1.2초에서 180ms로 줄였습니다.", "R-METRIC-01"),
     ("4명이 진행한 결제 재구축에서 환불 API와 정산 배치를 맡아 개발했습니다.", "R-ROLE-01"),
     ("Kafka 로 주문 이벤트를 받아 정산 원장을 만드는 소비자를 구현했습니다.", "R-STACK-01"),
+    ("재직 당시 IoT 센서의 펌웨어를 독자적으로 구현했습니다.", "R-ROLE-01"),
+    ("JWT 기반 인증과 권한 관리 시스템 구현", "R-STACK-01"),
+    ("JWT 기반 인증 시스템 구현 경험이 있는 분", None),
+    ("매일 새벽 DB 백업을 직접 챙겨야 했습니다.", None),
     ("응답 시간을 1.2초에서 180ms로 성공적으로 줄였습니다.", None),                     # 꾸밈말
     ("또한, 결제 모듈의 응답 시간을 1.2초에서 180ms로 줄였습니다.", None),               # AI 말투
     ("문의는 hong@example.test 로 주시면 응답 시간 1.2초를 줄였습니다.", None),          # 연락처
@@ -353,6 +365,9 @@ def test_inbox_sentence_is_tagged_with_the_shape_it_shows(sentence, expect):
 
 def test_inbox_text_is_split_into_sentences_without_bullets_or_headings():
     from app.features.resume_review import exemplars
+    line = "STS를 사용하여 주문 조회 서버 구현"
+    assert exemplars.sentences(f"  <li>{line}</li>\n- **{line}**") == [line]
+    assert exemplars.tag(line) == "R-STACK-01"
     text = "## 경력\n- 정산 배치를 맡아 개발했습니다. 실행 시간을 40분에서 6분으로 줄였습니다.\n1) 짧은 줄\n"
     assert exemplars.sentences(text) == ["정산 배치를 맡아 개발했습니다.", "실행 시간을 40분에서 6분으로 줄였습니다."]
     assert exemplars.sentences("항목: 웹 이탈률 38%→24% 감소\n>>- MVP 서비스 전환율 8% 달성\n(중략) 배치 시간을 40분에서 6분으로 줄였습니다.") == [

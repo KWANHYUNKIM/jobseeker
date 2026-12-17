@@ -71,16 +71,63 @@ SEARCH = {"AI/ML": ["머신러닝", "딥러닝", "PyTorch"], "백엔드": ["Spri
           "게임": ["Unity", "Unreal", "게임 클라이언트", "게임 서버", "언리얼"]}
 # 이력서 파일 이름이 resume.md 가 아닌 경우가 많다(빈 칸 QA·게임·임베디드, 12-17) — README·portfolio 중 '이력서' 가 든 것도 본다.
 FILES = ("경력 filename:resume.md", "경력 filename:이력서.md", "이력서 경력 filename:README.md", "경력 filename:portfolio.md")
+# 경력이 없는 학생은 '경력'을 쓰지 않기도 한다. 일반 기술어보다 먼저 찾아 다른 직군에 선점되지 않게 한다.
+TARGETS = {
+    "데이터": ("데이터 엔지니어", "데이터 플랫폼", "Data Engineer", "데이터엔지니어", "데이터 분석가"),
+    "펌웨어/임베디드": ("임베디드", "펌웨어", "STM32", "FreeRTOS"),
+    "풀스택": ("풀스택", "풀 스택", "Full Stack", "Fullstack", "Full-Stack", "풀스텍"),
+    "게임": ("게임 프로그래머", "게임 클라이언트", "게임 개발자", "언리얼"),
+}
+
+
+def queries():
+    seen = set()
+    for group, words in TARGETS.items():
+        junior = group in ("펌웨어/임베디드", "게임")
+        for word in words:
+            suffixes = (("filename:resume.md", "포트폴리오 졸업 filename:README.md", "신입 filename:portfolio.md")
+                        if junior else ("년차 filename:resume.md", "이력서 경력 filename:README.md",
+                                        "경력 filename:cv.md", "경력 filename:resume.md", "년차 filename:README.md",
+                                        "경력 filename:portfolio.md", "시니어 filename:README.md"))
+            for suffix in suffixes:
+                seen.add((word, suffix))
+                yield group, word, suffix
+    for group, words in SEARCH.items():
+        for word in words:
+            for suffix in FILES:
+                if (word, suffix) not in seen:
+                    yield group, word, suffix
+
+
 # 이력서가 아닌 것 — AI 스킬·에이전트·템플릿·샘플·면접 자료·첨삭 도구 저장소
-_NOT_PERSONAL = re.compile(r"skill|agent|claude|gpt|template|sample|example|interview|템플릿|양식|샘플|예시|면접|"
+_NOT_PERSONAL = re.compile(r"future[-_ ]?cv|programming-books|/posting/|skill|agent|claude|gpt|template|sample|example|interview|템플릿|양식|샘플|예시|면접|"
                            r"commands?/|plugins?/|references?/|docs?/|seminar|til|study|bookmark", re.I)
 _HANGUL = re.compile(r"[가-힣]")
+
+
+def _personal_path(repo: str, path: str) -> bool:
+    if _NOT_PERSONAL.search(f"{repo}/{path}"):
+        return False
+    if path.lower() != "readme.md":
+        return Path(path).name.lower() != "readme.md"
+    # 일반 프로젝트 설명·교재·채용 목록에는 남의 경력도 나온다. 프로필과 개인 이력 저장소만 본다.
+    owner, name = repo.lower().split("/", 1)
+    return owner == name or bool(re.search(r"portfolio|resume|github\.io|이력서|포트폴리오|^cv$|^about-", name))
+
+
+def _matches(text: str, word: str, group: str) -> bool:
+    """검색 API는 '데이터'와 '엔지니어'가 떨어져 있어도 돌려준다. 출처 머리줄은 빼고 판정한다."""
+    if re.search(r"가상의?\s*이력서|future[-_ ]?cv|이력서:\s*\[이름\]", text[:1000], re.I):
+        return False
+    # 검색어 자체가 없어도 같은 직군의 다른 기술 단서(게임 프로그래머 → Unity 등)는 인정한다.
+    return any(re.search(r"\s*".join(map(re.escape, term.split())), text, re.I)
+               for term in (word, *SEARCH.get(group, ()), *TARGETS.get(group, ())))
 
 
 def _level(text: str) -> str:
     """본문 단서로 대략: 학생·졸업 예정·신입 → 신입, 경력 N년(5 이상) → 시니어, 나머지 주니어."""
     years = [int(next(g for g in m if g)) for m in re.findall(
-        r"(\d{1,2})\s*년\s*(?:간|이상)?\s*(?:경력|근무|개발)|경력\s*(\d{1,2})\s*년|(\d{1,2})\s*년\s*차", text)]
+        r"(?<!\d)(\d{1,2})\s*년\s*(?:간|이상)?\s*(?:경력|근무|개발)|경력\s*(\d{1,2})\s*년|(?<!\d)(\d{1,2})\s*년\s*차", text)]
     if re.search(r"신입|졸업\s*예정|재학|학부생|부트캠프", text) and not years:
         return "신입"
     return "시니어" if years and max(years) >= 5 else "주니어"
@@ -93,25 +140,24 @@ def discover(per_query: int = 20) -> list[dict]:
     found = {f["url"]: f for f in (json.loads(FOUND.read_text("utf-8")) if FOUND.exists() else [])}
     known = {u for u, *_ in SOURCES} | set(found)
     owners = {urllib.parse.urlsplit(u).path.split("/")[1].lower() for u in known if "github.com" in u}
-    for group, words in SEARCH.items():
-        for word in words:
-            for f in FILES:
-                res = json.loads(_gh(f"search/code?q={word} {f}&per_page={per_query}"))   # _gh 가 인코딩한다
-                time.sleep(7)                                       # 코드 검색은 분당 10번
-                for it in res.get("items", []):
-                    repo, path = it["repository"]["full_name"], it["path"]
-                    owner = repo.split("/")[0].lower()
-                    if owner in owners or _NOT_PERSONAL.search(f"{repo}/{path}"):
-                        continue                                    # 한 사람에 한 이력서
-                    url = f"https://github.com/{repo}/blob/{it['repository'].get('default_branch') or 'HEAD'}/{path}"
-                    try:
-                        text = _gh(f"repos/{repo}/contents/{path}").decode("utf-8", "replace")
-                    except Exception:                               # noqa: BLE001
-                        continue
-                    if len(text) < 1500 or len(_HANGUL.findall(text)) < 300:
-                        continue
-                    found[url] = {"url": url, "group": group, "level": _level(text), "origin": f"github-code:{word}"}
-                    owners.add(owner)
+    for group, word, f in queries():
+        term = f'"{word}"' if " " in word else word
+        res = json.loads(_gh(f"search/code?q={term} {f}&per_page={per_query}"))
+        time.sleep(7)                                               # 코드 검색은 분당 10번
+        for it in res.get("items", []):
+            repo, path = it["repository"]["full_name"], it["path"]
+            owner = repo.split("/")[0].lower()
+            if owner in owners or not _personal_path(repo, path):
+                continue                                            # 한 사람에 한 이력서
+            url = f"https://github.com/{repo}/blob/{it['repository'].get('default_branch') or 'HEAD'}/{path}"
+            try:
+                text = _gh(f"repos/{repo}/contents/{path}").decode("utf-8", "replace")
+            except Exception:                                       # noqa: BLE001
+                continue
+            if len(text) < 1500 or len(_HANGUL.findall(text)) < 300 or not _matches(text, word, group):
+                continue
+            found[url] = {"url": url, "group": group, "level": _level(text), "origin": f"github-code:{word}"}
+            owners.add(owner)
     FOUND.parent.mkdir(parents=True, exist_ok=True)
     FOUND.write_text(json.dumps(list(found.values()), ensure_ascii=False, indent=1), "utf-8")
     return list(found.values())
@@ -245,7 +291,22 @@ def collect() -> list[dict]:
 
 
 def cells() -> dict[str, int]:
-    have = collections.Counter((g, lv) for url, g, lv, _ in all_sources() if _seen(target(url, g)))
+    have = collections.Counter()
+    for url, group, level, origin in all_sources():
+        path = target(url, group)
+        if not path.exists():
+            path = INBOX / "done" / path.relative_to(INBOX)
+        if not path.exists():
+            continue
+        if origin.startswith("github-code:"):
+            text = path.read_text("utf-8").partition("\n")[2]
+            blob = _GH_BLOB.match(url)
+            if not blob or not _personal_path(f"{blob[1]}/{blob[2]}", blob[4]):
+                continue
+            if not _matches(text, origin.split(":", 1)[1], group):
+                continue
+            level = _level(text)
+        have[(group, level)] += 1
     return {f"{g} · {lv}": have[(g, lv)] for g in store.GROUPS for lv in LEVELS}
 
 
