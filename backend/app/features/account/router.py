@@ -34,7 +34,7 @@ from app.features.fit import service as fit_service
 from app.features.jobs import service as jobs_service
 from app.features.jobs.schemas import JobsQuery, jobs_query
 from app.core import config
-from app.features.account import guard, service
+from app.features.account import deps, guard, service
 from app.features.account.schemas import (
     PreferencesIn,
     ApplicationIn, ApplicationPatch, DeleteAccount, Empty, Login, OAuthComplete, OAuthStart, PasswordIn,
@@ -62,8 +62,7 @@ def _flow_cookie(request: Request) -> str | None:
     return request.cookies.get(guard.oauth_cookie())
 
 
-def _user(request: Request) -> dict:
-    return service.current_user(_token(request))
+_user = deps.current_user     # 공개 이름은 account/deps.py — messages·integrations 가 쓰는 이 이름은 그대로 둔다
 
 
 def _set(resp: Response, name: str, value: str, max_age: int) -> None:

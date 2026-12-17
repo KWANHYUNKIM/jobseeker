@@ -1,0 +1,87 @@
+name: jobseeker-ai-check
+services:
+  storage:
+    image: apache/kafka:3.9.1
+    user: "0:0"
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - broker:/var/lib/kafka/data
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        ls -ldn /var/lib/kafka/data
+        chown appuser:root /var/lib/kafka/data
+        chmod u+rwx /var/lib/kafka/data
+        ls -ldn /var/lib/kafka/data
+  kafka:
+    depends_on:
+      storage: {condition: service_completed_successfully}
+    image: apache/kafka:3.9.1
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - broker:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "127.0.0.1:9092", "--list"]
+      start_period: 30s
+      interval: 10s
+      timeout: 15s
+      retries: 8
+  init:
+    image: apache/kafka:3.9.1
+    depends_on:
+      kafka: {condition: service_healthy}
+    entrypoint: ["/opt/kafka/bin/kafka-topics.sh"]
+    command: ["--bootstrap-server","kafka:9092","--create","--if-not-exists","--topic","jobseeker.ai-check.metrics.v1","--partitions","1","--replication-factor","1","--config","retention.ms=86400000","--config","segment.ms=3600000"]
+  collector:
+    build: &build
+      context: ..
+      dockerfile: ai_check_lab/Dockerfile
+    depends_on:
+      init: {condition: service_completed_successfully}
+    command: ["publish"]
+    restart: unless-stopped
+    networks: [default, data]
+    environment:
+      LAB_DB_HOST: jobseeker-db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobseeker}
+  report:
+    build: *build
+    depends_on:
+      init: {condition: service_completed_successfully}
+    command: ["consume"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import time,os; assert time.time()-os.stat('var/ai-check-lab/index.html').st_mtime < 660"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    volumes:
+      - ../var/ai-check-lab:/srv/var/ai-check-lab
+volumes:
+  broker:
+networks:
+  default:
+    internal: true
+  data:
+    external: true
+    name: ${LAB_DB_NETWORK:-db_default}

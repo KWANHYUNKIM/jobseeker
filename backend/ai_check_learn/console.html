@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 검사 학습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f5f9;--surface:#ffffff;--surface-2:#f7f7fa;--line:#e3e4ec;--line-soft:#eeeff4;
+  --ink:#1d1e33;--sub:#55576e;--mute:#7c7e92;--brand:#3c377a;--brand-soft:#efedff;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;
+  --ok:#17795a;--ok-soft:#e3f3ec;--wait:#a35c00;--wait-soft:#fff2dc;--lock:#6b6e85;--lock-soft:#eeeff5;--bad:#c2353b;--bad-soft:#fbe9ea;
+  --shell:#1f1e33;
+}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])){
+  color-scheme:dark;--bg:#121220;--surface:#1b1b2b;--surface-2:#22223a;--line:#33344d;--line-soft:#2a2b42;
+  --ink:#f0f0f6;--sub:#c0c1d3;--mute:#9a9cb3;--brand:#a9a3f2;--brand-soft:#2b2950;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--ok:#4cc79a;--ok-soft:#173a2e;--wait:#e8a94a;--wait-soft:#3a2c14;--lock:#a2a4bb;--lock-soft:#2a2b40;--bad:#f07a7f;--bad-soft:#3d1a1d;--shell:#0c0c16}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121220;--surface:#1b1b2b;--surface-2:#22223a;--line:#33344d;--line-soft:#2a2b42;
+  --ink:#f0f0f6;--sub:#c0c1d3;--mute:#9a9cb3;--brand:#a9a3f2;--brand-soft:#2b2950;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--ok:#4cc79a;--ok-soft:#173a2e;--wait:#e8a94a;--wait-soft:#3a2c14;--lock:#a2a4bb;--lock-soft:#2a2b40;--bad:#f07a7f;--bad-soft:#3d1a1d;--shell:#0c0c16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+.shell{position:sticky;top:0;z-index:10;background:var(--shell);color:#fff}
+.shell-in{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px}
+.shell h1{font-size:17px;margin:0 auto 0 0;font-weight:800}
+.seg{display:flex;gap:4px;background:#ffffff14;border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:#fff;padding:6px 12px;border-radius:8px;font-size:14px;opacity:.75}
+.seg button[aria-pressed=true]{background:#fff;color:#1f1e33;opacity:1;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.p-bad{background:var(--bad-soft);color:var(--bad)}.p-ok{background:var(--ok-soft);color:var(--ok)}.p-wait{background:var(--wait-soft);color:var(--wait)}.p-lock{background:var(--lock-soft);color:var(--lock)}
+.shell .pill{background:#ffffff1c;color:#fff}
+.running i{animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}
+main{max-width:1200px;margin:auto;padding:24px 16px 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.muted{color:var(--mute)}.sub{color:var(--sub)}.tiny{font-size:13px}
+h2{font-size:18px;margin:0 0 4px;letter-spacing:-.2px}
+h3{font-size:16px;margin:0}
+.grid{display:grid;gap:14px}
+/* A */
+.hero{display:grid;grid-template-columns:1fr auto;gap:10px 24px;align-items:center;margin-bottom:14px}
+.hero p.big{font-size:24px;font-weight:800;line-height:1.45;margin:0;letter-spacing:-.4px}
+.hero p.big em{font-style:normal;color:var(--brand)}
+.hero .when{text-align:right;font-size:14px;color:var(--sub)}
+.hero .when b{display:block;font-size:22px;color:var(--ink)}
+.miles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mile{display:flex;flex-direction:column;gap:8px}
+.mile .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mile .num{font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.mile .num small{font-size:15px;color:var(--mute);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line-soft);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:4px;background:var(--brand)}
+.mile p{margin:0;font-size:14px;color:var(--sub)}
+.mile button{align-self:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:700}
+.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:14px}
+.chart{position:relative;margin-top:10px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px}
+.empty{display:grid;place-items:center;text-align:center;min-height:180px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);font-size:14px;padding:16px;margin-top:10px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .1s;z-index:3}
+.tip b{font-size:14px}
+.log{list-style:none;margin:10px 0 0;padding:0}
+.log li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.log li:last-child{border:0}
+.log time{font-size:13px;color:var(--mute);grid-row:span 2;padding-top:2px;white-space:nowrap}
+.log b{font-size:15px}.log span{font-size:14px;color:var(--sub)}
+/* B */
+.lane{margin-bottom:16px}
+.lane h3{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.flow{display:flex;gap:0;align-items:stretch;overflow-x:auto;padding-bottom:4px}
+.stage{flex:1 1 0;min-width:150px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;position:relative}
+.stage[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.stage .pill{align-self:flex-start}
+.stage .n{font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.4px}
+.stage .l{font-size:14px;font-weight:700}
+.stage .d{font-size:13px;color:var(--sub)}
+.arrow{flex:0 0 26px;display:grid;place-items:center;color:var(--mute);font-weight:800}
+.detail{margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft)}
+th{color:var(--sub);font-weight:500;font-size:13px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.hbar{display:flex;align-items:center;gap:8px}.hbar i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--s2);min-width:2px}
+/* C */
+.review{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+.qcard{padding:26px 28px}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--sub);margin-bottom:14px}
+.qline{font-size:22px;font-weight:700;line-height:1.55;letter-spacing:-.3px;margin:0 0 18px}
+.opinions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;font-size:14px}
+.opinions span{background:var(--surface-2);border-radius:8px;padding:6px 10px}
+.vblock{background:var(--surface-2);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:16px;line-height:1.6}
+.vblock h3{margin:0 0 4px;font-size:13px;color:var(--sub);font-weight:700}
+.opinions b{margin-left:4px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choice{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.choice:hover,.choice:focus-visible{border-color:var(--brand);outline:none}
+.choice b{font-size:16px;display:flex;align-items:center;gap:8px}
+.choice b kbd{font:700 12px/1 'Noto Sans KR';border:1px solid var(--line);border-radius:5px;padding:3px 6px;color:var(--mute)}
+.choice span{font-size:13px;color:var(--sub)}
+.choice i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.skip{margin-top:12px;border:0;background:none;color:var(--sub);font-size:14px;padding:6px 0}
+.done-msg{min-height:240px;display:grid;place-items:center;text-align:center;color:var(--sub)}
+.side p{margin:6px 0 0;font-size:14px;color:var(--sub)}
+.side .num{font-size:30px;font-weight:800}
+/* 점검표 */
+.checks{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.checks li{display:grid;grid-template-columns:96px 1fr;gap:2px 12px;align-content:start;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.checks .pill{grid-row:span 2;align-self:start;justify-self:start}
+.checks b{font-size:15px}.checks span.d{font-size:14px;color:var(--sub)}
+.checks code,.steps code{font-size:13px;background:var(--surface-2);border-radius:4px;padding:1px 5px}
+.issues{margin:6px 0 0;padding:8px 10px;background:var(--surface-2);border-radius:8px;font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--sub);white-space:pre-wrap;word-break:break-all}
+/* D */
+.dgrid{display:grid;gap:14px}.dgrid>.card{min-width:0}
+.steps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:2px 12px}
+.steps li::before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:14px}
+.steps b{font-size:15px}.steps span{font-size:14px;color:var(--sub)}
+.gate{list-style:none;padding:0;margin:10px 0 0}
+.gate li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.weights{display:flex;height:36px;border-radius:8px;overflow:hidden;margin:12px 0 6px}
+.weights div{display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden}
+.wdesc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;margin:10px 0 0;padding:0;list-style:none}
+.wdesc li{font-size:14px;color:var(--sub)}.wdesc b{color:var(--ink)}
+.wrap{overflow-x:auto}
+.calc select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.calc td{white-space:nowrap}.calc td.t{white-space:normal;min-width:180px}
+.calc tr.off td{color:var(--mute)}
+.calc label{display:inline-flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+.result{display:grid;grid-template-columns:auto 1fr;gap:12px 28px;align-items:center;margin-top:14px;padding:18px;background:var(--surface-2);border-radius:12px}
+.result .total{font-size:48px;font-weight:800;color:var(--brand);line-height:1;letter-spacing:-1px}
+.result .total small{font-size:16px;color:var(--mute);font-weight:500}
+.parts{display:grid;gap:8px}
+.part{display:grid;grid-template-columns:78px 1fr 96px;gap:10px;align-items:center;font-size:14px}
+.part .r{text-align:right;font-variant-numeric:tabular-nums}
+.formula{grid-column:1/-1;font-size:14px;color:var(--sub);margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;z-index:20}
+@media (max-width:900px){
+  .checks,.wdesc{grid-template-columns:1fr}.result{grid-template-columns:1fr}
+  .miles{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.review{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr}.hero .when{text-align:left}.hero p.big{font-size:20px}
+}
+@media (max-width:520px){.miles{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.qline{font-size:19px}.qcard{padding:20px}}
+</style>
+</head>
+<body>
+<header class="shell"><div class="shell-in">
+  <h1>AI 검사 학습</h1>
+  <span class="pill" id="runpill"><i></i><span>확인 중</span></span>
+  <div class="seg" role="group" aria-label="화면">
+    <button data-v="a" aria-pressed="true">A 상황판</button>
+    <button data-v="b" aria-pressed="false">B 흐름도</button>
+    <button data-v="c" aria-pressed="false">C 검수함</button>
+    <button data-v="d" aria-pressed="false">D 원리·점수</button>
+  </div>
+</div></header>
+<main id="app"><p class="muted">불러오는 중…</p></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const NAMES={hard:'확인 가능 요건',soft:'면접에서 확인',info:'요건 아님'};
+const DESC={hard:'기술·경력 연수·학력·구체적 경험 — 이력서로 있다/없다를 가릴 수 있다',soft:'태도·성향·일하는 방식 — 이력서만으론 판단 못 해 면접 이야기로',info:'근무지·수습·복지·전형 안내·법정 우대 — 점수에서 뺀다'};
+const COLOR={hard:'var(--s1)',soft:'var(--s2)',info:'var(--s3)'};
+const KEYS=['hard','soft','info'];
+// 서류 판정 검증셋(verdict_gold) — 이력서×공고 한 쌍에 사람이 단 등급. 지금 판정은 서버가 가려서 준다.
+const VKEYS=['high','mid','low'];
+const VNAMES={high:'통과시킬 것 같다',mid:'애매하다',low:'떨어질 것 같다'};
+const VDESC={high:'내가 채용 담당이면 서류를 넘긴다',mid:'회사·지원자 사정에 따라 갈린다',low:'서류에서 걸릴 것 같다'};
+const VCOLOR={high:'var(--ok)',mid:'var(--wait)',low:'var(--bad)'};
+let S=null, view='a', stageSel='train', queue=[], qi=0, qmode='eval', hist=[];
+try{view=localStorage.getItem('acl-view')||'a'}catch(e){}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'—':Number(n).toLocaleString('ko-KR');
+const f1=x=>x==null?'—':x.toFixed(2);
+const pct=(a,b)=>Math.max(0,Math.min(100,b?100*a/b:0));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity=0,1800)};
+const hhmm=s=>s?s.slice(11,16):'—';
+const T=s=>s?new Date(s.replace(' ','T')):null;
+const addMin=(d,m)=>new Date(d.getTime()+m*60000);
+const clock=d=>d.toTimeString().slice(0,5);
+
+async function load(){
+  try{S=await (await fetch('/api/state',{cache:'no-store'})).json()}catch(e){$('#app').innerHTML='<div class="card">학습 서버에 연결하지 못했어요. <code>python -m ai_check_learn.main serve</code> 가 떠 있는지 확인하세요.</div>';return}
+  renderPill(); render();
+}
+function last(){return S.rounds[S.rounds.length-1]||{}}
+function f1Points(){return S.rounds.filter(r=>r.gain_ci||r.teacher_gate?.paused).map(r=>({...r,used:r.promote?r.f1_candidate:r.f1_active??r.f1_rule}))}
+function renderPill(){
+  const p=$('#runpill');
+  if(S.running){p.className='pill running';p.lastElementChild.textContent='지금 학습 회차 진행 중'}
+  else{p.className='pill';p.lastElementChild.textContent='다음 회차 '+(S.next?hhmm(S.next.at):'—')}
+}
+
+/* ---------- 상태 문장 ---------- */
+function headline(){
+  const r=last(), need=S.min_test-(r.test||0);
+  if(S.active) {
+    const a=S.active, gain=(a.f1_candidate-(a.f1_rule||0));
+    return `실사용 모델의 macro-F1 <em>${f1(a.f1_candidate)}</em> · 규칙(${f1(a.f1_rule)}) 대비 <em>${gain>=0?'+':''}${gain.toFixed(2)}</em>.`;
+  }
+  if(need>0) return `아직 예전 규칙으로 판정 중이에요. 시험할 줄이 <em>${need}개</em> 더 모이면 첫 모델과 규칙을 겨뤄요.`;
+  return `첫 비교를 했지만 모델이 아직 규칙을 못 이겼어요. 정답을 더 모아서 다시 겨뤄요.`;
+}
+
+/* ---------- A 상황판 ---------- */
+function viewA(){
+  const r=last(), st=S.strictness, pr=S.passrate;
+  const outN=(pr.passed||0)+(pr.failed||0);
+  const caseGoal=50, withY=st?st.with_years:0;
+  const tests=r.test||0;
+  const miles=[
+   {t:'줄 분류 모델',state:S.active?'ok':'wait',stateTxt:S.active?'사용 중':'모으는 중',
+    num:S.active?f1(S.active.f1_candidate):`${tests}<small> / ${S.min_test}</small>`,
+    p:S.active?100:pct(tests,S.min_test),
+    d:S.active?`정확도(macro-F1) · ${S.active.when} 채택`:'시험 줄 — 다 차면 규칙과 겨뤄 이기면 교체'},
+   {t:'합격 사례',state:withY>=caseGoal?'ok':'wait',stateTxt:withY>=caseGoal?'쓸 만함':'모으는 중',
+    num:`${withY}<small> / ${caseGoal}</small>`,p:pct(withY,caseGoal),
+    d:`연차·결과가 다 있는 사례 · 읽은 후기 ${fmt(st?.posts||0)}편, 전체 사례 ${fmt(st?.cases||0)}건`},
+   {t:'예상 서류 통과율',state:'lock',stateTxt:'잠김',num:`${outN}<small> / ${pr.min_n}</small>`,p:pct(outN,pr.min_n),
+    d:`동의 회원의 지원 결과(통과 ${pr.passed??'—'} · 탈락 ${pr.failed??'—'}) — 다 차고 검증을 넘으면 %를 연다`},
+   {t:'사람 검수',state:S.human.total?'ok':'wait',stateTxt:S.human.total?'반영 중':'아직 없음',num:`${S.human.today}<small> 오늘</small>`,
+    p:pct(S.human.total,200),d:`누적 ${S.human.total}줄 · 시험에서 선생보다 우선`,btn:true},
+    composeMile(),
+   ];
+  return `<section class="card hero"><p class="big">${headline()}</p>
+   <div class="when">${S.running?'<span class="pill p-wait running"><i></i>회차 진행 중</span>':`다음 회차<b>${S.next?hhmm(S.next.at):'—'}</b>`}<span class="tiny">마지막 ${esc(r.when||'—')}</span></div></section>
+  ${healthCard()}
+  <section class="grid miles">${miles.map(m=>`<div class="card mile"><div class="top"><h3>${m.t}</h3><span class="pill p-${m.state}"><i></i>${m.stateTxt}</span></div>
+    <div class="num">${m.num}</div><div class="bar" role="img" aria-label="${m.t} 진행 ${Math.round(m.p)}%"><span style="width:${m.p}%"></span></div><p>${m.d}</p>
+    ${m.btn?'<button data-go="c">검수하러 가기 →</button>':''}</div>`).join('')}</section>
+  <section class="grid two">
+   <div class="card"><h2>정답이 쌓인 양</h2><p class="tiny muted" style="margin:0">회차마다 로컬 qwen3 가 공고 줄에 단 정답(누적)</p>${chartLabels()}</div>
+   <div class="card"><h2>실사용 모델 대 규칙</h2><p class="tiny muted" style="margin:0">고정 시험 ${last().test||0}줄의 macro-F1 · 정답은 선생(LLM) 라벨, 사람 판정 ${last().eval_human||0}줄 우선</p>${chartF1()}</div>
+  </section>
+  <section class="card" style="margin-top:14px"><h2>회차 기록</h2><ul class="log">${S.rounds.slice().reverse().slice(0,8).map(r=>`<li><time>${esc(r.when.slice(5))}</time>
+    <b>${r.teacher_gate?.paused?'선생 라벨 중단':r.promote?'✅ 모델 교체':r.f1_candidate!=null?'유지':'정답 모으기'} — 새 정답 ${fmt(r.added)}줄${r.cases&&r.cases.read!=null?` · 후기 ${r.cases.read}편`:''}</b>
+    <span>${esc(r.reason||'')}${r.f1_candidate!=null?` · 후보 ${f1(r.f1_candidate)} / 규칙 ${f1(r.f1_rule)}`:''}${r.cases?.failures!=null?` · 후기 실패 ${r.cases.failures}건 ${esc(Object.keys(r.cases.errors||{}).join(', '))}`:''}</span></li>`).join('')||'<li><span>아직 회차가 없어요.</span></li>'}</ul></section>`;
+}
+
+/* 답변 기반 고쳐 쓰기(035) — 회원 숫자(판마다 합)와 마지막 관문(지어낸 이력서) */
+function composeMile(){
+  const C=S.compose||{live:[],gate:null}, g=C.gate;
+  const n=C.live.reduce((s,r)=>s+r.n,0), wrote=C.live.reduce((s,r)=>s+r.written,0);
+  const used=C.live.reduce((s,r)=>s+r.accepted+r.edited,0), decided=C.live.reduce((s,r)=>s+r.accepted+r.edited+r.fallback+r.rejected,0);
+  const pass=g&&g.gate&&Object.values(g.gate).every(Boolean);
+  return {t:'답변으로 고쳐 쓰기',state:pass?'ok':'wait',stateTxt:g?(pass?`관문 통과 · ${esc(g.prompt_ver||'')}`:'관문 미달'):'관문 기록 없음',
+    num:`${fmt(wrote)}<small> / ${fmt(n)} 회원 요청</small>`,p:decided?pct(used,decided):0,
+    d:`회원이 반영 ${fmt(used)} / 고름 ${fmt(decided)}`+(g?` · 관문 통과율 ${Math.round(100*(g.pass_rate||0))}% · 지어냄 ${g.invented} · 적대 답 문장 ${g.adversarial_written}`:'')};
+}
+
+/* 잘 쌓이고 있나 — 루프·선생·수확·반영·오류·도달 예상 */
+function checks(){
+  const r=last(), H=S.health, out=[], now=T(S.now), nx=S.next&&T(S.next.at), every=S.next?.every_min||30;
+  if(S.running) out.push(['ok','진행 중','학습 루프','지금 회차가 돌고 있어요.']);
+  else if(nx&&now<=addMin(nx,10)) out.push(['ok','살아 있음','학습 루프',`${every}분마다 돌아요 · 다음 회차 ${hhmm(S.next.at)}`]);
+  else if(nx) out.push(['bad','멈춤 의심','학습 루프',`예정 시각 ${hhmm(S.next.at)}이 지났는데 새 회차가 없어요 — loop 프로세스가 꺼졌을 수 있어요.`]);
+  else out.push(['wait','기록 없음','학습 루프','반복 실행 기록이 없어요 — <code>python -m ai_check_learn.main loop 30</code>']);
+  out.push(H.ollama?['ok','응답함','선생 모델',`로컬 ${esc(H.teacher_model)}가 답할 수 있어요.`]
+    :['bad','응답 없음','선생 모델',`로컬 Ollama(${esc(H.teacher_model)})가 안 떠 있어요 — 이 상태면 새 정답이 안 쌓여요.`]);
+  if(r.when){
+    if(S.teacher_gate.paused||S.teacher_gate.resumed) out.push(['wait',S.teacher_gate.paused?'검수 대기':'재개 예정','선생 라벨',esc(S.teacher_gate.reason)]);
+    else if(r.asked){const p=Math.round(100*r.added/r.asked);
+      out.push([p>=90?'ok':p>=50?'wait':'bad',p+'%','마지막 회차 수확',`${fmt(r.asked)}줄을 물어 ${fmt(r.added)}줄에 정답을 받았어요. 빠진 줄은 다음에 다시 물어요.`])}
+    else out.push([r.added?'ok':'bad',r.added?'쌓임':'0줄','마지막 회차 수확',`새 정답 ${fmt(r.added)}줄. 몇 줄을 물었는지는 다음 회차부터 기록돼요.`]);
+    const R=S.rounds, grew=R.length<2||r.labeled>R[R.length-2].labeled;
+    out.push([grew?'ok':'wait',grew?'늘어남':'그대로','정답 누적',`선생 라벨 ${fmt(H.label_rows)}줄 · 사람 판정 ${fmt(S.human.total)}줄 · 학습 ${fmt(r.train)}줄 · 시험 ${fmt(r.test)}줄`]);
+  }
+  const pend=S.human.total-(r.eval_human||0);
+  out.push([S.agreement.n?'ok':'wait',S.agreement.n?'집계':'대기','사람 대 선생',esc(S.agreement.text)]);
+  out.push(pend>0?['wait',`${pend}줄 대기`,'사람 판정 반영','검수함에서 고른 답은 다음 회차 시험부터 들어가요.']
+    :['ok','반영됨','사람 판정 반영',S.human.total?`시험 정답은 선생(LLM) 라벨이며 사람 판정 ${r.eval_human}줄을 우선해요.`:'아직 사람 판정이 없어요.']);
+  const recent=S.rounds.slice(-3), iss=(H.issues||[]).filter(s=>!s.startsWith('cases skip')||recent.some(x=>x.cases?.failures==null));
+  for(const x of recent){
+    if(x.cases?.error) iss.push(`${x.when} 후기 수집 ${x.cases.error}`);
+    for(const [name,n] of Object.entries(x.cases?.errors||{})) iss.push(`${x.when} 후기 ${name} ${n}건`);
+  }
+  out.push(iss.length?['wait','확인 필요','최근 오류',`회차 기록과 루프 로그에 실패·건너뜀이 있어요.<pre class="issues">${iss.map(esc).join('\n')}</pre>`]
+    :['ok','없음','최근 오류','최근 3회차에 기록된 실패가 없어요.']);
+  if(!S.active&&(r.test||0)<S.min_test){
+    const R=S.rounds.slice(-4), d=R.length>1?(R[R.length-1].test-R[0].test)/(R.length-1):0, need=S.min_test-(r.test||0);
+    if(d>0){const k=Math.ceil(need/d), at=nx?addMin(nx,(k-1)*every):null;
+      out.push(['wait',`${k}회차 뒤`,'첫 비교 예상',`시험 줄이 회차당 약 ${Math.round(d)}줄씩 늘고 있어요. ${need}줄 남아서${at?` ${clock(at)}쯤`:''} 모델과 규칙이 처음 겨뤄요.`])}
+  }
+  return out;
+}
+function healthCard(){
+  const C=checks(), bad=C.filter(c=>c[0]==='bad').length, warn=C.filter(c=>c[0]==='wait').length;
+  const head=bad?`확인이 필요한 것 ${bad}개`:warn?`잘 쌓이고 있어요 · 지켜볼 것 ${warn}개`:'모두 정상이에요';
+  return `<section class="card" style="margin-bottom:14px"><h2>잘 쌓이고 있나 — <span style="color:var(--${bad?'bad':warn?'wait':'ok'})">${head}</span></h2>
+   <ul class="checks">${C.map(([s,tag,t,d])=>`<li><span class="pill p-${s}"><i></i>${tag}</span><b>${t}</b><span class="d">${d}</span></li>`).join('')}</ul></section>`;
+}
+
+/* 차트: 누적 정답 — 종류별 쌓은 막대 */
+function chartLabels(){
+  const R=S.rounds; if(!R.length) return '<div class="empty">첫 회차가 끝나면 그려져요.</div>';
+  const W=560,H=220,L=44,B=28,T=10, n=R.length, raw=Math.max(...R.map(r=>r.labeled||0))||1, step=[50,100,200,250,500,1000,2000,2500,5000,10000].find(v=>v*4>=raw)||Math.ceil(raw/4/10000)*10000, max=step*4;
+  const bw=Math.min(46,(W-L-10)/n-8), x=i=>L+8+i*((W-L-10)/n), y=v=>H-B-(H-B-T)*v/max;
+  let g='';
+  for(let k=0;k<=4;k++){const v=max*k/4, yy=y(v); g+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line-soft)"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(v)}</text>`}
+  R.forEach((r,i)=>{let acc=0;const d=r.dist||{};
+    KEYS.forEach((k,j)=>{const v=d[k]||0;if(!v)return;const y0=y(acc),y1=y(acc+v);acc+=v;
+      const top=j===KEYS.length-1||KEYS.slice(j+1).every(kk=>!(d[kk]));const h=Math.max(0,y0-y1-2);
+      g+=`<rect class="hit" data-i="${i}" x="${x(i)}" y="${y1}" width="${bw}" height="${h}" rx="${top?4:0}" fill="${COLOR[k]}"/>`});
+    g+=`<text x="${x(i)+bw/2}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(r.when.slice(11))}</text>`});
+  return `<div class="chart" data-chart="labels"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="회차별 누적 정답 수">${g}</svg><div class="tip"></div></div>
+   <div class="legend">${KEYS.map(k=>`<span><i style="background:${COLOR[k]}"></i>${NAMES[k]} ${fmt(last().dist?.[k]||0)}</span>`).join('')}</div>`;
+}
+/* 차트: F1 선 두 개 */
+function chartF1(){
+  const P=f1Points();
+  if(!P.length){const r=last();return `<div class="empty">시험 줄 ${r.test||0} / ${S.min_test}<br>다 차면 첫 점이 찍혀요.</div>`}
+  const W=480,H=220,L=36,B=28,T=12,R=40, n=P.length, x=i=>n===1?(L+W-R)/2:L+(W-R-L)*i/(n-1), y=v=>H-B-(H-B-T)*v;
+  let g='';
+  [0,.25,.5,.75,1].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line-soft)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`);
+  const line=(key,col,name)=>{const pts=P.map((r,i)=>[x(i),y(r[key]||0)]);
+    g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+    pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`);
+    const lp=pts[pts.length-1]; g+=`<text x="${lp[0]+8}" y="${lp[1]+4}" font-size="12" fill="var(--sub)">${name}</text>`};
+  line('f1_rule','var(--s2)','규칙'); line('used','var(--s1)','모델');
+  P.forEach((r,i)=>g+=`<rect class="hit" data-i="${i}" x="${x(i)-14}" y="${T}" width="28" height="${H-B-T}" fill="transparent"/>`);
+  return `<div class="chart" data-chart="f1"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="회차별 정확도">${g}</svg><div class="tip"></div></div>
+   <div class="legend"><span><i style="background:var(--s1)"></i>실사용 모델</span><span><i style="background:var(--s2)"></i>예전 규칙</span></div>`;
+}
+function bindTips(){
+  document.querySelectorAll('.chart').forEach(c=>{
+    const tip=c.querySelector('.tip'), kind=c.dataset.chart;
+    c.querySelectorAll('.hit').forEach(h=>{
+      h.addEventListener('pointerenter',()=>{const i=+h.dataset.i;let t='';
+        if(kind==='labels'){const r=S.rounds[i],d=r.dist||{};t=`<b>${fmt(r.labeled)}줄</b> · ${esc(r.when)}<br>`+KEYS.map(k=>`${NAMES[k]} ${fmt(d[k]||0)}`).join('<br>')}
+        else{const r=f1Points()[i];t=`<b>모델 ${f1(r.used)}</b> · 규칙 ${f1(r.f1_rule)}<br>${esc(r.when)} · 시험 ${r.test}줄`}
+        tip.innerHTML=t; const bb=h.getBBox(), sv=c.querySelector('svg'), sc=sv.clientWidth/sv.viewBox.baseVal.width;
+        tip.style.left=(bb.x+bb.width/2)*sc+'px'; tip.style.top=bb.y*sc+'px'; tip.style.opacity=1});
+      h.addEventListener('pointerleave',()=>tip.style.opacity=0);
+    })});
+}
+
+/* ---------- B 흐름도 ---------- */
+function viewB(){
+  const r=last(), st=S.strictness, pr=S.passrate, outN=(pr.passed||0)+(pr.failed||0);
+  const lanes=[
+   ['줄 분류 — 공고 줄이 요건인지, 태도인지, 안내문인지',[
+     ['corpus','공고 줄',fmt(S.corpus),'중복 뺀 자격요건·우대 줄','ok'],
+     ['teacher','선생 정답',fmt(r.labeled||0),esc(S.teacher_gate.reason),S.teacher_gate.paused?'wait':'ok'],
+     ['train','학습 · 시험',`${r.test||0}/${S.min_test}`,`학습 ${fmt(r.train||0)}줄 · 시험 줄(회사 단위로 떼어 둠)`,(r.test||0)>=S.min_test?'ok':'wait'],
+     ['judge','교체 판단',r.promote?'교체됨':S.active?'유지':'대기',esc(r.reason||'—'),S.active?'ok':'wait'],
+     ['use','AI 검사 점수','연결 전','시안 선택 뒤 실제 검사 화면에 붙인다','lock']]],
+   ['경력 엄격도 — 공고 연차를 꽉 채워야 붙는 회사인가',[
+     ['posts','취업후기',fmt(st?.posts||0),'연차와 합격·탈락이 함께 나온 후기 · 회차당 20편','ok'],
+     ['cases','지원 사례',fmt(st?.cases||0),`연차·결과가 다 있는 것 ${st?.with_years||0}건`,(st?.with_years||0)>=50?'ok':'wait'],
+     ['strict','회사별 엄격도',st?Math.round(100*st.global)+'%':'—','연차 미달 → 탈락 비율(전체). 회사 → 유형 → 전체로 당겨 맞춤',(st?.with_years||0)>=50?'ok':'wait'],
+     ['cond','지원 조건 점수','반영 중','엄격할수록 연차 미달 점수가 0 에 가깝다','ok']]],
+   ['서류 통과율 — 점수를 실제 결과로 보정',[
+     ['out','지원 결과',`${outN}/${pr.min_n}`,`동의 회원 · 통과 ${pr.passed??'—'} · 탈락 ${pr.failed??'—'}`,outN>=pr.min_n?'ok':'lock'],
+     ['calib','보정 모델','잠김',`통과·탈락 각 ${pr.min_class}건 + 기본 통과율보다 잘 맞힐 때`,'lock'],
+     ['rate','예상 통과율','잠김','열리기 전엔 화면에 %를 안 보인다','lock']]]];
+  const stTxt={ok:'돌고 있음',wait:'모으는 중',lock:'잠김'};
+  return `<section class="card hero"><p class="big">${headline()}</p><div class="when">${S.running?'<span class="pill p-wait running"><i></i>회차 진행 중</span>':`다음 회차<b>${S.next?hhmm(S.next.at):'—'}</b>`}</div></section>
+   ${lanes.map(([title,st])=>`<section class="lane"><h3>${title}</h3><div class="flow">${st.map((s,i)=>`${i?'<span class="arrow" aria-hidden="true">→</span>':''}<button class="stage" data-stage="${s[0]}" aria-pressed="${stageSel===s[0]}">
+      <span class="pill p-${s[4]}"><i></i>${stTxt[s[4]]}</span><span class="n">${s[2]}</span><span class="l">${s[1]}</span><span class="d">${s[3]}</span></button>`).join('')}</div></section>`).join('')}
+   <section class="card detail">${stageDetail()}</section>`;
+}
+function stageDetail(){
+  const r=last(), st=S.strictness;
+  if(['train','judge','teacher','corpus','use'].includes(stageSel)){
+    const conf=r.confusion, per=r.per;
+    return `<h2>시험 결과</h2>${conf?`<p class="tiny muted">행 = 선생(LLM) 라벨과 사람 판정 ${r.eval_human||0}줄, 열 = ${r.teacher_gate?.paused?'실사용 모델':'후보'} 판정. 대각선이 맞힌 수예요.</p>
+     <table><tr><th>정답 \\ 판정</th>${KEYS.map(k=>`<th class="r">${NAMES[k]}</th>`).join('')}<th class="r">F1</th></tr>
+     ${KEYS.map((k,i)=>`<tr><th>${NAMES[k]}</th>${conf[i].map((v,j)=>`<td class="r"${i===j?' style="font-weight:800"':''}>${v}</td>`).join('')}<td class="r">${f1(per?.[k]?.f1)}</td></tr>`).join('')}</table>`
+     :`<p class="sub">시험 줄이 ${S.min_test}개 모이면(지금 ${r.test||0}개) 혼동표와 종류별 정확도가 나와요.</p>`}
+     <p class="tiny muted">교체 규칙: 시험 줄 ${S.min_test}개 이상 · 규칙보다 높고 기존 모델 대비 개선 폭의 95% 신뢰구간 하한이 0보다 클 때만.</p>`;
+  }
+  if(['posts','cases','strict','cond'].includes(stageSel)){
+    if(!st) return '<h2>회사별 경력 엄격도</h2><p class="sub">첫 사례 수집 전이에요.</p>';
+    const rows=Object.entries(st.table).filter(([k])=>k!=='*').sort((a,b)=>b[1].n-a[1].n||b[1].rate-a[1].rate).slice(0,20);
+    return `<h2>회사별 경력 엄격도</h2><p class="tiny muted">연차 미달 시 탈락 추정치예요. 회사 사례가 3건 미만이면 같은 유형 → 전체 순으로 봐요. 후기를 남긴 사람만 집계해 생존자 편향이 있어요.</p>
+     <table><tr><th>단위</th><th>이름</th><th class="r">사례</th><th>연차 미달 → 탈락</th></tr>${rows.map(([k,v])=>`<tr><td>${k.startsWith('c:')?'회사':'유형'}</td><td>${esc(k.slice(2))}</td><td class="r">${v.n}</td>
+     <td><span class="hbar"><i style="width:${Math.round(v.rate*120)}px"></i>${Math.round(v.rate*100)}%</span></td></tr>`).join('')||'<tr><td colspan="4">아직 사례가 없어요.</td></tr>'}</table>`;
+  }
+  const pr=S.passrate;
+  return `<h2>예상 서류 통과율이 열리는 조건</h2><p class="sub">선택 동의한 회원의 공고 지원 결과가 ${pr.min_n}건(통과·탈락 각 ${pr.min_class}건 이상) 쌓이고, 회사 단위 시험에서 "모두에게 같은 평균 통과율"보다 잘 맞힐 때만 %를 엽니다. 지금 통과 ${pr.passed??'—'} · 탈락 ${pr.failed??'—'} · 대기 ${pr.waiting??'—'}.</p>`;
+}
+
+/* ---------- D 원리·점수 ---------- */
+const PART={cond:'지원 조건',req:'필수 요건',pref:'우대 사항',quality:'근거 품질'};
+const PART_D={cond:'경력 햇수·학력 줄. 충족 1, 미달이면 1−(그 회사 경력 엄격도). 합격 사례가 없으면 "이에 준하는·또는" 문구가 있을 때 0.5, 없으면 0.',
+  req:'"확인 가능 요건"으로 분류된 자격요건 줄. 줄마다 근거 있음 1 · 낱말만 겹침 0.5 · 없음 0 을 주고 평균.',
+  pref:'"확인 가능 요건"으로 분류된 우대 줄. 계산은 필수와 같아요.',
+  quality:'근거가 있다고 본 줄 가운데, 낱말만 겹친 게 아니라 기술·햇수로 확인된 비율.'};
+const WCOL={cond:'#3c377a',req:'#5a53a8',pref:'#7d77c6',quality:'#9e98d8'};
+const ST={strong:'근거 있음 (1)',word:'낱말만 겹침 (0.5)',none:'없음 (0)'};
+let demo=[
+  {sec:'cond',text:'관련 경력 3년 이상',ok:false},
+  {sec:'req',text:'Python 기반 백엔드 개발 경험',type:'hard',st:'strong'},
+  {sec:'req',text:'Kubernetes 환경 운영 경험',type:'hard',st:'word'},
+  {sec:'req',text:'대용량 트래픽 처리 경험',type:'hard',st:'none'},
+  {sec:'req',text:'원활한 커뮤니케이션을 즐기는 분',type:'soft',st:'strong'},
+  {sec:'pref',text:'AWS 자격증 보유',type:'hard',st:'strong'},
+  {sec:'pref',text:'장애인·보훈 대상자 우대',type:'info',st:'none'}];
+let demoStrict=false, demoRes=null;
+
+function viewD(){
+  const r=last(), C=S.config, W=C.weights, wsum=Object.values(W).reduce((x,y)=>x+y,0);
+  const gate=[
+    [(r.test||0)>=S.min_test,`시험 줄 ${S.min_test}개 이상`,`지금 ${r.test||0}개`],
+    [r.f1_candidate!=null&&r.f1_candidate>r.f1_rule,'후보 모델이 예전 규칙보다 높음',r.f1_candidate!=null?`후보 ${f1(r.f1_candidate)} / 규칙 ${f1(r.f1_rule)}`:'아직 시험 전'],
+    [r.gain_ci?.[0]>0,'개선 폭의 95% 신뢰구간 하한이 0 초과',r.gain_ci?`짝지은 부트스트랩 1,000회 · ${r.gain_ci.map(f1).join(' ~ ')}`:'아직 시험 전']];
+  return `<div class="dgrid">
+  <section class="card"><h2>한 회차에서 일어나는 일 (${S.next?.every_min||30}분마다)</h2>
+   <p class="tiny muted" style="margin:0">목표: 공고의 자격요건·우대 줄을 <b>확인 가능 요건 · 면접에서 확인 · 요건 아님</b>으로 나누는 모델을 만들어, 서류 준비 점수에 어떤 줄을 넣을지 정해요.</p>
+   <ol class="steps">
+    <li><b>공고 줄 모으기</b><span>공고 파일의 자격요건·우대 칸을 줄 단위로 자르고 같은 문장은 하나로 합쳐요 → 지금 ${fmt(S.corpus)}줄.</span></li>
+    <li><b>선생이 정답 달기</b><span>아직 정답 없는 줄 ${C.batch}개(첫 회차 ${C.seed_first}개)를 골라 로컬 ${esc(S.health.teacher_model)}에게 물어요. 절반은 최근 공고, 절반은 모델이 가장 헷갈려하는 줄이에요. → <code>labels.jsonl</code></span></li>
+    <li><b>사람 판정으로 덮기</b><span>검수함(C)에서 고른 답은 고정 시험에 추가하고 선생 답보다 우선해요. → <code>human.jsonl</code></span></li>
+    <li><b>학습용·시험용 나누기</b><span>회사 이름으로 다섯 곳 중 한 곳꼴로 회사를 시험용으로 떼어 둬요(같은 회사 문구가 학습에 새면 점수가 부풀려져요). 지금 학습 ${fmt(r.train||0)} · 시험 ${fmt(r.test||0)}.</span></li>
+    <li><b>겨루기</b><span>시험 줄이 ${S.min_test}개를 넘으면 새로 학습한 후보 · 예전 규칙 · 지금 모델을 같은 시험 줄에서 macro-F1 로 채점해요.</span></li>
+    <li><b>교체하고 기록</b><span>아래 세 조건을 다 넘으면 모델을 바꿔요. 결과는 <code>rounds/시각.json</code>에 남고 이 화면이 그걸 읽어요. 같은 회차에 취업후기도 읽어 회사별 경력 엄격도를 고쳐요.</span></li>
+   </ol></section>
+
+  <section class="card"><h2>모델 점수(macro-F1) 읽는 법</h2>
+   <p class="sub" style="margin:6px 0 0">종류마다 두 가지를 재요. <b>정밀도</b> = 모델이 "이건 X"라고 한 줄 중 진짜 X인 비율, <b>재현율</b> = 진짜 X인 줄 중 모델이 찾아낸 비율. 둘의 조화평균이 그 종류의 F1 이고, 세 종류 F1 의 평균이 macro-F1 이에요.
+   줄 수가 적은 "면접에서 확인"도 1/3 무게라서, 흔한 종류만 잘 맞혀서는 점수가 안 올라요. 0.33 근처면 찍기 수준, 0.8 이상이면 쓸 만해요.</p>
+   ${r.per?`<div class="wrap"><table style="margin-top:10px"><tr><th>종류</th><th class="r">시험 줄</th><th class="r">정밀도</th><th class="r">재현율</th><th class="r">F1</th></tr>
+    ${KEYS.map(k=>{const p=r.per[k]||{};return `<tr><td>${NAMES[k]}</td><td class="r">${p.n??'—'}</td><td class="r">${f1(p.p)}</td><td class="r">${f1(p.r)}</td><td class="r"><b>${f1(p.f1)}</b></td></tr>`}).join('')}</table></div>`
+     :`<p class="tiny muted">시험 줄이 ${S.min_test}개 모이면 여기에 종류별 점수가 나와요(지금 ${r.test||0}개).</p>`}
+   <h3 style="margin-top:14px">모델 교체 조건 — 마지막 회차 기준</h3>
+   <ul class="gate">${gate.map(([ok,t,d])=>`<li><span class="pill p-${ok?'ok':'wait'}"><i></i>${ok?'통과':'아직'}</span><b>${t}</b><span class="muted">${d}</span></li>`).join('')}</ul></section>
+
+  <section class="card calc"><h2>서류 준비 점수(100점) 계산법</h2>
+   <p class="sub" style="margin:6px 0 0">공고의 줄마다 내 이력서에 근거가 있는지 보고 네 칸으로 나눠 더해요. 위 모델이 하는 일은 <b>어느 줄을 점수에 넣을지</b> 고르는 것 — "면접에서 확인"·"요건 아님" 줄은 빼요.
+   이 점수는 서류 통과율이 아니에요. 통과율은 실제 지원 결과로 보정돼야 열려요.</p>
+   <div class="weights" role="img" aria-label="배점">${Object.entries(W).map(([k,v])=>`<div style="flex:${v};background:${WCOL[k]}">${PART[k]} ${v}</div>`).join('')}</div>
+   <ul class="wdesc">${Object.keys(W).map(k=>`<li><b>${PART[k]} ${W[k]}점</b> — ${PART_D[k]}</li>`).join('')}</ul>
+   <p class="tiny muted">줄이 하나도 없는 칸은 분모에서 빼고 100점으로 다시 맞춰요(예: 우대 칸이 없는 공고는 ${wsum-W.pref}점 만점을 100으로 펼침).</p>
+   <h3 style="margin-top:16px">직접 넣어 보기</h3><p class="tiny muted" style="margin:2px 0 0">값을 바꾸면 서버의 실제 점수 코드(score.py)로 바로 다시 계산해요.</p>
+   <div class="wrap"><table style="margin-top:8px"><tr><th>칸</th><th>공고 줄</th><th>줄 종류</th><th>내 이력서</th></tr>
+    ${demo.map((d,i)=>`<tr class="${d.sec!=='cond'&&d.type!=='hard'?'off':''}"><td>${d.sec==='cond'?'지원 조건':d.sec==='req'?'자격요건':'우대사항'}</td><td class="t">${esc(d.text)}</td>
+     <td>${d.sec==='cond'?'<span class="muted">—</span>':`<select data-i="${i}" data-f="type" aria-label="줄 종류">${KEYS.map(k=>`<option value="${k}"${d.type===k?' selected':''}>${NAMES[k]}</option>`).join('')}</select>`}</td>
+     <td>${d.sec==='cond'?`<select data-i="${i}" data-f="ok" aria-label="충족 여부"><option value="1"${d.ok?' selected':''}>충족</option><option value=""${d.ok?'':' selected'}>미달</option></select>`
+       :`<select data-i="${i}" data-f="st" aria-label="근거"${d.type!=='hard'?' disabled':''}>${Object.entries(ST).map(([k,v])=>`<option value="${k}"${d.st===k?' selected':''}>${v}</option>`).join('')}</select>`}</td></tr>`).join('')}</table></div>
+   <label><input type="checkbox" id="demo-strict"${demoStrict?' checked':''}${S.strictness?'':' disabled'}> 합격 사례 엄격도 쓰기 (전체 ${S.strictness?Math.round(100*S.strictness.global)+'%':'없음'} — 연차 미달이면 1−엄격도)</label>
+   <div id="demo-res">${demoHtml()}</div></section></div>`;
+}
+function demoHtml(){
+  const x=demoRes; if(!x) return '<div class="result"><p class="formula">계산 중…</p></div>';
+  if(x.err) return `<div class="result"><p class="formula">${esc(x.err)}</p></div>`;
+  const P=x.parts, got=Object.values(P).reduce((s,v)=>s+v[0],0), avail=Object.values(P).reduce((s,v)=>s+v[1],0);
+  return `<div class="result"><div class="total">${x.score??'—'}<small> / 100</small></div>
+   <div class="parts">${Object.keys(S.config.weights).map(k=>P[k]?`<div class="part"><span>${PART[k]}</span><div class="bar"><span style="width:${100*P[k][0]/P[k][1]}%;background:${WCOL[k]}"></span></div><span class="r">${P[k][0]} / ${P[k][1]}</span></div>`
+     :`<div class="part muted"><span>${PART[k]}</span><span>줄이 없어 빠짐</span><span></span></div>`).join('')}</div>
+   <p class="formula">얻은 점수 ${got.toFixed(1)} ÷ 쓰인 배점 ${avail} × 100 = <b>${x.score??'—'}</b> · 점수에서 빠진 줄: 면접에서 확인 ${x.soft} · 요건 아님 ${x.info}</p></div>`;
+}
+async function calcDemo(){
+  const body={lines:demo,strict:demoStrict&&S.strictness?S.strictness.global:null};
+  try{const res=await fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    demoRes=res.ok?await res.json():{err:'계산하지 못했어요 ('+res.status+')'}}
+  catch(e){demoRes={err:'서버에 연결하지 못했어요'}}
+  const el=$('#demo-res'); if(el) el.innerHTML=demoHtml();
+}
+document.addEventListener('change',e=>{
+  const s=e.target;
+  if(s.id==='demo-strict'){demoStrict=s.checked;calcDemo();return}
+  if(!s.dataset.f) return;
+  const d=demo[+s.dataset.i]; d[s.dataset.f]=s.dataset.f==='ok'?!!s.value:s.value;
+  if(s.dataset.f==='type'){render()}
+  calcDemo();
+});
+
+/* ---------- C 검수함 ---------- */
+function modeBtns(){
+  return `<div class="choices" style="grid-template-columns:1fr;gap:4px"><button class="skip" data-qmode="eval" aria-pressed="${qmode==='eval'}">시험 줄 (답 가림)</button><button class="skip" data-qmode="diff" aria-pressed="${qmode==='diff'}">어긋난 줄</button><button class="skip" data-qmode="verdict" aria-pressed="${qmode==='verdict'}">서류 판정</button></div>`;
+}
+function undoSkip(){
+  return `<div class="choices" style="grid-template-columns:1fr 1fr"><button class="skip" data-undo${hist.length?'':' disabled'}>← 되돌리기 (Z)</button><button class="skip" data-skip>건너뛰기 (S) →</button></div>`;
+}
+function viewV(){
+  const q=queue[qi], done=(queue[0]?.done??0)+hist.length, need=queue[0]?.need??30;
+  return `<section class="grid review"><div class="card qcard">${q?`
+    <div class="qmeta"><span>${esc(q.company||'회사 모름')}</span><span>${esc(q.title||'')}</span>${q.roles?`<span>${esc(q.roles)}</span>`:''}</div>
+    <div class="vblock"><h3>이력서</h3>${esc(q.resume_summary)}</div>
+    <div class="vblock"><h3>공고 필수 요건 (앞부분)</h3>${esc(q.posting_summary||'—')}</div>
+    <div class="choices">${VKEYS.map((k,i)=>`<button class="choice" data-t="${k}"><b><i style="background:${VCOLOR[k]}"></i>${VNAMES[k]} <kbd>${i+1}</kbd></b><span>${VDESC[k]}</span></button>`).join('')}</div>
+    ${undoSkip()}`
+    :`<div class="done-msg"><div><h2>모든 쌍을 판정했어요</h2><p>건너뛴 쌍은 다시 불러오면 나와요.</p><button class="skip" data-reload>다시 불러오기</button></div></div>`}</div>
+   <aside class="card side"><h2>서류 판정</h2><div class="num">${done}<small class="muted" style="font-size:15px"> / ${need} 쌍</small></div>
+    <p>남은 카드 ${Math.max(0,queue.length-qi)}장</p>${modeBtns()}
+    <p>이력서 요약과 공고 요건만 보고 답해 주세요. AI 판정은 가려 두었어요. ${need}쌍이 모이면 AI 판정이 사람과 몇 % 맞는지 잴 수 있어요.</p>
+    <p class="tiny muted">단축키 1·2·3 · S 건너뛰기 · Z 되돌리기(다시 고르면 덮어써요)</p></aside></section>`;
+}
+function viewC(){
+  if(qmode==='verdict') return viewV();
+  const q=queue[qi];
+  return `<section class="grid review"><div class="card qcard">${q?`
+    <div class="qmeta"><span>${esc(q.company||'회사 모름')}</span><span>${q.section==='req'?'자격요건':'우대사항'}</span>${q.n>1?`<span>같은 문장 공고 ${q.n}개</span>`:''}${q.why?`<span class="pill p-wait"><i></i>${q.why}</span>`:''}</div>
+    <p class="qline">${esc(q.text)}</p>
+    ${q.teacher?`<div class="opinions"><span>선생(qwen3)<b>${NAMES[q.teacher]}</b></span><span>예전 규칙<b>${NAMES[q.rule]}</b></span>${q.model?`<span>모델<b>${NAMES[q.model]}</b></span>`:''}</div>`:''}
+    <div class="choices">${KEYS.map((k,i)=>`<button class="choice" data-t="${k}"><b><i style="background:${COLOR[k]}"></i>${NAMES[k]} <kbd>${i+1}</kbd></b><span>${DESC[k]}</span></button>`).join('')}</div>
+    ${undoSkip()}`
+    :`<div class="done-msg"><div><h2>볼 줄을 다 봤어요</h2><p>${qmode==='eval'?'사람 답이 없는 시험 줄을 모두 판정했어요(건너뛴 줄은 다시 불러오면 나와요).':'새 정답이 쌓이면(다음 회차) 다시 채워져요.'}</p><button class="skip" data-reload>다시 불러오기</button></div></div>`}</div>
+   <aside class="card side"><h2>오늘 검수</h2><div class="num">${S.human.today}<small class="muted" style="font-size:15px"> 줄</small></div>
+    <p>누적 ${S.human.total}줄 · 남은 카드 ${Math.max(0,queue.length-qi)}장${qmode==='eval'&&queue[0]?.left!=null?` · 사람 답이 없는 시험 줄 ${queue[0].left}줄`:''}</p>
+    ${modeBtns()}
+    <p>${qmode==='eval'?'모델 점수를 매기는 고정 시험 줄이에요. 선생 답을 가려 두었으니 보이는 대로 골라 주세요 — 이 줄이 쌓여야 점수가 실제 정확도가 돼요.':'선생과 규칙(또는 모델)의 판정이 어긋난 줄부터 보여 드려요.'} 고른 답은 다음 회차부터 선생 답보다 우선해요. 사람 답 200줄이 모이면 멈춘 학습이 다시 돌아요.</p>
+    <p class="tiny muted">단축키 1·2·3 · S 건너뛰기 · Z 되돌리기(다시 고르면 덮어써요)</p></aside></section>`;
+}
+async function loadQueue(){const url=qmode==='verdict'?'/api/verdict':qmode==='eval'?'/api/samples?eval=1':'/api/samples';
+  try{queue=await (await fetch(url,{cache:'no-store'})).json();qi=0}catch(e){queue=[]}hist=[]}
+// 시험 줄은 20장씩 온다 — 다 보면 다음 20장을 바로 잇는다(사람 답이 있는 줄은 서버가 뺀다). 되돌리기 기록은 새 묶음에도 남긴다.
+async function advance(){qi++; if(qmode==='eval'&&qi>=queue.length&&queue.length){const h=hist; await loadQueue(); hist=h} render()}
+function undo(){const c=hist.pop(); if(!c) return; queue.splice(qi,0,c); if(qmode!=='verdict'){S.human.today=Math.max(0,S.human.today-1); S.human.total=Math.max(0,S.human.total-1)} toast('되돌렸어요 — 다시 고르면 앞 답을 덮어요'); render()}
+async function answer(t){
+  const q=queue[qi]; if(!q) return;
+  if(qmode==='verdict'){
+    const r=await fetch('/api/verdict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:q.key,band:t})}).catch(()=>null);
+    if(r&&r.ok){hist.push(q);toast(`"${VNAMES[t]}"로 저장`);qi++;render()} else toast('저장하지 못했어요');
+    return;
+  }
+  const res=await fetch('/api/label',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({h:q.h,t})}).catch(()=>null);
+  if(res&&res.ok){S.human.today++;S.human.total++;hist.push(q);toast(`"${NAMES[t]}"로 저장 — 다음 회차부터 반영`);await advance()}
+  else toast('저장하지 못했어요');
+}
+
+/* ---------- 공통 ---------- */
+function render(){
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  $('#app').innerHTML = view==='a'?viewA():view==='b'?viewB():view==='d'?viewD():viewC();
+  if(view==='a') bindTips();
+  if(view==='d'&&!demoRes) calcDemo();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.v||b.dataset.go){view=b.dataset.v||b.dataset.go;try{localStorage.setItem('acl-view',view)}catch(err){} if(view==='c'&&!queue.length) await loadQueue(); render()}
+  else if(b.dataset.stage){stageSel=b.dataset.stage;render()}
+  else if(b.dataset.t) answer(b.dataset.t);
+  else if(b.hasAttribute('data-skip')) advance();
+  else if(b.hasAttribute('data-undo')) undo();
+  else if(b.hasAttribute('data-reload')){await loadQueue();render()}
+  else if(b.dataset.qmode){qmode=b.dataset.qmode;await loadQueue();render()}
+});
+document.addEventListener('keydown',e=>{
+  if(view!=='c'||e.target.closest('input,textarea')) return;
+  if(['1','2','3'].includes(e.key)) answer((qmode==='verdict'?VKEYS:KEYS)[+e.key-1]);
+  else if(e.key==='s'||e.key==='S') advance();
+  else if(e.key==='z'||e.key==='Z') undo();
+});
+(async()=>{await load(); if(view==='c'){await loadQueue();render()} setInterval(()=>{if(view==='a'||view==='b')load();else fetch('/api/state').then(r=>r.json()).then(s=>{S=s;renderPill()})},30000)})();
+</script>
+</body>
+</html>

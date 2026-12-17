@@ -1,0 +1,71 @@
+{
+  "version": "a1",
+  "created_at": "2026-12-09",
+  "model": "qwen3:14b",
+  "model_digest": "bdbd181c33f2",
+  "signals": {
+    "comma_sentence_pct": {
+      "threshold": 40.0,
+      "direction": "ge",
+      "use": true,
+      "auroc": 0.8241,
+      "balanced_accuracy": 0.7431,
+      "train_balanced_accuracy": 0.7989
+    },
+    "clause_comma_pct": {
+      "threshold": 37.5,
+      "direction": "ge",
+      "use": true,
+      "auroc": 0.6194,
+      "balanced_accuracy": 0.5883,
+      "train_balanced_accuracy": 0.6336
+    },
+    "connective_comma_pct": {
+      "threshold": 10.0,
+      "direction": "ge",
+      "use": true,
+      "auroc": 0.7492,
+      "balanced_accuracy": 0.7528,
+      "train_balanced_accuracy": 0.7836
+    },
+    "nominal_stack_pct": {
+      "threshold": 10.0,
+      "direction": "ge",
+      "use": false,
+      "auroc": 0.5117,
+      "balanced_accuracy": 0.5118,
+      "train_balanced_accuracy": 0.5299
+    },
+    "phrase_pct": {
+      "threshold": 20.0,
+      "direction": "ge",
+      "use": false,
+      "auroc": 0.5299,
+      "balanced_accuracy": 0.5854,
+      "train_balanced_accuracy": 0.6375
+    },
+    "sentence_len_cv": {
+      "threshold": 0.322,
+      "direction": "le",
+      "use": true,
+      "auroc": 0.9659,
+      "balanced_accuracy": 0.9105,
+      "train_balanced_accuracy": 0.9732
+    }
+  },
+  "level": {
+    "mid_at": 3,
+    "high_at": 3,
+    "balanced_accuracy": 0.8687,
+    "auroc": 0.9356,
+    "test_balanced_accuracy": 0.8832
+  },
+  "dataset": {
+    "n_docs": 326,
+    "n_ai": 205,
+    "n_human": 121,
+    "n_train": 109,
+    "n_test": 217,
+    "n_groups": 20
+  }
+}

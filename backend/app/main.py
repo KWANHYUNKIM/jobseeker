@@ -34,10 +34,14 @@ from app.features.posts.router import router as posts_router
 from app.features.search.router import router as search_router
 from app.features.home.router import router as home_router
 from app.features.similar.router import router as similar_router
+from app.features.resume_review import router as resume_review   # 내 이력서 본문·AI 점검(026) — /api/account 아래
+from app.features.resume_fit import router as resume_fit         # 이력서로 맞는 회사 카드·권유(028) — /api/account/fit/*
+from app.features.resume_gap import router as resume_gap         # 빈칸 화면 — 공고 줄·배울 것·프로젝트·표시(029) — /api/account/gap/*
 
 ROUTERS = [health_router, jobs_router, search_router, similar_router, companies_router,
            posts_router, freelance_router, hardware_router, docs_router, home_router, careers_router,
-           company_facts_router, account.router, integrations.router, messages.router]
+           company_facts_router, account.router, integrations.router, messages.router,
+           resume_review.router, resume_fit.router, resume_gap.router]
 
 
 def create_app() -> FastAPI:
@@ -56,6 +60,7 @@ def create_app() -> FastAPI:
     exceptions.install(app)
     account.install(app)        # 401/403/429 + /api/account/* CSRF·no-store 미들웨어 — 회원 기능만 쓴다
     integrations.install(app)   # 키가 없는 연동을 열면 503
+    resume_review.install(app)  # 이력서 경로의 형식 오류(422)가 입력을 되돌려 보내지 않게
     for r in ROUTERS:
         app.include_router(r)
 

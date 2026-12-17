@@ -611,9 +611,15 @@ def remove_resume(uid: int, rid: int) -> None:
         raise NotFound("이력서를 찾을 수 없습니다")
 
 
+def owned_resume(uid: int, rid: int) -> None:
+    """내 이력서인지 — 남의 id 는 없는 id 와 같은 답(404). 다른 기능(resume_review)이 쓰는 공개 이름."""
+    if not repo.resume_owned(uid, rid):
+        raise NotFound("이력서를 찾을 수 없습니다")
+
+
 def _check_resume(uid: int, rid: int | None) -> None:
     if rid is not None and not repo.resume_owned(uid, rid):
-        raise NotFound("이력서를 찾을 수 없습니다")   # 남의 id 는 없는 id 와 같은 답
+        raise NotFound("이력서를 찾을 수 없습니다")   # 남의 id 는 없는 id 와 같은 답(owned_resume 과 같다)
 
 
 # ── 지원 기록 ─────────────────────────────────────────────

@@ -473,3 +473,102 @@ def _roster() -> dict:
                  for o, xs in sorted(orgs.items(), key=lambda kv: -total(kv[1]))[:60]],
         "schools": _top(cnt(people, "school"), 20),
     }
+
+
+# ── 합격·지원 스펙(독취사, 039) — 공고별 검사의 '이 회사·직무 합격자 스펙' ─────────────────────
+
+PEER_MIN_N = 5                       # 이보다 적으면 그 범위는 내지 않는다(사람 몇 명의 스펙이 그대로 드러나지 않게)
+PEER_COMPANY_MIN_N = 10              # 회사 범위는 더 높게 — 한 회사의 몇 명이면 사람을 짐작할 수 있다
+PASSED = ("서류", "필기", "합격")      # 서류 이상 붙은 글만 — 서류탈락·평가요청은 '붙은 사람' 이 아니다
+# 학점은 학점·평점·GPA 낱말 바로 뒤의 숫자만 — 'Spring Boot 2.7'·'Python 3.10'·'2019.03' 을 학점으로 읽었다(2026-12-17 검토)
+_MY_GPA = re.compile(r"(?:학점|평점|GPA)\s*[:：]?\s*(\d\.\d{1,2})(?!\d)\s*(?:/\s*(4\.[035]|4)(?![\d.])|\(\s*(4\.[035]|4)\s*만점\s*\))?", re.I)
+# 토익(스피킹 아님) 뒤에 날짜가 끼어도('토익 2023.05 870점') 세 자리 점수만 — 연도 네 자리는 점수가 아니다
+_MY_TOEIC = re.compile(r"(?:토익|TOEIC)(?!\s*(?:스피킹|speaking|S&W))\s*[:：]?\s*(?:\d{4}[.\-/]\d{1,2}\.?\s*)?(?<!\d)(\d{3})(?![\d.])", re.I)
+_NOT_YET = re.compile(r"^\s*\(?\s*(?:필기(?!\s*[·,/및]?\s*실기)|준비|예정|응시|공부|취득\s*예정)")   # '필기·실기 합격'은 가진 것
+
+
+def _spec_rows() -> list[dict]:
+    return cached(("careers", "specs"), repository.specs)
+
+
+def _q(xs: list[float]) -> dict | None:
+    """사분위(25·50·75%) — 표본이 PEER_MIN_N 보다 적으면 None."""
+    if len(xs) < PEER_MIN_N:
+        return None
+    s = sorted(xs)
+    at = lambda p: s[min(len(s) - 1, int(p * (len(s) - 1) + 0.5))]  # noqa: E731
+    return {"p25": at(0.25), "p50": at(0.5), "p75": at(0.75), "n": len(s)}
+
+
+def _above(xs: list[float], mine: float | None) -> int | None:
+    """내 값이 붙은 사람들 사이 어디쯤인가(%) — 같은 값은 반만 센다(동점이 많으면 낮게 읽히지 않게)."""
+    if mine is None or len(xs) < PEER_MIN_N:
+        return None
+    return round(100 * (sum(x < mine for x in xs) + 0.5 * sum(x == mine for x in xs)) / len(xs))
+
+
+def my_spec(edu: str, text: str) -> dict:
+    """이력서에서 학점(학력 칸에서, 낱말 바로 뒤)·토익·자격증만 줍는다. 못 믿을 값이면 비운다. 글은 응답·로그에 싣지 않는다."""
+    m = _MY_GPA.search(edu or "")
+    scale = (m.group(2) or m.group(3)) if m else None
+    gpa = _gpa(f"{m.group(1)}/{scale}" if scale else m.group(1)) if m else None
+    t = _MY_TOEIC.search(text or "")
+    toeic = int(t.group(1)) if t and 100 <= int(t.group(1)) <= 990 else None
+    return {"gpa": gpa, "toeic": toeic, "certs": _my_certs(text or "")}
+
+
+def _my_certs(text: str) -> set[str]:
+    """이력서에 있는 자격증(같은 별칭 규칙) — '필기 합격'·'준비 중'·'예정' 이 바로 뒤에 붙은 것은 아직 없는 것으로 본다."""
+    have = set()
+    for rx, name in _CERT_ALIAS:
+        for m in re.finditer(rx, text):
+            if not _NOT_YET.match(text[m.end():m.end() + 12]):
+                have.add(name)
+                break
+    return have
+
+
+_ALIAS_NAMES = {n for _, n in _CERT_ALIAS}
+
+
+def _has_cert(name: str, have: set[str], text: str) -> bool:
+    """붙은 사람들이 가진 자격증이 내 이력서에도 있나 — 별칭 규칙에 있으면 그 판정, 없으면 이름 그대로(띄어쓰기·대소문자 무시)."""
+    if name in have:
+        return True
+    if name in _ALIAS_NAMES:
+        return False
+    rx = r"\s*".join(map(re.escape, name.replace(" ", "")))
+    return any(not _NOT_YET.match(text[m.end():m.end() + 12]) for m in re.finditer(rx, text, re.I))
+
+
+def peers(names: list[str], keys: list[str], family: str, hire: str, mine: dict | None, text: str = "") -> dict | None:
+    """공고와 같은 직무군·채용 형태에 서류 이상 붙은 사람들의 스펙 분포 — 이 회사가 PEER_COMPANY_MIN_N 이상이면 이 회사만,
+    아니면 직무군·채용 형태 전체. 직무군·채용 형태가 다른 사람과는 섞지 않는다(경력 공고에 신입 분포를 대지 않는다)."""
+    keyset, nameset = {k for k in keys if k}, {n for n in names if n}
+    same = [r for r in _spec_rows() if r.get("stage") in PASSED and r.get("job_family") == family and r.get("hire_type") == hire]
+    at_co = [r for r in same if r.get("company_key") in keyset or r.get("company") in nameset]
+    if len(at_co) >= PEER_COMPANY_MIN_N:
+        kind, got = "company", at_co
+    elif len(same) >= PEER_MIN_N:
+        kind, got = "family_hire", same
+    else:
+        return None
+    gpas = [r["gpa"] for r in got if r.get("gpa")]
+    toeics = [float(r["toeic"]) for r in got if r.get("toeic")]
+    certs = Counter(_cert(c) for r in got for c in (r.get("certs") or []) if c)
+    known_intern = [r["intern"] for r in got if r.get("intern") is not None]
+    years = sorted(r["year"] for r in got if r.get("year"))
+    mine = mine or {}
+    have = mine.get("certs") or set()
+    return {
+        "scope": kind, "label": f"{names[0]} · {family} · {hire}" if kind == "company" and names else f"{family} · {hire}",
+        "n": len(got), "min_n": PEER_MIN_N,
+        "years": [years[len(years) // 4], years[(3 * len(years)) // 4]] if len(years) >= PEER_MIN_N else None,
+        "stages": _top(Counter(r["stage"] for r in got), 3),
+        "gpa": _q(gpas), "toeic": _q(toeics),
+        "certs": [[c, v, round(100 * v / len(got))] for c, v in certs.most_common(6) if v >= 2],
+        "intern": round(100 * sum(known_intern) / len(known_intern)) if len(known_intern) >= PEER_MIN_N else None,
+        "mine": {"gpa": mine.get("gpa"), "gpa_above": _above(gpas, mine.get("gpa")),
+                 "toeic": mine.get("toeic"), "toeic_above": _above(toeics, mine.get("toeic")),
+                 "certs": [c for c, _ in certs.most_common(6) if c and _has_cert(c, have, text)]},
+    }

@@ -90,6 +90,41 @@ class Settings:
     auth_google_client_id: str = field(default_factory=lambda: _str("AUTH_GOOGLE_CLIENT_ID"))
     auth_google_client_secret: str = field(default_factory=lambda: _str("AUTH_GOOGLE_CLIENT_SECRET"))
 
+    # ── 내 이력서·AI 점검(features/resume_review, 026) ─────────────────────────
+    # off(기본) 면 점검 요청이 503 not_ready. ollama 말고 다른 값은 구현돼 있지 않다(바깥 모델 없음).
+    review_provider: str = field(default_factory=lambda: _str("REVIEW_PROVIDER", "off").lower())
+    # 이 기능을 쓸 수 있는 app_user.id 목록. **비어 있으면 모두에게 꺼짐**(새 경로 전부 404). 와일드카드 없음.
+    review_allowed_user_ids: tuple[str, ...] = field(default_factory=lambda: _csv("REVIEW_ALLOWED_USER_IDS"))
+    # 지표에서 빼는 운영·테스트 계정.
+    review_internal_user_ids: tuple[str, ...] = field(default_factory=lambda: _csv("REVIEW_INTERNAL_USER_IDS"))
+    # 본문 해시(HMAC-SHA256)의 키 — 환경변수로만, 32바이트 이상. 저장소·var/ 에 두지 않는다.
+    review_hmac_key: str = field(default_factory=lambda: _str("REVIEW_HMAC_KEY"))
+    review_model: str = field(default_factory=lambda: _str("REVIEW_MODEL", "qwen3:14b"))
+    # full = 고쳐 쓴 문장까지 / narrowed = 코드 점검 + 질문만(정답셋 관문을 못 넘으면 이쪽).
+    review_mode: str = field(default_factory=lambda: _str("REVIEW_MODE", "narrowed").lower())
+    review_timeout_s: int = field(default_factory=lambda: _int("REVIEW_TIMEOUT_S", "600"))        # 점검 한 건 전체
+    review_call_timeout_s: int = field(default_factory=lambda: _int("REVIEW_CALL_TIMEOUT_S", "150"))
+    review_lease_s: int = field(default_factory=lambda: _int("REVIEW_LEASE_S", "660"))
+    review_max_attempts: int = field(default_factory=lambda: _int("REVIEW_MAX_ATTEMPTS", "2"))
+    review_daily_limit: int = field(default_factory=lambda: _int("REVIEW_DAILY_LIMIT", "3"))      # 24시간에
+    review_body_max: int = field(default_factory=lambda: _int("REVIEW_BODY_MAX", "20000"))        # 다섯 칸의 합
+    review_body_min: int = field(default_factory=lambda: _int("REVIEW_BODY_MIN", "300"))          # 점검 최소
+    review_contact_max: int = field(default_factory=lambda: _int("REVIEW_CONTACT_MAX", "1000"))
+    review_versions_max: int = field(default_factory=lambda: _int("REVIEW_VERSIONS_MAX", "20"))   # 이력서 하나에
+    review_items_max: int = field(default_factory=lambda: _int("REVIEW_ITEMS_MAX", "12"))         # 보여 줄 지적
+    review_chunk_chars: int = field(default_factory=lambda: _int("REVIEW_CHUNK_CHARS", "3000"))
+    review_max_calls: int = field(default_factory=lambda: _int("REVIEW_MAX_CALLS", "8"))
+    review_num_ctx: int = field(default_factory=lambda: _int("REVIEW_NUM_CTX", "8192"))
+    review_num_predict: int = field(default_factory=lambda: _int("REVIEW_NUM_PREDICT", "1500"))
+
+    @property
+    def review_allowed_ids(self) -> frozenset[int]:
+        return frozenset(int(x) for x in self.review_allowed_user_ids if x.isdigit())
+
+    @property
+    def review_key_ok(self) -> bool:
+        return len(self.review_hmac_key.encode("utf-8")) >= 32
+
     @property
     def auth_cookie_secure(self) -> bool:
         raw = self.auth_cookie_secure_raw.lower()
