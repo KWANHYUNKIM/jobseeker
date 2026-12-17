@@ -41,15 +41,16 @@ def load(split: str | None, ids: set[str] | None, limit: int | None) -> list[dic
     return cases[:limit] if limit else cases
 
 
-def run(cases: list[dict], client, conn=None) -> dict:               # noqa: ANN001
-    """conn 이 있으면 워커처럼 예시 문장을 찾아 붙인다."""
+def run(cases: list[dict], client, conn=None, *, select: str = "top", with_answers: bool = False) -> dict:  # noqa: ANN001
+    """conn 이 있으면 워커처럼 예시 문장을 찾아 붙인다(select·with_answers 는 고르는 법 비교 실험)."""
     resumes: dict[str, dict] = {}
     rows = []
     for c in cases:
         if c["resume"] not in resumes:
             resumes[c["resume"]] = json.loads((GOLD / f"{c['resume']}.json").read_text("utf-8"))
         resume = resumes[c["resume"]]
-        shown = exemplars.find(conn, c["quote"], c["rubric_id"], resume["role_group"]) if conn else []
+        shown = exemplars.find(conn, c["quote"], c["rubric_id"], resume["role_group"], select=select,
+                               answers=[q["a"] for q in c["qa"]] if with_answers else None) if conn else []
         out = worker.compose(c["quote"], c["qa"], resume["sections"], client,
                              timeout=config.settings.review_call_timeout_s, examples=[e["text"] for e in shown])
         rows.append({**c, **out, "examples": [e["text"] for e in shown]})
@@ -80,8 +81,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ids")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--no-rag", action="store_true")
+    ap.add_argument("--think", action="store_true", help="Qwen3 생각 모드(비교 실험용)")
+    ap.add_argument("--select", choices=["top", "mmr"], default="top", help="예시 고르는 법(비교 실험용)")
+    ap.add_argument("--with-answers", action="store_true", help="예시 검색어에 회원 답을 더한다(비교 실험용)")
     args = ap.parse_args(argv)
     client = worker.make_client()
+    if args.think:
+        client = llm.Ollama(client.base_url, client.model, timeout=client.timeout, num_ctx=client.num_ctx,
+                            num_predict=max(client.num_predict, 4096), think=True)
     digest = client.digest()
     if not digest:
         print("로컬 모델이 없다 — 끝낸다", file=sys.stderr)
@@ -94,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         except psycopg.Error as e:
             print(f"DB 없음({type(e).__name__}) — 예시 없이 돈다", file=sys.stderr)
     try:
-        result = run(cases, client, conn)
+        result = run(cases, client, conn, select=args.select, with_answers=args.with_answers)
     except llm.ModelDown:
         print("도는 중에 모델이 꺼졌다", file=sys.stderr)
         return 2
@@ -103,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             conn.close()
     m = result["metrics"]
     RUNS.mkdir(parents=True, exist_ok=True)
-    path = RUNS / f"{dt.datetime.now():%Y%m%d-%H%M%S}-{args.split or 'all'}{'-norag' if args.no_rag else ''}.json"
+    path = RUNS / f"{dt.datetime.now():%Y%m%d-%H%M%S}-{args.split or 'all'}{'-norag' if args.no_rag else ''}{'-think' if args.think else ''}{'-mmr' if args.select == 'mmr' else ''}{'-qa' if args.with_answers else ''}.json"
     path.write_text(json.dumps({"model": config.settings.review_model, "digest": digest,
                                 "prompt_ver": worker.prompts.COMPOSE_VER, **result}, ensure_ascii=False, indent=1), "utf-8")
     print(json.dumps(m, ensure_ascii=False, indent=1))

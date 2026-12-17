@@ -369,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 if time.monotonic() - last_inbox >= exemplars.INBOX_EVERY_S:   # 예시 문장 모음 폴더
                     last_inbox = time.monotonic()
-                    for r in exemplars.ingest_inbox(conn):
+                    for r in exemplars.ingest_inbox(conn, client if client.digest() else None):
                         print(f"[review-worker] inbox {json.dumps(r, ensure_ascii=False)}", flush=True)
                 did = tick(conn, client)
             except KeyboardInterrupt:

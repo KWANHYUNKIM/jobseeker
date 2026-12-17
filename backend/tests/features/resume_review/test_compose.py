@@ -29,6 +29,9 @@ def check(sentence: str, answers=("820ms", "190ms")):
     ("- 주문 조회 API 의 응답 시간을 820ms 에서 190ms 로 크게 줄였습니다.", "c6_puff"),
     ("- 주문 조회 API 를 820ms 에서 190ms 로 줄여 서류 통과에 도움이 됐습니다.", "c4_wording"),
     ("- 주문 조회 API 의 응답 시간을 820ms 에서 190ms 로 성공적으로 줄였습니다.", "c6_puff"),
+    ("- 여러 부서와 협업해 주문 조회 API 를 820ms 에서 190ms 로 줄였습니다.", "c6_puff"),   # 생각 모드 실험에서 새어 나왔다
+    ("- 820ms 에서 190ms 로 줄이는 데 책임을 다했습니다.", "c6_puff"),             # RAG 실험에서 새어 나왔다
+    ("- 주문 조회 API 의 응답 시간을 820ms 에서 190ms 로 단축시켰습니다.", "c6_puff"),        # 사동형 — 답에 없는 공
     (QUOTE, "c5_same"),
     ("- 주문 조회 API 를 820ms 에서\n190ms 로 줄였습니다.", "c5_shape"),
     ("", "c5_empty"),
@@ -39,6 +42,17 @@ def test_validate_compose(sentence, expect):
     assert (out is None) == (expect is not None)
     if out:
         assert out.startswith("- ")
+
+
+def test_bullet_follows_the_quote():
+    plain = "주문 조회 API 의 응답 시간을 크게 개선했습니다."
+    out, why = checks.validate_compose("- 주문 조회 API 의 응답 시간을 820ms 에서 190ms 로 줄였습니다.", quote=plain,
+                                       answers=["820ms", "190ms"], facts=FACTS)
+    assert why is None and out.startswith("주문")                         # 원문에 없는 글머리표는 뗀다
+    assert checks.validate_compose("- 만족도가 65%에서 89%로 상승시켰습니다.", quote=QUOTE, answers=["만족도를 65%에서 89%로 상승시켰습니다"],
+                                   facts=FACTS)[1] is None                # 답이 그렇게 말했으면 그대로 둔다
+    assert checks.validate_compose("- 주문 조회 API 응답 시간을 820ms에서 190ms로 2023년 3월부터 개선했습니다.", quote=QUOTE,
+                                   answers=["820ms", "190ms", "2023년 3월부터"], facts=FACTS)[1] == "c9_grammar"   # '로' 뒤 서술어 빠짐
 
 
 def test_answer_facts_count_as_known_but_resume_text_still_rules():
@@ -133,6 +147,8 @@ def test_thin_answers_are_asked_again_without_calling_the_model():
     assert not checks.thin_answers(["Kafka 소비자의 재처리 로직을 맡아 협업"])            # 기술 이름이 있다
     assert not checks.thin_answers(["매주 2회 리뷰를 주도"])                             # 숫자가 있다
     assert not checks.thin_answers(["프론트엔드 담당으로 이미지 지연 로딩, 코드 분할을 진행"])   # 낱말 하나 + 한 일
+    assert checks.thin_answers(["숫자는 없고 그냥 좋아졌어요"])                         # 사실이 없다고 말했다
+    assert not checks.thin_answers(["숫자는 없고 Kafka 로 재처리를 붙였어요"])          # 기술 이름은 재료다
     fake = ComposeLLM("- 무엇이든")
     out = worker.compose(QUOTE, [{"q": QUESTIONS[0], "a": "팀원과 협업하며 일정을 관리했어요"}], SECTIONS, fake, timeout=10)
     assert out["drop_reason"] == "c8_thin" and out["sentence"] is None and fake.calls == []
@@ -309,6 +325,23 @@ def test_exemplars_are_loaded_once_and_found_by_rubric_meaning_and_role(exemplar
     ("또한, 결제 모듈의 응답 시간을 1.2초에서 180ms로 줄였습니다.", None),               # AI 말투
     ("문의는 hong@example.test 로 주시면 응답 시간 1.2초를 줄였습니다.", None),          # 연락처
     ("열심히 공부하며 많은 경험을 쌓았습니다.", None),                                  # 꼴이 안 보인다
+    ("CI 파이프라인을 GitHub Actions로 옮겨 빌드 실패율을 12%에서 3%로 낮췄습니다.", "R-METRIC-01"),
+    ("사용자 1,200명이 쓰는 사내 메신저를 운영했습니다.", "R-METRIC-01"),          # 규모
+    ("월 3회 장애 회고를 진행했습니다.", None),
+    ("팀장으로서 6명의 일정을 담당했습니다.", "R-ROLE-01"),
+    ("결제 모듈 리팩터링을 담당했습니다.", "R-ROLE-01"),
+    ("2023년 3월 입사하여 백엔드 개발을 담당했습니다.", None),                   # 입사 줄
+    ("고객 문의 대응 업무를 맡았습니다.", None),                                # 무엇을 만들었는지 없다
+    ("Java 17을 사용합니다.", None),
+    ("AWS 비용을 월 400만 원에서 250만 원으로 절감했습니다.", "R-METRIC-01"),
+    ("기존 웹서비스 랜딩페이지 LightHouse 점수를 2배 개선", "R-METRIC-01"),        # 개조식 끝맺음
+    # 후기·블로그 문체 — 꼴이 보여도 이력서 문장이 아니다
+    ("이를 해결하고자 인덱스를 설계해 요청 처리 시간을 3초에서 1초로 줄였다.", None),
+    ("저는 LG UPlus 의 LTE, 5G 서비스의 유지보수를 담당하고 있습니다.", None),
+    ("2025년에는 혼자 할 수 있는 프로젝트를 하려고 한다.", None),
+    ("알바생 1명이 손님 100명을 처리할 수 있다.", None),
+    ("| - SNS 콘텐츠를 직접 기획, 제작해 본 경험이 있는 분 |", None),
+    ("Java를 주언어로 Spring 기반 프로젝트를 진행했다고 작성했다.", None),
 ])
 def test_inbox_sentence_is_tagged_with_the_shape_it_shows(sentence, expect):
     from app.features.resume_review import exemplars
@@ -319,6 +352,9 @@ def test_inbox_text_is_split_into_sentences_without_bullets_or_headings():
     from app.features.resume_review import exemplars
     text = "## 경력\n- 정산 배치를 맡아 개발했습니다. 실행 시간을 40분에서 6분으로 줄였습니다.\n1) 짧은 줄\n"
     assert exemplars.sentences(text) == ["정산 배치를 맡아 개발했습니다.", "실행 시간을 40분에서 6분으로 줄였습니다."]
+    assert exemplars.sentences("항목: 웹 이탈률 38%→24% 감소\n>>- MVP 서비스 전환율 8% 달성\n(중략) 배치 시간을 40분에서 6분으로 줄였습니다.") == [
+        "웹 이탈률 38%→24% 감소", "MVP 서비스 전환율 8% 달성", "배치 시간을 40분에서 6분으로 줄였습니다."]       # 후기의 꼬리표
+    assert exemplars.sentences("가" * 121) == []                                                    # 이야기체 긴 문장
 
 
 @pytest.mark.db
@@ -341,3 +377,38 @@ def test_inbox_files_are_loaded_with_folder_role_and_moved_out(exemplar_rows, wc
         assert ex.ingest_inbox(wconn) == []                                  # 읽은 파일은 다시 읽지 않는다
     finally:
         sql("DELETE FROM app_review_exemplar WHERE source = 'inbox' AND source_ref LIKE %s", ("%pytest-%",))
+
+
+class ScreenLLM:
+    """검수 자리의 가짜 모델 — 글에 든 낱말로 정해 둔 판정을 준다(깨진 답도 하나)."""
+
+    def __init__(self):
+        self.calls = []
+
+    def chat(self, system, user, schema, timeout=None):                # noqa: ANN001, ANN201
+        text = json.loads(user)["text"]
+        self.calls.append(text)
+        if "깨짐" in text:
+            raise llm.BadOutput("content")
+        keep = "면접" not in text
+        return llm.Reply([{"keep": keep, "kind": "stack" if "Kafka" in text else "metric"}], 10, 5, 1)
+
+
+def test_screen_keeps_only_model_approved_rows_and_takes_its_kind():
+    from app.features.resume_review import exemplars
+    rows = [{"text": "Kafka 로 정산 이벤트 소비자를 맡아 구현했습니다.", "rubric_id": "R-ROLE-01"},
+            {"text": "면접관 3분 앞에서 30분 동안 발표를 담당했습니다.", "rubric_id": "R-ROLE-01"},
+            {"text": "깨짐 배치 시간을 40분에서 6분으로 줄였습니다.", "rubric_id": "R-METRIC-01"}]
+    fake = ScreenLLM()
+    got = exemplars.screen(rows, fake)
+    assert [r["rubric_id"] for r in got] == ["R-STACK-01"] and len(fake.calls) == 3    # 꼴은 모델 판정, 깨진 답은 버림
+
+
+def test_mmr_skips_a_near_duplicate_for_a_different_example():
+    from app.features.resume_review import exemplars
+    q = [1.0, 0.0, 0.0]
+    a = {"id": 1, "vec": [0.99, 0.141, 0.0]}
+    a_twin = {"id": 2, "vec": [0.99, 0.141, 0.0]}                       # a 와 같은 문장 꼴
+    b = {"id": 3, "vec": [0.8, 0.0, 0.6]}
+    assert [c["id"] for c in exemplars.mmr(q, [a, a_twin, b], 2)] == [1, 3]
+    assert [c["id"] for c in exemplars.mmr(q, [a, {"id": 4, "vec": None}], 2)] == [1, 4]   # 벡터 없는 후보는 뒤에 채운다

@@ -50,17 +50,19 @@ def digest(base_url: str, model: str, timeout: float = 3.0) -> str | None:
 class Ollama:
     """`chat(system, user, schema)` 하나만 있는 얇은 클라이언트. 테스트는 같은 모양의 가짜를 끼운다."""
 
-    def __init__(self, base_url: str, model: str, *, timeout: float, num_ctx: int, num_predict: int):
+    def __init__(self, base_url: str, model: str, *, timeout: float, num_ctx: int, num_predict: int, think: bool = False):
         self.base_url, self.model = base_url.rstrip("/"), model
-        self.timeout, self.num_ctx, self.num_predict = timeout, num_ctx, num_predict
+        self.timeout, self.num_ctx, self.num_predict, self.think = timeout, num_ctx, num_predict, think
 
     def digest(self) -> str | None:
         return digest(self.base_url, self.model)
 
     def chat(self, system: str, user: str, schema: dict, timeout: float | None = None) -> Reply:
         import time
-        body = {"model": self.model, "stream": False, "think": False, "format": schema,
-                "options": {"temperature": 0, "num_ctx": self.num_ctx, "num_predict": self.num_predict},
+        # 생각 모드는 Qwen3 모델 카드의 권장값(temperature 0.6·top_p 0.95 — 탐욕 디코딩은 되풀이가 생긴다고 적혀 있다)
+        sampling = {"temperature": 0.6, "top_p": 0.95, "top_k": 20} if self.think else {"temperature": 0}
+        body = {"model": self.model, "stream": False, "think": self.think, "format": schema,
+                "options": {**sampling, "num_ctx": self.num_ctx, "num_predict": self.num_predict},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         req = urllib.request.Request(f"{self.base_url}/api/chat", data=json.dumps(body).encode("utf-8"),
                                      headers={"Content-Type": "application/json"})

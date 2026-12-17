@@ -471,6 +471,9 @@ _THIN = re.compile(r"주도|협업|소통|책임감|일정|피드백|회의|참�
 # 답의 약한 동사를 센 동사로 올리지 않는다('기여' → '이끌었다').
 _WEAK_VERB = re.compile(r"기여|참여|도움|돕")
 _STRONG_VERB = re.compile(r"이끌|주도|해결했|개선했|향상시|달성했")
+# 답은 '만족도가 상승했습니다'(결과)인데 '만족도를 상승시켰습니다'(내가 올렸다)로 공을 키운 사동형 — 블라인드 채점(12-17)이
+# 같은 사례를 세 판 모두에서 짚었다. 답에 '시켰' 가 있으면 그대로 둔다.
+_CAUSATIVE = re.compile(r"(?:감소|증가|상승|향상|단축|개선|절감|하락)시[켰키]")
 
 
 def thin_answers(answers: list[str]) -> bool:
@@ -478,18 +481,25 @@ def thin_answers(answers: list[str]) -> bool:
     하나뿐이면 한 일을 적은 답일 수 있다('프론트엔드 담당으로 이미지 지연 로딩을 진행'). 재료가 없으면 모델을 부르지 않고
     다시 묻는다(컨설턴트가 하는 꼬리 질문)."""
     text = " ".join(answers)
-    return not _NUM.search(text) and not _LATIN.search(text) and len({m.group(0) for m in _THIN.finditer(text)}) >= 2
+    if _NUM.search(text) or _LATIN.search(text):
+        return False
+    return len({m.group(0) for m in _THIN.finditer(text)}) >= 2 or bool(_NO_FACT.search(text))
+# 사실이 없다고 스스로 말한 답('숫자는 없고 그냥 좋아졌어요') — 생각 모드 실험(12-17)에서 모델이 원문의 결과를
+# 지어내 '운영 비용을 줄였습니다' 를 썼다. 숫자·기술 이름이 없을 때만 보니 '숫자는 없고 Kafka 로 …' 는 그대로 간다.
+_NO_FACT = re.compile(r"모르겠|모름|기억이?\s?안|없고|없어요|없습니다|없음|그냥|딱히|잘\s?모")
 # 서류를 읽는 사람이 정보로 치지 않는 꼾밈말·흐린 말 — 답에 있어도 고친 문장에 남으면 버린다(외부 채점 2026-12-16:
 # '성공적으로·철저히·신뢰를 얻었다' 가 답에서 옮겨와 채용 담당자 가치를 떨어뜨렸다). 사실이 없는 답이면 괄호로 돌아간다.
 # '기여' 는 답에 있으면 그대로 쓰는 것이 충실하다(3차 채점) — 부풀리기는 _WEAK_VERB/_STRONG_VERB 가 따로 막는다.
 _PUFF = re.compile(r"성공적|효과적|적극|철저|신뢰를|크게|대폭|눈에 띄|획기적|원활|능력을 보여|역량을|"
-                   r"우수한|뛰어난|열정|최선을|다양한|여러 방면|여러 분야|대규모|꾸준히|책임감|주어진 업무|지속적으로")
+                   r"우수한|뛰어난|열정|최선을|다양한|여러 방면|여러 분야|여러 부서|여러 팀|대규모|꾸준히|책임감|책임을 다|"
+                   r"주어진 업무|지속적으로")
 # 빼도 문장이 성립하는 부사 꼾밈말 — 다시 물어도 남으면 코드가 지운다(한 일은 남기고 말만 덜어 낸다).
 _ADVERB_PUFF = re.compile(r"\s*(?:성공적으로|효과적으로|적극적으로|적극|철저히|크게|대폭|눈에 띄게|획기적으로|"
                           r"원활하게|꾸준히|지속적으로)(?=\s)")
 # 'A에서 B, …' — 두째 값의 '로/으로' 가 빠졌다. '…에서 했습니다'·'A, B 등 3년간 수행했습니다' — 무엇을 했는지(목적어)가
 # 빠졌다. '줄여 … 개선되었습니다' — 능동 연결 뒤 피동 끝맺음(호응, 외부 채점 4차).
 _GRAMMAR = re.compile(r"에서\s*\d[\d.,]*\s*[^\s,로]*\s*,|에서\s+(?:했|하였)습니다|등\s+[^을를,]*(?:했|하였)습니다|"
+                      r"\d[\d.,]*\s*[A-Za-z가-힣%]*로\s+(?:19|20)\d{2}년|"      # '80ms로 2023년 …' — '로' 뒤 서술어 빠짐
                       r"(?:줄여|늘려|높여|낮춰|단축해|개선해|줄이고|높이고)\s[^,]*"
                       r"(?:개선|향상|단축|감소|증가)(?:되었|됐)습니다")
 
@@ -611,6 +621,8 @@ def validate_compose(raw, *, quote: str, answers: list[str], facts: dict,  # noq
     bullet = re.match(r"^\s*[-·•*]\s*", quote or "")
     if bullet and not re.match(r"^[-·•*]", s):
         s = bullet.group(0).lstrip() + s
+    elif not bullet:                                                # 원문에 없는 글머리표는 떼어 낸다(블라인드 채점 12-17)
+        s = re.sub(r"^[-·•*]\s*", "", s)
     s = fix_particles(s)
     if _same(s, quote):
         return None, "c5_same"
@@ -633,6 +645,8 @@ def validate_compose(raw, *, quote: str, answers: list[str], facts: dict,  # noq
     if puff_words(s):
         return None, "c6_puff"
     if _WEAK_VERB.search("\n".join(answers)) and any(m.group(0) not in source for m in _STRONG_VERB.finditer(s)):
+        return None, "c6_puff"
+    if _CAUSATIVE.search(s) and "시켰" not in source and "시키" not in source:
         return None, "c6_puff"
     if math_mismatch(s):
         return None, "c7_math"

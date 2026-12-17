@@ -158,12 +158,14 @@ def user_message(section: str, text: str) -> str:
 # ask_fact 카드에 회원이 답을 적으면, 원문 + 그 답만으로 한 문장을 다시 쓴다. 사실은 회원이 주고 모델은 문장만 다듬는다.
 # 검증(C1~C9)은 checks.validate_compose. narrowed 와 상관없이 돈다 — 지어낼 사실의 자리를 회원 답이 채우기 때문이다.
 
-COMPOSE_VER = "c7"          # c2: 외부 채점(12-16) 반영 — 원문은 주제만, 파생 비율 일치, 자찬·흐린 말 빼기, 역할 문장 꼴
+COMPOSE_VER = "c8"          # c2: 외부 채점(12-16) 반영 — 원문은 주제만, 파생 비율 일치, 자찬·흐린 말 빼기, 역할 문장 꼴
                              # c3: 꼾밈말·비율 탈락에 fix 한 줄을 붙여 한 번 더 묻는다
                              # c4: 외부 채점 2차 — 동사 강도·지표 이름·증거 수치 보존, 전→후가 있으면 비율 생략
                              # c5: 외부 채점 3차 — 한 마디에 한 사실, 조사, 빠진 숫자·문법 다시 묻기
                              # c6: 외부 채점 4차 — 회사 이름 남기기, 능동·피동 호응, '등' 뒤 목적어
                              # c7: 예시 문장(RAG, exemplars) — 같은 결함을 잘 고친 문장의 꼴만 보여 준다, 베끼기는 C10
+                             # c8: 블라인드 채점(12-17) — 원문에 없는 글머리표 떼기, 사동형('상승시켰다') 공 키우기 금지,
+                             #     '…로 2023년' 서술어 빠짐, 사실 없다는 답('그냥 좋아졌어요')은 다시 묻기
 # llm.chat 의 약속(findings 배열)을 그대로 쓴다 — 한 개짜리.
 COMPOSE_SCHEMA = {"type": "object", "properties": {"findings": {"type": "array", "minItems": 1, "maxItems": 1, "items": {
     "type": "object", "properties": {"sentence": {"type": "string"}}, "required": ["sentence"]}}}, "required": ["findings"]}
@@ -224,7 +226,8 @@ def compose_message(quote: str, qa: list[dict], *, redo: str | None = None, exam
 def compose_redo(reason: str, words: list[str]) -> str | None:
     """한 번 더 물을 만한 탈락이면 고칠 점 한 줄. 아니면 None(다시 물어도 나아지지 않는다)."""
     if reason == "c6_puff" and not words:
-        return "앞 문장이 a 의 동사를 더 세게 바꿨다. a 의 '기여·참여·도움'은 그대로 두고 다시 쓴다."
+        return ("앞 문장이 a 의 동사를 더 세게 바꿨다('기여'→'주도', '상승했다'→'상승시켰다'). "
+                "a 의 동사를 그대로 두고 다시 쓴다.")
     if reason == "c6_puff":
         return f"앞 문장에 들어간 다음 말을 빼고 한 일만 다시 쓴다: {', '.join(words)}. 빼고 나서 남는 사실이 없으면 \"\""
     if reason == "c7_math":
