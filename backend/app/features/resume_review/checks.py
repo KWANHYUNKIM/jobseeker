@@ -473,7 +473,7 @@ _WEAK_VERB = re.compile(r"기여|참여|도움|돕")
 _STRONG_VERB = re.compile(r"이끌|주도|해결했|개선했|향상시|달성했")
 # 답은 '만족도가 상승했습니다'(결과)인데 '만족도를 상승시켰습니다'(내가 올렸다)로 공을 키운 사동형 — 블라인드 채점(12-17)이
 # 같은 사례를 세 판 모두에서 짚었다. 답에 '시켰' 가 있으면 그대로 둔다.
-_CAUSATIVE = re.compile(r"(?:감소|증가|상승|향상|단축|개선|절감|하락)시[켰키]")
+_CAUSATIVE = re.compile(r"(?:감소|증가|상승|향상|단축|개선|절감|하락)시[켰키켜]")
 
 
 def thin_answers(answers: list[str]) -> bool:

@@ -133,11 +133,11 @@ def collect(known: set[str]) -> tuple[list[dict], list[str]]:
 
 
 def purge_raw(days: int = 30) -> int:
-    """캡션 원문은 30일 뒤 지운다."""
+    """캡션·자막 원문은 30일 뒤 지운다."""
     import os
     cut = time.time() - days * 86400
     n = 0
-    for f in store.RAW.glob("*.json"):
+    for f in [*store.RAW.glob("*.json"), *store.RAW.glob("*.vtt")]:   # 인스타 캡션 + 첨삭 영상 자막(clinic_pairs)
         if os.path.getmtime(f) < cut:
             f.unlink(missing_ok=True)
             n += 1

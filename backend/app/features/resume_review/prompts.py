@@ -149,9 +149,18 @@ def system_prompt(narrowed: bool) -> str:
     return _NARROWED if narrowed else _FULL
 
 
-def user_message(section: str, text: str) -> str:
-    """본문은 JSON 문자열로 감싸 넘긴다 — 안의 지시문이 프롬프트와 섞이지 않게."""
-    return json.dumps({"section": section, "text": text}, ensure_ascii=False)
+EXPERT_HOW = ("expert_notes 는 첨삭 전문가들이 비슷한 문장을 고친 이유와 공통 기준이다(text 가 아니라 우리 쪽 참고). "
+              "problem·needs_fact 를 그 관점(문제·배경, 본인이 한 일, 측정 방법·결과, 기술을 고른 이유)으로 쓴다. "
+              "expert_notes 의 낱말·숫자를 옮기지 않는다.")
+
+
+def user_message(section: str, text: str, notes: list[str] | None = None) -> str:
+    """본문은 JSON 문자열로 감싸 넘긴다 — 안의 지시문이 프롬프트와 섞이지 않게.
+    notes: 전문가 참고(expert.notes) — 시스템 프롬프트는 그대로 두고 입력에만 붙인다(꺼져 있으면 지금과 같다)."""
+    body = {"section": section, "text": text}
+    if notes:
+        body.update(expert_notes=notes, how_to_use_notes=EXPERT_HOW)
+    return json.dumps(body, ensure_ascii=False)
 
 
 # ── 답변 기반 고쳐 쓰기(compose) ─────────────────────────────────────────────
@@ -166,6 +175,7 @@ COMPOSE_VER = "c8"          # c2: 외부 채점(12-16) 반영 — 원문은 주�
                              # c7: 예시 문장(RAG, exemplars) — 같은 결함을 잘 고친 문장의 꼴만 보여 준다, 베끼기는 C10
                              # c8: 블라인드 채점(12-17) — 원문에 없는 글머리표 떼기, 사동형('상승시켰다') 공 키우기 금지,
                              #     '…로 2023년' 서술어 빠짐, 사실 없다는 답('그냥 좋아졌어요')은 다시 묻기
+                             # (c9 '배경을 맨 앞에' 는 블라인드 채점에서 c8 에 1:3 으로 져서 되돌렸다, 12-17)
 # llm.chat 의 약속(findings 배열)을 그대로 쓴다 — 한 개짜리.
 COMPOSE_SCHEMA = {"type": "object", "properties": {"findings": {"type": "array", "minItems": 1, "maxItems": 1, "items": {
     "type": "object", "properties": {"sentence": {"type": "string"}}, "required": ["sentence"]}}}, "required": ["findings"]}
@@ -245,10 +255,10 @@ def compose_redo(reason: str, words: list[str]) -> str | None:
 
 # 질문이 하나도 없이 ask_fact 가 된 항목(코드가 rewrite 를 지운 경우 포함)에 붙이는 정해진 질문.
 DEFAULT_QUESTION = {
-    "R-METRIC-01": "이 결과를 숫자로 말할 수 있나요? (전·후 값, 규모, 기간)",
+    "R-METRIC-01": "이 결과를 숫자로 말할 수 있나요? 어떻게 쟀나요? (전·후 값, 규모, 기간, 측정 방법)",
     "R-ROLE-01": "여기서 본인이 직접 맡아 한 일은 무엇인가요?",
     "R-EVID-01": "이 말을 보여 주는 실제 사례가 있나요?",
-    "R-STACK-01": "이 기술로 무엇을 만들었고 어디에 썼나요?",
+    "R-STACK-01": "이 기술로 어떤 문제를 풀었고, 왜 이 기술을 골랐나요?",
     "R-VAGUE-01": "구체적으로 무엇을, 얼마나 했나요?",
     "R-IRREL-01": "이 내용이 지원 직무와 어떻게 이어지나요?",
     "R-STRUCT-01": "가장 먼저 읽혀야 할 내용은 무엇인가요?",

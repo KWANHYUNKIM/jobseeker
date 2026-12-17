@@ -28,6 +28,9 @@ from app.features.resume_review import checks, llm
 from app.features.resume_review.prompts import MODEL_IDS
 from app.features.search.embedding import embed_query
 
+# 운영 첨삭이 예시를 붙이나. 블라인드 쌍비교에서 예시 없음을 이기지 못했다 — 후기 330문장 0.54/0.50/0.47,
+# 공개 이력서 250문장 0.44(12-17). 수집·적재는 계속하고, 이기는 자료·방법이 나오면 켠다. composegate 는 이 값과 상관없이 잰다.
+USE_IN_COMPOSE = False
 K = 3           # 프롬프트에 붙이는 수 — 14b 는 많이 주면 섞어서 평균적인 말투가 된다
 POOL = 20       # 줄 세우기마다 후보
 RRF_K = 60
@@ -187,6 +190,7 @@ keep 은 다음을 모두 만족할 때만 true:
 2. 무엇을 했는지 구체적이다(대상이 보인다).
 3. 후기·블로그 말투, 감상, 계획, 다짐이 아니다.
 4. 광고 문구처럼 부풀리지 않았다.
+5. 개발 직무(개발·데이터·인프라·보안·QA·게임 프로그래밍)의 일이다. 마케팅·영업·디자인·기획·운영 업무는 false.
 kind: 숫자로 된 결과·규모가 핵심이면 metric, 맡은 일이 핵심이면 role, 기술을 어디에 어떻게 썼는지가 핵심이면 stack.
 JSON 만 낸다."""
 SCREEN_SCHEMA = {"type": "object", "properties": {"findings": {"type": "array", "minItems": 1, "maxItems": 1, "items": {
@@ -217,16 +221,22 @@ def _move(path: Path, to: str, result: dict) -> None:
     dest.with_name(dest.name + ".result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), "utf-8")
 
 
+_SOURCE_LINE = re.compile(r"^<!--\s*source:\s*(\S+)[^\n]*-->\n")
+
+
 def ingest_file(conn: psycopg.Connection, path: Path, client=None) -> dict:  # noqa: ANN001
     rel = path.relative_to(INBOX)
-    role = rel.parts[0] if len(rel.parts) > 1 else None
+    role = rel.parts[0].replace("_", "/") if len(rel.parts) > 1 else None   # 폴더 이름엔 '/' 를 못 쓴다(AI_ML)
     if path.suffix.lower() == ".jsonl":
         rows = [{"source": "inbox", "source_ref": str(rel), "role_group": role, **json.loads(line)}
                 for line in path.read_text("utf-8-sig").splitlines() if line.strip()]
         result = {"file": str(rel), "sentences": len(rows), **load(conn, rows)}
     else:
-        found = sentences(path.read_text("utf-8-sig", errors="replace"))
-        rows = [{"rubric_id": r, "role_group": role, "text": t, "source": "inbox", "source_ref": str(rel)}
+        text = path.read_text("utf-8-sig", errors="replace")
+        head = _SOURCE_LINE.match(text)                              # resume_clinic.resumes 가 남긴 출처
+        source, ref = ("web", head.group(1)) if head else ("inbox", str(rel))
+        found = sentences(text[head.end():] if head else text)
+        rows = [{"rubric_id": r, "role_group": role, "text": t, "source": source, "source_ref": ref}
                 for t in found if (r := tag(t))]
         tagged = len(rows)
         if client is not None:

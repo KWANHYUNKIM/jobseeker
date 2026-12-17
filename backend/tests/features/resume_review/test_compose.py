@@ -32,6 +32,7 @@ def check(sentence: str, answers=("820ms", "190ms")):
     ("- 여러 부서와 협업해 주문 조회 API 를 820ms 에서 190ms 로 줄였습니다.", "c6_puff"),   # 생각 모드 실험에서 새어 나왔다
     ("- 820ms 에서 190ms 로 줄이는 데 책임을 다했습니다.", "c6_puff"),             # RAG 실험에서 새어 나왔다
     ("- 주문 조회 API 의 응답 시간을 820ms 에서 190ms 로 단축시켰습니다.", "c6_puff"),        # 사동형 — 답에 없는 공
+    ("- 응답 시간을 820ms 에서 190ms 로 단축시켜 주문 조회 API 를 안정화했습니다.", "c6_puff"),   # '시켜' 도 사동형(c9 채점)
     (QUOTE, "c5_same"),
     ("- 주문 조회 API 를 820ms 에서\n190ms 로 줄였습니다.", "c5_shape"),
     ("", "c5_empty"),
@@ -285,10 +286,12 @@ def test_examples_go_to_the_model_and_a_copy_is_asked_again():
 
 
 @pytest.fixture
-def exemplar_rows(db, monkeypatch):
+def exemplar_rows(db, wconn, monkeypatch):
     from app.features.resume_review import exemplars
     if not sql("SELECT to_regclass('app_review_exemplar') IS NOT NULL AS ok")[0]["ok"]:
         pytest.skip("040 표 없음 — db/migrations/040_review_exemplar.sql 을 적용할 것")
+    # 운영 표에는 모음 폴더가 넣은 예시가 있다 — 이 연결에서만 같은 이름의 빈 임시 표를 써서(pg_temp 가 먼저 보인다) 섯이지 않게.
+    wconn.execute("CREATE TEMP TABLE app_review_exemplar (LIKE public.app_review_exemplar INCLUDING ALL)")
     vectors = {"q": 0, "near": 0, "far": 1}
 
     def fake_embed(text, cache=True):                                   # noqa: ANN001, ANN202 — 글마다 정해 둔 축 하나
@@ -298,7 +301,7 @@ def exemplar_rows(db, monkeypatch):
         return v
     monkeypatch.setattr(exemplars, "embed_query", fake_embed)
     yield exemplars
-    sql("DELETE FROM app_review_exemplar WHERE source = 'pytest'")
+    wconn.execute("DROP TABLE IF EXISTS pg_temp.app_review_exemplar")
 
 
 @pytest.mark.db
@@ -365,18 +368,15 @@ def test_inbox_files_are_loaded_with_folder_role_and_moved_out(exemplar_rows, wc
     (tmp_path / "백엔드" / "pytest-a.md").write_text("- 정산 원장 배치를 맡아 혼자 개발했습니다.\n- 열심히 했습니다 정말로 열심히요.\n", "utf-8")
     (tmp_path / "pytest-b.pdf").write_bytes(b"%PDF")
     (tmp_path / "_메모.txt").write_text("이 파일은 읽지 않는 메모입니다 길게 적어도", "utf-8")
-    try:
-        got = {r["file"]: r for r in ex.ingest_inbox(wconn)}
-        md = got[str(Path("백엔드") / "pytest-a.md")]
-        assert md["sentences"] == 2 and md["tagged"] == 1 and md["inserted"] == 1
-        assert "skipped" in got["pytest-b.pdf"] and "_메모.txt" not in got
-        row = sql("SELECT rubric_id, role_group FROM app_review_exemplar WHERE source = 'inbox' AND source_ref = %s",
-                  (str(Path("백엔드") / "pytest-a.md"),))
-        assert row == [{"rubric_id": "R-ROLE-01", "role_group": "백엔드"}]
-        assert (tmp_path / "done" / "백엔드" / "pytest-a.md").exists() and (tmp_path / "skipped" / "pytest-b.pdf").exists()
-        assert ex.ingest_inbox(wconn) == []                                  # 읽은 파일은 다시 읽지 않는다
-    finally:
-        sql("DELETE FROM app_review_exemplar WHERE source = 'inbox' AND source_ref LIKE %s", ("%pytest-%",))
+    got = {r["file"]: r for r in ex.ingest_inbox(wconn)}
+    md = got[str(Path("백엔드") / "pytest-a.md")]
+    assert md["sentences"] == 2 and md["tagged"] == 1 and md["inserted"] == 1
+    assert "skipped" in got["pytest-b.pdf"] and "_메모.txt" not in got
+    row = wconn.execute("SELECT rubric_id, role_group FROM app_review_exemplar WHERE source = 'inbox' AND source_ref = %s",
+                        (str(Path("백엔드") / "pytest-a.md"),)).fetchall()      # 임시 표라 같은 연결로 읽는다
+    assert [dict(r) for r in row] == [{"rubric_id": "R-ROLE-01", "role_group": "백엔드"}]
+    assert (tmp_path / "done" / "백엔드" / "pytest-a.md").exists() and (tmp_path / "skipped" / "pytest-b.pdf").exists()
+    assert ex.ingest_inbox(wconn) == []                                      # 읽은 파일은 다시 읽지 않는다
 
 
 class ScreenLLM:
@@ -412,3 +412,23 @@ def test_mmr_skips_a_near_duplicate_for_a_different_example():
     b = {"id": 3, "vec": [0.8, 0.0, 0.6]}
     assert [c["id"] for c in exemplars.mmr(q, [a, a_twin, b], 2)] == [1, 3]
     assert [c["id"] for c in exemplars.mmr(q, [a, {"id": 4, "vec": None}], 2)] == [1, 4]   # 벡터 없는 후보는 뒤에 채운다
+
+
+def test_findings_export_pairs_same_sentence_and_scores_with_the_same_key(tmp_path, monkeypatch):
+    from app.features.resume_review import composejudge as cj
+    monkeypatch.setattr(cj, "OUT", tmp_path)
+    def run_file(name, reason):
+        f = tmp_path / name
+        f.write_text(json.dumps({"findings": [
+            {"gold_id": "g1", "quote": "Q1", "kind": "model", "drop_reason": None, "reason": reason, "suggestion": "몇 ms 였나요?"},
+            {"gold_id": "g1", "quote": "Q2", "kind": "check", "drop_reason": None, "reason": "코드 점검", "suggestion": ""},
+            {"gold_id": "g1", "quote": "Q3", "kind": "model", "drop_reason": "cut", "reason": "잘림", "suggestion": ""}]}), "utf-8")
+        return f
+    run = cj.export_findings([run_file("a.json", "숫자가 없어요")], [run_file("b.json", "어떻게 쟀는지 없어요")], "t")
+    pairs = [json.loads(x) for x in (run / "pairs.jsonl").read_text("utf-8").splitlines()]
+    assert len(pairs) == 2 and {p["quote"] for p in pairs} == {"Q1"}                  # 모델 지적만, 순서 바꿔 두 번
+    judged = tmp_path / "j.jsonl"
+    key = json.loads((run / "key.json").read_text("utf-8"))["key"]
+    judged.write_text("".join(json.dumps({"pid": p["pid"], "pick": "x" if key[p["pid"]]["x"] == "B" else "y"}) + "\n"
+                              for p in pairs), "utf-8")
+    assert cj.score(run, judged)["B"] == 1                                               # 두 번 다 B 를 골랐다

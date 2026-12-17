@@ -103,7 +103,7 @@ def score(g: dict, out: dict, raw: list[dict]) -> dict:
             "rewrites": sum(1 for i in shown if i["kind"] == "rewrite")}
 
 
-def run(split: str, mode: str, ids: set[str] | None, limit: int | None) -> int:
+def run(split: str, mode: str, ids: set[str] | None, limit: int | None, expert_notes: bool = False) -> int:
     s = config.settings
     narrowed = mode == "narrowed"
     client = worker.make_client()
@@ -124,7 +124,8 @@ def run(split: str, mode: str, ids: set[str] | None, limit: int | None) -> int:
         rec = Recorder(client)
         try:
             out = worker.run_pipeline(g["sections"], rec, narrowed=narrowed, limits=worker.Limits.from_settings(),
-                                      hmac_key=key, role_group=g["role_group"], career_bucket=g["career_bucket"])
+                                      hmac_key=key, role_group=g["role_group"], career_bucket=g["career_bucket"],
+                                      expert_notes=expert_notes)
         except llm.ModelDown as e:
             print(f"[goldgate] 모델이 꺼졌다({e}) — 멈춘다", file=sys.stderr)
             return 2
@@ -196,7 +197,7 @@ def run(split: str, mode: str, ids: set[str] | None, limit: int | None) -> int:
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     runs = GOLD / "runs"
     runs.mkdir(exist_ok=True)
-    path = runs / f"{split}-{pv}-{stamp}.json"
+    path = runs / f"{split}-{pv}{'-expert' if expert_notes else ''}-{stamp}.json"
     path.write_text(json.dumps({
         "about": "Findings emitted on the synthetic gold set (invented resumes only). grade: 0-3 by the CEO, later.",
         "meta": {"split": split, "mode": mode, "model": s.review_model, "model_digest": digest, "prompt_ver": pv,
@@ -215,8 +216,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mode", choices=["full", "narrowed"], default="full")
     ap.add_argument("--ids", default="")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--expert", action="store_true", help="첨삭 영상 전문가 참고(피드백 RAG) 비교 실험")
     args = ap.parse_args(argv)
-    return run(args.split, args.mode, {x for x in args.ids.split(",") if x} or None, args.limit or None)
+    return run(args.split, args.mode, {x for x in args.ids.split(",") if x} or None, args.limit or None,
+               expert_notes=args.expert)
 
 
 if __name__ == "__main__":

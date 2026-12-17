@@ -6,6 +6,7 @@
     python -m resume_clinic edition [--year 2026] [--freeze]
     python -m resume_clinic publish [--force]
     python -m resume_clinic hold on|off      # 멈춤 스위치
+    python -m resume_clinic experts          # 첨삭 자료 순환(자막 → 전문가 짝, 주 1회 공개 이력서) — 작업 스케줄러가 하루 한 번
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ def main() -> None:
     ed.add_argument("--freeze", action="store_true")
     p = sub.add_parser("publish")
     p.add_argument("--force", action="store_true")
+    sub.add_parser("experts")
     h = sub.add_parser("hold")
     h.add_argument("state", choices=["on", "off"])
     a = ap.parse_args()
@@ -47,6 +49,8 @@ def main() -> None:
         print({g: len(v) for g, v in ed["groups"].items()})
     elif a.cmd == "publish":
         print(publish.write(force=a.force))
+    elif a.cmd == "experts":
+        print(json.dumps(run.experts(), ensure_ascii=False))
     elif a.cmd == "hold":
         store.DIR.mkdir(parents=True, exist_ok=True)
         if a.state == "on":

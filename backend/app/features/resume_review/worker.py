@@ -19,7 +19,7 @@ import time
 from dataclasses import dataclass
 
 from app.core import config
-from app.features.resume_review import checks, exemplars, llm, prompts
+from app.features.resume_review import checks, exemplars, expert, llm, prompts
 from app.features.resume_review import repository as repo
 from app.features.resume_review.prompts import SECTIONS
 
@@ -75,7 +75,8 @@ def plan(sections: dict[str, str], limits: Limits) -> tuple[list[tuple[str, int,
 
 
 def run_pipeline(sections: dict[str, str], client, *, narrowed: bool, limits: Limits, hmac_key: str,
-                 role_group: str | None = None, career_bucket: str | None = None, on_step=None) -> dict:  # noqa: ANN001
+                 role_group: str | None = None, career_bucket: str | None = None, on_step=None,  # noqa: ANN001
+                 expert_notes: bool = expert.USE_IN_REVIEW) -> dict:
     """한 건의 점검 — 코드 점검 → 조각마다 모델 → 검증(G1~G6) → 줄 세우기. DB 를 모른다(정답셋 관문도 이걸 쓴다).
 
     돌려주는 것: status(done|failed) · error_code · items(걸러진 것 포함) · summary · tokens_in/out · latency_ms.
@@ -112,7 +113,9 @@ def run_pipeline(sections: dict[str, str], client, *, narrowed: bool, limits: Li
             summary["n_timeouts"] += 1
             break
         try:
-            reply = client.chat(system, prompts.user_message(sec, part), schema, timeout=min(limits.call_timeout_s, left))
+            notes = expert.notes(part) if expert_notes else None      # 피드백 RAG(첨삭 영상 전문가 참고)
+            reply = client.chat(system, prompts.user_message(sec, part, notes), schema,
+                                timeout=min(limits.call_timeout_s, left))
         except llm.ModelTimeout:
             partial = True
             summary["n_timeouts"] += 1
@@ -301,7 +304,7 @@ def process_compose(conn, client) -> str | None:                    # noqa: ANN0
         print(f"{tag} status=failed why=not_listed_or_expired", flush=True)
         return "failed"
     sections = {k: row[f"sec_{k}"] for k in SECTIONS}
-    shown = exemplars.find(conn, row["quote"], row["rubric_item"], row["role_group"])
+    shown = exemplars.find(conn, row["quote"], row["rubric_item"], row["role_group"]) if exemplars.USE_IN_COMPOSE else []
     try:
         out = compose(row["quote"], row["qa"], sections, client, timeout=s.review_call_timeout_s,
                       examples=[e["text"] for e in shown])
