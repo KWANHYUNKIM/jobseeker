@@ -6,6 +6,15 @@ import type { ReadFile } from '../utils/fileRead'
 import { mutedLink, pillFill, pillLine } from './styles'
 
 const MOVE_TO: Tag[] = [...SECTION_KEYS, 'contact']
+const UNDECIDED_INLINE = 5
+
+/** '로'/'으로' — 받침이 없거나 ㄹ 받침이면 '로'(소개로·기술로), 그 밖의 받침이면 '으로'(경력으로). */
+function euro(word: string): string {
+  const c = word.charCodeAt(word.length - 1) - 0xac00
+  if (c < 0 || c > 11171) return '로'
+  const jong = c % 28
+  return jong === 0 || jong === 8 ? '로' : '으로'
+}
 const BULLET = /^\s*(?:[-•·*▪◦–—>‣○●■□※]|\d{1,2}[.)])\s+/
 
 /**
@@ -56,6 +65,9 @@ export function ImportDoc({ lines, onLines, source, title, onTitle, busy, replac
   const contact = body.filter((l) => l.tag === 'contact')
   const filled = SECTION_KEYS.filter((k) => result.sections[k].trim()).length
   const nothing = !result.sections.career.trim() && !result.sections.project.trim()
+  // 정하지 못한 줄이 많으면(칸 제목이 없는 파일) 줄마다 단추 줄을 세우지 않고 한꺼번에 옮기기 + 문서 안 ⋮⋮ 로
+  const many = undecided.length > UNDECIDED_INLINE
+  const moveAll = (tag: Tag) => onLines(lines.map((l) => (l.tag === 'undecided' && !l.heading ? { ...l, tag } : l)))
 
   const row = (l: PasteLine, k: Tag) => {
     const bullet = BULLET.test(l.text)
@@ -103,8 +115,7 @@ export function ImportDoc({ lines, onLines, source, title, onTitle, busy, replac
     return { bullet, node: inner }
   }
 
-  const section = (k: (typeof SECTION_KEYS)[number]) => {
-    const mine = body.filter((l) => l.tag === k)
+  const nodesOf = (mine: PasteLine[], k: Tag) => {
     const out: React.ReactNode[] = []
     let list: React.ReactNode[] = []
     const flush = () => {
@@ -120,6 +131,11 @@ export function ImportDoc({ lines, onLines, source, title, onTitle, busy, replac
       }
     }
     flush()
+    return out
+  }
+
+  const section = (k: (typeof SECTION_KEYS)[number]) => {
+    const out = nodesOf(body.filter((l) => l.tag === k), k)
     return (
       <section key={k} aria-label={SECTION_LABEL[k]} className="pt-6 first:pt-0">
         <h3 className="mb-1.5 flex items-baseline gap-2 text-[13px] font-bold tracking-[0.5px] text-[#999]">
@@ -162,7 +178,27 @@ export function ImportDoc({ lines, onLines, source, title, onTitle, busy, replac
         </label>
       )}
 
-      {undecided.length > 0 && (
+      {many && (
+        <div role="region" aria-label="확인할 줄" className="rounded-xl border border-[#f1d9b5] bg-[#fff8ee] px-4 py-3 text-[13.5px]">
+          <b>칸을 정하지 못한 줄 {undecided.length}개</b>
+          {filled === 0
+            ? ' — 이력서 칸 제목(자기소개·경력사항 등)을 찾지 못했어요. 이력서 파일이 맞는지 확인해 주세요.'
+            : ' — 문서 맨 아래 ‘정하지 못한 줄’에서 ⋮⋮ 로 한 줄씩 옮기거나, 한꺼번에 옮겨요.'}
+          <p className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-(--color-muted)">한꺼번에</span>
+            {MOVE_TO.map((t) => (
+              <button key={t} type="button" onClick={() => moveAll(t)} className="h-7 rounded-[14px] border border-[#d8d8d8] bg-white px-2.5 text-[12.5px]">
+                모두 {TAG_LABEL[t]}{euro(TAG_LABEL[t])}
+              </button>
+            ))}
+            <button type="button" onClick={() => moveAll('drop')} className="h-7 rounded-[14px] border border-[#f0c7c2] bg-white px-2.5 text-[12.5px] text-[#c0392b]">
+              모두 빼기
+            </button>
+          </p>
+        </div>
+      )}
+
+      {!many && undecided.length > 0 && (
         <div role="region" aria-label="확인할 줄" className="rounded-xl border border-[#f1d9b5] bg-[#fff8ee] px-4 py-3 text-[13.5px]">
           <b>확인할 것 {undecided.length}개</b> — 어느 칸인지 모르겠는 줄이에요. 칸을 고르거나 빼 주세요.
           <ul className="mt-2 space-y-2">
@@ -186,6 +222,12 @@ export function ImportDoc({ lines, onLines, source, title, onTitle, busy, replac
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0 pl-6 text-[15px] leading-[1.85] text-(--color-text) [overflow-wrap:anywhere]">
           {SECTION_KEYS.map(section)}
+          {many && (
+            <section aria-label="정하지 못한 줄" className="pt-6">
+              <h3 className="mb-1.5 text-[13px] font-bold tracking-[0.5px] text-[#b26a00]">정하지 못한 줄 <span className="text-xs font-normal tracking-normal">저장하지 않아요 — ⋮⋮ 로 칸에 옮겨요</span></h3>
+              {nodesOf(undecided, 'undecided')}
+            </section>
+          )}
           {dropped.length > 0 && (
             <details className="mt-6 text-sm text-(--color-muted)">
               <summary className="cursor-pointer">뺀 줄 {dropped.length}개 — 저장하지 않아요</summary>

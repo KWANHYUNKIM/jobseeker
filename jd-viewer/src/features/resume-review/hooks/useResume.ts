@@ -72,6 +72,8 @@ export function useResume(rid: number) {
   const [quota, setQuota] = useState<Quota | null>(null)
   const [serverReady, setServerReady] = useState(true)
   const [error, setError] = useState<RequestUi | null>(null)
+  // 기능은 켜져 있는데 이 이력서만 없다(지웠거나 남의 번호) — 서버는 둘 다 404 라 동의 상태를 한 번 더 물어 가른다.
+  const [missing, setMissing] = useState(false)
   const [loadedFor, setLoadedFor] = useState<number | null>(null)
   const seq = useRef(0)
 
@@ -85,12 +87,30 @@ export function useResume(rid: number) {
         setQuota(js.quota)
         setServerReady(js.ready)
         setError(null)
+        setMissing(false)
         setLoadedFor(rid)
       },
       (e: unknown) => {
         if (mine !== seq.current) return
-        setError(toUi(e))
-        setLoadedFor(rid)
+        const ui = toUi(e)
+        if (ui.name !== 'not_enabled') {
+          setError(ui)
+          setLoadedFor(rid)
+          return
+        }
+        return reviewApi.getConsents().then(
+          () => {
+            if (mine !== seq.current) return
+            setMissing(true)
+            setError(null)
+            setLoadedFor(rid)
+          },
+          () => {
+            if (mine !== seq.current) return
+            setError(ui)
+            setLoadedFor(rid)
+          },
+        )
       },
     )
   }, [rid])
@@ -100,5 +120,5 @@ export function useResume(rid: number) {
   }, [reload])
 
   const ready = loadedFor === rid
-  return { detail: ready ? detail : null, jobs: ready ? jobs : NO_JOBS, quota: ready ? quota : null, serverReady, error: ready ? error : null, loading: !ready, reload }
+  return { detail: ready ? detail : null, jobs: ready ? jobs : NO_JOBS, quota: ready ? quota : null, serverReady, error: ready ? error : null, missing: ready && missing, loading: !ready, reload }
 }

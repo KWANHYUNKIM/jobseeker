@@ -64,7 +64,7 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
     const view = new URLSearchParams(window.location.search).get('view')
     return view === 'letter' || view === 'library' ? view : 'resume'
   })
-  const { detail, jobs, quota, serverReady, error, loading, reload } = useResume(rid)
+  const { detail, jobs, quota, serverReady, error, missing, loading, reload } = useResume(rid)
   // 같은 글(다섯 칸이 같은 다른 버전)을 이미 점검했으면 서버가 그 점검을 돌려준다 — 그 결과를 이 글의 결과로 쓴다.
   const [adopted, setAdopted] = useState<ReviewJob | null>(null)
   const latest = detail?.latest ?? null
@@ -154,6 +154,15 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
   const nMemo = memos.filter((m) => m.type !== 'good').length
 
   if (loading) return <p className="py-16 text-center text-sm text-(--color-muted)">불러오는 중…</p>
+  if (missing)
+    return (
+      <div className="space-y-3 py-8">
+        <p className="break-keep text-sm text-(--color-text)">이 이력서를 찾을 수 없어요. 지웠거나 주소가 바뀐 것 같아요.</p>
+        <button type="button" onClick={onBack} className={mutedLink}>
+          ← 내 이력서 목록
+        </button>
+      </div>
+    )
   if (error && !detail)
     return (
       <div className="space-y-3 py-8">
@@ -292,9 +301,11 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
       <PageDrop onFile={importFile}>
       <div className="max-w-[1120px] space-y-5">
         <button type="button" onClick={latest ? leave : onBack} className={mutedLink}>
-          ← {latest ? (gap ? '빈칸 화면으로' : '점검 화면으로') : '내 이력서 목록'}
+          ← {latest ? (gap ? '빈칸 화면으로' : '이력서로') : '내 이력서 목록'}
         </button>
-        <h2 id="rr-write-title" tabIndex={-1} className="scroll-mt-6 text-xl font-bold text-(--color-text)">{latest ? '칸별로 쓰기' : '글 적기'}</h2>
+        <h2 id="rr-write-title" tabIndex={-1} className="scroll-mt-6 break-all text-xl font-bold text-(--color-text)">
+          {imported ? `‘${imported.file.name}’에서 가져오기` : latest ? '칸별로 쓰기' : '글 적기'}
+        </h2>
         {ins && (
           <p className="break-keep border-l-2 border-(--color-navy) pl-3 text-sm text-(--color-text)">
             프로젝트 칸에 {ins.ins.name ? `‘${ins.ins.name}’ ` : ''}블록을 하나 더해 두었어요. 이름·한 일·결과는 직접 고쳐 적어 주세요 — 저장해야 새 버전이 되고, 그 글이 공고 줄을 보여 줄 때만 ✓ 로 바뀌어요.
