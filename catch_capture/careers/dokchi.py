@@ -369,13 +369,15 @@ def parse(article: str, menu: int, title: str, text: str) -> dict | None:
         "major": (get("전공") or "")[:30] or None,
         "gpa": (re.search(r"\d\.\d{1,2}", get("학점") or "") or re.search(r"(?:학점|평점|GPA)[^\d]{0,6}(\d\.\d{1,2})", t, re.I)
                 or re.search(r"(\d\.\d{1,2})\s*/\s*4\.[35]", t)),
+        # 학점 만점(4.5·4.3·4.0) — 같은 3.8 이라도 만점이 다르면 다른 점수다. 없으면 비워 둔다(짐작하지 않는다).
+        "gpa_max": (re.search(r"/\s*(4\.[035])", get("학점") or "") or re.search(r"\d\.\d{1,2}\s*/\s*(4\.[035])", t)),
         "toeic": re.search(r"\d{3}", get("토익") or "") or re.search(r"토익[^\d]{0,6}(\d{3})", t),
         "speaking": re.search(r"IM\d|IH|AL|AM|IL|Lv\.?\s?\d|레벨\s?\d", (get("토스") or get("오픽") or ""), re.I),
         "certs": certs, "intern": yes("인턴"), "abroad": yes("어학연수"), "activities": yes("대외활동"), "parttime": yes("아르바이트"),
         "template": len(star) >= 4, "at": date.today().isoformat(),
     }
     guess_hire(rec)
-    for k in ("gpa", "toeic", "speaking"):
+    for k in ("gpa", "gpa_max", "toeic", "speaking"):
         m = rec[k]
         rec[k] = (m.group(1) if m.lastindex else m.group(0)) if m else None
     if not (rec["gpa"] or rec["certs"] or rec["toeic"] or star):

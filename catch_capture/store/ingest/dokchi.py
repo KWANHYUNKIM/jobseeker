@@ -51,7 +51,7 @@ def spec_row(r: dict) -> dict:
            "company_type": ctype, "grp": r.get("group"), "role": r.get("role"), "job_family": r.get("job_family"),
            "hire_type": r.get("hire_type"), "hire_guess": bool(r.get("hire_guess")),
            "school_type": r.get("school_type"), "national": r.get("national"), "major": r.get("major"),
-           "gpa": _num(r.get("gpa"), 1.5, 4.5), "toeic": _num(r.get("toeic"), 100, 990, int),
+           "gpa": _num(r.get("gpa"), 1.5, 4.5), "gpa_max": _num(r.get("gpa_max"), 4.0, 4.5), "toeic": _num(r.get("toeic"), 100, 990, int),
            "speaking": r.get("speaking"), "certs": [c for c in r.get("certs") or [] if isinstance(c, str)],
            "intern": r.get("intern"), "abroad": r.get("abroad"), "activities": r.get("activities"),
            "parttime": r.get("parttime"), "filled_by_llm": list(r.get("llm") or []), "opinions": r.get("opinions"),

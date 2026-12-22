@@ -57,6 +57,14 @@ def test_free_form_rejection_post_is_kept_as_a_rejection():
 def test_free_form_shorthand_spec_is_read():
     r = dokchi.parse("7", 6071, "보전직 스펙 공유", "4년재 3.4/4.5\n전기 쌍기사 + 산안기\n생산 1년")
     assert r["school_type"] == "4년제" and r["gpa"] == "3.4" and r["certs"] == ["쌍기사", "산안기"]
+    assert r["gpa_max"] == "4.5"
+
+
+def test_gpa_scale_is_kept_only_when_written():
+    r = dokchi.parse("8", 481, "[서류합격] 스펙", "★ 학교 : 인서울 4년제\n★ 학점 : 3.8/4.3\n★ 토익 : 850\n★ 자격증 : 정보처리기사")
+    assert (r["gpa"], r["gpa_max"]) == ("3.8", "4.3")
+    r = dokchi.parse("1", 481, "[대졸이공계] 품질 서류 합격 스펙", NEW)
+    assert r["gpa_max"] is None                                    # '3.71' 만 있으면 만점을 짐작하지 않는다
 
 
 def test_ads_and_posts_without_any_spec_are_dropped():
