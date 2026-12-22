@@ -85,7 +85,7 @@ const geoCache = new WeakMap<HTMLElement, Geo>()
 function declutter(root: HTMLElement) {
   const labels = [...root.querySelectorAll<HTMLElement>('.jm-lbl')]
   for (const l of labels) { l.classList.remove('is-folded', 'is-gone', 'is-left'); l.style.removeProperty('--nx'); l.style.removeProperty('--ny') }
-  const isRegion = (l: HTMLElement) => l.classList.contains('nv-region') || l.classList.contains('is-region')
+  const isRegion = (l: HTMLElement) => l.classList.contains('nv-region')
   // 재기 — 보통 크기, 전부 접은 크기, 시·도 카드를 왼쪽으로 뒤집은 크기
   const area = toBox(root.getBoundingClientRect())
   const kept: Box[] = [...document.querySelectorAll<HTMLElement>('.jm-side,.nv-search,.nv-filters,.nv-rail,.nv-count,.nv-legend')].map(e => toBox(e.getBoundingClientRect()))
@@ -171,8 +171,8 @@ const BUDGET = LITE ? { zones: 5, shopZones: 4, homes: 15, parking: 30, themes: 
 
 /** 채용 지도 — 화면을 채우는 지도 한 장. 목록의 회사들을 핀으로, 고른 회사는 그 자리로 옮겨 주변 상권·먹자골목·배달 범위·시세를 겹친다.
  *  공고를 고르지 않아도 HOOD_ZOOM 이상 확대하면 화면 가운데(around) 주변 단지·상권·먹자골목·역을 바로 그린다 */
-export function JobsMap({region,district,companies,regionCounts,focus,living,places,around,settings,set,flyTo,selected,onPick,onCompanies,onView,onLocate,onSelect}:{
-  region:string;district:string;companies:MapCompany[]|null;regionCounts:{name:string;count:number}[];focus:MapFocus|null
+export function JobsMap({region,district,companies,focus,living,places,around,settings,set,flyTo,selected,onPick,onCompanies,onView,onLocate,onSelect}:{
+  region:string;district:string;companies:MapCompany[]|null;focus:MapFocus|null
   living:Living|null;places:Place[]|null;around:[number,number]|null;settings:Settings;set:(p:Partial<Settings>)=>void;flyTo:FlyTo|null;selected:string|null
   onPick:(key:string)=>void;onCompanies:(list:MapCompany[])=>void;onView:(center:[number,number]|null)=>void;onLocate:(at:[number,number]|null)=>void;onSelect:(id:string)=>void
 }){
@@ -260,7 +260,7 @@ export function JobsMap({region,district,companies,regionCounts,focus,living,pla
   // 목록 화면 — 조건에 맞는 공고 전부. 네이버 부동산 지도처럼 확대 단계마다 묶음을 바꾸고, 화면 안에 든 것만 그린다
   //   시·도 원(전국, 확대 10 미만) → 구 원(확대 13 미만) → 회사 핀(가까운 것은 개수 원으로 묶는다)
   const lastArea=useRef<string|null>(null)
-  const listSig=(companies?.length??-1)+'|'+(companies?.slice(0,30).map(c=>c.company+c.n).join(',')??'')+'|'+regionCounts.map(r=>r.name+r.count).join(',')
+  const listSig=(companies?.length??-1)+'|'+(companies?.slice(0,30).map(c=>c.company+c.n).join(',')??'')
   useEffect(()=>{
     const c=ctx.current
     if(!c||focus)return
@@ -282,11 +282,11 @@ export function JobsMap({region,district,companies,regionCounts,focus,living,pla
       // 시·군·구를 골랐으면 그곳으로 더 들어간다 — 회사 핀이 보이는 13
       if(center&&district)void geocode(m,`${region} ${district}`).then(g=>{if(alive&&g&&g!=='denied'){map.setCenter(ll(g));map.setZoom(13)}})
     }
-    // 시·도·구는 지도가 이미 지명을 쓰므로 개수 아이콘만(이름을 거듭 쓰면 '서울서울' 처럼 겹친다), 주소 없음·회사 묶음은 개수 아이콘 + 설명
+    // 주소 없는 회사 묶음 — 흐린 개수 아이콘 + 설명
     const cluster=(at:[number,number],n:number,label:string,title:string,cls:string,click:()=>void,prio=60):[string,()=>NMarker]=>[keyOf(at,title),()=>{
       const mk=new m.Marker({position:ll(at),map,zIndex:20+Math.min(n,200),title,
         icon:{content:poi({prio,cls,title,n,icon:'co',color:cls==='is-muted'?'#8b909a':'#03c75a',
-          main:cls==='is-region'||!cls?'':label}),anchor:new m.Point(0,0)}})
+          main:label}),anchor:new m.Point(0,0)}})
       m.Event.addListener(mk,'click',click)
       return mk
     }]
@@ -309,12 +309,6 @@ export function JobsMap({region,district,companies,regionCounts,focus,living,pla
           const rc=REGION_CENTER[name], mix=mixOf(group), total=mix[0]+mix[1]+mix[2]
           next.push(ring([rc[0],rc[1]],`<button type="button" class="nv-region jm-lbl" data-prio>${donut(mix,short(total))}<span class="nv-region-t"><b>${esc(name)}</b><small>${parts(mix)}</small></span></button>`,
             `${name} 채용 ${total.toLocaleString()}건 · 대기업 ${mix[0]} · 중견 ${mix[1]} · 중소 ${mix[2]}`,()=>map.morph(ll([rc[0],rc[1]]),Math.max(rc[2],10)),70+Math.min(total,900)/10,20+Math.round(Math.min(total,9000)/30)))  // 공고가 많은 지역 카드가 위로
-        }
-      }else if(!region&&zoom<10){
-        for(const r of regionCounts){
-          const rc=REGION_CENTER[r.name]
-          if(!rc||!r.count)continue
-          next.push(cluster([rc[0],rc[1]],r.count,r.name,`${r.name} 채용 ${r.count}건`,'is-region',()=>map.morph(ll([rc[0],rc[1]]),Math.max(rc[2],10)),70+Math.min(r.count,900)/10))
         }
       }else if(shownCos){
         const list=shownCos.filter(x=>x.region&&REGION_CENTER[x.region])

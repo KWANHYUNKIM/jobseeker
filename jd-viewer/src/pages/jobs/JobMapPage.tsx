@@ -200,7 +200,7 @@ export function JobMapPage(){
     <div className="nv-seg" role="radiogroup" aria-label={label}>{options.map(([v,t])=><button key={v} role="radio" aria-checked={value===v} onClick={()=>onChange(v)}>{t}</button>)}</div>
   const hood2=living.data
   return <main className="jm" data-sheet={panel?sheet:undefined} data-folded={(panel&&folded)||undefined}>
-    <JobsMap region={region&&REGIONS.includes(region)?region:''} district={region&&REGIONS.includes(region)?district:''} companies={key?null:companies} regionCounts={list.facets.regions} focus={focus}
+    <JobsMap region={region&&REGIONS.includes(region)?region:''} district={region&&REGIONS.includes(region)?district:''} companies={key?null:companies} focus={focus}
       living={living.data} places={places} around={key?null:view} settings={settings} set={setSettings} flyTo={fly} selected={chosenId}
       onPick={pick} onCompanies={list=>{setPicked({qs:mapQs,list});setPickId(null);setSheet(s=>s==='peek'?'half':s);scroller.current?.scrollTo({top:0})}} onView={c=>setView(v=>{
         // 500 m 격자로 반올림 — 조금 끌어도 다시 묻지 않는다
