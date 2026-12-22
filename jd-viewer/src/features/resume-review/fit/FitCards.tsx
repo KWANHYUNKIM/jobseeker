@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { navigate } from '../../../utils/navigation'
 import { FitError, fitApi, type FitCard, type FitList } from './api'
 import { bandDots, coldLines, deadlineText, EMPTY_TEXT, filtersText, sectionLabel, summaryText, TITLE, visibleCards } from './utils'
@@ -9,110 +9,109 @@ const quiet = 'inline-flex h-11 items-center text-sm text-(--color-muted) underl
 
 type Props = { card: FitCard; busy?: boolean; applied?: boolean; onOpen?: () => void; onApply?: () => void; onDismiss?: () => void; onGap?: () => void; onCompany?: () => void }
 
-/** 카드 한 장 — 회사 · 공고 · 비슷한 정도(세 단계 + 자격요건 줄 개수) · 내 경험에서 맞는 줄 · 맞는 점 · 안 보이는 점 · 권유. */
+const blockHead = 'mb-1.5 text-[13px] font-bold text-[#474747]'
+const tick = "relative pl-[18px] before:absolute before:left-0 before:font-bold"
+
+/** 카드 한 장 — 회사·마감 · 공고 · 비슷한 정도, 그 아래 세 칸(내 경험에서 맞는 줄 · 맞는 점 ✓ · 이력서에 안 보이는 점 –) · 할 일. */
 export function FitCardView({ card, busy, applied, onOpen, onApply, onDismiss, onGap, onCompany }: Props) {
   const id = `fit-card-${card.position}`
   const deadline = deadlineText(card.posting)
+  const open = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+    e.preventDefault()
+    onOpen?.()
+    navigate(card.postingPath)
+  }
+  const missingN = card.missing.length + card.unknown.length + (card.stacksMissing.length > 0 ? 1 : 0)
+  const matchedN = card.matched.length + (card.stacksMet.length > 0 ? 1 : 0)
   return (
-    <article aria-labelledby={`${id}-t`} className="space-y-3 border-t border-(--color-border-soft) pt-4">
-      <header className="space-y-1">
-        <h4 id={`${id}-t`} className="break-keep text-base font-bold text-(--color-text)">
+    <article aria-labelledby={`${id}-t`} className="rounded-[14px] border border-(--color-border) bg-white px-4 py-4 sm:px-5">
+      <header>
+        <p className="flex flex-wrap items-center gap-2 text-[13px] text-(--color-muted)">
           {onCompany && card.company.id > 0 ? (
-            <button type="button" onClick={onCompany} className="text-left font-bold text-(--color-text) underline decoration-(--color-border) underline-offset-2 hover:text-(--color-navy)" aria-label={`${card.company.name} — 이 회사에서 찾는 것 보기`}>
+            <button type="button" onClick={onCompany} className="text-left underline decoration-(--color-border) underline-offset-2 hover:text-(--color-navy)" aria-label={`${card.company.name} — 이 회사에서 찾는 것 보기`}>
               {card.company.name}
             </button>
           ) : (
             card.company.name
           )}
-          <span className="font-normal text-(--color-muted)"> · </span>
-          <a
-            href={card.postingPath}
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-              e.preventDefault()
-              onOpen?.()
-              navigate(card.postingPath)
-            }}
-            className="font-medium text-(--color-navy) underline underline-offset-2"
-          >
+          {deadline && <span className="rounded-[10px] bg-[#fdecec] px-2 text-xs font-bold text-[#c0392b]">{deadline}</span>}
+        </p>
+        <h4 id={`${id}-t`} className="mt-0.5 break-keep text-[17px] font-bold leading-snug">
+          <a href={card.postingPath} onClick={open} className="text-(--color-navy) underline underline-offset-[3px]">
             {card.posting.title}
           </a>
         </h4>
-        {deadline && <p className="text-sm text-(--color-muted)">{deadline}</p>}
+        <p className="mt-1.5 break-keep text-[13.5px] text-(--color-text)">
+          <span aria-hidden="true" className="mr-1.5 tracking-[0.1em] text-(--color-navy)">
+            {bandDots(card.band)}
+          </span>
+          <strong className="font-bold">{card.bandLabel}</strong>
+          {card.coverageText && <span className="text-(--color-muted)"> · {card.coverageText}</span>}
+        </p>
       </header>
 
-      <p className="break-keep text-sm text-(--color-text)">
-        <span aria-hidden="true" className="mr-1.5 tracking-[0.1em] text-(--color-navy)">
-          {bandDots(card.band)}
-        </span>
-        <strong className="font-bold">{card.bandLabel}</strong>
-        {card.coverageText && <span className="text-(--color-muted)"> · {card.coverageText}</span>}
-      </p>
+      <div className="mt-3.5 grid gap-x-5 gap-y-3.5 border-t border-(--color-border-soft) pt-3.5 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
+        {card.resumeLines.length > 0 && (
+          <div className="min-w-0">
+            <p className={blockHead}>내 경험에서 맞는 줄</p>
+            <ul className="space-y-1.5">
+              {card.resumeLines.map((l, i) => (
+                <li key={i} title={l.text} className="line-clamp-2 border-l-2 border-(--color-navy) pl-2 text-[13px] leading-relaxed text-(--color-text)">
+                  {sectionLabel(l.section) && <span className="mr-1 text-(--color-muted)">{sectionLabel(l.section)}</span>}
+                  {l.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {matchedN > 0 && (
+          <div className="min-w-0">
+            <p className={blockHead}>
+              맞는 점 <span className="font-normal text-(--color-muted)">{matchedN}</span>
+            </p>
+            <ul className="space-y-0.5 text-[13px] leading-relaxed text-(--color-text)">
+              {card.matched.map((l, i) => (
+                <li key={i} className={`${tick} break-keep before:text-[#0f7b4a] before:content-['✓']`}>
+                  {l.kind === 'preferred' && <span className="text-(--color-muted)">우대 · </span>}
+                  {l.text}
+                </li>
+              ))}
+              {card.stacksMet.length > 0 && <li className={`${tick} break-keep before:text-[#0f7b4a] before:content-['✓']`}>기술 {card.stacksMet.join(', ')}</li>}
+            </ul>
+          </div>
+        )}
+        {missingN > 0 && (
+          <div className="min-w-0">
+            <p className={blockHead}>
+              이력서에 안 보이는 점 <span className="font-normal text-(--color-muted)">{missingN}</span>
+            </p>
+            <ul className="space-y-0.5 text-[13px] leading-relaxed text-(--color-text)">
+              {card.missing.map((l, i) => (
+                <li key={`m${i}`} className={`${tick} break-keep before:left-0.5 before:text-[#c0392b] before:content-['–']`}>
+                  {l.text}
+                  {l.detail && <span className="text-(--color-muted)"> — {l.detail}</span>}
+                </li>
+              ))}
+              {card.unknown.map((l, i) => (
+                <li key={`u${i}`} className={`${tick} break-keep before:left-0.5 before:text-[#c0392b] before:content-['–']`}>
+                  {l.text}
+                  <span className="text-(--color-muted)"> — 이력서에서 확인 못함</span>
+                </li>
+              ))}
+              {card.stacksMissing.length > 0 && (
+                <li className={`${tick} break-keep before:left-0.5 before:text-[#c0392b] before:content-['–']`}>공고 기술 중 {card.stacksMissing.join(', ')}</li>
+              )}
+            </ul>
+          </div>
+        )}
+      </div>
 
-      {card.resumeLines.length > 0 && (
-        <div>
-          <p className="text-[13px] font-medium text-[#474747]">내 경험에서 맞는 줄</p>
-          <ul className="mt-1 space-y-1">
-            {card.resumeLines.map((l, i) => (
-              <li key={i} className="break-keep border-l-2 border-(--color-navy) pl-2 text-sm text-(--color-text)">
-                {sectionLabel(l.section) && <span className="mr-1 text-(--color-muted)">{sectionLabel(l.section)}</span>}
-                {l.text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {card.nudge && card.nudgeText && <p className="mt-3 break-keep text-sm font-medium text-(--color-text)">{card.nudgeText}</p>}
+      {card.also && <p className="mt-3 break-keep text-[13px] text-(--color-muted)">같은 회사 다른 공고: {card.also.title}</p>}
 
-      {(card.matched.length > 0 || card.stacksMet.length > 0) && (
-        <div>
-          <p className="text-[13px] font-medium text-[#474747]">맞는 점</p>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-(--color-text)">
-            {card.matched.map((l, i) => (
-              <li key={i} className="break-keep">
-                {l.kind === 'preferred' && <span className="text-(--color-muted)">우대 · </span>}
-                {l.text}
-              </li>
-            ))}
-            {card.stacksMet.length > 0 && <li className="break-keep">기술 {card.stacksMet.join(', ')}</li>}
-          </ul>
-        </div>
-      )}
-
-      {(card.missing.length > 0 || card.unknown.length > 0 || card.stacksMissing.length > 0) && (
-        <div>
-          <p className="text-[13px] font-medium text-[#474747]">이력서에 안 보이는 점</p>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-(--color-text)">
-            {card.missing.map((l, i) => (
-              <li key={`m${i}`} className="break-keep">
-                {l.text}
-                {l.detail && <span className="text-(--color-muted)"> — {l.detail}</span>}
-              </li>
-            ))}
-            {card.unknown.map((l, i) => (
-              <li key={`u${i}`} className="break-keep">
-                {l.text}
-                <span className="text-(--color-muted)"> — 이력서에서 확인 못함</span>
-              </li>
-            ))}
-            {card.stacksMissing.length > 0 && <li className="break-keep">공고 기술 중 {card.stacksMissing.join(', ')}</li>}
-          </ul>
-        </div>
-      )}
-
-      {card.nudge && card.nudgeText && <p className="break-keep text-sm font-medium text-(--color-text)">{card.nudgeText}</p>}
-
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <a
-          href={card.postingPath}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-            e.preventDefault()
-            onOpen?.()
-            navigate(card.postingPath)
-          }}
-          className={pillLine}
-          aria-label={`${card.company.name} ${card.posting.title} 공고 보기`}
-        >
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-(--color-border-soft) pt-3">
+        <a href={card.postingPath} onClick={open} className={pillLine} aria-label={`${card.company.name} ${card.posting.title} 공고 보기`}>
           공고 보기
         </a>
         <button type="button" disabled={busy || applied} onClick={onApply} className={pillLine} aria-label={`${card.company.name} 공고를 내 지원에 담기`}>
@@ -127,8 +126,94 @@ export function FitCardView({ card, busy, applied, onOpen, onApply, onDismiss, o
           관심 없음
         </button>
       </div>
-      {card.also && <p className="break-keep text-sm text-(--color-muted)">같은 회사 다른 공고: {card.also.title}</p>}
     </article>
+  )
+}
+
+const SWIPE_PX = 50
+const shortName = (name: string) => name.replace(/\(주\)|주식회사/g, '').trim() || name
+const arrow = 'grid h-9 w-9 place-items-center rounded-full border border-[#d8d8d8] bg-white text-lg text-(--color-text) disabled:text-[#ccc]'
+
+/** 맞는 회사 카드를 한 장씩 옆으로 넘긴다(시안 v8) — 화살표·회사 칩·키보드 ← →·손가락으로 밀기. 카드 띠를 카드 폭만큼 옮긴다(스크롤에 기대지 않는다). */
+function FitCarousel({ cards, render }: { cards: FitCard[]; render: (c: FitCard) => ReactNode }) {
+  const [want, setWant] = useState(0)
+  const i = Math.min(want, cards.length - 1)
+  const chipsRef = useRef<HTMLDivElement>(null)
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const go = (k: number) => {
+    const next = Math.max(0, Math.min(cards.length - 1, k))
+    setWant(next)
+    const strip = chipsRef.current
+    const chip = strip?.children[next] as HTMLElement | undefined
+    if (strip && chip) strip.scrollLeft = Math.max(0, chip.offsetLeft - strip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2)
+  }
+  return (
+    <div>
+      <div className="flex items-center gap-2">
+        <div ref={chipsRef} role="tablist" aria-label="맞는 회사" className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-0.5">
+          {cards.map((c, k) => (
+            <button
+              key={c.position}
+              type="button"
+              role="tab"
+              aria-selected={k === i}
+              aria-controls={`fit-slide-${c.position}`}
+              onClick={() => go(k)}
+              className={`flex h-8 flex-none items-center gap-1.5 rounded-2xl border px-3 text-[13px] ${k === i ? 'border-(--color-navy) bg-(--color-navy) text-white' : 'border-[#d8d8d8] bg-white text-(--color-text)'}`}
+            >
+              <span aria-hidden="true" className={`text-[11px] tracking-[0.05em] ${k === i ? 'text-[#cfcbe8]' : 'text-(--color-navy)'}`}>
+                {bandDots(c.band)}
+              </span>
+              {shortName(c.company.name)}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-none items-center gap-1.5">
+          <button type="button" onClick={() => go(i - 1)} disabled={i === 0} className={`${arrow} max-sm:hidden`} aria-label="이전 회사">
+            ‹
+          </button>
+          <span className="min-w-10 text-center text-[13px] text-(--color-muted)" aria-live="polite">
+            {i + 1} / {cards.length}
+          </span>
+          <button type="button" onClick={() => go(i + 1)} disabled={i === cards.length - 1} className={`${arrow} max-sm:hidden`} aria-label="다음 회사">
+            ›
+          </button>
+        </div>
+      </div>
+      <div
+        tabIndex={0}
+        aria-roledescription="넘기는 카드"
+        aria-label="맞는 회사 카드 — 좌우 화살표로 넘겨요"
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault()
+            go(i + (e.key === 'ArrowRight' ? 1 : -1))
+          }
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'mouse') start.current = { x: e.clientX, y: e.clientY }
+        }}
+        onPointerUp={(e) => {
+          const s0 = start.current
+          start.current = null
+          if (!s0) return
+          const dx = e.clientX - s0.x
+          if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(e.clientY - s0.y)) go(i + (dx < 0 ? 1 : -1))
+        }}
+        className="mt-3 touch-pan-y overflow-hidden rounded-[14px] focus-visible:outline-2 focus-visible:outline-(--color-navy)"
+      >
+        <div
+          className="flex items-start gap-4 transition-transform duration-300 ease-out [--w:calc(100%-28px)] motion-reduce:transition-none sm:[--w:100%]"
+          style={{ transform: `translateX(calc(${i} * -1 * (var(--w) + 16px)))` }}
+        >
+          {cards.map((c, k) => (
+            <div key={c.position} id={`fit-slide-${c.position}`} role="tabpanel" inert={k !== i} className="min-w-0 flex-[0_0_var(--w)]">
+              {render(c)}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -190,10 +275,10 @@ export function FitCardsView({ list, hidden, busy, applied, error, onRetry, onOp
           {cards.length === 0 ? (
             <p className="break-keep text-sm text-(--color-text)">{EMPTY_TEXT}</p>
           ) : (
-            <div className="space-y-5">
-              {cards.map((c) => (
+            <FitCarousel
+              cards={cards}
+              render={(c) => (
                 <FitCardView
-                  key={c.position}
                   card={c}
                   busy={busy === c.position}
                   applied={applied?.has(c.position)}
@@ -203,8 +288,8 @@ export function FitCardsView({ list, hidden, busy, applied, error, onRetry, onOp
                   onGap={onGap ? () => onGap(c) : undefined}
                   onCompany={onCompany ? () => onCompany(c) : undefined}
                 />
-              ))}
-            </div>
+              )}
+            />
           )}
         </>
       )}

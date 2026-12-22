@@ -1,0 +1,71 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>시안 v8 — 맞는 회사 옆으로 넘기기</title>
+<style>
+:root{--text:#272727;--muted:#666;--line:#e2e2e2;--soft:#eee;--navy:#3c377a;--green:#0f7b4a}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:var(--text);background:#888;font-size:14px}
+.frame{max-width:1180px;margin:20px auto;background:#fff;border-radius:10px;overflow:hidden}.cap{background:var(--navy);color:#fff;font-size:13px;padding:8px 16px}
+.wrap{padding:24px 28px 28px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.top h3{font-size:16px}.top small{color:var(--muted);font-size:13px}
+.nav{margin-left:auto;display:flex;align-items:center;gap:8px}.nav b{font-size:13px;font-weight:500;color:var(--muted);min-width:42px;text-align:center}
+.arr{width:36px;height:36px;border-radius:50%;border:1px solid #d8d8d8;background:#fff;font-size:18px;color:var(--text);cursor:pointer}.arr:disabled{color:#ccc;cursor:default}
+.chips{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;border-radius:16px;border:1px solid #d8d8d8;background:#fff;padding:0 12px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px}
+.chip i{font-style:normal;color:var(--navy);letter-spacing:.05em;font-size:11px}.chip[aria-current=true]{background:var(--navy);border-color:var(--navy);color:#fff}.chip[aria-current=true] i{color:#cfcbe8}
+.track{overflow:hidden;margin-top:14px;touch-action:pan-y}.row{display:flex;align-items:flex-start;gap:16px;transition:transform .3s ease}@media (prefers-reduced-motion:reduce){.row{transition:none}}
+.slide{flex:0 0 100%;border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;min-width:0}
+.co{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}.dl{background:#fdecec;color:#c0392b;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700}
+.tt{display:block;margin-top:2px;font-size:17px;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+.band{margin-top:6px;font-size:13.5px}.dots{color:var(--navy);letter-spacing:.1em;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:14px;border-top:1px solid var(--soft);padding-top:14px}
+.blk{min-width:0}.bh{font-size:13px;font-weight:700;color:#474747;margin-bottom:6px}.bh .n{color:var(--muted);font-weight:400}
+.line{font-size:13px;line-height:1.6;border-left:2px solid var(--navy);padding-left:8px;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sec{color:var(--muted);margin-right:4px}
+ul{list-style:none;font-size:13px;line-height:1.6}ul li{padding-left:18px;position:relative;margin-bottom:3px}
+ul.ok li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700}ul.miss li::before{content:'–';position:absolute;left:2px;color:#c0392b;font-weight:700}
+.also{margin-top:10px;font-size:13px;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;border-top:1px solid var(--soft);padding-top:12px}
+.pl{height:36px;border-radius:18px;border:1px solid #d8d8d8;padding:0 16px;display:inline-flex;align-items:center;font-size:14px}
+.q{font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}.r{margin-left:auto}
+.note{margin:0 28px 22px;font-size:12.5px;color:#8a6d00;background:#fffbe6;border:1px dashed #e6c200;border-radius:6px;padding:8px 10px;line-height:1.7}
+@media (max-width:760px){.wrap{padding:16px}.top small{flex-basis:100%;order:3}.nav{order:2}.slide{flex-basis:calc(100% - 28px)}.cols{grid-template-columns:1fr;gap:12px}.slide{flex-basis:92%;padding:16px}.nav .arr{display:none}.nav{margin-left:auto}.r{margin-left:0}.note{margin:0 16px 16px}}
+</style></head><body>
+<div class="frame"><div class="cap">시안 v8 — '이 이력서와 맞는 회사' 를 한 장씩 옆으로 넘긴다(실제 카드 5장). 화살표·회사 칩을 누르거나, 휴대폰은 손가락으로 민다.</div>
+<div class="wrap">
+<div class="top"><h3>이 이력서와 맞는 회사</h3><small>이력서 글과 공고 글을 비교했어요. 합격을 뜻하지 않아요.</small>
+<div class="nav"><button class="arr" id="prev" aria-label="이전 회사">‹</button><b id="pos">1 / 5</b><button class="arr" id="next" aria-label="다음 회사">›</button></div></div>
+<div class="chips" role="tablist"><button class="chip" data-i="0" aria-current="true"><i>●●●</i>티윈</button><button class="chip" data-i="1" aria-current="false"><i>●●●</i>세퍼드</button><button class="chip" data-i="2" aria-current="false"><i>●●●</i>하이스트컨설팅그룹</button><button class="chip" data-i="3" aria-current="false"><i>●●●</i>이그나이트</button><button class="chip" data-i="4" aria-current="false"><i>●●○</i>지엘테크21</button></div>
+<div class="track" id="track" tabindex="0" aria-label="맞는 회사 카드, 좌우 화살표로 넘겨요"><div class="row" id="row"><article class="slide" id="s0"><header><p class="co">티윈<span class="dl">마감 12-27</span></p><a class="tt">[상현역,마곡역] 백엔드 개발자 채용</a>
+<p class="band"><span class="dots">●●●</span><b>경험이 많이 겹쳐요</b> · 자격요건 5줄 중 5줄이 내 경험과 맞아요</p></header>
+<div class="cols"><div class="blk"><p class="bh">내 경험에서 맞는 줄</p><p class="line"><span class="sec">경력</span>축사 냉방장비(AQD) 원격 모니터링·제어 플랫폼 monitor.farm-in.kr (Java 21, Spring Boot 3, MySQL, Redis, MQTT, React) · 서버 커밋 286건 중 282건 작성</p><p class="line"><span class="sec">소개</span>Java·Spring Boot 백엔드 개발자입니다. 2025.07부터 팜인 연구개발 전담부서에서 축사 냉방장비 원격 모니터링·제어 플랫폼의 서버와 웹을 넘겨받아 개발하며 관리자 대시보드 첫 화면을 6~8초에서 0.15초로 줄이고 승인·DB 백업·자동 롤백이 있는 배포 체계를 만들었습니다. 그 전에는 공공기관 정보시스템에서 1억 건 이상 로그 테이블 조회 개</p><p class="line"><span class="sec">경력</span>내부 포탈 백엔드 C#(.NET) → Java(Spring, 전자정부프레임워크) 전환 2인 진행, LINQ 쿼리를 MyBatis로 옮기고 변환 규칙 문서화</p></div><div class="blk"><p class="bh">맞는 점 <span class="n">6</span></p><ul class="ok"><li>Java 언어에 대한 기본적인 이해 및 사용 경험</li><li>Spring Boot 프레임워크로 간단한 CRUD API 개발 가능</li><li>RDBMS(MySQL, PostgreSQL 등)에 대한 기초 지식</li><li>Git을 이용한 형상 관리 경험</li><li>컴퓨터공학 또는 관련 전공자, 혹은 동등한 개발 역량 보유자</li><li>기술 Java, MySQL, Node.js, PostgreSQL, React, Spring, Spring Boot</li></ul></div></div>
+
+<div class="acts"><a class="pl">공고 보기</a><a class="pl">내 지원에 담기</a><a class="q">이 공고에 필요한 것 보기</a><a class="q r">관심 없음</a></div></article><article class="slide" id="s1"><header><p class="co">(주)세퍼드</p><a class="tt">Java 백엔드 개발 및 시스템 운영 채용 (신입/경력 2년 이하)</a>
+<p class="band"><span class="dots">●●●</span><b>경험이 많이 겹쳐요</b> · 자격요건 5줄 중 5줄이 내 경험과 맞아요</p></header>
+<div class="cols"><div class="blk"><p class="bh">내 경험에서 맞는 줄</p><p class="line"><span class="sec">경력</span>축사 냉방장비(AQD) 원격 모니터링·제어 플랫폼 monitor.farm-in.kr (Java 21, Spring Boot 3, MySQL, Redis, MQTT, React) · 서버 커밋 286건 중 282건 작성</p><p class="line"><span class="sec">소개</span>Java·Spring Boot 백엔드 개발자입니다. 2025.07부터 팜인 연구개발 전담부서에서 축사 냉방장비 원격 모니터링·제어 플랫폼의 서버와 웹을 넘겨받아 개발하며 관리자 대시보드 첫 화면을 6~8초에서 0.15초로 줄이고 승인·DB 백업·자동 롤백이 있는 배포 체계를 만들었습니다. 그 전에는 공공기관 정보시스템에서 1억 건 이상 로그 테이블 조회 개</p><p class="line"><span class="sec">경력</span>내부 포탈 백엔드 C#(.NET) → Java(Spring, 전자정부프레임워크) 전환 2인 진행, LINQ 쿼리를 MyBatis로 옮기고 변환 규칙 문서화</p></div><div class="blk"><p class="bh">맞는 점 <span class="n">6</span></p><ul class="ok"><li>Java·Spring Boot로 웹 서비스를 만들어 본 분 (실무, 개인·팀 프로젝트, 교육과정 모두 인정)</li><li>RDB(MySQL 등)와 SQL 기본 지식이 있는 분</li><li>JPA 또는 MyBatis를 써 본 분</li><li>REST API를 설계하고 구현해 본 분</li><li>서버·시스템 운영 업무에 관심 있는 분</li><li>기술 Docker, Java, MySQL, Nginx, Spring</li></ul></div><div class="blk"><p class="bh">이력서에 안 보이는 점 <span class="n">1</span></p><ul class="miss"><li>공고 기술 중 Linux</li></ul></div></div>
+<p class="also">같은 회사 다른 공고: 풀스택 개발자 채용 (신입/경력)</p>
+<div class="acts"><a class="pl">공고 보기</a><a class="pl">내 지원에 담기</a><a class="q">이 공고에 필요한 것 보기</a><a class="q r">관심 없음</a></div></article><article class="slide" id="s2"><header><p class="co">(주)하이스트컨설팅그룹<span class="dl">마감 12-24</span></p><a class="tt">배터리 교환 서비스 백엔드 개발자</a>
+<p class="band"><span class="dots">●●●</span><b>경험이 많이 겹쳐요</b> · 자격요건 8줄 중 5줄이 내 경험과 맞아요</p></header>
+<div class="cols"><div class="blk"><p class="bh">내 경험에서 맞는 줄</p><p class="line"><span class="sec">경력</span>축사 냉방장비(AQD) 원격 모니터링·제어 플랫폼 monitor.farm-in.kr (Java 21, Spring Boot 3, MySQL, Redis, MQTT, React) · 서버 커밋 286건 중 282건 작성</p><p class="line"><span class="sec">소개</span>Java·Spring Boot 백엔드 개발자입니다. 2025.07부터 팜인 연구개발 전담부서에서 축사 냉방장비 원격 모니터링·제어 플랫폼의 서버와 웹을 넘겨받아 개발하며 관리자 대시보드 첫 화면을 6~8초에서 0.15초로 줄이고 승인·DB 백업·자동 롤백이 있는 배포 체계를 만들었습니다. 그 전에는 공공기관 정보시스템에서 1억 건 이상 로그 테이블 조회 개</p><p class="line"><span class="sec">기술</span>데이터: MySQL, PostgreSQL(pgvector), Oracle, MSSQL, MongoDB, Redis, Elasticsearch, Flyway</p></div><div class="blk"><p class="bh">맞는 점 <span class="n">6</span></p><ul class="ok"><li>대학졸업(2,3년)이상</li><li>Java/Spring Boot 로 API 를 개발·운영한 경험</li><li>SQL 작성과 RDB 설계 경험 (PostgreSQL 또는 MySQL)</li><li>Git 기반 협업 경험 (브랜치, PR, 코드 리뷰)</li><li>AI 코딩 도구를 활용하고, 생성된 코드를 검토·테스트하는 습관이 있는 분</li><li>기술 Git, Java, MySQL, Oracle, PostgreSQL, Spring, Spring Boot</li></ul></div><div class="blk"><p class="bh">이력서에 안 보이는 점 <span class="n">3</span></p><ul class="miss"><li>경력 3년 이상 ~ 5년 이하 — 공고 3년 이상 · 이력서 2년</li><li>백엔드 개발 경력 3~5 년 — 이력서에서 확인 못함</li><li>국내외 출장 가능자 — 이력서에서 확인 못함</li></ul></div></div>
+
+<div class="acts"><a class="pl">공고 보기</a><a class="pl">내 지원에 담기</a><a class="q">이 공고에 필요한 것 보기</a><a class="q r">관심 없음</a></div></article><article class="slide" id="s3"><header><p class="co">이그나이트</p><a class="tt">Back-end 개발자</a>
+<p class="band"><span class="dots">●●●</span><b>경험이 많이 겹쳐요</b> · 자격요건 4줄 중 4줄이 내 경험과 맞아요</p></header>
+<div class="cols"><div class="blk"><p class="bh">내 경험에서 맞는 줄</p><p class="line"><span class="sec">경력</span>내부 포탈 백엔드 C#(.NET) → Java(Spring, 전자정부프레임워크) 전환 2인 진행, LINQ 쿼리를 MyBatis로 옮기고 변환 규칙 문서화</p><p class="line"><span class="sec">기술</span>언어: Java, Python, JavaScript/TypeScript, C(AVR)</p><p class="line"><span class="sec">소개</span>Java·Spring Boot 백엔드 개발자입니다. 2025.07부터 팜인 연구개발 전담부서에서 축사 냉방장비 원격 모니터링·제어 플랫폼의 서버와 웹을 넘겨받아 개발하며 관리자 대시보드 첫 화면을 6~8초에서 0.15초로 줄이고 승인·DB 백업·자동 롤백이 있는 배포 체계를 만들었습니다. 그 전에는 공공기관 정보시스템에서 1억 건 이상 로그 테이블 조회 개</p></div><div class="blk"><p class="bh">맞는 점 <span class="n">6</span></p><ul class="ok"><li>만 2년 이상의 백엔드 개발 경험을 보유하신 분</li><li>컴퓨터공학 전공 혹은 그에 준하는 전공 및 지식을 보유하신 분</li><li>Java/Kotlin/Python 등 하나 이상의 프로그래밍 언어 전문성을 보유하신 분</li><li>RDBMS 및 다양한 NoSQL 데이터베이스에 대한 지식을 보유하신 분</li><li>우대 · 대용량 트래픽 처리에 대한 이해 및 서비스 경험이 있는 분</li><li>기술 Java, Python, Spring</li></ul></div><div class="blk"><p class="bh">이력서에 안 보이는 점 <span class="n">1</span></p><ul class="miss"><li>공고 기술 중 Kotlin</li></ul></div></div>
+
+<div class="acts"><a class="pl">공고 보기</a><a class="pl">내 지원에 담기</a><a class="q">이 공고에 필요한 것 보기</a><a class="q r">관심 없음</a></div></article><article class="slide" id="s4"><header><p class="co">지엘테크21(주)<span class="dl">마감 12-25</span></p><a class="tt">IT개발·데이터(솔류션, SI, SM, C# , java) 경력자 모집(수책)</a>
+<p class="band"><span class="dots">●●○</span><b>경험이 꽤 겹쳐요</b> · 자격요건 6줄 중 6줄이 내 경험과 맞아요</p></header>
+<div class="cols"><div class="blk"><p class="bh">내 경험에서 맞는 줄</p><p class="line"><span class="sec">경력</span>내부 포탈 백엔드 C#(.NET) → Java(Spring, 전자정부프레임워크) 전환 2인 진행, LINQ 쿼리를 MyBatis로 옮기고 변환 규칙 문서화</p><p class="line"><span class="sec">소개</span>Java·Spring Boot 백엔드 개발자입니다. 2025.07부터 팜인 연구개발 전담부서에서 축사 냉방장비 원격 모니터링·제어 플랫폼의 서버와 웹을 넘겨받아 개발하며 관리자 대시보드 첫 화면을 6~8초에서 0.15초로 줄이고 승인·DB 백업·자동 롤백이 있는 배포 체계를 만들었습니다. 그 전에는 공공기관 정보시스템에서 1억 건 이상 로그 테이블 조회 개</p><p class="line"><span class="sec">경력</span>축사 냉방장비(AQD) 원격 모니터링·제어 플랫폼 monitor.farm-in.kr (Java 21, Spring Boot 3, MySQL, Redis, MQTT, React) · 서버 커밋 286건 중 282건 작성</p></div><div class="blk"><p class="bh">맞는 점 <span class="n">6</span></p><ul class="ok"><li>Spring을 이용한 서비스 개발 경험이 있으신 분</li><li>Oracle DB 사용 경험이 있으신 분</li><li>C# 또는 WPF를 이용한 서비스 개발 경험이 있으신 분</li><li>경력 2년 이상 ~ 4년 이하</li><li>대학졸업(2,3년)이상</li><li>기술 C#, Java, Oracle, Spring</li></ul></div></div>
+
+<div class="acts"><a class="pl">공고 보기</a><a class="pl">내 지원에 담기</a><a class="q">이 공고에 필요한 것 보기</a><a class="q r">관심 없음</a></div></article></div></div>
+</div>
+<p class="note">· 한 번에 한 회사만 크게 보여요. 위 칩에 회사 5곳과 겹치는 정도(●●●)가 늘 보여서 어디쯤인지 알 수 있어요.<br>· PC 는 카드 안을 세 칸(내 경험에서 맞는 줄 · 맞는 점 · 안 보이는 점)으로 나눠 세로 길이를 줄였고, 휴대폰은 한 칸으로 쌓고 다음 카드가 오른쪽에 살짝 보여 밀 수 있다는 걸 알려요.<br>· 맞는 점은 ✓(초록), 안 보이는 점은 –(빨강)으로 구분했어요. 내 경험 줄은 두 줄까지만 보이고 나머지는 줄여요.<br>· 카드 묶음을 누른 뒤 키보드 ← → 로도 넘겨요.</p></div>
+<script>
+const t=document.getElementById('track'),row=document.getElementById('row'),chips=[...document.querySelectorAll('.chip')],n=chips.length,pos=document.getElementById('pos'),pv=document.getElementById('prev'),nx=document.getElementById('next');
+let cur=0;
+const shift=i=>i*(row.children[0].getBoundingClientRect().width+16);
+const go=i=>{i=Math.max(0,Math.min(n-1,i));cur=i;row.style.transform='translateX('+(-shift(i))+'px)';pos.textContent=(i+1)+' / '+n;
+  chips.forEach((c,k)=>c.setAttribute('aria-current',k===i));[...row.children].forEach((s,k)=>s.setAttribute('aria-hidden',k!==i));pv.disabled=i===0;nx.disabled=i===n-1;
+  const c=chips[i],p=c.parentElement;p.scrollLeft=Math.max(0,c.offsetLeft-p.offsetLeft-(p.clientWidth-c.offsetWidth)/2)};
+pv.onclick=()=>go(cur-1);nx.onclick=()=>go(cur+1);chips.forEach((c,k)=>c.onclick=()=>go(k));
+t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+let x0=null,y0=0;t.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;x0=e.clientX;y0=e.clientY});
+t.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1))});
+addEventListener('resize',()=>{row.style.transition='none';go(cur);requestAnimationFrame(()=>row.style.transition='')});go(0);
+</script></body></html>
