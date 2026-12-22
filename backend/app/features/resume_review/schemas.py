@@ -90,6 +90,12 @@ class AnswerDraftIn(BaseModel):
     limit: int | None = Field(None, ge=50, le=5000)
 
 
+class FileReadIn(BaseModel):
+    """이력서 파일 읽기 — 파일 이름(형식 안내에만)과 base64 내용. /api/account 는 JSON 만 받는다(파일 업로드 형식을 쓰지 않는다)."""
+    name: str = Field(default="", max_length=200)
+    data: str = Field(min_length=1, max_length=14_000_000)          # 10MB 파일의 base64
+
+
 class AiCheckTextIn(BaseModel):
     """AI 글 검사 — 아직 저장하지 않은 폼의 글. 저장하지도 기록하지도 않는다(길이는 service 가 본다)."""
     sections: SectionsIn

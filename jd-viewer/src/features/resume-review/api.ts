@@ -505,6 +505,27 @@ export interface ReviewApi {
   aiCheckResume(rid: number): Promise<AiCheck>
   /** AI 글 검사 — 저장 전 폼의 글. 서버는 저장·기록하지 않는다. */
   aiCheckText(sections: Sections): Promise<AiCheck>
+  /** 이력서 파일(PDF·docx·hwp·hwpx·그림·글)에서 글만 꺼낸다. data 는 base64. 서버는 파일을 저장하지 않는다. */
+  readFile(name: string, data: string): Promise<FileRead>
+}
+
+export type FileKind = 'pdf' | 'docx' | 'hwp' | 'hwpx' | 'image' | 'text'
+export type FileRead = { kind: FileKind; text: string; pages: number | null; ocr: boolean; lines: number; notes: string[] }
+
+const FILE_KINDS: FileKind[] = ['pdf', 'docx', 'hwp', 'hwpx', 'image', 'text']
+
+export function toFileRead(data: unknown): FileRead | null {
+  const d = obj(data)
+  const kind = FILE_KINDS.find((k) => k === d.kind)
+  if (!kind || typeof d.text !== 'string') return null
+  return {
+    kind,
+    text: d.text,
+    pages: typeof d.pages === 'number' ? d.pages : null,
+    ocr: d.ocr === true,
+    lines: typeof d.lines === 'number' ? d.lines : d.text.split('\n').length,
+    notes: Array.isArray(d.notes) ? d.notes.filter((n): n is string => typeof n === 'string') : [],
+  }
 }
 
 const real: ReviewApi = {
@@ -579,6 +600,11 @@ const real: ReviewApi = {
     if (!c) throw new ReviewError(502, 'bad_shape', '')
     return c
   },
+  readFile: async (name, data) => {
+    const r = toFileRead((await call('POST', '/resume-files/read', { name, data })).data)
+    if (!r) throw new ReviewError(502, 'bad_shape', '')
+    return r
+  },
 }
 
 // 개발 전용 목(mock) — DEV 빌드에서 주소에 `?mockReview=1` 이 한 번 보이면 이 탭이 닫힐 때까지 켠다(메모리에만).
@@ -617,6 +643,7 @@ export const reviewApi: ReviewApi = {
   deleteDraft: async (t) => (await impl()).deleteDraft(t),
   aiCheckResume: async (rid) => (await impl()).aiCheckResume(rid),
   aiCheckText: async (s) => (await impl()).aiCheckText(s),
+  readFile: async (n, d) => (await impl()).readFile(n, d),
 }
 
 /** AI 문장 만들기를 요청하고 끝날 때까지 기다린다(서버가 알려 준 간격으로 다시 묻는다). 끝나지 않으면 마지막 상태를 돌려준다. */

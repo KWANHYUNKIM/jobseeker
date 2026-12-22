@@ -63,7 +63,7 @@ function sectionState(f: ResumeFormState, s: FormSection): string {
 }
 
 /**
- * 이력서 글 적기 — 시안 A(칸 나눈 한 페이지) + 두 번째 입구 C(붙여넣어 채우기).
+ * 이력서 글 적기 — 시안 A(칸 나눈 한 페이지) + 두 번째 입구 C(파일 올리기·붙여넣어 채우기, 시안 v9).
  * 칸(회사·프로젝트 블록, 기술 묶음, 학교·자격·어학, 연락처)은 저장할 때 정해진 글 모양으로 바뀐다(`utils/resumeBlocks`) —
  * 서버 계약은 그대로 다섯 칸 글 + 연락처 글이다. 저장은 늘 **새 버전**이다(덮어쓰지 않는다). 파일은 받지 않는다.
  * 적는 동안은 **서버에 자동 저장**한다(027 초안) — 글은 브라우저 저장소·주소·console 에 두지 않는다.
@@ -343,7 +343,7 @@ export function ResumeForm({
   const saveNote = mode === 'version' && baseSeq != null ? `저장하면 v${baseSeq + 1}이 만들어져요. v${baseSeq}은 지워지지 않아요.` : '저장하면 v1이 만들어져요. 고칠 때는 덮어쓰지 않고 새 버전으로 남겨요.'
   const pasteLink = (
     <button type="button" className="inline-flex min-h-11 items-center text-left text-sm font-medium text-(--color-navy) underline underline-offset-2 lg:min-h-0" onClick={() => setStage('paste')}>
-      이미 쓴 이력서 붙여넣어 채우기
+      이미 쓴 이력서 파일·글로 채우기
     </button>
   )
 
@@ -432,7 +432,7 @@ export function ResumeForm({
                 ))}
               </ul>
               <div className="space-y-1 border-t border-(--color-border-soft) pt-3">
-                <p className={hintText}>이미 쓴 이력서가 있으면 붙여넣어 칸을 채울 수 있어요.</p>
+                <p className={hintText}>이미 쓴 이력서가 있으면 파일(PDF·워드·한글)을 올리거나 붙여넣어 칸을 채울 수 있어요.</p>
                 {pasteLink}
               </div>
             </div>

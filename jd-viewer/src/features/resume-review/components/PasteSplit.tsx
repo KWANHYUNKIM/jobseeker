@@ -1,12 +1,13 @@
 import { useId, useMemo, useState } from 'react'
 import { pastedSections, tagCounts, tagLines, TAG_LABEL, TAG_ORDER, type PasteLine, type Tag } from '../utils/pasteSplit'
 import { charCount, SECTION_KEYS, SECTION_LABEL } from '../utils/sections'
+import { FileImport, type ReadFile } from './FileImport'
 import { field, hintText, labelText, mutedLink, pillFill, pillLine } from './styles'
 
 const PASTE_MAX = 40000
 
 /**
- * 시안 C — 붙여넣고 나누기(폼 A 의 두 번째 입구 '붙여넣어 채우기').
+ * 시안 C·v9 — 파일을 올리거나 붙여넣고 나누기(폼 A 의 두 번째 입구 '파일·글로 채우기').
  * ① 붙여넣기 → ② 줄마다 칸 확인(이 브라우저 안의 글자 규칙, AI 아님·네트워크 없음) → 이대로 저장 / 칸별로 고치기.
  * 붙여넣은 원문은 이 컴포넌트의 메모리에만 있다(자동 저장도 하지 않는다).
  */
@@ -27,34 +28,66 @@ export function PasteSplit({
   const uid = useId()
   const [text, setText] = useState('')
   const [lines, setLines] = useState<PasteLine[] | null>(null)
+  const [mode, setMode] = useState<'file' | 'paste'>('file')
+  const [source, setSource] = useState<ReadFile | null>(null)
   const counts = useMemo(() => (lines ? tagCounts(lines) : null), [lines])
   const result = useMemo(() => (lines ? pastedSections(lines) : null), [lines])
+
+  const fromFile = (r: ReadFile) => {
+    setSource(r)
+    setText(r.text)
+    setLines(tagLines(r.text))
+  }
+  const again = () => {
+    setLines(null)
+    setSource(null)
+    setText('')
+  }
 
   if (!lines)
     return (
       <div className="space-y-3">
         <ol className="flex flex-wrap gap-x-4 text-sm text-(--color-muted)" aria-label="단계">
           <li aria-current="step" className="font-medium text-(--color-navy)">
-            1 붙여넣기
+            1 가져오기
           </li>
           <li>2 나누기 확인</li>
           <li>3 저장</li>
         </ol>
-        <h3 className="text-lg font-bold text-(--color-text)">이미 쓴 이력서를 붙여넣어 채우기</h3>
-        <p className={hintText}>글자 규칙으로 줄마다 칸을 나눠요 — AI가 아니고, 이 브라우저 안에서만 해요. 붙여넣은 원문은 저장하지 않아요.</p>
-        <label htmlFor={`${uid}-paste`} className={labelText}>
-          이력서 글
-        </label>
-        <textarea id={`${uid}-paste`} className={`${field} py-2 leading-6`} rows={14} maxLength={PASTE_MAX} value={text} onChange={(e) => setText(e.target.value)} placeholder="PDF·워드·사람인 이력서에서 글을 복사해 붙여넣으세요" />
-        <p className="text-[13px] tabular-nums text-(--color-muted)">{charCount(text).toLocaleString()}자</p>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className={pillFill} disabled={!text.trim()} onClick={() => setLines(tagLines(text))}>
-            줄마다 나누기
-          </button>
-          <button type="button" className={pillLine} onClick={onCancel}>
-            취소
-          </button>
+        <h3 className="text-lg font-bold text-(--color-text)">이미 쓴 이력서로 채우기</h3>
+        <p className={hintText}>파일이나 글에서 줄마다 소개·경력·프로젝트·기술·학력 칸을 나눠요. 다음 화면에서 틀린 줄만 고치면 돼요. 올린 파일과 붙여넣은 원문은 저장하지 않아요.</p>
+        <div role="tablist" aria-label="가져오는 방법" className="inline-flex overflow-hidden rounded-[18px] border border-[#d8d8d8]">
+          {([['file', '파일 올리기'], ['paste', '글 붙여넣기']] as const).map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)}
+              className={`h-11 px-4 text-sm sm:h-9 ${mode === k ? 'bg-(--color-navy) font-bold text-white' : 'bg-white text-(--color-text)'}`}>
+              {label}
+            </button>
+          ))}
         </div>
+        {mode === 'file' ? (
+          <>
+            <FileImport onRead={fromFile} />
+            <button type="button" className={pillLine} onClick={onCancel}>
+              취소
+            </button>
+          </>
+        ) : (
+          <>
+            <label htmlFor={`${uid}-paste`} className={labelText}>
+              이력서 글
+            </label>
+            <textarea id={`${uid}-paste`} className={`${field} py-2 leading-6`} rows={14} maxLength={PASTE_MAX} value={text} onChange={(e) => setText(e.target.value)} placeholder="PDF·워드·사람인 이력서에서 글을 복사해 붙여넣으세요" />
+            <p className="text-[13px] tabular-nums text-(--color-muted)">{charCount(text).toLocaleString()}자</p>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className={pillFill} disabled={!text.trim()} onClick={() => setLines(tagLines(text))}>
+                줄마다 나누기
+              </button>
+              <button type="button" className={pillLine} onClick={onCancel}>
+                취소
+              </button>
+            </div>
+          </>
+        )}
       </div>
     )
 
@@ -65,14 +98,27 @@ export function PasteSplit({
   return (
     <div className="space-y-4">
       <ol className="flex flex-wrap gap-x-4 text-sm text-(--color-muted)" aria-label="단계">
-        <li>✓ 1 붙여넣기</li>
+        <li>✓ 1 가져오기</li>
         <li aria-current="step" className="font-medium text-(--color-navy)">
           2 나누기 확인
         </li>
         <li>3 저장</li>
       </ol>
       <div>
-        <h3 className="text-lg font-bold text-(--color-text)">붙여넣은 글을 줄마다 칸에 나눴어요</h3>
+        {source && (
+          <div className="mb-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border border-(--color-border) px-4 py-3 text-sm">
+            <b className="min-w-0 break-all text-(--color-text)">{source.name}</b>
+            <span className="font-bold text-[#0f7b4a]">
+              {source.pages ? `${source.pages}쪽에서 ` : ''}
+              {source.lines}줄을 읽었어요{source.ocr ? ' · 그림 속 글자를 읽어서 틀린 글자가 있을 수 있어요' : ''}
+            </span>
+            <button type="button" className={`${pillLine} sm:ml-auto`} onClick={again}>
+              다른 파일 올리기
+            </button>
+            {source.notes.length > 0 && <p className="w-full rounded-md bg-[#fff7e6] px-2.5 py-1.5 text-[12.5px] text-[#8a5a00]">{source.notes.join(' ')}</p>}
+          </div>
+        )}
+        <h3 className="text-lg font-bold text-(--color-text)">{source ? '파일의 글을 줄마다 칸에 나눴어요' : '붙여넣은 글을 줄마다 칸에 나눴어요'}</h3>
         <p className={`mt-1 ${hintText}`}>제목줄(‘경력사항’ 등) 아래 줄은 그 칸으로, 전화·이메일·링크가 든 줄은 연락처로 갔어요. 틀린 줄은 왼쪽 칸 이름을 바꿔 주세요.</p>
         <p className="mt-2 text-sm font-medium text-(--color-text)">
           {lines.length}줄 ·{' '}
@@ -96,9 +142,9 @@ export function PasteSplit({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div>
           <div className="mb-2 flex items-baseline justify-between">
-            <p className={labelText}>붙여넣은 글 ({charCount(text).toLocaleString()}자)</p>
-            <button type="button" className={mutedLink} onClick={() => setLines(null)}>
-              다시 붙여넣기
+            <p className={labelText}>{source ? '읽은 글' : '붙여넣은 글'} ({charCount(text).toLocaleString()}자)</p>
+            <button type="button" className={mutedLink} onClick={again}>
+              {source ? '다시 가져오기' : '다시 붙여넣기'}
             </button>
           </div>
           <ul className="space-y-1.5">
@@ -164,7 +210,7 @@ export function PasteSplit({
         </button>
       </div>
       <p className={hintText}>
-        ‘빼기’를 고른 줄과 정하지 못한 줄, 제목줄은 저장되지 않아요. 붙여넣은 원문은 저장하지 않아요.
+        ‘빼기’를 고른 줄과 정하지 못한 줄, 제목줄은 저장되지 않아요. 올린 파일과 붙여넣은 원문은 저장하지 않아요.
         {replacing && ' ‘칸별로 고치기’를 누르면 지금 칸에 적어 둔 글이 붙여넣은 글로 바뀌어요.'}
       </p>
     </div>

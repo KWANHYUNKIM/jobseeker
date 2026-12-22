@@ -18,9 +18,10 @@
     GET·PUT·DELETE /api/account/resume-drafts/new  아직 만들지 않은 '새 이력서'의 초안(회원마다 하나)
     POST   /api/account/resumes/{rid}/ai-check   AI 글 검사(가장 최근 판) — 횟수 안 씀, 모델 안 부름, 저장 안 함
     POST   /api/account/ai-check/text {sections} 저장 전 폼 글의 AI 글 검사 — 저장·기록하지 않는다
+    POST   /api/account/resume-files/read {name, data(base64)}  이력서 파일(PDF·docx·hwp·hwpx·그림·글)에서 글만 꺼낸다 — 파일은 저장하지 않는다
 
 문지기: REVIEW_ALLOWED_USER_IDS 에 없는 회원은 모든 경로가 404(없는 경로와 같은 답). 비어 있으면 모두에게 404.
-SQL 은 repository, 규칙은 service. 파일·multipart·URL 가져오기는 없다.
+SQL 은 repository, 규칙은 service. 파일은 JSON(base64)으로만 받는다(multipart·URL 가져오기는 없다).
 """
 from __future__ import annotations
 
@@ -35,7 +36,7 @@ from app.core import config
 from app.features.account import deps
 from app.features.resume_review import service
 from app.features.resume_review.schemas import (AiCheckTextIn, AnswerDraftIn, BodyIn, ComposeIn, ComposeOutcomeIn, ConsentIn, DraftIn,
-                                                Empty, ReactionIn, ReviewIn, ShownIn)
+                                                Empty, FileReadIn, ReactionIn, ReviewIn, ShownIn)
 
 PREFIX = "/api/account"
 
@@ -51,6 +52,11 @@ def allowed_user(request: Request) -> dict:
 
 
 router = APIRouter(prefix=PREFIX, tags=["resume-review"])
+
+
+@router.post("/resume-files/read")
+def read_file(b: FileReadIn, user: dict = Depends(allowed_user)) -> dict:
+    return service.read_file(user["id"], b)
 
 
 @router.get("/resumes/{rid}")

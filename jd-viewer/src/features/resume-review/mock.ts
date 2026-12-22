@@ -705,4 +705,11 @@ export const mockApi: ReviewApi = {
     if (totalChars(sections) > 20000) throw fail(400, 'too_long')
     return wait(mockAiCheck(sections))
   },
+  readFile: async (name) => {
+    gate()
+    if (!/\.(pdf|docx|hwpx?|txt|md|png|jpe?g|webp)$/i.test(name)) throw fail(400, 'unsupported')
+    const text = ['김목업 · 010-0000-0000 · mock@example.com', '자기소개', 'Java·Spring Boot 백엔드 개발자입니다.', '경력사항',
+      '목업회사 · 백엔드 · 2024.03 ~ 재직 중', '- 주문 API 응답 800ms → 120ms', '보유기술', 'Java, Spring Boot, MySQL', '학력', '목업대학교 컴퓨터공학'].join('\n')
+    return wait({ kind: 'pdf' as const, text, pages: 1, ocr: false, lines: text.split('\n').length, notes: [] })
+  },
 }

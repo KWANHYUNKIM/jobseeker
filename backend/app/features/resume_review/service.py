@@ -5,8 +5,12 @@
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import json
+import sys
+import time
 import unicodedata
 
 import psycopg
@@ -15,14 +19,15 @@ from fastapi import HTTPException
 from app.core import config
 from app.core.exceptions import NotFound
 from app.features.mypage import service as mypage_service
-from app.features.resume_review import aicheck, checks, draft, prompts
+from app.features.resume_review import aicheck, checks, draft, fileimport, prompts
 from app.features.resume_review import repository as repo
 from app.features.resume_review.prompts import SECTIONS
 from app.features.resume_review.schemas import (AiCheckTextIn, AnswerDraftIn, BodyIn, ComposeIn, ComposeOutcomeIn, DraftIn,
-                                                ReactionIn)
+                                                FileReadIn, ReactionIn)
 
 ERROR_CODES = ("not_found", "bad_request", "too_long", "empty", "contact_too_long", "rrn", "conflict",
-               "version_limit", "consent_required", "rate_limited", "not_ready")
+               "version_limit", "consent_required", "rate_limited", "not_ready",
+               "too_big", "unsupported", "no_text", "locked", "broken", "no_ocr", "ocr_timeout")   # 파일 읽기(fileimport)
 JOB_ERROR_CODES = ("model_timeout", "schema_invalid", "ungrounded", "refused_input", "expired")
 TERMINAL = ("done", "failed", "refused", "cancelled")
 CONSENT_KINDS = ("resume_notice", "improve", "gold_text")
@@ -547,3 +552,21 @@ def ai_check_text(b: AiCheckTextIn) -> dict:
     if not any(secs[k].strip() for k in aicheck.SECTIONS_READ):
         raise fail(400, "empty", "소개·경력·프로젝트 가운데 하나는 적어 주세요.")
     return {"check": aicheck.check(secs)}
+
+
+def read_file(uid: int, b: FileReadIn) -> dict:
+    """이력서 파일에서 글만 꺼낸다(시안 v9). 파일·글은 어디에도 남기지 않는다 — 로그에는 형식·크기·걸린 시간만."""
+    try:
+        data = base64.b64decode(b.data, validate=True)
+    except (binascii.Error, ValueError) as e:
+        raise fail(400, "bad_request", "파일을 읽지 못했어요. 다시 올려 주세요.") from e
+    t0 = time.perf_counter()
+    try:
+        got = fileimport.extract(data, b.name)
+    except fileimport.ImportFailed as e:
+        print(f"[file-read] user={uid} size={len(data)} fail={e.code}", file=sys.stderr, flush=True)
+        raise fail(413 if e.code == "too_big" else 400, e.code, e.message) from e
+    print(f"[file-read] user={uid} kind={got.kind} size={len(data)} pages={got.pages} ocr={got.ocr} "
+          f"ms={int((time.perf_counter() - t0) * 1000)}", file=sys.stderr, flush=True)
+    return {"kind": got.kind, "text": got.text, "pages": got.pages, "ocr": got.ocr, "lines": got.text.count("\n") + 1,
+            "notes": got.notes}
