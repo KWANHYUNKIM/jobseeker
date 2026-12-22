@@ -384,10 +384,39 @@ def _ocr_image(data: bytes) -> list[str]:
         scale = 1600 / img.width
         img = img.resize((1600, int(img.height * scale)))
     try:
-        text = pytesseract.image_to_string(img, lang="kor+eng", config="--psm 4", timeout=OCR_TIMEOUT_S)
+        data = pytesseract.image_to_data(img, lang="kor+eng", config="--psm 6", timeout=OCR_TIMEOUT_S, output_type=pytesseract.Output.DICT)
     except RuntimeError as e:
         raise ImportFailed("ocr_timeout", "그림 속 글자를 읽는 데 너무 오래 걸렸어요. 글이 든 PDF로 올려 주세요.") from e
-    return text.splitlines()
+    return ocr_lines(data)
+
+
+HANGUL_GAP = 0.5      # 한글–한글 사이: 글자 높이의 이만큼 뜨어야 띄어쓰기(스캔 이력서로 잰 값 — 원문 낱말 일치 9/23 → 238/288)
+OTHER_GAP = 0.2       # 영문·숫자가 맞닿는 자리: 영문 낱말 사이는 글자 높이의 0.3 안팎이라 0.5 로는 붙어 버린다
+
+
+def ocr_lines(d: dict) -> list[str]:
+    """tesseract 한글은 음절마다 빈칸을 넣는다('백 엔 드') — 엔진의 빈칸을 버리고 그림 속 글자 상자 사이 간격으로 띄어쓰기를 정한다."""
+    lines: dict[tuple[int, int, int], list[tuple[int, int, int, str]]] = {}
+    for i, t in enumerate(d["text"]):
+        if not str(t).strip():
+            continue
+        key = (d["block_num"][i], d["par_num"][i], d["line_num"][i])
+        lines.setdefault(key, []).append((d["left"][i], d["width"][i], d["height"][i], str(t)))
+    out: list[str] = []
+    for key in sorted(lines):
+        boxes = sorted(lines[key])
+        h = sorted(b[2] for b in boxes)[len(boxes) // 2] or 1
+        s = boxes[0][3]
+        for prev, cur in zip(boxes, boxes[1:]):
+            gap = cur[0] - (prev[0] + prev[1])
+            hangul = _is_hangul(prev[3][-1]) and _is_hangul(cur[3][0])
+            s += (" " if gap >= (HANGUL_GAP if hangul else OTHER_GAP) * h else "") + cur[3]
+        out.append(s)
+    return out
+
+
+def _is_hangul(c: str) -> bool:
+    return "\uac00" <= c <= "\ud7a3"
 
 
 # ── 다듬기 ───────────────────────────────────────────────────

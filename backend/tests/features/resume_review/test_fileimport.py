@@ -144,6 +144,20 @@ def test_xml_with_entities_is_refused():
     assert e.value.code == "broken"
 
 
+def test_ocr_lines_space_by_box_gap_not_engine_spaces():
+    def boxes(rows):
+        d = {k: [] for k in ("text", "block_num", "par_num", "line_num", "left", "width", "height")}
+        for line, items in enumerate(rows):
+            for left, width, text in items:
+                for k, v in zip(d, (text, 1, 1, line, left, width, 40)):
+                    d[k].append(v)
+        return d
+    # 한글 음절 사이 6px(0.15h)는 붙이고 24px(0.6h)는 띄운다. 영문 낱말 사이 12px(0.3h)는 띄운다.
+    d = boxes([[(0, 34, "백"), (40, 34, "엔"), (80, 34, "드"), (138, 34, "개"), (178, 34, "발")],
+               [(0, 90, "Backend"), (102, 120, "Developer"), (234, 40, "2025.07"), (278, 34, "부")]])
+    assert F.ocr_lines(d) == ["백엔드 개발", "Backend Developer 2025.07부"]
+
+
 @pytest.mark.skipif(not F.ocr_ready(), reason="tesseract(kor·eng) 가 없으면 OCR 시험은 건너뛴다")
 def test_image_ocr_reads_printed_text():
     from PIL import Image, ImageDraw, ImageFont

@@ -31,6 +31,7 @@ function base64(file: File): Promise<string> {
 
 /** 파일 → 글(서버가 메모리에서 글자만 읽고 파일은 버린다). 실패는 화면 문구를 담은 FileReadError 로 던진다. */
 export async function readResumeFile(file: File): Promise<ReadFile> {
+  if (file.size === 0) throw new FileReadError(FILE_ERROR.empty)
   if (file.size > FILE_MAX) throw new FileReadError(FILE_ERROR.too_big)
   try {
     const r = await reviewApi.readFile(file.name, await base64(file))
