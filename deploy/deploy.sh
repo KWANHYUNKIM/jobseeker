@@ -53,9 +53,19 @@ with_timeout() {
   return "$rc"
 }
 docker_ok() { with_timeout "${1:-10}" docker version --format '{{.Server.Version}}' >/dev/null 2>&1; }
+# 데몬이 안 살아날 때 서버에 들어가 보지 않고도 이유를 알 수 있게 배포 로그에 남긴다(서버는 SSH 가 막혀 있다)
+docker_diag() {
+  warn "Docker 진단 — 여기서 멈춘 이유"
+  with_timeout 10 docker version 2>&1 | tail -5 || true
+  with_timeout 10 docker context ls 2>&1 || true
+  ls -l /var/run/docker.sock "$HOME/.docker/run/docker.sock" 2>&1 || true
+  pgrep -fl -i docker 2>&1 | cut -c1-160 | head -15 || true
+  /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/Docker.app/Contents/Info.plist 2>&1 || true
+}
 wait_docker() { for _ in $(seq 1 90); do docker_ok 5 && return 0; sleep 2; done; return 1; }
 
 if ! docker_ok 10; then
+  docker_diag
   if pgrep -xq "Docker Desktop" || pgrep -fq com.docker.backend; then
     warn "Docker Desktop 이 떠 있는데 10초 안에 답하지 않습니다 — 다시 켭니다"
     with_timeout 30 osascript -e 'quit app "Docker"' >/dev/null 2>&1 || true
@@ -67,7 +77,7 @@ if ! docker_ok 10; then
     log "Docker 데몬이 꺼져 있어 Docker Desktop 을 기동합니다"
   fi
   open -a Docker || die "Docker Desktop 기동 실패"
-  wait_docker || die "Docker 데몬이 3분 안에 답하지 않습니다 — 서버에서 Docker Desktop 상태를 직접 확인하세요"
+  wait_docker || { docker_diag; die "Docker 데몬이 3분 안에 답하지 않습니다 — 서버에서 Docker Desktop 상태를 직접 확인하세요"; }
   log "Docker 데몬 응답 확인"
 fi
 
