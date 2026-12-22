@@ -565,14 +565,14 @@ def dc_gaps() -> None:
 SHAPES_DIR = HW / "shapes"
 SHAPE_KINDS = {"gpu", "case", "cooler", "psu", "ram", "mainboard"}
 SHAPE_KEYS = {
-    "gpu": {"fans", "fan_count", "light", "slots", "backplate", "power", "flow_through"},
-    "case": {"front", "glass_side", "panoramic", "shroud", "grommets", "drive_cage", "expansion_slots", "grommet_style", "shroud_side", "feet", "cpu_cutout"},
+    "gpu": {"fans", "fan_count", "light", "slots", "backplate", "power", "flow_through", "shroud"},
+    "case": {"front", "front_frame", "glass_side", "panoramic", "shroud", "grommets", "drive_cage", "expansion_slots", "grommet_style", "shroud_side", "feet", "cpu_cutout"},
     "cooler": {"heatpipes", "stacks", "fans", "fan_mm", "pump_mm", "tube_mm", "base", "fin_edge"},
     "psu": {"modular", "fan_mm"},
     "ram": {"height_mm", "rgb"},
     "mainboard": {"vrm_mm", "angled_24pin", "m2_heatsinks", "io_cover", "m2_position", "eps", "pcb"},
 }
-SHAPE_COMMON = {"kind", "color", "accent", "sources", "confidence", "checked_at", "note", "fan_blades", "fan_light", "marks"}
+SHAPE_COMMON = {"kind", "color", "accent", "sources", "confidence", "checked_at", "note", "fan_blades", "fan_light", "fan_pads", "marks"}
 MARK_WHERE = {"edge", "backplate", "cover", "io", "chipset", "front", "shroud", "side"}
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 # 모양을 먼저 채울 분류 — 3D 에서 크게 보이는 순서
@@ -638,6 +638,10 @@ def check_shapes(ids: set[str]) -> list[str]:
                     errs.append(f"{ww}: marks 자리 {mk.get('where')!r} — {sorted(MARK_WHERE)}")
                 if "color" in mk and not HEX_RE.match(str(mk["color"])):
                     errs.append(f"{ww}: marks 색은 #rrggbb")
+                if "glow" in mk and not isinstance(mk["glow"], bool):
+                    errs.append(f"{ww}: marks glow 는 true/false(스스로 빛나는 글자·로고)")
+            if sh.get("fan_light") not in (None, "none", "rgb", "argb", "white"):
+                errs.append(f"{ww}: fan_light 는 none/rgb/argb/white")
             if kind == "case" and sh.get("front") not in (None, "mesh", "glass", "solid"):
                 errs.append(f"{ww}: front 는 mesh/glass/solid")
             if kind == "psu" and sh.get("modular") not in (None, "full", "semi", "none"):

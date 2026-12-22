@@ -26,9 +26,9 @@ PART_VIEWS = "hero,side,detail"
 BUILD_VIEWS = "hero,side,detail"
 
 
-def blender(glb: Path, kind: str, out: Path, views: str, samples: int, mood: str = "studio") -> None:
+def blender(glb: Path, kind: str, out: Path, views: str, samples: int, mood: str = "studio", extra: list[str] | None = None) -> None:
     cmd = [str(BLENDER), "-b", "-P", str(HERE / "render.py"), "--", "--glb", str(glb), "--kind", kind,
-           "--out", str(out), "--views", views, "--samples", str(samples), "--mood", mood]
+           "--out", str(out), "--views", views, "--samples", str(samples), "--mood", mood, *(extra or [])]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     for line in r.stdout.splitlines():
         if line.startswith("[render]") and "그림" in line:
@@ -42,7 +42,13 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-export", action="store_true")
     ap.add_argument("--samples", type=int, default=160)
+    ap.add_argument("--turn", type=int, default=36, help="360° 돌려보기 장 수(0 = 안 그림) — 부품과 '선 정리 함' 조립만")
+    ap.add_argument("--cats", default="", help="이 부품만 다시 그린다(쉼표, 예: gpu) — 조립은 건너뛴다. 보통 export_glb.py --pick 과 같이 쓴다")
     a = ap.parse_args(argv)
+    only = {c for c in a.cats.split(",") if c}
+    # 돌려보기는 장이 많아 가볍게 — 끌며 넘기는 그림이라 대표 그림만큼 고울 필요는 없다
+    turn_args = ["--turn", str(a.turn), "--w", "1000", "--h", "720"]
+    turn_samples = max(32, a.samples // 2)
     if not a.skip_export:
         subprocess.run([sys.executable, "-X", "utf8", str(HERE / "export_glb.py")], check=True)
     idx_path = OUT / "index.json"
@@ -50,17 +56,23 @@ def main(argv: list[str]) -> int:
     for meta_path in sorted(GLB.glob("*.json")):
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         glb = meta_path.with_suffix(".glb")
+        if only and meta["target"] not in only:
+            continue
         if meta["target"] == "build":
             name = f"default-{meta['cables']}"
             out = OUT / "builds" / name
             print(f"조립 {name}")
             blender(glb, "build", out, BUILD_VIEWS, a.samples)
             moods = ["studio"]
+            turn = 0
             if meta["cables"] == "tidy":
                 blender(glb, "build", out, "hero", a.samples, "rgb")
                 moods.append("rgb")
+                if a.turn:
+                    blender(glb, "build", out, "hero", turn_samples, extra=turn_args)
+                    turn = a.turn
             idx["builds"][name] = {"views": BUILD_VIEWS.split(","), "moods": moods, "cables": meta["cables"],
-                                   "parts": meta["parts"], "rendered_at": date.today().isoformat()}
+                                   "parts": meta["parts"], "turn": turn, "rendered_at": date.today().isoformat()}
         else:
             cat = meta["target"]
             p = meta["parts"].get(cat) or {}
@@ -70,8 +82,10 @@ def main(argv: list[str]) -> int:
             out = OUT / "parts" / p["part"] / model
             print(f"부품 {cat}: {p.get('modelName') or p.get('name')}")
             blender(glb, cat, out, PART_VIEWS, a.samples)
+            if a.turn:
+                blender(glb, cat, out, "hero", turn_samples, extra=turn_args)
             idx["parts"][f"{p['part']}/{model}"] = {"views": PART_VIEWS.split(","), "name": p.get("modelName") or p.get("name"),
-                                                     "rendered_at": date.today().isoformat()}
+                                                     "turn": a.turn, "rendered_at": date.today().isoformat()}
     idx_path.write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"목록 {idx_path.relative_to(ROOT)} — 부품 {len(idx['parts'])} · 조립 {len(idx['builds'])}")
     return 0

@@ -26,6 +26,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--cats", default="gpu,case,cooler,mainboard")
     ap.add_argument("--no-build", action="store_true", help="조립 전체는 건너뛴다")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--pick", action="append", default=[],
+                    help="내보내기 전에 화면에서 부품을 바꾼다 — '이름표=등급 단추 글자'(예: '그래픽카드=Radeon RX 9070 XT'). 기본 조합에 없는 제품을 굽기·렌더할 때")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -40,6 +42,14 @@ def main(argv: list[str]) -> int:
         page.goto(a.url, wait_until="networkidle")
         page.wait_for_function("typeof window.__hwExport === 'function'", timeout=60_000)
         page.wait_for_timeout(2500)  # 모양 사양(shapes/)을 다 받을 때까지
+        for pick in a.pick:
+            # 이름표를 눌러 그 분류 칸을 열고 등급 단추를 누른다 — 장면이 그 등급의 대표 제품으로 바뀐다(화면의 '보는 중')
+            label, part = pick.split("=", 1)
+            page.get_by_role("button", name=label, exact=True).first.click(force=True)
+            page.wait_for_timeout(1500)
+            page.locator("button", has_text=part).first.click(force=True)
+            page.wait_for_timeout(3000)
+            print(f"  고름 {label} → {part}")
 
         jobs: list[tuple[str, str, str]] = []
         if not a.no_build:
