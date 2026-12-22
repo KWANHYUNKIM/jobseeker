@@ -19,7 +19,7 @@ import time
 from dataclasses import dataclass
 
 from app.core import config
-from app.features.resume_review import checks, exemplars, expert, llm, prompts
+from app.features.resume_review import checks, draft, exemplars, expert, llm, prompts
 from app.features.resume_review import repository as repo
 from app.features.resume_review.prompts import SECTIONS
 
@@ -325,6 +325,43 @@ def process_compose(conn, client) -> str | None:                    # noqa: ANN0
     return out["status"]
 
 
+def process_draft(conn, client) -> str | None:                      # noqa: ANN001
+    """지원서 문항 답 초안 일감 하나(042). 없으면 None."""
+    s = config.settings
+    repo.fail_exhausted_draft(conn, s.review_max_attempts)
+    row = repo.claim_draft(conn, s.review_lease_s, s.review_max_attempts)
+    if not row:
+        return None
+    tag = f"[review-worker] draft={row['id']} attempt={row['attempt']}"
+    empty = {"answer": None, "drop_reason": None, "model": None, "latency_ms": None}
+    if row["user_id"] not in s.review_allowed_ids or row["prompt_ver"] != draft.DRAFT_VER:
+        repo.finish_draft(conn, row["id"], row["attempt"], {**empty, "status": "failed", "error_code": None})
+        print(f"{tag} status=failed why=not_listed_or_expired", flush=True)
+        return "failed"
+    sections = {k: row[f"sec_{k}"] or "" for k in SECTIONS}
+    if not any(sections.values()):
+        repo.finish_draft(conn, row["id"], row["attempt"], {**empty, "status": "failed", "error_code": "no_resume"})
+        print(f"{tag} status=failed why=no_resume", flush=True)
+        return "failed"
+    try:
+        out = draft.write(row["question"], row["limit_chars"] or draft.DEFAULT_LIMIT, row["posting"], sections, client,
+                          timeout=s.review_call_timeout_s)
+    except llm.ModelDown:
+        repo.requeue_draft(conn, row["id"], row["attempt"])
+        repo.beat(conn, False)
+        print(f"{tag} status=requeued why=model_down", flush=True)
+        return "requeued"
+    status = "failed" if out["error_code"] else "done"
+    wrote = repo.finish_draft(conn, row["id"], row["attempt"], {
+        "status": status, "answer": out["answer"], "drop_reason": out["drop_reason"], "error_code": out["error_code"],
+        "model": s.review_model, "latency_ms": out["latency_ms"]})
+    if not wrote:
+        print(f"{tag} status=lost", flush=True)
+        return "lost"
+    print(f"{tag} status={status} code={out['drop_reason'] or out['error_code'] or '-'} ms={out['latency_ms']}", flush=True)
+    return status
+
+
 def make_client() -> llm.Ollama:
     s = config.settings
     return llm.Ollama(s.ollama_url, s.review_model, timeout=s.review_call_timeout_s, num_ctx=s.review_num_ctx,
@@ -338,7 +375,7 @@ def tick(conn, client) -> str | None:                               # noqa: ANN0
     repo.beat(conn, model_ok)
     if not model_ok:
         return "model_down"
-    did = process_compose(conn, client)                              # 짧은 일이라 긴 점검 뒤에 줄 세우지 않는다
+    did = process_compose(conn, client) or process_draft(conn, client)  # 짧은 일이라 긴 점검 뒤에 줄 세우지 않는다
     if did:
         return did
     repo.fail_exhausted(conn, s.review_max_attempts)

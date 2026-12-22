@@ -22,6 +22,12 @@ def latest_version(uid: int, rid: int) -> dict | None:
                      "WHERE resume_id = %s AND user_id = %s ORDER BY seq DESC LIMIT 1", (rid, uid))
 
 
+def previous_version(uid: int, rid: int, seq: int) -> dict | None:
+    """그 판 바로 앞 판 — 홈 플랜이 같은 공고를 이전 판으로 다시 판정해 전후를 견줄 때 쓴다."""
+    return fetch_one(f"SELECT id, resume_id, seq, {SECS} FROM app_resume_version "
+                     "WHERE resume_id = %s AND user_id = %s AND seq < %s ORDER BY seq DESC LIMIT 1", (rid, uid, seq))
+
+
 def version(uid: int, vid: int) -> dict | None:
     return fetch_one(f"SELECT id, resume_id, seq, {SECS} FROM app_resume_version WHERE id = %s AND user_id = %s",
                      (vid, uid))

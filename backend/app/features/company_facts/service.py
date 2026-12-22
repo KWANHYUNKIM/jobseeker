@@ -29,14 +29,15 @@ def _salary_value(s: dict) -> str:
     return _fmt(s["pay_min"]) + (" 이상" if s["kind"] == "이상" else "")
 
 
-def company(name: str) -> dict:
+def company(name: str) -> dict | None:
+    """회사 하나의 사실 — 모으는 회사가 일부라 없는 게 보통이다. 없으면 None(화면은 그 칸을 비운다, 오류가 아니다)"""
     key = co_norm(name)
     f = repo.fact(key)
     if not f:
         bare = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", key)
         f = repo.fact(bare) if bare and bare != key else None
     if not f:
-        raise NotFound(f"회사 사실 없음: {name}")
+        return None
     return build(f, repo.salaries(f["company_key"]))
 
 

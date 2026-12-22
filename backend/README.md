@@ -22,8 +22,10 @@ backend/
 
 - 기능: jobs(쪽 단위 목록·상세 + 전량 `/api/jobs/all` — agent-mcp·admin 용, ETag) · search · similar · companies · posts · freelance · hardware · careers(`/api/careers` — 합격·이직 후기 집계·목록·한 건, 원문은 `CAREERS_KEY` 열쇠) · docs(`/api/docs/<경로>` — 그 밖의
   화면 문서 전부, 파이프라인 `store.ingest.docs` 가 DB 에 옮긴 것) · health.
-- **account 만 쓴다** — 회원 가입·로그인 세션·간편로그인(카카오·네이버·구글)·내 지원 기록·이력서(`/api/account/*`,
-  표 `app_*` = `db/migrations/021`·`022`). 규칙의 원본은 AppSec 명세(`IT_Company/09_Security_Center/02_AppSec_Secure_Coding/
+- **account·mypage 만 쓴다** — `account` 는 회원 가입·로그인 세션·간편로그인(카카오·네이버·구글), `mypage` 는 내 지원 기록·
+  이력서·관심 분야(둘 다 `/api/account/*`, 표 `app_*` = `db/migrations/021`·`022`). account 는 역할별 파일이다 — `router`(경로)·
+  `middleware`(CSRF·no-store·오류 → 상태 코드)·`service`(가입·로그인·비밀번호·탈퇴)·`sessions`·`social`(간편로그인 흐름)·
+  `oauth`(제공자 HTTP·id_token)·`audit`(감사 이벤트·실패 제한)·`exceptions`·`repository`. 다른 기능은 `deps.current_user` 로 로그인한 사람을 받는다. 규칙의 원본은 AppSec 명세(`IT_Company/09_Security_Center/02_AppSec_Secure_Coding/
   11_Authentication_Session_Login/spec_v1.md`): 쿠키 `dg_session`(운영 `__Host-dg_session`, HttpOnly·SameSite=Lax, DB 에는
   토큰의 sha256 만), 절대 30일·유휴 7일·민감 작업 10분 재인증, 비밀번호 scrypt(2^15·8·3)·15자 이상, 실패 제한은 DB 표
   (이메일·진짜 IP), 쓰기는 Origin 정확 일치 + JSON 만(미들웨어 `AccountGuard`, 403). 간편로그인은 Code+PKCE+state+nonce,

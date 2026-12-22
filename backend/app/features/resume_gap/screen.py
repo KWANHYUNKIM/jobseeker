@@ -312,7 +312,7 @@ def judge(body: dict, row: dict, p: dict, *, score_fn: Callable, strict: tuple[f
         caveats = []
     if body.get("prose"):
         caveats.append({"kind": "risk", "code": "prose", "hash": None,
-                        "text": "공고 자격요건이 한 문단이라 쉼표·문장 단위로 나눠 읽었어요 — 원문과 다를 수 있어요"})
+                        "text": "공고 한 줄에 여러 요건이 있어 나눠 읽었어요 — 원문과 다를 수 있어요"})
     shown = uniq[:max(room, RISKS_MIN)] + caveats
     return {"band": band, "label": label, "score": score if req else None, "parts": sc.get("parts") if req else None,
             "required": {"total": len(req), "met": len(strong), "thin": len(thin), "weak": len(req_weak)},

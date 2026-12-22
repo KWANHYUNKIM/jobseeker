@@ -12,7 +12,7 @@ import hashlib
 import threading
 import time
 
-from app.features.account import repository as account_repo
+from app.features.mypage import repository as mypage_repo
 from app.features.fit import repository
 from app.features.search.embedding import embed_query
 
@@ -89,8 +89,8 @@ def rank_rows(rows: list[dict], prefs: dict | None) -> list[dict]:
 
 
 def ranking(uid: int) -> dict:
-    prefs = account_repo.preferences(uid)
-    resumes = account_repo.resumes(uid)
+    prefs = mypage_repo.preferences(uid)
+    resumes = mypage_repo.resumes(uid)
     text, basis = profile_text(prefs, resumes)
     h = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
     with _lock:

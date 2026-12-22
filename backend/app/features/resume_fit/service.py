@@ -13,7 +13,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from app.core import config
-from app.features.account import repository as account_repo
+from app.features.mypage import repository as mypage_repo
 from app.features.resume_fit import profile as prof_mod
 from app.features.resume_fit import ranking
 from app.features.resume_fit import repository as repo
@@ -189,7 +189,7 @@ def companies(uid: int, rid: int, surface: str = "resume_workspace") -> dict:
                  for i in hit["items"] if not i["dismissed_at"]]
         return _response(hit, cards, cached=True)
 
-    prefs = account_repo.preferences(uid)
+    prefs = mypage_repo.preferences(uid)
     p = build_profile(secs, prefs, repo.stack_vocab())
     repo.save_profile(uid, rid, v["id"], p)
     meta = {"resume_id": rid, "version_id": v["id"], "surface": surface, "recipe_ver": ranking.RECIPE_VER,

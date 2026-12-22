@@ -15,6 +15,7 @@ from app.utils.text import split_multi
 
 Closed = Literal["hide", "show", "only"]
 Unverified = Literal["show", "hide"]
+Reading = Literal["show", "only"]
 
 
 @dataclass
@@ -35,13 +36,15 @@ class JobsQuery:
     unverified: Unverified
     page: int
     limit: int
+    # 직무 풀이(engine/roles)가 있는 공고만 — 맨 뒤에 둬서 기존 호출(위치 인자)이 그대로 돈다
+    reading: Reading = "show"
 
     def cache_key(self) -> tuple:
         def norm(v: list[str]) -> tuple:
             return tuple(sorted(split_multi(v)))
         return (norm(self.site), norm(self.career), norm(self.stack), norm(self.role),
                 norm(self.region), norm(self.district), norm(self.size), self.q, self.semantic,
-                self.closed, self.unverified, self.page, self.limit)
+                self.closed, self.unverified, self.page, self.limit, self.reading)
 
 
 def jobs_query(
@@ -58,6 +61,7 @@ def jobs_query(
     unverified: Unverified = "show",
     page: int = Query(1, ge=1, le=PAGE_MAX),
     limit: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
+    reading: Reading = Query("show", description="직무 풀이 — only 면 풀이가 있는 공고만"),
 ) -> JobsQuery:
     # 한 축의 값 수 상한 — ?stack=a,b,c… 처럼 쉼표로 묶은 것도 풀어서 센다(AppSec SEC-09).
     for name, values in (("site", site), ("career", career), ("stack", stack), ("role", role),
@@ -65,4 +69,4 @@ def jobs_query(
         if len(values) > MAX_FILTER_VALUES or len(split_multi(values)) > MAX_FILTER_VALUES:
             raise HTTPException(422, f"{name} 값은 {MAX_FILTER_VALUES}개까지")
     return JobsQuery(site, career, stack, role, region, district, size, q, semantic, closed,
-                     unverified, page, limit)
+                     unverified, page, limit, reading)

@@ -46,8 +46,8 @@ def test_missing_embedding_uses_floor():
 def test_cache_is_keyed_by_profile(monkeypatch):
     calls = {"n": 0}
     state = {"resumes": []}
-    monkeypatch.setattr(service.account_repo, "preferences", lambda uid: PREFS)
-    monkeypatch.setattr(service.account_repo, "resumes", lambda uid: state["resumes"])
+    monkeypatch.setattr(service.mypage_repo, "preferences", lambda uid: PREFS)
+    monkeypatch.setattr(service.mypage_repo, "resumes", lambda uid: state["resumes"])
     monkeypatch.setattr(service, "embed_query", lambda t: None)
 
     def rows(emb):

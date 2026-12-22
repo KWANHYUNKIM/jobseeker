@@ -14,11 +14,12 @@ from fastapi import HTTPException
 
 from app.core import config
 from app.core.exceptions import NotFound
-from app.features.account import service as account_service
-from app.features.resume_review import aicheck, checks, prompts
+from app.features.mypage import service as mypage_service
+from app.features.resume_review import aicheck, checks, draft, prompts
 from app.features.resume_review import repository as repo
 from app.features.resume_review.prompts import SECTIONS
-from app.features.resume_review.schemas import AiCheckTextIn, BodyIn, ComposeIn, ComposeOutcomeIn, DraftIn, ReactionIn
+from app.features.resume_review.schemas import (AiCheckTextIn, AnswerDraftIn, BodyIn, ComposeIn, ComposeOutcomeIn, DraftIn,
+                                                ReactionIn)
 
 ERROR_CODES = ("not_found", "bad_request", "too_long", "empty", "contact_too_long", "rrn", "conflict",
                "version_limit", "consent_required", "rate_limited", "not_ready")
@@ -112,7 +113,7 @@ def get_resume(uid: int, rid: int) -> dict:
 def save_body(uid: int, rid: int, b: BodyIn) -> dict:
     s = S()
     try:
-        account_service.owned_resume(uid, rid)
+        mypage_service.owned_resume(uid, rid)
     except NotFound:
         raise not_found() from None
     secs = {k: checks.clean(getattr(b.sections, k)) for k in SECTIONS}
@@ -318,6 +319,22 @@ def list_reviews(uid: int, rid: int) -> dict:
             "review_mode": "narrowed" if narrowed() else "full"}
 
 
+SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
+
+
+def latest_findings(uid: int, rid: int, limit: int = 3) -> dict | None:
+    """홈 플랜(mypage.plan) ① — 그 이력서의 가장 최근 끝난 점검에서 화면에 보인 항목 중 아직 반응하지 않은 것(심한 것부터).
+    끝난 점검이 없으면 None."""
+    j = next((x for x in repo.jobs_for_resume(uid, rid, limit=5) if x["status"] == "done"), None)
+    if not j:
+        return None
+    rows = [r for r in repo.shown_items(uid, j["id"]) if r["suggestion"] and not r["r_action"]]
+    rows.sort(key=lambda r: (SEVERITY_ORDER.get(r["severity"], 3), r["rank_shown"] or 0))
+    return {"job_id": j["id"], "finished_at": j["finished_at"], "open": len(rows),
+            "items": [{"id": r["id"], "kind": r["kind"], "section": r["section"], "severity": r["severity"], "quote": r["quote"],
+                       "suggestion": r["suggestion"], "reason": r["reason"]} for r in rows[:limit]]}
+
+
 def request_review(uid: int, version_id: int) -> tuple[int, dict]:
     """(상태 코드, 답). 새 줄이면 202, 있던 줄(돌고 있는 것·같은 입력)이면 200 — 횟수를 쓰지 않는다."""
     s = S()
@@ -456,6 +473,51 @@ def compose_outcome(uid: int, cid: int, b: ComposeOutcomeIn) -> dict:
     if not repo.set_compose_outcome(uid, cid, b.outcome):
         raise not_found()
     return {"ok": True}
+
+
+# ── 지원서 문항 답 초안(042) — 홈 플랜 '지원 준비'와 자동 지원이 쓴다 ─────────────
+
+DRAFT_DAILY = 40
+
+
+def _draft_view(d: dict) -> dict:
+    st = d["status"]
+    return {"id": d["id"], "job_key": d["job_key"], "question": d["question"], "limit": d["limit_chars"], "status": st,
+            "answer": d["answer"], "dropped": st == "done" and not d["answer"], "reason": d["drop_reason"],
+            "error_code": d["error_code"], "poll_after_s": None if st in ("done", "failed") else 2 if d["age_s"] < 30 else 5}
+
+
+def request_draft(uid: int, b: AnswerDraftIn) -> tuple[int, dict]:
+    """문항 하나 → 초안 줄. 새 줄이면 202, 같은 문항으로 있던 줄이면 200. 모델은 워커가 부른다."""
+    s = S()
+    if s.review_provider != "ollama" or not s.review_key_ok or not _beat()["fresh"]:
+        raise fail(503, "not_ready", "AI 초안을 지금은 만들 수 없어요. 잠시 뒤에 다시 해 주세요.")
+    if not repo.consent_active(uid, "resume_notice"):
+        raise fail(403, "consent_required", "AI 점검 안내를 먼저 확인해 주세요.", kind="resume_notice",
+                   current_version=CONSENT_TEXT["resume_notice"][0])
+    site, _, pid = b.job_key.partition("-")
+    post = repo.posting_brief(site, pid)
+    if not post:
+        raise not_found()
+    q = draft.norm_question(b.question)
+    if checks.has_link_or_pii(q) or checks.has_rrn(q):
+        raise fail(400, "bad_request", "문항에는 링크나 연락처를 넣지 않아요.")
+    sha = checks.keyed_hash(s.review_hmac_key, b.job_key, q)
+    hit = repo.answer_draft_by_key(uid, b.job_key, sha, draft.DRAFT_VER)
+    if hit and hit["status"] != "failed":
+        return 200, {"draft": _draft_view(hit)}
+    did = repo.insert_answer_draft(uid, {"job_key": b.job_key, "question": q, "sha": sha, "limit": draft.limit_of(q, b.limit),
+                                  "posting": dict(post), "prompt_ver": draft.DRAFT_VER}, limit=DRAFT_DAILY)
+    if did is None:
+        raise fail(429, "rate_limited", f"AI 초안은 24시간에 {DRAFT_DAILY}번까지 만들 수 있어요.")
+    return 202, {"draft": _draft_view(repo.answer_draft(uid, did))}
+
+
+def get_answer_draft(uid: int, did: int) -> dict:
+    d = repo.answer_draft(uid, did)
+    if not d:
+        raise not_found()
+    return {"draft": _draft_view(d)}
 
 
 # ── AI 글 검사(따로 누르는 점검 — 횟수를 쓰지 않고 모델을 부르지 않는다) ─────────────

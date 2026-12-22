@@ -20,7 +20,10 @@ PAGE_SIZE_MAX = 200
 PAGE_MAX = 5000
 # 목록 필터 한 축에 고를 수 있는 값 수(쉼표로 묶은 것도 풀어서 센다). 가장 많은 축이 시군구(경기 31)다.
 MAX_FILTER_VALUES = 50
-SEMANTIC_HITS = 100          # 의미 검색으로 먼저 뽑아 올 후보 수(그 안에서 필터를 건다)
+SEMANTIC_HITS = 100         # 의미 검색으로 먼저 뽑아 올 후보 수(그 안에서 필터를 건다)
+# '직무 풀이만'을 켜면 풀이가 있는 공고가 전체의 몇 %뿐이라 100건 안에서 거르면 거의 안 남는다
+# search_jobs 가 후보를 GREATEST(n, 200) 으로 자른다(migrations/032) — 그 전엔 200 에 막혀 ~395건만 왔다.
+SEMANTIC_HITS_READING = 1000
 
 # 공고 사이트 — DB enum job_site(db/schema.sql)와 같아야 한다(test_constants.py 가 대조한다).
 # backend 는 catch_capture 를 import 하지 않아서 등록부(core/sites.py)를 여기 한 번 더 적는다.

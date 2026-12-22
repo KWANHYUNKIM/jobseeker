@@ -1,4 +1,4 @@
-"""회원·지원 기록 SQL — app_* 표(db/migrations/021·022)만 읽고 쓴다.
+"""회원·로그인 SQL — app_* 표(db/migrations/021·022)만 읽고 쓴다.
 
 backend 에서 DB 에 쓰는 곳은 여기 하나다. 쿼리마다 user_id 를 조건에 넣어 남의 기록을
 건드릴 수 없게 한다. 세션·실패 제한·OAuth 진행 상태는 비밀의 sha256 만 받는다(원문 없음).
@@ -10,9 +10,6 @@ import json
 from psycopg.types.json import Jsonb
 
 from app.db.session import connect, fetch_all, fetch_one
-
-APP_COLS = ("id, ref_kind, ref_id, title, company, url, resume_id, stage, reached, "
-            "applied_on, note, created_at, updated_at")
 
 
 def _exec_one(sql: str, params: dict | tuple) -> dict | None:
@@ -218,15 +215,29 @@ def pending_flow(id_hash: str) -> dict | None:
 
 # ── 실패 제한·이벤트 ──────────────────────────────────────
 
-def fail_count(key_hash: str, minutes: int) -> int:
-    row = fetch_one("SELECT count(*) AS n FROM app_auth_fail "
-                    "WHERE key_hash = %s AND at > now() - make_interval(mins => %s)", (key_hash, minutes))
-    return int(row["n"]) if row else 0
+def reserve_attempts(checks: tuple[tuple[str, int, int], ...]) -> tuple[list[tuple[str, object]], str | None]:
+    """(키, 분, 한도)를 한 트랜잭션에서 세고 이번 시도를 적는다. 키마다 advisory lock 을 잡아서 동시에 온 요청이
+    '세기'와 '적기' 사이로 빠져나가 한도를 넘지 못한다(펜테스트 H04c). 넘은 키가 있으면 ([], 그 키)이고 아무것도 적지 않는다."""
+    with connect() as conn, conn.transaction(), conn.cursor() as cur:
+        for k in sorted({k for k, _, _ in checks}):          # 늘 같은 순서로 잠근다(교착 방지)
+            cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (k,))
+        for k, minutes, limit in checks:
+            cur.execute("SELECT count(*) AS n FROM app_auth_fail "
+                        "WHERE key_hash = %s AND at > now() - make_interval(mins => %s)", (k, minutes))
+            if cur.fetchone()["n"] >= limit:
+                return [], k
+        marks = []
+        for k in dict.fromkeys(k for k, _, _ in checks):
+            cur.execute("INSERT INTO app_auth_fail (key_hash, at) VALUES (%s, clock_timestamp()) RETURNING at", (k,))
+            marks.append((k, cur.fetchone()["at"]))
+        return marks, None
 
 
-def add_fails(*key_hashes: str) -> None:
+def release_attempts(marks: list[tuple[str, object]]) -> None:
+    """성공한 시도의 표시만 지운다 — 실패만 센다는 규칙(§3)은 그대로, 남의 시도·지난 실패는 건드리지 않는다."""
     with connect() as conn, conn.cursor() as cur:
-        cur.executemany("INSERT INTO app_auth_fail (key_hash) VALUES (%s)", [(k,) for k in key_hashes])
+        cur.executemany("DELETE FROM app_auth_fail WHERE ctid = (SELECT ctid FROM app_auth_fail "
+                        "WHERE key_hash = %s AND at = %s LIMIT 1)", marks)
 
 
 def cleanup_fails() -> None:
@@ -259,104 +270,3 @@ def add_event(kind: str, *, user_id: int | None, method: str | None, ok: bool, i
     _exec_one("INSERT INTO app_auth_event (user_id, kind, method, ok, ip_prefix, ua, email_hash, detail) "
               "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
               (user_id, kind, method, ok, ip_prefix, ua, email_hash, detail))
-
-# ── 이력서 ───────────────────────────────────────────────
-
-def resumes(user_id: int) -> list[dict]:
-    return fetch_all("SELECT id, title, url, note, created_at FROM app_resume "
-                     "WHERE user_id = %s ORDER BY created_at", (user_id,))
-
-
-def create_resume(user_id: int, title: str, url: str | None, note: str | None) -> dict:
-    return _exec_one("INSERT INTO app_resume (user_id, title, url, note) VALUES (%s, %s, %s, %s) "
-                     "RETURNING id, title, url, note, created_at", (user_id, title, url, note))
-
-
-def update_resume(user_id: int, rid: int, title: str, url: str | None, note: str | None) -> dict | None:
-    return _exec_one("UPDATE app_resume SET title = %s, url = %s, note = %s WHERE id = %s AND user_id = %s "
-                     "RETURNING id, title, url, note, created_at", (title, url, note, rid, user_id))
-
-
-def delete_resume(user_id: int, rid: int) -> bool:
-    return _exec_one("DELETE FROM app_resume WHERE id = %s AND user_id = %s RETURNING id", (rid, user_id)) is not None
-
-
-def resume_owned(user_id: int, rid: int) -> bool:
-    return fetch_one("SELECT 1 AS ok FROM app_resume WHERE id = %s AND user_id = %s", (rid, user_id)) is not None
-
-
-# ── 지원 기록 ─────────────────────────────────────────────
-
-def applications(user_id: int) -> list[dict]:
-    return fetch_all(f"SELECT {APP_COLS} FROM app_application WHERE user_id = %s "
-                     "ORDER BY applied_on DESC, id DESC", (user_id,))
-
-
-def application(user_id: int, aid: int) -> dict | None:
-    return fetch_one(f"SELECT {APP_COLS} FROM app_application WHERE id = %s AND user_id = %s", (aid, user_id))
-
-
-def application_by_ref(user_id: int, kind: str, ref_id: str) -> dict | None:
-    return fetch_one(f"SELECT {APP_COLS} FROM app_application "
-                     "WHERE user_id = %s AND ref_kind = %s AND ref_id = %s", (user_id, kind, ref_id))
-
-
-def events(user_id: int) -> list[dict]:
-    return fetch_all("SELECT e.id, e.application_id, e.stage, e.on_date, e.note FROM app_application_event e "
-                     "JOIN app_application a ON a.id = e.application_id WHERE a.user_id = %s "
-                     "ORDER BY e.on_date, e.id", (user_id,))
-
-
-def create_application(user_id: int, d: dict) -> dict:
-    with connect() as conn, conn.transaction(), conn.cursor() as cur:
-        cur.execute(
-            f"INSERT INTO app_application (user_id, ref_kind, ref_id, title, company, url, resume_id, "
-            f"stage, reached, applied_on, note) VALUES (%(uid)s, %(ref_kind)s, %(ref_id)s, %(title)s, "
-            f"%(company)s, %(url)s, %(resume_id)s, %(stage)s, %(reached)s, %(applied_on)s, %(note)s) "
-            f"RETURNING {APP_COLS}", {**d, "uid": user_id})
-        row = cur.fetchone()
-        cur.execute("INSERT INTO app_application_event (application_id, stage, on_date) VALUES (%s, 'applied', %s)",
-                    (row["id"], row["applied_on"]))
-        if row["stage"] != "applied":
-            cur.execute("INSERT INTO app_application_event (application_id, stage) VALUES (%s, %s)",
-                        (row["id"], row["stage"]))
-        return row
-
-
-def update_application(user_id: int, aid: int, fields: dict, event: dict | None) -> dict | None:
-    sets = ", ".join(f"{k} = %({k})s" for k in fields)
-    with connect() as conn, conn.transaction(), conn.cursor() as cur:
-        cur.execute(f"UPDATE app_application SET {sets}, updated_at = now() "
-                    f"WHERE id = %(aid)s AND user_id = %(uid)s RETURNING {APP_COLS}",
-                    {**fields, "aid": aid, "uid": user_id})
-        row = cur.fetchone()
-        if row and event:
-            cur.execute("INSERT INTO app_application_event (application_id, stage, on_date, note) "
-                        "VALUES (%s, %s, COALESCE(%s, CURRENT_DATE), %s)",
-                        (aid, event["stage"], event.get("on_date"), event.get("note")))
-        return row
-
-
-def delete_application(user_id: int, aid: int) -> bool:
-    return _exec_one("DELETE FROM app_application WHERE id = %s AND user_id = %s RETURNING id",
-                     (aid, user_id)) is not None
-
-
-# ── 관심 분야(025) ────────────────────────────────────────
-
-PREF_COLS = "roles, careers, regions, sizes, stacks, apply_default, updated_at"
-
-
-def preferences(user_id: int) -> dict | None:
-    return fetch_one(f"SELECT {PREF_COLS} FROM app_preference WHERE user_id = %s", (user_id,))
-
-
-def save_preferences(user_id: int, p: dict) -> dict:
-    return _exec_one(
-        f"""INSERT INTO app_preference (user_id, roles, careers, regions, sizes, stacks, apply_default, updated_at)
-            VALUES (%(uid)s, %(roles)s, %(careers)s, %(regions)s, %(sizes)s, %(stacks)s, %(apply_default)s, now())
-            ON CONFLICT (user_id) DO UPDATE SET roles = EXCLUDED.roles, careers = EXCLUDED.careers,
-              regions = EXCLUDED.regions, sizes = EXCLUDED.sizes, stacks = EXCLUDED.stacks,
-              apply_default = EXCLUDED.apply_default, updated_at = now()
-            RETURNING {PREF_COLS}""",
-        {"uid": user_id, **p})

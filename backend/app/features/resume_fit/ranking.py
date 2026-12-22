@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 
+from app.features.jobs.requirements import candidate_text, line_kind, section_lines
 from app.features.resume_fit import techcanon
 from app.features.resume_fit.profile import tokens
 
@@ -78,64 +79,141 @@ def family(norm: str | None, company_id: int) -> str:
 
 # ── 공고 줄 읽기 ─────────────────────────────────────────
 
-_BULLET = re.compile(r"^\s*(?:[-•·*▪○◦●■□▶>※✓✔]|\d{1,2}[.)])\s*")
-_HEADING = re.compile(r"^[\[\(<【]?\s*(?:자격\s*요건|지원\s*자격|필수\s*(?:요건|사항)|우대\s*(?:사항|요건)|"
-                      r"requirements?|qualifications?|preferred|non[\s-]*negotiables?|must[\s-]*haves?|nice[\s-]*to[\s-]*haves?|"
-                      r"(?:minimum|basic|preferred)\s+qualifications?|what\s+you(?:'ll)?\s+(?:need|bring))\s*[\]\)>】:]?\s*$", re.I)
+_NUMBER = r"(?:\(\d{1,2}\)|\d{1,2}[.)](?!\d|[xX]\b)|[①-⑳])"
+_BULLET = re.compile(rf"^(?:(?:[-–—•·ㆍ*▪○◦●■□▶▷▸>※✓✔✅☑◆◇→]|[.+=](?=\s)|{_NUMBER})\s*)+")
+_WRAP = re.compile(r"(?:[,/]|기반의?|대한|이상을|통한|위한|활용한|갖춘|하고|으로|및|또는|"
+                   r"\b(?:and|or|of|with|using|to|in|for|the))$", re.I)
+_CONT = re.compile(r"^(?:경험(?:이|을|자|\s|$)|하신\s*분|있는\s*분|및\s|또는\s|등을?\s|이해$)")
+_BOUNDARY = re.compile(
+    rf"[()\[\]（）]|[ㆍ•▪●✅]|·(?=\s)|(?<=\s)(?:{_NUMBER}|[-–—](?=\s))|"
+    r"[,;；](?=\s)|(?<=[다요])\.(?=\s)|\.(?=\s+(?:Experience|Proficiency|Knowledge|Ability|Strong|Must|Familiarity)\b)"
+)
+_LABEL = re.compile(r"^[^:：,;.!?]{1,24}[:：]\s*\S")
+_COMPLETE = re.compile(r"(?:경험자?|가능자?|보유자?|역량|이해|능력|지식|이상|필수|우대|[가-힣]신 분|[가-힣]는 분|가능한 분|필요하며|이상이며)$")
+_ITEM_END = re.compile(r"(?:\s분|경력자|전공자|소지자|능숙자|선호|필요|[다요][.!]?|[)）])$")
+_LINK = re.compile(r"^(?:또는|혹은|내지|등|이나|중|or\b|and\b|such as\b)", re.I)
+_LEAD = re.compile(r"^(?:또한|또\s+한|그리고|및)\s+")
+_SHORT_TECH = re.compile(r"[A-Z]{2,3}|[a-zA-Z][+#]+|[a-z]{3}")
+_ELIGIBILITY = re.compile(r"신입(?:직|자)?|경력직|인턴|(?:고졸|초대졸|대졸|학사|석사|박사)자?|\d{1,2}년[+↑]?")
 _YEARS = re.compile(r"(\d{1,2})\s*년\s*(?:차\s*)?(?:이상|↑|\+)|(\d{1,2})\+?\s*years?", re.I)
 _ENTRY = re.compile(r"신입(?!\s*(?:불가|제외|지원\s*불가))|경력\s*무관|newcomer|new\s*grad", re.I)
 _EDU = re.compile(r"학사|석사|박사|대졸|졸업|전공|학위|degree|bachelor|master|ph\.?\s?d", re.I)
 
 
-def posting_lines(text: str, limit: int | None = LINES_MAX, chars: int = LINE_CHARS) -> list[str]:
-    """공고 칸(자격요건·우대사항) → 줄 목록. 글머리표를 벗기고 머리 줄('자격요건')은 버린다.
-
-    카드는 앞 12줄·160자(limit·chars 기본값)만 본다. 빈칸 화면(resume_gap)은 limit=None·chars=GAP_LINE_CHARS 로
-    **모든 줄**을 읽는다 — 13번째 줄의 기술이 말없이 빠지면 안 된다(41_gap_plan step 0-3)."""
-    out = []
-    for raw in re.split(r"\n|(?<=\S)\s*[•·▪]\s+", text or ""):
-        t = _BULLET.sub("", raw).strip()
-        # 4자 미만은 버리되 기술 이름 하나인 줄('- Go', '- JPA', '- C++')은 남긴다(D7 — 모든 줄을 읽는 빈칸 화면의 조용한 누락).
-        if (len(t) < 4 and not (t and techcanon.claimed(techcanon.norm(t)))) or _HEADING.match(t):
-            continue
-        out.append(t if len(t) <= chars else t[: chars - 1] + "…")
-        if limit is not None and len(out) >= limit:
-            break
-    return out
-
-
 GAP_LINE_CHARS = 400
 
-# 문단 하나로 쓴 자격요건(인크루트 요약 등) — '…경험, …역량, … 우대사항으로는 …' 을 줄로 나눈다.
-_PREF_MARK = re.compile(r"우\s*대\s*(?:사\s*항|조건|요건)\s*(?:으로는|은|는|:)?")
+
+def _paragraphs(text: str, kind: str):
+    """다음 글머리표·머리말을 넘지 않고, 이어지는 근거가 있는 줄만 붙인다."""
+    pending = ""
+    bulleted = False
+    for header, raw in section_lines(text, fields_only=True):
+        if not header and not kind:
+            continue
+        raw = raw.strip()
+        t = _BULLET.sub("", raw)
+        if not header and not t:
+            continue
+        if pending and not header and raw == t and (
+            _WRAP.search(pending) or pending.count("(") > pending.count(")")
+            or (_CONT.match(t) and not _COMPLETE.search(pending) and not pending.endswith("."))
+        ):
+            pending += " " + t
+            continue
+        if pending:
+            yield kind, pending, bulleted
+        if header:
+            kind = {"qualifications": "required", "preferences": "preferred", "other": ""}[header]
+        pending = t
+        bulleted = raw != t
+    if pending:
+        yield kind, pending, bulleted
+
+
+def prose_lines(text: str, *, keep_period: bool = False, bulleted: bool = False) -> list[str]:
+    """괄호·기술 나열·선택지는 유지한다. 쉼표와 대시는 앞 요건이 끝났을 때만 경계다."""
+    t = re.sub(r",\s+[•▪]\s+", ", ", text.strip())
+    listed = bulleted or bool(re.search(r"[•▪●✅]", t))
+    out = []
+    start = depth = 0
+    for m in _BOUNDARY.finditer(t):
+        sep = m[0]
+        if sep in "([（":
+            depth += 1
+        elif sep in ")]）":
+            depth = max(0, depth - 1)
+        elif not depth:
+            left = t[start:m.start()].strip()
+            # 한 항목 안의 설명 문장은 묶는다. 단, 필수 다음에 우대가 나오면 별도 요건이다.
+            if sep == "." and listed:
+                right = t[m.end():].lstrip()
+                if line_kind("required", left) == line_kind("required", right) and not _BULLET.match(right):
+                    continue
+            # '경험•React', '… 분· Java'는 붙은 글머리표. '개발•운영', '전기· 전자'는 나열이다.
+            if sep in "ㆍ•·" and (sep == "·" or not (t[m.start()-1].isspace() or t[m.end():m.end()+1].isspace())):
+                if not (_COMPLETE.search(left) or _ITEM_END.search(left)):
+                    continue
+            if sep in ",-–—":
+                right = t[m.end():].lstrip()
+                # '보유역량: A, B, C'처럼 한 표제의 값과 이미 나뉜 글머리표 안의 나열은 유지한다.
+                if sep == "," and (_LABEL.match(left) or (listed and not left.endswith(("이상", "필수", "우대")))):
+                    continue
+                if _LINK.match(right) or (sep != "," and re.match(r"\d+\s*(?:년|개월|years?)", right, re.I)):
+                    continue
+                years = sep != "," and re.search(r"\d+\s*년$", left)
+                if not years and not _COMPLETE.search(left) and not (left.endswith(("경우로", "경우이며")) and _YEARS.search(left)):
+                    continue
+            if left:
+                out.append(left + ("." if keep_period and sep == "." else ""))
+            start = m.end()
+    last = t[start:].strip()
+    if last:
+        out.append(last if keep_period else last.rstrip("."))
+    return [_LEAD.sub("", _BULLET.sub("", s)) if i else s for i, s in enumerate(out)]
 
 
 def is_prose(text: str) -> bool:
-    t = (text or "").strip()
-    return "\n" not in t and len(t) >= 120 and t.count(",") >= 2
+    return any(len(prose_lines(t, bulleted=b)) > 1 for _, t, b in _paragraphs(text, "required"))
 
 
-def prose_lines(text: str) -> list[str]:
-    """쉼표·'~다.' 에서 끊되 괄호 안('AWS(S3, Lambda, RDS 등)')은 끊지 않는다."""
-    t = " ".join((text or "").split())
-    out, buf, depth = [], [], 0
-    for i, c in enumerate(t):
-        buf.append(c)
-        depth = max(0, depth + (c in "([") - (c in ")]"))
-        at_end = i + 1 == len(t) or t[i + 1] == " "
-        if depth == 0 and at_end and (c == "," or (c == "." and i and t[i - 1] in "다요")):
-            out.append("".join(buf))
-            buf = []
-    out.append("".join(buf))
-    joined: list[str] = []
-    for s in out:                                   # '~경우로,' '~하며,' 처럼 이어지는 어미로 끝난 조각은 다음 조각과 붙인다
-        if joined and re.search(r"(?:경우로|경우이며|로서)\s*,?\s*$", joined[-1]) and not _YEARS.search(joined[-1]):
-            joined[-1] += s
-        else:
-            joined.append(s)
-    out = joined
-    lead = re.compile(r"^(?:또한|또\s+한|그리고|및)\s+")
-    return [s for s in (lead.sub("", x.strip(" .,")) for x in out) if len(s) >= 6]
+def _posting_items(text: str, kind: str):
+    for section, paragraph, bulleted in _paragraphs(text, kind):
+        parts = prose_lines(paragraph, keep_period=True, bulleted=bulleted)
+        for t in parts:
+            t = candidate_text(t)
+            if re.fullmatch(r"(?:우대\s*사항|자격\s*요건)\s*[:：]?\s*없음[.]?", t):
+                continue
+            short = t.replace(" ", "")
+            if len(short) < 4 and not (_ELIGIBILITY.fullmatch(short) or _SHORT_TECH.fullmatch(t)
+                                       or (t and techcanon.claimed(techcanon.norm(t)))):
+                continue
+            yield line_kind(section, t), t, len(parts) > 1
+
+
+def _cut(lines: list[str], limit: int | None, chars: int) -> list[str]:
+    return [t if len(t) <= chars else t[:chars - 1] + "…" for t in lines[:limit]]
+
+
+def posting_lines(text: str, limit: int | None = LINES_MAX, chars: int = LINE_CHARS) -> list[str]:
+    """한 칸의 줄을 공고 순서로 읽는다. 두 칸을 대조할 때는 posting_sections를 쓴다."""
+    return _cut([t for _, t, _ in _posting_items(text, "required")], limit, chars)
+
+
+def posting_sections(row: dict, limit: int | None = LINES_MAX, chars: int = LINE_CHARS) -> tuple[list[str], list[str], bool]:
+    """두 칸에 중복 수집된 줄만 빼고 카드만 12줄로 제한한다. 빈칸 화면은 limit=None."""
+    groups = {"required": [], "preferred": []}
+    prose = False
+    for field, default in (("qualifications", "required"), ("preferences", "preferred")):
+        previous = {k: set(lines) for k, lines in groups.items()}
+        fragments = set()
+        for kind, t, split in _posting_items(row.get(field) or "", default):
+            # 붙은 글머리표를 복원하며 재등장한 항목만 합친다. 독립된 원문 줄의 반복은 보존한다.
+            if t not in previous[kind] and (kind, t) not in fragments and not (split and t in groups[kind]):
+                groups[kind].append(t)
+            if split:
+                fragments.add((kind, t))
+            prose |= split
+    return _cut(groups["required"], limit, chars), _cut(groups["preferred"], limit, chars), prose
 
 
 def _word_in(term: str, low: str) -> bool:
@@ -362,17 +440,7 @@ def analyze_posting(row: dict, prof: dict, *, limit: int | None = LINES_MAX, cha
             hit = cache[(t, ck)] = analyze_line(t, posting_stacks=stacks, prof=prof)
         return dict(hit)
 
-    quals = row.get("qualifications") or ""
-    prose = is_prose(quals)
-    if prose:
-        m = _PREF_MARK.search(quals)
-        def cut(xs: list[str]) -> list[str]:
-            return [x if len(x) <= chars else x[: chars - 1] + "…" for x in xs][:limit]
-        req_txt = cut(prose_lines(quals[: m.start()] if m else quals))
-        pref_txt = cut(posting_lines(row.get("preferences") or "", limit, chars) + (prose_lines(quals[m.end():]) if m else []))
-    else:
-        req_txt = posting_lines(quals, limit, chars)
-        pref_txt = posting_lines(row.get("preferences") or "", limit, chars)
+    req_txt, pref_txt, prose = posting_sections(row, limit, chars)
     req = [one(t) for t in req_txt]
     pref = [one(t) for t in pref_txt]
     have = _have(prof)

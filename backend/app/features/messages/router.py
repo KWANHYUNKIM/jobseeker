@@ -15,11 +15,10 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
-from app.features.account import router as account_router
+from app.features.account.deps import current_user
 from app.features.messages import service
 
 router = APIRouter(prefix="/api/account/messages", tags=["messages"])
-_user = account_router._user                                         # noqa: SLF001 — 같은 세션 규칙
 
 
 class Paste(BaseModel):
@@ -44,40 +43,40 @@ class Link(BaseModel):
 
 @router.get("")
 def inbox(unread: bool = False, application_id: int | None = None, before: int | None = None,
-          limit: int = Query(50, ge=1, le=100), user: dict = Depends(_user)) -> dict:
+          limit: int = Query(50, ge=1, le=100), user: dict = Depends(current_user)) -> dict:
     return service.inbox(user["id"], unread=unread, application_id=application_id, limit=limit, before_id=before)
 
 
 @router.get("/unread")
-def unread(user: dict = Depends(_user)) -> dict:
+def unread(user: dict = Depends(current_user)) -> dict:
     return service.unread_count(user["id"])
 
 
 @router.get("/since")
-def since(after: int = Query(0, ge=0), user: dict = Depends(_user)) -> dict:
+def since(after: int = Query(0, ge=0), user: dict = Depends(current_user)) -> dict:
     return service.since(user["id"], after)
 
 
 @router.post("/preview")
-def preview(body: Preview, user: dict = Depends(_user)) -> dict:
+def preview(body: Preview, user: dict = Depends(current_user)) -> dict:
     return service.preview(user["id"], body.text)
 
 
 @router.post("")
-def paste(body: Paste, user: dict = Depends(_user)) -> dict:
+def paste(body: Paste, user: dict = Depends(current_user)) -> dict:
     return service.paste(user["id"], body.text, body.sender, body.application_id, body.title)
 
 
 @router.post("/read")
-def read(body: Read, user: dict = Depends(_user)) -> dict:
+def read(body: Read, user: dict = Depends(current_user)) -> dict:
     return service.mark(user["id"], body.ids, body.read)
 
 
 @router.put("/{message_id}/link")
-def link(message_id: int, body: Link, user: dict = Depends(_user)) -> dict:
+def link(message_id: int, body: Link, user: dict = Depends(current_user)) -> dict:
     return service.link(user["id"], message_id, body.application_id)
 
 
 @router.delete("/{message_id}")
-def remove(message_id: int, user: dict = Depends(_user)) -> dict:
+def remove(message_id: int, user: dict = Depends(current_user)) -> dict:
     return service.remove(user["id"], message_id)

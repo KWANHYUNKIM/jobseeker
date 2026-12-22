@@ -14,11 +14,10 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app.features.account import router as account_router
+from app.features.account.deps import current_user
 from app.features.integrations import service
 
 router = APIRouter(prefix="/api/account/integrations", tags=["integrations"])
-_user = account_router._user                                         # noqa: SLF001 — 같은 세션 규칙을 그대로 쓴다
 
 
 class Settings(BaseModel):
@@ -43,52 +42,52 @@ class PushEndpoint(BaseModel):
 
 # 고정 경로는 /{provider}/… 보다 먼저 둔다.
 @router.get("/web_push/key")
-def push_key(user: dict = Depends(_user)) -> dict:                   # noqa: ARG001 — 로그인한 사람만
+def push_key(user: dict = Depends(current_user)) -> dict:                   # noqa: ARG001 — 로그인한 사람만
     return service.push_key()
 
 
 @router.post("/web_push/subscribe")
-def push_subscribe(body: PushSub, user: dict = Depends(_user)) -> dict:
+def push_subscribe(body: PushSub, user: dict = Depends(current_user)) -> dict:
     return service.push_subscribe(user["id"], body.endpoint, body.p256dh, body.auth, body.label)
 
 
 @router.post("/web_push/unsubscribe")
-def push_unsubscribe(body: PushEndpoint, user: dict = Depends(_user)) -> dict:
+def push_unsubscribe(body: PushEndpoint, user: dict = Depends(current_user)) -> dict:
     return service.push_unsubscribe(user["id"], body.endpoint)
 
 
 @router.post("/web_push/test")
-def push_test(user: dict = Depends(_user)) -> dict:
+def push_test(user: dict = Depends(current_user)) -> dict:
     return service.push_test(user["id"])
 
 
 @router.get("")
-def overview(user: dict = Depends(_user)) -> dict:
+def overview(user: dict = Depends(current_user)) -> dict:
     return service.overview(user["id"])
 
 
 @router.post("/{provider}/connect")
-def connect(provider: str, user: dict = Depends(_user)) -> dict:
+def connect(provider: str, user: dict = Depends(current_user)) -> dict:
     return service.connect_url(user["id"], provider)
 
 
 @router.post("/{provider}/pause")
-def pause(provider: str, user: dict = Depends(_user)) -> dict:
+def pause(provider: str, user: dict = Depends(current_user)) -> dict:
     return service.set_active(user["id"], provider, False)
 
 
 @router.post("/{provider}/resume")
-def resume(provider: str, user: dict = Depends(_user)) -> dict:
+def resume(provider: str, user: dict = Depends(current_user)) -> dict:
     return service.set_active(user["id"], provider, True)
 
 
 @router.put("/{provider}/settings")
-def settings(provider: str, body: Settings, user: dict = Depends(_user)) -> dict:
+def settings(provider: str, body: Settings, user: dict = Depends(current_user)) -> dict:
     return service.update_settings(user["id"], provider, body.model_dump())
 
 
 @router.post("/{provider}/disconnect")
-def disconnect(provider: str, body: Disconnect, user: dict = Depends(_user)) -> dict:
+def disconnect(provider: str, body: Disconnect, user: dict = Depends(current_user)) -> dict:
     return service.disconnect(user["id"], provider, body.delete_imported)
 
 

@@ -26,6 +26,18 @@ def _prices() -> dict:
             "pcode": o["pcode"], "name": o["name"], "price": o["price"], "rank": o["rank"],
             "url": PRODUCT_URL.format(pcode=o["pcode"]),
         })
+    # 중고 시세 — 새 가격과 같은 모양으로 used(마지막 날)·used_history 에 둔다(prices.json 과 같다)
+    used_days, used_offers = repository.used_rows()
+    for r in used_days:
+        rec = parts.setdefault(r["part_id"], {"history": []})
+        h = {"d": r["day"].isoformat(), "min": r["min_price"], "median": r["median_price"], "n": r["n"]}
+        rec.setdefault("used_history", []).append(h)
+        rec["used"] = {"day": h["d"], "min": h["min"], "median": h["median"], "n": h["n"], "offers": []}
+    for o in used_offers:
+        used = parts.get(o["part_id"], {}).get("used")
+        if used is not None and used["day"] == o["day"].isoformat():
+            used["offers"].append({"pcode": o["pcode"], "name": o["name"], "price": o["price"],
+                                   "url": PRODUCT_URL.format(pcode=o["pcode"])})
     meta = repository.meta()
     m = meta["payload"] if meta else {}
     return {"schema": m.get("schema") or 1, "source": m.get("source") or "danawa",

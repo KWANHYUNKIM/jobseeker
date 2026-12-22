@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import sys
+import threading
+import time
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,7 +21,9 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from app.core import exceptions
 from app.core.config import settings
+from app.features.account import middleware as account_middleware
 from app.features.account import router as account
+from app.features.mypage import router as mypage   # 내 지원 기록·이력서·관심 분야 — /api/account 아래
 from app.features.messages import router as messages   # 메시지함 — 받은 연락·알림 모음
 from app.features.integrations import router as integrations   # 회원 연동(Gmail·카카오톡 알림) — 켜기/끄기/해제
 from app.features.careers.router import router as careers_router
@@ -30,6 +34,7 @@ from app.features.freelance.router import router as freelance_router
 from app.features.hardware.router import router as hardware_router
 from app.features.health.router import router as health_router
 from app.features.jobs.router import router as jobs_router
+from app.features.living.router import router as living_router
 from app.features.posts.router import router as posts_router
 from app.features.search.router import router as search_router
 from app.features.home.router import router as home_router
@@ -37,11 +42,12 @@ from app.features.similar.router import router as similar_router
 from app.features.resume_review import router as resume_review   # 내 이력서 본문·AI 점검(026) — /api/account 아래
 from app.features.resume_fit import router as resume_fit         # 이력서로 맞는 회사 카드·권유(028) — /api/account/fit/*
 from app.features.resume_gap import router as resume_gap         # 빈칸 화면 — 공고 줄·배울 것·프로젝트·표시(029) — /api/account/gap/*
+from app.features.auto_apply import router as auto_apply         # 자동 지원(043) — /api/account/auto-apply/* · 도우미 /api/auto-apply/agent/*
 
 ROUTERS = [health_router, jobs_router, search_router, similar_router, companies_router,
            posts_router, freelance_router, hardware_router, docs_router, home_router, careers_router,
-           company_facts_router, account.router, integrations.router, messages.router,
-           resume_review.router, resume_fit.router, resume_gap.router]
+           company_facts_router, living_router, account.router, mypage.router, integrations.router, messages.router,
+           resume_review.router, resume_fit.router, resume_gap.router, auto_apply.router]
 
 
 def create_app() -> FastAPI:
@@ -58,7 +64,7 @@ def create_app() -> FastAPI:
                        allow_headers=["X-Careers-Key"])   # 커리어 후기 원문 열쇠(features/careers)
     app.add_middleware(GZipMiddleware, minimum_size=2048)
     exceptions.install(app)
-    account.install(app)        # 401/403/429 + /api/account/* CSRF·no-store 미들웨어 — 회원 기능만 쓴다
+    account_middleware.install(app)        # 401/403/429 + /api/account/* CSRF·no-store 미들웨어 — 회원 기능만 쓴다
     integrations.install(app)   # 키가 없는 연동을 열면 503
     resume_review.install(app)  # 이력서 경로의 형식 오류(422)가 입력을 되돌려 보내지 않게
     for r in ROUTERS:
@@ -76,6 +82,27 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
+
+
+WARM_EVERY_S = 5 * 3600 + 1800                                       # resume_gap.SCREEN_MANY_TTL_S(6시간)보다 조금 짧게
+
+
+def _warm_plans() -> None:
+    """로그인 직후 첫 플랜이 지원 큐 20곳을 정밀 판정하느라 4초 멈추지 않게, 이력서 기능 회원의 플랜을 기동 때·캐시가
+    능기 전에 미리 만든다(같은 프로세스의 screen_many 캐시를 채운다)."""
+    from app.features.mypage import goal, plan
+    from app.features.mypage import repository as mypage_repo
+    time.sleep(3)
+    while True:
+        for uid in sorted(settings.review_allowed_ids or ()):
+            try:
+                plan.build(uid)
+                roles = list((mypage_repo.preferences(uid) or {}).get("roles") or [])
+                for size in goal.SIZES:                                  # 목표를 처음 누를 때의 비율 계산(중소 2.3초)을 미리
+                    goal.asks_of(size, roles)
+            except Exception as e:                                      # noqa: BLE001 — 데우기는 더하기일 뿐
+                print(f"[warm] plan user={uid} {type(e).__name__}", file=sys.stderr, flush=True)
+        time.sleep(WARM_EVERY_S)
 
 
 def run() -> int:
@@ -114,6 +141,8 @@ def run() -> int:
         print("[!] 회원 실패 제한: 8771 이 루프백 밖에도 열려 있다. nginx·serve_viewer 말고는 닿지 않게 하거나 "
               "AUTH_PROXY_SECRET 을 둘 것", flush=True)
     print(f"[*] 뷰어 API: http://{args.host}:{args.port}/api/jobs  (문서 /api/docs)", flush=True)
+    if args.workers <= 1:                                           # 일꾼이 여럿이면 캐시가 프로세스마다라 데워 도 소용없다
+        threading.Thread(target=_warm_plans, daemon=True, name="warm-plans").start()
     uvicorn.run("app.main:app", host=args.host, port=args.port, workers=args.workers,
                 log_level="warning", access_log=False)
     return 0

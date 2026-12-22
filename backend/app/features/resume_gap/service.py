@@ -13,6 +13,7 @@ content.stack_items) → AI 초안(T-C) 대기열에 줄 묶음 넣기·다 된 
 """
 from __future__ import annotations
 
+import functools
 import re
 import sys
 import threading
@@ -28,7 +29,7 @@ from ai_check_learn import score as learn_score
 from ai_check_learn.learning import kind_of, model_version
 from ai_check_learn.model import rule_type
 from app.core import config
-from app.features.account import repository as account_repo
+from app.features.mypage import repository as mypage_repo
 from app.features.careers import service as careers_service
 from app.features.resume_fit import repository as fit_repo
 from app.features.resume_fit import service as fit_service
@@ -62,7 +63,7 @@ def _sections(v: dict) -> dict[str, str]:
 
 def _profile(uid: int, v: dict) -> tuple[dict, dict, dict | None]:
     secs = _sections(v)
-    prefs = account_repo.preferences(uid)
+    prefs = mypage_repo.preferences(uid)
     p = fit_service.build_profile(secs, prefs, fit_repo.stack_vocab())
     return p, secs, prefs
 
@@ -215,6 +216,28 @@ def evaluate(row: dict, p: dict, secs: dict, prefs: dict | None, names: list[str
     body["verdict"] = screen.judge(body, row, p, score_fn=learn_score.score, strict=strict, model=model_version())
     body["interview"] = screen.interview(body, body["verdict"])
     return body
+
+
+NO_DOCS = {"guide": None, "role": None, "lectures": None, "books": None}
+
+
+@functools.lru_cache(maxsize=200_000)
+def _line_type_cached(text: str, section: str, has_tech: bool) -> str:
+    return _line_type(text, section, has_tech)
+
+
+def judge_fast(row: dict, p: dict, secs: dict) -> dict:
+    """판정만(등급·점수·이유·빈칸) — 모든 공고 판정(verdicts)이 부른다. evaluate 와 같은 build_view·judge 를 쓰되, 판정에
+    쓰이지 않는 상세 화면용 자료(가이드·직무 풀이·강의·책 → 배울 것, 시장 순서, line_guide, 면접 질문)와 회사 별칭 DB 조회를 뺀다.
+    judge 는 줄의 상태·종류·근거 강도와 점수 함수만 본다 — 같은지는 test_judge_fast_matches_evaluate 가 지킨다."""
+    body = compute.build_view(row, p, secs, NO_DOCS, market=None, kind_of=_line_type_cached)
+    st = learn_cases.load_strictness()
+    strict = learn_cases.rate(st, row.get("company_name"), None) if st else None
+    vd = screen.judge(body, row, p, score_fn=learn_score.score, strict=strict, model=model_version())
+    return {"band": vd["band"], "score": vd.get("score"), "reason": next((r["code"] for r in vd["reasons"]), None),
+            "gaps": [{"hash": it["hash"], "tier": it["tier"],
+                      "stacks": it["stacks_missing"] if it["status"] == "missing" else it["stacks_met"]}
+                     for it in body["lines"] if it.get("tier") in GAP_TIERS]}
 
 
 def view(uid: int, rid: int, target: str) -> dict:
@@ -396,7 +419,7 @@ def role_view(uid: int, rid: int, role: str, career: str) -> dict:
         p, _, prefs = _profile(uid, v)
         skills = compute.mark_mine(counts["skills"], p)
     else:
-        prefs = account_repo.preferences(uid)
+        prefs = mypage_repo.preferences(uid)
         skills = [{**s, "mine": False} for s in counts["skills"]]
     gi, ri = content.guide_index(), content.role_index()
     out_skills = []
@@ -644,3 +667,67 @@ def checked_jobs(uid: int, rid: int) -> dict:
                        "reason": screen.REASON_SHORT.get(r.get("reason") or "") if r.get("ver") == screen.SCREEN_VER else None,
                        "stale": r.get("ver") != screen.SCREEN_VER}
                       for r in items]}
+
+
+# ── 홈 플랜 — 여러 공고를 한 번에 ─────────────────────────────
+
+SCREEN_MANY_MAX = 20
+SCREEN_MANY_TTL_S = 6 * 3600                                         # 열쇠에 이력서 판·공고 목록이 들어 있어 바뀌면 바로 새로 만든다(10분이면 플랜이 10분마다 4초 멈췄다)
+GAP_TIERS = ("req", "req_partial", "evidence", "pref")
+_many_flight = _Flight(SCREEN_MANY_TTL_S, max_keys=256)
+
+
+def _gaps(body: dict) -> list[dict]:
+    return [{"hash": it["hash"], "tier": it["tier"], "kind": it["kind"], "gist": it["gist"],
+             "stacks": it["stacks_missing"] if it["status"] == "missing" else it["stacks_met"],
+             "project": it.get("project")}
+            for it in body["lines"] if it.get("tier") in GAP_TIERS]
+
+
+def screen_many(uid: int, keys: list[str]) -> dict:
+    """홈 플랜(mypage.plan)이 부른다 — 가장 새 이력서 판 하나로 공고 여러 건을 `evaluate` 한다. view 와 같은 판정이지만
+    목표·열람 기록·AI 초안 대기열은 건드리지 않는다(읽기만). 공고 줄 글은 빈칸 줄의 짧은 요지(gist)만 돌려준다.
+    바로 앞 판이 있으면 같은 공고를 그 판으로도 판정해 `prev`(판정·빈칸)를 붙인다 — 홈의 '이전 판 대비' 변화.
+    `peers` 는 같은 직무군·채용 형태(프로필 경력으로 가른다)에 서류 이상 붙은 사람들의 스펙 분포와 내 위치."""
+    rid = repo.latest_resume_with_body(uid)
+    v = fit_repo.latest_version(uid, rid) if rid else None
+    if not v:
+        return {"status": "no_resume", "resume_id": rid, "version": None, "prev_version": None, "jobs": [],
+                "peers": None}
+    pv = fit_repo.previous_version(uid, rid, v["seq"])
+    keys = list(dict.fromkeys(keys))[:SCREEN_MANY_MAX]
+
+    def make() -> dict:
+        p, secs, prefs = _profile(uid, v)
+        prev = _profile(uid, pv) if pv else None
+        out = []
+        for key in keys:
+            site, _, pid = key.partition("-")
+            row = repo.job_by_key(site, pid)
+            if not row:
+                continue
+            names = _names(row)
+            body = evaluate(row, p, secs, prefs, names)
+            vd = body["verdict"]
+            before = None
+            if prev:
+                pb = evaluate(row, prev[0], prev[1], prev[2], names)
+                before = {"band": pb["verdict"]["band"], "gaps": _gaps(pb)}
+            out.append({
+                "key": key, "company": row["company_name"],
+                "band": vd["band"], "label": screen.LABELS.get(vd["band"]),
+                "reason": screen.REASON_SHORT.get(next((r["code"] for r in vd["reasons"]), "")),
+                "gaps": _gaps(body), "projects": body["projects"], "prev": before,
+            })
+        hire = "신입" if (my_career(p, prefs) or "신입/무관") == "신입/무관" else "경력"
+        text = "\n".join(secs.values())
+        try:
+            peers = careers_service.peers([], [], PEER_FAMILY, hire, careers_service.my_spec(secs.get("edu") or "", text), text)
+        except psycopg.Error as e:                                      # 039 전이거나 DB 가 바쁜다 — 칸만 빠진다
+            _log("peers_off", why=type(e).__name__)
+            peers = None
+        return {"jobs": out, "peers": peers}
+
+    got = _many_flight.get((uid, v["id"], pv["id"] if pv else None, tuple(keys)), make)
+    _log("screen_many", jobs=len(got["jobs"]), prev=bool(pv))
+    return {"status": "ok", "resume_id": rid, "version": v["seq"], "prev_version": pv["seq"] if pv else None, **got}

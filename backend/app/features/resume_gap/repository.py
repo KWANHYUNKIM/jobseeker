@@ -35,12 +35,25 @@ _JOB = """
       JOIN company co ON co.id = j.company_id
       LEFT JOIN job_facet f ON f.job_id = j.id
       LEFT JOIN job_state s ON s.job_id = j.id
-     WHERE j.site::text = %s AND j.pid = %s
 """
 
 
 def job_by_key(site: str, pid: str) -> dict | None:
-    return fetch_one(_JOB, (site, pid))
+    return fetch_one(_JOB + " WHERE j.site::text = %s AND j.pid = %s", (site, pid))
+
+
+def jobs_by_ids(ids: list[int]) -> list[dict]:
+    """공고 id → 같은 칼럼(판정 프로세스가 제 몸을 직접 읽는다 — 부모가 공고 본문을 넘기지 않게)."""
+    return fetch_all(_JOB + " WHERE j.id = ANY(%s::bigint[])", (ids,))
+
+
+def active_job_ids() -> list[int]:
+    return [r["id"] for r in fetch_all("SELECT s.job_id AS id FROM job_state s WHERE s.status::text = 'active' ORDER BY s.job_id")]
+
+
+def active_jobs() -> list[dict]:
+    """모집중 공고 전부(같은 칼럼) — 모든 공고 판정(verdicts)이 한 번에 읽는다."""
+    return fetch_all(_JOB + " WHERE s.status::text = 'active' ORDER BY j.id")
 
 
 # ── 지원했어요(036) — 지원 기록 + 그 순간의 판정 사진 ────────────────────────

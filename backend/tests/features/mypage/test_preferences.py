@@ -4,8 +4,8 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from app.features.account import service
-from app.features.account.schemas import PreferencesIn
+from app.features.mypage import service
+from app.features.mypage.schemas import PreferencesIn
 
 
 def test_unknown_values_are_dropped_and_order_is_canonical():

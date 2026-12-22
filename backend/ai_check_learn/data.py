@@ -1,4 +1,4 @@
-"""공고 줄 모으기 — all_jobs_enriched.json 의 자격요건·우대사항을 서비스와 같은 규칙(posting_lines)으로 자른다."""
+"""공고 줄 모으기 — all_jobs_enriched.json 의 자격요건·우대사항을 서비스와 같은 규칙(posting_sections)으로 자른다."""
 from __future__ import annotations
 
 import hashlib
@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from app.features.resume_fit import techcanon
-from app.features.resume_fit.ranking import posting_lines
+from app.features.resume_fit.ranking import posting_sections
 
 from .model import norm
 
@@ -32,8 +32,9 @@ def load_lines(path: Path = SOURCE) -> dict[str, dict]:
         company = (j.get("company") or "").strip()
         seen = (j.get("first_seen_at") or j.get("posted_date") or "")[:10]
         stacks = j.get("tech_stack") or []
-        for section, field in (("req", "qualifications"), ("pref", "preferences")):
-            for t in posting_lines(j.get(field) or "", None, CHARS):
+        req, pref, _ = posting_sections(j, None, CHARS)
+        for section, lines in (("req", req), ("pref", pref)):
+            for t in lines:
                 h = line_hash(t)
                 row = out.get(h)
                 if row is None:

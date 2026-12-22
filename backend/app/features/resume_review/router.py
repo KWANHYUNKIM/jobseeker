@@ -34,7 +34,7 @@ from fastapi.responses import JSONResponse
 from app.core import config
 from app.features.account import deps
 from app.features.resume_review import service
-from app.features.resume_review.schemas import (AiCheckTextIn, BodyIn, ComposeIn, ComposeOutcomeIn, ConsentIn, DraftIn,
+from app.features.resume_review.schemas import (AiCheckTextIn, AnswerDraftIn, BodyIn, ComposeIn, ComposeOutcomeIn, ConsentIn, DraftIn,
                                                 Empty, ReactionIn, ReviewIn, ShownIn)
 
 PREFIX = "/api/account"
@@ -90,6 +90,18 @@ def post_compose(iid: int, body: ComposeIn, user: dict = Depends(allowed_user)) 
     from fastapi.encoders import jsonable_encoder
     status, out = service.request_compose(user["id"], iid, body)
     return JSONResponse(jsonable_encoder(out), status_code=status)
+
+
+@router.post("/answer-drafts")
+def post_answer_draft(body: AnswerDraftIn, user: dict = Depends(allowed_user)) -> JSONResponse:
+    from fastapi.encoders import jsonable_encoder
+    status, out = service.request_draft(user["id"], body)
+    return JSONResponse(jsonable_encoder(out), status_code=status)
+
+
+@router.get("/answer-drafts/{did}")
+def get_answer_draft(did: int, user: dict = Depends(allowed_user)) -> dict:
+    return service.get_answer_draft(user["id"], did)
 
 
 @router.get("/reviews/compose/{cid}")

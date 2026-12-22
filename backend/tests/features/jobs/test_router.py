@@ -25,7 +25,7 @@ def test_list_shape(client):
     assert 0 < d["total"] <= d["all_total"]
     assert 0 < len(d["items"]) <= d["limit"] == 50
     assert set(d["facets"]) == {"siteCount", "careerCount", "regions", "districts",
-                                "sizes", "roles", "stacks"}
+                                "sizes", "roles", "stacks", "readingCount"}
 
 
 def test_list_items_are_slim_and_carry_server_facets(client):
@@ -123,7 +123,8 @@ def test_page_past_the_end_is_empty(client):
 
 
 @pytest.mark.parametrize("params", [{"closed": "bogus"}, {"limit": 0}, {"limit": 201},
-                                    {"page": 0}, {"unverified": "x"}])
+                                    {"page": 0}, {"unverified": "x"},
+                                    {"reading": "yes"}])
 def test_bad_params_are_422(client, params):
     assert client.get("/api/jobs", params=params).status_code == 422
 
@@ -249,3 +250,31 @@ def test_all_matches_file_export_shape_and_etag(client):
     again = client.get("/api/jobs/all", headers={"If-None-Match": r.headers["etag"]})
     assert again.status_code == 304
 
+
+# ── 직무 풀이(engine/roles) ─────────────────────────────────────────────
+
+def test_reading_only_returns_only_rows_with_a_reading(client):
+    d = jobs(client, reading="only", limit=50)
+    assert d["total"] == jobs(client)["facets"]["readingCount"], "칩 숫자 = 켰을 때의 건수"
+    if not d["total"]:
+        pytest.skip("viewer_doc 에 roles/index.json 이 없거나 이은 공고가 없음")
+    for j in d["items"]:
+        assert j["reading"] and j["reading"]["id"], "풀이만 켜면 모든 줄에 풀이가 실린다"
+
+
+def test_reading_count_respects_other_filters(client):
+    for params in ({"role": "백엔드"}, {"q": "엔지니어"}, {"closed": "show"}):
+        base = jobs(client, **params)
+        assert jobs(client, reading="only", **params)["total"] == base["facets"]["readingCount"]
+
+
+def test_reading_field_is_null_or_object(client):
+    for j in jobs(client, limit=50)["items"]:
+        assert j["reading"] is None or set(j["reading"]) == {"id", "oneline"}
+
+
+def test_reading_is_part_of_the_cache_key():
+    from app.features.jobs.schemas import JobsQuery
+    a = JobsQuery([], [], [], [], [], [], [], "", False, "hide", "show", 1, 50)
+    b = JobsQuery([], [], [], [], [], [], [], "", False, "hide", "show", 1, 50, "only")
+    assert a.cache_key() != b.cache_key()

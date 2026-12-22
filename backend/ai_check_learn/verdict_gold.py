@@ -83,14 +83,14 @@ SELECT j.site::text AS site, j.pid FROM job j JOIN job_facet f ON f.job_id = j.i
 
 def _resumes() -> list[tuple[str, dict, dict | None]]:
     from app.db.session import fetch_all
-    from app.features.account import repository as account_repo
+    from app.features.mypage import repository as mypage_repo
     from app.features.resume_fit import repository as fit_repo
     from app.features.resume_gap.service import _sections
     out = []
     for r in fetch_all("SELECT id, user_id FROM app_resume ORDER BY id"):
         v = fit_repo.latest_version(r["user_id"], r["id"])
         if v:
-            out.append((f"db-{r['id']}", _sections(v), account_repo.preferences(r["user_id"])))
+            out.append((f"db-{r['id']}", _sections(v), mypage_repo.preferences(r["user_id"])))
     out += [(k, ex["secs"], {"roles": ex["roles"]}) for k, ex in GOLD_RESUMES.items()]
     return out
 

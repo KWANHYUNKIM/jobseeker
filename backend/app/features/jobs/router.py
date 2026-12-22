@@ -2,6 +2,7 @@
 
     GET /api/jobs?region=서울&role=백엔드&closed=hide&page=1   목록 + 칩 건수
     GET /api/jobs/{site}-{pid}                                 공고 한 건(본문 포함)
+    GET /api/jobs/map?region=서울&...                          채용 지도 — 같은 조건의 공고 전부를 회사별로
     GET /api/jobs/lookup?url=...                               url → 주소 키
     GET /api/jobs/all                                          전량(파일 내보내기와 같은 모양, ETag)
 """
@@ -34,6 +35,12 @@ def all_jobs(if_none_match: str | None = Header(None)) -> Response:
     if if_none_match == etag:
         return Response(status_code=304, headers={"ETag": etag})
     return JSONResponse(service.all_jobs(), headers={"ETag": etag})
+
+
+@router.get("/map")
+def map_points(q: JobsQuery = Depends(jobs_query)) -> dict:
+    """채용 지도 — 목록과 같은 조건의 공고 전부를 회사별로(이름·시군구·주소·공고 수·평균 연봉). 쪽·limit 는 무시한다."""
+    return service.map_points(q)
 
 
 @router.get("/lookup")

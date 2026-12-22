@@ -341,6 +341,75 @@ def finish_compose(conn: psycopg.Connection, cid: int, attempt: int, fields: dic
     return cur.rowcount == 1
 
 
+# ── 지원서 문항 답 초안(042) — compose 와 같은 대기열 꼴 ───────────────────────────────────
+
+ANSWER_COLS = ("id, job_key, question, limit_chars, status, answer, drop_reason, error_code, created_at, finished_at, "
+               "EXTRACT(EPOCH FROM now() - created_at)::int AS age_s")
+
+
+def insert_answer_draft(uid: int, d: dict, *, limit: int) -> int | None:
+    """한 문장으로 넣는다 — 24시간 횟수와 같은 문항 중복은 DB 가 정한다. 실패한 같은 문항은 다시 대기열로. 못 넣으면 None."""
+    row = fetch_one(
+        "INSERT INTO app_answer_draft (user_id, job_key, question, q_sha256, limit_chars, posting, prompt_ver) "
+        "SELECT %(uid)s, %(key)s, %(q)s, %(sha)s, %(lim)s, %(posting)s, %(pv)s "
+        "WHERE (SELECT count(*) FROM app_answer_draft x WHERE x.user_id = %(uid)s "
+        "AND x.created_at > now() - interval '24 hours') < %(limit)s "
+        "ON CONFLICT (user_id, job_key, q_sha256, prompt_ver) DO UPDATE SET status = 'queued', attempt = 0, "
+        "lease_until = NULL, answer = NULL, drop_reason = NULL, error_code = NULL, finished_at = NULL "
+        "WHERE app_answer_draft.status = 'failed' RETURNING id",
+        {"uid": uid, "key": d["job_key"], "q": d["question"], "sha": d["sha"], "lim": d["limit"],
+         "posting": Jsonb(d["posting"]), "pv": d["prompt_ver"], "limit": limit})
+    return row["id"] if row else None
+
+
+def posting_brief(site: str, pid: str) -> dict | None:
+    """초안에 넣을 공고 요약(공개 글) — 제목·회사·주요 업무·자격요건 앞부분."""
+    return fetch_one("SELECT j.title, co.display_name AS company, left(j.main_tasks, 800) AS tasks, "
+                     "left(j.qualifications, 1200) AS qualifications FROM job j JOIN company co ON co.id = j.company_id "
+                     "WHERE j.site::text = %s AND j.pid = %s", (site, pid))
+
+
+def answer_draft_by_key(uid: int, key: str, sha: str, prompt_ver: str) -> dict | None:
+    return fetch_one(f"SELECT {ANSWER_COLS} FROM app_answer_draft WHERE user_id = %s AND job_key = %s AND q_sha256 = %s "
+                     "AND prompt_ver = %s", (uid, key, sha, prompt_ver))
+
+
+def answer_draft(uid: int, did: int) -> dict | None:
+    return fetch_one(f"SELECT {ANSWER_COLS} FROM app_answer_draft WHERE id = %s AND user_id = %s", (did, uid))
+
+
+def fail_exhausted_draft(conn: psycopg.Connection, max_attempts: int) -> int:
+    cur = conn.execute("UPDATE app_answer_draft SET status = 'failed', error_code = 'model_timeout', finished_at = now(), "
+                       "lease_until = NULL WHERE status = 'running' AND lease_until < now() AND attempt >= %s", (max_attempts,))
+    return cur.rowcount
+
+
+def claim_draft(conn: psycopg.Connection, lease_s: int, max_attempts: int) -> dict | None:
+    """초안 일감 하나 + 그 회원의 가장 새 이력서 판 다섯 칸(글이 있는 이력서 중). SKIP LOCKED."""
+    return conn.execute(
+        "WITH d AS (UPDATE app_answer_draft SET status = 'running', attempt = attempt + 1, "
+        "lease_until = now() + make_interval(secs => %s) WHERE id = (SELECT id FROM app_answer_draft "
+        "WHERE attempt < %s AND (status = 'queued' OR (status = 'running' AND lease_until < now())) ORDER BY id "
+        "FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING id, user_id, question, limit_chars, posting, attempt, prompt_ver) "
+        f"SELECT d.*, {', '.join('v.' + s.strip() for s in SEC_COLS.split(','))} FROM d "
+        f"LEFT JOIN LATERAL (SELECT {SEC_COLS} FROM app_resume_version v WHERE v.user_id = d.user_id "
+        "ORDER BY v.id DESC LIMIT 1) v ON true", (lease_s, max_attempts)).fetchone()
+
+
+def finish_draft(conn: psycopg.Connection, did: int, attempt: int, fields: dict) -> bool:
+    cur = conn.execute(
+        "UPDATE app_answer_draft SET status = %(status)s, answer = %(answer)s, drop_reason = %(drop_reason)s, "
+        "error_code = %(error_code)s, model = %(model)s, latency_ms = %(latency_ms)s, finished_at = now(), "
+        "lease_until = NULL WHERE id = %(did)s AND status = 'running' AND attempt = %(attempt)s",
+        {**fields, "did": did, "attempt": attempt})
+    return cur.rowcount == 1
+
+
+def requeue_draft(conn: psycopg.Connection, did: int, attempt: int) -> None:
+    conn.execute("UPDATE app_answer_draft SET status = 'queued', lease_until = NULL, attempt = attempt - 1 "
+                 "WHERE id = %s AND status = 'running' AND attempt = %s", (did, attempt))
+
+
 def requeue_compose(conn: psycopg.Connection, cid: int, attempt: int) -> None:
     """모델이 꺼져 있었다 — 시도를 세지 않고 돌려놓는다."""
     conn.execute("UPDATE app_review_compose SET status = 'queued', lease_until = NULL, attempt = attempt - 1 "

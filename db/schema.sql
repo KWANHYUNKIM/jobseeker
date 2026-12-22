@@ -345,7 +345,15 @@ SELECT
     (COALESCE(c.deadline_on, j.deadline_on) - CURRENT_DATE) AS dday,
     c.checked_at AS last_verified_at
 FROM job j
-LEFT JOIN job_closure_latest c ON c.job_id = j.id
+-- 공고마다 가장 최근 재확인 한 줄 — job_closure_latest_idx (job_id, checked_at DESC) 의 맨 앞 한 칸(migrations/032).
+-- job_closure_latest(DISTINCT ON 뷰)를 조인하면 공고 20건만 필요해도 원장 전부를 줄 세웠다.
+LEFT JOIN LATERAL (
+    SELECT cc.job_id, cc.checked_at, cc.closed, cc.deadline_on
+      FROM job_closure_check cc
+     WHERE cc.job_id = j.id
+     ORDER BY cc.checked_at DESC
+     LIMIT 1
+) c ON true
 LEFT JOIN job_override o ON o.job_id = j.id AND o.field = 'status';
 
 -- 마감 재확인 대상. `pipeline.close_check` 가 이걸 읽는다.
@@ -629,14 +637,14 @@ LANGUAGE sql STABLE AS $$
                row_number() OVER (ORDER BY ts_rank_cd(p.search_tsv, websearch_to_tsquery('simple', q)) DESC) AS r
           FROM pool p
          WHERE p.search_tsv @@ websearch_to_tsquery('simple', q)
-         LIMIT 200
+         LIMIT GREATEST(n, 200)
     ),
     vec AS (
         SELECT e.job_id AS id,
                row_number() OVER (ORDER BY e.embedding <=> q_embedding) AS r
           FROM job_embedding e JOIN pool p ON p.id = e.job_id
          ORDER BY e.embedding <=> q_embedding
-         LIMIT 200
+         LIMIT GREATEST(n, 200)
     )
     SELECT COALESCE(f.id, v.id)                                   AS job_id,
            (COALESCE(1.0 / (k + f.r), 0) + COALESCE(1.0 / (k + v.r), 0))::real AS rrf,
@@ -646,7 +654,7 @@ LANGUAGE sql STABLE AS $$
      LIMIT n;
 $$;
 
-COMMENT ON FUNCTION search_jobs IS 'FTS + 벡터 RRF 하이브리드. q_embedding 은 호출부가 Ollama 로 만들어 넘긴다';
+COMMENT ON FUNCTION search_jobs IS 'FTS + 벡터 RRF 하이브리드. q_embedding 은 호출부가 Ollama 로 만들어 넘긴다. 후보는 GREATEST(n,200)';
 
 -- ════════════════════════════════════════════════════════════════════
 -- 11. 손으로 쓴 산출물 색인 — engine / guide-engine / study-engine
@@ -1097,6 +1105,30 @@ CREATE TABLE IF NOT EXISTS hw_offer_day (
 );
 
 -- ════════════════════════════════════════════════════════════════════
+-- 18-1. PC 부품 중고 시세 — 새 가격과 따로 쌓는다
+-- ════════════════════════════════════════════════════════════════════
+-- db/migrations/034_hardware_used.sql 과 글자 그대로 같다(설계 근거는 그쪽 머리말).
+CREATE TABLE IF NOT EXISTS hw_used_day (
+    day           date    NOT NULL,
+    part_id       text    NOT NULL REFERENCES hw_part(id) ON DELETE CASCADE,
+    min_price     integer NOT NULL,
+    median_price  integer NOT NULL,
+    n             integer NOT NULL,
+    source        text    NOT NULL DEFAULT 'danawa',
+    PRIMARY KEY (day, part_id)
+);
+CREATE INDEX IF NOT EXISTS hw_used_day_part ON hw_used_day (part_id, day);
+
+CREATE TABLE IF NOT EXISTS hw_used_offer_day (
+    day      date    NOT NULL,
+    part_id  text    NOT NULL REFERENCES hw_part(id) ON DELETE CASCADE,
+    pcode    text    NOT NULL,
+    name     text    NOT NULL,
+    price    integer NOT NULL,
+    PRIMARY KEY (day, part_id, pcode)
+);
+
+-- ════════════════════════════════════════════════════════════════════
 -- 19. 공고 필터 축 — 목록 API(backend)가 칩 건수·필터를 SQL 로 건다
 -- ════════════════════════════════════════════════════════════════════
 -- db/migrations/010_job_facet.sql 과 글자 그대로 같다(설계 근거는 그쪽 머리말).
@@ -1394,3 +1426,30 @@ CREATE TABLE IF NOT EXISTS market_wage_size (
     updated_at    timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (year, size, age)
 );
+
+-- 주소 → 좌표 — db/migrations/037_geo_point.sql 과 같다(설계 근거는 그쪽 머리말)
+CREATE TABLE IF NOT EXISTS geo_point (
+    address     text PRIMARY KEY,
+    lat         double precision,                 -- NULL = 찾지 못했다
+    lng         double precision,
+    source      text        NOT NULL DEFAULT 'vworld',
+    updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- 공고 본문에서 LLM 이 찾은 회사 근무지 주소 — db/migrations/038_company_addr.sql 과 같다(설계 근거는 그쪽 머리말)
+CREATE TABLE IF NOT EXISTS company_addr (
+    company_key text PRIMARY KEY,
+    address     text,                                 -- NULL = 읽은 공고에서 못 찾았다
+    source      text,                                 -- 'posting'(공고 원본 근무지 칸) | 'company_page'(사람인 기업정보) | 'jd' | 'kakao' | 'vworld'
+    quote       text,
+    seen        text[]      NOT NULL DEFAULT '{}',    -- 읽은 공고 '<사이트>-<pid>'
+    model       text        NOT NULL,
+    updated_at  timestamptz NOT NULL DEFAULT now(),
+    confidence  real                                  -- 주소 신뢰도 모델(039), 모델 없이 찾은 것은 NULL
+);
+
+-- 공고의 근무지 칸(번지·좌표)과 그 회사 주소 — db/migrations/039_job_workplace.sql 과 같다(설계 근거는 그쪽 머리말)
+ALTER TABLE job ADD COLUMN IF NOT EXISTS work_address    text;
+ALTER TABLE job ADD COLUMN IF NOT EXISTS work_lat        double precision;
+ALTER TABLE job ADD COLUMN IF NOT EXISTS work_lng        double precision;
+ALTER TABLE job ADD COLUMN IF NOT EXISTS company_address text;

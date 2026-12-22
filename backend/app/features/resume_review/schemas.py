@@ -83,6 +83,13 @@ class DraftIn(BaseModel):
     rev: int | None = Field(None, ge=0)
 
 
+class AnswerDraftIn(BaseModel):
+    """지원서 문항 답 초안 요청 — 공고 키와 그 공고의 문항(공개 글). 한도는 문항의 'n자'가 이긴다."""
+    job_key: str = Field(pattern=r"^[a-z]+-[A-Za-z0-9:_-]+$", max_length=256)
+    question: str = Field(min_length=4, max_length=500)
+    limit: int | None = Field(None, ge=50, le=5000)
+
+
 class AiCheckTextIn(BaseModel):
     """AI 글 검사 — 아직 저장하지 않은 폼의 글. 저장하지도 기록하지도 않는다(길이는 service 가 본다)."""
     sections: SectionsIn

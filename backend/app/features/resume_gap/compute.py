@@ -18,6 +18,7 @@ import re
 from collections import Counter
 from collections.abc import Callable
 
+from app.features.jobs.requirements import line_kind as line_kind
 from app.features.resume_fit import profile as prof_mod
 from app.features.resume_fit import ranking, techcanon
 from app.features.resume_gap import content, line_guide, templates
@@ -33,19 +34,9 @@ ROLE_SKILLS_MAX = 20
 _YEAR_CODES = {"years_ok", "years_short", "entry_ok"}
 _EDU_CODES = {"edu_ok", "edu_short"}
 _STACK_CODES = {"stack_match", "stack_missing", "stack_partial"}
-# 자격요건 칸에 섞여 있는 우대 줄('Preferred …', 'Nice-to-have …', '… 경험자 우대') — 필수 분모에 넣지 않는다.
-_PREF_HINT = re.compile(r"\bpreferred\b|nice[\s-]*to[\s-]*have|\bbonus\b|\ba\s+plus\b|우대|가산점|있으면\s*좋|환영", re.I)
-_MUST_HINT = re.compile(r"\bmandatory\b|\bmust\b|\brequired\b|필수", re.I)
 _ENROLL = re.compile(r"재학|휴학|졸업\s*예정|currently\s+(?:pursuing|enrolled)|enrolled|expected\s+to\s+graduate", re.I)
 _STILL = re.compile(r"재학|휴학|졸업\s*예정|수료\s*예정|현재|present|expected", re.I)
 _EDU_END = re.compile(r"[~\-–]\s*(20\d{2})[.\-/년\s]*(\d{1,2})?")
-
-
-def line_kind(kind: str, text: str) -> str:
-    """칸 이름보다 줄 문구가 이긴다 — 자격요건 칸의 'Nice-to-have …' 는 우대다('필수'·mandatory 가 같이 있으면 그대로)."""
-    if kind == "required" and _PREF_HINT.search(text) and not _MUST_HINT.search(text):
-        return "preferred"
-    return kind
 
 
 def enroll_status(text: str, edu: str, today: dt.date | None = None) -> tuple[str, str] | None:
@@ -213,9 +204,8 @@ def build_view(row: dict, p: dict, secs: dict, docs: dict, market: dict | None =
     lines, conditions = [], []
     seen: set[tuple[str, str]] = set()
     line_stacks: set[str] = set()
-    for section, xs in (("required", an["req"]), ("preferred", an["pref"])):
+    for kind, xs in (("required", an["req"]), ("preferred", an["pref"])):
         for x in xs:
-            kind = line_kind(section, x["text"])
             h = line_hash(x["text"])
             body, conds = split_line(x)
             line_stacks.update(techcanon.key(s) for s in x["stacks_met"] + x["stacks_missing"] + x.get("stacks_alt", []))
@@ -231,7 +221,7 @@ def build_view(row: dict, p: dict, secs: dict, docs: dict, market: dict | None =
                     "or_line": bool(x.get("or_line")), "stacks_met": x["stacks_met"], "stacks_missing": x["stacks_missing"],
                     "stacks_alt": x.get("stacks_alt", []), "quote": None, "learn": [], "project": None,
                     "no_material": False, "evidence_only": False, "tier": None, "rank": None,
-                    "type": kind_of(x["text"], "req" if section == "required" else "pref", bool(x["stacks_met"] or x["stacks_missing"]))
+                    "type": kind_of(x["text"], "req" if kind == "required" else "pref", bool(x["stacks_met"] or x["stacks_missing"]))
                     if kind_of else None}
             members = category_members(x["text"])
             cat = proof_line({**x, "stacks_met": members}, p, secs, ("career", "project")) if members else None
@@ -457,8 +447,7 @@ def posting_key_sets(row: dict) -> tuple[set[str], set[str], set[str], bool]:
     (techcanon.occurrences — 표의 모든 기술 + 표에 없는 칩, D6)."""
     stacks = [s_ for s_ in row.get("stacks") or [] if s_]
     chips = {techcanon.key(s_) for s_ in stacks}
-    req_lines = ranking.posting_lines(row.get("qualifications") or "", None, ranking.GAP_LINE_CHARS)
-    pref_lines = ranking.posting_lines(row.get("preferences") or "", None, ranking.GAP_LINE_CHARS)
+    req_lines, pref_lines, _ = ranking.posting_sections(row, None, ranking.GAP_LINE_CHARS)
 
     def keys(lines: list[str]) -> set[str]:
         out: set[str] = set()

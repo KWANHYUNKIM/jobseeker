@@ -56,6 +56,16 @@ class Settings:
     # 요청의 X-Careers-Key 가 이 값과 같을 때만 준다. 비어 있으면 본문은 늘 잠겨 있다.
     careers_key: str = field(default_factory=lambda: os.environ.get("CAREERS_KEY", ""))
 
+    # 공공데이터포털 서비스키(디코딩된 값) — 채용 지도 생활 정보(features/living: 상가정보·실거래가). 비우면 /api/living 이 503.
+    data_go_kr_key: str = field(default_factory=lambda: _str("DATA_GO_KR_KEY"))
+    # 브이월드(국토교통부 공간정보) 인증키 — 단지 3D 의 동 외곽선(도로명주소 건물 도형). 비우면 동 배치를 추정한다.
+    # 키는 등록한 도메인(localhost 등)을 domain 인자로 같이 보내야 열린다.
+    vworld_key: str = field(default_factory=lambda: _str("VWORLD_KEY"))
+    vworld_domain: str = field(default_factory=lambda: _str("VWORLD_DOMAIN") or "localhost")
+    # 카카오 REST API 키 — 채용 지도 근무지 보강(geo.addr_llm)의 로컬 키워드 검색. 앱에서 '카카오맵' 사용 설정을 켜야 열린다.
+    # 비우면 그 단계를 건너뛴다(crawl 쪽 careers.blogs 도 같은 이름을 쓴다).
+    kakao_rest_key: str = field(default_factory=lambda: _str("KAKAO_REST_KEY"))
+
     # ── 회원 로그인·세션(features/account, AppSec spec_v1 §7.1) ─────────────────
     # 공개 주소 — 콜백 주소·Origin 검사·리다이렉트의 기준. 요청의 Host·X-Forwarded-* 로 정하지 않는다.
     auth_public_origin: str = field(

@@ -11,7 +11,7 @@ import re
 from tests.conftest import VIEWER
 
 VIEWER_PARAMS = {"site", "career", "stack", "role", "region", "district", "size", "q",
-                 "semantic", "closed", "unverified", "page", "limit"}
+                 "semantic", "closed", "unverified", "page", "limit", "reading"}
 TS = VIEWER / "src" / "features" / "jobs" / "api.ts"
 
 

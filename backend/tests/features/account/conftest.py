@@ -7,19 +7,25 @@
 """
 from __future__ import annotations
 
+import base64
 import dataclasses
+import json
 import random
+import time
+import urllib.parse
+import uuid
 
 import pytest
 
 from app.core import config
+from app.features.account import oauth
 
 ORIGIN = "http://localhost:5173"
 
 
 @pytest.fixture(autouse=True)
 def account_settings(monkeypatch):
-    from app.features.account import oauth, passwords
+    from app.features.account import passwords
 
     s = dataclasses.replace(
         config.settings,
@@ -67,3 +73,128 @@ def make_client():
 @pytest.fixture
 def acct(make_client):
     return make_client()
+
+
+# ── DB 테스트 도우미(account·mypage 가 같이 쓴다) ─────────────────────
+
+GOOD_PW = "봄비 내리는 오후에 커피 두 잔"        # 8자 이상
+
+
+GOOD_PW2 = "고양이가 창문 밖 참새를 본다 2026"
+
+
+# 6. id_token
+def make_jwt(claims: dict) -> str:
+    def b(d):
+        return base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode()
+    return f"{b({'alg': 'RS256'})}.{b(claims)}.sig"
+
+
+def make_claims(**kw):
+    now = int(time.time())
+    return {"iss": "https://accounts.google.com", "aud": "google-test-id", "exp": now + 300, "iat": now,
+            "nonce": "N1", "sub": "g-1", **kw}
+
+
+def tables_ok() -> bool:
+    try:
+        from app.db.session import fetch_one
+        return bool(fetch_one("SELECT to_regclass('app_application') IS NOT NULL "
+                              "AND to_regclass('app_identity') IS NOT NULL "
+                              "AND to_regclass('app_auth_event') IS NOT NULL AS ok")["ok"])
+    except Exception:                                               # noqa: BLE001
+        return False
+
+
+@pytest.fixture
+def db(request):
+    if not tables_ok():
+        pytest.skip("app_* 표 없음 — db/migrations/021 → 022 를 적용할 것")
+    from app.db.session import connect
+    made: list[int] = []
+    yield made
+    with connect() as conn:
+        for uid in made:
+            conn.execute("DELETE FROM app_auth_event WHERE user_id = %s", (uid,))
+            conn.execute("DELETE FROM app_user WHERE id = %s", (uid,))
+
+
+def run_sql(q: str, params=()):
+    from app.db.session import connect
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(q, params)
+        return cur.fetchall() if cur.description else None
+
+
+def kakao_id() -> str:
+    return str(uuid.uuid4().int % 10 ** 12)
+
+
+def new_email() -> str:
+    return f"t-{uuid.uuid4().hex[:10]}@example.test"
+
+
+def signup_user(c, db, email=None, pw=GOOD_PW, name="테스트"):
+    email = email or new_email()
+    r = c.post("/api/account/signup", json={"email": email, "name": name, "password": pw,
+                                            "agree_privacy": True, "age14": True})
+    assert r.status_code == 200, r.text
+    db.append(r.json()["user"]["id"])
+    return email, r.json()["user"]["id"]
+
+
+def cookie_of(c) -> str:
+    return c.cookies.get("dg_session")
+
+
+class FakeProvider:
+    """제공자 HTTP 를 흉내 — start 가 준 nonce 로 id_token 을 만든다."""
+
+    def __init__(self, monkeypatch, name="google", subject=None, email=None, verified=True, nickname="소셜"):
+        self.name, self.subject = name, subject or f"sub-{uuid.uuid4().hex[:8]}"
+        self.email, self.verified, self.nickname, self.nonce = email, verified, nickname, None
+        self.calls = []
+        monkeypatch.setattr(oauth, "_http", self.http)
+
+    def http(self, method, url, data=None, headers=None):
+        p = oauth.get(self.name)
+        self.calls.append(url)
+        if url == p.token_url:
+            assert data["code_verifier"] and data["redirect_uri"].startswith(ORIGIN)
+            now = int(time.time())
+            tok = make_jwt({"iss": p.issuers[0], "aud": p.client_id, "exp": now + 300, "iat": now,
+                        "nonce": self.nonce, "sub": self.subject})
+            return 200, json.dumps({"access_token": "AT-secret-xyz", "id_token": tok}).encode()
+        if self.name == "google":
+            return 200, json.dumps({"sub": self.subject, "email": self.email, "email_verified": self.verified,
+                                    "name": self.nickname}).encode()
+        if self.name == "kakao":
+            return 200, json.dumps({"id": int(self.subject) if self.subject.isdigit() else self.subject,
+                                    "kakao_account": {"profile": {"nickname": self.nickname}}}).encode()
+        return 200, json.dumps({"resultcode": "00", "response": {"id": self.subject, "name": self.nickname,
+                                                                  "email": self.email}}).encode()
+
+    def start(self, c, intent="login", next_=None):
+        r = c.post(f"/api/account/oauth/{self.name}/start", json={"intent": intent, "next": next_})
+        assert r.status_code == 200, r.text
+        q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(r.json()["url"]).query))
+        self.nonce = q["nonce"]
+        return q["state"], r
+
+    def callback(self, c, state, name=None, **extra):
+        qs = urllib.parse.urlencode({"code": "CODE-secret-123", "state": state, **extra})
+        r = c.get(f"/api/account/oauth/{name or self.name}/callback?{qs}", follow_redirects=False)
+        assert r.status_code == 303
+        loc = r.headers["location"]
+        assert loc.startswith(ORIGIN + "/")
+        return loc[len(ORIGIN):], r
+
+
+def social_signup(c, db, fp, name="소셜가입"):
+    state, _ = fp.start(c)
+    loc, _ = fp.callback(c, state)
+    assert loc == "/signup/social"
+    r = c.post("/api/account/oauth/complete", json={"name": name, "agree_privacy": True, "age14": True})
+    assert r.status_code == 200, r.text
+    db.append(r.json()["user"]["id"])
+    return r.json()["user"]["id"]
