@@ -4,18 +4,19 @@ import { GapPanel } from '../gap/GapView'
 import { addProjectBlock, type GapTarget, type Insert } from '../gap/utils'
 import { StylePanel } from './StylePanel'
 import { AiCheckPanel } from './AiCheckPanel'
-import { composeAndWait, newEventKey, reviewApi, ReviewError, type ReasonCode, type ReviewItem, type ReviewJob } from '../api'
+import { newEventKey, reviewApi, ReviewError, type ReviewItem, type ReviewJob } from '../api'
 import { useIsWide } from '../hooks/useIsWide'
 import { useResume } from '../hooks/useResume'
 import { useReviewJob } from '../hooks/useReviewJob'
-import { assembleDraft, decisionsFromReactions, numberItems, resolveSpan, type Decision, type Decisions, type Numbered } from '../utils/draft'
-import { announce, counts, failText, isActive, jobUi, pickJobs, requestText, requestUi, shortDate, type RequestUi } from '../utils/reviewState'
+import { decisionsFromReactions, type Decision, type Decisions } from '../utils/draft'
+import { announce, failText, isActive, jobUi, pickJobs, requestText, requestUi, shortDate, type RequestUi } from '../utils/reviewState'
 import { REVIEW_MIN, tooShortToReview, totalChars } from '../utils/sections'
-import { DocumentPane } from './DocumentPane'
-import { previousFacts } from '../utils/draft'
-import { SECTION_LABEL } from '../utils/sections'
+import { ReviewDoc } from './ReviewDoc'
+import { MemoCard, MemoRail, type MemoAction } from './MemoRail'
+import { buildMemos, firstLine, gainText, replaceQuote, type Memo } from '../utils/memos'
+import { usePlan } from '../../account/hooks/usePlan'
+import { SECTION_KEYS, type SectionKey, type Sections } from '../utils/sections'
 import { EntryNotice } from './EntryNotice'
-import { FindingCard, ProcessedRow } from './FindingCard'
 import { ResumeForm } from './ResumeForm'
 import { LetterStudio } from './LetterStudio'
 import { useLetterBook } from '../hooks/useLetterBook'
@@ -75,10 +76,14 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
 
   const [full, setFull] = useState<ReviewJob | null>(null)
   const [decided, setDecided] = useState<{ jobId: number; map: Decisions }>({ jobId: 0, map: {} })
-  const [pickedId, setSelectedId] = useState<number | null>(null)
   const [mode, setMode] = useState<'view' | 'write'>('view')
-  const [answers, setAnswers] = useState<Record<number, string[]>>({})
-  const [busyId, setBusyId] = useState<number | null>(null)
+  // 문서에서 바로 고친 칸(저장 전) · 고치는 중인 칸 · 고른 메모 · 메모 버튼이 기다리는 중
+  const [edits, setEdits] = useState<Partial<Sections>>({})
+  const [editing, setEditing] = useState<SectionKey | null>(null)
+  const [memoSel, setMemoSel] = useState<string | null>(null)
+  const [memoBusy, setMemoBusy] = useState<string | null>(null)
+  const [hiddenState, setHiddenState] = useState<{ vid: number; keys: string[] }>({ vid: 0, keys: [] })
+  const { plan } = usePlan()
   const [actionError, setActionError] = useState('')
   const [startUi, setStartUi] = useState<RequestUi | null>(null)
   const [startNote, setStartNote] = useState('')
@@ -127,13 +132,17 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
 
   const result = full && full.id === resultId ? full : null
   const decisions = result && decided.jobId === result.id ? decided.map : NONE
-  const numbered: Numbered[] = useMemo(() => (result && latest && !readOnly ? numberItems(latest.sections, result.items) : (result?.items ?? []).map((item, i) => ({ item, n: i + 1 }))), [result, latest, readOnly])
-  const openItems = numbered.filter((x) => !decisions[x.item.id])
-  const doneItems = numbered.filter((x) => decisions[x.item.id])
-  const draft = useMemo(() => (result && latest && !readOnly ? assembleDraft(latest.sections, result.items, decisions) : null), [result, latest, readOnly, decisions])
-  const c = counts(result?.items ?? [], decisions)
-  // 좁은 화면은 늘 카드 하나가 펴져 있다 — 고른 것이 없으면 남은 첫 제안.
-  const selectedId = pickedId ?? (wide || readOnly ? null : (openItems[0]?.item.id ?? null))
+  const current: Sections | null = latest ? { ...latest.sections, ...edits } : null
+  const dirty = !!latest && SECTION_KEYS.some((k) => edits[k] != null && edits[k] !== latest.sections[k])
+  // 앞 버전을 점검한 결과라도 그 문장이 지금 글에 그대로 남아 있으면 메모로 붙인다(반응은 못 남기니 이 버전에서 숨기기만)
+  const openItems = (result?.items ?? []).filter((it) => !decisions[it.id] && (!readOnly || (!!current && current[it.section].includes(firstLine(it.quote)))))
+  const gains = plan && latest && plan.screen.resume_id === rid ? (plan.background?.gains ?? null) : null
+  const vid = latest?.id ?? 0
+  const hiddenKeys = hiddenState.vid === vid ? hiddenState.keys : readHidden(vid)
+  const memos: Memo[] = current ? buildMemos(current, openItems, gains, new Set(hiddenKeys)) : []
+  const bestAdd = memos.find((m) => m.type === 'add')
+  const bestGain = bestAdd && gains ? gains[bestAdd.key.slice(1)] : null
+  const nMemo = memos.filter((m) => m.type !== 'good').length
 
   if (loading) return <p className="py-16 text-center text-sm text-(--color-muted)">불러오는 중…</p>
   if (error && !detail)
@@ -157,48 +166,48 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
     if (!result || readOnly) return
     const before = decisions[item.id]
     setDecision(item.id, d)
-    setBusyId(item.id)
     setActionError('')
     try {
       await reviewApi.react({ event_key: newEventKey(), item_id: item.id, job_id: result.id, action: d.action, ...(d.reason ? { reason_code: d.reason } : {}) })
-      if (!before) {
-        const next = openItems.find((x) => x.item.id !== item.id)
-        setSelectedId(next ? next.item.id : null)
-      }
     } catch (e) {
       setDecision(item.id, before)
       const ui = toUi(e)
       if (!gate(ui)) setActionError(`선택을 저장하지 못했어요. ${requestText(ui)}`)
-      setBusyId(null)
-      return
-    }
-    // 고름은 이미 저장됐다 — AI 문장 줄의 결과 기록은 따로 보내고, 실패해도 선택을 되돌리지 않는다(다시 누르면 반응이 두 번 쌓인다).
-    try {
-      if (d.compose) await reviewApi.composeOutcome(d.compose.id, d.compose.outcome)
-    } catch (e) {
-      const ui = toUi(e)
-      if (!gate(ui)) setActionError(`선택은 저장했지만 AI 문장 기록을 남기지 못했어요. ${requestText(ui)}`)
-    } finally {
-      setBusyId(null)
     }
   }
 
-  const select = (id: number) => {
-    setSelectedId(id)
-    if (wide) scrollToId(decisions[id] ? `rr-done-${id}` : `rr-card-${id}`)
-    else if (!decisions[id]) scrollToId(`rr-card-${id}`)
+  const selectMemo = (key: string) => {
+    setMemoSel(key)
+    scrollToId(`memo-${key}`)
   }
-  const jumpToText = (id: number) => {
-    setSelectedId(id)
-    scrollToId(`rr-row-${id}`)
+  const hide = (key: string) => {
+    const keys = [...new Set([...hiddenKeys, key])]
+    try {
+      localStorage.setItem(`${HIDDEN_KEY}${vid}`, JSON.stringify(keys))
+    } catch {
+      /* 저장 못 하면 이번 화면에서만 숨긴다 */
+    }
+    setHiddenState({ vid, keys })
   }
-  const canJump = (item: ReviewItem) => !!latest && !readOnly && !!resolveSpan(latest.sections[item.section], item)
-  const nextOpen = () => {
-    if (!openItems.length) return
-    const i = openItems.findIndex((x) => x.item.id === selectedId)
-    const next = openItems[(i + 1) % openItems.length]
-    setSelectedId(next.item.id)
-    scrollToId(`rr-row-${next.item.id}`)
+  /** 메모 버튼 — 제안대로 바꾸기·빼기는 문서 글을 바로 고치고, 점검 제안이면 반응을 남긴다. 빈칸 메모는 이 버전에서 숨긴다. */
+  const onMemo = async (m: Memo, a: MemoAction) => {
+    if (!current) return
+    if (a === 'apply' && m.item) {
+      const to = m.item.kind === 'remove' ? '' : m.item.suggestion
+      const next = replaceQuote(current[m.section], m.item.quote, to) ?? (m.quote ? replaceQuote(current[m.section], m.quote, to) : null)
+      if (next == null) {
+        setActionError('글에서 그 문장을 찾지 못했어요. 문서에서 직접 고쳐 주세요.')
+        return
+      }
+      setEdits((e) => ({ ...e, [m.section]: next }))
+    }
+    if (!m.item || readOnly) {
+      hide(m.key)
+      return
+    }
+    setMemoBusy(m.key)
+    await decide(m.item, a === 'skip' ? { action: 'rejected' } : { action: a === 'apply' ? 'accepted' : 'edited' })
+    setMemoBusy(null)
   }
 
   const start = async (ackFirst = false) => {
@@ -241,22 +250,16 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
     }
   }
 
-  const saveDraft = async () => {
-    if (!latest || !draft || !draft.applied.length || working) return
+  const saveEdits = async () => {
+    if (!latest || !current || !dirty || working) return
+    setEditing(null)
     setWorking(true)
     setActionError('')
     try {
-      await reviewApi.saveBody(rid, {
-        sections: draft.sections,
-        contact: latest.contact,
-        source: 'form',
-        base_seq: latest.seq,
-        // 어느 점검의 어떤 제안이 새 글의 어디에 들어갔는지 — 번호와 자리만 보낸다(글은 본문에만 있다).
-        ...(result ? { from_review_id: result.id, applied: draft.spans } : {}),
-      })
+      await reviewApi.saveBody(rid, { sections: current, contact: latest.contact, source: 'form', base_seq: latest.seq })
+      setEdits({})
       setAdopted(null)
-      setSaved(`반영한 제안 ${draft.applied.length}개를 넣어 새 버전으로 저장했어요. v${latest.seq} 글은 그대로 남아 있어요.`)
-      setSelectedId(null)
+      setSaved(`고친 글을 v${latest.seq + 1}로 저장했어요. 공고 판정과 메모는 잠시 뒤 새 글로 다시 맞춰져요. v${latest.seq} 글은 그대로 남아 있어요.`)
       await reload()
       onChanged?.()
     } catch (e) {
@@ -269,9 +272,8 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
 
   // ── 글이 아직 없는 이력서(이름·링크만) / 새 버전 쓰기 ─────────────────────────
   if (!latest || mode === 'write') {
-    const from = latest ? { sections: draft && draft.applied.length ? draft.sections : latest.sections, contact: latest.contact } : undefined
+    const from = latest && current ? { sections: current, contact: latest.contact } : undefined
     const ins = latest ? insert : null
-    const facts = latest && result && readOnly && !ins ? previousFacts(latest.sections, result.items, answers) : null
     const leave = () => {
       setInsert(null)
       setMode('view')
@@ -281,21 +283,7 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
         <button type="button" onClick={latest ? leave : onBack} className={mutedLink}>
           ← {latest ? (gap ? '빈칸 화면으로' : '점검 화면으로') : '내 이력서 목록'}
         </button>
-        <h2 id="rr-write-title" tabIndex={-1} className="scroll-mt-6 text-xl font-bold text-(--color-text)">{latest ? '새 버전 쓰기' : '글 적기'}</h2>
-        {facts && facts.notes.length > 0 && (
-          <div className="space-y-2 rounded-lg bg-(--color-band) p-4 text-sm">
-            <h3 className="font-bold">앞 버전의 질문에 쓴 답</h3>
-            {facts.notes.map(({ item, text }) => (
-              <p key={item.id} className="break-words">
-                <strong>{SECTION_LABEL[item.section]} · {facts.applied.includes(item.id) ? '초안에 추가' : '직접 옮겨 주세요'}</strong>
-                {item.quote && <span className="block text-(--color-muted)">{item.quote}</span>}
-                <span className="block select-all">{text}</span>
-              </p>
-            ))}
-            {facts.notes.length > facts.applied.length && <p>답이 비었거나 원문 위치가 확실하지 않은 경우 자동으로 넣지 않았어요.</p>}
-          </div>
-        )}
-        {latest && draft && draft.applied.length > 0 && <p className="break-keep text-sm text-(--color-muted)">반영한 제안 {draft.applied.length}개를 넣은 글에서 시작해요.</p>}
+        <h2 id="rr-write-title" tabIndex={-1} className="scroll-mt-6 text-xl font-bold text-(--color-text)">{latest ? '칸별로 쓰기' : '글 적기'}</h2>
         {ins && (
           <p className="break-keep border-l-2 border-(--color-navy) pl-3 text-sm text-(--color-text)">
             프로젝트 칸에 {ins.ins.name ? `‘${ins.ins.name}’ ` : ''}블록을 하나 더해 두었어요. 이름·한 일·결과는 직접 고쳐 적어 주세요 — 저장해야 새 버전이 되고, 그 글이 공고 줄을 보여 줄 때만 ✓ 로 바뀌어요.
@@ -307,7 +295,6 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
           rid={rid}
           title={detail.title}
           initial={from}
-          factSections={facts?.applied.length ? facts.sections : undefined}
           baseSeq={latest?.seq}
           prefill={ins ? (f) => addProjectBlock(f, ins.ins) : undefined}
           showNotice={!latest && !detail.consents.resume_notice?.active}
@@ -315,11 +302,11 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
           onGate={onGate}
           onCancel={latest ? leave : onBack}
           onSaved={() => {
-            setAnswers({})
+            setEdits({})
             setInsert(null)
             setMode('view')
             setSaved('새 버전으로 저장했어요.')
-            setSelectedId(null)
+            setMemoSel(null)
             void reload()
             onChanged?.()
           }}
@@ -354,34 +341,6 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
   const spent = !!quota && quota.left <= 0
   const limited = spent || startUi?.name === 'rate_limited'
   const retryAfter = startUi?.name === 'rate_limited' ? startUi.retry_after : spent ? quota.retry_after_s : null
-  const manualIds = new Set(draft?.manual ?? [])
-  const card = (x: Numbered) => (
-    <div key={x.item.id} id={`rr-card-${x.item.id}`} tabIndex={-1} className={`scroll-mt-4 outline-offset-4 ${wide ? '' : 'my-3 pl-2'}`}>
-      <FindingCard
-        item={x.item}
-        n={x.n}
-        narrowed={!!result?.narrowed}
-        readOnly={readOnly}
-        previous={readOnly && x.item.kind === 'ask_fact' ? {
-          answers: answers[x.item.id] ?? [],
-          change: values => setAnswers(cur => ({ ...cur, [x.item.id]: values })),
-          review: () => {
-            setMode('write')
-            requestAnimationFrame(() => {
-              const title = document.getElementById('rr-write-title')
-              title?.focus({ preventScroll: true })
-              title?.scrollIntoView({ block: 'start' })
-            })
-          },
-        } : undefined}
-        busy={busyId === x.item.id}
-        compose={!readOnly && x.item.kind === 'ask_fact' ? (values, signal) => composeAndWait(x.item.id, values, signal) : undefined}
-        onDecide={(d) => void decide(x.item, d)}
-        onJumpToText={wide && canJump(x.item) ? () => jumpToText(x.item.id) : undefined}
-      />
-    </div>
-  )
-
   const startBlock = showStart && (
     <section aria-label="AI 점검 시작" className="space-y-3">
       {ui?.name === 'failed' && (
@@ -404,7 +363,7 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
       )}
       {ui?.name === 'cancelled' && <p className="break-keep text-sm text-(--color-text)">점검을 취소했어요. 횟수에 넣지 않았어요.</p>}
       {!ui && !readOnly && <p className="break-keep text-sm text-(--color-text)">이 글(v{latest.seq})은 아직 점검하지 않았어요.</p>}
-      {readOnly && <p className="break-keep text-sm text-(--color-text)">아래 제안은 앞 버전을 점검한 것이에요. 지금 글(v{latest.seq})은 아직 점검하지 않았어요.</p>}
+      {readOnly && <p className="break-keep text-sm text-(--color-text)">검토 메모 중 점검 문장은 앞 버전을 점검한 결과에서 지금 글에도 그대로 남은 것이에요. 지금 글(v{latest.seq})도 점검하면 새로 맞춰져요.</p>}
 
       {limited ? (
         <div className="space-y-1">
@@ -415,7 +374,10 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
         </div>
       ) : needNotice ? (
         <div className="space-y-3">
-          <EntryNotice consents={detail.consents} />
+          <details className="text-sm">
+            <summary className="cursor-pointer text-(--color-muted)">점검 전 안내(무엇을 저장하고 얼마나 보관하는지) 보기</summary>
+            <div className="mt-2"><EntryNotice consents={detail.consents} /></div>
+          </details>
           <button type="button" disabled={working} onClick={() => void start(true)} className={pillFill}>
             {working ? '접수 중…' : '확인하고 점검 시작'}
           </button>
@@ -458,71 +420,46 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
     </section>
   )
 
-  const remaining = result && (
-    <section aria-labelledby="rr-open-title">
-      <h3 id="rr-open-title" className="text-base font-bold text-(--color-text)">
-        {readOnly ? `앞 버전의 제안 ${numbered.length}` : `남은 제안 ${openItems.length}`}
-      </h3>
-      <p className="mt-1 text-sm text-(--color-muted)">{AI_NOTE}</p>
-      {result.items.length === 0 && <p className="mt-4 break-keep text-sm text-(--color-text)">이번 점검에서는 제안이 없었어요.</p>}
-      {result.items.length > 0 && openItems.length === 0 && !readOnly && <p className="mt-4 break-keep text-sm text-(--color-text)">제안을 모두 처리했어요.</p>}
-      {(wide || readOnly) && <div className="mt-5 space-y-8">{(readOnly ? numbered : openItems).map(card)}</div>}
-    </section>
+  const running = job && isActive(job) && (
+    <ReviewProgress job={job} stopped={poll.stopped} pollError={poll.error} onCheckNow={poll.checkNow} onCancel={() => void cancel()} cancelError={cancelError} />
   )
-
-  const processed = result && !readOnly && doneItems.length > 0 && (
-    <section aria-labelledby="rr-done-title">
-      <h3 id="rr-done-title" className="text-base font-bold text-(--color-text)">
-        처리한 제안 {doneItems.length}
-      </h3>
-      <ul className="mt-2 divide-y divide-(--color-border-soft)">
-        {doneItems.map((x) => (
-            <ProcessedRow
-              key={x.item.id}
-              id={`rr-done-${x.item.id}`}
-              item={x.item}
-              n={x.n}
-              decision={decisions[x.item.id]!}
-              busy={busyId === x.item.id}
-              note={manualIds.has(x.item.id) ? '글에 자동으로 넣지 못했어요. ‘새 버전 쓰기’에서 직접 고쳐 주세요.' : undefined}
-              onReopen={() => {
-                setDecision(x.item.id, undefined)
-                setSelectedId(x.item.id)
-              }}
-              onReason={(r: ReasonCode) => void decide(x.item, { action: 'rejected', reason: r })}
-              onJumpToText={canJump(x.item) ? () => jumpToText(x.item.id) : undefined}
-            />
-        ))}
-      </ul>
-    </section>
-  )
-
-  const side = (
+  const progress = (
     <>
-      {job && isActive(job) && (
-        <ReviewProgress job={job} stopped={poll.stopped} pollError={poll.error} onCheckNow={poll.checkNow} onCancel={() => void cancel()} cancelError={cancelError} />
-      )}
       {!isActive(job) && cancelError && (
         <p role="alert" className={alertText}>
           {cancelError}
         </p>
       )}
       {startBlock}
-      {resultSeed && !result && !actionError && <p className="text-sm text-(--color-muted)">제안을 불러오는 중…</p>}
-      {remaining}
-      {processed}
+      {resultSeed && !result && !actionError && <p className="text-sm text-(--color-muted)">점검 결과를 불러오는 중…</p>}
     </>
   )
-
-  const canSave = !!draft && draft.applied.length > 0
+  const card = (m: Memo) => (
+    <MemoCard m={m} on={memoSel === m.key} busy={memoBusy === m.key} readOnly={false} onSelect={() => setMemoSel(m.key)} onAction={(a) => void onMemo(m, a)} />
+  )
+  const doc = current && (
+    <ReviewDoc
+      sections={current}
+      memos={memos}
+      selected={memoSel}
+      editing={editing}
+      readOnly={false}
+      onSelect={wide ? selectMemo : setMemoSel}
+      onEdit={setEditing}
+      onChange={(k, t) => setEdits((e) => ({ ...e, [k]: t }))}
+      renderCard={wide ? undefined : card}
+    />
+  )
   // 끝난 점검은 제안까지 받은 뒤에 알린다(목록 응답에는 제안이 없어 '0개'로 읽히지 않게).
   const liveJob = job?.status === 'done' ? (result && result.id === job.id ? result : null) : job
+  const leave = () => {
+    if (dirty && !window.confirm('저장하지 않은 고친 글이 사라져요. 목록으로 돌아갈까요?')) return
+    if (!book.dirty || window.confirm('파일로 저장하지 않은 자기소개서는 사라집니다. 목록으로 돌아갈까요?')) onBack()
+  }
   return (
     <div className="rr-work space-y-5">
       <div className="rr-nav">
-        <button type="button" onClick={() => {
-          if (!book.dirty || window.confirm('파일로 저장하지 않은 자기소개서는 사라집니다. 목록으로 돌아갈까요?')) onBack()
-        }} className={mutedLink}>← 내 이력서 목록</button>
+        <button type="button" onClick={leave} className={mutedLink}>← 내 이력서 목록</button>
         <nav aria-label="지원서 작업">
           {([['resume','이력서 · 첨삭'],['letter','자기소개서'],['library','작성 자료']] as const).map(([key, label]) =>
             <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}
@@ -539,41 +476,25 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
         <div className="rr-summary">
           <div>
             <h2>{detail.title} <span className="text-base text-(--color-navy)">v{latest.seq}{detail.primary && ' · 대표'}</span></h2>
-            <p>최신 이력서 · {totalChars(latest.sections).toLocaleString()}자{readOnly ? ' · 이전 버전의 제안을 보고 있어요' : ''}</p>
+            <p>
+              {totalChars(current ?? latest.sections).toLocaleString()}자 · 검토 메모 {nMemo}개
+              {bestAdd && bestGain ? ` · ${bestAdd.title.replace('추가 내용 필요 · ', '')} 한 줄이면 ${gainText(bestGain)}` : ''}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setMode('write')} className={pillLine}>새 버전 쓰기</button>
-          <button type="button" onClick={() => setTab('letter')} className={canSave ? pillLine : pillFill}>자기소개서 쓰기 →</button>
-          {result && !readOnly && wide && (
-            <button type="button" disabled={!canSave || working} onClick={() => void saveDraft()} className={pillFill} aria-describedby="rr-save-hint">
-              새 버전으로 저장
-            </button>
-          )}
+            <button type="button" onClick={() => setMode('write')} className={pillLine}>칸별로 쓰기</button>
+            <button type="button" onClick={() => setTab('letter')} className={pillLine}>자기소개서 쓰기 →</button>
+            {wide && (
+              <button type="button" disabled={!dirty || working} onClick={() => void saveEdits()} className={pillFill}>
+                {working ? '저장 중…' : dirty ? `고친 글 저장(v${latest.seq + 1})` : '고친 곳 없음'}
+              </button>
+            )}
           </div>
         </div>
-        {result && !readOnly && (
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-1">
-            <p className="text-base font-medium text-(--color-text)">
-              제안 {c.total} · 처리 {c.handled} · 남음 {c.left}
-            </p>
-            <p className="text-sm text-(--color-muted)">{c.byKind.map((k) => `${k.label} ${k.n}`).join(' · ')}</p>
-            <p className="text-sm text-(--color-muted) xl:ml-auto">
-              {shortDate(result.finished_at ?? result.created_at, true) && `점검 ${shortDate(result.finished_at ?? result.created_at, true)}`}
-            </p>
-          </div>
-        )}
-        {result && !readOnly && (
-          <p id="rr-save-hint" className="mt-1 break-keep text-sm text-(--color-muted)">
-            {canSave
-              ? `반영한 제안 ${draft!.applied.length}개가 초안에 들어 있어요. ‘새 버전으로 저장’을 누르면 v${latest.seq + 1}이 만들어져요.`
-              : '제안을 반영하면 초안에 쌓이고, ‘새 버전으로 저장’으로 새 버전을 낼 수 있어요. 이 버전의 글은 바뀌지 않아요.'}
-            {draft && draft.manual.length > 0 && ` 반영한 제안 중 ${draft.manual.length}개는 글에 자동으로 넣지 못했어요.`}
-          </p>
-        )}
         {result?.partial && !readOnly && (
           <p className="mt-2 break-keep border-l-2 border-(--color-text) pl-3 text-sm text-(--color-text)">
             시간이 모자라 일부 칸만 점검하고 끝났어요
-            {result.sections_total > 0 && `(${result.sections_total}칸 중 ${Math.min(result.sections_done, result.sections_total)}칸)`}. 아래는 점검한 칸의 제안이에요.
+            {result.sections_total > 0 && `(${result.sections_total}칸 중 ${Math.min(result.sections_done, result.sections_total)}칸)`}. 메모는 점검한 칸의 것이에요.
           </p>
         )}
         {saved && <p className="mt-2 break-keep border-l-2 border-(--color-navy) pl-3 text-sm text-(--color-text)">{saved}</p>}
@@ -605,43 +526,34 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
       </details>
 
       {wide ? (
-        <div className="rr-body grid grid-cols-[minmax(0,1fr)_minmax(360px,35%)] items-start gap-6">
-          <DocumentPane sections={latest.sections} contact={latest.contact} numbered={readOnly ? [] : numbered} decisions={decisions} selectedId={selectedId} onSelect={select} />
-          <aside className="min-w-0 space-y-10" aria-label="AI 점검">
-            {side}
+        <div className="rr-body grid grid-cols-[minmax(0,1fr)_minmax(330px,32%)] items-start gap-8">
+          <div className="min-w-0">
+            {doc}
+            <Contact text={latest.contact} />
+          </div>
+          <aside className="min-w-0 space-y-6" aria-label="검토 메모">
+            {running}
+            <div>
+              <h3 className="mb-3 flex items-baseline justify-between gap-2 text-sm font-bold text-(--color-text)">
+                검토 메모 <span className="text-xs font-normal text-(--color-muted)">칠해진 문장을 누르면 여기서 열려요</span>
+              </h3>
+              <p className="-mt-1 mb-3 text-xs text-(--color-muted)">{AI_NOTE}</p>
+              <MemoRail memos={memos} selected={memoSel} busyKey={memoBusy} readOnly={false} onSelect={setMemoSel} onAction={(m, a) => void onMemo(m, a)} />
+            </div>
+            <div className="border-t border-(--color-border-soft) pt-5">{progress}</div>
           </aside>
         </div>
       ) : (
-        <div className="space-y-8">
-          {job && isActive(job) && (
-            <ReviewProgress job={job} stopped={poll.stopped} pollError={poll.error} onCheckNow={poll.checkNow} onCancel={() => void cancel()} cancelError={cancelError} />
-          )}
-          {!isActive(job) && cancelError && (
-            <p role="alert" className={alertText}>
-              {cancelError}
-            </p>
-          )}
-          {startBlock}
-          {resultSeed && !result && !actionError && <p className="text-sm text-(--color-muted)">제안을 불러오는 중…</p>}
-          {remaining}
-          <DocumentPane
-            sections={latest.sections}
-            contact={latest.contact}
-            numbered={readOnly ? [] : numbered}
-            decisions={decisions}
-            selectedId={selectedId}
-            onSelect={select}
-            renderUnder={readOnly ? undefined : card}
-          />
-          {processed}
-          {result && !readOnly && (
+        <div className="space-y-6">
+          {running}
+          {doc}
+          <Contact text={latest.contact} />
+          <div className="border-t border-(--color-border-soft) pt-5">{progress}</div>
+          {dirty && (
             <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-(--color-border) bg-white px-4 py-3">
-              <button type="button" onClick={nextOpen} disabled={!openItems.length} className="h-11 text-left text-sm font-medium text-(--color-text) disabled:text-(--color-muted)">
-                남음 {openItems.length}
-                {openItems.length > 0 && ' · 다음 제안 ↓'}
-              </button>
-              <button type="button" disabled={!canSave || working} onClick={() => void saveDraft()} className={pillFill} aria-describedby="rr-save-hint">
-                새 버전으로 저장
+              <span className="text-sm text-(--color-text)">고친 글이 있어요</span>
+              <button type="button" disabled={working} onClick={() => void saveEdits()} className={pillFill}>
+                {working ? '저장 중…' : `v${latest.seq + 1}로 저장`}
               </button>
             </div>
           )}
@@ -651,6 +563,26 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
       <AiCheckPanel key={latest.id} run={() => reviewApi.aiCheckResume(rid)} sections={latest.sections} textKey={String(latest.id)} />
       <FitCards rid={rid} versionId={latest.id} onGap={onGap ? (key) => onGap({ kind: 'job', key }) : undefined} onCompany={onGap ? (companyId) => onGap({ kind: 'company', companyId, role: '' }) : undefined} />
       </div>
+    </div>
+  )
+}
+
+const HIDDEN_KEY = 'rr.memo.hidden.'
+
+function readHidden(vid: number): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(`${HIDDEN_KEY}${vid}`) ?? '[]') as unknown
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function Contact({ text }: { text: string }) {
+  return (
+    <div className="mt-6 rounded-lg bg-(--color-band) px-4 py-3 text-sm">
+      <b className="text-(--color-text)">연락처</b> <span className="font-medium text-(--color-navy)">AI에 보내지 않아요</span>
+      <p className="mt-1 whitespace-pre-wrap break-words text-(--color-text)">{text || <span className="text-(--color-muted)">적지 않았어요</span>}</p>
     </div>
   )
 }

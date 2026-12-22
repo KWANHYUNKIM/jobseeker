@@ -328,7 +328,13 @@ def latest_findings(uid: int, rid: int, limit: int = 3) -> dict | None:
     j = next((x for x in repo.jobs_for_resume(uid, rid, limit=5) if x["status"] == "done"), None)
     if not j:
         return None
-    rows = [r for r in repo.shown_items(uid, j["id"]) if r["suggestion"] and not r["r_action"]]
+    v = repo.latest_version(uid, rid) or {}
+
+    def still_there(r: dict) -> bool:                                  # 앞 판 점검이면 지금 글에 남은 문장만(이력서 화면 검토 메모와 같은 수)
+        first = next((ln.strip() for ln in (r["quote"] or "").split("\n") if ln.strip()), "")
+        return j.get("version_id") == v.get("id") or first in (v.get(f"sec_{r['section']}") or "")
+
+    rows = [r for r in repo.shown_items(uid, j["id"]) if r["suggestion"] and not r["r_action"] and still_there(r)]
     rows.sort(key=lambda r: (SEVERITY_ORDER.get(r["severity"], 3), r["rank_shown"] or 0))
     return {"job_id": j["id"], "finished_at": j["finished_at"], "open": len(rows),
             "items": [{"id": r["id"], "kind": r["kind"], "section": r["section"], "severity": r["severity"], "quote": r["quote"],

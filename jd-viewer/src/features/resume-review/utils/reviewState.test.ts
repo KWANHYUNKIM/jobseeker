@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { toJob, toResumeDetail, toReviewList, type ReviewItem, type ReviewJob } from '../api'
-import { announce, counts, failText, isActive, itemLabel, jobUi, pickJobs, requestText, requestUi, stepRows, waitText } from './reviewState'
+import { toJob, toResumeDetail, toReviewList, type ReviewJob } from '../api'
+import { announce, failText, isActive, itemLabel, jobUi, pickJobs, requestText, requestUi, stepRows, waitText } from './reviewState'
 
 const job = (p: Partial<ReviewJob> = {}): ReviewJob => ({
   id: 1, version_id: 10, version_seq: 3, status: 'queued', ahead: 0, step: null, sections_done: 0, sections_total: 0, model_ok: true,
@@ -8,9 +8,6 @@ const job = (p: Partial<ReviewJob> = {}): ReviewJob => ({
 })
 const err = (status: number, code = '', extra: { retryAfterS?: number | null; currentSeq?: number | null } = {}) => ({
   status, code, message: '', retryAfterS: extra.retryAfterS ?? null, currentSeq: extra.currentSeq ?? null,
-})
-const item = (id: number, kind: ReviewItem['kind']): ReviewItem => ({
-  id, seq: id, section: 'career', kind, severity: null, span_start: 0, span_end: 0, quote: '', suggestion: '', reason: '',
 })
 
 describe('jobUi — 서버 상태 → 화면 상태 이름', () => {
@@ -120,15 +117,6 @@ describe('announce — 단계가 바뀔 때만 키가 바뀐다', () => {
     expect(failText('model_timeout')).toBe('AI 서버가 제때 답하지 않았어요.')
     expect(failText('모르는 코드')).toBe('점검 도중에 멈췄어요.')
     expect(failText(null)).toBe('점검 도중에 멈췄어요.')
-  })
-})
-
-describe('counts — 종류별 건수만', () => {
-  it('처리·남음과 종류별 개수', () => {
-    const items = [item(1, 'rewrite'), item(2, 'rewrite'), item(3, 'ask_fact'), item(4, 'remove')]
-    const c = counts(items, { 1: { action: 'accepted' }, 4: { action: 'rejected' } })
-    expect(c).toMatchObject({ total: 4, handled: 2, left: 2 })
-    expect(c.byKind.map((k) => `${k.label} ${k.n}`)).toEqual(['고쳐쓰기 2', '사실 확인 1', '빼기 1'])
   })
 })
 

@@ -3,8 +3,7 @@
  * 화면 문구도 여기 한곳에 둔다. 규칙: 점수·%·합격·확률·재촉하는 말을 쓰지 않는다.
  * 진행은 서버가 준 값(대기 순서·단계·읽은 칸 수)만 보여 준다 — 시간이나 %로 꾸미지 않는다.
  */
-import type { ItemKind, JobStep, ReasonCode, ReviewError, ReviewItem, ReviewJob } from '../api'
-import type { Decision } from './draft'
+import type { ItemKind, JobStep, ReviewError, ReviewJob } from '../api'
 
 export type JobUi =
   | { name: 'queued'; ahead: number }
@@ -209,38 +208,6 @@ const RUBRIC_LABEL: Record<string, string> = { 'T0-AITONE-01': 'AI 말투' }
 export function itemLabel(item: { kind: ItemKind; rubric_item?: string }): string {
   return (item.rubric_item && RUBRIC_LABEL[item.rubric_item]) || KIND_LABEL[item.kind]
 }
-/** 카드의 셋째 줄 이름 — 고쳐쓰기는 '고친 글', 사실 확인은 '물음', 나머지는 '제안'. */
-export const SUGGESTION_LABEL: Record<ItemKind, string> = {
-  rewrite: '고친 글',
-  ask_fact: '물음',
-  remove: '제안',
-  move: '제안',
-  check: '제안',
-}
-export const REASON_LABEL: Record<ReasonCode, string> = {
-  not_true: '사실과 달라요',
-  too_generic: '너무 일반적',
-  not_my_voice: '내 말투 아님',
-  already_there: '이미 있음',
-  other: '그 밖',
-}
-export const REASON_CODES: ReasonCode[] = ['not_true', 'too_generic', 'not_my_voice', 'already_there', 'other']
-
-const KIND_ORDER: ItemKind[] = ['rewrite', 'ask_fact', 'remove', 'move', 'check']
-
-/** 머리줄의 건수 — 종류별 개수만. 점수도 %도 없다. */
-export function counts(items: ReviewItem[], decisions: Record<number, Decision | undefined>) {
-  const handled = items.filter((it) => decisions[it.id]).length
-  const byKind = KIND_ORDER.map((k) => ({ kind: k, label: KIND_LABEL[k], n: items.filter((it) => it.kind === k).length })).filter((x) => x.n > 0)
-  return { total: items.length, handled, left: items.length - handled, byKind }
-}
-
-export function decisionWord(d: Decision, kind: ItemKind): string {
-  if (d.action === 'rejected') return d.reason ? `넘김 · ${REASON_LABEL[d.reason]}` : '넘김'
-  if (d.action === 'edited') return '고쳐서 반영'
-  return kind === 'check' ? '확인함' : '반영'
-}
-
 /** `2026-12-08T10:42:00+09:00` → `12-08 10:42`(시각이 없으면 날짜만). 못 읽으면 빈 글. */
 export function shortDate(iso: string | null | undefined, withTime = false): string {
   if (!iso) return ''

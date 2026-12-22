@@ -10,7 +10,10 @@ import { AutoApplySection } from './AutoApply'
 import { AUTO_APPLY } from '../../../account/utils/autoApply'
 import { GoalSection } from './GoalSection'
 import { useGoal } from '../../../account/hooks/useGoal'
-import { FindingCard } from './FindingCard'
+import { MemoBadge } from '../../../resume-review/components/MemoRail'
+import type { ReviewItem } from '../../../resume-review/api'
+import { buildMemos, type Memo } from '../../../resume-review/utils/memos'
+import { EMPTY_SECTIONS } from '../../../resume-review/utils/sections'
 import { PlanQueue, QueueRow, Step } from './PlanQueue'
 
 const TOP = 5
@@ -81,7 +84,7 @@ export function MyPlan() {
             </Fold>
             {(screened || plan.screen.status === 'no_resume') && (
               <Fold id="fold-fix" title="이력서 점검 결과 전체" open={!!folds['fold-fix']} onToggle={() => toggle('fold-fix')}
-                summary={screened ? `빈칸 ${plan.fixes_total}개${pr ? ` · 이전 판보다 유력 ${pr.high_before}→${pr.high_after}곳` : ''}` : '이력서를 저장하면 고칠 곳을 찾아 드려요'}>
+                summary={screened ? `검토 메모 ${memoTotal(plan, planMemos(plan))}개${pr ? ` · 이전 판보다 유력 ${pr.high_before}→${pr.high_after}곳` : ''}` : '이력서를 저장하면 고칠 곳에 메모를 붙여 드려요'}>
                 <FixSection plan={plan} />
               </Fold>
             )}
@@ -352,6 +355,20 @@ function Delta({ n, up = false }: { n: number; up?: boolean }) {
   return <span className={`text-xs font-bold ${good ? 'text-[#0f7b4a]' : 'text-(--color-accent)'}`}>{n > 0 ? '▲' : '▼'}{Math.abs(n)}</span>
 }
 
+/** 플랜 응답의 점검 결과 + 빈칸별 효과 → 이력서 화면과 같은 검토 메모(문서 글이 없으니 잘된 점은 이력서 화면에서만). */
+function planMemos(plan: Plan): Memo[] {
+  const items: ReviewItem[] = (plan.findings?.items ?? []).map((it) => ({
+    id: it.id, seq: it.id, section: it.section as ReviewItem['section'], kind: it.kind as ReviewItem['kind'],
+    severity: (it.severity as ReviewItem['severity']) ?? null, span_start: null, span_end: null, quote: it.quote, suggestion: it.suggestion, reason: it.reason ?? '',
+  }))
+  return buildMemos(EMPTY_SECTIONS, items, plan.background?.gains ?? null).filter((m) => m.type !== 'good')
+}
+
+/** 이력서 화면과 같은 메모 수 — 점검 문장은 플랜이 심한 것 몇 개만 받으니 서버가 센 남은 수(open)로 센다. */
+function memoTotal(plan: Plan, memos: Memo[]): number {
+  return (plan.findings?.open ?? 0) + memos.filter((m) => m.type === 'add').length
+}
+
 function FixSection({ plan }: { plan: Plan }) {
   const rid = plan.screen.resume_id
   const resumeTo = rid ? `/me?tab=resume&id=${rid}` : '/me?tab=resume'
@@ -360,7 +377,7 @@ function FixSection({ plan }: { plan: Plan }) {
       <section id="plan-fix" className="scroll-mt-28 pt-9">
         <H2 n="①" title="이번 주 이력서, 여기를 고치면 좋아요" />
         <div className="mt-4 rounded-xl border border-(--color-border) p-5 text-sm text-[#444]">
-          이력서 본문을 저장하면 지원 큐의 공고들과 줄마다 견줘, 여러 곳에 걸리는 빈칸부터 알려 드려요.{' '}
+          이력서 본문을 저장하면 공고들과 줄마다 견줘, 고칠 곳에 메모를 붙여 드려요.{' '}
           <a href={resumeTo} onClick={onLinkClick(resumeTo)} className="font-bold text-(--color-navy) underline underline-offset-2">
             이력서 쓰러 가기
           </a>
@@ -368,63 +385,42 @@ function FixSection({ plan }: { plan: Plan }) {
       </section>
     )
   }
-  const jobs = Math.max(1, plan.screen.jobs)
+  const memos = planMemos(plan)
+  const total = memoTotal(plan, memos)
   const pr = plan.progress
   return (
     <section id="plan-fix" className="scroll-mt-28 pt-9">
       <H2 n="①" title="이번 주 이력서, 여기를 고치면 좋아요" ai link={{ to: resumeTo, label: '이력서 열기 ›' }} />
-      <p className="mt-0.5 pl-[10px] text-sm sm:text-base leading-6 text-[#666]">
-        지원 큐의 앞쪽 공고 {plan.screen.jobs}곳과 가장 새 이력서{plan.screen.version ? `(${plan.screen.version}번째 판)` : ''}를 견줘, 많은 공고에 걸리는 빈칸부터 골랐어요.
+      <p className="mt-1 pl-[10px] text-sm leading-6 text-[#666]">
+        이력서{plan.screen.version ? ` ${plan.screen.version}번째 판` : ''}에 붙은 검토 메모 {total}개 중 먼저 볼 {memos.length}개예요. 이력서에서 그 문장을 보며 바로 고칠 수 있어요.
       </p>
-      <div className="mt-4 grid gap-2.5 lg:grid-cols-[1.1fr_1fr]">
-        <div className="min-w-0 rounded-xl border border-(--color-border) bg-white px-[18px] py-3">
-          {pr && (
-            <div className="border-b border-(--color-border-soft) pb-3">
-              <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#666]">
-                <span>
-                  {pr.prev_version}번째 판 → 지금 판 · 판정 '유력' <b className="text-[15px] text-[#272727]">{pr.high_before} → {pr.high_after}곳</b>{' '}
-                  <Delta n={pr.high_after - pr.high_before} up />
+      <div className="mt-3 rounded-xl border border-(--color-border) bg-white px-4 py-3 sm:px-[18px]">
+        {pr && (
+          <p className="flex flex-wrap gap-x-4 gap-y-1 border-b border-(--color-border-soft) pb-2.5 text-[13px] text-[#666]">
+            <span>
+              {pr.prev_version}번째 판 → 지금 판 · 판정 '유력' <b className="text-[#272727]">{pr.high_before} → {pr.high_after}곳</b> <Delta n={pr.high_after - pr.high_before} up />
+            </span>
+            {pr.filled.length > 0 && <span className="text-[#0f7b4a]">채워진 빈칸: {pr.filled.join('·')}</span>}
+          </p>
+        )}
+        {memos.length === 0 ? (
+          <p className="py-3 text-sm text-[#666]">지금 붙일 메모가 없어요. 지원할 곳에서 바로 내 보세요.</p>
+        ) : (
+          <ul className="divide-y divide-(--color-border-soft)">
+            {memos.map((m) => (
+              <li key={m.key} className="flex gap-2.5 py-2.5">
+                <span className="pt-0.5"><MemoBadge m={m} size={20} /></span>
+                <span className="min-w-0">
+                  <b className="block text-[14px] text-[#272727]">{m.title}</b>
+                  <span className="block truncate text-[12.5px] text-[#888]">{m.quote ?? m.why}</span>
                 </span>
-                <span>
-                  빈칸 <b className="text-[15px] text-[#272727]">{pr.gaps_before} → {pr.gaps_after}개</b> <Delta n={pr.gaps_after - pr.gaps_before} />
-                </span>
-              </p>
-              {pr.filled.length > 0 && <p className="mt-1 text-[12.5px] text-[#0f7b4a]">채워진 빈칸: {pr.filled.join('·')}</p>}
-              <p className="mt-1 text-xs text-[#999]">같은 공고 {pr.jobs}곳을 이전 판 이력서로 다시 판정해 견줬어요.</p>
-            </div>
-          )}
-          {plan.fixes.length === 0 && <p className="py-4 text-sm text-[#666]">판정한 공고들에 걸리는 빈칸이 없어요. 지원 큐에서 바로 내 보세요.</p>}
-          {plan.fixes.map((f) => {
-            const fill = Math.max(1, Math.round((f.count / jobs) * 5))
-            const toProject = !!f.project && f.project === plan.project?.id
-            return (
-              <div key={f.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-(--color-border-soft) py-3 first:border-t-0">
-                <span className="text-[15px] font-semibold text-[#272727]">
-                  <span aria-hidden className="mr-1.5 inline-flex gap-0.5 align-[-1px]">
-                    {[0, 1, 2, 3, 4].map((k) => (
-                      <i key={k} className={`h-3 w-1.5 rounded-sm ${k < fill ? 'bg-(--color-accent)' : 'bg-[#e2e2e2]'}`} />
-                    ))}
-                  </span>
-                  {fixTitle(f)}
-                </span>
-                {toProject ? (
-                  <a href="#plan-project" onClick={jump('plan-project')} className="row-span-2 inline-flex h-[30px] items-center whitespace-nowrap rounded-2xl bg-(--color-navy) px-3 text-[13px] font-medium text-white">
-                    ② 프로젝트로 채우기
-                  </a>
-                ) : (
-                  <a href={resumeTo} onClick={onLinkClick(resumeTo)} className="row-span-2 inline-flex h-[30px] items-center whitespace-nowrap rounded-2xl border border-(--color-navy) px-3 text-[13px] font-medium text-(--color-navy)">
-                    이력서에서 고치기
-                  </a>
-                )}
-                <span className="text-[13px] text-[#666]">
-                  판정한 공고 {plan.screen.jobs}곳 중 {f.count}곳이 요구 · {f.jobs.slice(0, 3).map((j) => j.company).join('·')}
-                </span>
-              </div>
-            )
-          })}
-          {plan.fixes_total > plan.fixes.length && <p className="pt-1 text-xs text-[#999]">외 {plan.fixes_total - plan.fixes.length}개는 공고 화면에서 줄마다 볼 수 있어요</p>}
-        </div>
-        <FindingCard findings={plan.findings} resumeTo={resumeTo} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <a href={resumeTo} onClick={onLinkClick(resumeTo)} className="mt-1.5 inline-block text-[13px] font-bold text-(--color-navy)">
+          이력서에서 메모 보며 고치기 ›
+        </a>
       </div>
     </section>
   )
