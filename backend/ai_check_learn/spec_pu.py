@@ -292,6 +292,57 @@ def ablations(rows: list[dict]) -> dict:
     return out
 
 
+DIFF_MIN_P, DIFF_MIN_N = 30, 10
+DIFF_FEATURES = (
+    ("학점(만점 대비)", lambda r: float(r["gpa"]) / float(r.get("gpa_max") or 4.5) if r.get("gpa") is not None else None, "avg"),
+    ("토익", lambda r: int(r["toeic"]) if r.get("toeic") is not None else None, "avg"),
+    ("자격증 수", lambda r: len(r.get("certs") or []), "avg"),
+    ("말하기 점수 있음", lambda r: 1.0 if r.get("speaking") else 0.0, "share"),
+    ("인턴 경험", lambda r: None if r.get("intern") is None else float(r["intern"]), "share"),
+    ("대외활동", lambda r: None if r.get("activities") is None else float(r["activities"]), "share"),
+    ("어학연수", lambda r: None if r.get("abroad") is None else float(r["abroad"]), "share"),
+)
+
+
+def differences(rows: list[dict]) -> list[dict]:
+    """같은 자리 싸움(직군 × 채용 형태) 안에서만 붙은 글과 떨어진 글의 스펙을 견준다 — 다른 자리끼리 섞지 않는다.
+    채용 형태만 같은 묶음(직군 전체)도 따로 낸다. 두 쪽 모두 값이 5건 이상인 특징만 적는다."""
+    cells: dict[str, list[dict]] = {}
+    for r in rows:
+        lab = label(r.get("stage"))
+        if lab not in ("P", "N"):
+            continue
+        cells.setdefault(group_of(r), []).append(r)
+        cells.setdefault(f"직군 전체|{r.get('hire_type') or '형태 모름'}", []).append(r)
+    out = []
+    for cell, rs in sorted(cells.items()):
+        P = [r for r in rs if label(r.get("stage")) == "P"]
+        N = [r for r in rs if label(r.get("stage")) == "N"]
+        if len(P) < DIFF_MIN_P or len(N) < DIFF_MIN_N or cell.startswith("직군 모름") or cell.endswith("형태 모름"):
+            continue
+        feats = []
+        for name, get, kind in DIFF_FEATURES:
+            pv = [v for v in map(get, P) if v is not None]
+            nv = [v for v in map(get, N) if v is not None]
+            if len(pv) >= 5 and len(nv) >= 5:
+                feats.append({"특징": name, "kind": kind, "붙음": sum(pv) / len(pv), "탈락": sum(nv) / len(nv), "n": (len(pv), len(nv))})
+        out.append({"묶음": cell, "P": len(P), "N": len(N), "특징": feats})
+    return out
+
+
+def _val(v: float, kind: str, name: str) -> str:
+    if kind == "share":
+        return f"10명 중 {v * 10:.1f}명"
+    return f"{v:.0f}" if name == "토익" else f"{v:.2f}"
+
+
+def history_line(rows: list[dict], ev: dict, ab: dict) -> dict:
+    lab = Counter(label(r.get("stage")) for r in rows)
+    return {"at": dt.datetime.now().isoformat(timespec="seconds"), "n": len(rows), "P": lab["P"], "U": lab["U"], "N": lab["N"],
+            "auc": ev["모형"]["auc"], "lo": ev["모형"]["lo"], "hi": ev["모형"]["hi"],
+            "spec_only": ab.get("스펙 값만(맥락·빈 값 표시 뺀)", {}).get("auc")}
+
+
 def main() -> None:
     rows = load_rows()
     ab = ablations(rows)
@@ -299,12 +350,51 @@ def main() -> None:
     ts = time_split(rows)
     model = train_final(rows)
     OUT.mkdir(parents=True, exist_ok=True)
+    with (OUT / "history.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(history_line(rows, ev, ab), ensure_ascii=False) + "\n")
     (OUT / "model.json").write_text(json.dumps({"trained_at": dt.datetime.now().isoformat(timespec="seconds"), "eval": ev,
                                                 "time_split": ts, "ablations": ab, **model}, ensure_ascii=False, indent=1), "utf-8")
     md = report(rows, ev, ts, model, ab)
+    hist = [json.loads(ln) for ln in (OUT / "history.jsonl").read_text("utf-8").splitlines() if ln.strip()][-8:]
+    md += "\n## 학습 기록(최근 8회)\n\n| 시각 | 자료 | 붙음 | 탈락 | AUC | 스펙 값만 |\n|---|---|---|---|---|---|\n"
+    md += "".join(f"| {h['at']} | {h['n']:,} | {h['P']:,} | {h['N']} | {h['auc']:.3f} ({h['lo']:.3f}~{h['hi']:.3f}) | "
+                  f"{h['spec_only']:.3f} |\n" for h in hist if h.get("auc") is not None)
+    md += "\n## 같은 자리 싸움 안에서 붙은 글과 떨어진 글의 차이(직군 × 채용 형태, 붙음 30·탈락 10건 이상만)\n"
+    for d in differences(rows):
+        md += f"\n### {d['묶음'].replace('|', ' · ')} (붙음 {d['P']}, 탈락 {d['N']})\n\n| 특징 | 붙은 글 | 떨어진 글 | 값이 있는 글 |\n|---|---|---|---|\n"
+        md += "".join(f"| {f['특징']} | {_val(f['붙음'], f['kind'], f['특징'])} | {_val(f['탈락'], f['kind'], f['특징'])} | {f['n'][0]}·{f['n'][1]} |\n"
+                      for f in d["특징"])
     (OUT / "report.md").write_text(md, "utf-8")
     sys.stdout.write(md)
 
 
+LOOP_EVERY_S = 6 * 3600
+
+
+def changed_since_last(rows: list[dict]) -> bool:
+    """마지막 학습 때와 자료 수·붙음·탈락·평가요청 수가 같으면 다시 배울 것이 없다."""
+    path = OUT / "history.jsonl"
+    lines = [ln for ln in path.read_text("utf-8").splitlines() if ln.strip()] if path.exists() else []
+    if not lines:
+        return True
+    last = json.loads(lines[-1])
+    lab = Counter(label(r.get("stage")) for r in rows)
+    return (last.get("n"), last.get("P"), last.get("U"), last.get("N")) != (len(rows), lab["P"], lab["U"], lab["N"])
+
+
+def loop() -> None:
+    """예약 작업용 — 6시간마다 독취사 자료가 늘었는지 보고, 늘었을 때만 다시 배우고 기록한다."""
+    import time
+    while True:
+        try:
+            if changed_since_last(load_rows()):
+                main()
+            else:
+                print(f"[spec_pu] {dt.datetime.now():%m-%d %H:%M} 새 자료 없음 — 건너뜀", flush=True)
+        except Exception as e:  # noqa: BLE001 — DB 가 잠깐 내려가도 다음 회차는 돈다
+            print(f"[spec_pu] 실패: {type(e).__name__}: {e}", flush=True)
+        time.sleep(LOOP_EVERY_S)
+
+
 if __name__ == "__main__":
-    main()
+    loop() if sys.argv[1:] == ["loop"] else main()

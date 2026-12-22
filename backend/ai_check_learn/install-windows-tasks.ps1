@@ -5,6 +5,7 @@
 #   jobseeker-aicheck-learn   backend: python -m ai_check_learn.main loop 30         (줄 종류 분류기 학습 회차)
 #   jobseeker-aicheck-console backend: python -m ai_check_learn.main serve           (학습 콘솔 127.0.0.1:8777)
 #   jobseeker-verdict-learn   ..\catch_capture\automation\loops.py repeat verdict-learn --every 30m (서류 판정 자율 학습 — claude CLI 필요)
+#   jobseeker-spec-pu         backend: python -m ai_check_learn.spec_pu loop       (독취사 스펙 모형 — 6시간마다, 자료가 늘었을 때만 다시 학습)
 #
 # 왜: 워커를 손으로 띄워 두면 재부팅·창 닫힘 뒤 아무도 다시 띄우지 않는다(2026-12-10 이후 초안 대기열이 멈춰 있었다).
 # 모델은 이 PC 의 Ollama(qwen3:14b) 하나를 같이 쓴다 — Ollama 가 요청을 차례로 처리한다.
@@ -26,6 +27,7 @@ $jobs = [ordered]@{
     "jobseeker-gap-ideas"       = @("-m app.features.resume_gap.ideas", "gap-ideas.log", "공고 줄 길잡이·프로젝트 AI 초안 대기열을 처리한다")
     "jobseeker-aicheck-learn"   = @("-m ai_check_learn.main loop 30", "aicheck-learn.log", "AI 검사 줄 종류 분류기 학습 회차(30분)")
     "jobseeker-aicheck-console" = @("-m ai_check_learn.main serve", "aicheck-console.log", "AI 검사 학습 콘솔 127.0.0.1:8777")
+    "jobseeker-spec-pu"         = @("-m ai_check_learn.spec_pu loop", "spec-pu.log", "독취사 스펙 모형 다시 학습(6시간마다, 자료가 늘었을 때만)")
     "jobseeker-verdict-learn"   = @("..\catch_capture\automation\loops.py repeat verdict-learn --every 30m", "verdict-learn.log", "서류 판정 자율 학습(AI 채점자 → 학습) 30분마다")
 }
 
