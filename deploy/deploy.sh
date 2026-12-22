@@ -19,6 +19,7 @@ log()  { printf '\033[1;34m▶\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!\033[0m %s\n' "$*"; }
 die()  { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; exit 1; }
 
+log "배포 시작 — $DEPLOY_DIR"
 cd "$DEPLOY_DIR" || die "배포 디렉토리가 없습니다: $DEPLOY_DIR"
 [ -f "$COMPOSE_FILE" ] || die "$COMPOSE_FILE 이 없습니다"
 
@@ -40,15 +41,34 @@ esac
 
 # ── Docker 데몬 확인 ────────────────────────────────────────
 # Docker Desktop 은 사용자 앱이라 재부팅 후 로그인 전까지 안 떠 있을 수 있다.
-if ! docker version --format '{{.Server.Version}}' >/dev/null 2>&1; then
-  log "Docker 데몬이 꺼져 있어 Docker Desktop 을 기동합니다"
+# 떠 있는데 멈춘 데몬이면 docker CLI 가 끝없이 기다린다 — 2026-11-13 부터 12-22 까지 배포가 전부 여기서
+# 30분을 매달리다 취소됐다(출력 0줄, 정리 때 docker 프로세스를 죽임). macOS 에는 timeout 이 없어
+# bash 만으로 제한을 건다. 멈췄으면 Docker Desktop 을 다시 켠다(컨테이너는 restart: unless-stopped 로 돌아온다).
+with_timeout() {
+  local secs=$1; shift
+  "$@" & local pid=$!
+  ( sleep "$secs"; kill -9 "$pid" 2>/dev/null ) & local guard=$!
+  local rc=0; wait "$pid" || rc=$?
+  kill "$guard" 2>/dev/null || true; wait "$guard" 2>/dev/null || true
+  return "$rc"
+}
+docker_ok() { with_timeout "${1:-10}" docker version --format '{{.Server.Version}}' >/dev/null 2>&1; }
+wait_docker() { for _ in $(seq 1 90); do docker_ok 5 && return 0; sleep 2; done; return 1; }
+
+if ! docker_ok 10; then
+  if pgrep -xq "Docker Desktop" || pgrep -fq com.docker.backend; then
+    warn "Docker Desktop 이 떠 있는데 10초 안에 답하지 않습니다 — 다시 켭니다"
+    with_timeout 30 osascript -e 'quit app "Docker"' >/dev/null 2>&1 || true
+    sleep 5
+    pkill -x "Docker Desktop" 2>/dev/null || true
+    pkill -f com.docker.backend 2>/dev/null || true
+    sleep 3
+  else
+    log "Docker 데몬이 꺼져 있어 Docker Desktop 을 기동합니다"
+  fi
   open -a Docker || die "Docker Desktop 기동 실패"
-  for _ in $(seq 1 30); do
-    docker version --format '{{.Server.Version}}' >/dev/null 2>&1 && break
-    sleep 2
-  done
-  docker version --format '{{.Server.Version}}' >/dev/null 2>&1 \
-    || die "Docker 데몬이 60초 안에 뜨지 않았습니다"
+  wait_docker || die "Docker 데몬이 3분 안에 답하지 않습니다 — 서버에서 Docker Desktop 상태를 직접 확인하세요"
+  log "Docker 데몬 응답 확인"
 fi
 
 # ── 소스 동기화 ────────────────────────────────────────────
