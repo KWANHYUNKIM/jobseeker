@@ -30,7 +30,7 @@ def counts() -> dict:
 def specs() -> list[dict]:
     """합격·지원 스펙(039, store/ingest/dokchi.py) 전부 — 수천 건이라 한 번에 읽고 서비스가 자른다."""
     return fetch_all("SELECT article, stage, year, company, company_key, job_family, hire_type, school_type, "
-                     "gpa::float AS gpa, toeic, speaking, certs, intern FROM career_spec")
+                     "gpa::float AS gpa, gpa_max::float AS gpa_max, toeic, speaking, certs, intern, source FROM career_spec")
 
 
 def roster() -> list[dict]:

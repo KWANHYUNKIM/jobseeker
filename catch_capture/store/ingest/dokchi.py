@@ -19,9 +19,11 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent.parent.parent))
 
 from careers.dokchi import SPECS  # noqa: E402
+from careers.jobkorea_pass import SPECS as JK_SPECS  # noqa: E402
 from core.normalize import company as norm  # noqa: E402
 from store.ingest.careers import _h, _upsert, company_type  # noqa: E402
 
+SOURCES = (SPECS, JK_SPECS)                    # 독취사 · 잡코리아 합격자소서 — 같은 모양의 기록이다(article 로 구분)
 _YEAR = re.compile(r"(?<!\d)(20\d{2}|\d{2})\s*(?:년|상반기|하반기)")      # '10월' 은 해가 아니다
 
 
@@ -43,18 +45,30 @@ def _num(v, lo: float, hi: float, cast=float):
     return x if lo <= x <= hi else None
 
 
+def speaking(v: str | None) -> str | None:
+    """말하기 점수 표기를 맞춘다 — 오픽은 대문자('ih'→'IH'), 토스는 'Lv6'('lv6'·'레벨6'·'Level 6')."""
+    if not v:
+        return None
+    s = re.sub(r"\s|\.", "", v)
+    lv = re.fullmatch(r"(?:lv|level|레벨)(\d)", s, re.I)
+    return f"Lv{lv.group(1)}" if lv else s.upper()
+
+
 def spec_row(r: dict) -> dict:
     co = r.get("company")
     ctype, _ = company_type(co, None)
-    row = {"article": str(r["article"]), "board": int(r["menu"]), "stage": r.get("stage"), "period": r.get("period"),
+    row = {"article": str(r["article"]), "source": r.get("src") or "dokchi", "board": int(r["menu"]), "stage": r.get("stage"),
+           "period": r.get("period"),
            "year": year_of(r.get("period")), "company": co, "company_key": norm(co) if co else None,
            "company_type": ctype, "grp": r.get("group"), "role": r.get("role"), "job_family": r.get("job_family"),
            "hire_type": r.get("hire_type"), "hire_guess": bool(r.get("hire_guess")),
-           "school_type": r.get("school_type"), "national": r.get("national"), "major": r.get("major"),
+           "school_type": r.get("school_type"), "school_region": r.get("school_region"), "national": r.get("national"),
+           "major": r.get("major"),
            "gpa": _num(r.get("gpa"), 1.5, 4.5), "gpa_max": _num(r.get("gpa_max"), 4.0, 4.5), "toeic": _num(r.get("toeic"), 100, 990, int),
-           "speaking": r.get("speaking"), "certs": [c for c in r.get("certs") or [] if isinstance(c, str)],
+           "speaking": speaking(r.get("speaking")), "certs": [c for c in r.get("certs") or [] if isinstance(c, str)],
            "intern": r.get("intern"), "abroad": r.get("abroad"), "activities": r.get("activities"),
            "parttime": r.get("parttime"), "filled_by_llm": list(r.get("llm") or []), "opinions": r.get("opinions"),
+           "extras": r.get("extras") or None,
            "collected_on": r.get("at")}
     row["content_hash"] = _h({k: v for k, v in row.items()})
     return row
@@ -63,10 +77,11 @@ def spec_row(r: dict) -> dict:
 def rows() -> list[dict]:
     """같은 글이 두 번 있으면(다시 읽기 전·후) 뒤의 것을 쓴다."""
     out: dict[str, dict] = {}
-    for line in SPECS.read_text("utf-8").splitlines() if SPECS.exists() else []:
-        if line.strip():
-            r = json.loads(line)
-            out[str(r["article"])] = spec_row(r)
+    for path in SOURCES:
+        for line in path.read_text("utf-8").splitlines() if path.exists() else []:
+            if line.strip():
+                r = json.loads(line)
+                out[str(r["article"])] = spec_row(r)
     return list(out.values())
 
 
@@ -77,7 +92,7 @@ def sync(*, dry_run: bool = False, full: bool = False) -> dict:
         return counts
     from store.db import conn as store_conn
     with store_conn.cursor() as cur:
-        counts["written"] = _upsert(cur, "career_spec", "article", specs, full=full, json_cols=("opinions",))
+        counts["written"] = _upsert(cur, "career_spec", "article", specs, full=full, json_cols=("opinions", "extras"))
     return counts
 
 

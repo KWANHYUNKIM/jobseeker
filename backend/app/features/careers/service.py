@@ -553,10 +553,14 @@ def peers(names: list[str], keys: list[str], family: str, hire: str, mine: dict 
         kind, got = "family_hire", same
     else:
         return None
-    gpas = [r["gpa"] for r in got if r.get("gpa")]
+    # 학점은 4.5 만점으로 맞춰 잰다(잡코리아는 만점을 주고, 독취사는 적힌 글만 있다 — 없으면 4.5 로 본다).
+    gpas = [r["gpa"] * 4.5 / float(r["gpa_max"]) if r.get("gpa_max") else r["gpa"] for r in got if r.get("gpa")]
     toeics = [float(r["toeic"]) for r in got if r.get("toeic")]
-    certs = Counter(_cert(c) for r in got for c in (r.get("certs") or []) if c)
-    known_intern = [r["intern"] for r in got if r.get("intern") is not None]
+    # 자격증 이름·인턴 여부는 독취사 글로만 잔다 — 잡코리아는 자격증 이름 없이 개수만 주고, 인턴은 했을 때만 적혀 있어
+    # 섞으면 자격증 비율은 낮게, 인턴 비율은 높게 쏠린다.
+    named = [r for r in got if (r.get("source") or "dokchi") == "dokchi"]
+    certs = Counter(_cert(c) for r in named for c in (r.get("certs") or []) if c)
+    known_intern = [r["intern"] for r in named if r.get("intern") is not None]
     years = sorted(r["year"] for r in got if r.get("year"))
     mine = mine or {}
     have = mine.get("certs") or set()
@@ -566,7 +570,7 @@ def peers(names: list[str], keys: list[str], family: str, hire: str, mine: dict 
         "years": [years[len(years) // 4], years[(3 * len(years)) // 4]] if len(years) >= PEER_MIN_N else None,
         "stages": _top(Counter(r["stage"] for r in got), 3),
         "gpa": _q(gpas), "toeic": _q(toeics),
-        "certs": [[c, v, round(100 * v / len(got))] for c, v in certs.most_common(6) if v >= 2],
+        "certs": [[c, v, round(100 * v / len(named))] for c, v in certs.most_common(6) if v >= 2] if len(named) >= PEER_MIN_N else [],
         "intern": round(100 * sum(known_intern) / len(known_intern)) if len(known_intern) >= PEER_MIN_N else None,
         "mine": {"gpa": mine.get("gpa"), "gpa_above": _above(gpas, mine.get("gpa")),
                  "toeic": mine.get("toeic"), "toeic_above": _above(toeics, mine.get("toeic")),

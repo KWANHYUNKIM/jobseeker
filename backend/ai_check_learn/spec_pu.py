@@ -245,7 +245,7 @@ def load_rows() -> list[dict]:
     from app.db.session import fetch_all
     return [dict(r) for r in fetch_all("SELECT article, stage, year, company_type, job_family, hire_type, school_type, national, "
                                        "major, gpa, gpa_max, toeic, speaking, certs, intern, abroad, activities, parttime "
-                                       "FROM career_spec")]
+                                       "FROM career_spec WHERE source = 'dokchi'")]   # 잡코리아는 합격 글뿐이라 출처를 배운다 — 따로 잔다
 
 
 def _fmt(m: dict) -> str:
