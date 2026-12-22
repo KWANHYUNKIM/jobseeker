@@ -146,15 +146,15 @@ def _ollama_up() -> bool:
         return False
 
 
-def _ask(prompt: str, model: str, fmt: str | None = None) -> str:
+def _ask(prompt: str, model: str, fmt: str | dict | None = None, timeout: int = 900, num_ctx: int = 16384) -> str:
     if model == "local":
-        req_body = {"model": LOCAL_MODEL, "stream": False, "think": False, "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 6000},
+        req_body = {"model": LOCAL_MODEL, "stream": False, "think": False, "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 6000},
                     "messages": [{"role": "user", "content": prompt}]}
         if fmt:
             req_body["format"] = fmt
         body = json.dumps(req_body).encode("utf-8")
         req = urllib.request.Request(OLLAMA, data=body, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=900) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)["message"]["content"]
     exe = shutil.which("claude")
     p = subprocess.run([exe, "-p", "--output-format", "json", "--model", model], input=prompt, capture_output=True,

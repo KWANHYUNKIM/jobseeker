@@ -132,6 +132,12 @@ def main() -> int:
         return 0
 
     write_atomic(out, json.dumps(jobs, ensure_ascii=False, indent=2))
+    if out.resolve() == OUT_DEFAULT.resolve():
+        try:
+            from resume_clinic.letters import publish
+            publish(jobs)
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"[letters] 이전 자기소개서 안내 유지: {exc}", file=_sys.stderr)
     print(f"기록: {out} ({out.stat().st_size // (1024*1024)}MB)")
     return 0
 

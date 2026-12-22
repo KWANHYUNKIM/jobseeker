@@ -132,6 +132,33 @@ SUPEROOKIE_API = ("https://www.superookie.com/api/jobs/search?access_token={toke
 _SUPEROOKIE_TOKEN = re.compile(r"access_token'\]\s*=\s*'([A-Za-z0-9]+)'")
 
 
+def _ocr_fallback(html: str, text: str, referer: str) -> str | None:
+    """본문이 그림이면 OCR 한 글을 붙인 본문, 아니면 None."""
+    if OCR_AVAILABLE and is_image_only(html, text):
+        if (ocr := ocr_images(extract_img_urls(html), referer=referer)):
+            return (text + "\n\n[이미지 OCR]\n" + ocr).strip()
+    return None
+
+
+def superookie_fetch_jd(no: str, referer: str | None = None) -> tuple[str, str]:
+    """(상세 HTML, 본문 글). 검색 API 의 custom_field 는 대개 비어 있고(활성 공고 사분의 일이 빈 본문),
+    본문은 상세 페이지의 job-detail-item(지원분야·지원 자격·전형절차…) 덩어리에 있다. no 는 우리 pid 여도 된다."""
+    raw = http_get(f"https://www.superookie.com/jobs/{no.rsplit(':', 1)[-1]}").decode("utf-8", "ignore")
+    start = raw.find('class="job-detail-item')
+    if start < 0:
+        return "", ""
+    start = raw.rfind("<", 0, start)
+    end = raw.find("sr-job-sidebar", start)
+    body = raw[start:end if end > 0 else None]
+    body = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", body, flags=re.S | re.I)
+    return body, crawl_ats._clean(_text(body))
+
+
+def _superookie_detail(no: str) -> tuple[str, dict[str, str]]:
+    html, text = superookie_fetch_jd(no)
+    return crawl_ats._clean(_ocr_fallback(html, text, f"https://www.superookie.com/jobs/{no}") or text), {}
+
+
 def _from_superookie(slug: str, company: str) -> list[dict]:
     # 토큰은 페이지에 공개로 박혀 있고 바뀔 수 있어 매번 페이지에서 읽는다.
     m = _SUPEROOKIE_TOKEN.search(http_get(SUPEROOKIE_PAGE).decode("utf-8", "ignore"))
@@ -155,6 +182,7 @@ def _from_superookie(slug: str, company: str) -> list[dict]:
                             if isinstance(j.get("company"), dict) else "—",
                 "category": team,
                 "full_jd": crawl_ats._clean(body),
+                **({} if body.strip() else {"detail": (lambda i=str(j.get("_id")): _superookie_detail(i))}),
                 "dev": is_developer_job(title, team),
                 "deadline": _mmdd(j.get("end_at") or ""),
                 "career": j.get("job_level") or "",
@@ -196,11 +224,19 @@ def _incruit_rows(html: str) -> list[dict]:
     return out
 
 
-def _incruit_detail(jobno: str) -> tuple[str, dict[str, str]]:
-    raw = http_get(INCRUIT_BODY.format(id=jobno), referer=INCRUIT_POST.format(id=jobno))
+def incruit_fetch_jd(no: str, referer: str | None = None) -> tuple[str, str]:
+    """(본문 iframe HTML, 본문 글). no 는 우리 pid 여도 된다."""
+    jobno = no.rsplit(":", 1)[-1]
+    raw = http_get(INCRUIT_BODY.format(id=jobno), referer=referer or INCRUIT_POST.format(id=jobno))
     body = raw.decode("euc-kr", "ignore")
     body = re.sub(r"<(style|script)[^>]*>.*?</\1>", "", body, flags=re.S | re.I)
-    return crawl_ats._clean(_text(body)), {}
+    return body, crawl_ats._clean(_text(body))
+
+
+def _incruit_detail(jobno: str) -> tuple[str, dict[str, str]]:
+    # 인크루트 본문은 그림 한 장인 공고가 많다 — 글이 제목 한 줄뿐이면 OCR 로 읽는다.
+    html, text = incruit_fetch_jd(jobno)
+    return crawl_ats._clean(_ocr_fallback(html, text, INCRUIT_POST.format(id=jobno)) or text), {}
 
 
 def _from_incruit(slug: str, company: str) -> list[dict]:

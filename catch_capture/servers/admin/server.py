@@ -116,6 +116,25 @@ class Handler(BaseHTTPRequestHandler):
     def _err(self, msg: str, status: int = 400) -> None:
         self._json({"error": msg}, status)
 
+    def _allowed(self, write: bool) -> bool:
+        """127.0.0.1 에만 열려 있어도 브라우저는 남은다(펜테스트 H01a·H01b). Host 는 늘 이 주소여야 하고(DNS 재바인딩),
+        쓰기는 같은 출처에서 온 것만(다른 사이트 페이지가 몰래 보낸 폼으로 API 키·프로필을 덮어쓰지 못하게)."""
+        hosts = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+        if (self.headers.get("Host") or "").lower() not in hosts:
+            self._err("forbidden host", 403)
+            return False
+        if not write:
+            return True
+        origin = self.headers.get("Origin")
+        site = self.headers.get("Sec-Fetch-Site")
+        ctype = (self.headers.get("Content-Type") or "").lower()
+        if (origin is not None and origin.lower() not in {f"http://{h}" for h in hosts}) \
+                or (site is not None and site not in ("same-origin", "none")) \
+                or (self.command != "DELETE" and not ctype.startswith("application/json")):
+            self._err("cross-site request rejected", 403)
+            return False
+        return True
+
     def _body(self) -> dict:
         length = int(self.headers.get("Content-Length", 0) or 0)
         if not length:
@@ -168,6 +187,8 @@ class Handler(BaseHTTPRequestHandler):
 
     # ── 라우팅 ───────────────────────────────────────────────
     def do_GET(self) -> None:
+        if not self._allowed(write=False):
+            return
         parsed = urlparse(self.path)
         path, qs = parsed.path, parse_qs(parsed.query)
         try:
@@ -220,6 +241,8 @@ class Handler(BaseHTTPRequestHandler):
             self._err(f"server error: {e}", 500)
 
     def do_POST(self) -> None:
+        if not self._allowed(write=True):
+            return
         path = urlparse(self.path).path
         body = self._body()
         try:
@@ -253,6 +276,8 @@ class Handler(BaseHTTPRequestHandler):
             self._err(f"server error: {e}", 500)
 
     def do_PATCH(self) -> None:
+        if not self._allowed(write=True):
+            return
         parsed = urlparse(self.path)
         body = self._body()
         try:
@@ -266,6 +291,8 @@ class Handler(BaseHTTPRequestHandler):
             self._err(f"server error: {e}", 500)
 
     def do_DELETE(self) -> None:
+        if not self._allowed(write=True):
+            return
         parsed = urlparse(self.path)
         try:
             if parsed.path == "/api/applications":

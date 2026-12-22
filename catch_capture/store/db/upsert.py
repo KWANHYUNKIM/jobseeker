@@ -58,7 +58,8 @@ def content_hash(job: dict) -> str:
 # 백필과 크롤이 같은 규칙을 써야 한다. 백필에만 있으면 이관 뒤에 값이 갈린다.
 
 # '경력3년↑' / '경력 3년 이상' → 3
-_YEARS = re.compile(r"(\d+)\s*년")
+# '경력 10-19년'·'3~7년' 는 앞 숫자가 하한이다 — 예전엔 '년' 바로 앞 숫자(상한)를 읽어 career_min 에 19·7 을 넣었다.
+_YEARS = re.compile(r"(\d+)\s*(?:[~\-–]\s*\d+\s*)?년")
 _ENTRY = re.compile(r"신입|경력무관|무관")
 
 # 스키마의 employment_type ENUM 으로 옮기는 표. ENUM 에 없는 형태는 '기타' 로
@@ -357,6 +358,28 @@ def upsert_job(cur, row: dict, *, seen: bool = True) -> tuple[int, bool]:
     )
     r = cur.fetchone()
     return r["id"], r["inserted"]
+
+
+def set_workplace(cur, job_id: int, row: dict) -> None:
+    """근무지 칸·좌표·회사 주소(039) — 근무지 보수(pipeline.backfill_location)가 원본에서 받은 값이 있을 때만 쓴다.
+
+    아직 묻지 않은 공고는 빈 채로 오므로 JOB_COLUMNS 에 넣으면 받아 둔 값을 회차마다 지운다(posted_on 과 같은
+    이유). 근무지 칸이 바뀌면 좌표도 그 값으로 갈아끼운다(새 칸에 좌표가 없으면 비운다 — 옛 좌표를 남기지 않는다).
+    """
+    addr, company = row.get("work_address") or None, row.get("company_address") or None
+    if not (addr or company):
+        return
+    cur.execute(
+        """
+        UPDATE job SET
+            work_address = COALESCE(%(addr)s, work_address),
+            work_lat = CASE WHEN %(addr)s::text IS NULL THEN work_lat ELSE %(lat)s END,
+            work_lng = CASE WHEN %(addr)s::text IS NULL THEN work_lng ELSE %(lng)s END,
+            company_address = COALESCE(%(company)s, company_address)
+         WHERE id = %(id)s
+        """,
+        {"addr": addr, "lat": row.get("work_lat"), "lng": row.get("work_lng"), "company": company, "id": job_id},
+    )
 
 
 def mark_gone(cur, seen_job_ids, *, site: str | None = None) -> int:

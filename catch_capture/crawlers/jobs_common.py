@@ -22,12 +22,58 @@ import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
-try:
+# 공고 칸 판정은 이미 저장된 글을 읽는 뷰어 API와 한 벌로 쓴다(store.jobs.export와 같은 방향).
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "backend"))
+from app.features.jobs import requirements  # noqa: E402
+
+OCR_LANGS = ("kor", "eng")
+
+
+def _setup_ocr() -> bool:
+    """OCR 을 실제로 돌릴 수 있는지 — 파이썬 패키지만 보던 때는 tesseract 실행 파일이 PATH 에 없거나
+    한국어 데이터(kor.traineddata)가 없어도 True 였다. 그러면 공고마다 OCR 이 조용히 실패하고 그림 공고가
+    빈 본문으로 '수집 완료' 처리됐다(2026-12: 사람인·잡코리아·캐치 1천여 건). 실행 파일은 TESSERACT_CMD →
+    PATH → 윈도우 기본 설치 경로, 데이터는 TESSDATA_PREFIX → 설치 폴더 → %LOCALAPPDATA%\\tessdata 순으로 찾는다
+    (Program Files 는 관리자 권한이 있어야 써지므로 kor 를 사용자 폴더에 둘 수 있게)."""
+    try:
+        import pytesseract
+        from PIL import Image  # noqa: F401
+    except ImportError:
+        return False
+    import shutil
+    cmd = os.environ.get("TESSERACT_CMD") or shutil.which("tesseract")
+    if not cmd and os.name == "nt":
+        for base in (os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("LOCALAPPDATA", "")):
+            p = Path(base) / "Tesseract-OCR" / "tesseract.exe"
+            if base and p.exists():
+                cmd = str(p)
+                break
+    if not cmd:
+        print("[!] OCR 꺼짐: tesseract 실행 파일을 못 찾음(TESSERACT_CMD 로 지정)", flush=True)
+        return False
+    pytesseract.pytesseract.tesseract_cmd = cmd
+    if not os.environ.get("TESSDATA_PREFIX"):
+        dirs = [Path(cmd).parent / "tessdata", Path(os.environ.get("LOCALAPPDATA", "~")).expanduser() / "tessdata"]
+        for d in dirs:
+            if all((d / f"{lang}.traineddata").exists() for lang in OCR_LANGS):
+                os.environ["TESSDATA_PREFIX"] = str(d)
+                break
+    try:
+        langs = set(pytesseract.get_languages(config=""))
+    except Exception as e:                                  # noqa: BLE001
+        print(f"[!] OCR 꺼짐: tesseract 실행 실패({e})", flush=True)
+        return False
+    missing = [lang for lang in OCR_LANGS if lang not in langs]
+    if missing:
+        print(f"[!] OCR 꺼짐: 언어 데이터 없음 {missing} (TESSDATA_PREFIX 로 지정)", flush=True)
+        return False
+    return True
+
+
+OCR_AVAILABLE = _setup_ocr()
+if OCR_AVAILABLE:
     import pytesseract
     from PIL import Image
-    OCR_AVAILABLE = True
-except ImportError:
-    OCR_AVAILABLE = False
 
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -244,6 +290,60 @@ def ocr_tiles(img) -> list:
     return tiles
 
 
+# 그림 공고는 로컬 그림 읽기 모델이 먼저 읽는다. tesseract 는 한글 사이 영어 낱말을 뭉개서(2026-12 NHN KCP 공고:
+# Kotlin→'01100', QueryDSL→'@46[)/05', 협업→'we') 자격요건 비교가 틀렸다. 모델이 꺼져 있거나 실패하면 tesseract.
+# 그림 모델은 없는 글을 지어낼 수 있어, 한글이 tesseract 와 너무 다르면(글자 3-gram 겹침 < OCR_VL_AGREE) tesseract 를 쓴다.
+# 끄려면 OCR_VL_MODEL= (빈 값).
+OCR_VL_MODEL = os.environ.get("OCR_VL_MODEL", "qwen2.5vl:7b")
+OCR_VL_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/") + "/api/chat"
+OCR_VL_WIDTH = 1200
+OCR_VL_AGREE = 0.4
+OCR_VL_PROMPT = ("이 그림은 한국 채용 공고의 일부다. 그림 속 글자를 위에서 아래로 그대로 옮겨 적어라. "
+                 "항목마다 줄을 바꾸고, '자격 요건'·'우대 사항' 같은 제목은 혼자 한 줄에 적는다. "
+                 "영어 기술 이름(예: Kotlin, MyBatis)은 철자 그대로 적고, 요약·설명·고치기를 하지 마라. 글자만 출력한다.")
+
+
+def _hangul_grams(text: str) -> set[str]:
+    s = "".join(re.findall(r"[가-힣]", text))
+    return {s[i:i + 3] for i in range(len(s) - 2)}
+
+
+def _vl_read(tile) -> str | None:
+    """로컬 그림 모델로 조각 하나를 읽는다. 모델이 없거나 실패하면 None."""
+    if not OCR_VL_MODEL:
+        return None
+    import base64
+    import json as _json
+    import urllib.request
+    if tile.width > OCR_VL_WIDTH:
+        tile = tile.resize((OCR_VL_WIDTH, max(1, round(tile.height * OCR_VL_WIDTH / tile.width))))
+    buf = io.BytesIO()
+    tile.convert("RGB").save(buf, "JPEG", quality=90)
+    body = {"model": OCR_VL_MODEL, "stream": False, "keep_alive": "10m",
+            "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 2000},
+            "messages": [{"role": "user", "content": OCR_VL_PROMPT, "images": [base64.b64encode(buf.getvalue()).decode()]}]}
+    req = urllib.request.Request(OCR_VL_URL, data=_json.dumps(body).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return (_json.load(r).get("message") or {}).get("content", "").strip() or None
+    except Exception as e:                                          # noqa: BLE001 — 모델이 없으면 tesseract 로 간다
+        print(f"       (그림 모델 읽기 실패, tesseract 로: {type(e).__name__})", flush=True)
+        return None
+
+
+def pick_ocr(vl: str | None, tess: str) -> str:
+    """그림 모델 글을 쓸지 — tesseract 가 읽은 한글과 충분히 겹칠 때만(없는 글을 지어낸 것을 막는다).
+    tesseract 가 한글을 거의 못 읽은 조각(영어만·그림만)은 견줄 것이 없어 그림 모델을 믿는다."""
+    if not vl:
+        return tess
+    t = _hangul_grams(tess)
+    if len(t) < 20:
+        return vl
+    v = _hangul_grams(vl)
+    return vl if v and len(v & t) / len(v) >= OCR_VL_AGREE else tess
+
+
 def ocr_images(img_urls: list[str], lang: str = "kor+eng", referer: str | None = None) -> str:
     if not OCR_AVAILABLE or not img_urls:
         return ""
@@ -257,7 +357,9 @@ def ocr_images(img_urls: list[str], lang: str = "kor+eng", referer: str | None =
             if img.mode not in ("L", "RGB"):
                 img = img.convert("RGB")
             for tile in ocr_tiles(img):
-                text = pytesseract.image_to_string(tile, lang=lang).strip()
+                # 기본값이면 한글 글자마다 띄어 쓴다("서 비 스 를"). 띄어쓰기를 지키게 하면 표 칸 사이가 긴 공백이 돼서 하나로 줄인다.
+                text = pytesseract.image_to_string(tile, lang=lang, config="-c preserve_interword_spaces=1")
+                text = pick_ocr(_vl_read(tile), re.sub(r"[ \t]{2,}", " ", text).strip())
                 if text:
                     chunks.append(text)
         except Exception as e:
@@ -588,7 +690,7 @@ _HEADER_TO_KEY.sort(key=lambda kv: len(kv[0]), reverse=True)
 # '우대'·'더 좋아요' 가 '자격'보다 먼저 와야 "자격요건 및 우대사항" 이 아닌 "이런 분이면 더 좋아요" 가 우대로 간다.
 _HEADER_PATTERNS: list[tuple[str, re.Pattern]] = [(k, re.compile(rx, re.I)) for k, rx in [
     # 끊는 머리말(지원 절차·회사 소개·급여…) — 키 None. 아래 어느 것보다 먼저 본다.
-    (None, r"합류\s*여정|채용\s*(절차|프로세스|과정)|전형\s*(절차|과정)|지원\s*(방법|서류|시|하는\s*방법)|"
+    (None, r"합류\s*여정|채용\s*(절차|프로세스|과정)|(전형|영입)\s*(절차|과정)|지원\s*(방법|서류|시|하는\s*방법)|"
            r"이력서는|지원서는|유의\s*(사항|해)|안내\s*사항|꼭\s*확인|접수|제출\s*서류|회사\s*소개|기업\s*소개|팀\s*소개|"
            r"합류하게\s*될\s*팀|우리\s*팀은|동료를\s*위한\s*한마디|근무\s*(조건|환경|지|형태|요일|장소)|고용\s*형태|"
            r"급여|연봉|처우|^about\s+(us|the\s+team|the\s+company|[a-z][\w.&' -]{0,30})$|^who\s+we\s+are|"
@@ -597,12 +699,15 @@ _HEADER_PATTERNS: list[tuple[str, re.Pattern]] = [(k, re.compile(rx, re.I)) for 
            r"^location|^the\s+team$|^your\s+future\s+team|accommodation|privacy|#li-"),
     ("preferences", r"우대|더\s*좋아요|더욱?\s*좋(습니다|아요|겠)|이면\s*좋|있다면\s*좋|있으면\s*좋|"
                     r"preferred|nice[- ]to[- ]have|bonus|we\s+prefer|(it'?s\s+a\s+)?plus(es)?:?$|good\s+to\s+have|"
-                    r"extra\s+credit|stand\s+out"),
+                    r"extra\s+credit|stand\s+out|"
+                    # 해외 보드의 독·포·스·우크라이나어 공고(아래 칸들도 같다)
+                    r"wünschenswert|von\s+vorteil|diferencia(l|is)|deseable|se\s+valorar|плюсом|перевагою"),
     # 기술 스택은 머리말 전체가 그 말일 때만 — "[실무 경험 및 기술 스택]" 같은 우대사항 안의 소제목이
     # 우대사항을 통째로 기술 스택 칸으로 끌고 가지 않게.
     ("tech_stack_raw", r"^((기술|개발)\s*(스택|환경)|사용\s*(하는\s*)?기술|.{0,12}에서\s*사용하는\s*기술|이런\s*기술이\s*필요해요|"
                        r"tech(nology)?\s*stack|our\s+stack(\s*&\s*practices)?|tools\s+we\s+use)$"),
-    ("benefits", r"복지|혜택|복리\s*후생|좋은\s*점|이런\s*점들?이\s*좋|benefits|perks|what\s+we\s+offer|we\s+offer"),
+    ("benefits", r"복지|혜택|복리\s*후생|좋은\s*점|이런\s*점들?이\s*좋|benefits|perks|what\s+we\s+offer|we\s+offer|"
+                 r"wir\s+bieten|benef[ií]cios|beneficios|ofrecemos|oferecemos|пропонуємо"),
     ("qualifications", r"자격|필수\s*(요건|사항|기준|역량|조건)|지원\s*(자격|대상)|요구\s*(사항|역량|조건)|"
                        r"필요\s*(역량|기술|경험)|이런\s*분(을|과|들을|들과)?\s*(찾|함께|기다|모십|모셔)|이런\s*역량|"
                        r"이런\s*동료를|찾고\s*있어요|모십니다|이런\s*경험을\s*가진|"
@@ -610,13 +715,17 @@ _HEADER_PATTERNS: list[tuple[str, re.Pattern]] = [(k, re.compile(rx, re.I)) for 
                        r"what\s+(you|we)('|’)?\s*(ll\s+)?(bring|need|look\s+for|re\s+looking\s+for|are\s+looking\s+for)|"
                        r"you('|’)?ll\s+(bring|need)|your\s+(background|experience|skills|profile)|"
                        r"to\s+be\s+successful|kind\s+of\s+(person|builder)|^required(\s+(skills|experience|qualifications))?$|"
-                       r"^(basic|minimum)\s+qualifications|what\s+you\s+need|skills\s*(&|and)\s*experience"),
+                       r"^(basic|minimum)\s+qualifications|what\s+you\s+need|skills\s*(&|and)\s*experience|"
+                       r"^(dein|ihr)\s+profil|anforderungen|was\s+du\s+mitbringst|das\s+bringst\s+du\s+mit|requisitos|requerimientos|"
+                       r"o\s+que\s+(você\s+precisa|buscamos|esperamos)|вимоги|очікуємо|требования"),
     ("main_tasks", r"주요\s*업무|담당\s*업무|업무\s*내용|수행\s*업무|직무\s*(내용|소개)|역할과\s*책임|"
                    r"이런\s*(업무|일)|합류하면.*(업무|일)|함께\s*할\s*업무|하게\s*될\s*(업무|일)|담당하게|담당합니다|"
                    r"업무를\s*해요|하는\s*일|"
                    r"what\s+you('|’)?ll\s+(do|own|be\s+doing|work\s+on)|what\s+you\s+will\s+(do|be\s+doing|own)|"
                    r"^you\s+will|in\s+this\s+role|responsibilit|day[- ]to[- ]day|your\s+(role|impact|mission)|"
-                   r"the\s+role\s+involves|key\s+duties|tasks\s+and\s+deliverables"),
+                   r"the\s+role\s+involves|key\s+duties|tasks\s+and\s+deliverables|"
+                   r"aufgaben|^deine\s+rolle|das\s+erwartet\s+dich|responsabilidades|funciones|atribui[cç][oõ]es|"
+                   r"o\s+que\s+você\s+(vai|irá)\s+fazer|обов.?язки|задачі|обязанности"),
 ]]
 # 줄글 공고의 문단 첫마디 → 칸
 _PROSE_LEADS: list[tuple[str, re.Pattern]] = [(k, re.compile(rx)) for k, rx in [
@@ -624,6 +733,19 @@ _PROSE_LEADS: list[tuple[str, re.Pattern]] = [(k, re.compile(rx)) for k, rx in [
     ("qualifications", r"^(자격\s*요건|지원\s*자격|필수\s*(요건|조건|자격)|.{0,20}(요구된다|요구하며|필요하다|갖춘\s*인재|지원할\s*수\s*있다))"),
     ("main_tasks", r"^(주요\s*업무|담당\s*업무|맡게\s*될\s*업무|.{0,30}(업무는|역할은|일을\s*맡|담당하게|맡는다|수행한다))"),
 ]]
+# 머리말 없는 영어 공고(해외 원격 보드에 흔하다 — 문단·글머리표만 있다)의 줄 하나 → 칸. 위에서부터 처음 맞는 것이 이긴다 —
+# 'Experience with X is a plus' 는 우대다. 업무는 명령형 동사로 시작하는 줄만 본다(회사 소개 문장이 업무로 새지 않게).
+_EN_LINE_LEADS: list[tuple[str, re.Pattern]] = [(k, re.compile(rx, re.I)) for k, rx in [
+    ("preferences", r"\b(preferred|nice[- ]to[- ]have|(is|are|would be) (a )?(big |huge )?(plus|bonus)|desirable|is an advantage)\b"),
+    ("qualifications", r"^\W*(\d+\+?\s*(years?|yrs)\b|(a |an )?(bachelor|master|ph\.?d|associate)|(a )?degree\b|(proven|demonstrated|solid|strong|excellent|deep|hands-on|prior|previous|extensive|minimum of|at least)\b|"
+                       r"(experience|expertise|proficien\w*|knowledge|familiarity|understanding|fluen\w*|certifi\w*)\b|"
+                       r"(ability|able) to\b|must\b|you (have|are|bring)\b)|\b\d+\+?\s*years? of\b"),
+    ("main_tasks", r"^\W*(you('|’)?ll\b|you will\b|responsible for\b|(lead|manage|own|design|develop|build|implement|maintain|create|drive|collaborate|partner|support|"
+                   r"coordinate|oversee|provide|perform|conduct|analy[sz]e|review|resolve|ensure|deliver|write|test|deploy|monitor|improve|optimi[sz]e|"
+                   r"architect|define|plan|execute|work|communicate|prepare|research|identify|act|serve|participate|mentor|establish|evaluate|track|"
+                   r"handle|assist|respond|translate|annotate|label|record|train|operate|administer|configure|troubleshoot|investigate|document)s?\b)"),
+]]
+
 # "About the Role" 류는 역할 소개 문단이라 업무와 겹친다 — 주요업무가 따로 없을 때만 그 자리에 쓴다.
 _ABOUT_ROLE = re.compile(r"^(about\s+(the|this)\s+(role|position|job|opportunity)|the\s+role|the\s+opportunity|"
                          r"role\s+overview|position\s+overview|포지션\s*소개|직무\s*개요)$", re.I)
@@ -659,6 +781,13 @@ def _looks_like_header(raw: str, s: str) -> bool:
 
 def _header_match(line: str) -> str | None:
     """라인이 섹션 헤더인 경우 정규화된 key 반환, 아니면 None. (끊는 머리말은 _is_stop_header 가 본다)"""
+    if key := requirements.heading(line):
+        return key
+    # 'React 경험자 우대', 'Experience with Go preferred'는 머리말이 아니라 요건 자체다.
+    if re.search(r"자격증|자격\s*보유|\b(?:is|are) a plus\b|\S\s+preferred[.)]?$|\S\s*[(（][^()]*?(?:우대|preferred|a plus).*?[)）]$|"
+                 r"\S\s*우대(?:합니다|한다)?[.)]?$|^(?:preferred|must have)\s+(?:experience with|knowledge of|proficiency in)",
+                 line.strip(), re.I):
+        return None
     s = line.strip().strip("[]【】■◆●▶▷-·•:：").strip()
     # leading/trailing 이모지·기호 제거 (예: "📋 주요업무" → "주요업무", "🔥자격요건:" → "자격요건")
     s = re.sub(r"^\W+", "", s, flags=re.UNICODE)
@@ -689,7 +818,7 @@ _STOP_HEADERS = [
     "근무조건", "근무 조건", "근무환경", "근무 환경",
     "근무지", "근무 지", "근무지역", "근무 지역", "근무형태", "근무 형태",
     "고용형태", "고용 형태", "급여", "연봉",
-    "채용절차", "전형절차", "전형 절차",
+    "채용절차", "전형절차", "전형 절차", "영입절차", "영입 절차",
     "접수방법", "접수기간", "접수 방법", "접수 기간", "지원방법", "지원 방법",
     "유의사항", "유의 사항", "기타사항", "기타 사항",
     "제출서류", "제출 서류", "첨부서류", "첨부 서류",
@@ -697,8 +826,56 @@ _STOP_HEADERS = [
 ]
 
 
+JD_FIELDS = ("main_tasks", "qualifications", "preferences")
+_PAY_SKILL = re.compile(r"연봉\s*협상.*(?:경험|역량|능력|가능하신|담당)")
+_NOTICE = re.compile(
+    r"허위\s*(?:사실|기재|작성)|전형\s*(?:진행|결과|절차|과정)|서류\s*전형|면접\s*(?:전형|일정)|"
+    r"수습\s*기간|근무\s*(?:지|장소|시간)\s*[:：]|(?:연봉|급여|문의|마감\s*(?:일정|일)?)\s*[:：]|"
+    r"접수\s*(?:기간|방법)|제출\s*서류|STEP\s*\d|조기\s*마감|채용\s*시\s*마감|복지\s*및\s*혜택|"
+    r"^\[?복리후생|^연봉\s*협상|^\d+차\s*(?:면접|인터뷰)|^※.*(?:지원|전형|제출|채용|면접|합격|서류|마감|안내|참고)",
+    re.I,
+)
+
+
+def clean_sections(parts: dict[str, str]) -> dict[str, str]:
+    """사이트 지정 칸과 본문에서 추출한 칸에 같은 규칙을 적용한다."""
+    # 게임잡 등은 자격조건 iframe 안에 우대사항도 넣는다. 본문 보완으로 별도 칸에도
+    # 들어온 똑같은 줄은 한 번만 남기되, 원문 글머리표·줄바꿈은 유지한다.
+    by_kind = {"required": [], "preferred": []}
+    fields = {"qualifications": "required", "preferences": "preferred"}
+    for field, default in fields.items():
+        kind = default
+        previous = {k: {line.strip() for line in lines} for k, lines in by_kind.items()}
+        for header, line in requirements.section_lines(parts.get(field) or "", fields_only=True):
+            if header:
+                kind = fields.get(header)
+            elif kind:
+                text = line.strip(" \t-*•·ㆍ▪＊")
+                value = requirements.candidate_text(text)
+                if text and not value:
+                    continue
+                if value != text:
+                    line = value
+                target = requirements.line_kind(kind, value)
+                if not line.strip() or line.strip() not in previous[target]:
+                    by_kind[target].append(line)
+    for field, kind in fields.items():
+        parts[field] = "\n".join(by_kind[kind])
+    for key in JD_FIELDS:
+        kept = []
+        for line in parts.get(key, "").splitlines():
+            text = line.strip(" \t-*•·ㆍ▪＊")
+            if _NOTICE.search(text) and not _PAY_SKILL.search(text):
+                continue
+            kept.append(line)
+        parts[key] = "\n".join(kept).strip()
+    return parts
+
+
 def _is_stop_header(line: str) -> bool:
     c = _clean_header(line)
+    if _PAY_SKILL.search(c):
+        return False
     if _looks_like_header(line, c) and _HEADER_PATTERNS[0][1].search(c):
         return True
     s = line.strip().strip("[]【】■◆●▶▷-·•:：").strip()
@@ -732,7 +909,10 @@ def split_jd_sections(text: str) -> dict[str, str]:
     about_role: list[str] = []
     # 괄호 종류마다 짝을 맞춘다 — "[이런 업무를 해요 (주요 업무)]" 안의 ')' 에서 끊기면 ']' 가 본문으로 샌다
     inline_re = re.compile(r"^\s*(?:\[([^\]]{1,60})\]|【([^】]{1,60})】|\(([^)]{1,60})\))\s*(.*)$")
-    for raw in lines:
+    for header, raw in requirements.section_lines(text):
+        if header:
+            current = header
+            continue
         if _ABOUT_ROLE.match(_clean_header(raw)):
             current = "_about_role"
             continue
@@ -772,11 +952,20 @@ def split_jd_sections(text: str) -> dict[str, str]:
                 if rx.match(p):
                     buf[key].append(p)
                     break
+    if not any(any(x.strip() for x in buf[k]) for k in ("main_tasks", "qualifications", "preferences")):
+        for para in lines:
+            p = para.strip()
+            if not 15 <= len(p) <= 600:
+                continue
+            for key, rx in _EN_LINE_LEADS:
+                if rx.search(p):
+                    buf[key].append(p)
+                    break
     for k, ls in buf.items():
         body = "\n".join(ls).strip("\n").strip()
         body = re.sub(r"\n{3,}", "\n\n", body)
         out[k] = body
-    return out
+    return clean_sections(out)
 
 
 def build_jd_sections(
@@ -802,4 +991,4 @@ def build_jd_sections(
         for k, v in parsed.items():
             if v and not result[k]:
                 result[k] = v
-    return result
+    return clean_sections(result)

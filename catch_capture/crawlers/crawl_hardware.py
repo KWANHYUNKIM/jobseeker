@@ -59,7 +59,8 @@ SEARCH_URL = "https://search.danawa.com/dsearch.php?query={q}&tab=goods"
 PRODUCT_URL = "https://prod.danawa.com/info/?pcode={pcode}"
 CRAWL_DELAY_MS = 10_500     # robots.txt 의 Crawl-delay: 10 보다 조금 넉넉하게
 TIMEOUT = 25
-KEEP_OFFERS = 60            # 부품마다 남기는 매물 수(가격 오름차순). 제품별 스펙(models/)이 제 가격을 찾으려면 잘리면 안 된다
+KEEP_OFFERS = 60
+USED_KEEP = 20              # 부품마다 남기는 중고 매물 수(가격 오름차순)            # 부품마다 남기는 매물 수(가격 오름차순). 제품별 스펙(models/)이 제 가격을 찾으려면 잘리면 안 된다
 
 # 상품 한 줄은 다음 상품이 시작하는 곳까지다. 상품 안에도 <ul> 이 여럿이라 </ul> 로는 못 끊는다.
 # 마지막 상품은 쪽 끝까지 가므로 ITEM_MAX 로 자른다(한 상품은 20~30KB).
@@ -251,13 +252,14 @@ def drop_accessories(offers: list[dict], part: dict) -> list[dict]:
 
 
 def match_used(items: list[dict], rule: dict) -> list[dict]:
-    """다나와 중고 시세 항목만 — match 와 같은 규칙에서 '중고' 금지만 푼다. 이름이 '… (중고)' 인 것."""
+    """다나와 중고 항목만 — match 와 같은 규칙에서 '중고' 금지만 푼다. 다나와는 중고를 두 꼴로 싣는다:
+    따로 매기는 중고 시세 상품('지포스 RTX 4070 D6X 12GB (중고)')과 상품 안의 중고 옵션('16GB 중고')."""
     nots = [t for t in list(rule.get("not", [])) + ALWAYS_NOT if t != "중고"]
     cate = rule.get("cate", "")
     out, seen = [], set()
     for it in items:
         n = _norm(it["name"])
-        if "(중고)" not in it["name"] or it["pcode"] in seen or it["price"] <= 0:
+        if "중고" not in it["name"] or it["pcode"] in seen or it["price"] <= 0:
             continue
         if cate and cate not in it["cate"]:
             continue
@@ -297,7 +299,7 @@ def run(force: bool = False, only: set[str] | None = None, dry_run: bool = False
             time.sleep(jitter(CRAWL_DELAY_MS, ratio=0.1, floor_ms=CRAWL_DELAY_MS) / 1000)
         rule = p["price_query"]
         try:
-            items, offers = search_offers(p)
+            items, offers, used = search_offers(p)
         except Exception as e:  # 한 부품이 실패해도 나머지는 받는다
             failed += 1
             print(f"  [!] {p['id']} — {e}", flush=True)
@@ -308,6 +310,18 @@ def run(force: bool = False, only: set[str] | None = None, dry_run: bool = False
         if per > 1:
             offers = [{**o, "price": o["price"] // per, "name": f"{o['name']} (÷{per})"} for o in offers]
         rec = book.setdefault(p["id"], {"history": []})
+        if used:
+            # 중고 시세 — 새 가격과 섞지 않고 따로 남긴다(화면이 '중고 ○원~'으로 곁들인다). 하루 한 줄씩 쌓는다
+            used = sorted(used, key=lambda o: o["price"])
+            if per > 1:
+                used = [{**o, "price": o["price"] // per, "name": f"{o['name']} (÷{per})"} for o in used]
+            us = summarize(used)
+            rec["used"] = {"day": today, **us,
+                           "offers": [{"pcode": o["pcode"], "name": o["name"], "price": o["price"],
+                                       "url": PRODUCT_URL.format(pcode=o["pcode"])} for o in used[:USED_KEEP]]}
+            uh = [h for h in rec.get("used_history", []) if h.get("d") != today]
+            uh.append({"d": today, **us})
+            rec["used_history"] = sorted(uh, key=lambda h: h["d"])
         if not offers:
             empty += 1
             rec["last_empty"] = today
@@ -368,10 +382,11 @@ def fallback_queries(part: dict) -> list[str]:
     return [x for x in dict.fromkeys(out) if x and x != q]
 
 
-def search_offers(part: dict) -> tuple[list[dict], list[dict]]:
+def search_offers(part: dict) -> tuple[list[dict], list[dict], list[dict]]:
     """부품 하나의 매물 — 기본 검색어로 받고 액세서리를 거른다. 진짜 매물이 MIN_REAL 개 미만이면
     보조 검색어(fallback_queries)로 더 받아 합친다(pcode 로 겹침 제거, 인기 순위는 기본 검색이 앞).
-    보조 검색마다 Crawl-delay 를 지킨다. 반환: (기본 검색의 원 결과, 거른 매물)."""
+    보조 검색마다 Crawl-delay 를 지킨다. 반환: (기본 검색의 원 결과, 거른 매물, 중고 매물).
+    중고는 같은 검색 결과에서 따로 고른다 — 검색을 더 하지 않는다."""
     rule = part["price_query"]
     items = parse(fetch(rule["q"]))
     pool = [items]
@@ -388,14 +403,14 @@ def search_offers(part: dict) -> tuple[list[dict], list[dict]]:
         offers += [o for o in more if o["pcode"] not in seen]
         offers = drop_accessories(offers, part)
         print(f"      + 보조 검색 {q!r} → 진짜 매물 {len(offers)}건", flush=True)
+    used = drop_accessories(match_used([o for got in pool for o in got], rule), part)
     if not offers:
         # 새 제품이 하나도 없다 — 국내 판매가 끝난 단종 칩(RTX 4070). 다나와가 따로 매기는 중고 시세
         # ('지포스 RTX 4070 D6X 12GB (중고)')로 물러선다. 이름의 '(중고)' 로 화면이 '중고 시세' 라고 적는다.
-        used = drop_accessories(match_used([o for got in pool for o in got], rule), part)
         if used:
             print(f"      + 새 제품이 없어 중고 시세 {len(used)}건으로 물러섬", flush=True)
         offers = used
-    return items, offers
+    return items, offers, used
 
 
 def _forget_junk(rec: dict, part: dict) -> str | None:
@@ -513,6 +528,11 @@ def selftest() -> int:
     assert [i["pcode"] for i in match(items2, {"cate": "RAM", "must": ["DDR5-6000", "16GB"]})] == ["300"]
     assert [i["pcode"] for i in match(items2, {"cate": "RAM", "must": ["DDR5-5600", "16GB"]})] == ["102"]
     assert [i["price"] for i in match(items2, {"cate": "파워", "must": ["850W", "GOLD|골드"]})] == [148840]
+    # 중고 — 상품 안의 중고 옵션('16GB 중고')과 따로 매기는 중고 시세('… (중고)')를 둘 다 잡고, 새 매물에는 안 섞는다
+    assert [i["pcode"] for i in match_used(items2, {"cate": "RAM", "must": ["DDR5-5600", "16GB"]})] == ["103"]
+    sold = [{"pcode": "900", "name": "지포스 RTX 4070 D6X 12GB (중고)", "price": 520000, "cate": "그래픽카드", "rank": 1}]
+    assert [i["pcode"] for i in match_used(sold, {"cate": "그래픽카드", "must": ["4070"]})] == ["900"]
+    assert match(sold, {"cate": "그래픽카드", "must": ["4070"]}) == []
     print("[hardware] selftest ok")
     return 0
 

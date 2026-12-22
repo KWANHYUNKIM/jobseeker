@@ -127,6 +127,21 @@ def fix_locations() -> None:
         print(f"[!] 근무지 보수 실패(rc={rc}) — 기존 값으로 계속합니다.", flush=True)
 
 
+REFILL_PER_SOURCE = 30
+
+
+def refill_bodies() -> None:
+    """빈 본문 재수집(crawlers.refetch_bodies)을 **통합 전에** 돈다 — fix_locations 와 같은 이유.
+
+    크롤러는 처음 본 공고만 상세를 받아서, 그때 본문이 비면(그림 공고 OCR 실패·목록에 본문 없음)
+    다시는 안 받는다. 출처마다 REFILL_PER_SOURCE 건씩 다시 받는다. 실패해도 사이클은 계속 간다.
+    """
+    rc = subprocess.call([sys.executable, "-m", "crawlers.refetch_bodies", "all", "--limit", str(REFILL_PER_SOURCE)],
+                         cwd=str(BASE_DIR))
+    if rc != 0:
+        print(f"[!] 빈 본문 재수집 실패(rc={rc}) — 기존 값으로 계속합니다.", flush=True)
+
+
 def run_extras(do_blog: bool = True, do_freelance: bool = True, do_hardware: bool = True,
                blog_per_feed: int = BLOG_PER_FEED_DEFAULT, do_alba: bool = True,
                do_contests: bool = True) -> list[str]:
@@ -401,6 +416,7 @@ def run_foreground(keyword: str, target: int, sources: list[str], do_aggregate: 
 
     if do_aggregate:
         fix_locations()
+        refill_bodies()
         print(f"\n----- aggregate 통합 -----", flush=True)
         agg_start = datetime.now()
         if orch:

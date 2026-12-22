@@ -1,4 +1,4 @@
-"""사람인 알바 — 직무 목록 IT개발·데이터(2)·디자인(15) 에 근무형태 아르바이트(5)·파트(14).
+"""사람인 알바 — IT개발·데이터(2)·마케팅(14)·디자인(15) 중 아르바이트(5)·파트(14).
 
 채용 크롤러(crawl_saramin)·외주 크롤러(crawl_freelance 의 프리랜서 목록)와 같은 길이다 —
 robots 는 /zf_user/jobs/list/·/zf_user/jobs/relay/view 를 막지 않는다(/zf_user/recruit/view/ 등은 막는다).
@@ -79,7 +79,7 @@ class Saramin(Source):
         out: dict[str, dict] = {}
         today = date.fromisoformat(today_kst())
         for page in range(1, MAX_PAGES + 1):
-            q = urllib.parse.urlencode({"cat_mcls": "2,15", "job_type": "5,14", "page_count": 50, "page": page,
+            q = urllib.parse.urlencode({"cat_mcls": "2,14,15", "job_type": "5,14", "page_count": 50, "page": page,
                                         "sort": "RD"}, safe=",")
             html = self.http.get(f"{LIST_URL}?{q}", referer=LIST_URL)[2]
             if not ITEM_RE.search(html):

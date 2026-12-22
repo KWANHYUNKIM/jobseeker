@@ -17,6 +17,7 @@ from crawlers.alba import albamon as am
 from crawlers.alba import common as C
 from crawlers.alba import jobkorea as jk
 from crawlers.alba import saramin as sr
+from crawlers.alba import work24
 
 FX = Path(__file__).parent / "fixtures" / "alba"
 NOW = "2026-11-21T10:00:00+09:00"
@@ -119,6 +120,107 @@ def test_albacheonguk_post_has_no_company_or_street():
 
 # ── 알바몬 ────────────────────────────────────────────────────────────
 
+@pytest.mark.parametrize("title, category", [
+    ("AI 답변 평가", "AI 제작·평가"),
+    ("ChatGPT 이미지 제작", "AI 제작·평가"),
+    ("엑셀 데이터 입력", "데이터·사무자동화"),
+    ("온라인 자료 조사", "문서·자료 조사"),
+    ("자막 번역", "콘텐츠·번역"),
+    ("네이버 카페 게시글 검수", "온라인 운영"),
+    ("검색 광고 집행", "디지털 마케팅"),
+])
+def test_new_work_categories(title, category):
+    assert C.is_candidate(title)
+    assert C.classify(title) == category
+    for src in (ac.AlbaCheonguk, am.Albamon, sr.Saramin, jk.JobKorea):
+        assert src().candidate({"title": title})
+
+
+@pytest.mark.parametrize("title", [
+    "계정 대여 웹디자이너", "선입금 필수 영상 편집", "보증금 20만원 SNS 운영", "단순 홍보 홈페이지 제작",
+    "통장 양도 개발자 모집", "체험단 모집 SNS 콘텐츠 제작",
+])
+def test_exclude_suspicious_posts(title):
+    assert not C.is_candidate(title)
+    assert not C.classify(title)
+    assert not C.marketing_tags(title)
+
+
+def test_windows_replace_denied(tmp_path, monkeypatch):
+    target = tmp_path / "alba.json"
+    target.write_text('{"old":"longer than new"}', encoding="utf-8")
+
+    def deny(*args):
+        error = PermissionError("in use")
+        error.winerror = 5
+        raise error
+
+    monkeypatch.setattr(Path, "replace", deny)
+    C.write_json(target, {"new": 1})
+    assert C.load_json(target, None) == {"new": 1}
+    assert not target.with_suffix(".json.tmp").exists()
+
+
+def test_conditions():
+    assert C.work_conditions({"title": "재택X / 초보불가 (주말 휴무)"}) == []
+    assert C.work_conditions({"title": "재택근무 불가", "hours": "토·일 휴무"}) == []
+    assert C.work_conditions({"title": "재택 (초보 가능) 경력무관", "hours": "토·일 09:00"}) == [
+        "재택근무", "초보 가능", "경력 무관", "주말 근무"]
+    rows = [{"title": "SNS 채널 운영", "source": s} for s in C.SOURCE_ORDER]
+    ca.enrich_posts(rows)
+    assert all(row["marketing"] == ["SNS·채널 운영"] for row in rows)
+
+
+def test_work24_api(monkeypatch):
+    xml = """<wantedRoot><total>1</total><wanted><wantedAuthNo>W1</wantedAuthNo>
+    <title>숏폼 영상 제작</title><region>서울 강남구</region><regDt>26-11-21</regDt>
+    <empTpCd>21</empTpCd><closeDt>2026-12-25</closeDt><company>테스트상호</company>
+    <wantedInfoUrl>https://www.work24.go.kr/job/1</wantedInfoUrl></wanted></wantedRoot>"""
+    rows, _ = work24.parse_list(xml, TODAY)
+    assert rows["W1"]["posted_at"] == TODAY and "테스트상호" not in str(rows)
+    assert not work24.parse_list(xml, "2026-12-26")[0]
+    assert not work24.parse_list(xml.replace(">21<", ">10<"), TODAY)[0]
+    assert not work24.parse_list(xml.replace("www.work24.go.kr", "example.com"), TODAY)[0]
+    src = work24.Work24()
+    monkeypatch.setenv("WORK24_AUTH_KEY", "test-only-key")
+    monkeypatch.setattr(src.http, "get", lambda url, **kwargs: (200, url, xml))
+    monkeypatch.setattr(work24, "today_kst", lambda: TODAY)
+    assert src.listing() == rows
+    assert src.recheck({"pid": "W1", "url": rows["W1"]["url"]}) == rows["W1"]
+    monkeypatch.setattr(src.http, "get", lambda url, **kwargs: (200, url, "<error>test-only-key</error>"))
+    with pytest.raises(RuntimeError) as err:
+        src.listing()
+    assert "test-only-key" not in str(err.value)
+
+
+def test_albamon_marketing():
+    src = am.Albamon()
+    for title in ["공식 SNS 계정 관리자", "메타 광고 집행", "CRM 마케터", "검색 광고 운영", "GA4 성과 분석"]:
+        assert src.candidate({"title": title})
+        assert C.classify(title) == "디지털 마케팅"
+    for title in ["SNS 운영 부업", "블로그 체험단 운영", "검색광고 영업", "SNS 마케팅 전화상담", "마케팅 사무보조"]:
+        assert not C.marketing_tags(title)
+        assert not src.candidate({"title": title})
+    row = {"title": "숏폼 제작 및 SNS 채널 운영", "source": "albamon", "category": "디자인·영상"}
+    ca.enrich_posts([row])
+    assert row["marketing"] == ["SNS·채널 운영", "콘텐츠·숏폼 제작"]
+    assert row["category"] == "디자인·영상"
+
+
+def test_albamon_discovers_marketing_part(monkeypatch):
+    src = am.Albamon()
+    doc = am.next_data(fx("albamon_detail.html"))
+    view = doc["props"]["pageProps"]["data"]["viewData"]
+    view["part"].append({"description": "마케팅·광고·홍보", "value": "A123"})
+    html = '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(doc) + '</script>'
+    am.parse_detail(html, TODAY, src.marketing_codes)
+    assert src.marketing_codes == {"마케팅·광고·홍보": "A123"}
+    urls = []
+    monkeypatch.setattr(src, "_get", lambda url: (200, urls.append(url), fx("albamon_list.html")))
+    src.listing()
+    assert "A123" in urls[0] and "9000" in urls[0]
+
+
 def test_albamon_list_never_keeps_manager_phone():
     """목록 JSON 에 담당자 휴대폰(managerPhoneNumber)이 그대로 실려 온다 — entry 에도 공고에도 남지 않는다."""
     rows, total = am.parse_list(fx("albamon_list.html"))
@@ -155,7 +257,8 @@ def test_albamon_detail_fields_and_flags():
 
 # ── 사람인 ────────────────────────────────────────────────────────────
 
-def test_saramin_list_keeps_only_alba_rows():
+def test_saramin_list_keeps_only_alba_rows(monkeypatch):
+    monkeypatch.setattr(sr, "today_kst", lambda: TODAY)
     rows = sr.parse_list(fx("saramin_list.html"), date(2026, 11, 21))
     assert list(rows) == ["55557961"]                            # 계약직 광고 줄은 버린다
     e = rows["55557961"]

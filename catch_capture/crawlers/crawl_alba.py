@@ -1,4 +1,7 @@
-"""컴퓨터 알바 모음 → jd-viewer/public/alba.json (누적, 출처 다섯 곳).
+"""컴퓨터 알바 모음 → jd-viewer/public/alba.json (기본 다섯 출처, 고용24 선택).
+
+고용24는 수집 프로세스의 WORK24_AUTH_KEY 환경변수에 승인된 채용정보 API 키가 있을 때만 포함한다.
+시간선택제 중 마감일이 있는 공고를 키워드별 최대 3쪽씩 조회한다. 키는 뷰어에 전달하지 않는다.
 
 알바 공고 가운데 **컴퓨터로 하는 일**(웹·앱 제작·개발·코딩 강사·디자인/영상·쇼핑몰 운영·엑셀/AI 사무·PC 지원)만
 모은다. 출처는 당근알바·알바천국·알바몬·사람인(아르바이트·파트)·잡코리아(아르바이트). 출처마다 어디서 받고
@@ -14,6 +17,7 @@ crawlers/alba/common.py 하나를 같이 쓴다. **요약과 링크만** — 본
     python -m crawlers.crawl_alba                          # 기본(출처마다 신규 150·재확인 100/60)
     python -m crawlers.crawl_alba --new 150 --recheck 80   # 출처마다 같은 한도
     python -m crawlers.crawl_alba --source albamon,saramin # 일부 출처만
+    python -m crawlers.crawl_alba --source work24         # 고용24 인증키 설정 후 단독 확인
     python -m crawlers.crawl_alba --check                  # 회차 사이 재확인(새 공고 없이 마감만 — launchd albacheck)
     python -m crawlers.crawl_alba --candidates albamon     # 그 출처의 1차 후보 제목만 출력(상세를 받지 않는다)
 """
@@ -23,6 +27,7 @@ import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # catch_capture 루트
 
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -33,8 +38,11 @@ from crawlers.alba.albamon import Albamon
 from crawlers.alba.daangn import Daangn
 from crawlers.alba.jobkorea import JobKorea
 from crawlers.alba.saramin import Saramin
+from crawlers.alba.work24 import Work24
 
 SOURCES = {cls.name: cls for cls in (Daangn, AlbaCheonguk, Albamon, Saramin, JobKorea)}
+if os.getenv("WORK24_AUTH_KEY", "").strip():
+    SOURCES[Work24.name] = Work24
 LABELS = {k: v.label for k, v in SOURCES.items()}
 CHECK_LIMIT = 60          # 회차 사이 재확인 한 번에 출처마다 묻는 수(사라진 것은 GONE_LIMIT 까지 따로)
 
@@ -96,6 +104,8 @@ def check(limit: int = CHECK_LIMIT, sources=None) -> dict:
 
 def _one(src: C.Source, posts: dict, st: dict, now: str, new_limit, recheck_limit, check: bool) -> dict:
     try:
+        if isinstance(src, Albamon):
+            src.marketing_codes = st.setdefault("marketing_codes", {})
         return C.run_source(src, posts, st, now,
                             src.new_limit if new_limit is None else new_limit,
                             (src.check_limit if check else src.recheck_limit) if recheck_limit is None else recheck_limit,
@@ -110,6 +120,8 @@ def _run(new_limit, recheck_limit, sources, check: bool) -> dict:
     t0 = time.time()
     posts, state = migrate(C.load_json(C.OUT_PATH, {"posts": []}), C.load_json(C.STATE_PATH, {}))
     doc_prev = C.load_json(C.OUT_PATH, {})
+    if sources and Work24.name in sources and Work24.name not in SOURCES:
+        raise ValueError("고용24 조회에는 WORK24_AUTH_KEY 설정이 필요합니다")
     names = [n for n in (sources or SOURCES) if n in SOURCES]
     by_src: dict[str, dict[str, dict]] = {n: {} for n in SOURCES}
     for p in posts:
@@ -122,6 +134,10 @@ def _run(new_limit, recheck_limit, sources, check: bool) -> dict:
         reps = {n: f.result() for n, f in futs.items()}
 
     rows = [p for d in by_src.values() for p in d.values()]
+    if Work24.name not in names:
+        for post in by_src.get(Work24.name, {}).values():
+            C.expire_by_deadline(post, now[:10], now)
+    enrich_posts(rows)
     dups = C.mark_dups(rows)
     rows.sort(key=lambda p: p.get("posted_at") or p.get("first_seen_at") or "", reverse=True)
     per = dict(doc_prev.get("sources") or {})
@@ -149,6 +165,20 @@ def _run(new_limit, recheck_limit, sources, check: bool) -> dict:
     return {"ok": len(failed) < len(reps), "total": len(rows), "open": open_n, "new": new,
             "closed_now": closed_now, "failed": failed,
             "per_source": {n: {k: r.get(k) for k in ("ok", "new", "total", "open", "closed_now")} for n, r in reps.items()}}
+
+
+def enrich_posts(rows: list[dict]) -> None:
+    """기존 공고에도 새 업무 분류와 근무 조건을 반영한다."""
+    for row in rows:
+        title = row.get("title") or ""
+        category = C.classify(title)
+        if category in ("AI 제작·평가", "문서·자료 조사", "콘텐츠·번역", "온라인 운영"):
+            row["category"] = category
+        for key, tags in (("marketing", C.marketing_tags(title)), ("conditions", C.work_conditions(row))):
+            if tags:
+                row[key] = tags
+            else:
+                row.pop(key, None)
 
 
 def _arg(args: list[str], name: str):

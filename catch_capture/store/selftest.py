@@ -163,7 +163,9 @@ def run() -> int:
               "  표기가 갈려도 ENUM 값 하나로 모인다")
         check(parse_career("경력3년↑") == (3, False)
               and parse_career("신입·경력") == (0, True)
-              and parse_career("") == (None, None),
+              and parse_career("") == (None, None)
+              and parse_career("경력 10-19년") == (10, False)
+              and parse_career("신입/경력(3~7년)") == (3, True),
               "경력 파싱")
 
         # ── 3. 공고 제약 ───────────────────────────────────────────

@@ -34,7 +34,7 @@ ALIAS = {"springboot": "Spring Boot", "spring boot": "Spring Boot", "스프링�
          "카프카": "Kafka", "nextjs": "Next.js", "next": "Next.js", "postgres": "PostgreSQL", "mariadb": "MySQL",
          "jpa": "JPA", "aws ec2": "AWS", "ec2": "AWS", "s3": "AWS", "rds": "AWS", "gcp": "GCP", "elastic search": "Elasticsearch",
          "es": "Elasticsearch", "rn": "React Native", "swiftui": "Swift", "objective-c": "Objective-C"}
-_YEARS = re.compile(r"(\d+)\s*년")
+_YEARS = re.compile(r"(\d+)\s*(?:[~\-–]\s*\d+\s*)?년")   # '3~7년' 은 하한 3(store.db.upsert 와 같은 규칙)
 
 
 def _vocab(jobs: list[dict]) -> dict[str, str]:

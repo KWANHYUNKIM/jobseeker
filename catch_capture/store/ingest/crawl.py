@@ -24,7 +24,7 @@ from pipeline.job_status import parse_deadline, today_date  # noqa: E402
 from store.db import conn as store_conn  # noqa: E402
 from store.db.upsert import (  # noqa: E402
     content_hash, log_event, parse_career, parse_employment, refresh_display_names,
-    set_job_techs, upsert_company, upsert_job,
+    set_job_techs, set_workplace, upsert_company, upsert_job,
 )
 
 CATCH = _Path(__file__).resolve().parent.parent.parent
@@ -239,6 +239,7 @@ def ingest(jobs: list[dict], *, label: str, keywords: list[str] | None = None,
                     "dday_text_raw": j.get("dday") or "",
                     "content_hash": chash,
                 }, seen=seen)
+                set_workplace(cur, job_id, j)
                 if seen:
                     stats["seen"] += 1
                     seen_ids_by_site.setdefault(j["site"], []).append(job_id)

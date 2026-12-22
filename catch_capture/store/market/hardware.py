@@ -49,6 +49,18 @@ ON CONFLICT (day, part_id) DO UPDATE SET
     min_price = EXCLUDED.min_price, median_price = EXCLUDED.median_price, n = EXCLUDED.n
 """
 
+USED_SQL = """
+INSERT INTO hw_used_day (day, part_id, min_price, median_price, n)
+VALUES (%s, %s, %s, %s, %s)
+ON CONFLICT (day, part_id) DO UPDATE SET
+    min_price = EXCLUDED.min_price, median_price = EXCLUDED.median_price, n = EXCLUDED.n
+"""
+
+USED_OFFER_SQL = """
+INSERT INTO hw_used_offer_day (day, part_id, pcode, name, price) VALUES (%s, %s, %s, %s, %s)
+ON CONFLICT (day, part_id, pcode) DO UPDATE SET name = EXCLUDED.name, price = EXCLUDED.price
+"""
+
 OFFER_SQL = """
 INSERT INTO hw_offer_day (day, part_id, pcode, name, price, rank) VALUES (%s, %s, %s, %s, %s, %s)
 ON CONFLICT (day, part_id, pcode) DO UPDATE SET name = EXCLUDED.name, price = EXCLUDED.price,
@@ -82,6 +94,25 @@ def ingest(parts: list[dict], prices: dict, only_day: str | None = None) -> dict
                     cur.execute(OFFER_SQL, (rec["day"], pid, o["pcode"], o["name"], o["price"],
                                             o.get("rank")))
                     stats["offers"] += 1
+    # 중고 시세(migrations/034) — 트랜잭션을 따로 둔다: 표가 아직 없는 DB 에서도 새 가격은 남아야 한다
+    stats["used_days"] = 0
+    try:
+        with cursor() as cur:
+            for pid, rec in (prices.get("parts") or {}).items():
+                if pid not in known:
+                    continue
+                for h in rec.get("used_history") or []:
+                    if only_day and h["d"] != only_day:
+                        continue
+                    cur.execute(USED_SQL, (h["d"], pid, h["min"], h["median"], h["n"]))
+                    stats["used_days"] += 1
+                used = rec.get("used") or {}
+                if used.get("day") and (not only_day or used["day"] == only_day):
+                    cur.execute("DELETE FROM hw_used_offer_day WHERE day = %s AND part_id = %s", (used["day"], pid))
+                    for o in used.get("offers") or []:
+                        cur.execute(USED_OFFER_SQL, (used["day"], pid, o["pcode"], o["name"], o["price"]))
+    except Exception as e:                                          # noqa: BLE001
+        print(f"  [db] 중고 시세 건너뜀: {e}", file=_sys.stderr)
     # 회차의 메타(마지막으로 받은 날·다 받았나) — 뷰어 API 가 prices.json 과 같은 모양을
     # 만들 때 쓴다. 트랜잭션을 따로 둔다: viewer_doc(migrations/011)이 아직 없는 DB 에서도
     # 가격 이력은 남아야 한다.

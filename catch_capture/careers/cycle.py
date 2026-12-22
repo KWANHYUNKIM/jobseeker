@@ -42,6 +42,11 @@ PATHS = ["비전공 개발자 취업", "SI 탈출 이직", "SI 에서 서비스 
          "권고사직 개발자 재취업", "해외 개발자 취업", "일본 개발자 취업", "외국계 개발자 이직", "프리랜서에서 정규직",
          "금융권 IT 합격", "공기업 전산직 합격", "게임회사 개발자 합격", "개발자 연봉 협상 이직", "개발자 첫 이직"]
 YEAR_SUFFIX = ["상반기 공채 후기", "하반기 신입 합격", "이직 회고", "취업 회고"]
+# 경력 연차 사례 — '3년 이상' 공고에 몇 년 차가 붙고 떨어졌나(ai_check_learn.cases 가 회사별 경력 엄격도로 쓴다, 2026-12-15 대표 지시)
+EXPERIENCE = ["경력 3년 이상 공고 2년차 합격", "연차 미달 서류 합격", "연차 부족 서류 탈락", "경력 요건 못 채우고 합격",
+              "경력 1년차 이직 성공", "2년차 개발자 이직 후기", "3년차 개발자 이직 후기", "5년차 개발자 이직 후기",
+              "주니어 경력직 서류 탈락 이유", "신입이 경력 공고 지원 합격", "경력 공고 신입 지원 후기", "연차 꽉 채워야 합격",
+              "중고신입 합격 후기", "경력 인정 안 돼서 탈락", "이직 서류 합격률 연차"]
 CO_SUFFIX_KO = ["면접 후기", "코딩테스트", "개발자 후기"]
 CO_SUFFIX_EN = ["interview", "offer"]
 
@@ -57,6 +62,7 @@ def _auto_queries() -> list[str]:
         out += [f"{name} {s}" for s in (CO_SUFFIX_EN if en else CO_SUFFIX_KO)]
     out += [f"{r} {s}" for r in ROLES for s in ROLE_SUFFIX]
     out += PATHS
+    out += EXPERIENCE
     y = datetime.now().year
     out += [f"{yy} {s}" for yy in range(y - 4, y + 1) for s in YEAR_SUFFIX]
     return list(dict.fromkeys(out))

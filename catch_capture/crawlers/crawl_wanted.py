@@ -208,9 +208,10 @@ async def crawl(keyword: str, target: int, max_scrolls: int) -> None:
                 print(f"       ↳ 비개발자 (category={job['category']}), 스킵", flush=True)
                 continue
 
-            # 근무지는 카드에도 JD 본문에도 없다. 상세 API 만 시도·시군구를 정리된 칸으로
-            # 준다 — 지역 필터가 서 있는 유일한 근거라 여기서 한 번 더 물어본다.
-            location = await asyncio.to_thread(fetch_location, job["position_id"]) or ""
+            # 근무지는 카드에도 JD 본문에도 없다. 공고 페이지 JSON-LD 가 번지까지 있는 근무지를 준다 — 지역 필터가
+            # 서 있는 유일한 근거라 여기서 한 번 더 물어보고, 같은 답의 근무지 칸은 채용 지도가 쓴다(DB 039).
+            place = await asyncio.to_thread(fetch_location, job["position_id"]) or {}
+            location = place.get("location") or ""
 
             try:
                 detail = await fetch_detail(ctx, job["href"])
@@ -255,6 +256,9 @@ async def crawl(keyword: str, target: int, max_scrolls: int) -> None:
                 "url": job["href"],
                 "category": job["category"],
                 "location": location,
+                "work_address": place.get("addr") or None,
+                "work_lat": place.get("lat"),
+                "work_lng": place.get("lng"),
                 "career": job.get("career"),
                 "reward": job.get("reward"),
                 "skills": skills,

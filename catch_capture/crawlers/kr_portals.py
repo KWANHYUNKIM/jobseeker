@@ -115,9 +115,11 @@ def _cand(ext_id, title, company, url, *, location="", category="", full_jd="",
 
 # ── 토스 그룹 ────────────────────────────────────────────────────────────
 # Greenhouse 를 자기 프록시 뒤에 둔다(공개 boards-api slug 는 404). 한 번에 전부 + 본문 포함.
-def _toss_meta(job: dict, prefix: str) -> str:
+def _toss_meta(job: dict, key: str) -> str:
+    # 이름 앞에 안내 문구가 붙는다 — 2026-12 부터 "(채용홈페이지) Job Description을 작성해 주세요…". 앞머리로만
+    # 맞추던 때는 토스 공고 본문이 전부 비었다. 이름 안에 들어 있으면 쓴다.
     for m in job.get("metadata") or []:
-        if str(m.get("name") or "").startswith(prefix):
+        if key in str(m.get("name") or ""):
             v = m.get("value")
             return ", ".join(map(str, v)) if isinstance(v, list) else str(v or "")
     return ""
@@ -137,6 +139,12 @@ def from_toss(slug: str, company: str) -> list[dict]:
                          location=(j.get("location") or {}).get("name", ""), category=cat,
                          full_jd=_text(jd)[:16000], deadline=_mmdd(j.get("application_deadline"))))
     return out
+
+
+def toss_fetch_jd(no: str, referer: str | None = None) -> tuple[str, str]:
+    """("", 본문 글) — refetch_bodies 가 부른다. no 는 우리 pid('toss:group:7102100003')여도 된다."""
+    d = _get_json(f"https://api-public.toss.im/api/v3/ipd-eggnog/career/jobs/{no.rsplit(':', 1)[-1]}")
+    return "", _text(_toss_meta(d.get("success") or {}, "Job Description"))[:16000]
 
 
 # ── LINE / LY ───────────────────────────────────────────────────────────

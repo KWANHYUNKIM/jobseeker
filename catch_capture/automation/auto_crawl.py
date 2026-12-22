@@ -359,6 +359,21 @@ def refresh_vectors() -> None:
         log(f"[vectors] {what} {'완료' if rc == 0 else f'건너뜀(rc={rc})'} ({time.time() - t0:.0f}s)")
 
 
+ADDR_LEARN = 40  # 회차마다 주소 신뢰도 모델의 라벨을 늘릴 정답 회사 수
+
+
+def refresh_addresses() -> None:
+    """채용 지도 주소 보강(backend geo.addr_llm) — 근무지 칸이 있는 회사로 신뢰도 모델을 더 학습(--learn)한 뒤,
+    아직 상세 주소 없는 회사를 RAG(같은 회사 공고)·장소 검색으로 찾는다. 근무지 칸 자체는 통합 전
+    근무지 보수(crawl_all.fix_locations)가 받는다. 통합(DB 적재) 뒤에 돈다 — 새 공고의 근무지 칸이 DB 에 있어야 정답이 늘고,
+    그것으로 채워진 회사는 보강 대상에서 빠진다. Ollama·DB 가 꺼져 있으면 건너뛴다(refresh_vectors 와 같은 이유).
+    """
+    t0 = time.time()
+    rc = subprocess.call([_python_executable(), "-m", "app.features.geo.addr_llm", "--learn", str(ADDR_LEARN)],
+                         cwd=str(ROOT_DIR / "backend"))
+    log(f"[geo] 주소 보강·학습 {'완료' if rc == 0 else f'건너뜀(rc={rc})'} ({time.time() - t0:.0f}s)")
+
+
 def refresh_docs() -> None:
     """정적 문서(빌더 산출물·역설계·브리핑·도서·하드웨어) → viewer_doc. 바뀐 것만 쓴다."""
     t0 = time.time()
@@ -520,7 +535,7 @@ def run_cycle(keyword: str, count: int) -> bool:
     keyword 는 콤마로 여러 개를 줄 수 있다("개발자,백엔드,프론트엔드").
     여러 개면 키워드별로 크롤한 뒤 한 통합 폴더(all_통합_*)로 병합한다.
     """
-    from automation.crawl_all import fix_locations, run_extras, run_foreground
+    from automation.crawl_all import fix_locations, refill_bodies, run_extras, run_foreground
     _reload_pipeline()
     from pipeline.aggregate import aggregate
 
@@ -546,6 +561,7 @@ def run_cycle(keyword: str, count: int) -> bool:
 
     if multi:
         fix_locations()  # 통합 전에 — 고친 근무지가 이번 회차 DB 적재에 실린다
+        refill_bodies()
         log(f"[aggregate] {len(kws)}개 키워드 통합 → all_{label}_*")
         aggregate(kws[0], keywords=kws, label=label)
 
@@ -564,6 +580,8 @@ def run_cycle(keyword: str, count: int) -> bool:
         refresh_data(label)
     else:
         log("[crawl] 새 데이터 없음 → 갱신 스킵")
+    # 새 공고가 없어도 돈다 — 학습 라벨은 회차마다 늘고, 못 찾은 회사는 새 공고가 생길 때만 다시 묻는다.
+    refresh_addresses()
 
     # 공고가 DB·뷰어에 다 들어간 다음에 키워드 무관 단계를 돈다(느린 블로그 번역이 공고를 막지 않게).
     extra_fail = run_extras()

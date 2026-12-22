@@ -38,7 +38,8 @@ LOCK_PATH = VAR_DIR / "alba" / "alba.lock"
 #    보드가 붙인 직종(프로그래머·웹디자인…)을 보조 신호로 쓴다(2026-11-21)
 # 4: 맨 '디자이너'는 모호한 쪽(WEAK)으로 — 당근에서는 거의 헤어 디자이너였다. 헤어·미용·수선은 막는다.
 #    판이 바뀌면 이미 실은 공고 중 제목이 이제 막히는 것은 지운다(run_source)(2026-11-21)
-RULES_VERSION = 4
+# 5: 출처 공통 디지털 마케팅·AI·문서·콘텐츠와 온라인 운영
+RULES_VERSION = 5
 TIMEOUT = 25
 HISTORY_MAX = 20
 CONTENT_PEEK = 1500        # 분류에 쓰는 본문 앞부분(저장하지 않는다)
@@ -57,6 +58,11 @@ CATEGORIES = [
     "홈페이지·쇼핑몰 운영",
     "데이터·사무자동화",
     "PC·기기 지원",
+    "디지털 마케팅",
+    "AI 제작·평가",
+    "문서·자료 조사",
+    "콘텐츠·번역",
+    "온라인 운영",
 ]
 
 _E = r"(?<![a-z])"        # 영어 낱말 경계(한글 옆에 붙어 있어도 된다)
@@ -160,8 +166,35 @@ SHOOT_ONLY = re.compile(r"촬영(?!.*편집)")
 WEAK = re.compile(
     rf"컴퓨터|{_E}(?:it|ai|pc|sns){_Z}|엑셀|유튜브|데이터|자동화|웹(?!소설|툰)|앱|코딩|홈\s*페이지|디자인|디자이너")
 
+AI_WORK = re.compile(
+    r"(?:생성형\s*ai|ai|챗\s*gpt|chatgpt|미드저니|클로드|llm|인공지능).{0,12}"
+    r"(?:답변\s*평가|응답\s*검수|출력\s*검수|학습\s*데이터\s*(?:가공|검수|라벨링)|"
+    r"(?:이미지|영상|콘텐츠|컨텐츠|숏폼)\s*(?:생성|제작|편집)|프롬프트\s*(?:작성|검수)|모델\s*평가)|"
+    r"(?:프롬프트|챗봇\s*답변)\s*(?:작성|검수|평가)")
+DOCUMENTS = re.compile(
+    r"(?:인터넷|온라인|웹|리서치)\s*(?:자료\s*)?(?:조사|검색|리서치|정보\s*수집)|"
+    r"(?:ppt|파워포인트|발표\s*자료|제안서)\s*(?:디자인|수정|편집)|"
+    r"(?:pdf|워드|전자\s*문서|한글\s*문서)\s*(?:작성|검수|변환|편집|정리)|전자화\s*작업")
+CONTENT_WORK = re.compile(
+    r"(?:온라인|웹|블로그|뉴스레터|콘텐츠|컨텐츠|전자책|웹소설|웹툰|영상|게임|유튜브|자막|앱).{0,10}"
+    r"(?:원고\s*작성|글\s*작성|교정|교열|번역|현지화|자막\s*(?:제작|입력|편집))|"
+    r"(?:원고|전자책)\s*(?:작성|교정|교열|편집)|(?:자막|번역문)\s*(?:검수|번역|제작|싱크)")
+ONLINE_OPS = re.compile(
+    r"(?:온라인\s*커뮤니티|커뮤니티|네이버\s*카페|디스코드|온라인\s*게시판|게시물|게시글|온라인\s*서비스)"
+    r".{0,10}(?:운영|관리|모니터링|검수)|(?:사이트|플랫폼)\s*모니터링")
+RISK = re.compile(
+    r"(?:계정|통장|계좌|아이디|유심|명의|체크카드)\s*(?:대여|임대|양도|매입|빌려)|"
+    r"(?:선입금|보증금|가입비|교육비|예치금)\s*(?:필수|입금|납부|요구|송금|선납|[1-9]\d*\s*만\s*원)|"
+    r"(?:선입금|보증금|가입비|선결제|예치금)(?!\s*(?:없|면제|불필요|무관|x))|"
+    r"대리\s*구매|구매\s*대행\s*부업|리뷰\s*조작|단순\s*홍보|좋아요\s*알바|"
+    r"댓글\s*부업|재택\s*고수익|고수익\s*부업|체험단\s*모집|(?:계좌|카드)\s*비밀번호\s*제출")
+
 _RULES = [
     ("코딩·IT 강사", lambda t: bool(TEACH_TOPIC.search(t) and TEACH_ACT.search(t))),
+    ("AI 제작·평가", AI_WORK.search),
+    ("콘텐츠·번역", CONTENT_WORK.search),
+    ("문서·자료 조사", DOCUMENTS.search),
+    ("온라인 운영", ONLINE_OPS.search),
     ("웹·앱 제작", lambda t: bool(WEBAPP.search(t)) and not re.search(r"상세\s*페이지", t)),
     ("개발·프로그래밍", lambda t: bool(DEV.search(t))),
     ("디자인·영상", lambda t: bool(DESIGN.search(t))),
@@ -199,8 +232,10 @@ def _rules(t: str, skip: tuple[str, ...] = ()) -> str | None:
 
 
 def _vetoed(t: str) -> bool:
-    if HARD_NON_IT.search(t):
+    if HARD_NON_IT.search(t) or RISK.search(t):
         return True
+    if _marketing(t):
+        return False
     return bool((NON_IT.search(t) or SHOOT_ONLY.search(t)) and not STRONG.search(t))
 
 
@@ -211,6 +246,66 @@ def _board(parts) -> str | None:
     return next((cat for name, cat in BOARD_PARTS.items() if cat and name in parts), None)
 
 
+# 마케팅 직종에는 전화 영업과 부업 광고도 섞인다. 업직종만으로
+# 채택하지 않고, 제목에 채널과 실제 작업이 함께 드러날 때만 태그를 붙인다.
+_MARKETING_SKIP = re.compile(
+    r"부업|투잡|고수익|바이럴|체험단|리뷰어|리뷰\s*알바|댓글|좋아요|팔로워|구매대행|"
+    r"계정\s*(?:대여|판매)|영업|상담|텔레마케팅|콜센터|아웃바운드|인바운드|전단|"
+    r"포장|물류|단순\s*홍보|교육생|수강생|강사|출연|모델\s*모집|(?<![a-z])tm(?![a-z])")
+_CHANNEL = r"(?:sns|인스타(?:그램)?|유튜브|틱톡|페이스북|블로그|카카오톡?\s*채널)"
+_MARKETING = {
+    "SNS·채널 운영": re.compile(
+        _CHANNEL + r".{0,15}(?:운영|관리|에디터|마케터|마케팅|업로드|포스팅)|"
+        r"(?:운영|관리)\s*(?:할|하는)?\s*" + _CHANNEL),
+    "콘텐츠·숏폼 제작": re.compile(
+        rf"(?:{_CHANNEL}|숏폼|쇼츠|숏츠|릴스|광고\s*소재|광고\s*[콘컨]텐츠|[콘컨]텐츠\s*마케팅)"
+        r".{0,22}(?:기획|제작|편집|디자인|디자이너|작성|에디터)|"
+        r"(?:콘텐츠|컨텐츠)\s*마케터|(?:콘텐츠|컨텐츠)\s*(?:제작|기획).{0,12}" + _CHANNEL),
+    "쇼핑몰 상품·상세페이지": re.compile(
+        r"(?:스마트\s*스토어|쇼핑몰|오픈\s*마켓|쿠팡|카페24|이커머스).{0,20}(?:상품\s*(?:등록|관리|수정)|온라인\s*기획전|프로모션|배너\s*제작)|"
+        r"상세\s*페이지\s*(?:디자인|기획|제작|편집|수정|등록)"),
+    "온라인 광고·성과 분석": re.compile(
+        r"퍼포먼스\s*마케(?:터|팅)|(?:검색|온라인|디지털|웹|메타|네이버|구글|sns|키워드)\s*광고"
+        r".{0,10}(?:운영|집행|분석|관리|세팅|기획|최적화)|(?:ga4|roas|광고\s*성과|마케팅\s*데이터).{0,8}(?:분석|리포트|관리)"),
+    "검색·CRM 마케팅": re.compile(
+        r"검색\s*엔진\s*최적화|(?<![a-z])(?:seo|crm)(?![a-z])\s*(?:마케팅|마케터|운영|분석|최적화|콘텐츠|캠페인)|"
+        r"(?:이메일|뉴스레터|앱\s*푸시)\s*(?:마케팅|기획|제작|발송|운영)"),
+}
+
+
+def _marketing(t: str) -> list[str]:
+    if _MARKETING_SKIP.search(t):
+        return []
+    return [label for label, pattern in _MARKETING.items() if pattern.search(t)]
+
+
+def marketing_tags(title: str) -> list[str]:
+    t = norm(title)
+    return [] if HARD_NON_IT.search(t) or RISK.search(t) else _marketing(t)
+
+
+def work_conditions(post: dict) -> list[str]:
+    """공고 요약에 쓰인 조건만 표시한다. '재택X', '주말 휴무'는 반대 의미다."""
+    title = norm(post.get("title") or "")
+    text = title + " " + norm(post.get("hours") or "")
+    out = []
+    no = r"\s*(?:근무|업무|지원)?\s*(?:는|은|가)?\s*(?:불가|아님|제외|안\s*됨|금지|없음|미지원|x|❌)"
+    remote = r"(?:재택|원격\s*근무|풀\s*리모트|리모트\s*근무)"
+    if re.search(remote, title) and not re.search(remote + no + r"|재택\s*(?:방문|상담)|출근\s*필수", title):
+        out.append("재택근무")
+    if re.search(r"초보(?:자|도)?\s*(?:가능|환영|ok|무관)|초보자도\s*가능|무경험자\s*가능", title) and not re.search(
+            r"초보(?:자)?" + no, title):
+        out.append("초보 가능")
+    if re.search(r"경력\s*(?:무관|상관\s*없|불문)|경력\s*없어도\s*가능", title) and not re.search(
+            r"경력\s*(?:필수|무관\s*(?:아님|x))", title):
+        out.append("경력 무관")
+    weekend = r"(?:주말|토요일|일요일|토\s*일(?=\s|$)|(?:^|\s)토(?=\s|$))"
+    if re.search(weekend, text) and not re.search(
+            weekend + r"\s*(?:(?:및\s*)?공휴일|근무)?\s*(?:휴무|제외|휴일|없음|불가|x|오디션)|평일\s*만", text):
+        out.append("주말 근무")
+    return out
+
+
 def classify(title: str, content: str = "", parts=()) -> str | None:
     """우리 분류 하나, 컴퓨터 일이 아니면 None. 본문은 제목이 모호할 때만 보고 저장하지 않는다.
 
@@ -219,7 +314,7 @@ def classify(title: str, content: str = "", parts=()) -> str | None:
     t = norm(title)
     if _vetoed(t):
         return None
-    cat = _rules(t) or _board(parts)
+    cat = _rules(t) or ("디지털 마케팅" if _marketing(t) else _board(parts))
     if cat or not content or not WEAK.search(t):
         return cat
     # 본문에서는 '강사' 판정을 하지 않는다 — '교육'·'선생님'은 어느 공고 본문에나 있다.
@@ -231,7 +326,7 @@ def is_candidate(title: str, parts=()) -> bool:
     t = norm(title)
     if _vetoed(t):
         return False
-    return bool(_rules(t) or _board(parts) or WEAK.search(t))
+    return bool(_rules(t) or _marketing(t) or _board(parts) or WEAK.search(t))
 
 
 # ── 지역·급여 ─────────────────────────────────────────────────────────
@@ -458,7 +553,7 @@ def apply_check(p: dict, d: dict | None, gone: str | None, now: str) -> str:
                 p[k] = d[k]
         if d.get("title"):
             cat = classify(p["title"], d.get("content") or "", d.get("parts") or ())
-            if cat is None and "content" in d:
+            if cat is None and ("content" in d or RISK.search(norm(p["title"]))):
                 return "drop"                # 본문까지 받아 다시 봤는데 이제 컴퓨터 일이 아니다(규칙이 좁아졌거나 제목이 바뀌었다)
             p["category"] = cat or p.get("category")
     if reason:
@@ -489,7 +584,7 @@ def dup_key(p: dict) -> str:
     return "|".join((t, p.get("sido") or "", (p.get("sigungu") or "").split(" ")[0]))
 
 
-SOURCE_ORDER = ("daangn", "albacheonguk", "albamon", "saramin", "jobkorea")
+SOURCE_ORDER = ("daangn", "albacheonguk", "albamon", "saramin", "jobkorea", "work24")
 
 
 def mark_dups(posts: list[dict]) -> int:
@@ -527,8 +622,35 @@ def load_json(path: Path, default):
 def write_json(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    tmp.replace(path)
+    raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    tmp.write_bytes(raw)
+    for delay in (0, 0.2, 0.6):
+        if delay:
+            time.sleep(delay)
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in (5, 32) or not path.is_file():
+                raise
+    # Windows에서 뷰어가 교체만 막은 경우. alba.lock을 가진 쓰기 작업에서만 호출한다.
+    # 먼저 파일을 잘라내지 않고, 쓰기 실패 시 원본과 재시도용 임시 파일을 유지한다.
+    with path.open("r+b") as target:
+        previous = target.read()
+        try:
+            target.seek(0)
+            target.write(raw)
+            target.truncate()
+            target.flush()
+            target.seek(0)
+            if target.read() != raw:
+                raise OSError("알바 파일 저장 검증 실패")
+        except OSError:
+            target.seek(0)
+            target.write(previous)
+            target.truncate()
+            raise
+    tmp.unlink(missing_ok=True)
 
 
 def try_lock(fh) -> bool:

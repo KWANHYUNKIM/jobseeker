@@ -52,7 +52,7 @@ class Loop:
     note: str = ""
     owns: list[str] = field(default_factory=list)      # 이 레인이 고치고 커밋하는 경로(ROOT 기준) — 밖은 안 건드린다
     backlog: str | None = None   # 남은 일감을 세는 함수 이름(BACKLOG) — 대시보드에 뜬다
-    after: list | None = None  # 회차가 ok 로 끝나면 러너가 catch_capture venv python 으로 돌리는 인자(예: -m store.ingest.docs). 목록의 목록이면 차례로
+    after: list | dict | None = None  # 회차가 ok 로 끝나면 러너가 catch_capture venv python 으로 돌리는 인자(예: -m store.ingest.docs). 목록의 목록이면 차례로
 
 
 def _engine_prompt(dir_: str, what: str, extra: str = "") -> str:
@@ -144,6 +144,14 @@ REGISTRY: list[Loop] = [
          "auto_crawl.refresh_vectors → store.vectors.embed → store.vectors.similar --dump → store.vectors.quality --record",
          ["jd-viewer/public/similar_jobs.json", "catch_capture/var/recsys/history.jsonl"],
          note="Ollama 가 꺼져 있으면 임베딩만 건너뛴다. 품질 추이는 8773 추천 품질 콘솔."),
+    Loop("cycle-geo", "채용 지도 근무지 — 원본 칸·RAG·신뢰도 학습", "cycle", "mac", "회차마다", 6,
+         "crawl_all.fix_locations → pipeline.backfill_location(통합 전) · auto_crawl.refresh_addresses → "
+         "backend: python -m app.features.geo.addr_llm --learn 40(통합 뒤)",
+         ["backend/var/geo_addr/model.json", "catch_capture/var/screenshots/workplace_cache.json"],
+         check="cd backend && python -m pytest -q tests/features/geo",
+         note="원본 근무지 칸(사람인 view-ajax·잡코리아·원티드 JSON-LD)은 사이트당 300건씩 모집중 먼저 → job.work_address(039). "
+              "그래도 빈 회사는 같은 회사 공고 RAG(bge-m3 + qwen3)·장소 검색. 근무지 칸을 정답으로 회차마다 40곳 라벨을 "
+              "늘려 로지스틱 회귀를 다시 학습, 검증 정밀도 90% 문턱을 넘을 때만 쓴다. Ollama 가 꺼져 있으면 건너뛴다."),
     Loop("cycle-docs", "문서 → DB(/api/docs)", "cycle", "mac", "회차 끝 + git 동기화 때", 6,
          "auto_crawl.refresh_docs → store.ingest.docs", [],
          note="역설계·브리핑·도서·하드웨어·빌더 산출물. 바뀐 것만 쓴다."),
@@ -207,30 +215,6 @@ REGISTRY: list[Loop] = [
              "분석은 직접 쓰며, 풀이는 solutions/<id>/ + examples.json 으로 예제를 통과시킨다. `python algo-engine/build.py <key>` → "
              "`python algo-engine/validate.py --only <key>` PASS → 전 주제 validate·tsc·eslint 새 오류 없음 → 뷰어가 떠 있으면 Playwright 로 "
              "1512×812·390×844 화면을 직접 본다. 끝나면 QUEUE.md [x]·LOG.md 한 줄. 커밋·푸시하지 않는다. 무엇을 했는지 한두 줄로 보고한다.")),
-    # 직무 역설계 — 공고 한 줄 한 줄이 왜 필요하고 실제로 무슨 일인지. 회사 발표 영상은 강의 노트의 fetch.py 로 자막을 읽는다.
-    Loop("role-engine", "직무 역설계(공고 풀이)", "claude-loop", "any", "일꾼 3개 · 1분 쉬고 바로(repeat)", 72,
-         "python -m automation.loops repeat role-engine --every 1m --workers 3",
-         ["engine/roles/state/LOG.md", "jd-viewer/public/roles/index.json"],
-         check="python engine/roles/validate.py --gaps",
-         owns=["jd-viewer/public/roles/", "engine/roles/state/"],
-         # 회차 뒤: 줄이 전부 기존 풀이에 있는 새 공고를 Claude 없이 이어 붙이고(relink) → DB 로 옮긴다.
-         after=[["../engine/roles/validate.py", "--relink"], ["-m", "store.ingest.docs"]], backlog="roles",
-         prompt=(
-             "직무 역설계 한 사이클: engine/roles/PROMPT.md 절차를 그대로 따른다(본보기 jd-viewer/public/roles/items/"
-             "tossbank-finance-data-system.json 을 먼저 읽는다). 대상은 `python engine/roles/validate.py --claim` 이 집어 주는 공고 하나(일꾼 여럿이 같이 돈다 — --gaps 맨 위를 직접 고르지 않는다). "
-             "--claim 출력에 '★ 갱신 모드'가 있으면 새로 조사하지 않는다 — 적힌 기존 풀이 파일의 jobs 에 공고 키를 더하고 '+' 로 적힌 새 줄만 "
-             "조사해 lines 에 덧붙인다(PROMPT '갱신 모드'). 커밋 메시지는 feat(roles): <회사> <직무> 새 공고 줄 추가. "
-             "공고의 주요업무·자격요건·우대사항 모든 줄에 short·why·actually·how_far 를 쓴다 — 읽는 사람은 그 공고를 보는 개발자다. "
-             "공부 자료(resources — 존재를 확인한 책·강의·문서만)·줄마다 study·준비 로드맵(study_path)까지 채운다(PROMPT 4-1). "
-             "연봉(초봉·평균 — 기준과 출처를 줄마다)·복지(회사 공식)·회사 위치(도로명 주소)도 찾아 넣는다(PROMPT 4-2). "
-             "회사가 직접 말한 근거(기술 블로그·컨퍼런스 발표 — 영상은 `python lecture-engine/fetch.py <id>` 로 자막을 받아 전부 "
-             "읽는다)를 먼저 찾고, 공개되지 않은 부분은 다른 곳의 공개 문서로 '보통 이런 것'을 보인다. 문장마다 [n] 출처, "
-             "근거 없는 판단은 {추론}. 지어낸 1인칭 생각·원문 전재 금지. 코드 예시는 직접 돌려 출력을 확인한다. "
-             "`python engine/roles/validate.py --only <내 id>` 가 통과하면 state/LOG.md 에 한 줄 쓰고 feat(roles) 로 커밋한다 — git add 는 "
-             "내 파일 jd-viewer/public/roles/items/<id>.json · jd-viewer/public/roles/index.json · engine/roles/state/LOG.md 만(다른 일꾼이 쓰는 "
-             "파일을 섞지 않는다, git add -A 금지). git 이 index.lock 으로 막히면 몇 초 뒤 다시 한다. 커밋 뒤 "
-             "`python engine/roles/validate.py --release <공고 키>` 로 집기를 푼다. DB 옮기기(store.ingest.docs)는 회차가 끝나면 러너가 한다 — 직접 돌리지 않는다. "
-             "받은 영상 재료(catch_capture/var/lectures/<id>)는 다 읽은 뒤 지운다. 푸시하지 않는다. 무엇을 했는지 한두 줄로 보고한다.")),
     Loop("study-engine", "기술 백과사전", "claude-loop", "any", "자율(화면에서는 빠져 있다)", 24 * 30,
          "/loop <prompt>", ["study-engine/state", "jd-viewer/public/study"],
          check="python study-engine/validate.py", prompt=_engine_prompt("study-engine", "기술 백과사전 엔진"),
@@ -430,6 +414,54 @@ REGISTRY.append(
     Loop("careers-api", "뷰어 API 8771(윈도우)", "task", "windows", "상주(로그온 때)", 0,
          "jobseeker-viewer-api → backend: python -m app.main",
          note="취업후기(/careers)를 이 PC 에서 보려고 띄운다. CAREERS_KEY 는 install-windows-tasks.ps1 -CareersKey 로 준다."))
+
+REGISTRY.append(
+    Loop("dokchi", "독취사 합격·지원 스펙 수집", "task", "windows", "4시간마다(회차당 15건, 새 글 + 옛 쪽)", 12,
+         "jobseeker-dokchi → catch_capture: python -m careers.dokchi loop",
+         outputs=["catch_capture/var/careers/dokchi_specs.jsonl"],
+         check="cd catch_capture && python -m pytest -q tests/test_dokchi.py",
+         note="사용자 계정으로 로그인한 전용 크롬(var/careers/dokchi-chrome, 9334)으로 읽기만. 칸 값만(원문·닉네임·학교 이름 없음), "
+              "합/불 투표는 집계 숫자만(dokchi_polls.jsonl). 데이터랩(무단 재가공 금지)은 읽지 않는다. 로그인 풀리면 "
+              "python -m careers.dokchi login. 작업 등록은 catch_capture/careers/install-dokchi-task.ps1."))
+REGISTRY.append(
+    Loop("ai-check-learn", "AI 검사 줄 종류 학습 8777", "task", "windows", "30분마다 한 회차(상주)", 3,
+         "jobseeker-aicheck-learn → backend: python -m ai_check_learn.main loop 30  (+ jobseeker-aicheck-console: main serve)",
+         outputs=["backend/var/ai_check_learn/index.html"],
+         check="cd backend && python -m pytest -q tests/test_ai_check_learn.py",
+         note="공고 줄을 확인 가능 요건·면접에서 확인·요건 아님으로 나누는 분류기를 로컬 qwen3:14b 라벨로 회차마다 다시 학습, "
+              "회사 묶음 시험에서 나을 때만 교체. 사람 판정은 var/ai_check_learn/human.jsonl. 서류 통과율 보정(passrate)은 "
+              "동의 회원의 지원 결과 200건 전까지 잠김. 작업 등록은 backend/ai_check_learn/install-windows-tasks.ps1."))
+REGISTRY.append(
+    Loop("verdict-learn", "서류 판정 자율 학습(AI 채점자)", "claude-loop", "any", "30분마다(repeat — 윈도우 작업)", 3,
+         "jobseeker-verdict-learn → python automation/loops.py repeat verdict-learn --every 30m",
+         outputs=["backend/var/ai_check_learn/verdict_rounds.jsonl"],
+         check="cd backend && python -m ai_check_learn.verdict_learn status",
+         # 채점 뒤: 러너가 backend venv 로 학습(시험 쌍에서 나을 때만 채택)하고 다음 회차 쌍을 뽑는다.
+         after={"cwd": "backend", "args": ["-m", "ai_check_learn.verdict_learn", "cycle"]},
+         note="판정을 만드는 쪽(규칙·로컬 qwen3)과 다른 모델이 회사를 웹으로 조사해 이력서×공고 쌍에 high/mid/low 를 단다. "
+              "모델은 아직 회원 화면에 쓰지 않는다(그림자). 작업 등록은 backend/ai_check_learn/install-windows-tasks.ps1.",
+         prompt=(
+             "서류 판정 채점 한 회차. 너는 독립된 시니어 기술 채용 담당자다. backend/var/ai_check_learn/verdict_todo.jsonl 의 줄마다 "
+             "{key, resume, job} 이 있다. 줄마다 이 이력서가 이 회사의 이 공고 서류 전형을 통과할지 정한다. "
+             "① 공고 본문의 필수 조건(연차·필수 기술/도메인·학력·신입 가능·자격·언어)과 우대, 제목의 직급을 읽는다(연차는 본문 기준). "
+             "② 회사를 웹으로 2~4번 조사한다(채용 페이지·기술 블로그·규모·하는 일). 검색어에 이력서 내용·개인 정보를 넣지 않는다. "
+             "③ 그 회사 채용팀처럼 고른다: high 통과 가능성 높음 · mid 경계 · low 탈락 가능성 높음(필수 조건 미달·직무 불일치는 대개 low, "
+             "mid 는 정말 갈릴 때만). 교육과정(수강생 모집)이면 low 로 두고 이유에 적는다. "
+             "결과는 backend/var/ai_check_learn/verdict_ai.jsonl 끝에 줄마다 한 줄씩 덧붙인다(있던 줄은 고치거나 지우지 않는다): "
+             "{\"key\": 그대로, \"band\": \"high\"|\"mid\"|\"low\", \"confidence\": 0~1, \"reasons\": [한국어 2~4개], "
+             "\"company_notes\": 한두 문장, \"sources\": [실제로 쓴 URL], \"judge\": 모델 이름}. "
+             "우리 판정을 보지 않는다 — verdict_gold.csv·verdict_pool.jsonl·verdict_model.json·verdict_rounds.jsonl·compose_runs 는 열지 않는다. "
+             "코드를 고치지 않고 커밋하지 않는다. 학습은 회차가 끝나면 러너가 돌린다. 몇 쌍을 어떻게 판정했는지 한두 줄로 보고한다.")))
+REGISTRY.append(
+    Loop("review-worker", "이력서 문장 AI 점검 워커", "task", "windows", "상주(대기열에서 한 건씩)", 0,
+         "jobseeker-review-worker → backend: python -m app.features.resume_review.worker",
+         note="app_review_job 대기열. 로그 backend/var/ai_workers/review-worker.log. 작업 등록은 "
+              "backend/ai_check_learn/install-windows-tasks.ps1."))
+REGISTRY.append(
+    Loop("gap-ideas", "공고 줄 길잡이·프로젝트 AI 초안 워커", "task", "windows", "상주(대기열에서 한 건씩)", 0,
+         "jobseeker-gap-ideas → backend: python -m app.features.resume_gap.ideas",
+         note="app_gap_idea 대기열(prompt_ver i… 프로젝트 초안, lg… 줄 길잡이). 로그 backend/var/ai_workers/gap-ideas.log. "
+              "2026-12-10 부터 손으로 띄운 프로세스가 죽어 대기열이 멈췄던 일로 작업으로 옮겼다."))
 
 BY_KEY = {l.key: l for l in REGISTRY}
 

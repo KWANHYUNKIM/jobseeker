@@ -27,6 +27,7 @@ from crawlers.alba.common import Gone, Robots, Source, pay_obj, split_region, st
 
 BASE = "https://www.albamon.com"
 PARTS = ("9000", "B010", "B020", "B040", "B050", "C030", "6082")
+MARKETING_PARTS = ("마케팅·광고·홍보", "바이럴·SNS마케팅", "온라인마케팅", "디지털마케팅")
 PAGE_SIZE = 50
 MAX_PAGES = 150
 
@@ -87,7 +88,7 @@ def _kst(s: str | None) -> str | None:
     return s.strip().replace(" ", "T") + ("+09:00" if re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d", s.replace(" ", "T")) else "")
 
 
-def parse_detail(html: str, today: str) -> dict | None:
+def parse_detail(html: str, today: str, codes: dict[str, str] | None = None) -> dict | None:
     """상세 viewData → 요약 칸 + 판정용. 없는 공고면 Gone, 모양을 못 읽으면 None."""
     d = next_data(html)
     if not d:
@@ -98,6 +99,15 @@ def parse_detail(html: str, today: str) -> dict | None:
     v = (pp.get("data") or {}).get("viewData")
     if not v:
         return None
+    # 여러 업직종에 동시에 올라온 공고에서 알바몬이 내려준 코드만 다음 회차에 사용한다.
+    if codes is not None and not v.get("crawlingBlock"):
+        for part in v.get("part") or []:
+            if not isinstance(part, dict):
+                continue
+            label = str(part.get("description") or "").replace(" ", "")
+            code = str(part.get("value") or "")
+            if label in MARKETING_PARTS and re.fullmatch(r"[A-Z0-9]{4}", code):
+                codes[label] = code
     st = (v.get("postStatus") or {}).get("key") or ""
     deadline = None if v.get("allTime") else ((v.get("deadlineDate") or "")[:10] or None)
     reason = None
@@ -134,6 +144,7 @@ class Albamon(Source):
     def __init__(self):
         super().__init__()
         self._robots: Robots | None = None
+        self.marketing_codes: dict[str, str] = {}
 
     def _get(self, url: str) -> tuple[int, str, str]:
         if self._robots is None:
@@ -146,8 +157,9 @@ class Albamon(Source):
         out: dict[str, dict] = {}
         total = 0
         self.complete = False
+        parts = dict.fromkeys((*PARTS, *self.marketing_codes.values()))
         for page in range(1, MAX_PAGES + 1):
-            q = urllib.parse.urlencode({"parts": ",".join(PARTS), "sortType": "POSTED_DATE",
+            q = urllib.parse.urlencode({"parts": ",".join(parts), "sortType": "POSTED_DATE",
                                         "size": PAGE_SIZE, "page": page}, safe=",")
             rows, total = parse_list(self._get(f"{BASE}/jobs/part?{q}")[2])
             out.update(rows)
@@ -163,7 +175,7 @@ class Albamon(Source):
             if ex.code in (404, 410):
                 raise Gone(f"원본 삭제(HTTP {ex.code})") from None
             raise
-        d = parse_detail(html, _today())
+        d = parse_detail(html, _today(), self.marketing_codes)
         if d is None:
             return None
         for k in ("sido", "sigungu"):                    # 목록의 근무지(시/군/구) — 상세에는 번지까지 붙어 있다

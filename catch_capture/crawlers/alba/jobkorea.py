@@ -24,7 +24,8 @@ SEARCH = "https://www.jobkorea.co.kr/Search/"
 VIEW_URL = "https://www.jobkorea.co.kr/Recruit/GI_Read/{}"
 # 분류 규칙의 큰 갈래마다 한두 낱말. 검색어가 많을수록 요청이 는다 — 낱말당 최신 MAX_PAGES 쪽.
 KEYWORDS = ("개발", "프로그래머", "웹디자인", "디자인", "영상편집", "포토샵", "홈페이지", "코딩", "엑셀",
-            "데이터", "컴퓨터", "CAD", "3D", "쇼핑몰", "QA")
+            "데이터", "컴퓨터", "CAD", "3D", "쇼핑몰", "QA",
+            "SNS", "마케팅", "숏폼", "콘텐츠", "라벨링", "생성형 AI", "문서작성", "번역", "커뮤니티 운영")
 MAX_PAGES = 3
 # payTypeCode → (단위, 만원 단위인가). 0 은 협의.
 PAY_TYPE = {"5": ("시급", False), "4": ("일급", False), "3": ("주급", False), "2": ("월급", True), "1": ("연봉", True)}

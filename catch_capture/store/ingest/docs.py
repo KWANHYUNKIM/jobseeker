@@ -31,7 +31,7 @@ KIND = "file"
 
 # 한 파일씩 옮기는 것.
 FILES = [
-    "trends.json", "job_calendar.json", "reposts.json", "career_map.json", "mindmap_tree.json",
+    "trends.json", "job_calendar.json", "reposts.json", "career_map.json", "career_matrix.json",
     "mindmap.md", "learning_resources.json", "blog_guides.json", "inflearn_courses.json",
     "tech_relations.json", "role_insights.json", "company_tech_radar.json", "engagement.json",
     "alba.json", "contests.json",

@@ -97,15 +97,18 @@ def command(prompt: str) -> list[str]:
 
 def _after(args: list, root) -> str:
     """회차 뒤처리(DB 옮기기 등) — 무인 세션에 venv 실행 권한을 주지 않고 러너가 직접 돌린다.
-    args 가 목록의 목록이면 차례로 돈다(직무 역설계: relink → DB 옮기기)."""
-    if args and isinstance(args[0], list):
+    args 가 목록의 목록이면 차례로 돈다(직무 역설계: relink → DB 옮기기). 기본 작업 폴더는 catch_capture —
+    {"cwd": "backend", "args": [...]} 꼴이면 그 폴더(ROOT 기준)에서 돈다."""
+    if isinstance(args, list) and args and isinstance(args[0], list):
         return " | ".join(_after(a, root) for a in args)
     cc = _Path(root) / "catch_capture"
+    cwd = _Path(root) / args["cwd"] if isinstance(args, dict) else cc
+    args = args["args"] if isinstance(args, dict) else args
     py = next((p for p in (cc / ".venv" / "Scripts" / "python.exe", cc / ".venv" / "bin" / "python") if p.exists()), None)
     if not py:
         return "건너뜀: catch_capture/.venv 없음"
     try:
-        p = subprocess.run([str(py), *args], cwd=str(cc), capture_output=True, text=True, encoding="utf-8",
+        p = subprocess.run([str(py), *args], cwd=str(cwd), capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=900, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         tail = (p.stdout or p.stderr or "").strip().splitlines()[-1:] or [""]
         return f"{'ok' if p.returncode == 0 else f'실패({p.returncode})'} {tail[0][:200]}"

@@ -29,7 +29,6 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))  # catch_capture 루트를 import 경로에 추가
 
 import asyncio
-import io
 import json
 import os
 import re
@@ -43,14 +42,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, urljoin
 
-from crawlers.jobs_common import jitter
-
-try:
-    import pytesseract
-    from PIL import Image
-    OCR_AVAILABLE = True
-except ImportError:
-    OCR_AVAILABLE = False
+from crawlers.jobs_common import OCR_AVAILABLE, extract_img_urls, is_image_only, jitter, ocr_images
 
 SEEN_JOBS_FILE = Path(__file__).resolve().parent.parent / "seen_jobs.json"
 PID_FILE = Path(__file__).resolve().parent.parent / "crawl_dev.pid"
@@ -60,7 +52,6 @@ SEARCH_URL = "https://www.catch.co.kr/Search/SearchList?Keyword={kw}"
 JOB_LINK_SELECTOR = "table.table2.type3 a.tdlink.al"
 CATCH_IFRAME_URL = "https://www.catch.co.kr/controls/recruitDetail/{job_id}"
 JOB_ID_RE = re.compile(r"/RecruitInfoDetails/(\d+)")
-IMG_SRC_RE = re.compile(r'<img[^>]+src=["\']([^"\']+)["\']', re.IGNORECASE)
 
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -164,6 +155,12 @@ def _http_get(url: str, timeout: int = 30) -> bytes:
         return resp.read()
 
 
+def fetch_jd(job_id: str, referer: str | None = None) -> tuple[str, str]:
+    """(원문 HTML, 본문 글) — refetch_bodies 가 잡코리아·사람인의 fetch_jd 와 같은 모양으로 부른다."""
+    text, raw = fetch_iframe(job_id)
+    return raw, text
+
+
 def fetch_iframe(job_id: str) -> tuple[str, str]:
     """iframe 본문 텍스트, 원본 HTML 반환."""
     url = CATCH_IFRAME_URL.format(job_id=job_id)
@@ -171,29 +168,6 @@ def fetch_iframe(job_id: str) -> tuple[str, str]:
     parser = HTMLToText()
     parser.feed(raw)
     return parser.text(), raw
-
-
-def extract_img_urls(html: str) -> list[str]:
-    return [m.group(1) for m in IMG_SRC_RE.finditer(html)]
-
-
-def ocr_images(img_urls: list[str], lang: str = "kor+eng") -> str:
-    if not OCR_AVAILABLE or not img_urls:
-        return ""
-    chunks: list[str] = []
-    for src in img_urls:
-        try:
-            data = _http_get(src, timeout=60)
-            img = Image.open(io.BytesIO(data))
-            if img.mode not in ("L", "RGB"):
-                img = img.convert("RGB")
-            text = pytesseract.image_to_string(img, lang=lang)
-            text = text.strip()
-            if text:
-                chunks.append(text)
-        except Exception as e:
-            print(f"       (OCR 실패 {src[:60]}: {e})", flush=True)
-    return "\n\n".join(chunks)
 
 
 def extract_tech_stack(text: str) -> list[str]:
@@ -473,15 +447,13 @@ async def crawl(keyword: str, target: int, max_pages: int, use_ocr: bool) -> Non
                             block_detect.report("dev", reason, http_status=code, detail=str(e))
                         print(f"       ↳ JD fetch 실패: {e}", flush=True)
 
-                has_img = "<img " in raw_html
-                trimmed_len = len(re.sub(r"\s+", "", desc_text))
-                image_only = has_img and trimmed_len < 30
+                image_only = is_image_only(raw_html, desc_text)
 
                 ocr_text = ""
                 if image_only and use_ocr and OCR_AVAILABLE:
                     img_urls = extract_img_urls(raw_html)
                     print(f"       ↳ JD가 이미지({len(img_urls)}개), OCR 실행", flush=True)
-                    ocr_text = ocr_images(img_urls)
+                    ocr_text = ocr_images(img_urls, referer=extracted["url"])
 
                 jd_text = desc_text or ""
                 if ocr_text:

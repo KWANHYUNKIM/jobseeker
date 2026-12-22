@@ -3,7 +3,15 @@
 머리말을 말로 쓰는 공고("이런 업무를 해요", "You will:")가 통째로 비던 것을 고친 규칙을 지킨다.
 """
 from crawlers.crawl_jobkorea import _element_inner
-from crawlers.jobs_common import extract_img_urls, is_image_only, split_jd_sections
+from crawlers.jobs_common import build_jd_sections, extract_img_urls, is_image_only, pick_ocr, split_jd_sections
+
+
+def test_notices_are_not_requirements():
+    keep = "마감 일정을 잘 맞출 수 있는 분\n연봉 협상 경험이 있는 분"
+    lines = "※ 지원서 허위 사실 확인 시 취소\n수습기간 1개월\n1) 근무지 : 강남구\nSTEP 01\n연봉: 면접 후 결정"
+    for h, key in zip(("자격요건", "우대사항", "주요업무"), ("qualifications", "preferences", "main_tasks")):
+        assert build_jd_sections({h: lines + "\n" + keep}, None)[key] == keep
+        assert _split(h + "\n" + keep + "\n" + lines)[key] == keep
 
 
 def _split(text):
@@ -37,6 +45,36 @@ def test_body_lines_are_not_headers():
     # 글머리표·'항목 : 값' 줄은 '자격'·'우대' 낱말이 있어도 본문이다
     t = "우대사항\nㆍ자격증 : 정보처리기사\n- 관련 자격 보유자 우대\n"
     assert _split(t) == {"preferences": "ㆍ자격증 : 정보처리기사\n- 관련 자격 보유자 우대"}
+
+
+def test_inline_and_structured_requirements_use_the_same_sections():
+    q = "지원 자격\n- React, Node JS, golang, mariadb 경험이 있는 자\n우대 조건\n- 리눅스 서버의 경험이 있는 자"
+    parts = build_jd_sections({"자격조건": q}, q)
+    assert parts["qualifications"] == "- React, Node JS, golang, mariadb 경험이 있는 자"
+    assert parts["preferences"] == "- 리눅스 서버의 경험이 있는 자"
+    assert _split("자격조건: Java 개발 경험 [우대] Redis 운영 경험 [필수] Git") == {
+        "qualifications": "Java 개발 경험\nGit", "preferences": "Redis 운영 경험"}
+
+
+def test_preference_hint_is_not_a_heading_or_a_section_switch():
+    assert _split("필요 역량\nKafka 운영 경험자 우대\nJava 개발 경험\nExperience with AWS preferred\nPython 개발 경험") == {
+        "qualifications": "Java 개발 경험\nPython 개발 경험",
+        "preferences": "Kafka 운영 경험자 우대\nExperience with AWS preferred"}
+    assert build_jd_sections({"우대사항": "ㆍReact, Java 경험 필수\nㆍNexacro 활용 경험"}, None)["qualifications"] == "ㆍReact, Java 경험 필수"
+
+
+def test_whole_line_preferences_and_local_examples_survive_crawling():
+    t = ("자격요건\nJava 개발 경험(우대사항)\nSQL 운영 경험자 선호\nExperience with cloud services (AWS preferred)\n"
+         "Linux expertise highly appreciated\n신입\n합류 과정\n면접 2회")
+    assert _split(t) == {"qualifications": "Experience with cloud services (AWS preferred)\n신입",
+                         "preferences": "Java 개발 경험(우대사항)\nSQL 운영 경험자 선호\nLinux expertise highly appreciated"}
+
+
+def test_structured_field_skips_notices_not_hiring_skills():
+    parts = build_jd_sections({"자격요건": "모집인원: 5명\n경력 개발자 (2명)\n근무지: 판교\n채용 시스템 개발 경험\n"
+                                           "학력 무관 (석사 우대)\n접수방법\n채용 사이트 지원"}, None)
+    assert parts["qualifications"] == "채용 시스템 개발 경험"
+    assert parts["preferences"] == "석사 우대"
 
 
 def test_about_role_fills_main_tasks_only_when_missing():
@@ -94,3 +132,20 @@ def test_guide_notice_header_ends_section_cj_style():
     p = split_jd_sections(t)
     assert p["preferences"] == "- Airflow 경험"
     assert p["benefits"] == ""
+
+
+def test_hiring_steps_header_ends_preferences_nhn_kcp_style():
+    t = "자격 요건\n- Java 또는 Kotlin 기반 웹서비스 개발 경험\n우대 사항\n- OpenAPI 활용 경험\n영입 절차\nSTEP 01 서류전형\nSTEP 02 실무면접"
+    p = _split(t)
+    assert p["qualifications"] == "- Java 또는 Kotlin 기반 웹서비스 개발 경험"
+    assert p["preferences"] == "- OpenAPI 활용 경험"                    # 영입 절차에서 끊긴다
+
+
+def test_image_model_text_is_used_only_when_its_hangul_matches_tesseract():
+    tess = "자격 요건 Java 또는 01100 기반 웹서비스 개발 경험 Git SHH 관리 시스템을 활용한 we 경험"
+    good = "자격 요건\n- Java 또는 Kotlin 기반 웹서비스 개발 경험\n- Git 등 버전 관리 시스템을 활용한 협업 경험"
+    made_up = "주요 업무\n- 결제 플랫폼 아키텍처 총괄 및 신규 사업 기획 리드\n- 해외 지사 인력 채용 담당"
+    assert pick_ocr(good, tess) == good                                  # 한글이 겹친다 — 영어 낱말은 그림 모델을 믿는다
+    assert pick_ocr(made_up, tess) == tess                               # 그림에 없는 글 — tesseract 로 돌아간다
+    assert pick_ocr(None, tess) == tess                                  # 모델이 꺼져 있다
+    assert pick_ocr("Apply now", "Apply") == "Apply now"                 # 한글이 거의 없는 조각은 견줄 게 없다
