@@ -61,22 +61,27 @@ docker_diag() {
   ls -l /var/run/docker.sock "$HOME/.docker/run/docker.sock" 2>&1 || true
   pgrep -fl -i docker 2>&1 | cut -c1-160 | head -15 || true
   /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/Docker.app/Contents/Info.plist 2>&1 || true
+  # 디스크가 차면 com.docker.backend 가 영구히 멈춘다(docker/desktop-feedback#429) — 여유 공간도 남긴다
+  df -h / "$HOME" 2>&1 | tail -2 || true
 }
 wait_docker() { for _ in $(seq 1 90); do docker_ok 5 && return 0; sleep 2; done; return 1; }
 
 if ! docker_ok 10; then
   docker_diag
-  if pgrep -xq "Docker Desktop" || pgrep -fq com.docker.backend; then
-    warn "Docker Desktop 이 떠 있는데 10초 안에 답하지 않습니다 — 다시 켭니다"
+  # 러너는 화면 없는 launchd 에서 돈다 — open -a Docker 는 앱 호출 시간 초과(-1712)로 거절됐다(2026-12-22).
+  # Docker Desktop 4.39+ 의 공식 CLI 로 끄고 켠다. 멈춘 backend 는 --force 로만 내려간다.
+  if with_timeout 10 docker desktop version >/dev/null 2>&1; then
+    warn "Docker 데몬이 답하지 않습니다 — docker desktop stop --force 후 start"
+    with_timeout 60 docker desktop stop --force --timeout 30 2>&1 | tail -3 || true
+    with_timeout 240 docker desktop start --timeout 200 2>&1 | tail -3 || true
+  else
+    warn "Docker 데몬이 답하지 않습니다 — Docker Desktop 을 다시 켭니다"
     with_timeout 30 osascript -e 'quit app "Docker"' >/dev/null 2>&1 || true
-    sleep 5
     pkill -x "Docker Desktop" 2>/dev/null || true
     pkill -f com.docker.backend 2>/dev/null || true
     sleep 3
-  else
-    log "Docker 데몬이 꺼져 있어 Docker Desktop 을 기동합니다"
+    open -a Docker || { docker_diag; die "Docker Desktop 기동 실패"; }
   fi
-  open -a Docker || die "Docker Desktop 기동 실패"
   wait_docker || { docker_diag; die "Docker 데몬이 3분 안에 답하지 않습니다 — 서버에서 Docker Desktop 상태를 직접 확인하세요"; }
   log "Docker 데몬 응답 확인"
 fi
