@@ -73,14 +73,16 @@ if ! docker_ok 10; then
   if with_timeout 10 docker desktop version >/dev/null 2>&1; then
     warn "Docker 데몬이 답하지 않습니다 — docker desktop stop --force 후 start"
     with_timeout 60 docker desktop stop --force --timeout 30 2>&1 | tail -3 || true
-    with_timeout 240 docker desktop start --timeout 200 2>&1 | tail -3 || true
+    # RUNNER_TRACKING_ID 를 비운다 — 러너는 작업이 끝나면 이 표시가 붙은 프로세스를 전부 죽이는데, 그러면 방금
+    # 살린 Docker Desktop 까지 꺼진다(2026-12-22 취소된 배포가 'Terminate orphan process ... Docker Desktop').
+    with_timeout 240 env RUNNER_TRACKING_ID= docker desktop start --timeout 200 2>&1 | tail -3 || true
   else
     warn "Docker 데몬이 답하지 않습니다 — Docker Desktop 을 다시 켭니다"
     with_timeout 30 osascript -e 'quit app "Docker"' >/dev/null 2>&1 || true
     pkill -x "Docker Desktop" 2>/dev/null || true
     pkill -f com.docker.backend 2>/dev/null || true
     sleep 3
-    open -a Docker || { docker_diag; die "Docker Desktop 기동 실패"; }
+    env RUNNER_TRACKING_ID= open -a Docker || { docker_diag; die "Docker Desktop 기동 실패"; }
   fi
   wait_docker || { docker_diag; die "Docker 데몬이 3분 안에 답하지 않습니다 — 서버에서 Docker Desktop 상태를 직접 확인하세요"; }
   log "Docker 데몬 응답 확인"
@@ -133,7 +135,18 @@ fi
 
 # ── 빌드 & 기동 ────────────────────────────────────────────
 log "이미지 빌드 및 컨테이너 기동"
-docker compose -f "$COMPOSE_FILE" up -d --build --remove-orphans
+# 화면 없는 러너에서는 키체인이 잠겨 docker-credential-desktop 이 끝없이 기다린다 — 2026-12-22 빌드가
+# 'load metadata for docker.io/library/node' 에서 30분 멈췄다. 쓰는 이미지는 모두 공개 이미지(node·nginx·
+# cloudflared·ngrok)라 자격 증명 도우미 없는 설정으로 받는다. context · 플러그인은 원래 것을 그대로 잇는다.
+build_cfg=$(mktemp -d)
+trap 'rm -rf "$build_cfg"' EXIT
+ctx=$(sed -n 's/.*"currentContext"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$HOME/.docker/config.json" 2>/dev/null | head -1)
+printf '{"auths":{}%s}\n' "${ctx:+,\"currentContext\":\"$ctx\"}" > "$build_cfg/config.json"
+for d in contexts cli-plugins; do [ -e "$HOME/.docker/$d" ] && ln -s "$HOME/.docker/$d" "$build_cfg/$d"; done
+export DOCKER_CONFIG="$build_cfg"
+# 빌드도 제한을 둔다 — 워크플로 30분에 말없이 취소되기 전에 이유를 남기고 끝난다
+with_timeout 1200 docker compose -f "$COMPOSE_FILE" up -d --build --remove-orphans \
+  || { docker_diag; die "이미지 빌드·기동 실패(또는 20분 초과)"; }
 
 # ── 헬스체크 ───────────────────────────────────────────────
 log "헬스체크: $HEALTH_URL"
