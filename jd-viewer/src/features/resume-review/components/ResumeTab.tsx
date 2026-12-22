@@ -7,6 +7,7 @@ import { useResumes, type ResumeListRow } from '../hooks/useResume'
 import { OptionalRows, type OptionalKind } from './EntryNotice'
 import { isActive, requestText, requestUi, shortDate, type RequestUi } from '../utils/reviewState'
 import { ResumeForm } from './ResumeForm'
+import { FilePick, PageDrop } from './FileImport'
 import { alertText, pillLine } from './styles'
 import { Workspace } from './Workspace'
 
@@ -67,6 +68,16 @@ export function ResumeTab({ onChanged, aiCheck = false }: { aiCheck?: boolean; o
 function ResumeList({ onOpen, onGate, onChanged }: { onOpen: (rid: number) => void; onGate: (ui: RequestUi) => void; onChanged?: () => void }) {
   const { rows, gate, consents, reload } = useResumes()
   const [adding, setAdding] = useState(false)
+  // 화면에 끌어다 놓거나 '파일로 가져오기'로 고른 파일(시안 v10) — 새 이력서로 가져온다.
+  const [imported, setImported] = useState<{ file: File; n: number } | null>(null)
+  const importFile = (file: File) => {
+    setImported((cur) => ({ file, n: (cur?.n ?? 0) + 1 }))
+    setAdding(true)
+  }
+  const close = () => {
+    setAdding(false)
+    setImported(null)
+  }
 
   useEffect(() => {
     if (gate && (gate.name === 'login' || gate.name === 'not_enabled')) onGate(gate)
@@ -86,13 +97,26 @@ function ResumeList({ onOpen, onGate, onChanged }: { onOpen: (rid: number) => vo
   // 안내를 아직 확인하지 않았으면(또는 안내 글이 바뀌었으면) 저장 전에 안내를 보여 준다.
   const firstTime = !consents.resume_notice?.active
   const saved = (id: number) => {
-    setAdding(false)
+    close()
     onChanged?.()
     onOpen(id)
   }
 
+  const form = (cancel: boolean) => (
+    <ResumeForm
+      key={imported ? `f${imported.n}` : 'new'}
+      mode="new"
+      showNotice={firstTime}
+      consents={consents}
+      importFile={imported?.file ?? null}
+      onSaved={saved}
+      onCancel={cancel || imported ? close : undefined}
+      onGate={onGate}
+    />
+  )
   if (rows.length === 0)
     return (
+      <PageDrop onFile={importFile}>
       <div className="max-w-[1120px] space-y-5">
         <div>
           <h2 className="text-xl font-bold text-(--color-text)">
@@ -100,12 +124,14 @@ function ResumeList({ onOpen, onGate, onChanged }: { onOpen: (rid: number) => vo
           </h2>
           <p className="mt-2 break-keep text-sm text-(--color-muted)">아직 이력서가 없어요. 아래 칸에 적거나 이미 쓴 이력서를 붙여넣어 저장하면 AI 점검을 받을 수 있어요. 적는 동안 자동 저장돼요.</p>
         </div>
-        <ResumeForm mode="new" showNotice={firstTime} consents={consents} onSaved={saved} onGate={onGate} />
+        {form(false)}
       </div>
+      </PageDrop>
     )
 
   const full = rows.length >= MAX_RESUMES
   return (
+    <PageDrop onFile={importFile} disabled={full}>
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold text-(--color-text)">
@@ -114,14 +140,21 @@ function ResumeList({ onOpen, onGate, onChanged }: { onOpen: (rid: number) => vo
             {rows.length}개 · {MAX_RESUMES}개까지
           </span>
         </h2>
-        <button type="button" aria-expanded={adding} disabled={full && !adding} onClick={() => setAdding(!adding)} className={pillLine}>
-          {adding ? '닫기' : '+ 이력서 추가'}
-        </button>
+        <span className="flex flex-wrap gap-2">
+          {!full && !adding && (
+            <FilePick onFile={importFile} className={pillLine}>
+              파일로 가져오기
+            </FilePick>
+          )}
+          <button type="button" aria-expanded={adding} disabled={full && !adding} onClick={() => (adding ? close() : setAdding(true))} className={pillLine}>
+            {adding ? '닫기' : '+ 이력서 추가'}
+          </button>
+        </span>
       </div>
       {full && <p className="text-sm text-(--color-muted)">이력서는 {MAX_RESUMES}개까지 둘 수 있어요.</p>}
       {adding && (
         <div className="max-w-[1120px] border-l-2 border-(--color-navy) pl-4">
-          <ResumeForm mode="new" showNotice={firstTime} consents={consents} onSaved={saved} onCancel={() => setAdding(false)} onGate={onGate} />
+          {form(true)}
         </div>
       )}
       <ul className="divide-y divide-(--color-border-soft) border-y border-(--color-border-soft)">
@@ -129,9 +162,10 @@ function ResumeList({ onOpen, onGate, onChanged }: { onOpen: (rid: number) => vo
           <Row key={r.id} r={r} onOpen={onOpen} />
         ))}
       </ul>
-      <p className="break-keep text-sm text-(--color-muted)">고칠 때는 덮어쓰지 않고 새 버전으로 남겨요. 파일은 받지 않아요.</p>
+      <p className="break-keep text-sm text-(--color-muted)">고칠 때는 덮어쓰지 않고 새 버전으로 남겨요. 이력서 파일(PDF·워드·한글)을 이 화면에 끌어다 놓으면 문서로 가져와요 — 파일은 저장하지 않고 글자만 읽어요.</p>
       {!firstTime && <ConsentSettings consents={consents} reload={reload} onGate={onGate} />}
     </div>
+    </PageDrop>
   )
 }
 

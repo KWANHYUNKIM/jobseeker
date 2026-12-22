@@ -1,23 +1,6 @@
-import { useId, useRef, useState, type DragEvent } from 'react'
-import { reviewApi, ReviewError, type FileRead } from '../api'
+import { useId, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { FILE_ACCEPT, hasFiles } from '../utils/fileRead'
 import { alertText, hintText, pillFill } from './styles'
-
-export type ReadFile = FileRead & { name: string }
-
-const FILE_MAX = 10 * 1024 * 1024
-const ACCEPT = '.pdf,.docx,.hwp,.hwpx,.txt,.md,.png,.jpg,.jpeg,.webp'
-
-/** 서버가 돌려준 코드 → 화면 문구(서버 문구는 쓰지 않는다 — 우리 쪽 표로 고른다). */
-const FILE_ERROR: Record<string, string> = {
-  too_big: '10MB보다 큰 파일은 올릴 수 없어요.',
-  unsupported: 'PDF·워드(docx)·한글(hwp·hwpx)·그림·글 파일만 읽을 수 있어요. 옛 워드(doc)는 docx 나 PDF로 저장해 올려 주세요.',
-  no_text: '파일에서 글자를 찾지 못했어요. 그림으로만 된 파일이면 ‘글 붙여넣기’를 써 주세요.',
-  locked: '암호가 걸렸거나 배포용으로 잠긴 문서예요. 암호를 풀거나 PDF로 저장해 올려 주세요.',
-  broken: '파일을 열 수 없어요. 원래 프로그램에서 다시 저장해 올려 주세요.',
-  no_ocr: '그림 속 글자를 읽는 기능이 지금 꺼져 있어요. ‘글 붙여넣기’를 써 주세요.',
-  ocr_timeout: '그림 속 글자를 읽는 데 너무 오래 걸렸어요. 글이 든 PDF로 올려 주세요.',
-  empty: '빈 파일이에요.',
-}
 
 const SITES: [string, string][] = [
   ['사람인', '이력서 관리 → 이력서 보기 → PDF 저장'],
@@ -26,54 +9,46 @@ const SITES: [string, string][] = [
   ['링크드인', '내 프로필 → 더 보기 → PDF로 저장'],
 ]
 
-function base64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader()
-    r.onload = () => resolve(String(r.result).split(',', 2)[1] ?? '')
-    r.onerror = () => reject(r.error)
-    r.readAsDataURL(file)
-  })
-}
-
-/**
- * 시안 v9 — 이력서 파일을 끌어다 놓거나 골라서 글을 꺼낸다(PDF·워드·한글 hwp/hwpx·그림·글).
- * 서버가 메모리에서 글자만 읽고 파일은 버린다. 꺼낸 글은 붙여넣기와 같은 '나누기 확인'으로 간다.
- */
-export function FileImport({ onRead }: { onRead: (r: ReadFile) => void }) {
+/** 파일 고르기 단추(숨은 input) — 목록의 '파일로 가져오기'와 붙여넣기 1단계가 같이 쓴다. */
+export function FilePick({ onFile, className, children }: { onFile: (f: File) => void; className: string; children: ReactNode }) {
   const uid = useId()
   const input = useRef<HTMLInputElement>(null)
-  const [over, setOver] = useState(false)
-  const [reading, setReading] = useState<string | null>(null)
-  const [error, setError] = useState('')
+  return (
+    <>
+      <label htmlFor={`${uid}-file`} className={`${className} cursor-pointer`}>
+        {children}
+      </label>
+      <input
+        id={`${uid}-file`}
+        ref={input}
+        type="file"
+        accept={FILE_ACCEPT}
+        className="sr-only"
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          if (input.current) input.current.value = ''
+          if (f) onFile(f)
+        }}
+      />
+    </>
+  )
+}
 
-  const take = async (file: File | undefined) => {
-    if (!file || reading) return
-    setError('')
-    if (file.size > FILE_MAX) {
-      setError(FILE_ERROR.too_big)
-      return
-    }
-    setReading(file.name)
-    try {
-      const r = await reviewApi.readFile(file.name, await base64(file))
-      onRead({ ...r, name: file.name })
-    } catch (e) {
-      setError(e instanceof ReviewError ? (FILE_ERROR[e.code] ?? '파일을 읽지 못했어요. 잠시 뒤에 다시 올려 주세요.') : '파일을 읽지 못했어요.')
-    } finally {
-      setReading(null)
-      if (input.current) input.current.value = ''
-    }
-  }
+/** 시안 v9·v10 — 붙여넣기 1단계의 '파일 올리기' 칸. 읽기는 부른 쪽(PasteSplit)이 한다. */
+export function FileImport({ onFile, error }: { onFile: (f: File) => void; error: string }) {
+  const [over, setOver] = useState(false)
   const drop = (e: DragEvent) => {
     e.preventDefault()
+    e.stopPropagation()
     setOver(false)
-    void take(e.dataTransfer.files[0])
+    const f = e.dataTransfer.files[0]
+    if (f) onFile(f)
   }
-
   return (
     <div className="space-y-4">
       <div
         onDragOver={(e) => {
+          if (!hasFiles(e.dataTransfer)) return
           e.preventDefault()
           setOver(true)
         }}
@@ -81,21 +56,11 @@ export function FileImport({ onRead }: { onRead: (r: ReadFile) => void }) {
         onDrop={drop}
         className={`rounded-[14px] border-2 border-dashed px-5 py-8 text-center transition-colors ${over ? 'border-(--color-navy) bg-[#f1f0f8]' : 'border-[#cfcbe8] bg-[#faf9fe]'}`}
       >
-        {reading ? (
-          <p role="status" className="text-sm text-(--color-text)">
-            <b className="block text-base">‘{reading}’ 읽는 중…</b>
-            <span className="text-(--color-muted)">그림으로 된 쪽은 글자를 읽느라 조금 더 걸려요.</span>
-          </p>
-        ) : (
-          <>
-            <p className="text-base font-bold text-(--color-text)">이력서 파일을 여기에 끌어다 놓으세요</p>
-            <p className={`mt-1 ${hintText}`}>PDF · 워드(docx) · 한글(hwp·hwpx) · 그림 · 글 파일 · 10MB까지 · 파일은 저장하지 않고 글자만 읽어요</p>
-            <label htmlFor={`${uid}-file`} className={`${pillFill} mt-3 cursor-pointer`}>
-              파일 고르기
-            </label>
-            <input id={`${uid}-file`} ref={input} type="file" accept={ACCEPT} className="sr-only" onChange={(e) => void take(e.target.files?.[0])} />
-          </>
-        )}
+        <p className="text-base font-bold text-(--color-text)">이력서 파일을 여기에 끌어다 놓으세요</p>
+        <p className={`mt-1 ${hintText}`}>PDF · 워드(docx) · 한글(hwp·hwpx) · 그림 · 글 파일 · 10MB까지 · 파일은 저장하지 않고 글자만 읽어요</p>
+        <FilePick onFile={onFile} className={`${pillFill} mt-3`}>
+          파일 고르기
+        </FilePick>
       </div>
       {error && (
         <p role="alert" className={alertText}>
@@ -114,6 +79,46 @@ export function FileImport({ onRead }: { onRead: (r: ReadFile) => void }) {
         </ul>
       </div>
       <p className={hintText}>스캔한 그림 PDF·사진도 글자를 읽어 와요(틀린 글자가 있을 수 있어요). 배포용·암호 한글 문서는 한글에서 PDF로 저장해 올려 주세요.</p>
+    </div>
+  )
+}
+
+/**
+ * 시안 v10 ① — 화면 어디에든 파일을 끌어다 놓으면 이력서로 가져온다. 파일을 끌 때만 덮개가 뜬다(글·링크는 아님).
+ * 안쪽 칸(붙여넣기 1단계)이 먼저 받으면 그 칸이 처리한다(stopPropagation).
+ */
+export function PageDrop({ onFile, disabled = false, children }: { onFile: (f: File) => void; disabled?: boolean; children: ReactNode }) {
+  const [depth, setDepth] = useState(0)
+  const on = !disabled && depth > 0
+  return (
+    <div
+      className="relative"
+      onDragEnter={(e) => {
+        if (disabled || !hasFiles(e.dataTransfer)) return
+        e.preventDefault()
+        setDepth((d) => d + 1)
+      }}
+      onDragOver={(e) => {
+        if (!disabled && hasFiles(e.dataTransfer)) e.preventDefault()
+      }}
+      onDragLeave={() => setDepth((d) => Math.max(0, d - 1))}
+      onDrop={(e) => {
+        if (disabled || !hasFiles(e.dataTransfer)) return
+        e.preventDefault()
+        setDepth(0)
+        const f = e.dataTransfer.files[0]
+        if (f) onFile(f)
+      }}
+    >
+      {children}
+      {on && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-40 grid min-h-[320px] place-items-start justify-center rounded-xl border-[3px] border-dashed border-(--color-navy) bg-[rgba(60,55,122,0.08)] pt-24">
+          <div className="sticky top-32 rounded-2xl bg-white px-8 py-6 text-center shadow-[0_6px_30px_rgba(0,0,0,0.15)]">
+            <p className="text-lg font-bold text-(--color-text)">여기에 놓으면 이력서 문서로 만들어요</p>
+            <p className="mt-1 text-[13px] text-(--color-muted)">PDF · 워드 · 한글(hwp·hwpx) · 사진 · 글 파일 — 파일은 저장하지 않고 글자만 읽어요</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

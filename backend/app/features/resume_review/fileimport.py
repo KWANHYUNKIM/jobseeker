@@ -466,5 +466,5 @@ def _tidy(lines: list[str], kind: str, pages: int | None) -> Extracted:
     if truncated:
         res.notes.append(f"글이 길어 앞쪽 {TEXT_MAX:,}자까지만 가져왔어요.")
     if kind == "pdf":
-        res.notes.append("두 단으로 된 이력서는 줄 순서가 섞일 수 있어요 — 다음 화면에서 확인해 주세요.")
+        res.notes.append("두 단으로 된 이력서는 줄 순서가 섞일 수 있어요 — 문서에서 확인해 주세요.")
     return res

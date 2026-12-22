@@ -25,6 +25,7 @@ import { TextField } from './FormParts'
 import { CareerSection, ContactSection, EduSection, IntroSection, ProjectSection, SkillSection, type SectionProps } from './FormSections'
 import { FORM_SECTION_LABEL, SECTION_ORDER, sectionId, type FormSection } from '../utils/formSections'
 import { PasteSplit } from './PasteSplit'
+import { titleFromFile } from '../utils/fileRead'
 import { AiCheckPanel } from './AiCheckPanel'
 import { withPrefill } from '../gap/utils'
 import { alertText, hintText, mutedLink, pillFill, pillLine } from './styles'
@@ -81,7 +82,10 @@ export function ResumeForm({
   onSaved,
   onCancel,
   onGate,
+  importFile = null,
 }: {
+  /** 화면에 끌어다 놓은 파일(시안 v10) — 있으면 바로 그 파일을 읽어 문서로 연다. */
+  importFile?: File | null
   /** 빈칸 화면의 '이력서에 넣기' — 읽어 들인 폼에 블록을 더해 연다(기준 글은 그대로라 저장할 것이 생긴다). */
   prefill?: (f: ResumeFormState) => ResumeFormState
   /** new = 이력서를 새로 만든다 · body = 이름만 있던 이력서에 글을 처음 적는다 · version = 있던 글에서 새 버전을 쓴다 */
@@ -107,9 +111,9 @@ export function ResumeForm({
   const baseline = useMemo(() => serialize(start), [start])
   const [form, setForm] = useState<ResumeFormState>(() =>
     factSections && initial ? parseSections(factSections, initial.contact) : prefill ? prefill(start) : start)
-  const [title, setTitle] = useState(fixedTitle ?? '')
+  const [title, setTitle] = useState(fixedTitle ?? (importFile && mode === 'new' ? titleFromFile(importFile.name) : ''))
   const [gen, setGen] = useState(0)
-  const [stage, setStage] = useState<'form' | 'paste'>('form')
+  const [stage, setStage] = useState<'form' | 'paste'>(importFile ? 'paste' : 'form')
   const [optional, setOptional] = useState<OptionalConsents>({ improve: false, gold_text: false })
   const [tried, setTried] = useState(false)
   const [showSummary, setShowSummary] = useState(false)
@@ -402,9 +406,12 @@ export function ResumeForm({
 
       {stage === 'paste' ? (
         <PasteSplit
+          file={importFile}
+          title={mode === 'new' ? title : undefined}
+          onTitle={mode === 'new' ? setTitle : undefined}
           busy={busy}
           replacing={filledBefore}
-          onCancel={() => setStage('form')}
+          onCancel={importFile && onCancel ? onCancel : () => setStage('form')}
           onFill={fillFromPaste}
           onSaveAsIs={(lines) => void save(base, pastedSections(lines))}
         />

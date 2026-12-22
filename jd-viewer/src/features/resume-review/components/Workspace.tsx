@@ -19,6 +19,7 @@ import { SECTION_KEYS, type SectionKey, type Sections } from '../utils/sections'
 import { EntryNotice } from './EntryNotice'
 import { ResumeForm } from './ResumeForm'
 import { LetterStudio } from './LetterStudio'
+import { PageDrop } from './FileImport'
 import { useLetterBook } from '../hooks/useLetterBook'
 import { ReviewProgress } from './ReviewProgress'
 import { alertText, mutedLink, pillFill, pillLine } from './styles'
@@ -77,6 +78,14 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
   const [full, setFull] = useState<ReviewJob | null>(null)
   const [decided, setDecided] = useState<{ jobId: number; map: Decisions }>({ jobId: 0, map: {} })
   const [mode, setMode] = useState<'view' | 'write'>('view')
+  // 화면에 끌어다 놓은 이력서 파일(시안 v10) — 다음 판으로 가져온다. n 은 같은 파일을 다시 놓아도 다시 읽게.
+  const [imported, setImported] = useState<{ file: File; n: number } | null>(null)
+  const importFile = (file: File) => {
+    if (dirty && !window.confirm('저장하지 않은 고친 글이 사라져요. 이 파일로 새 판을 만들까요?')) return
+    setImported((cur) => ({ file, n: (cur?.n ?? 0) + 1 }))
+    setEdits({})
+    setMode('write')
+  }
   // 문서에서 바로 고친 칸(저장 전) · 고치는 중인 칸 · 고른 메모 · 메모 버튼이 기다리는 중
   const [edits, setEdits] = useState<Partial<Sections>>({})
   const [editing, setEditing] = useState<SectionKey | null>(null)
@@ -276,9 +285,11 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
     const ins = latest ? insert : null
     const leave = () => {
       setInsert(null)
+      setImported(null)
       setMode('view')
     }
     return (
+      <PageDrop onFile={importFile}>
       <div className="max-w-[1120px] space-y-5">
         <button type="button" onClick={latest ? leave : onBack} className={mutedLink}>
           ← {latest ? (gap ? '빈칸 화면으로' : '점검 화면으로') : '내 이력서 목록'}
@@ -290,7 +301,8 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
           </p>
         )}
         <ResumeForm
-          key={latest ? `v${latest.seq}${ins ? `-i${ins.n}` : ''}` : 'body'}
+          key={`${latest ? `v${latest.seq}${ins ? `-i${ins.n}` : ''}` : 'body'}${imported ? `-f${imported.n}` : ''}`}
+          importFile={imported?.file ?? null}
           mode={latest ? 'version' : 'body'}
           rid={rid}
           title={detail.title}
@@ -304,14 +316,16 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
           onSaved={() => {
             setEdits({})
             setInsert(null)
+            setSaved(imported ? `‘${imported.file.name}’에서 가져온 글을 새 버전으로 저장했어요. 검토 메모는 AI 점검을 돌리면 붙어요.` : '새 버전으로 저장했어요.')
+            setImported(null)
             setMode('view')
-            setSaved('새 버전으로 저장했어요.')
             setMemoSel(null)
             void reload()
             onChanged?.()
           }}
         />
       </div>
+      </PageDrop>
     )
   }
 
@@ -457,6 +471,7 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
     if (!book.dirty || window.confirm('파일로 저장하지 않은 자기소개서는 사라집니다. 목록으로 돌아갈까요?')) onBack()
   }
   return (
+    <PageDrop onFile={importFile} disabled={tab !== 'resume'}>
     <div className="rr-work space-y-5">
       <div className="rr-nav">
         <button type="button" onClick={leave} className={mutedLink}>← 내 이력서 목록</button>
@@ -564,6 +579,7 @@ export function Workspace({ rid, onBack, onGate, onChanged, gap = null, onGap }:
       <FitCards rid={rid} versionId={latest.id} onGap={onGap ? (key) => onGap({ kind: 'job', key }) : undefined} onCompany={onGap ? (companyId) => onGap({ kind: 'company', companyId, role: '' }) : undefined} />
       </div>
     </div>
+    </PageDrop>
   )
 }
 
