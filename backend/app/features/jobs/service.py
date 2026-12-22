@@ -171,7 +171,8 @@ def map_points(q: JobsQuery) -> dict:
     뷰어(JobMapPage.officeOf)가 근무지로 그대로 쓴다. 좌표는 원본이 준 것(사람인) → geo_point(브이월드) 순."""
     from app.features.geo.service import lookup
     ck = q.cache_key()
-    data = cached(("jobs-map", *ck[:-3], ck[-1]), lambda: _map_points(q))  # 쪽·limit 는 지도와 상관없다
+    # 쪽·limit 는 지도와 상관없다. 만드는 데 1초 가까이(본문 주소 정규식) 걸려 TTL 이 지나도 묵은 값을 바로 주고 뒤에서 새로 만든다
+    data = cached(("jobs-map", *ck[:-3], ck[-1]), lambda: _map_points(q), stale=True)
     # 좌표는 캐시 밖에서 붙인다 — 뒤에서 채운 좌표가 캐시가 끝날 때까지 기다리지 않고 다음 요청부터 나간다
     pts = lookup([c["addr"] for c in data["companies"] if c["addr"] and not c["wat"]])
     return {**data, "companies": [{k: v for k, v in c.items() if k != "wat"} |
@@ -194,7 +195,8 @@ def _map_points(q: JobsQuery) -> dict:
         g["n"] += 1
         g["size"] = g["size"] or r["size"]  # 대기업·중견기업·중소기업 — 지도가 규모별로 모양을 달리 그린다
         if len(g["jobs"]) < 3:
-            g["jobs"].append([f"{r['site']}-{r['pid']}", r["title"]])
+            # 키만 싣는다 — 제목까지 실으면 전국 응답이 gzip 430 KB → 290 KB 로 줄지 않는다(제목은 회사를 누른 뒤 목록이 받는다)
+            g["jobs"].append(f"{r['site']}-{r['pid']}")
         loc = _UI_JUNK.sub(" ", (r["location"] or "").split("|")[0]).strip()
         if not g["road"] and _ROAD.search(loc) and not re.search(r"재택|원격|remote", loc, re.I):
             g["road"] = loc

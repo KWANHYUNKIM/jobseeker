@@ -105,6 +105,17 @@ def _warm_plans() -> None:
         time.sleep(WARM_EVERY_S)
 
 
+def _warm_map() -> None:
+    """채용 지도 첫 화면(전국, 뷰어 기본 조건 closed=hide·unverified=hide)을 기동 때 미리 만든다 — 기동 뒤 첫 손님이
+    DB 질의(약 1초)를 기다리지 않게. 그 뒤로는 지도 캐시가 묵은 값을 주며 스스로 새로 만든다(utils.cache stale)."""
+    from app.features.jobs import service as jobs
+    from app.features.jobs.schemas import JobsQuery
+    try:
+        jobs.map_points(JobsQuery([], [], [], [], [], [], [], "", False, "hide", "hide", 1, 20))
+    except Exception as e:                                              # noqa: BLE001 — 데우기는 더하기일 뿐
+        print(f"[warm] map {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+
+
 def run() -> int:
     ap = argparse.ArgumentParser(description="jobseeker 뷰어 API")
     ap.add_argument("--host", default=settings.host)
@@ -143,6 +154,7 @@ def run() -> int:
     print(f"[*] 뷰어 API: http://{args.host}:{args.port}/api/jobs  (문서 /api/docs)", flush=True)
     if args.workers <= 1:                                           # 일꾼이 여럿이면 캐시가 프로세스마다라 데워 도 소용없다
         threading.Thread(target=_warm_plans, daemon=True, name="warm-plans").start()
+        threading.Thread(target=_warm_map, daemon=True, name="warm-map").start()
     uvicorn.run("app.main:app", host=args.host, port=args.port, workers=args.workers,
                 log_level="warning", access_log=False)
     return 0

@@ -4,10 +4,8 @@ import { paths, jobKey } from '../../utils/urls'
 import { onLinkClick, useRoute, useSetQueries } from '../../utils/navigation'
 import { useJob, useJobPage } from '../../features/jobs/hooks/useJobsApi'
 import { useCompanyFacts, type CompanyFacts } from '../../features/jobs/hooks/useRoleReading'
-import { emptyFilter } from '../../features/jobs/utils/filter'
-import { toParams } from '../../features/jobs/api'
 import { JobsMap, type MapFocus, type FlyTo } from './JobsMap'
-import { companyKey, useCompanyJobs, useMapCompanies, type MapCompany } from './mapData'
+import { companyKey, mapFilter, mapQsOf, useCompanyJobs, useMapCompanies, type MapCompany } from './mapData'
 import { MapSearch, type Hit } from './MapSearch'
 import { geocode, loadMaps, REGION_CENTER } from './naverMaps'
 import type { Complex3DTarget } from './Complex3D'
@@ -79,6 +77,12 @@ function Office({job, posted, at, onBack, hood}: {job:Job; posted:string; at:[nu
   </div>
 }
 
+/** 회사 이름 검색이 빗나간 회사는 지도 자료에 실린 공고 키(최대 3개)로 한 건씩 받는다 */
+function KeyedJob({ k, onPick }: { k: string; onPick: (key: string) => void }) {
+  const { job } = useJob(k, true)
+  return <li><button className="jm-item" onClick={() => onPick(k)}><span className="jm-item-title">{job?.title ?? '공고를 불러오는 중입니다'}</span></button></li>
+}
+
 function CompanyJobs({ c, baseQs, onPick }: { c: MapCompany; baseQs: string; onPick: (key: string) => void }) {
   const jobs = useCompanyJobs(c.company, baseQs)
   return <section className="nv-co-sheet">
@@ -89,7 +93,7 @@ function CompanyJobs({ c, baseQs, onPick }: { c: MapCompany; baseQs: string; onP
     </header>
     <div className="jm-head"><h3>채용 중 {c.n}건</h3></div>
     {jobs === null ? <p className="jm-note jm-pad">공고를 불러오는 중입니다.</p>
-      : !jobs.length ? <ul className="jm-list">{c.jobs.map(([k, t]) => <li key={k}><button className="jm-item" onClick={() => onPick(k)}><span className="jm-item-title">{t}</span></button></li>)}</ul>
+      : !jobs.length ? <ul className="jm-list">{c.jobs.map(k => <KeyedJob key={k} k={k} onPick={onPick}/>)}</ul>
       : <ul className="jm-list">{jobs.map(j => <li key={jobKey(j)}><button className="jm-item" onClick={() => onPick(jobKey(j))}>
           <span className="jm-item-title">{j.title}</span>
           <span className="jm-item-meta">{j.career || '경력 미기재'}{j.location ? ' · ' + spaced(j.location.split('|')[0]) : ''}</span>
@@ -107,18 +111,12 @@ export function JobMapPage(){
   const district=query.get('district') || ''
   const q=query.get('keyword') || ''
   const key=query.get('job')
-  const filter=emptyFilter()
-  filter.unverified='hide'
-  filter.query=q
-  if(region) filter.regions.add(region)
-  if(district) filter.districts.add(district)
+  const filter=mapFilter(query)
   const career=query.get('career') || ''
   const size=query.get('size') || ''
-  if(career) filter.careers.add(career)
-  if(size) filter.sizes.add(size as never)
   // 목록 창은 없다 — 첫 쪽은 지역·규모 등 거르기 알약의 개수와 고른 공고를 찾는 데만 쓴다
   const list=useJobPage(filter,false,0,true)
-  const mapQs=(()=>{const p=toParams(filter,false,0);p.delete('page');p.delete('limit');return p.toString()})()
+  const mapQs=mapQsOf(filter)
   const map=useMapCompanies(mapQs)
   const chosen=list.items.find(j=>jobKey(j)===key)
   const single=useJob(key,!!key && !chosen)

@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { HomePage } from '../pages/home/HomePage'
 import { JobsPage } from '../pages/jobs/JobsPage'
+import { mapFilter, mapQsOf, prefetchMap } from '../pages/jobs/mapData'
+import { clientId, loadMaps } from '../pages/jobs/naverMaps'
 import { navigate, useRoute, type Route } from '../utils/navigation'
 import { useSeo, absUrl } from '../utils/seo'
 import { paths, TAB_SEO } from '../utils/urls'
@@ -124,11 +126,25 @@ function useTabSeo(route: Route, tab: Tab) {
 /** 탭을 불러오는 동안 자리를 잡아 둔다 — 아래 바닥글이 위로 튀어 올라오지 않게 */
 const LOADING = <div aria-busy="true" style={{ minHeight: '70vh' }} />
 
+/**
+ * 채용 지도는 화면 코드(따로 내려받는 묶음)가 도착한 뒤에야 자료(전국이면 회사 5천 곳 가까이)와 네이버 지도 SDK 를
+ * 부르면 그만큼 늦게 뜬다. 주소가 /job-map 이 되는 순간 셔을 같이 받기 시작한다(화면은 같은 요청을 이어받는다).
+ */
+function useJobMapPrefetch(route: Route, tab: Tab) {
+  const qs = tab === 'jobMap' ? mapQsOf(mapFilter(route.query)) : null
+  useEffect(() => {
+    if (qs === null) return
+    prefetchMap(qs)
+    if (clientId) loadMaps().catch(() => undefined)  // 실패는 지도(JobsMap)가 다시 불러 화면에 알린다
+  }, [qs])
+}
+
 export function RouteView() {
   const route = useRoute()
   const tab = tabOf(route)
   useLegacyRedirects(route)
   useTabSeo(route, tab)
+  useJobMapPrefetch(route, tab)
   return <Suspense fallback={LOADING}>{pageOf(route, tab)}</Suspense>
 }
 

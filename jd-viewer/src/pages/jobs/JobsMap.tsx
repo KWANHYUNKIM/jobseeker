@@ -370,7 +370,7 @@ export function JobsMap({region,district,companies,focus,living,places,around,se
                 const mk=new m.Marker({position:ll(at),map,zIndex:60+rank,title:`${x.company} · ${sz} · 공고 ${x.n}건`,
                   icon:{content:poi({prio:50+Math.min(x.n,40)+rank,color,cls,icon:'co',main:shortName(cleanCompany(x.company),11)+(x.n>1?` 공고 ${x.n}`:''),
                     sub:[cls==='is-small'?'':sz,x.pay?payShort(x.pay):''].filter(Boolean).join(' · ')||undefined}),anchor:new m.Point(0,0)}})
-                m.Event.addListener(mk,'click',()=>x.n>1?cb.current.onCompanies([x]):cb.current.onPick(x.jobs[0][0]))
+                m.Event.addListener(mk,'click',()=>x.n>1?cb.current.onCompanies([x]):cb.current.onPick(x.jobs[0]))
                 return mk
               }])
             }

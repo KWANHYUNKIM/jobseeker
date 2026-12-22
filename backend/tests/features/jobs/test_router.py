@@ -239,6 +239,45 @@ def test_cache_serves_repeat_queries(client, monkeypatch):
     cache.clear()
 
 
+def test_stale_value_is_served_then_refreshed(monkeypatch):
+    import threading
+    import time
+    from app.utils import cache
+    monkeypatch.setattr(cache, "ttl_override", 60.0)
+    cache.clear()
+    key = ("test-stale",)
+    cache._cache[key] = (time.monotonic() - 120, "old")
+    assert cache.cached(key, lambda: "new", stale=True) == "old", "묵은 값을 기다리지 않고 돌려준다"
+    for t in [t for t in threading.enumerate() if t.name == "cache-refresh"]:
+        t.join(timeout=5)
+    assert cache._cache[key][1] == "new" and key not in cache._refreshing
+    cache.clear()
+
+
+def test_too_stale_value_is_recomputed(monkeypatch):
+    import time
+    from app.utils import cache
+    monkeypatch.setattr(cache, "ttl_override", 60.0)
+    cache.clear()
+    key = ("test-too-stale",)
+    cache._cache[key] = (time.monotonic() - cache.STALE_MAX_S - 1, "old")
+    assert cache.cached(key, lambda: "new", stale=True) == "new"
+    cache.clear()
+
+
+def test_map_etag_gives_304(client, monkeypatch):
+    # 실제 응답은 뒤에서 채워지는 좌표 때문에 두 요청 사이에도 바뀔 수 있다 — 내용을 고정해 ETag 만 본다
+    from app.features.jobs import service
+    body = {"total": 1, "truncated": False, "companies": []}
+    monkeypatch.setattr(service, "map_points", lambda q: body)
+    first = client.get("/api/jobs/map")
+    again = client.get("/api/jobs/map", headers={"If-None-Match": first.headers["etag"]})
+    assert first.status_code == 200 and again.status_code == 304 and again.content == b""
+    body["total"] = 2
+    changed = client.get("/api/jobs/map", headers={"If-None-Match": first.headers["etag"]})
+    assert changed.status_code == 200 and changed.json()["total"] == 2
+
+
 # ── 전량 ────────────────────────────────────────────────────────────────
 
 def test_all_matches_file_export_shape_and_etag(client):

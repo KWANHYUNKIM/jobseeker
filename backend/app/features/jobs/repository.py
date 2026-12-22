@@ -245,7 +245,7 @@ BODY_ADDR = (r"((서울|경기|인천|부산|대구|광주|대전|울산|세종|
              r"([[:space:]]+[가-힣]+[구군])?[[:space:]]+[가-힣0-9.·]+(로|길)[[:space:]]*[0-9]+(-[0-9]+)?)")
 _MAP = f"""
     WITH b AS MATERIALIZED ({_BASE})
-    SELECT j.site::text AS site, j.pid, j.title, j.location_text AS location, co.display_name AS company,
+    SELECT j.site::text AS site, j.pid, j.location_text AS location, co.display_name AS company,
            b.region, b.district, b.company_size AS size,
            j.work_address, j.work_lat, j.work_lng, j.company_address,
            CASE WHEN j.location_text ~ '(로|길)[[:space:]]*[0-9]' THEN NULL
