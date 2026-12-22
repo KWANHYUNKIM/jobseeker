@@ -273,6 +273,8 @@ def test_map_etag_gives_304(client, monkeypatch):
     first = client.get("/api/jobs/map")
     again = client.get("/api/jobs/map", headers={"If-None-Match": first.headers["etag"]})
     assert first.status_code == 200 and again.status_code == 304 and again.content == b""
+    weak = client.get("/api/jobs/map", headers={"If-None-Match": f'"other", W/{first.headers["etag"]}'})
+    assert weak.status_code == 304, "nginx gzip 이 붙인 W/ 와 여러 개 나열도 같은 것으로 본다"
     body["total"] = 2
     changed = client.get("/api/jobs/map", headers={"If-None-Match": first.headers["etag"]})
     assert changed.status_code == 200 and changed.json()["total"] == 2

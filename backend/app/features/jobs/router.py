@@ -48,7 +48,9 @@ def map_points(q: JobsQuery = Depends(jobs_query), if_none_match: str | None = H
     resp = JSONResponse(service.map_points(q))
     etag = f'"{hashlib.blake2b(resp.body, digest_size=12).hexdigest()}"'
     headers = {"ETag": etag, "Cache-Control": "no-cache"}
-    if if_none_match == etag:
+    # 약한 비교(RFC 9110 13.1.2) — nginx 가 응답을 gzip 으로 다시 압축하면 ETag 앞에 W/ 를 붙이고, 브라우저는 그걸
+    # If-None-Match 로 돌려보낸다. 글자 그대로 견주면 운영(nginx 뒤)에서는 304 가 한 번도 안 나간다.
+    if if_none_match and etag in {t.strip().removeprefix("W/") for t in if_none_match.split(",")}:
         return Response(status_code=304, headers=headers)
     resp.headers.update(headers)
     return resp
