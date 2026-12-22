@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 v6 — 조용한 플랜(할 일만 보이고 나머지는 뒤에서)</title>
+<style>
+  :root{--text:#272727;--muted:#666;--line:#e2e2e2;--soft:#eee;--band:#f7f9fa;--accent:#f45757;--navy:#3c377a;--green:#0f7b4a}
+  *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:var(--text);font-size:14px;background:#888}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1500px;margin:20px auto;padding:0 16px}
+  .frame{background:#fff;border-radius:10px;overflow:hidden}
+  .cap{background:#111;color:#fff;font-size:13px;padding:8px 16px}
+  .cap.new{background:var(--navy)}
+  .wrap{padding:20px 22px 26px}
+  /* before (축소 표현) */
+  .old div{border:1px solid var(--line);border-radius:10px;margin-top:8px;padding:8px 12px;font-size:12.5px;color:var(--muted)}
+  .old b{color:var(--text)}
+  /* after */
+  .quiet{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px}
+  .chipq{border:1px solid var(--line);border-radius:12px;padding:2px 9px;background:#fff}
+  h1{font-size:22px;margin-top:10px;letter-spacing:-.3px}h1 em{font-style:normal;color:var(--accent)}
+  .todo{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .t{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--soft)}
+  .t:first-child{border-top:0;background:#f6f5fc}
+  .n{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+  .t:not(:first-child) .n{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .t b{font-size:15px}.t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .gain{color:var(--green);font-weight:700}
+  .btn{height:32px;padding:0 14px;border-radius:16px;background:var(--navy);color:#fff;font-size:13px;display:grid;place-items:center;white-space:nowrap}
+  .btn.o{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+  h2{font-size:17px;margin-top:22px;display:flex;align-items:center;gap:8px}h2 a{margin-left:auto;font-size:13px;font-weight:400;color:var(--navy)}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .jobs{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .j{display:grid;grid-template-columns:48px 30px minmax(0,1fr) 58px;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--soft)}
+  .j:first-child{border-top:0}
+  .dd{font-weight:800;text-align:center}.dd small{display:block;font-weight:400;color:#999;font-size:11px}
+  .logo{width:30px;height:30px;border-radius:7px;border:1px solid var(--line)}
+  .j p{font-size:12.5px;color:var(--muted)}.j strong{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .band{justify-self:end;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:700}
+  .hi{background:#eaf7f0;color:var(--green)}.mid{background:#fff7ed;color:#9a3a06}
+  .more{display:block;text-align:center;padding:10px;border-top:1px solid var(--soft);font-size:13px;color:var(--navy);font-weight:700}
+  .fold{margin-top:12px;border:1px solid var(--line);border-radius:12px}
+  .fold summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 16px;cursor:pointer}
+  .fold summary b{font-size:14.5px}.fold summary span{font-size:12.5px;color:var(--muted)}.fold summary i{margin-left:auto;font-style:normal;color:var(--navy);font-size:13px}
+  .note{margin-top:14px;font-size:12.5px;color:#8a6d00;background:#fffbe6;border:1px dashed #e6c200;border-radius:6px;padding:8px 10px;line-height:1.65}
+  .phone{max-width:390px;margin:20px auto;background:#fff;border-radius:22px;overflow:hidden;border:8px solid #222}
+  .phone .wrap{padding:14px 14px 22px}.phone h1{font-size:19px}
+  .phone .t{grid-template-columns:24px minmax(0,1fr);}.phone .t .btn{grid-column:2;justify-self:start;margin-top:6px}
+  .phone .j{grid-template-columns:40px minmax(0,1fr) 52px}.phone .logo{display:none}
+  @media (max-width:1100px){.row2{grid-template-columns:1fr}}
+</style></head><body>
+
+<div class="row2">
+  <div class="frame">
+    <div class="cap">지금(v5) — 한 화면에 구역 6개·칩 20여 개·카드 15장이 동시에 보인다</div>
+    <div class="wrap old">
+      <div><b>상단</b> 제목 · 바로가기 칩 5개 · 단계 카드 4장 · 지원 퍼널 줄 · 온보딩 3칸</div>
+      <div><b>① 이력서 고치기</b> 이전 판 대비 · 빈칸 카드 여러 장(질문·다른 표현·별로예요)</div>
+      <div><b>② 이번 주 프로젝트</b> 단계 · 배울 것 · 이미 해 봤어요</div>
+      <div><b>③ 지원할 곳</b> 범위 탭 3 · 판정 칩 4 · 정렬 5 · 묶기 5 · 목표만 · 묶음별 목록</div>
+      <div><b>④ 합격률</b> 비슷한 사람 · 그래서 할 일 · 기록 3카드</div>
+      <div><b>⑤ 목표</b> 규모 4 · 단계 카드 5장 · 다시 판정 3장</div>
+      <p style="margin-top:10px;font-size:12.5px;color:#666">→ 무엇부터 해야 할지 다시 골라야 한다. 판정·다시 판정·AI 점검처럼 서버가 알아서 하는 일까지 화면에 '단계'로 보인다.</p>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="cap new">v6 — 보이는 것은 '오늘 할 일 3개'와 '지금 내기 좋은 곳 5곳'뿐, 나머지는 뒤에서 흐르고 접어 둔다</div>
+    <div class="wrap">
+      <div class="quiet"><span class="chipq"><span class="dot"></span>공고 16,370곳 판정 완료 · 10초 전</span><span class="chipq"><span class="dot"></span>이력서 9번째 판 AI 점검 완료</span><span class="chipq"><span class="dot"></span>목표 대기업 계산 완료</span></div>
+      <h1>김관현 님, 오늘은 <em>이것만</em> 하면 돼요</h1>
+      <div class="todo">
+        <div class="t"><span class="n">1</span><span><b>이력서에 Redis 경험 한 줄 적기</b><small>지원할 곳 8곳이 같은 빈칸에 걸려요 · <span class="gain">적으면 유력 +2곳</span></small></span><span class="btn">적으러 가기</span></div>
+        <div class="t"><span class="n">2</span><span><b>네이버페이 백엔드 개발자에 지원</b><small>유력 · 상시 · 빈칸 2줄 — 원문을 열고 내면 기록에 담아 드려요</small></span><span class="btn o">지원 준비</span></div>
+        <div class="t"><span class="n">3</span><span><b>이번 주 프로젝트: 작은 API 를 AWS 에 올리기</b><small>대기업 공고에서 가장 자주 비는 AWS · <span class="gain">하면 대기업 보통 +53곳</span></small></span><span class="btn o">시작하기</span></div>
+      </div>
+
+      <h2>지금 내기 좋은 곳 <a>전체 3,617곳 · 정렬·묶기 ›</a></h2>
+      <p class="sub">유력·보통 중 마감 가까운 순 5곳 — 판정은 이력서를 고칠 때마다 저절로 다시 돼요</p>
+      <div class="jobs">
+        <div class="j"><span class="dd">D-3<small>12/25</small></span><span class="logo"></span><span><p>티윈 · 서울</p><strong>[상현역,마곡역] 백엔드 개발자 채용</strong></span><span class="band hi">유력</span></div>
+        <div class="j"><span class="dd">D-5<small>12/27</small></span><span class="logo"></span><span><p>(주)케이지이니시스 · 서울 중구</p><strong>[KG이니시스] 백엔드 개발자 정규직 채용</strong></span><span class="band mid">보통</span></div>
+        <div class="j"><span class="dd">D-9<small>12/31</small></span><span class="logo"></span><span><p>(주)사람인에이치에스</p><strong>백엔드 개발자</strong></span><span class="band hi">유력</span></div>
+        <div class="j"><span class="dd">상시</span><span class="logo"></span><span><p>네이버페이비상장 · 서울 서초구</p><strong>[개발팀] 백엔드 개발자</strong></span><span class="band hi">유력</span></div>
+        <div class="j"><span class="dd">상시</span><span class="logo"></span><span><p>토스 · 서울</p><strong>Server Developer (Platform)</strong></span><span class="band mid">보통</span></div>
+        <span class="more">더 보기 ▾</span>
+      </div>
+
+      <details class="fold"><summary><b>대기업까지 남은 길</b><span>지금 281곳 · 클라우드 프로젝트 하면 +53곳</span><i>자세히 ›</i></summary></details>
+      <details class="fold"><summary><b>내 기록 분석</b><span>지원 4건 · 비슷한 사람 7명과 비교</span><i>자세히 ›</i></summary></details>
+      <details class="fold"><summary><b>이력서 점검 결과 전체</b><span>빈칸 11개 · 이전 판보다 유력 1→1곳</span><i>자세히 ›</i></summary></details>
+
+      <p class="note">· 맨 위 작은 줄은 서버가 뒤에서 한 일(전체 판정·AI 점검·목표 계산)의 상태만 알려요. 다 되면 초록 점, 도는 중이면 회색 점 — 기다릴 필요 없어요.<br>
+        · '오늘 할 일'은 판정·빈칸·목표 계산을 합쳐 효과가 큰 순서로 서버가 3개만 골라요(빈칸 → 지금 낼 곳 → 프로젝트).<br>
+        · 바로가기 칩·단계 카드 4장·퍼널 줄은 없앱니다. 지원 퍼널은 '내 기록 분석' 안으로, 정렬·묶기는 '전체 … ›'를 눌렀을 때만.<br>
+        · 접힌 칸을 열면 지금(v5)의 화면이 그대로 들어 있어요 — 기능은 빼지 않고 숨기기만.</p>
+    </div>
+  </div>
+</div>
+
+<div class="phone">
+  <div class="cap new" style="font-size:12px">휴대폰</div>
+  <div class="wrap">
+    <div class="quiet"><span class="chipq"><span class="dot"></span>16,370곳 판정 완료</span></div>
+    <h1>오늘은 <em>이것만</em> 하면 돼요</h1>
+    <div class="todo">
+      <div class="t"><span class="n">1</span><span><b>이력서에 Redis 경험 한 줄</b><small><span class="gain">유력 +2곳</span></small></span><span class="btn">적으러 가기</span></div>
+      <div class="t"><span class="n">2</span><span><b>네이버페이 백엔드에 지원</b><small>유력 · 상시</small></span><span class="btn o">지원 준비</span></div>
+      <div class="t"><span class="n">3</span><span><b>AWS 에 작은 API 올리기</b><small><span class="gain">대기업 +53곳</span></small></span><span class="btn o">시작하기</span></div>
+    </div>
+    <h2>지금 내기 좋은 곳 <a>전체 ›</a></h2>
+    <div class="jobs">
+      <div class="j"><span class="dd">D-3</span><span><p>티윈</p><strong>백엔드 개발자 채용</strong></span><span class="band hi">유력</span></div>
+      <div class="j"><span class="dd">D-5</span><span><p>KG이니시스</p><strong>백엔드 개발자 정규직</strong></span><span class="band mid">보통</span></div>
+      <div class="j"><span class="dd">D-9</span><span><p>사람인에이치에스</p><strong>백엔드 개발자</strong></span><span class="band hi">유력</span></div>
+      <span class="more">더 보기 ▾</span>
+    </div>
+    <details class="fold"><summary><b>대기업까지</b><span>+53곳</span><i>›</i></summary></details>
+    <details class="fold"><summary><b>내 기록 분석</b><i>›</i></summary></details>
+  </div>
+</div>
+</body></html>

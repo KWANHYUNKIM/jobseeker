@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 v5 — 판정 결과 보기 설정(정렬·묶기·거르기)</title>
+<style>
+  :root{--text:#272727;--muted:#666;--line:#e2e2e2;--soft:#eee;--band:#f7f9fa;--accent:#f45757;--navy:#3c377a}
+  *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:var(--text);font-size:14px;background:#888}
+  .frame{max-width:1288px;margin:20px auto;background:#fff;border-radius:10px;overflow:hidden}
+  .cap{background:#111;color:#fff;font-size:13px;padding:8px 16px}
+  .wrap{padding:22px 24px 28px}
+  h2{font-size:22px;font-weight:700}h2 i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#272727;color:#fff;font-size:12px;margin-right:8px;vertical-align:3px}
+  .sub{color:var(--muted);margin-top:2px}
+  .scope{margin-top:14px;display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .scope span{padding:6px 14px;font-size:13px}.scope .on{background:var(--navy);color:#fff;font-weight:700}
+  .bar{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--band)}
+  .bar label{font-size:12.5px;color:var(--muted);margin-right:6px;font-weight:700}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .seg span{padding:5px 10px;font-size:13px;border-left:1px solid var(--line)}.seg span:first-child{border-left:0}
+  .seg .on{background:#f1f0f8;color:var(--navy);font-weight:700}
+  .chips{display:inline-flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:4px 10px;border-radius:14px;font-size:12.5px;border:1px solid var(--line);background:#fff}
+  .chip b{margin-left:4px}.chip.on{border-color:currentColor}
+  .hi{color:#0f7b4a}.mid{color:#9a3a06}.lo{color:#c0392b}.no{color:#888}
+  .save{margin-left:auto;font-size:12.5px;color:var(--muted)}
+  .grp{margin-top:18px}.gh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:6px 2px;border-bottom:2px solid var(--text)}
+  .gh small{font-weight:400;color:var(--muted);font-size:12.5px}.gh .more{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--navy)}
+  .row{display:grid;grid-template-columns:64px 34px minmax(0,1fr) 110px 70px 92px;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--soft)}
+  .dd{font-weight:700}.dd small{display:block;font-weight:400;color:#999;font-size:11.5px}
+  .logo{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:#999}
+  .t small{display:block;color:var(--muted);font-size:12.5px}.t b{font-weight:500}
+  .why{font-size:12px;color:var(--muted)}
+  .band{justify-self:start;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:700}
+  .b-hi{background:#eaf7f0;color:#0f7b4a}.b-mid{background:#fff7ed;color:#9a3a06}.b-lo{background:#fdecec;color:#c0392b}.b-no{background:#f1f3f5;color:#666}
+  .go{height:30px;border-radius:15px;background:var(--navy);color:#fff;font-size:12.5px;display:grid;place-items:center}
+  .note{margin-top:14px;font-size:12.5px;color:#8a6d00;background:#fffbe6;border:1px dashed #e6c200;border-radius:6px;padding:8px 10px;line-height:1.6}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.card h4{font-size:14px;margin-bottom:6px}
+  .mini{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--soft);font-size:13px}.mini:first-of-type{border-top:0}
+  .mbtn{display:none}
+  .goal{border:2px solid var(--navy);border-radius:14px;padding:16px 18px;margin-top:14px}
+  .goalhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .goalhead .pick{display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden}.goalhead .pick span{padding:5px 12px;font-size:13px}.goalhead .pick .on{background:var(--navy);color:#fff;font-weight:700}
+  .flow{margin-top:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
+  .step{border:1px solid var(--line);border-radius:12px;padding:12px;position:relative;background:#fff}
+  .step:before{counter-increment:s;content:counter(s);position:absolute;top:-10px;left:12px;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center}
+  .step h5{font-size:13px;color:var(--navy);margin:4px 0 8px}.big{font-size:22px;font-weight:800}.big small{font-size:12px;font-weight:400;color:var(--muted)}
+  .bar2{height:8px;border-radius:4px;background:#eee;overflow:hidden;display:flex;margin:8px 0 4px}.bar2 i{display:block}
+  .lst{font-size:12.5px;line-height:1.75}.lst b{display:inline-block;min-width:28px;text-align:right;margin-right:6px}
+  .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:700;background:#f1f0f8;color:var(--navy);margin:2px 2px 0 0}
+  .sim{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .simc{border:1px solid var(--line);border-radius:12px;padding:12px}.simc.best{border-color:#0f7b4a;background:#f3fbf7}
+  .simc h6{font-size:13.5px}.simc p{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}.delta{font-size:20px;font-weight:800;color:#0f7b4a;margin-top:6px}.delta.zero{color:#999}
+  .src{font-size:11.5px;color:#999;margin-top:10px}
+  @media (max-width:640px){.row{grid-template-columns:52px minmax(0,1fr) 70px}.logo,.why,.go{display:none}.two{grid-template-columns:1fr}.save{margin-left:0}
+    .bar{display:none}.mbtn{display:flex;margin-top:12px;gap:8px}.mbtn span{flex:1;height:36px;border:1px solid var(--line);border-radius:18px;display:grid;place-items:center;font-size:13px}.mbtn .on{border-color:var(--navy);color:var(--navy);font-weight:700}
+    .scope{display:flex;overflow-x:auto}.scope span{white-space:nowrap}
+    .flow,.sim{grid-template-columns:1fr}.wrap{padding:18px 14px}}
+</style></head><body>
+
+<div class="frame">
+  <div class="cap">① /plan › ③ 지원할 곳 — 위에 '보기 설정' 막대를 둡니다. 고른 설정은 기억합니다(다음에 와도 그대로).</div>
+  <div class="wrap">
+    <h2><i>③</i>지원할 곳</h2>
+    <p class="sub">내 이력서(9번째 판)로 모집 중 공고를 모두 판정했어요 · 10초 전</p>
+    <div class="scope"><span>지원 큐 20</span><span class="on">전체 판정 16,370</span><span>찜 3</span></div>
+    <div class="bar">
+      <span><label>판정</label><span class="chips">
+        <span class="chip hi on">유력<b>36</b></span><span class="chip mid on">보통<b>3,581</b></span><span class="chip lo">어려움<b>11,421</b></span><span class="chip no">보류<b>1,332</b></span></span></span>
+      <span><label>정렬</label><span class="seg"><span class="on">판정순</span><span>점수순</span><span>마감 가까운 순</span><span>새 공고순</span><span>맞춤순</span></span></span>
+      <span><label>묶기</label><span class="seg"><span class="on">판정별</span><span>회사별</span><span>지원 방식별</span><span>직군별</span><span>안 묶음</span></span></span>
+      <span class="save">설정 기억함 · <u>처음대로</u></span>
+    </div>
+    <div class="mbtn"><span class="on">보기 설정 · 유력·보통 / 판정순</span><span>묶기: 판정별 ▾</span></div>
+
+    <div class="grp"><div class="gh"><span class="band b-hi">유력</span> 36곳 <small>필수 요건을 대부분 채웠어요</small><span class="more">36곳 모두 보기 ▾</span></div>
+      <div class="row"><span class="dd">D-3<small>12/25</small></span><span class="logo">로고</span><span class="t"><b>티윈</b> · [상현역,마곡역] 백엔드 개발자 채용<small class="why">Spring·Redis 근거 있음 · 빈칸 1개(Kafka)</small></span><span class="why">사람인 · 자동 지원 대기</span><span class="band b-hi">유력 82</span><span class="go">지원 준비</span></div>
+      <div class="row"><span class="dd">D-9<small>12/31</small></span><span class="logo">로고</span><span class="t"><b>(주)사람인에이치에스</b> · 백엔드 개발자<small class="why">Java·MySQL 근거 · 빈칸 1개</small></span><span class="why">사람인</span><span class="band b-hi">유력 79</span><span class="go">지원 준비</span></div>
+      <div class="row"><span class="dd">상시</span><span class="logo">로고</span><span class="t"><b>주식회사 코빌</b> · 서버 개발자<small class="why">빈칸 2개(AWS 운영, 테스트 코드)</small></span><span class="why">사람인</span><span class="band b-hi">유력 76</span><span class="go">지원 준비</span></div>
+    </div>
+    <div class="grp"><div class="gh"><span class="band b-mid">보통</span> 3,581곳 <small>빈칸 몇 개만 메우면 돼요</small><span class="more">펼치기 ▾</span></div>
+      <div class="row"><span class="dd">D-5<small>12/27</small></span><span class="logo">로고</span><span class="t"><b>KG이니시스</b> · 백엔드 개발자 정규직<small class="why">빈칸 3개(Kotlin, 결제 도메인, MSA)</small></span><span class="why">회사 포털</span><span class="band b-mid">보통 61</span><span class="go">지원 준비</span></div>
+    </div>
+    <p class="note">· 판정 칩을 눌러 켜고 끕니다(기본: 유력·보통만). 숫자는 전체 판정 표 기준입니다.<br>
+      · 묶음마다 처음 5곳만 보이고 '펼치기'로 20곳씩 더 봅니다 — 16,370곳을 한꺼번에 그리지 않아 느린 PC에서도 빠릅니다.<br>
+      · 휴대폰: 막대가 '보기 설정' 버튼 하나로 접히고, 누르면 아래에서 시트가 올라옵니다.</p>
+  </div>
+</div>
+
+<div class="frame">
+  <div class="cap">② 같은 목록을 '회사별'·'지원 방식별'로 묶었을 때</div>
+  <div class="wrap two">
+    <div class="card"><h4>회사별 <small style="color:#666;font-weight:400">— 한 회사에 여러 공고면 한 줄로 모으고 가장 좋은 판정을 앞에</small></h4>
+      <div class="mini"><span><b>KG이니시스</b> · 공고 3</span><span><span class="band b-mid">보통 2</span> <span class="band b-lo">어려움 1</span></span></div>
+      <div class="mini"><span><b>티윈</b> · 공고 1</span><span class="band b-hi">유력 1</span></div>
+      <div class="mini"><span><b>쿠팡</b> · 공고 12</span><span><span class="band b-mid">보통 4</span> <span class="band b-lo">어려움 8</span></span></div>
+    </div>
+    <div class="card"><h4>지원 방식별 <small style="color:#666;font-weight:400">— 자동 지원 가능 여부와 같이</small></h4>
+      <div class="mini"><span><b>사람인</b> · 자동 지원 켜짐</span><span><span class="band b-hi">유력 12</span> <span class="band b-mid">보통 893</span></span></div>
+      <div class="mini"><span><b>잡코리아</b> · 자동 지원 켜짐</span><span><span class="band b-hi">유력 4</span> <span class="band b-mid">보통 512</span></span></div>
+      <div class="mini"><span><b>회사 채용 페이지(Greenhouse 등)</b></span><span class="band b-mid">보통 437</span></div>
+      <div class="mini"><span><b>원티드</b> · 꺼짐(약관)</span><span><span class="band b-hi">유력 13</span> <span class="band b-mid">보통 578</span></span></div>
+    </div>
+  </div>
+</div>
+<div class="frame">
+  <div class="cap">③ /plan › ④ 아래 새 구역 '목표' — 가고 싶은 곳(대기업·중견·스타트업)을 고르면, 그곳 공고만 모아 '무엇이 막는지 → 무엇을 하면 몇 곳이 바뀌는지'를 실제로 다시 판정해 보여 줍니다. 아래 숫자는 모두 오늘 실제 데이터.</div>
+  <div class="wrap">
+    <h2><i>⑤</i>목표까지 남은 길</h2>
+    <div class="goal">
+      <div class="goalhead"><b>내 목표</b><span class="pick"><span class="on">대기업</span><span>중견</span><span>스타트업·중소</span><span>상관없음</span></span><span style="color:#666;font-size:12.5px">· 백엔드 · 경력 1년 기준 · 모집 중 대기업 공고 1,339곳</span></div>
+      <div class="flow">
+        <div class="step"><h5>지금 위치</h5><div class="big">281<small> / 1,339곳 유력·보통</small></div>
+          <div class="bar2"><i style="width:.1%;background:#0f7b4a"></i><i style="width:21%;background:#e09b4f"></i><i style="width:74%;background:#e7a5a5"></i><i style="width:5%;background:#ccc"></i></div>
+          <div class="lst">유력 1 · 보통 280 · 어려움 992</div></div>
+        <div class="step"><h5>무엇이 막나</h5><div class="lst"><b>561</b>경력 연수 <span class="pill">기술로 못 바꿈</span><br><b>378</b>다른 직군 <span class="pill">목록에서 뺀</span><br><b>20</b>필수 요건<br><b>27</b>재학·졸업 조건</div></div>
+        <div class="step"><h5>자주 비는 것(대기업 백엔드)</h5><div class="lst"><b>141</b>AWS<br><b>86</b>Kubernetes<br><b>48</b>MSA<br><b>46</b>Kafka<br><b>42</b>Linux</div></div>
+        <div class="step"><h5>요즘 대기업이 묻는 것</h5><div class="lst"><b>52%</b>대용량·트래픽<br><b>35%</b>AI·LLM 활용<br><b>30%</b>모니터링<br><b>18%</b>코딩테스트·과제<br><b>4%</b>자격증</div></div>
+        <div class="step"><h5>그래서 할 일</h5><div class="lst">① 클라우드 프로젝트 1개<br>② 이력서에 수치로 적기<br>③ 코딩테스트 주 3문제<br>④ 자격증은 나중(판정 영향 0)</div></div>
+      </div>
+      <h4 style="margin-top:18px;font-size:15px">무엇을 하면 몇 곳이 바뀌나 <small style="font-weight:400;color:#666">— 이력서에 한 줄을 더했다고 치고 1,339곳을 실제로 다시 판정(약 5초)</small></h4>
+      <div class="sim">
+        <div class="simc best"><h6>추천 · 클라우드 주문 서비스</h6><p>주문을 MSA 3개로 나눠 AWS EKS 배포 · Kafka 비동기 이벤트 · Prometheus/Grafana 모니터링 · 부하 테스트로 TPS 수치</p><div class="delta">보통 +42 · 유력 +1</div><p>약 4주 · 빈칸 상위 4개를 한 번에</p></div>
+        <div class="simc"><h6>+ LLM 기능 하나</h6><p>위 프로젝트에 pgvector RAG 상품 검색 추가 — 면접·자소서 소재(공고 35%가 언급)</p><div class="delta">보통 +1 더</div><p>판정 변화는 작고, 서류 다음 단계에서 힘이 돼요</p></div>
+        <div class="simc"><h6>자격증만(SQLD · AWS SAA)</h6><p>대기업 백엔드 공고의 4%만 자격증을 언급</p><div class="delta zero">변화 없음</div><p>시간이 남을 때 마지막에</p></div>
+      </div>
+      <p class="src">근거: 모집 중 대기업 공고 1,339곳(백엔드 420) 자격·우대·주요 업무 문구 · 내 이력서 9번째 판 · 다시 판정은 같은 판정기(judge_fast). ④ 합격률의 비슷한 사람(독취사 등) 자료가 대기업 합격자 3명 이상이면 그 스펙도 같이 냅니다.</p>
+    </div>
+    <p class="note">· 목표를 고르면 ③ 지원할 곳의 기본 거르기도 그 규모로 바뀝니다(다른 직군은 빼고). '목표 없음'이면 지금처럼 전체.<br>· '무엇을 하면' 칸은 빈칸 상위에서 프로젝트 후보를 만들고, 서버가 백그라운드에서 다시 판정해 숫자를 채웁니다(화면은 기다리지 않음).<br>· ② 이번 주 프로젝트가 목표 기준으로 바뀝니다(대기업이면 위 추천을 첫 주치로 나눠서).</p>
+  </div>
+</div>
+</body></html>

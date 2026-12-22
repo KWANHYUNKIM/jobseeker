@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 v4 — 플랜을 별도 페이지로</title>
+<style>
+  :root{--text:#272727;--muted:#666;--line:#e2e2e2;--soft:#eee;--band:#f7f9fa;--accent:#f45757;--navy:#3c377a}
+  *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:var(--text);font-size:14px;background:#888}
+  .frame{max-width:1288px;margin:20px auto;background:#fff;border-radius:10px;overflow:hidden}
+  .cap{background:#111;color:#fff;font-size:13px;padding:8px 16px}
+  .wrap{max-width:1288px;margin:0 auto;padding:0 16px}
+  header{border-bottom:1px solid #dcdcdc}
+  .top{height:64px;display:flex;align-items:center;gap:20px}.logo{font-weight:800;font-size:19px}.logo b{color:var(--accent)}
+  .groups{display:flex;gap:17px;font-size:15px;font-weight:500}.groups .on{color:var(--accent)}
+  .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .pill{height:30px;padding:0 13px;border-radius:16px;border:1px solid var(--text);font-size:13px;display:inline-flex;align-items:center}
+  .avatar{position:relative;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .badge{position:absolute;top:-6px;right:-8px;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
+  .sub{height:46px;display:flex;align-items:center;font-size:14px;color:var(--muted);gap:22px;border-bottom:1px solid var(--soft)}
+  .sub .on{color:var(--accent);font-weight:600}
+  .mine{display:inline-flex;align-items:center;gap:6px;color:var(--navy);font-weight:700}
+  .mine i{font-style:normal;background:var(--accent);color:#fff;font-size:11px;border-radius:9px;padding:0 6px;line-height:17px}
+  .new{background:#e6c200;color:#111;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px;margin-left:6px}
+  .menu{position:absolute;right:16px;top:58px;width:240px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:14px}
+  .menu div{padding:10px 16px;border-top:1px solid var(--soft)}.menu div:first-child{border-top:0}
+  .menu .hi{display:flex;justify-content:space-between;font-weight:700;color:var(--navy)}
+  .menu .hi span{color:var(--accent);font-size:12px}
+  .rel{position:relative}
+  .home{padding:24px 16px 30px}.hero{height:120px;border-radius:12px;background:var(--navy);opacity:.85}
+  .grid{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid div{height:90px;border:1px solid var(--line);border-radius:12px}
+  .note{font-size:12.5px;color:#8a6d00;background:#fffbe6;border:1px dashed #e6c200;border-radius:6px;padding:7px 10px;margin:10px 16px}
+  .page{background:var(--band);padding:22px 0 26px;border-bottom:1px solid var(--soft)}
+  .crumb{font-size:12.5px;color:var(--muted)}.page h1{font-size:24px;margin-top:4px}.page h1 em{font-style:normal;color:var(--accent)}
+  .jump{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+  .jump a{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:#fff;font-size:13px;display:inline-flex;align-items:center;gap:6px;color:var(--text);text-decoration:none}
+  .jump a.on{border-color:var(--navy);color:var(--navy);font-weight:700}
+  .jump a b{color:var(--accent)}
+  .steps{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.steps div{height:84px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .rest{padding:20px 16px 40px;color:var(--muted);font-size:13px}.rest div{height:70px;border:1px solid var(--line);border-radius:12px;margin-top:10px;display:flex;align-items:center;padding-left:16px}
+  @media (max-width:640px){.groups,.pill{display:none}.steps,.grid{grid-template-columns:1fr 1fr}.sub{overflow-x:auto;white-space:nowrap}}
+</style></head><body>
+
+<div class="frame">
+  <div class="cap">① 홈(/) — 원래 홈으로 돌아갑니다. 플랜은 여기 그리지 않습니다.</div>
+  <header class="rel">
+    <div class="wrap top"><div class="logo">dev<b>gonggo</b></div>
+      <div class="groups"><span class="on">채용공고</span><span>채용지도</span><span>기업정보</span><span>커리어</span><span>학습</span><span>외주·프리</span><span>PC 하드웨어</span></div>
+      <div class="right"><span class="pill">공고 20,247건</span><span class="avatar">김<span class="badge">4</span></span></div></div>
+    <div class="wrap sub"><span class="mine">내 합격 플랜 <i>4</i><span class="new">새로</span></span><span class="on">기업별 채용</span><span>잡 리스트</span><span>모집 캘린더</span><span>재공고</span></div>
+    <div class="menu"><div><b>김관현 님</b></div><div class="hi">내 합격 플랜 <span>챙길 일 4</span></div><div>내 지원 기록</div><div>내 이력서</div><div>계정 설정</div><div style="color:#666">로그아웃</div></div>
+  </header>
+  <p class="note">들어가는 길 세 곳: 로그인했을 때 '채용공고' 아래 막대 맨 앞 <b>내 합격 플랜</b>(남은 일 숫자) · 이름 동그라미의 숫자 배지 · 계정 메뉴 첫 줄. 위 막대(묶음 메뉴)는 1280~1920 에서 잘리지 않게 그대로 둡니다.</p>
+  <div class="home"><div class="hero"></div><div class="grid"><div></div><div></div><div></div><div></div></div></div>
+</div>
+
+<div class="frame">
+  <div class="cap">② 새 페이지 /plan — '내 합격 플랜'. 내용은 지금 홈 위에 있던 A·①~⑤ 그대로, 위에 구역 바로가기만 더합니다.</div>
+  <header>
+    <div class="wrap top"><div class="logo">dev<b>gonggo</b></div>
+      <div class="groups"><span class="on">채용공고</span><span>채용지도</span><span>기업정보</span><span>커리어</span><span>학습</span><span>외주·프리</span><span>PC 하드웨어</span></div>
+      <div class="right"><span class="avatar">김<span class="badge">4</span></span></div></div>
+    <div class="wrap sub"><span class="mine" style="color:var(--accent)">내 합격 플랜 <i>4</i></span><span>기업별 채용</span><span>잡 리스트</span><span>모집 캘린더</span><span>재공고</span></div>
+  </header>
+  <div class="page"><div class="wrap">
+    <p class="crumb">채용공고 › 내 합격 플랜</p>
+    <h1>김관현 님의 이번 주 서류 합격 플랜 · <em>남은 일 4개</em></h1>
+    <div class="jump"><a class="on">① 이력서 고치기</a><a>② 프로젝트</a><a>③ 지원 큐 <b>20</b></a><a>④ 합격률</a><a>⑤ 자동 지원 <b>대기 2</b></a></div>
+    <div class="steps"><div></div><div></div><div></div><div></div></div>
+  </div></div>
+  <div class="rest wrap">
+    <div>① 이번 주 이력서, 여기를 고치면 좋아요 (지금과 같음)</div>
+    <div>② 이번 주에 이 프로젝트 하나만 해 보세요</div>
+    <div>③ 지금 지원하면 좋은 곳 · 지원 준비(공고가 묻는 것 · 자동으로 내기)</div>
+    <div>④ 내 기록으로 본 서류 합격률 올리는 법</div>
+    <div>⑤ 자동 지원 — 도우미·사이트별 켜기·대기열</div>
+  </div>
+</div>
+</body></html>

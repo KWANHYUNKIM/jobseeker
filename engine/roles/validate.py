@@ -5,6 +5,7 @@
     python engine/roles/validate.py --claim    # 병렬 루프: 맨 위 후보를 집는다(다른 회차가 같은 공고를 못 잡게)
     python engine/roles/validate.py --only <id>   # 내 파일만 검사(쓰는 중인 남의 파일은 index 에서만 뺀다)
     python engine/roles/validate.py --release <키> # 집기를 푼다(커밋 뒤)
+    python engine/roles/validate.py --strict-shape # 쌓인 파일의 어긋난 꼴(flows·예시·actually·level)도 오류로
 
 산출물: jd-viewer/public/roles/items/<id>.json (형식은 engine/roles/schema.json, 절차는 PROMPT.md).
 단위는 '회사 × 직무' 하나 — 같은 자리가 여러 사이트·여러 번 올라와도 파일은 하나이고 `jobs` 에 공고 키를 모은다.
@@ -158,6 +159,52 @@ def check(d: dict, path: Path, jobs_by_key: dict) -> tuple[list[str], list[str]]
                 if not any(q in n or n in q for q in quotes):
                     warns.append(f"{w}: 공고 {key} 의 줄에 풀이가 없다 — {pl[:50]}")
     return errs, warns
+
+
+# 뷰어가 받는 모양 — schema.json 과 다른 꼴을 루프가 쓰면 화면이 하얗게 죽었다(R4_frontend FE-R4-1·4, 2026-12-10).
+# 뷰어는 이제 받는 순간 맞춰 그리지만(useRoleReading normalizeReading), 새 파일은 처음부터 맞는 꼴로 쓴다.
+# 이미 쌓인 파일은 보고만 한다(index 에서 빼지 않는다) — 내 파일(--only)이나 --strict-shape 일 때만 오류로 막는다.
+GUESS_BROKEN = re.compile(r"\{추론[^}]")     # {추론 — 면접에서 확인} 처럼 표기가 아닌 꼴
+REF_PLACEHOLDER = re.compile(r"\[n\]")       # 번호를 안 채운 [n]
+
+
+def shape_errors(d: dict, w: str) -> list[str]:
+    errs = []
+    for i, ln in enumerate(d.get("lines") or []):
+        lw = f"{w} lines[{i}]"
+        if not isinstance(ln, dict):
+            errs.append(f"{lw}: 줄은 객체여야 한다")
+            continue
+        flows = ln.get("flows")
+        if flows is not None and not isinstance(flows, list):
+            errs.append(f"{lw}: flows 는 목록")
+        for fl in flows if isinstance(flows, list) else []:
+            if not isinstance(fl, dict) or not isinstance(fl.get("steps"), list):
+                errs.append(f"{lw}: flows 는 [{{caption, steps:[…]}}] — 문자열 목록 아님")
+                break
+            if not all(isinstance(x, str) for x in fl["steps"]):
+                errs.append(f"{lw}: flows.steps 는 문자열 목록")
+        for ex in ln.get("examples") or []:
+            if not isinstance(ex, dict):
+                errs.append(f"{lw}: 예시는 {{title, body, lang?, code?, output?}} 객체")
+                continue
+            if not ex.get("title") or not ex.get("body"):
+                errs.append(f"{lw}: 예시에 title·body 가 필요하다 (caption 은 title 로, note 는 body 로)")
+        a = ln.get("actually")
+        if a is not None and not (isinstance(a, dict) and isinstance(a.get("items"), list)):
+            errs.append(f"{lw}: actually 는 {{intro?, items:[…]}}")
+        lv = ln.get("level")
+        if lv is not None and not (isinstance(lv, dict) and all(isinstance(lv.get(k), str) for k in ("basic", "work", "team"))):
+            errs.append(f"{lw}: level 은 {{basic, work, team}} 세 칸 — 한 낱말 태그 아님")
+        for k in ("quote", "short", "why", "how_far"):
+            if k in ln and not isinstance(ln[k], str):
+                errs.append(f"{lw}: {k} 는 문자열")
+    for t in texts({k: v for k, v in d.items() if k != "sources"}):
+        if GUESS_BROKEN.search(t):
+            errs.append(f"{w}: '{{추론' 뒤에 글이 붙었다 — 표기는 {{추론}} 그대로, 설명은 밖에: {t[:40]}")
+        if REF_PLACEHOLDER.search(t):
+            errs.append(f"{w}: 번호를 안 채운 [n] — {t[:40]}")
+    return errs
 
 
 def load_jobs() -> list[dict]:
@@ -440,7 +487,8 @@ def main() -> int:
         i = sys.argv.index("--block")
         block(sys.argv[i + 1], " ".join(sys.argv[i + 2:]) or "근거 부족", by_key)
         return 0
-    items, errs, warns = [], [], []
+    items, errs, warns, shapes = [], [], [], []
+    strict_shape = "--strict-shape" in sys.argv
     for p in sorted(DIR.glob("*.json")):
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -448,6 +496,11 @@ def main() -> int:
             errs.append(f"{p.name}: JSON 깨짐 — {e}")
             continue
         e, wn = check(d, p, by_key)
+        sh = shape_errors(d, p.name)
+        if strict_shape or (only and p.stem == only):
+            e = e + sh   # 내 파일·엄격 모드 — 어긋난 꼴은 막는다
+        else:
+            shapes += sh  # 쌓인 파일 — 보고만(뷰어가 맞춰 그린다)
         if only and p.stem != only:
             # 다른 회차가 쓰는 중인 파일 — 이번 검사를 막지 않고 index 에서만 뺀다
             if e:
@@ -466,8 +519,13 @@ def main() -> int:
         return 0
     for m in warns:
         print("  경고", m)
+    for m in shapes:
+        print("  형식", m)
     for m in errs:
         print("  오류", m)
+    if shapes:
+        n_files = len({m.split(" ", 1)[0].split(":", 1)[0] for m in shapes})
+        print(f"[roles] 형식 어긋남 {len(shapes)}건 · 파일 {n_files}개 — 보고만 한다(--strict-shape 면 오류). 고쳐 쓸 때 schema.json 꼴로")
     if errs:
         print(f"[roles] 오류 {len(errs)}건 — index 를 굽지 않는다")
         return 1

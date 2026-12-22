@@ -7,6 +7,13 @@
     옛 위치에 남은 데이터는 `adopt()` 가 처음 쓰일 때 옮긴다) · `sites`(아래) · `normalize`(회사명) ·
     `classifier`(규모·직군·역량 규칙 + `companies.json`, 정렬은 `python -m core.sort_companies`)
   - `crawlers/` : 사이트별 크롤러(crawl_*.py) + 공통(jobs_common)
+    **빈 본문은 회차마다 다시 받는다** — 크롤러는 처음 본 공고만 상세를 받아서, 그때 본문이 비면(그림 공고 OCR 실패·
+    목록 API 에 본문 없음) 영영 비었다. 통합 직전에 `crawl_all.refill_bodies` 가 `crawlers.refetch_bodies all --limit 30`
+    (사람인·잡코리아·캐치·게임잡·인크루트·슈퍼루키·토스)를 돌리고, 못 채운 공고는 `var/refetch_bodies.json` 에 적어 24시간 뒤에 다시 묻는다.
+    OCR 은 tesseract 실행 파일(TESSERACT_CMD → PATH → `C:\Program Files\Tesseract-OCR`)과 kor·eng 데이터(TESSDATA_PREFIX →
+    설치 폴더 → `%LOCALAPPDATA%\tessdata`)가 다 있어야 켜진다(`jobs_common.OCR_AVAILABLE`, 없으면 경고를 찍는다). OCR 을 고치면
+    `refetch_bodies <사이트> --reocr` 로 이미 읽은 공고를 다시 읽는다. 칸 나누기 규칙(`split_jd_sections` — 머리말은 한·영·독·포·스·
+    우크라이나어, 머리말 없는 영어 공고는 줄 단위 `_EN_LINE_LEADS`)을 고치면 `refetch_bodies <사이트> --resplit` 로 저장된 본문을 다시 나눈다. 뷰어는 세 칸이 다 비고 본문만 있으면 '공고 본문' 한 절로 보여 준다.
     **5대 보드 밖의 공고**도 받는다(2026-10, 광고 마이크로사이트 → skcareers 로 이어지던 공고를
     놓친 데서 시작). `ats` 는 회사 채용페이지 — Greenhouse·Lever·Ashby 에 더해 SK Careers 와
     `kr_portals.py` 의 그룹·IT 포털(토스·카카오·LINE·NHN·CJ·넥슨·스마일게이트·LG·현대차·기아·
@@ -173,11 +180,14 @@
   ORM 없음(SQL 은 repository 에만), 스키마 원본은 루트 `db/`(파이프라인과 같이 쓴다).
   DB 에 못 붙어도 죽지 않고 503 — 뷰어는 정적 파일로 물러선다. 크롤러와 같은 venv, launchd 작업
   폴더 `backend/`. 자세한 건 `backend/README.md`.
-  **예외 하나 — 회원(`features/account`, 021)**: 가입·로그인 세션(HttpOnly 쿠키, scrypt 해시)과 '내 정보'
+  **예외 하나 — 회원(`features/account` 로그인·세션·간편로그인, `features/mypage` 내 기록, 021)**: 가입·로그인 세션(HttpOnly 쿠키, scrypt 해시)과 '내 정보'
   (`/me` — 내가 지원한 공고·IT 알바·공모전·외주, 단계 이력 지원→서류→과제·코테→면접→최종, 이력서별 성과)는
   backend 가 `app_*` 표에만 **쓴다**. 뷰어는 `/api/account` 를 상대 주소로 부른다(개발 땐 vite 프록시) — 화면마다
   '내 지원에 담기' 가 붙는다. **관심 분야(025 `app_preference`, `/api/account/preferences`)** — `/me?tab=prefs` 에 직군·경력·지역·규모·기술을
-  적으면 잡 리스트(필터 처음 값)·홈(인기 TOP·직무별 탭)·모집 캘린더('내 관심 분야')가 그쪽으로 보인다(`PreferencesContext`, '전체 보기'로 이번 방문만 끈다). 다른 사이트의 지원 내역을 로그인해서 긁어 오지는 않는다(약관·비밀번호).
+  적는다. **맞춤순(`features/fit`, `/api/account/fit`·`/api/account/fit/jobs`)** — 기준은 관심 분야 + 가장 최근 이력서(app_resume 제목·메모)를
+  문장으로 만든 bge-m3 벡터와 공고 벡터(job_embedding)의 유사도 + 칩 일치 가산점. 공고를 **숨기지 않고 순서만** 바꾼다 — 잡 리스트(서버가 sem_ids
+  로 정렬, 검색어가 있으면 검색 순서가 이긴다)·홈(주목 회사·인기 TOP·직무별 탭·추천공고)·잡 리스트 위 주목 공고·모집 캘린더·재공고. 프로필 문장 해시로
+  캐시하므로 이력서를 새로 쓰면 다음 요청부터 알아서 그 이력서 쪽으로 바뀐다. '기본 순서로'는 이번 방문만 끈다. 다른 사이트의 지원 내역을 로그인해서 긁어 오지는 않는다(약관·비밀번호).
 - `jd-viewer/` : React/Vite 기반 JD 뷰어 (5173). 화면 데이터는 **API 먼저, 안 되면 정적 파일**
   (`src/api/client.ts` 의 `apiOrFile`·`docFetch` — 정적 문서는 `fetch` 대신 `docFetch` 를 쓴다). 화면마다 진짜 경로를 쓴다(`/jobs/<사이트>-<번호>` 등) —
   `src/utils/navigation.ts`(pushState) + `src/utils/seo.ts`(라우트별 head) +
@@ -186,17 +196,17 @@
   (주소 하나에 한 화면, 얇게) · `features/<기능>/{components,hooks,utils}/` + `api.ts`(그 기능의
   요청) · 두 기능 이상이 쓰는 것만 `components/`·`hooks/`·`utils/`·`api/` 로 올린다 · `styles/`.
   테스트(`*.test.ts`, `npm test`)는 대상 파일 옆에 둔다.
+  `src/dev/` 는 개발 전용 화면이다 — 루트의 두 번째 HTML(`ix-lab.html` = 커서 반응 A/B/C 실험실)이 읽고, `vite build`(index.html 만)·프리렌더에 안 들어간다(`tsc -b` 는 본다).
 - `engine/` : 기업 기술 역설계 엔진 (크롤이 아니라 공개 자료 재구성).
   `PROMPT.md`(사이클 절차) / `schema.json`(형식) / `state/`(대기열·진행) /
   `validate.py`(커밋 전 검증). 산출물은 `jd-viewer/public/reveng/` 에 쌓이고
-  `src/dev/` 는 개발 전용 화면이다 — 루트의 두 번째 HTML(`ix-lab.html` = 커서 반응 A/B/C 실험실)이 읽고, `vite build`(index.html 만)·프리렌더에 안 들어간다(`tsc -b` 는 본다).
   뷰어의 `기술 역설계` 탭이 읽는다. 한 회사를 완주할 때까지 다음 회사로 안 넘어간다.
 - `engine/roles/` : **직무 역설계 — 공고 한 줄씩 읽기**(2026-11-23, 역설계 엔진의 '직무' 레인). 공고의 주요업무·자격요건·우대사항
   모든 줄에 "쉽게 말하면(short, 공고 줄 밑에 늘 보임) · 왜 필요한가 · 실제로는 · 어디까지"를 붙인다. 근거는 회사 발표(영상은
   lecture-engine `fetch.py` 로 자막을 읽는다)·공고가 먼저, 공개 안 된 부분은 다른 곳의 공개 문서로 "보통 이런 것" — 문장마다 `[n]`,
   근거 없는 판단은 `{추론}`, 지어낸 1인칭 생각 금지(예전 역설계 thinking 칸이 이상했던 이유). 단위는 회사 × 직무
   (`jd-viewer/public/roles/items/<id>.json`, `jobs` 에 공고 키), `validate.py` 가 검사·`index.json`(공고 키 → 풀이)·`--gaps`.
-  뷰어는 공고 상세의 공고 줄 밑에 한 줄 답 + 펼치는 풀이, 위에 30초 요약, 오른쪽에 맞는 사람·면접 질문·출처. 등록부 키 `role-engine`.
+  뷰어는 공고 상세의 공고 줄 밑에 한 줄 답 + 펼치는 풀이, 위에 30초 요약, 오른쪽에 맞는 사람·면접 질문·출처. 등록부 키 `role-engine` — **2026-12-17 자동 루프 중지·삭제**(토큰 과다), 기록·되살리는 법 `docs/archive/role-engine-직무역설계.md`. **사용자가 직접 켜달라고 할 때만, 켜기 전 확인을 받고 켠다 — 다른 작업 중에 되살리지 않는다.**
 - `lecture-engine/` : 강의 노트 엔진(2026-11). 공개 강의 영상(Stanford CS229·CS336·CS25·CS329Z 부터, 국내외 개발
   강의로 넓힌다)을 **자막(말)과 30초 간격 장면(슬라이드·판서)으로 읽고** 우리 말로 다시 쓴다 — 요약·챕터(원본 시각 링크)·
   핵심 개념·업계 흐름·공부 순서·채용 기술. `fetch.py <영상id>` 가 yt-dlp + ffmpeg(imageio-ffmpeg)로 재료를

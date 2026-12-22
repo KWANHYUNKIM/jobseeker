@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그인 홈 시안 v2 — 이번 주 서류 합격 플랜</title>
+<style>
+  :root{--text:#272727;--muted:#666;--faint:#999;--line:#e2e2e2;--soft:#eee;--band:#f7f9fa;--accent:#f45757;--accent-weak:#fff5f5;--navy:#3c377a;--navy-weak:#f1f0f8;--amber:#9a3a06;--amber-weak:#fff7ed;--green:#0f7b4a;--green-weak:#eaf7f0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans KR','Pretendard','Malgun Gothic',system-ui,sans-serif;color:var(--text);background:#fff;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1288px;margin:0 auto;padding:0 16px}
+  .tag{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#111;color:#fff;font-size:12px;font-weight:700;margin-right:8px;vertical-align:3px}
+  .note{font-size:12px;color:#8a6d00;background:#fffbe6;border:1px dashed #e6c200;border-radius:6px;padding:6px 10px;margin-top:10px}
+
+  header{border-bottom:1px solid #dcdcdc;box-shadow:0 2px 8px rgba(0,0,0,.06);background:#fff}
+  .top{height:70px;display:flex;align-items:center;gap:20px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo b{color:var(--accent)}
+  .groups{display:flex;gap:17px;font-size:16px;font-weight:500;margin-left:22px}.groups .on{color:var(--accent)}
+  .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .search{width:190px;height:30px;border:1px solid #474747;border-radius:15px;padding:0 15px;font-size:12px;color:#999;display:flex;align-items:center}
+  .pill{height:30px;padding:0 13px;border-radius:16px;border:1px solid var(--text);font-size:13px;display:inline-flex;align-items:center}
+  .pill.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+  .mine-link{font-size:14px;font-weight:700;color:var(--navy);display:inline-flex;align-items:center;gap:6px}
+  .avatar{position:relative;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .badge{position:absolute;top:-6px;right:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
+  .sub{height:48px;border-bottom:1px solid var(--soft);display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--muted)}
+  .sub span{margin-right:24px}.sub .on{color:var(--accent)}
+
+  .plan{background:var(--band);border-bottom:1px solid var(--soft);padding:26px 0 28px}
+  .hello{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+  .hello h1{font-size:22px;font-weight:700;letter-spacing:-.22px}
+  .hello h1 em{font-style:normal;color:var(--accent)}
+  .basis{font-size:13px;color:var(--muted)}.basis a{color:var(--navy);font-weight:700;text-decoration:underline;text-underline-offset:2px;margin-left:6px}
+  .steps4{margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .st{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .st:hover{border-color:var(--text)}
+  .st .n{font-size:12px;font-weight:700;color:var(--navy)}
+  .st .k{font-size:15px;font-weight:700}
+  .st .v{font-size:13px;color:var(--muted)}
+  .st .prog{height:6px;border-radius:3px;background:#e9e7f5;overflow:hidden}.st .prog i{display:block;height:100%;background:var(--navy)}
+  .st.done{border-color:#bfe3cf;background:var(--green-weak)}.st.done .n{color:var(--green)}
+  .st.now{border:2px solid var(--navy);padding:13px 15px}
+  .funnel{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);align-items:center}
+  .funnel b{color:var(--text);font-variant-numeric:tabular-nums}
+  .funnel .sep{color:#c4c4c4}
+  .funnel .next{margin-left:auto;color:var(--navy);font-weight:700}
+
+  .onb{margin-top:12px;border:1px dashed var(--navy);background:#fff;border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px}
+  .onb b{font-size:14px}
+  .onb a{height:30px;padding:0 12px;border-radius:15px;border:1px solid #cfcbe8;display:inline-flex;align-items:center;gap:4px}
+  .onb a.x{color:var(--faint);text-decoration:line-through;border-color:transparent}
+
+  section.blk{padding:36px 0 6px}
+  .h2row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-left:10px}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.22px}
+  .lead{font-size:16px;color:var(--muted);padding-left:10px;margin-top:2px}
+  .lnk{font-size:13px;color:var(--muted)}
+  .ai{display:inline-flex;height:20px;padding:0 7px;border-radius:10px;background:#f1f3f5;color:var(--muted);font-size:11px;font-weight:500;align-items:center;vertical-align:3px;margin-left:6px}
+
+  .fix{margin-top:16px;display:grid;grid-template-columns:1.1fr 1fr;gap:10px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff;min-width:0}
+  .gaprow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--soft);align-items:center}
+  .gaprow:first-of-type{border-top:0;padding-top:4px}
+  .gaprow .t{font-size:15px;font-weight:600}
+  .gaprow .s{font-size:13px;color:var(--muted);grid-column:1}
+  .meter{display:inline-flex;gap:2px;vertical-align:-1px;margin-right:6px}.meter i{width:6px;height:12px;border-radius:2px;background:#e2e2e2}.meter i.on{background:var(--accent)}
+  .btn{height:30px;padding:0 12px;border-radius:16px;border:1px solid var(--navy);color:var(--navy);font-size:13px;font-weight:500;background:#fff;white-space:nowrap}
+  .btn.fill{background:var(--navy);color:#fff}
+  .btn.ghost{border-color:#dcdcdc;color:var(--muted)}
+  .gaprow .btn{grid-row:1/3;grid-column:2}
+  .rw .lbl{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;display:block}
+  .before,.after{font-size:14px;border-radius:8px;padding:10px 12px;line-height:1.6}
+  .before{background:#f7f7f7;color:var(--muted);text-decoration:line-through;text-decoration-color:#c4c4c4}
+  .after{background:var(--navy-weak);color:var(--text);margin-top:6px}
+  .after mark{background:#fff0a8;padding:0 2px;border-radius:2px}
+  .rw .why{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .rw .acts{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .pager{font-size:12px;color:var(--faint);float:right}
+
+  .proj{margin-top:16px;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:1.25fr 1fr;overflow:hidden}
+  .proj .l{padding:20px 22px}
+  .proj .r{padding:20px 22px;background:var(--band);border-left:1px solid var(--soft)}
+  .proj h3{font-size:18px;font-weight:700;letter-spacing:-.2px}
+  .proj .meta{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{height:22px;padding:0 8px;border-radius:11px;font-size:12px;display:inline-flex;align-items:center;background:var(--navy-weak);color:var(--navy);font-weight:500;white-space:nowrap}
+  .chip.red{background:var(--accent-weak);color:var(--accent)}
+  .chip.gray{background:#f1f3f5;color:var(--muted)}
+  .chip.star{background:#fff3cd;color:#7a5a00}
+  .chip.green{background:var(--green-weak);color:var(--green)}
+  .proj ol{margin:14px 0 0 18px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+  .proj .done{margin-top:12px;font-size:13px;padding:8px 10px;border-radius:8px;background:#fff;border:1px dashed var(--line)}
+  .proj .done code{background:#fff0a8;padding:0 3px;border-radius:2px;font-family:inherit}
+  .covers li{list-style:none;font-size:13px;display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--soft)}
+  .covers li:first-child{border-top:0}
+  .covers .c{flex:none;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;display:grid;place-items:center;margin-top:1px}
+  .covers .co{color:var(--faint);font-size:12px}
+  .proj .gain{margin-top:12px;font-size:14px;font-weight:700;color:var(--green)}
+  .proj .acts{margin-top:14px;display:flex;gap:6px;flex-wrap:wrap}
+
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:16px;padding:2px;background:#fff}
+  .seg button{border:0;background:none;height:28px;padding:0 13px;border-radius:14px;font-size:13px;font-weight:500;color:var(--muted)}
+  .seg button.on{background:var(--text);color:#fff}
+  .list{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .row{display:grid;grid-template-columns:56px 40px 1fr 112px auto;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--soft)}
+  .row:first-child{border-top:0}
+  .row:hover{background:#f1f3f5}
+  .row.urgent{background:var(--accent-weak)}
+  .dd{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
+  .dd.r{color:var(--accent)}.dd.g{color:var(--faint);font-weight:600}
+  .dd small{display:block;font-size:11px;font-weight:500;color:var(--faint)}
+  .logo-sq{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;flex:none}
+  .co{font-size:13px;font-weight:600}
+  .ti{font-size:15px;font-weight:500;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .why{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .why .lbl{font-size:12px;color:var(--faint);margin-right:2px}
+  .band{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}
+  .band b{height:26px;padding:0 10px;border-radius:13px;font-size:13px;display:inline-flex;align-items:center}
+  .band b.hi{background:var(--green-weak);color:var(--green)}
+  .band b.mid{background:var(--amber-weak);color:var(--amber)}
+  .band b.lo{background:#f1f3f5;color:var(--muted)}
+  .drawer{grid-column:1/-1;margin-top:6px;border:1px solid var(--navy);border-radius:12px;background:#fff;padding:16px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .drawer h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+  .drawer p,.drawer li{font-size:13px;color:var(--text)}
+  .drawer ul{list-style:none;display:flex;flex-direction:column;gap:4px}
+  .drawer .ok{color:var(--green);font-weight:700;margin-right:4px}
+  .drawer .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--soft);padding-top:12px}
+  .drawer .acts small{color:var(--muted);font-size:12px}
+  .more{display:block;text-align:center;padding:12px;font-size:13px;color:var(--muted);border-top:1px solid var(--soft);background:#fff}
+
+  .tips{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tip{border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+  .tip .k{font-size:13px;color:var(--muted)}
+  .tip .big{font-size:17px;font-weight:700;letter-spacing:-.2px}
+  .bars{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+  .bars div{display:grid;grid-template-columns:70px 1fr 44px;gap:8px;align-items:center}
+  .bars i{display:block;height:8px;border-radius:4px;background:var(--navy)}
+  .bars i.lo{background:#c9c6e3}
+  .bars span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .tip .do{font-size:13px;font-weight:700;color:var(--navy);margin-top:auto}
+  .tip .src{font-size:11.5px;color:var(--faint)}
+
+  .cos{margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cc{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:10px;align-items:center;min-width:0}
+  .cc:hover{border-color:var(--text)}
+  .cc .nm{font-size:14px;font-weight:700}
+  .cc .src{font-size:12px;color:var(--faint)}
+  .cc .new{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+
+  .old{margin-top:44px;padding:30px 0 60px;border-top:6px solid var(--soft);opacity:.5}
+  .old .hero{height:140px;border-radius:12px;background:var(--navy);margin-top:14px}
+  .old .grid{margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .old .grid div{height:110px;border:1px solid var(--line);border-radius:12px}
+
+  @media (max-width:640px){
+    .groups,.search,.top .pill:not(.navy),.mine-link .txt{display:none}
+    .top{gap:12px}
+    .sub{overflow:hidden;white-space:nowrap}
+    .plan{padding:20px 0 22px}
+    .hello h1{font-size:19px}
+    .steps4{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:-16px;padding-right:16px}
+    .st{flex:0 0 62%;scroll-snap-align:start}
+    .funnel .next{margin-left:0;width:100%}
+    h2{font-size:19px}.lead{font-size:14px}
+    .fix,.proj,.tips,.cos,.drawer{grid-template-columns:minmax(0,1fr)}
+    .gaprow{grid-template-columns:minmax(0,1fr) auto}
+    .hello h1 em{display:inline-block}
+    .proj .r{border-left:0;border-top:1px solid var(--soft)}
+    .h2row .seg{width:100%}.seg button{flex:1;padding:0 6px;white-space:nowrap;font-size:12.5px}
+    .row{grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:14px}
+    .row .logo-sq{display:none}
+    .row .band{grid-column:3;grid-row:1}
+    .row>.btn{grid-column:2/4}
+    .old .grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <div class="logo">dev<b>gonggo</b></div>
+    <div class="groups"><span class="on">채용공고</span><span>채용지도</span><span>기업정보</span><span>커리어</span><span>학습</span><span>외주·프리</span><span>PC 하드웨어</span></div>
+    <div class="right">
+      <div class="search">회사·직무·기술 검색</div>
+      <span class="pill">공고 17,284건</span>
+      <span class="pill navy">필터 3,102건</span>
+      <a class="mine-link" href="#"><span class="tag">D</span><span class="txt">이번 주 플랜</span><span class="avatar">김<span class="badge">3</span></span></a>
+    </div>
+  </div>
+  <div class="wrap sub"><span class="on">기업별 채용</span><span>잡 리스트</span><span>모집 캘린더</span><span>재공고</span></div>
+</header>
+
+<div class="plan">
+  <div class="wrap">
+    <div class="hello">
+      <h1><span class="tag">A</span>김팜인 님의 이번 주 서류 합격 플랜 · <em>남은 일 3개</em></h1>
+      <span class="basis">목표: 백엔드 · 신입 · 서울 · 이력서 「백엔드 B판」 <a href="#">바꾸기</a></span>
+    </div>
+    <div class="steps4">
+      <a class="st done" href="#sec-fix"><span class="n">① 이력서 고치기</span><span class="k">3곳 중 2곳 고침</span><div class="prog"><i style="width:66%"></i></div><span class="v">서류 판정 '유력' 공고 4 → 7건</span></a>
+      <a class="st now" href="#sec-proj"><span class="n">② 이번 주 프로젝트</span><span class="k">Docker 배포 파이프라인</span><div class="prog"><i style="width:40%"></i></div><span class="v">5일 중 2일째 · 끝나면 +5건 충족</span></a>
+      <a class="st" href="#sec-apply"><span class="n">③ 지원하기</span><span class="k">이번 주 2 / 5곳</span><div class="prog"><i style="width:40%"></i></div><span class="v">마감 임박 2곳이 먼저예요</span></a>
+      <a class="st" href="#sec-tips"><span class="n">④ 결과 챙기기</span><span class="k">연락 없는 지원 1건</span><div class="prog"><i style="width:0"></i></div><span class="v">라인플러스 · 14일째 소식 없음</span></a>
+    </div>
+    <div class="funnel">
+      <span>지금까지 <b>12</b> 지원</span><span class="sep">›</span><span>서류 합격 <b>4</b> (33%)</span><span class="sep">›</span><span>면접 <b>1</b></span><span class="sep">›</span><span>최종 <b>0</b></span>
+      <a class="next" href="#">다음 일정 · 12/26(금) 카카오 1차 면접 · 예상 질문 6개 ›</a>
+    </div>
+    <div class="onb"><span class="tag">D</span><b>처음 오신 분께만 이 줄이 보여요 →</b><a class="x" href="#">✓ 가입</a><a href="#">① 관심 분야 30초</a><a href="#">② 이력서 올리기</a><a href="#">③ 공고 3개 찜</a><span style="color:var(--muted)">다 채우면 위 플랜이 채워져요</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="blk" id="sec-fix">
+    <div class="h2row"><h2><span class="tag">①</span>이번 주 이력서, 여기를 고치면 좋아요<span class="ai">AI 초안 · 검토 전</span></h2><a class="lnk" href="#">이력서 열기 ›</a></div>
+    <p class="lead">내 목표 공고 9곳과 「백엔드 B판」을 견줘, 가장 많은 공고에 걸리는 빈칸부터 골랐어요.</p>
+    <div class="fix">
+      <div class="card">
+        <div class="gaprow"><span class="t"><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>Docker·배포 경험이 이력서에 없어요</span><span class="s">목표 공고 9곳 중 7곳이 요구 · 서류에서 가장 많이 걸리는 줄</span><button class="btn fill">② 프로젝트로 채우기</button></div>
+        <div class="gaprow"><span class="t"><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>성과가 숫자 없이 '담당했다'로 끝나요</span><span class="s">경력 문장 3개 · 고쳐 쓴 문장 준비됨 →</span><button class="btn">문장 보기</button></div>
+        <div class="gaprow"><span class="t"><span class="meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>Redis를 썼는데 기술 칸에 안 적혔어요</span><span class="s">프로젝트 본문엔 있음 · 9곳 중 4곳 우대</span><button class="btn">기술 칸에 넣기</button></div>
+        <div class="gaprow" style="opacity:.55"><span class="t">✓ 지원 동기 첫 문장을 회사별로 바꿈</span><span class="s">이번 주 화요일에 고침 · 판정 '유력' +3건</span><span></span></div>
+      </div>
+      <div class="card rw">
+        <span class="lbl">고쳐 쓴 문장 <span class="pager">1 / 3</span></span>
+        <div class="before">주문 API 서버 개발 및 유지보수를 담당했습니다.</div>
+        <div class="after">Spring Boot 주문 API의 조회 쿼리를 인덱스·캐시로 고쳐 <mark>[측정값]</mark>ms → <mark>[측정값]</mark>ms로 줄였고, 하루 <mark>[측정값]</mark>건 주문을 장애 없이 처리했습니다.</div>
+        <p class="why">왜: 서류 합격 이력서는 '무엇을 해서 → 얼마나 나아졌나'를 숫자로 적어요. [측정값] 자리는 실제 숫자만 넣으세요 — 지어내면 면접에서 들통나요.</p>
+        <div class="acts"><button class="btn fill">이 문장으로 고치기</button><button class="btn ghost">다른 표현</button><button class="btn ghost">별로예요</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="sec-proj">
+    <div class="h2row"><h2><span class="tag">②</span>이번 주에 이 프로젝트 하나만 해 보세요<span class="ai">AI 초안 · 검토 전</span></h2><a class="lnk" href="#">다른 프로젝트 2개 ›</a></div>
+    <p class="lead">빈칸을 가장 많이 덮는 것 하나만 골랐어요. 끝내면 이력서에 바로 적을 수 있게 증거까지 남겨요.</p>
+    <div class="proj">
+      <div class="l">
+        <h3>Spring 주문 API를 Docker로 묶고 GitHub Actions로 자동 배포하기</h3>
+        <div class="meta"><span class="chip">혼자 5일</span><span class="chip">#Docker</span><span class="chip">#GitHub Actions</span><span class="chip">#Spring</span><span class="chip">#Redis</span></div>
+        <ol>
+          <li>기존 주문 API에 Dockerfile·docker-compose(앱+DB+Redis) 작성</li>
+          <li>GitHub Actions로 테스트 → 이미지 빌드 → 서버 배포 자동화</li>
+          <li>배포 전·후 응답 시간과 배포 걸리는 시간 측정</li>
+          <li>README에 구조도·측정 표·장애 났을 때 되돌리는 법 정리</li>
+        </ol>
+        <div class="done">끝났다는 기준: main에 올리면 <code>[측정값]</code>분 안에 자동 배포되고, 실패하면 이전 판으로 돌아간다</div>
+      </div>
+      <div class="r">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px">이 프로젝트로 채워지는 공고 줄</div>
+        <ul class="covers">
+          <li><span class="c">✓</span><span>Docker 등 컨테이너 환경 경험 <span class="co">· 토스·당근·카카오 외 4곳</span></span></li>
+          <li><span class="c">✓</span><span>CI/CD 파이프라인 구축 경험 <span class="co">· 네이버클라우드·라인 외 2곳</span></span></li>
+          <li><span class="c">✓</span><span>Redis 캐시 활용 경험(우대) <span class="co">· 4곳</span></span></li>
+        </ul>
+        <div class="gain">끝내면 서류 판정 '유력' 공고 7 → 12건 (예상)</div>
+        <div class="acts"><button class="btn fill">이번 주에 하기</button><button class="btn">이미 해 봤어요 — 이력서에 적기</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="sec-apply">
+    <div class="h2row">
+      <h2><span class="tag">③</span>지금 지원하면 좋은 곳</h2>
+      <div class="seg"><button class="on">찜한 곳<span> 4</span></button><button>나에게 맞는 곳<span> 20</span></button><button>판정 '유력'만<span> 7</span></button></div>
+    </div>
+    <p class="lead">마감 가까운 순 · 오른쪽은 지금 이력서로 본 서류 판정이에요. 이미 낸 곳은 빠져요.</p>
+    <div class="list">
+      <div class="row urgent">
+        <div class="dd r">D-1<small>12/23</small></div>
+        <div class="logo-sq" style="background:#0064ff">T</div>
+        <div style="min-width:0">
+          <div class="co">토스 · 대기업 · 서울 강남</div>
+          <div class="ti">Server Developer (신입/주니어)</div>
+          <div class="why"><span class="lbl">맞은 이유</span><span class="chip star">★ 찜</span><span class="chip">#백엔드</span><span class="chip">#Kotlin</span><span class="chip">#신입</span><span class="chip gray">코딩테스트 있음</span></div>
+        </div>
+        <div class="band"><b class="hi">유력</b>빈칸 1줄</div>
+        <button class="btn fill">지원 준비 ▾</button>
+        <div class="drawer">
+          <div><h4>1. 이 공고용 이력서</h4><ul><li><span class="ok">✓</span>「백엔드 B판」을 바탕으로 새 판 만들기</li><li><span class="ok">✓</span>Kotlin 경험을 기술 칸 맨 앞으로</li><li><span class="ok">✓</span>지원 동기 첫 문장 토스용으로</li></ul></div>
+          <div><h4>2. 공고가 묻는 것</h4><ul><li>자기소개 500자 → 초안 준비됨</li><li>코딩테스트 → 지난 문제 유형 3개</li><li>포트폴리오 링크 → GitHub 넣음</li></ul></div>
+          <div><h4>3. 원문에서 내기</h4><p>토스 채용 페이지가 열려요. 복사할 칸을 순서대로 띄워 두고, 돌아오면 '냈어요'만 누르면 지원 기록에 자동으로 담겨요.</p></div>
+          <div class="acts"><button class="btn fill">원문 지원 페이지 열기 ↗</button><button class="btn">자기소개 복사</button><button class="btn ghost">나중에</button><small>자동 제출은 하지 않아요 — 사이트 약관상 마지막 '제출'은 본인이 눌러요</small></div>
+        </div>
+      </div>
+      <div class="row urgent">
+        <div class="dd r">D-3<small>12/25</small></div>
+        <div class="logo-sq" style="background:#ff6f0f">당</div>
+        <div style="min-width:0">
+          <div class="co">당근 · 중견기업 · 서울 서초</div>
+          <div class="ti">백엔드 엔지니어 - 중고거래</div>
+          <div class="why"><span class="lbl">맞은 이유</span><span class="chip star">★ 찜</span><span class="chip">#백엔드</span><span class="chip">#Go</span><span class="chip red">Docker 빈칸 → ②</span></div>
+        </div>
+        <div class="band"><b class="mid">보통</b>빈칸 2줄</div>
+        <button class="btn">지원 준비 ▾</button>
+      </div>
+      <div class="row">
+        <div class="dd">D-9<small>12/31</small></div>
+        <div class="logo-sq" style="background:#03c75a">N</div>
+        <div style="min-width:0">
+          <div class="co">네이버클라우드 · 대기업 · 경기 성남</div>
+          <div class="ti">2027 신입 공채 - 클라우드 백엔드</div>
+          <div class="why"><span class="lbl">맞은 이유</span><span class="chip star">★ 찜</span><span class="chip">#Java</span><span class="chip">#신입</span><span class="chip red">CI/CD 빈칸 → ②</span></div>
+        </div>
+        <div class="band"><b class="mid">보통</b>② 끝내면 유력</div>
+        <button class="btn">지원 준비 ▾</button>
+      </div>
+      <div class="row">
+        <div class="dd g">상시</div>
+        <div class="logo-sq" style="background:#555">우</div>
+        <div style="min-width:0">
+          <div class="co">우아한형제들 · 대기업 · 서울 송파</div>
+          <div class="ti">주문 플랫폼 서버 개발자 (경력 3년+)</div>
+          <div class="why"><span class="lbl">맞은 이유</span><span class="chip star">★ 찜</span><span class="chip">#Spring</span><span class="chip gray">경력 조건 미달</span></div>
+        </div>
+        <div class="band"><b class="lo">어려움</b>경력 3년+</div>
+        <button class="btn ghost">그래도 준비</button>
+      </div>
+      <a class="more" href="#">찜한 곳 전체 · 지원 기록 12건 보기 ›</a>
+    </div>
+  </section>
+
+  <section class="blk" id="sec-tips">
+    <div class="h2row"><h2><span class="tag">④</span>내 기록으로 본 서류 합격률 올리는 법</h2><a class="lnk" href="#">지원 기록 ›</a></div>
+    <p class="lead">내 지원 12건의 결과와, 같은 직군에 지원한 다른 사람들의 결과를 견줬어요.</p>
+    <div class="tips">
+      <div class="tip">
+        <span class="k">어느 이력서가 붙었나</span>
+        <span class="big">B판이 A판보다 4배 잘 붙어요</span>
+        <div class="bars"><div><span>백엔드 B판</span><i style="width:80%"></i><span>3/5</span></div><div><span>공통 A판</span><i class="lo" style="width:20%"></i><span>1/7</span></div></div>
+        <span class="do">앞으로는 B판으로 내세요 ›</span>
+        <span class="src">내 기록 · 결과 나온 12건</span>
+      </div>
+      <div class="tip">
+        <span class="k">언제 냈을 때 붙었나</span>
+        <span class="big">올라온 지 3일 안에 낸 곳이 더 붙어요</span>
+        <div class="bars"><div><span>3일 안</span><i style="width:60%"></i><span>3/5</span></div><div><span>4일 뒤</span><i class="lo" style="width:14%"></i><span>1/7</span></div></div>
+        <span class="do">새 맞춤 공고가 뜨면 알림 받기 ›</span>
+        <span class="src">내 기록 · 표본이 적어 참고만</span>
+      </div>
+      <div class="tip">
+        <span class="k">나와 비슷한 사람은</span>
+        <span class="big">중견기업 서류 합격률이 대기업의 2배</span>
+        <div class="bars"><div><span>중견</span><i style="width:44%"></i><span>44%</span></div><div><span>대기업</span><i class="lo" style="width:21%"></i><span>21%</span></div></div>
+        <span class="do">중견기업 맞춤 공고 8건 보기 ›</span>
+        <span class="src">백엔드 신입 지원자 기록 기준 · 같은 직군끼리만 비교</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="h2row"><h2><span class="tag">C</span>관심 회사에 새 공고가 올라왔어요</h2></div>
+    <div class="cos">
+      <a class="cc" href="#"><div class="logo-sq" style="background:#fee500;color:#3c1e1e">K</div><div><div class="nm">카카오</div><div class="src">지원한 회사</div></div><span class="new">새 공고 3</span></a>
+      <a class="cc" href="#"><div class="logo-sq" style="background:#0064ff">T</div><div><div class="nm">토스</div><div class="src">찜한 회사</div></div><span class="new">새 공고 2</span></a>
+      <a class="cc" href="#"><div class="logo-sq" style="background:#ff6f0f">당</div><div><div class="nm">당근</div><div class="src">찜한 회사</div></div><span class="new">새 공고 1</span></a>
+      <a class="cc" href="#"><div class="logo-sq" style="background:#555">라</div><div><div class="nm">라인플러스</div><div class="src">지원한 회사</div></div><span class="new">새 공고 1</span></a>
+    </div>
+  </section>
+
+  <div class="old">
+    <h2 style="padding-left:10px">↓ 여기부터는 지금 홈 그대로 (배너 · 주목받는 회사 · 트렌드 Pick …)</h2>
+    <div class="hero"></div>
+    <div class="grid"><div></div><div></div><div></div><div></div></div>
+  </div>
+</div>
+</body>
+</html>

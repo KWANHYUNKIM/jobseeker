@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그인 홈 시안 v3 — 빠진 기능 4개 + 자동 지원</title>
+<style>
+  :root{--text:#272727;--muted:#666;--faint:#999;--line:#e2e2e2;--soft:#eee;--band:#f7f9fa;--accent:#f45757;--accent-weak:#fff5f5;--navy:#3c377a;--navy-weak:#f1f0f8;--amber:#9a3a06;--amber-weak:#fff7ed;--green:#0f7b4a;--green-weak:#eaf7f0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans KR','Pretendard','Malgun Gothic',system-ui,sans-serif;color:var(--text);background:#fff;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none} button{font:inherit;cursor:pointer}
+  .wrap{max-width:1288px;margin:0 auto;padding:0 16px}
+  .new{display:inline-flex;height:20px;padding:0 7px;border-radius:10px;background:#111;color:#fff;font-size:11px;font-weight:700;align-items:center;vertical-align:3px;margin-left:8px}
+  .chg{background:#e6c200;color:#111}
+  .note{font-size:12px;color:#8a6d00;background:#fffbe6;border:1px dashed #e6c200;border-radius:6px;padding:6px 10px;margin-top:10px}
+  .cap{font-size:13px;color:var(--faint);margin:34px 0 6px;padding-left:10px;border-left:3px solid var(--line)}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.22px;padding-left:10px}
+  .lead{font-size:16px;color:var(--muted);padding-left:10px;margin-top:2px}
+  .num{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#272727;color:#fff;font-size:12px;font-weight:700;margin-right:8px;vertical-align:3px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff;min-width:0}
+  .btn{height:30px;padding:0 12px;border-radius:16px;border:1px solid var(--navy);color:var(--navy);font-size:13px;font-weight:500;background:#fff;white-space:nowrap;display:inline-flex;align-items:center}
+  .btn.fill{background:var(--navy);color:#fff}.btn.ghost{border-color:#dcdcdc;color:var(--muted)}.btn.red{border-color:var(--accent);background:var(--accent);color:#fff}
+  .chip{height:22px;padding:0 8px;border-radius:11px;font-size:12px;display:inline-flex;align-items:center;background:var(--navy-weak);color:var(--navy);font-weight:500;white-space:nowrap}
+  .chip.g{background:#f1f3f5;color:var(--muted)}.chip.green{background:var(--green-weak);color:var(--green)}.chip.amber{background:var(--amber-weak);color:var(--amber)}.chip.red{background:var(--accent-weak);color:var(--accent)}
+  .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+
+  .steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:var(--band);padding:16px;border-radius:12px}
+  .st{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+  .st .n{font-size:12px;font-weight:700;color:var(--navy)}.st .k{font-size:15px;font-weight:700}.st .v{font-size:13px;color:var(--muted)}
+  .st .v b{color:var(--green)}
+  .delta{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+  .delta b{font-size:15px;color:var(--text)} .delta .up{color:var(--green);font-weight:700}
+
+  .before,.after{font-size:14px;border-radius:8px;padding:10px 12px;line-height:1.6}
+  .before{background:#f7f7f7;color:var(--muted);text-decoration:line-through;text-decoration-color:#c4c4c4}
+  .after{background:var(--navy-weak);margin-top:6px}
+  .alt{margin-top:6px;border:1px dashed var(--navy);border-radius:8px;padding:10px 12px;font-size:14px;background:#fff}
+  .alt small{display:block;font-size:11.5px;color:var(--faint);margin-bottom:2px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+
+  .drawer{border:1px solid var(--navy);border-radius:12px;background:#fff;padding:16px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
+  .drawer h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px}
+  .drawer li{list-style:none;font-size:13px;margin-bottom:4px}
+  .flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px;margin-bottom:8px}
+  .flow span{padding:3px 8px;border-radius:6px;background:#f1f3f5}
+  .flow span.t{background:var(--amber-weak);color:var(--amber);font-weight:700}
+  .flow i{color:#c4c4c4;font-style:normal}
+  .q{border-top:1px solid var(--soft);padding-top:8px;margin-top:8px;font-size:13px}
+  .q b{display:block;margin-bottom:4px}
+  .draft{background:var(--band);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .auto-box{border-radius:10px;padding:12px;background:var(--green-weak);font-size:13px}
+  .auto-box.off{background:#f1f3f5}
+  .auto-box b{display:block;margin-bottom:4px;font-size:13.5px}
+  .drawer .foot{grid-column:1/-1;border-top:1px solid var(--soft);padding-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+  .peer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  .dist{margin-top:8px;height:34px;position:relative;border-radius:6px;background:linear-gradient(90deg,#efedf8,#c9c5ea 50%,#efedf8)}
+  .dist .me{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--accent);border-radius:2px}
+  .dist .me::after{content:'나';position:absolute;top:-18px;left:-5px;font-size:11px;font-weight:700;color:var(--accent)}
+  .dist .med{position:absolute;top:0;bottom:0;width:1px;background:var(--navy);opacity:.5}
+  .scale{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:4px}
+
+  .auto{margin-top:14px;display:grid;grid-template-columns:1.05fr 1fr;gap:10px}
+  .agent{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:var(--green-weak);font-size:13px;margin-bottom:12px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
+  .site{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--soft)}
+  .site:first-of-type{border-top:0}
+  .site .nm{font-size:14px;font-weight:600}.site .how{font-size:12px;color:var(--faint)}
+  .tg{width:38px;height:22px;border-radius:11px;background:#d8d8d8;position:relative;flex:none}
+  .tg::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .tg.on{background:var(--navy)}.tg.on::after{left:19px}
+  .mode{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .mode label{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+  .mode label.on{border-color:var(--navy);background:var(--navy-weak)}
+  .mode input{margin-top:3px}
+  .mode small{display:block;color:var(--muted);font-size:12px}
+  .rule{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12.5px;color:var(--muted);align-items:center}
+  .rule span{padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text)}
+  .qrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--soft);font-size:13px}
+  .qrow:first-of-type{border-top:0}
+  .qrow .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qrow .t small{display:block;color:var(--faint);font-size:12px}
+  .stt{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .stt.ok{background:var(--green-weak);color:var(--green)}.stt.run{background:var(--navy-weak);color:var(--navy)}
+  .stt.wait{background:var(--amber-weak);color:var(--amber)}.stt.hum{background:var(--accent-weak);color:var(--accent)}.stt.prep{background:#f1f3f5;color:var(--muted)}
+  .warn{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6}
+
+  @media (max-width:640px){
+    h2{font-size:19px}.lead{font-size:14px}
+    .steps4{display:flex;overflow-x:auto}.st{flex:0 0 70%}
+    .two,.peer,.auto,.drawer{grid-template-columns:minmax(0,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" style="padding-top:24px;padding-bottom:60px">
+
+  <p class="note">v2(지금 사이트)에서 <b>바뀌는 곳</b>과 <b>새로 생기는 곳</b>만 모았습니다. <span class="new">새로</span> = 새 기능, <span class="new chg">바뀜</span> = 있던 칸이 바뀜. 숫자는 예시입니다.</p>
+
+  <p class="cap">A 플랜 띠 — ① 카드에 '이전 판 대비 변화'(3번)</p>
+  <h2>김관현 님의 이번 주 서류 합격 플랜 · <span style="color:var(--accent)">남은 일 4개</span><span class="new chg">바뀜</span></h2>
+  <div class="steps4" style="margin-top:12px">
+    <div class="st" style="border:2px solid var(--navy)"><span class="n">① 이력서 고치기</span><span class="k">빈칸 5개</span><span class="v">이전 판보다 판정 '유력' <b>2 → 4곳 ▲</b></span></div>
+    <div class="st"><span class="n">② 이번 주 프로젝트</span><span class="k">리눅스 서버에 서비스 올리기</span><span class="v">끝내면 1곳의 빈칸이 채워져요</span></div>
+    <div class="st"><span class="n">③ 지원하기</span><span class="k">이번 주 2 / 5곳</span><span class="v">자동 지원 대기 3곳</span></div>
+    <div class="st"><span class="n">④ 결과 챙기기</span><span class="k">연락 없는 지원 4건</span><span class="v">계약직 개발자 · 23일째</span></div>
+  </div>
+
+  <p class="cap">① 이력서 고칠 곳 — 전후 변화(3번) + '다른 표현·별로예요' 버튼(4번)</p>
+  <h2><span class="num">①</span>이번 주 이력서, 여기를 고치면 좋아요<span class="new chg">바뀜</span></h2>
+  <p class="lead">지원 큐 앞쪽 8곳 기준 · 8번째 판 → 9번째 판에서 달라진 점</p>
+  <div class="two">
+    <div class="card">
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <span class="delta">판정 '유력' <b>2</b> → <b>4곳</b> <span class="up">▲2</span></span>
+        <span class="delta">빈칸 <b>9</b> → <b>5개</b> <span class="up">▼4</span></span>
+        <span class="delta">채워진 줄 <b>4</b> · Docker·Redis·Git·CI</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--faint);margin-top:8px">같은 8곳을 이전 판 이력서로 다시 판정해 견줬어요. 공고가 바뀐 곳은 빼고 셉니다.</p>
+    </div>
+    <div class="card">
+      <span style="font-size:12px;font-weight:700;color:var(--muted)">AI 점검이 찾은 고칠 문장 · 1 / 3</span>
+      <div class="before">주문 API 서버 개발 및 유지보수를 담당했습니다.</div>
+      <div class="after">Spring Boot 주문 API의 조회 쿼리를 인덱스·캐시로 고쳐 [측정값]ms → [측정값]ms로 줄였습니다.</div>
+      <div class="alt"><small>다른 표현 (방금 만듦)</small>주문 API의 느린 조회를 찾아 캐시를 붙였고, 응답 시간을 [측정값]% 줄였습니다.</div>
+      <div class="acts"><span class="btn fill">이 문장으로 고치기</span><span class="btn">다른 표현 <span class="new" style="margin-left:4px">새로</span></span><span class="btn ghost">별로예요 <span class="new" style="margin-left:4px">새로</span></span><span class="btn ghost">다음 문장</span></div>
+    </div>
+  </div>
+
+  <p class="cap">② 프로젝트 — '이미 해 봤어요 — 이력서에 적기'(4번)</p>
+  <div class="card" style="margin-top:6px">
+    <b style="font-size:16px">리눅스 서버 한 대에 서비스를 올리고 장애 하나를 직접 찾아 고치기</b>
+    <div class="acts"><span class="btn fill">이번 주에 하기</span><span class="btn">이미 해 봤어요 — 이력서에 적기 <span class="new" style="margin-left:4px">새로</span></span><span class="btn ghost">단계·배울 것 자세히 보기</span></div>
+    <p class="note" style="margin-top:8px">'이미 해 봤어요'를 누르면 이력서 프로젝트 칸에 들어갈 문장 초안(무엇을 · 어떻게 · [측정값])을 만들어 이력서 화면으로 넘깁니다. 이 빈칸은 '했어요'로 표시돼 다음 판정부터 다시 묻지 않습니다.</p>
+  </div>
+
+  <p class="cap">③ 지원 준비 칸 — '공고가 묻는 것'(1번) + 자동 지원 상태(5번)</p>
+  <h2><span class="num">③</span>지금 지원하면 좋은 곳<span class="new chg">바뀜</span></h2>
+  <div class="drawer">
+    <div>
+      <h4>1. 이 공고와 내 이력서</h4>
+      <li>판정: <span class="chip amber">보통</span> 빈칸 3줄</li>
+      <li style="color:var(--muted)">· Kotlin 실무 경험</li>
+      <li style="color:var(--muted)">· 대용량 트래픽 경험</li>
+      <a class="btn" style="margin-top:6px">공고에서 줄마다 견주기 ›</a>
+    </div>
+    <div>
+      <h4>2. 공고가 묻는 것 <span class="new">새로</span></h4>
+      <div class="flow"><span>서류</span><i>›</i><span class="t">코딩테스트</span><i>›</i><span>1차 면접</span><i>›</i><span>2차 면접</span><i>›</i><span>처우 협의</span></div>
+      <div class="q"><b>자기소개서 문항 (공고 원문에서 찾음)</b>
+        <div class="draft">① 지원 동기와 입사 후 하고 싶은 일 (700자) — <a style="color:var(--navy);font-weight:700">AI 초안 만들기</a></div>
+      </div>
+      <div class="q"><b>준비할 것</b>
+        <span class="chip g">코테: 지난 유형 — 구현·BFS</span> <span class="chip g">포트폴리오 링크</span>
+      </div>
+    </div>
+    <div>
+      <h4>3. 내기 <span class="new">새로</span></h4>
+      <div class="auto-box"><b>✓ 자동 지원 가능 — Greenhouse 지원서</b>이름·이메일·이력서 PDF·링크를 내 PC 지원 도우미가 채워서 제출해요. 문항 답은 위 초안을 써요.</div>
+      <div class="acts"><span class="btn fill">자동으로 내기</span><span class="btn">채워만 두고 내가 제출</span><span class="btn ghost">원문 열기 ↗</span></div>
+      <div class="auto-box off" style="margin-top:8px"><b>다른 공고 예) 원티드 — 자동 지원 꺼짐</b>설정에서 켤 수 있지만 약관상 계정 정지 위험이 높아요.</div>
+    </div>
+    <div class="foot"><span class="btn ghost">나중에</span><small style="color:var(--muted);font-size:12px">제출하면 지원 기록에 자동으로 담기고, 사이트가 준 접수 번호·화면을 기록으로 남겨요.</small></div>
+  </div>
+
+  <p class="cap">④ 합격률 — '나와 비슷한 사람은'(2번)</p>
+  <h2><span class="num">④</span>내 기록으로 본 서류 합격률 올리는 법<span class="new chg">바뀜</span></h2>
+  <div class="peer">
+    <div class="card"><span style="font-size:13px;color:var(--muted)">어느 이력서가 붙었나 (지금 그대로)</span><p style="font-size:16px;font-weight:700;color:var(--faint);margin-top:6px">결과가 더 쌓이면 비교해요</p></div>
+    <div class="card"><span style="font-size:13px;color:var(--muted)">나와 비슷한 사람은 <span class="new">새로</span></span>
+      <p style="font-size:16px;font-weight:700;margin-top:6px">IT·전산 신입 서류 합격자 중 학점은 상위 40%</p>
+      <div class="dist"><span class="med" style="left:50%"></span><span class="me" style="left:60%"></span></div>
+      <div class="scale"><span>3.0</span><span>중간 3.6</span><span>4.3</span></div>
+      <p style="font-size:12.5px;margin-top:8px">토익 <b>없음</b> — 합격자 62%가 적음 · 자격증 <b>정보처리기사</b> 합격자 48%와 같음</p>
+      <span style="font-size:11.5px;color:var(--faint)">독취사 등 서류 합격 후기 412건 · 같은 직무군·신입끼리만 비교</span>
+    </div>
+    <div class="card"><span style="font-size:13px;color:var(--muted)">그래서 할 일 <span class="new">새로</span></span>
+      <p style="font-size:16px;font-weight:700;margin-top:6px">토익 대신 프로젝트 근거를 늘리는 게 나아요</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:6px">합격자 중 토익 없는 사람의 68%는 프로젝트 3개 이상. 지금 2개 → ② 프로젝트 하나 더.</p>
+      <a class="btn" style="margin-top:8px">② 프로젝트 보기</a>
+    </div>
+  </div>
+
+  <p class="cap">⑤ 자동 지원 — 홈의 새 구역(5번). 같은 설정은 내 정보 › '자동 지원' 탭에도</p>
+  <h2><span class="num">⑤</span>자동 지원<span class="new">새로</span></h2>
+  <p class="lead">내 PC의 지원 도우미가, 이미 로그인된 내 Chrome으로 대신 채우고 제출해요. 비밀번호는 저장하지 않아요.</p>
+  <div class="auto">
+    <div class="card">
+      <div class="agent"><span class="dot"></span><span><b>내 PC 지원 도우미 연결됨</b> · Chrome 기본 프로필 · 마지막 확인 1분 전</span></div>
+      <b style="font-size:14px">사이트별 자동 지원</b>
+      <div class="site"><span><span class="nm">회사 채용 페이지(Greenhouse·Lever·Ashby)</span><span class="how">공개 지원서 · 로그인 없음 · 이력서 PDF 첨부</span></span><span class="chip green">위험 낮음</span><span class="tg on"></span></div>
+      <div class="site"><span><span class="nm">이메일 지원 공고</span><span class="how">내 Gmail로 이력서 PDF와 본문 발송</span></span><span class="chip green">위험 낮음</span><span class="tg on"></span></div>
+      <div class="site"><span><span class="nm">사람인 · 잡코리아 즉시지원</span><span class="how">사이트에 저장한 이력서로 지원 · 로그인된 브라우저</span></span><span class="chip amber">위험 중간</span><span class="tg on"></span></div>
+      <div class="site"><span><span class="nm">점핏 · 그리팅 · 자체 채용 포털</span><span class="how">회사마다 폼이 달라 채운 뒤 내가 확인</span></span><span class="chip amber">위험 중간</span><span class="tg"></span></div>
+      <div class="site"><span><span class="nm">원티드</span><span class="how">약관이 봇 로그인·매크로를 금지 — 계정 정지 가능</span></span><span class="chip red">위험 높음</span><span class="tg"></span></div>
+      <div class="mode">
+        <label><input type="radio" name="m"><span><b>매번 확인</b><small>도우미가 다 채운 화면을 보여 주고, '제출'은 내가 눌러요.</small></span></label>
+        <label class="on"><input type="radio" name="m" checked><span><b>조건 맞으면 바로 제출</b><small>아래 조건을 모두 맞는 공고만 자동으로 내요. 처음 보는 문항이 있으면 멈추고 물어요.</small>
+          <span class="rule">판정 <span>유력 이상</span> · 하루 <span>최대 5건</span> · 같은 회사 <span>30일에 1번</span> · 시간 <span>09–21시</span></span></span></label>
+      </div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">오늘 대기열 · 기록</b>
+      <div class="qrow"><span class="stt ok">제출 완료</span><span class="t">토스 · Server Developer<small>Greenhouse · 10:12 · 접수 번호 저장됨</small></span><span class="btn ghost">기록</span></div>
+      <div class="qrow"><span class="stt run">제출 중</span><span class="t">당근 · 백엔드 엔지니어<small>Lever · 문항 3개 채우는 중</small></span><span class="btn ghost">멈춤</span></div>
+      <div class="qrow"><span class="stt hum">사람 필요</span><span class="t">카카오 · Platform Backend<small>reCAPTCHA가 떠서 멈췄어요</small></span><span class="btn fill">이어서 하기</span></div>
+      <div class="qrow"><span class="stt wait">확인 대기</span><span class="t">네이버클라우드 · 클라우드 백엔드<small>처음 보는 문항 1개: '희망 연봉'</small></span><span class="btn fill">답하기</span></div>
+      <div class="qrow"><span class="stt prep">준비됨</span><span class="t">KG이니시스 · 백엔드 개발자<small>사람인 즉시지원 · 21시 전에 낼 예정</small></span><span class="btn ghost">빼기</span></div>
+      <p class="warn">제출마다 공고·보낸 이력서 판·답한 문항·제출 화면을 기록으로 남겨요(내 정보 › 자동 지원 › 기록). 같은 공고에 두 번 내지 않아요. 지원 도우미를 끄면 대기열은 그대로 멈춰요.</p>
+    </div>
+  </div>
+  <p class="note">'내 PC 지원 도우미'는 설치하는 작은 프로그램이에요(지금 쓰는 크롤 작업처럼 PC에서 돌고, 서버의 대기열을 가져가 내 Chrome으로 제출한 뒤 결과를 올려요). 서버는 비밀번호도 쿠키도 받지 않아요.</p>
+
+</div>
+</body>
+</html>

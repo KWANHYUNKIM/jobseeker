@@ -66,6 +66,7 @@ flowchart LR
 | 8773 | 추천 품질 `servers/recsys` | '비슷한 공고'가 잘 돌았나 + 사람 판정 | ML·데이터 | `var/recsys/labels.jsonl`·history | 127.0.0.1 만 | 맥 launchd `com.jobseeker.recsys` |
 | 8774 | 이력서 첨삭 `servers/resume_clinic` | 수집·판정이 잘 도나, 왜 그렇게 정했나 + 주간 감사·멈춤 스위치 | ML·데이터·운영 | `var/resume_clinic/audit.jsonl`·`HOLD` | 127.0.0.1 만 | **아직 손으로** (자동 시작 등록 안 함) |
 | 8775 | 연봉 ML 관리 salary_lab | 공고 연봉 재추출·검증 | 운영자 | backend/var/salary_lab | 127.0.0.1 전용 | 수동 실행 |
+| 8777 | AI 검사 학습 `backend/ai_check_learn` | 공고 줄 종류 분류기 회차·교체 판단 · 서류 통과율 열림 조건 | 운영자·ML | backend/var/ai_check_learn | 127.0.0.1 전용 | 손으로 (`main loop 30` + `main serve`) · 합격 사례 경력 엄격도(cases) |
 | 8780 | design-lab `design-lab/agent` | 공고 → 한 장 이미지 → 소셜 발행 실험 | 운영자 | 시안·원장 | 127.0.0.1 | 손으로 |
 | 8790 | agent-mcp `servers/agent_mcp` | 사용자 에이전트에 데이터·절차 도구(읽기 전용, LLM 안 부름) | 외부 에이전트 | 없음 | 127.0.0.1 (공개 전) | 손으로 |
 | 8910 | admin `servers/admin` | 개인 이력·지원 내역·API 키 | 본인만 | `var/admin/` | 127.0.0.1 만, **절대 공개 금지** | 손으로 |
