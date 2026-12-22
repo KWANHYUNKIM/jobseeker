@@ -157,9 +157,18 @@ install_service() {  # label plist 본문
   [ "$ok" = 1 ] || die "bootstrap 실패: $label (launchctl print gui/$UID_N/$label 로 확인)"
 }
 
+# plist 가 같아도 그 서비스의 코드(작업 폴더)가 바뀌면 다시 띄운다 — launchd 는 떠 있는 프로세스를 그대로 두므로,
+# 예전에는 backend/ 를 고쳐 배포해도 누가 손으로 재시작하기 전까지 검색 API 가 옛 코드로 돌았다(2026-12-22).
+# 폴더의 git 트리 해시를 저장소 밖에 적어 두고 달라졌을 때만 kickstart -k 한다(안 바뀌면 끊지 않는다).
+STAMPS="$HOME/Library/Caches/jobseeker-launchd"
+mkdir -p "$STAMPS"
+code_tree() { git -C "$ROOT" rev-parse "HEAD:$1" 2>/dev/null || true; }
+
 for entry in "${SERVICES[@]}"; do
   split_entry "$entry"
   plist="$HOME/Library/LaunchAgents/$S_LABEL.plist"
+  tree="$(code_tree "$S_DIR")"
+  stamp="$STAMPS/$S_LABEL.tree"
   body="$(render_plist "$S_LABEL" "$S_DIR" "$S_ARGS" "$S_BIND" "$S_PORT" "$S_ENV")"
 
   # 배포가 부르는 경로다. 걸려 있는 plist 가 이 파일이 만들 것과 한 글자도 다르지
@@ -168,12 +177,19 @@ for entry in "${SERVICES[@]}"; do
   if [ "$RESCHEDULE" = 1 ] && [ -f "$plist" ] \
      && [ "$body" = "$(cat "$plist")" ] \
      && launchctl print "gui/$UID_N/$S_LABEL" >/dev/null 2>&1; then
-    log "최신 상태 (건너뜀): $S_LABEL"
+    if [ -n "$tree" ] && [ "$tree" != "$(cat "$stamp" 2>/dev/null)" ]; then
+      log "코드가 바뀌어 다시 띄움: $S_LABEL ($S_DIR)"
+      launchctl kickstart -k "gui/$UID_N/$S_LABEL" || warn "  다시 띄우기 실패: $S_LABEL"
+      printf '%s\n' "$tree" > "$stamp"
+    else
+      log "최신 상태 (건너뜀): $S_LABEL"
+    fi
     continue
   fi
 
   log "등록: $S_LABEL (포트 $S_PORT, bind 0.0.0.0)"
   install_service "$S_LABEL" "$plist" "$body"
+  [ -n "$tree" ] && printf '%s\n' "$tree" > "$stamp"
 done
 
 log "기동 확인"
