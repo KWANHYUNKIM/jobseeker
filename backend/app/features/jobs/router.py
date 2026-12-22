@@ -8,6 +8,8 @@
 """
 from __future__ import annotations
 
+import hashlib
+
 from fastapi import APIRouter, Depends, Header, Path, Query
 from fastapi.responses import JSONResponse, Response
 
@@ -38,9 +40,18 @@ def all_jobs(if_none_match: str | None = Header(None)) -> Response:
 
 
 @router.get("/map")
-def map_points(q: JobsQuery = Depends(jobs_query)) -> dict:
-    """채용 지도 — 목록과 같은 조건의 공고 전부를 회사별로(이름·시군구·주소·공고 수·평균 연봉). 쪽·limit 는 무시한다."""
-    return service.map_points(q)
+def map_points(q: JobsQuery = Depends(jobs_query), if_none_match: str | None = Header(None)) -> Response:
+    """채용 지도 — 목록과 같은 조건의 공고 전부를 회사별로(이름·시군구·주소·공고 수·평균 연봉). 쪽·limit 는 무시한다.
+
+    전국이면 회사 5천 곳 가까이(약 1.6 MB, gzip 400 KB)라 지도를 열 때마다 다시 받으면 느리다. 응답 내용으로 ETag 를 단다 —
+    좌표는 캐시 밖에서 붙어 DB 지문(fingerprint)만으로는 바뀐 걸 못 가른다. 같으면 304 로 끝낸다."""
+    resp = JSONResponse(service.map_points(q))
+    etag = f'"{hashlib.blake2b(resp.body, digest_size=12).hexdigest()}"'
+    headers = {"ETag": etag, "Cache-Control": "no-cache"}
+    if if_none_match == etag:
+        return Response(status_code=304, headers=headers)
+    resp.headers.update(headers)
+    return resp
 
 
 @router.get("/lookup")

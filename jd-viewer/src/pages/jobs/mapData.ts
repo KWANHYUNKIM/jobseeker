@@ -13,16 +13,38 @@ export interface MapCompany {
 }
 interface MapResponse { total: number; truncated: boolean; companies: MapCompany[] }
 
+// 받은 지도 자료는 탭을 오갈 때도 기억해 두었다가 바로 그린다(전국이면 회사 5천 곳 가까이). 그리고 뒤에서 다시 물어
+// 새 것으로 바꾼다 — 서버가 ETag 를 달아 바뀐 게 없으면 304 로 끝난다. 같은 조건을 동시에 두 번 묻지 않는다.
+const MAP_KEEP = 8
+const mapDone = new Map<string, MapResponse>()
+const mapInflight = new Map<string, Promise<MapResponse>>()
+function fetchMap(qs: string): Promise<MapResponse> {
+  let p = mapInflight.get(qs)
+  if (!p) {
+    p = apiGet<MapResponse>(`/api/jobs/map?${qs}`)
+      .then(data => {
+        mapDone.delete(qs); mapDone.set(qs, data)
+        if (mapDone.size > MAP_KEEP) mapDone.delete(mapDone.keys().next().value!)
+        return data
+      })
+      .finally(() => mapInflight.delete(qs))
+    mapInflight.set(qs, p)
+  }
+  return p
+}
+
 export function useMapCompanies(qs: string) {
   const [state, setState] = useState<{ qs: string; data: MapResponse | null; error?: boolean }>({ qs: '', data: null })
   useEffect(() => {
     let alive = true
-    apiGet<MapResponse>(`/api/jobs/map?${qs}`)
+    fetchMap(qs)
       .then(data => { if (alive) setState({ qs, data }) })
-      .catch(() => { if (alive) setState({ qs, data: null, error: true }) })
+      .catch(() => { if (alive) setState({ qs, data: mapDone.get(qs) ?? null, error: !mapDone.has(qs) }) })
     return () => { alive = false }
   }, [qs])
-  return state.qs === qs ? { data: state.data, loading: false, error: !!state.error } : { data: null, loading: true, error: false }
+  if (state.qs === qs) return { data: state.data, loading: false, error: !!state.error }
+  const kept = mapDone.get(qs)
+  return kept ? { data: kept, loading: false, error: false } : { data: null, loading: true, error: false }
 }
 
 /** 5,882(만원) → '평균 5,882만' */
