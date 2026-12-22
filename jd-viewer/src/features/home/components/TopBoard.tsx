@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { RoleMark, RoleMarkSr } from '../../../components/RoleMark'
+import { useHasReading } from '../../jobs/hooks/useRoleReading'
 import { CompanyMark, ErrorState, Loader } from '../../../components/ui'
 import { goBack, onLinkClick } from '../../../utils/navigation'
 import { absUrl, useSeo } from '../../../utils/seo'
@@ -6,19 +8,19 @@ import { paths } from '../../../utils/urls'
 import { fetchSection, type HomeJob, type HomeSection } from '../api'
 import { BANNER_ART } from '../banner'
 import { careerOf, ddayLabel, ddayUrgent, scoreText } from '../utils'
-import { RankRule } from './RankRule'
-
 import { EntryCompanies } from './EntryCompanies'
 import { byFit, usePreferences } from '../../account/hooks/usePreferences'
+import { RankRule } from './RankRule'
+
 /**
  * `/top/<구역>` — 메인 배너 한 장(신입·경력·인턴…)을 누르면 들어오는 화면. 그 구역의 인기 TOP 50 을
  * 한 줄씩 다 편다(메인의 순위 카드는 여섯 줄만 보이고 더보기로 연다). 머리는 배너와 같은 그림이다.
  */
 export function TopBoard({ sectionKey }: { sectionKey: string }) {
   // 받은 결과를 구역 키와 같이 둔다 — 다른 구역으로 넘어가면 키가 달라 지난 결과가 안 보인다.
+  const pref = usePreferences()
   const [got, setGot] = useState<{ key: string; s?: HomeSection; err?: string } | null>(null)
   const s = got?.key === sectionKey ? (got.s ?? null) : null
-  const pref = usePreferences()
   const err = got?.key === sectionKey ? (got.err ?? null) : null
 
   useEffect(() => {
@@ -84,13 +86,13 @@ export function TopBoard({ sectionKey }: { sectionKey: string }) {
           </div>
         </header>
 
-        <div className="mt-5">
-          <RankRule kind="jobs" />
         {sectionKey === 'entry' && <EntryCompanies />}
 
-        </div>
+        <div className="mt-5">
           {sectionKey === 'entry' && <h2 className="mt-10 text-xl font-bold">신입 지원 가능 인기 공고</h2>}
           {pref.active && <p className="text-sm text-[#666]">인기 공고 중 나에게 맞는 순</p>}
+          <RankRule kind="jobs" />
+        </div>
 
         {jobs.length === 0 ? (
           <p className="mt-10 text-center text-[#999]">지금 이 구역에 모집중인 공고가 없습니다.</p>
@@ -120,10 +122,11 @@ export function TopBoard({ sectionKey }: { sectionKey: string }) {
 
 function TopRow({ j, rank }: { j: HomeJob; rank: number }) {
   const to = paths.job(j)
+  const read = useHasReading()(j)
   const place = [j.region, j.district].filter(Boolean).join(' ')
   return (
     <li className="border-b border-[#e2e8ec]">
-      <a href={to} onClick={onLinkClick(to)} className="group flex items-center gap-4 py-4 px-2 hover:bg-hover-bg">
+      <a href={to} onClick={onLinkClick(to)} className="group relative flex items-center gap-4 py-4 px-2 hover:bg-hover-bg">
         <span
           className={`w-7 shrink-0 text-center text-lg font-bold tabular-nums ${rank <= 3 ? 'text-(--color-accent)' : 'text-[#272727]'}`}
         >
@@ -133,7 +136,10 @@ function TopRow({ j, rank }: { j: HomeJob; rank: number }) {
           <CompanyMark name={j.company} logo={j.logo} size={32} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-base font-medium leading-6 tracking-[-0.09px] text-[#272727] truncate">{j.company}</span>
+          <span className="block text-base font-medium leading-6 tracking-[-0.09px] text-[#272727] truncate">
+            {j.company}
+            {read && <RoleMarkSr />}
+          </span>
           <span className="block text-[15px] leading-[22px] tracking-[-0.16px] text-[#666] truncate group-hover:text-text group-hover:underline underline-offset-2">
             {j.title}
           </span>
@@ -146,6 +152,7 @@ function TopRow({ j, rank }: { j: HomeJob; rank: number }) {
             {j.score != null && <span title={scoreText(j.score, j.score_parts)}>점수 {j.score}</span>}
           </span>
         </span>
+        {read && <RoleMark size="mini" className="-mr-2" />}
         <span
           className={`shrink-0 w-[60px] text-right text-sm tabular-nums ${ddayUrgent(j.dday) ? 'text-(--color-accent)' : 'text-[#999]'}`}
         >

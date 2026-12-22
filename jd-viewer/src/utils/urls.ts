@@ -14,6 +14,7 @@ export const paths = {
   home: () => '/',
   /** 공고 하나가 한 줄인 목록(필터·검색). 예전에는 `/` 였다. */
   jobs: () => '/jobs',
+  jobMap: () => '/job-map',
   /** 메인 배너 한 장이 여는 구역 인기 TOP 50 — `/top/entry`, `/top/ind%3A금융`. */
   top: (key: string) => `/top/${encodeURIComponent(key)}`,
   /** 번호는 인코딩한다(ats 의 쌍점 등). 사이트 이름에는 '-' 도 특수문자도 없다. 화면은 세그먼트를 디코딩해 읽는다. */
@@ -86,6 +87,7 @@ export const TAB_SEO: Record<string, { title: string; desc: string }> = {
     title: '기업별 IT 채용 — 대기업·중견·중소, 신입·경력 개발자 공고',
     desc: `지금 모집중인 국내 IT·개발자 공고를 회사별로 묶어 규모(대기업·중견·중소)와 업종(금융·게임·제조…), 신입·경력 구간으로 나눠 봅니다. ${SITE_NAME}`,
   },
+  jobMap: { title: '채용지도', desc: '채용 중인 공고를 지역별로 찾고 근무지와 회사 주소를 확인하세요.' },
   jobs: {
     title: '개발자 채용공고 모아보기',
     desc: `원티드·점핏·잡코리아·사람인·데보션과 해외 원격 보드의 개발자 채용공고를 한곳에서 기술스택·경력·직무로 걸러 봅니다. ${SITE_NAME}`,

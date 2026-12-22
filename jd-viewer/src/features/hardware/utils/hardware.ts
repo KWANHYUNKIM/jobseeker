@@ -160,6 +160,9 @@ export interface PriceRec {
   offers?: Offer[]
   history: PricePoint[]
   last_empty?: string
+  /** 다나와 중고 시세 — 새 가격과 따로 둔다(크롤러가 같은 검색 결과에서 '중고' 항목만 고른다) */
+  used?: { day: string; min: number; median: number; n: number; offers: Offer[] }
+  used_history?: PricePoint[]
 }
 
 export interface HwData {
@@ -216,6 +219,9 @@ export function useHardware(): { data: HwData | null; error: string | null } {
 
 // ── 등급 ────────────────────────────────────────────────────────────
 
+/** 등급 색 — S 보라 · A 초록 · B 파랑 · C 주황 · D 회색 */
+export const TIER_COLOR: Record<string, string> = { S: '#8b5cf6', A: '#2bb673', B: '#4f7cf0', C: '#f2a93b', D: '#9aa1a8' }
+
 export function tierOf(part: Part, cats: CategoryDef[]): TierDef | null {
   const def = cats.find((c) => c.key === part.category)
   if (!def) return null
@@ -225,7 +231,12 @@ export function tierOf(part: Part, cats: CategoryDef[]): TierDef | null {
 /** 부품의 오늘 가격 — 급(級) 부품은 중앙값, 상품 부품은 최저가. 모르면 null */
 /** 새 제품이 없어 다나와 중고 시세로 물러선 가격인가 — 크롤러(match_used)가 단종 칩에만 그렇게 받는다. */
 export function usedPrice(rec?: PriceRec): boolean {
-  return !!rec?.offers?.length && rec.offers.every((o) => o.name.includes('(중고)'))
+  return !!rec?.offers?.length && rec.offers.every((o) => o.name.includes('중고'))
+}
+
+/** 오늘 중고 시세(최저) — 다나와에 중고 항목이 없으면 null */
+export function usedOf(part: Part, prices: Record<string, PriceRec>): number | null {
+  return prices[part.id]?.used?.min ?? null
 }
 
 export function priceOf(part: Part, prices: Record<string, PriceRec>): number | null {
@@ -311,15 +322,19 @@ export interface LlmEstimate {
   note: string
 }
 
-/** 언어 모델 한 개를 돌렸을 때의 생성 속도(토큰/초). 식은 bench.llm.model 에 적혀 있다. */
-export function estimateLlm(bench: Bench, m: LlmModel, gpu: Part, ramBwGbs: number | null): LlmEstimate {
+/**
+ * 언어 모델 한 개를 돌렸을 때의 생성 속도(토큰/초). 식은 bench.llm.model 에 적혀 있다.
+ * 여러 장(gpus)은 레이어를 나눠 담는다(llama.cpp -sm layer) — 들어가는 크기는 장수만큼 늘지만 한 토큰은
+ * 카드를 차례로 거치므로 한 사람 기준 속도는 한 장의 대역폭으로 잰다(텐서 병렬은 PCIe 에서 1.3~1.4배 — 여기서는 더하지 않는다).
+ */
+export function estimateLlm(bench: Bench, m: LlmModel, gpu: Part, ramBwGbs: number | null, gpus = 1): LlmEstimate {
   const vram = Number(gpu.specs.vram_gb ?? 0)
   const bw = Number(gpu.specs.bandwidth_gbs ?? 0)
   const stack = bench.llm.stack_factor[String(gpu.specs.stack)] ?? 0.8
   const eff = bench.llm.efficiency * stack
-  const room = vram - bench.llm.overhead_gb
+  const room = (vram - bench.llm.overhead_gb) * gpus
   if (m.size_gb <= room) {
-    return { fits: true, tps: (bw * eff) / m.size_gb, gpuShare: 1, note: '그래픽카드 메모리에 통째로 들어간다' }
+    return { fits: true, tps: (bw * eff) / m.size_gb, gpuShare: 1, note: gpus > 1 ? `그래픽카드 ${gpus}장에 나눠 들어간다` : '그래픽카드 메모리에 통째로 들어간다' }
   }
   // 넘친 부분은 시스템 메모리에서 읽는다. 한 토큰의 시간 = GPU 몫 + CPU 몫(직렬).
   const onGpu = Math.max(0, room)
@@ -377,10 +392,41 @@ export interface Check {
 
 const byId = (parts: Part[]) => new Map(parts.map((p) => [p.id, p]))
 
-/** 시스템 전체 소비 전력(W) 추정 — CPU 최대 + GPU TDP + 나머지 80W */
-export function systemWatts(cpu: Part | undefined, gpu: Part | undefined): number {
-  return Number(cpu?.specs.max_power_w ?? 150) + Number(gpu?.specs.tdp_w ?? 0) + 80
+/** 시스템 전체 소비 전력(W) 추정 — CPU 최대 + GPU TDP × 장수 + 나머지 80W */
+export function systemWatts(cpu: Part | undefined, gpu: Part | undefined, gpus = 1, extraW = 0): number {
+  return Number(cpu?.specs.max_power_w ?? 150) + Number(gpu?.specs.tdp_w ?? 0) * gpus + 80 + extraW
 }
+
+/** 같은 부품을 여러 개 — 그래픽카드 장수(AI PC)·HDD 개수(NAS). 적지 않으면 1 */
+export interface Qty {
+  gpu?: number
+  hdd?: number
+}
+
+/** HDD 들이 먹는 전력(W) — 데이터시트의 평균 동작 전력, 모르면 한 개 8W */
+export const hddWatts = (hdd: Part | undefined, n: number) => (hdd ? n * Number(hdd.specs.power_w ?? 8) : 0)
+
+/** 보드 규격 이름을 하나로 — 제조사마다 Micro-ATX·mATX·M-ATX 로 다르게 쓴다 */
+const formKey = (s: string) =>
+  s.replace(/^\s*SSI-/i, '').replace(/micro-?atx|matx/i, 'M-ATX').replace(/(mini-?)?itx/i, 'Mini-ITX').replace(/\(.*\)/, '').trim()
+
+/** 파워가 케이스 파워 자리에 들어가나 — ATX 자리는 ATX·SFX(브래킷), CRPS·1U 같은 서버 파워는 같은 규격 자리에만. 적지 않으면 ATX */
+export function psuFits(psu: Part, cs: Part): boolean {
+  const slot = String(cs.specs.psu_form ?? 'ATX'), form = String(psu.specs.form ?? 'ATX')
+  return form === slot || (slot === 'ATX' && form === 'SFX')
+}
+
+/** 메모리 장수 — 보드의 메모리 채널마다 한 장(일반 보드 듀얼 2 · TRX50 4 · WRX90 8). 보드를 안 골랐으면 2 */
+export function ramSticks(mb: Part | undefined): number {
+  return Number(mb?.specs.mem_channels ?? 2)
+}
+
+/** 메모리 모듈 — 워크스테이션 보드는 RDIMM(레지스터드 · ECC)만 받는다. 적지 않은 부품은 일반 UDIMM */
+const moduleOf = (p: Part) => String(p.specs.module ?? p.specs.dimm ?? 'UDIMM')
+
+/** 쓸 수 있는 쿨러 소켓 — 적지 않은 쿨러는 일반 데스크톱 소켓용이다(sTR5 는 전용 쿨러만 맞는다) */
+const DESKTOP_SOCKETS = ['AM4', 'AM5', 'LGA1700', 'LGA1851']
+const coolerSockets = (p: Part): string[] => (Array.isArray(p.specs.sockets) ? (p.specs.sockets as unknown as string[]) : DESKTOP_SOCKETS)
 
 /**
  * 호환성 검사. error = 꽂히지 않거나 켜지지 않는다 · warn = 되지만 조건이 붙는다 · ok = 확인했다.
@@ -389,11 +435,13 @@ export function systemWatts(cpu: Part | undefined, gpu: Part | undefined): numbe
  * 확정할 수 없다 — 그런 것은 error 가 아니라 warn 으로 '무엇을 확인하라'를 말한다.
  * 고르는 목록은 후보 하나를 넣은 조합으로 이 함수를 다시 돌려 그 분류가 걸린 error 를 보여 준다.
  */
-export function checkBuild(build: Build, parts: Part[]): Check[] {
+export function checkBuild(build: Build, parts: Part[], qty: Qty = {}): Check[] {
+  const gpus = qty.gpu ?? 1
   const m = byId(parts)
   const get = (c: Category) => (build[c] ? m.get(build[c]!) : undefined)
   const cpu = get('cpu'), mb = get('mainboard'), ram = get('ram'), gpu = get('gpu')
-  const psu = get('psu'), cooler = get('cooler'), cs = get('case')
+  const psu = get('psu'), cooler = get('cooler'), cs = get('case'), hdd = get('hdd')
+  const hdds = hdd ? (qty.hdd ?? 1) : 0
   const out: Check[] = []
   const push = (level: Check['level'], text: string, cats: Category[]) => out.push({ ok: level === 'ok', level, text, cats })
 
@@ -402,6 +450,11 @@ export function checkBuild(build: Build, parts: Part[]): Check[] {
     if (cpu.specs.socket === mb.specs.socket) push('ok', `소켓 ${cpu.specs.socket} — CPU 와 보드가 맞는다`, ['cpu', 'mainboard'])
     else push('error', `소켓이 다르다 — CPU 는 ${cpu.specs.socket}, 보드는 ${mb.specs.socket}. 꽂히지 않는다`, ['cpu', 'mainboard'])
   }
+  // sTR5 는 플랫폼이 둘 — 일반 Threadripper(TRX50)는 WRX90 에서 안 돈다. PRO(WRX90)는 TRX50 에서도 도는데 4채널로만
+  if (cpu && mb && cpu.specs.platform && mb.specs.platform && cpu.specs.platform !== mb.specs.platform) {
+    if (cpu.specs.platform === 'TRX50') push('error', `${cpu.name} 은 TRX50 용이다 — WRX90 보드에서는 안 켜진다(같은 sTR5 소켓이어도)`, ['cpu', 'mainboard'])
+    else push('warn', `${cpu.name} 을 TRX50 보드에 꼽으면 도는데 메모리 8채널·PCIe 128레인 중 절반만 쓴다 — 제값은 WRX90 에서`, ['cpu', 'mainboard'])
+  }
   if (ram && mb) {
     if (String(mb.specs.mem).includes(String(ram.specs.type))) push('ok', `${ram.specs.type} — 보드가 받는 메모리다`, ['ram', 'mainboard'])
     else push('error', `메모리 종류가 다르다 — 보드는 ${mb.specs.mem}, 메모리는 ${ram.specs.type}. 홈 모양이 달라 꽂히지 않는다`, ['ram', 'mainboard'])
@@ -409,13 +462,51 @@ export function checkBuild(build: Build, parts: Part[]): Check[] {
   if (ram && cpu && !String(cpu.specs.mem).includes(String(ram.specs.type))) {
     push('error', `${cpu.name} 은 ${cpu.specs.mem} 만 지원한다 — ${ram.specs.type} 로는 안 켜진다`, ['ram', 'cpu'])
   }
-  if (cpu && !gpu && !cpu.specs.igpu) {
+  if (ram && mb && moduleOf(ram) !== moduleOf(mb)) {
+    push(
+      'error',
+      moduleOf(mb) === 'RDIMM'
+        ? `${mb.name} 보드는 RDIMM(레지스터드 · ECC) 메모리만 받는다 — 일반 데스크톱 메모리는 안 켜진다`
+        : `RDIMM 은 워크스테이션·서버 보드용이다 — ${mb.name} 같은 일반 보드에서는 안 켜진다`,
+      ['ram', 'mainboard'],
+    )
+  }
+  if (cpu && !gpu && !cpu.specs.igpu && !mb?.specs.ipmi) {
     push('error', `${cpu.name} 은 내장 그래픽이 없다 — 그래픽카드 없이는 화면이 안 나온다`, ['cpu', 'gpu'])
+  }
+  if (cpu && cooler && !coolerSockets(cooler).includes(String(cpu.specs.socket))) {
+    push('error', `${cooler.name} 은 ${cpu.specs.socket} 에 안 맞는다 — ${cpu.specs.socket === 'sTR5' ? 'Threadripper 는 sTR5 전용 쿨러(판이 훨씬 크다)만' : `이 쿨러는 ${coolerSockets(cooler).join('·')} 용`}`, ['cooler', 'cpu'])
+  }
+
+  // ── 여러 장 ── 보드가 CPU 에 바로 잇는 그래픽 슬롯 수(gpu_slots). 적지 않은 일반 보드는 1개로 본다 —
+  // 두 번째 긴 슬롯은 대개 칩셋 x4 라 텐서 병렬이 15~35% 느려진다(x8/x8 를 지원하는 고급 보드는 예외).
+  if (gpu && gpus > 1) {
+    const slots = mb?.specs.gpu_slots != null ? Number(mb.specs.gpu_slots) : null
+    if (slots != null && gpus > slots) {
+      push('error', `${mb!.name} 보드는 그래픽카드 슬롯이 ${slots}개다 — ${gpus}장은 안 들어간다`, ['gpu', 'mainboard'])
+    } else if (slots == null && mb && gpus >= 3) {
+      push('error', `${mb.name} 같은 일반 보드는 CPU 직결 그래픽 슬롯이 1~2개다 — ${gpus}장은 TRX50·WRX90 같은 워크스테이션 보드에서`, ['gpu', 'mainboard'])
+    } else if (slots == null && mb) {
+      push('warn', `일반 보드에 2장 — x8/x8 을 지원하는 보드만 제 속도다. 두 번째 슬롯이 칩셋 x4 면 텐서 병렬이 15~35% 느려진다`, ['gpu', 'mainboard'])
+    }
+    if (gpu.specs.cooling !== 'blower' && Number(gpu.specs.tdp_w) >= 400) {
+      push('warn', `${gpu.name} 같은 큰 카드 ${gpus}장 — 카드 사이에 빈 슬롯 2칸이 없으면 위 카드가 뜨거운 바람을 마셔 클럭이 내려간다(블로워·Max-Q 카드나 라이저)`, ['gpu', 'case'])
+    }
+    if (cs && gpus >= 3 && cs.specs.form !== 'E-ATX') {
+      push('error', `그래픽카드 ${gpus}장은 ${cs.name} 에 안 들어간다 — 확장 슬롯이 많은 빅타워(E-ATX)로`, ['gpu', 'case'])
+    }
+  }
+  if (gpu && ram && mb) {
+    const vramTotal = Number(gpu.specs.vram_gb ?? 0) * gpus
+    const ramTotal = Number(ram.specs.capacity_gb ?? 0) * ramSticks(mb)
+    if (vramTotal >= 48 && ramTotal < vramTotal) {
+      push('warn', `시스템 메모리 ${ramTotal}GB 가 그래픽 메모리 합계 ${vramTotal}GB 보다 작다 — 모델을 불러오고 캐시할 자리가 모자라다. VRAM 합계 이상을 권한다`, ['ram', 'gpu'])
+    }
   }
 
   // ── 켜지나 ──
   if (psu && (cpu || gpu)) {
-    const need = systemWatts(cpu, gpu)
+    const need = systemWatts(cpu, gpu, gpus, hddWatts(hdd, hdds))
     const rec = Math.max(need * 1.3, Number(gpu?.specs.psu_w ?? 0))
     const w = Number(psu.specs.watt)
     const cats: Category[] = ['psu', ...(gpu ? (['gpu'] as Category[]) : []), ...(cpu ? (['cpu'] as Category[]) : [])]
@@ -442,6 +533,37 @@ export function checkBuild(build: Build, parts: Part[]): Check[] {
   }
   if (cooler && cs && cooler.specs.height_mm && Number(cooler.specs.height_mm) > Number(cs.specs.max_cooler_mm)) {
     push('error', `쿨러가 안 들어간다 — 높이 ${cooler.specs.height_mm}mm 인데 케이스는 ${cs.specs.max_cooler_mm}mm 까지다`, ['cooler', 'case'])
+  }
+  // ── 저장 장치 ── HDD 여러 개(NAS·저장 서버). 베이 수는 케이스, 포트 수는 보드가 정한다
+  if (hdd && hdds > 0) {
+    const bays = cs?.specs.drive_bays_35 != null ? Number(cs.specs.drive_bays_35) : null
+    if (cs && bays != null && hdds > bays) push('error', `${cs.name} 는 3.5인치 베이가 ${bays}칸이다 — HDD ${hdds}개는 안 들어간다`, ['hdd', 'case'])
+    else if (cs && bays == null && hdds > 2) push('warn', `HDD ${hdds}개 — ${cs.name} 의 3.5인치 베이 수를 확인한다(일반 케이스는 2칸 안팎)`, ['hdd', 'case'])
+    const ports = mb ? (mb.specs.sata_ports != null ? Number(mb.specs.sata_ports) : 4) : null
+    if (ports != null && hdds > ports) {
+      push('warn', `HDD ${hdds}개 — 보드 SATA 포트가 ${ports}개${mb!.specs.sata_ports == null ? '(일반 보드 기준)' : ''}라 HBA 카드(SAS·SATA 확장)가 더 필요하다`, ['hdd', 'mainboard'])
+    }
+    if (hdds >= 8) push('warn', `HDD ${hdds}개 — 켤 때 한 개가 20~30W 를 잠깐 먹는다. 파워에 여유를 두거나 차례로 켜는(시차 기동) 보드·HBA 를 쓴다`, ['hdd', 'psu'])
+  }
+  // ── 규격 ── 케이스가 받는 보드 규격·파워 규격(SFX·CRPS), 랙 섀시의 카드 높이
+  if (mb && cs && Array.isArray(cs.specs.boards)) {
+    const caseBoards = (cs.specs.boards as unknown as string[]).map(formKey)
+    const mbForms = String(mb.specs.forms ?? '').split(/[·,/]/).map(formKey).filter(Boolean)
+    if (mbForms.length && !mbForms.some((f) => caseBoards.some((c) => f.startsWith(c) || c.startsWith(f)))) {
+      push('error', `${cs.name} 는 ${caseBoards.join('·')} 보드만 들어간다 — ${mb.name} 은 ${mbForms.join('·')}`, ['mainboard', 'case'])
+    }
+  }
+  if (psu && cs && !psuFits(psu, cs)) {
+    push('error', `${cs.name} 는 ${cs.specs.psu_form ?? 'ATX'} 파워 자리다 — ${psu.name}(${psu.specs.form ?? 'ATX'})은 안 들어간다`, ['psu', 'case'])
+  }
+  if (gpu && cs && cs.specs.max_gpu_slots != null && Number(gpu.specs.slots ?? 2) > Number(cs.specs.max_gpu_slots)) {
+    push('error', `${cs.name} 는 확장 카드 높이가 ${cs.specs.max_gpu_slots}칸이다 — ${gpu.name}(${gpu.specs.slots ?? 2}칸)은 안 들어간다`, ['gpu', 'case'])
+  }
+  if (mb && ram && mb.specs.ecc && !ram.specs.ecc) {
+    push('warn', `${mb.name} 는 ECC 메모리를 받는 서버 보드다 — 일반 메모리로도 켜지지만 메모리 오류를 고치는 서버의 장점이 없다`, ['ram', 'mainboard'])
+  }
+  if (mb && cs && String(mb.specs.forms ?? '').includes('EEB') && cs.specs.form !== 'EEB') {
+    push('warn', `${mb.name} 보드는 EEB(서버급 크기)다 — ${cs.name} 가 EEB 를 받는지 케이스 사양에서 확인한다`, ['mainboard', 'case'])
   }
   if (mb && cs && cs.specs.form === 'M-ATX') {
     push('warn', `미니타워(M-ATX) 케이스다 — 보드는 ${mb.name} 중 M-ATX 규격으로 골라야 들어간다`, ['mainboard', 'case'])
@@ -579,14 +701,15 @@ function monthsBetween(from: string, to: string): number {
 }
 
 /** 후보 하나를 이 분류에 넣으면 생기는 '안 된다'(error) — 고르는 목록에 이유로 붙인다. */
-export function conflictsOf(cat: Category, id: string, build: Build, parts: Part[]): string[] {
-  return checkBuild({ ...build, [cat]: id }, parts)
+export function conflictsOf(cat: Category, id: string, build: Build, parts: Part[], qty: Qty = {}): string[] {
+  return checkBuild({ ...build, [cat]: id }, parts, qty)
     .filter((c) => c.level === 'error' && c.cats.includes(cat))
     .map((c) => c.text)
 }
 
-export function buildTotal(build: Build, parts: Part[], prices: Record<string, PriceRec>): { total: number; missing: string[] } {
+export function buildTotal(build: Build, parts: Part[], prices: Record<string, PriceRec>, qty: Qty = {}): { total: number; missing: string[] } {
   const m = byId(parts)
+  const sticks = ramSticks(build.mainboard ? m.get(build.mainboard) : undefined)
   let total = 0
   const missing: string[] = []
   for (const [cat, id] of Object.entries(build) as [Category, string | undefined][]) {
@@ -595,7 +718,7 @@ export function buildTotal(build: Build, parts: Part[], prices: Record<string, P
     if (!p) continue
     const price = priceOf(p, prices)
     if (price == null) missing.push(p.name)
-    else total += price * (cat === 'ram' ? 2 : 1) // 메모리는 두 장(듀얼 채널)
+    else total += price * (cat === 'ram' ? sticks : cat === 'gpu' ? (qty.gpu ?? 1) : cat === 'hdd' ? (qty.hdd ?? 1) : 1) // 메모리는 채널 수만큼, 그래픽카드·HDD 는 개수만큼
   }
   return { total, missing }
 }
@@ -635,7 +758,8 @@ export function planBuild(
   opts: { allow?: (p: Part) => boolean; noGpu?: boolean } = {},
 ): BuildPlan {
   const { parts, prices, bench } = data
-  const allow = opts.allow ?? (() => true)
+  // 개인 PC 추천은 워크스테이션·서버·NAS 부품(Threadripper·EPYC·RDIMM·1U 방열판 등)을 섞지 않는다 — 그건 planKind 의 일
+  const allow = (p: Part) => !isWorkstation(p) && p.specs.segment !== 'server' && p.specs.segment !== 'nas' && (opts.allow?.(p) ?? true)
   type P = { p: Part; price: number }
   const priced = (c: Category): P[] =>
     parts
@@ -799,6 +923,117 @@ export function planBuild(
   }
   const cost = buildTotal(build, parts, prices).total
   return { build, cost, stretched, next: next && next.cost > cost ? next : null }
+}
+
+/** 워크스테이션 부품 — AI PC 에서만 추천한다(parts.json 의 specs.segment) */
+export const isWorkstation = (p: Part) => p.specs.segment === 'workstation'
+
+/** 조립 종류별 기본 조합 — AI PC(그래픽 메모리) · 서버(CPU 코어) · NAS(디스크 용량) */
+export type PlanKind = 'ai' | 'server' | 'nas'
+export interface KindPlan {
+  build: Build
+  qty: Qty
+  /** 가격을 아는 부품만 더한 값 — 가격 모르는 부품은 unpriced 에 센다 */
+  cost: number
+  unpriced: number
+}
+
+/**
+ * 조립 종류별 기본 조합. 예산 안에서 종류마다 '이게 크면 좋다'는 값이 가장 큰 조합을 고른다.
+ *   ai     그래픽 메모리 합계 → 대역폭(로컬 AI 는 무엇이 들어가나가 먼저). 그래픽카드 1~4장, 2장부터는 슬롯 수를 적은 보드
+ *   server CPU 멀티 성능(랙 섀시 · IPMI 보드 먼저 · ECC 메모리 먼저 · 64GB 이상)
+ *   nas    HDD 용량 합계(3.5인치 베이 수를 아는 케이스에 베이만큼 · 16GB 이상)
+ * 같으면 경고가 적은 쪽, 그다음 싼 쪽. 보드·케이스는 싼 것부터 보되 경고 없는 것, checkBuild 오류가 있으면 버린다.
+ * 보드·메모리·쿨러·파워·케이스·SSD 는 가격을 아는 것부터 보고, 맞는 게 없으면 가격 모르는 것도 쓴다(합계에서 빠진다).
+ * 서버 CPU 처럼 고를 부품에 가격이 하나도 없으면 예산을 맞춰 볼 수 없어 가장 낮은 급에서 시작한다.
+ */
+export function planKind(kind: PlanKind, budget: number, data: HwData, opts: { caseId?: string } = {}): KindPlan | null {
+  const { parts, prices } = data
+  type C = { p: Part; price: number | null }
+  const all = (c: Category, ok: (p: Part) => boolean = () => true): C[] =>
+    parts
+      .filter((p) => p.category === c && p.status === 'current' && ok(p))
+      .map((p) => ({ p, price: priceOf(p, prices) }))
+      .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))
+  const known = (xs: C[]) => xs.filter((x) => x.price != null)
+  const seg = (p: Part) => p.specs.segment
+  // 고를 부품(그래픽카드·CPU·HDD) — AI·NAS 는 가격 아는 것만, 서버는 서버 CPU 가 있으면 그것만(가격 몰라도)
+  const gpuList: (C | null)[] = kind === 'ai' ? known(all('gpu', (g) => Number(g.specs.vram_gb) >= 16)) : [null]
+  const serverCpus = all('cpu', (c) => seg(c) === 'server')
+  const cpuList =
+    kind === 'server' && serverCpus.length ? serverCpus : known(all('cpu', (c) => Number(c.specs.cores) >= (kind === 'nas' ? 4 : 8)))
+  const hddList: (C | null)[] = kind === 'nas' ? known(all('hdd', (d) => d.specs.cmr === true)) : [null]
+  const mbs = all('mainboard'), rams = all('ram'), psus = all('psu'), coolers = all('cooler'), cases = all('case')
+  const ssd = all('ssd').find((s) => Number(s.p.specs.capacity_gb) >= (kind === 'nas' ? 500 : 2000)) ?? all('ssd')[0]
+  if (!ssd) return null
+  const quiet = (b: Build, cat: Category, q: Qty) =>
+    checkBuild(b, parts, q).every((k) => k.level === 'ok' || !k.cats.includes(cat) || (cat === 'case' && k.text.includes('발열')))
+  /** 앞에서부터 처음 다른 값이 더 큰 쪽이 앞선다 */
+  const ahead = (a: number[], b: number[]) => {
+    const i = a.findIndex((v, k) => v !== b[k])
+    return i >= 0 && a[i] > b[i]
+  }
+  let best: { plan: KindPlan; key: number[] } | null = null
+  // 서버는 랙 섬시만, NAS 는 베이 수를 아는 타워·NAS 케이스만(랙 저장 서버는 서버 모드에서 짠다)
+  const isRack = (x: C) => String(x.p.specs.form).startsWith('rack')
+  // opts.caseId — 크기를 고른 경우(NAS 5베이·8베이, 서버 1U·2U·4U) 그 케이스로만 짠다
+  const caseOk = (x: C) =>
+    (!opts.caseId || x.p.id === opts.caseId) && (kind === 'server' ? isRack(x) : kind === 'nas' ? x.p.specs.drive_bays_35 != null && !isRack(x) : true)
+  for (const g of gpuList) {
+    for (let n = 1; n <= (g ? 4 : 1); n++) {
+      const vramTotal = g ? Number(g.p.specs.vram_gb) * n : 0
+      for (const c of cpuList) {
+        // 케이스를 먼저 고르고, 그 케이스에 들어가는 보드·쿨러를 고른다(NAS·랙은 보드 규격·쿨러 높이가 케이스에 묶인다)
+        for (const cs of cases.filter(caseOk)) {
+          const inCase = (b: Build) => checkBuild({ ...b, case: cs.p.id }, parts, { gpu: n }).every((k) => k.level !== 'error')
+          let boards = mbs.filter((x) => x.p.specs.socket === c.p.specs.socket && (n === 1 || Number(x.p.specs.gpu_slots ?? 0) >= n) && inCase({ mainboard: x.p.id, gpu: g?.p.id }))
+          if (kind === 'server' && boards.some((x) => x.p.specs.ipmi)) boards = boards.filter((x) => x.p.specs.ipmi)
+          const mb = boards.find((x) => quiet({ cpu: c.p.id, mainboard: x.p.id }, 'mainboard', { gpu: n })) ?? boards[0]
+          if (!mb) continue
+          const sticks = ramSticks(mb.p)
+          const needRam = kind === 'ai' ? Math.max(64, vramTotal) : kind === 'server' ? 64 : 16
+          const ram = rams
+            .filter((r) => moduleOf(r.p) === moduleOf(mb.p) && String(mb.p.specs.mem).includes(String(r.p.specs.type)) && Number(r.p.specs.capacity_gb) * sticks >= needRam)
+            .sort((a, b) => Number(!!b.p.specs.ecc && !!mb.p.specs.ecc) - Number(!!a.p.specs.ecc && !!mb.p.specs.ecc))[0]
+          const cooler = coolers.find(
+            (x) => coolerSockets(x.p).includes(String(c.p.specs.socket)) && Number(x.p.specs.cpu_watt) >= Number(c.p.specs.max_power_w) && inCase({ cooler: x.p.id }),
+          )
+          if (!ram || !cooler) continue
+          for (const d of hddList) {
+            const bays = d ? Number(cs.p.specs.drive_bays_35) : 0
+            for (let m = d ? bays : 1; m >= 1; m--) {
+              const q: Qty = { gpu: n, hdd: m }
+              const watts = systemWatts(c.p, g?.p, n, hddWatts(d?.p, d ? m : 0))
+              const psu = psus.find((x) => psuFits(x.p, cs.p) && Number(x.p.specs.watt) >= Math.max(watts * 1.3, Number(g?.p.specs.psu_w ?? 0)))
+              if (!psu) continue
+              const build: Build = { cpu: c.p.id, mainboard: mb.p.id, ram: ram.p.id, ssd: ssd.p.id, psu: psu.p.id, cooler: cooler.p.id, case: cs.p.id }
+              if (g) build.gpu = g.p.id
+              if (d) build.hdd = d.p.id
+              const items: [C, number][] = [[c, 1], [mb, 1], [ram, sticks], [ssd, 1], [psu, 1], [cooler, 1], [cs, 1]]
+              if (g) items.push([g, n])
+              if (d) items.push([d, m])
+              const cost = items.reduce((s, [x, k]) => s + (x.price ?? 0) * k, 0)
+              const unpriced = items.filter(([x]) => x.price == null).length
+              if (cost > budget) continue
+              const checks = checkBuild(build, parts, q)
+              if (checks.some((k) => k.level === 'error')) continue
+              const warns = checks.filter((k) => k.level === 'warn' && !k.text.includes('발열')).length
+              const multi = c.p.perf.multi ?? c.p.perf.index
+              const head =
+                kind === 'ai' ? [vramTotal, Number(g!.p.specs.bandwidth_gbs ?? 0)]
+                : kind === 'server' ? [c.price == null ? -multi : multi, ram.p.specs.ecc ? 1 : 0]
+                : [Number(d!.p.specs.capacity_tb) * m]
+              const key = [...head, -warns, -cost]
+              // 개수를 큰 쪽부터 내려가며 보므로 예산 안에 처음 든 것이 이 케이스에서 가장 크다
+              if (!best || ahead(key, best.key)) best = { plan: { build, qty: q, cost, unpriced }, key }
+              break
+            }
+          }
+        }
+      }
+    }
+  }
+  return best?.plan ?? null
 }
 
 export const CATEGORY_ORDER: Category[] = ['cpu', 'gpu', 'mainboard', 'ram', 'ssd', 'hdd', 'psu', 'cooler', 'case']

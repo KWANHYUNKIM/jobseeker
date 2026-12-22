@@ -43,6 +43,52 @@ interface Bundle {
   /** 다발이 얼마나 풀리나(0 = 꽉 묶음, 1 = 제멋대로) */
   loose: number
   color?: 'yellow'
+  /** 처진 선이 얹히는 바닥(파워 덮개 윗면, 장면 y) — 이 z 보다 뒤(덮개 앞 틈 전)에서만 막는다 */
+  floor?: { y: number; zMax: number }
+}
+
+/**
+ * 처짐 — 다발 가운데선을 줄 하나로 보고 Verlet 적분으로 푼다(중력 + 마디 길이 고정 + 바닥).
+ * 양 끝(단자에 꽂힌 자리)은 못 박고, 만든 사람이 정한 경유점은 약한 용수철로만 당긴다 — 대략의 길은 지키고 그 사이가 제 무게로 처진다.
+ * 결정적이다(난수 없음) — 같은 조합이면 늘 같은 모양.
+ */
+export function drape(curve: THREE.Curve<THREE.Vector3>, anchors: THREE.Vector3[], loose: number, floor?: { y: number; zMax: number }, radius = 0): THREE.Vector3[] {
+  const len = curve.getLength()
+  const n = Math.max(8, Math.min(90, Math.round(len / 8)))
+  const p = curve.getSpacedPoints(n)
+  const prev = p.map((v) => v.clone())
+  // 길이 — 풀린 다발일수록 여유가 있다(당기지 않은 선)
+  const rest = (len / n) * (1 + 0.04 * loose)
+  // 경유점마다 가장 가까운 마디
+  const pull = anchors.map((a) => ({ a, i: p.reduce((best, v, i) => (v.distanceToSquared(a) < p[best].distanceToSquared(a) ? i : best), 0) }))
+  const pin = (i: number) => i <= 1 || i >= n - 1
+  const g = 0.35 // mm/단계² — 장면이 mm 라 값은 모양을 보고 맞춘 것
+  const k = 0.06 * (1 - loose * 0.6)
+  const fy = floor ? -floor.y + radius : null // three 좌표(y 위로 +)
+  for (let step = 0; step < 160; step++) {
+    for (let i = 0; i < p.length; i++) {
+      if (pin(i)) continue
+      const v = p[i]
+      const vel = v.clone().sub(prev[i]).multiplyScalar(0.92) // 공기 저항
+      prev[i].copy(v)
+      v.add(vel)
+      v.y -= g
+    }
+    for (let it = 0; it < 14; it++) {
+      for (let i = 0; i < p.length - 1; i++) {
+        const d = p[i + 1].clone().sub(p[i])
+        const l = d.length() || 1e-6
+        if (l <= rest) continue // 줄은 늘어나지 않고 줌어들기만 한다
+        const c = d.multiplyScalar((l - rest) / l / 2)
+        if (!pin(i)) p[i].add(c)
+        if (!pin(i + 1)) p[i + 1].sub(c)
+      }
+      for (const { a, i } of pull) if (!pin(i)) p[i].lerp(a, k)
+      if (fy !== null)
+        for (let i = 0; i < p.length; i++) if (!pin(i) && p[i].z < floor!.zMax && p[i].y < fy) p[i].y = fy
+    }
+  }
+  return p
 }
 
 const toThree = (v: THREE.Vector3) => P(v.x, v.y, v.z)
@@ -50,7 +96,10 @@ const toThree = (v: THREE.Vector3) => P(v.x, v.y, v.z)
 const S = (v: THREE.Vector3) => new THREE.Vector3(v.x, -v.y, v.z)
 
 function wires(group: THREE.Group, mats: Materials, b: Bundle, seed: number, tidy: boolean) {
-  const center = new THREE.CatmullRomCurve3(b.path.map(toThree), false, 'centripetal', 0.5)
+  const guide = new THREE.CatmullRomCurve3(b.path.map(toThree), false, 'centripetal', 0.5)
+  // 정리한 다발은 끈으로 묶여 팽팽하다 — 길 그대로. 풀린 다발만 제 무게로 처진다
+  const thick = (Math.max(b.cols, b.rows) * b.pitch) / 2
+  const center = b.loose > 0 ? new THREE.CatmullRomCurve3(drape(guide, b.path.slice(1, -1).map(toThree), b.loose, b.floor, thick), false, 'centripetal', 0.5) : guide
   const len = center.getLength()
   const segs = Math.min(260, Math.max(24, Math.round(len / 5)))
   const frames = center.computeFrenetFrames(segs, false)
@@ -110,6 +159,8 @@ export function buildCables(f: Frame, mats: Materials, ports: CablePorts, mode: 
   const r = rng(seed)
   const psu = ports.psu
   if (!psu) return g
+  // 처진 선은 파워 덮개 윗면에 얹힌다 — 덮개 앞 틈(gapZ)으로는 내려간다
+  const floor = tidy ? undefined : { y: f.shroudTop, zMax: gapZ - 12 }
 
   // 24핀
   if (ports.board24) {
@@ -137,7 +188,7 @@ export function buildCables(f: Frame, mats: Materials, ports: CablePorts, mode: 
           new THREE.Vector3(from.x, from.y, from.z + 40),
           from,
         ]
-    wires(g, mats, { path, cols: 12, rows: 2, pitch: 3.6, loose: tidy ? 0 : 0.55 }, seed + 1, tidy)
+    wires(g, mats, { path, cols: 12, rows: 2, pitch: 3.6, loose: tidy ? 0 : 0.55, floor }, seed + 1, tidy)
   }
 
   // CPU 보조전원(8핀) — 위 그로밋. 8+8 보드는 두 줄
@@ -167,7 +218,7 @@ export function buildCables(f: Frame, mats: Materials, ports: CablePorts, mode: 
           new THREE.Vector3(from.x, from.y, from.z + 40),
           from,
         ]
-    wires(g, mats, { path, cols: 4, rows: 2, pitch: 3.6, loose: tidy ? 0 : 0.7 }, seed + 2 + k * 50, tidy)
+    wires(g, mats, { path, cols: 4, rows: 2, pitch: 3.6, loose: tidy ? 0 : 0.7, floor }, seed + 2 + k * 50, tidy)
   }
 
   // 그래픽카드 보조전원 — 정리하면 카드 바깥 모서리에서 곧장 내려가 덮개 그로밋으로
@@ -194,7 +245,7 @@ export function buildCables(f: Frame, mats: Materials, ports: CablePorts, mode: 
           new THREE.Vector3(from.x, from.y, from.z + 40),
           from,
         ]
-    wires(g, mats, { path, cols: 6, rows: 2, pitch: 3.2, loose: tidy ? 0 : 0.6 }, seed + 10 + i, tidy)
+    wires(g, mats, { path, cols: 6, rows: 2, pitch: 3.2, loose: tidy ? 0 : 0.6, floor }, seed + 10 + i, tidy)
   })
 
   // SATA(2.5인치·하드) — 정리하면 덮개 안에서 끝난다
@@ -204,7 +255,7 @@ export function buildCables(f: Frame, mats: Materials, ports: CablePorts, mode: 
     const path = tidy
       ? [c, new THREE.Vector3(c.x, c.y + 10, c.z - 10), new THREE.Vector3(from.x, from.y - 10, from.z + 30), from]
       : [c, new THREE.Vector3(c.x - 30, c.y - 30, c.z - 10), new THREE.Vector3(glass + 30, f.shroudTop - 15, gapZ), new THREE.Vector3(from.x, from.y, from.z + 40), from]
-    wires(g, mats, { path, cols: 5, rows: 1, pitch: 3.2, loose: tidy ? 0 : 0.5, color: 'yellow' }, seed + 20, tidy)
+    wires(g, mats, { path, cols: 5, rows: 1, pitch: 3.2, loose: tidy ? 0 : 0.5, color: 'yellow', floor }, seed + 20, tidy)
   }
 
   // 앞판 단자(전원 버튼·USB) — 보드 아래 가장자리 → 덮개
@@ -213,7 +264,7 @@ export function buildCables(f: Frame, mats: Materials, ports: CablePorts, mode: 
     const path = tidy
       ? [c, new THREE.Vector3(c.x - 4, f.shroudTop - 2, c.z), new THREE.Vector3(c.x, f.shroudTop + 20, c.z + 10)]
       : [c, new THREE.Vector3(c.x - 30, c.y + 20, c.z + 30), new THREE.Vector3(glass + 20, f.shroudTop - 8, gapZ + 5), new THREE.Vector3(glass + 40, f.shroudTop + 20, gapZ + 20)]
-    wires(g, mats, { path, cols: 5, rows: 2, pitch: 2.6, loose: tidy ? 0 : 0.9 }, seed + 30, tidy)
+    wires(g, mats, { path, cols: 5, rows: 2, pitch: 2.6, loose: tidy ? 0 : 0.9, floor }, seed + 30, tidy)
   }
 
   // 안 쓰는 선 다발 — 논모듈러이거나 정리를 안 했을 때 덮개 위에 뭉친다
@@ -226,7 +277,7 @@ export function buildCables(f: Frame, mats: Materials, ports: CablePorts, mode: 
         pts.push(new THREE.Vector3(glass + 40 + Math.cos(a) * (30 + r() * 10), f.shroudTop - 6 - Math.abs(Math.sin(a)) * 6, z0 + Math.sin(a) * (24 + r() * 8)))
       }
       pts.push(new THREE.Vector3(glass + 60, f.shroudTop + 20, gapZ + 20))
-      wires(g, mats, { path: pts, cols: k ? 4 : 6, rows: 2, pitch: 3.4, loose: 0.5, color: k ? 'yellow' : undefined }, seed + 40 + k, false)
+      wires(g, mats, { path: pts, cols: k ? 4 : 6, rows: 2, pitch: 3.4, loose: 0.5, color: k ? 'yellow' : undefined, floor }, seed + 40 + k, false)
     }
   }
   return g

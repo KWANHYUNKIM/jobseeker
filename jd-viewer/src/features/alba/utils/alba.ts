@@ -7,9 +7,9 @@
 export type AlbaPay = { amount: number | null; unit: string; text: string }
 
 /** 출처 — 크롤러의 SOURCE_ORDER 와 같은 순서(화면 칩 순서). */
-export type AlbaSource = 'daangn' | 'albacheonguk' | 'albamon' | 'saramin' | 'jobkorea'
+export type AlbaSource = 'daangn' | 'albacheonguk' | 'albamon' | 'saramin' | 'jobkorea' | 'work24'
 
-export const SOURCE_ORDER: AlbaSource[] = ['daangn', 'albacheonguk', 'albamon', 'saramin', 'jobkorea']
+export const SOURCE_ORDER: AlbaSource[] = ['daangn', 'albacheonguk', 'albamon', 'saramin', 'jobkorea', 'work24']
 
 /** 데이터에 source_labels 가 없을 때(옛 파일) 쓰는 이름. */
 export const SOURCE_LABELS: Record<AlbaSource, string> = {
@@ -18,6 +18,7 @@ export const SOURCE_LABELS: Record<AlbaSource, string> = {
   albamon: '알바몬',
   saramin: '사람인',
   jobkorea: '잡코리아',
+  work24: '고용24',
 }
 
 export type AlbaPost = {
@@ -28,6 +29,8 @@ export type AlbaPost = {
   url: string
   title: string
   category: string
+  marketing?: string[]
+  conditions?: string[]
   pay: AlbaPay | null
   sido: string
   sigungu: string
@@ -60,7 +63,17 @@ export type AlbaData = {
 /** 'all' 이 기본이다 — 마감된 공고도 목록에 남기고 옆에 '마감'만 붙인다(사용자 요청 2026-11-21). */
 export type StatusFilter = 'all' | 'open' | 'closed'
 
-export type AlbaFilter = { status: StatusFilter; category: string | null; sido: string | null; source: AlbaSource | null }
+export const MARKETING = '디지털 마케팅'
+export const CONDITIONS = ['재택근무', '초보 가능', '경력 무관', '주말 근무']
+export type AlbaFilter = {
+  status: StatusFilter
+  category: string | null
+  sido: string | null
+  source: AlbaSource | null
+  task?: string | null
+  conditions?: string[]
+  query?: string
+}
 
 export const ALL_FILTER: AlbaFilter = { status: 'all', category: null, sido: null, source: null }
 
@@ -72,13 +85,16 @@ export function sourceLabel(src: AlbaSource, labels?: AlbaData['source_labels'])
   return labels?.[src] ?? SOURCE_LABELS[src] ?? src
 }
 
-type Axis = 'category' | 'sido' | 'source'
+type Axis = 'category' | 'sido' | 'source' | 'task'
 
 /** 축 하나를 뺀 나머지 선택에 맞는가 — 칩 옆 숫자는 '그 칩을 누르면 몇 건'이다. */
 function matches(p: AlbaPost, f: AlbaFilter, skip?: Axis): boolean {
   return (
     statusOk(p, f.status) &&
-    (skip === 'category' || !f.category || p.category === f.category) &&
+    (!f.query || p.title.toLowerCase().includes(f.query.trim().toLowerCase())) &&
+    (!f.conditions?.length || f.conditions.every(condition => p.conditions?.includes(condition))) &&
+    (skip === 'category' || !f.category || p.category === f.category || (f.category === MARKETING && !!p.marketing?.length)) &&
+    (skip === 'category' || skip === 'task' || !f.task || !!p.marketing?.includes(f.task)) &&
     (skip === 'sido' || !f.sido || p.sido === f.sido) &&
     (skip === 'source' || !f.source || sourceOf(p) === f.source)
   )
@@ -96,11 +112,22 @@ export function filterPosts(posts: AlbaPost[], f: AlbaFilter): AlbaPost[] {
 
 export const postedKey = (p: AlbaPost) => p.posted_at ?? p.first_seen_at
 
+// 한 공고가 원래 직종과 디지털 마케팅에 모두 들어가므로 칩의 숫자를 합하지 않는다.
+export function categoryTotal(posts: AlbaPost[], f: AlbaFilter): number {
+  return posts.filter(p => matches(p, f, 'category')).length
+}
+
 /** 축별 건수 — 다른 축의 선택(상태 포함) 안에서 센다(칩 옆 숫자). */
 export function countBy(posts: AlbaPost[], key: Axis, f: AlbaFilter): Map<string, number> {
   const m = new Map<string, number>()
   for (const p of posts) {
     if (!matches(p, f, key)) continue
+    if (key === 'task') {
+      for (const task of p.marketing ?? []) m.set(task, (m.get(task) ?? 0) + 1)
+      continue
+    }
+    if (key === 'category' && p.marketing?.length && p.category !== MARKETING)
+      m.set(MARKETING, (m.get(MARKETING) ?? 0) + 1)
     const k = key === 'source' ? sourceOf(p) : p[key] || '지역 미상'
     m.set(k, (m.get(k) ?? 0) + 1)
   }

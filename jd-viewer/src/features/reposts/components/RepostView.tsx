@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { byFit, usePreferences } from '../../account/hooks/usePreferences'
 import { useReposts, type RepostChange } from '../hooks/useReposts'
 import type { ReactNode } from 'react'
 import { Loader, ErrorState, SearchInput, hits } from '../../../components/ui'
@@ -62,6 +63,7 @@ export function RepostView() {
   const { data, loading, error } = useReposts()
   const [picked, setPicked] = useState<number>(0)
   const [query, setQuery] = useState('')
+  const pref = usePreferences()
 
   const rows = useMemo(() => {
     if (!data) return []
@@ -75,12 +77,14 @@ export function RepostView() {
       unknown: r.changes.filter((c) => c.kind === 'text' && c.missing),
     }))
   }, [data])
+  // 맞춤순 — 다시 열린 공고도 나에게 맞는 것부터(숨기지 않는다)
+  const ordered = useMemo(() => (pref.active ? byFit(rows, ({ r }) => pref.rankOfUrl(r.url)) : rows), [rows, pref])
 
   // 검색어는 회사·제목·사이트에 더해 **무엇이 바뀌었는가**에도 건다 — '경력 요구'
   // 로 쳐서 경력을 손본 자리만 보는 것이 이 탭에서 가장 자주 하는 일이다.
   const shown = useMemo(
     () =>
-      rows.filter(({ r, meaningful }) =>
+      ordered.filter(({ r, meaningful }) =>
         hits(
           query,
           r.company,
@@ -90,7 +94,7 @@ export function RepostView() {
           ...(r.reasons ?? []).map((x) => REASON_KO[x.code] ?? x.label),
         ),
       ),
-    [rows, query],
+    [ordered, query],
   )
 
   if (loading) return <Loader label="재공고 불러오는 중…" />

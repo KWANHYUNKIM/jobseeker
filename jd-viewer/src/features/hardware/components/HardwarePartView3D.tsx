@@ -6,6 +6,7 @@ import type { Category } from '../utils/hardware'
 import type { Scene } from '../utils/assembly'
 import { loadShapes, shapeOf, type ShapeSpec } from '../utils/shapes'
 import { buildPart, type World } from '../utils/three/world'
+import { applyBaked, applyHandmade, bakedKeys } from '../utils/three/baked'
 
 // 부품 하나의 3D — 부품 칸에서 공식 사진과 나란히 본다. 조립 장면과 같은 모델을 떼어 온 것이라 크기·모양이 같다.
 // 처음 보는 방향은 제조사 대표 사진이 흔히 찍는 방향(그래픽카드는 팬 쪽, 쿨러는 앞 팬, 보드는 정면)이라 사진과 바로 견줄 수 있다.
@@ -19,7 +20,8 @@ const POSE: Partial<Record<Category, [number, number, number]>> = {
   ram: [0, Math.PI / 2, 0],
   cpu: [0, Math.PI / 2, 0],
   ssd: [0, Math.PI / 2, 0],
-  case: [0, -Math.PI / 4, 0], // 유리 옆판 + 앞판 — 케이스 대표 사진의 3/4 방향
+  case: [0, Math.PI / 4, 0], // 유리 옆판(-x)이 왼쪽, 앞판(+z)이 오른쪽 — 케이스 대표 사진의 3/4 방향(-45° 는 막힌 판이 보였다)
+  cooler: [0, 0, -Math.PI / 2], // 보드에서 유리 쪽(-x)으로 누운 타워를 세운다 — 베이스가 아래, 앞 팬이 앞(사진과 같은 방향)
 }
 
 export default function PartView3D({ scene, cat, height = 240 }: { scene: Scene; cat: Category; height?: number }) {
@@ -55,6 +57,8 @@ export default function PartView3D({ scene, cat, height = 240 }: { scene: Scene;
     sc.add(sun, new THREE.HemisphereLight('#ffffff', '#c9ced4', 0.4))
     const world: World | null = buildPart(scene, { [cat]: shape?.spec ?? null }, cat)
     if (world) {
+      void applyBaked(world.root, bakedKeys(scene))
+      void applyHandmade(world.root, scene)
       const r = POSE[cat]
       if (r) world.root.rotation.set(...r)
       sc.add(world.root)

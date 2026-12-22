@@ -7,6 +7,7 @@ import {
   type HwData,
   type Model,
   type Part,
+  type Qty,
   type UseDef,
 } from './hardware'
 
@@ -70,7 +71,51 @@ export function boardForm(mb: Part | undefined, model: Model | null, cs: Part | 
 }
 
 const BOARD_MM: Record<string, [number, number]> = { ATX: [305, 244], 'M-ATX': [244, 244], 'Mini-ITX': [170, 170] }
-const CASE_DEFAULT: Record<string, [number, number, number]> = { 'M-ATX': [205, 400, 410], ATX: [225, 475, 450], 'E-ATX': [245, 540, 520] }
+// 폭·높이·깊이(mm). 랙은 19인치 랙에 들어가는 몸통 폭 430mm(귀 빼고) · 1U = 44.45mm(EIA-310) — 깊이는 이 급의 흔한 값.
+// NAS 는 이 급의 대표 제품(Jonsbo N2 · Fractal Node 804)에 가까운 값이다 — 제품 치수가 없으니 추정으로 표시된다.
+const CASE_DEFAULT: Record<string, [number, number, number]> = {
+  'M-ATX': [205, 400, 410],
+  ATX: [225, 475, 450],
+  'E-ATX': [245, 540, 520],
+  'NAS-ITX': [226, 230, 302],
+  'NAS-ATX': [344, 307, 389],
+  'rack-1U': [430, 44, 500],
+  'rack-2U': [430, 89, 560],
+  'rack-4U': [430, 178, 650],
+}
+
+/** 조립 모양 — 타워(개인 PC·AI PC) · NAS(앞에 디스크 칸) · 랙(눕힌 섀시) */
+export type Layout = 'tower' | 'nas' | 'rack'
+export const layoutOf = (cs: Part | undefined): Layout => {
+  const f = String(cs?.specs.form ?? '')
+  return f.startsWith('rack') ? 'rack' : f.startsWith('NAS') ? 'nas' : 'tower'
+}
+
+/** 3.5인치 디스크 크기(mm) — SFF-8301 */
+const HDD_MM = { w: 101.6, h: 26.1, d: 147 }
+
+/**
+ * i 번째 HDD 자리(장면 좌표, 가운데·크기). 타워는 앞 아래에서 위로 쌓는다(케이지 한 칸 30mm). NAS 는 같은 쌓기를
+ * 앞판에 붙인다(앞에서 꽂는 베이). 랙은 앞판을 따라 옆으로 한 줄 — 4U 는 세워서, 2U·1U 는 높이가 모자라 눕혀서 꽂는다.
+ * 줄이 차면 다음 줄(타워·NAS 는 안쪽 열, 랙은 뒤쪽 줄)로 넘긴다.
+ */
+export function hddSpot(f: Frame, i: number) {
+  if (f.layout === 'rack') {
+    const stand = f.W >= 120
+    const w = stand ? HDD_MM.w : HDD_MM.h, h = stand ? HDD_MM.h : HDD_MM.w
+    const per = Math.max(1, Math.floor((f.H - 40) / (h + 6)))
+    const row = Math.floor(i / per), k = i % per
+    return { x: f.W / 2 - 8 - w / 2, y: -f.H / 2 + 20 + h / 2 + k * (h + 6), z: f.D / 2 - 10 - HDD_MM.d / 2 - row * (HDD_MM.d + 20), w, h, d: HDD_MM.d }
+  }
+  const x0 = f.W / 2 - 22 - 75, y0 = f.H / 2 - 14 - 60
+  const per = Math.max(1, Math.floor((y0 - (-f.H / 2 + 33)) / 30) + 1)
+  const col = Math.floor(i / per), k = i % per
+  const z = f.layout === 'nas' ? f.D / 2 - 12 - HDD_MM.d / 2 : f.D / 2 - 45 - 74
+  return { x: x0 - col * 110, y: y0 - k * 30, z, w: HDD_MM.w, h: HDD_MM.h, d: HDD_MM.d }
+}
+
+/** 그래픽카드 한 장이 차지하는 슬롯 칸 수 — 제품 값이 없으면 두께로(2칸 이상) */
+export const gpuSlotsOf = (thickness: number, slots?: number | null) => slots ?? Math.max(2, Math.ceil(thickness / 20.32))
 
 /** 그래픽카드 보통 크기(길이·높이·두께) — 제품 치수가 없을 때. 전력이 클수록 길고 두껍다 */
 function gpuTypical(gpu: Part): [number, number, number] {
@@ -309,6 +354,8 @@ export interface Frame {
   gpuRear: number
   /** 파워 덮개(슈라우드) 윗면의 y */
   shroudTop: number
+  /** 조립 모양 — 랙은 이 좌표(세운 타워) 그대로 깎은 뒤 world 가 통째로 -90° 돌려 눕힌다 */
+  layout: Layout
 }
 
 export interface Scene {
@@ -318,6 +365,8 @@ export interface Scene {
   frame: Frame
   /** 이 장면(보는 중 후보 포함)에 들어간 부품과 대표 제품 */
   slots: Partial<Record<Category, { part: Part; model: Model | null }>>
+  /** 같은 부품 개수 — 그래픽카드 장수(AI PC)·HDD 개수(NAS·서버) */
+  qty: { gpu: number; hdd: number }
 }
 
 export interface SceneInput {
@@ -329,9 +378,11 @@ export interface SceneInput {
   /** 담기 전에 '보는 중'인 후보(focus 분류에 들어간다) */
   preview?: string | null
   catName: (c: Category) => string
+  /** 같은 부품 개수 — 적지 않으면 1 */
+  qty?: Qty
 }
 
-export function sceneOf({ build, parts, models, focus, preview, catName }: SceneInput): Scene {
+export function sceneOf({ build, parts, models, focus, preview, catName, qty = {} }: SceneInput): Scene {
   const m = new Map(parts.map((p) => [p.id, p]))
   const b: Build = preview && focus ? { ...build, [focus]: preview } : build
   const get = (c: Category) => (b[c] ? m.get(b[c]!) : undefined)
@@ -341,7 +392,11 @@ export function sceneOf({ build, parts, models, focus, preview, catName }: Scene
 
   const cs = get('case')
   const csD = dimsOf('case', cs ?? ({ specs: { form: 'ATX' } } as unknown as Part), models.case ?? null)!
-  const W = csD.a, H = csD.b, D = csD.c!
+  const layout = layoutOf(cs)
+  // 랙은 세운 타워처럼 깎는다 — 타워의 폭(x, 보드에서 유리까지) = 랙의 높이, 타워의 높이(y) = 랙의 폭
+  const rack = layout === 'rack'
+  const W = rack ? csD.b : csD.a, H = rack ? csD.a : csD.b, D = csD.c!
+  const nGpu = Math.max(1, qty.gpu ?? 1), nHdd = Math.max(1, qty.hdd ?? 1)
   const boxes: Box[] = []
   const anchors: Anchor[] = []
   const add = (x: Omit<Box, 'key'>, key?: string) => boxes.push({ key: key ?? `${x.cat}-${boxes.length}`, ...x })
@@ -355,7 +410,7 @@ export function sceneOf({ build, parts, models, focus, preview, catName }: Scene
   const mbPart = get('mainboard')
   const form = boardForm(mbPart, models.mainboard ?? null, cs)
   const [bh, bd] = BOARD_MM[form]
-  const trayX = W / 2 - 22
+  const trayX = rack ? W / 2 - 8 : W / 2 - 22 // 랙은 보드가 바닥판에 바로 앉는다
   const face = trayX - 2
   const boardTop = -H / 2 + 28
   const boardRear = -D / 2 + 22
@@ -431,9 +486,20 @@ export function sceneOf({ build, parts, models, focus, preview, catName }: Scene
       anchors.push({ cat: 'gpu', x: x - Hc / 2, y: y - T / 2, z: gpuRear + inL, label: `GPU 길이 ${Math.round(L)} mm > 케이스 허용 ${inL} mm`, tone: 'bad' })
     } else {
       add({ cat: 'gpu', kind: 'card', x, y, z: gpuRear + L / 2, w: Hc, h: T, d: L, tone: t })
-      anchors.push({ cat: 'gpu', x: x - Hc / 2, y, z: gpuRear + L / 2, label: preview && focus === 'gpu' ? `새로 담음 · ${shortName(gpu.name)}` : catName('gpu'), tone: t })
+      anchors.push({
+        cat: 'gpu',
+        x: x - Hc / 2,
+        y,
+        z: gpuRear + L / 2,
+        label: preview && focus === 'gpu' ? `새로 담음 · ${shortName(gpu.name)}` : nGpu > 1 ? `${catName('gpu')} × ${nGpu}` : catName('gpu'),
+        tone: t,
+      })
     }
-  } else {
+    // 여러 장(AI PC) — 한 장이 차지하는 슬롯 칸만큼 아래 슬롯에 차례로 꽂는다. 보드 슬롯을 넘친 카드도 그대로 그린다(판정이 막는다)
+    const step = gpuSlotsOf(T, num(models.gpu?.specs.slots)) * 20.32
+    for (let i = 1; i < nGpu; i++) add({ cat: 'gpu', kind: 'card', x, y: y + i * step, z: gpuRear + Math.min(L, fit?.limit ?? L) / 2, w: Hc, h: T, d: Math.min(L, fit?.limit ?? L), tone: t })
+  } else if (layout === 'tower') {
+    // 빈 그래픽카드 자리 점선은 타워(개인 PC·AI PC)에서만 — 서버·NAS 는 그래픽카드 없이 짜는 게 보통이다
     const L = 300, Hc = 120, T = 50
     add({ cat: 'gpu', kind: 'card', x: face - 6 - Hc / 2, y: slotY + T / 2, z: gpuRear + L / 2, w: Hc, h: T, d: L, tone: 'ghost' })
     anchors.push({ cat: 'gpu', x: face - 6 - Hc, y: slotY + T / 2, z: gpuRear + L / 2, label: `+ ${catName('gpu')} 자리 · 눌러서 고르기`, tone: 'ghost' })
@@ -445,14 +511,22 @@ export function sceneOf({ build, parts, models, focus, preview, catName }: Scene
     const pd = dimsOf('psu', psu ?? ({ specs: {} } as unknown as Part), models.psu ?? null)!
     const t = psu ? toneOf('psu') : 'ghost'
     add({ cat: 'psu', kind: 'brick', x: W / 2 - 20 - 75, y: H / 2 - 14 - 43, z: -D / 2 + 12 + pd.b / 2, w: 150, h: 86, d: pd.b, tone: t })
-    anchors.push({ cat: 'psu', x: W / 2 - 95 - 75, y: H / 2 - 57, z: -D / 2 + 12 + pd.b / 2, label: psu ? `${catName('psu')} (아래 덮개 안)` : `${catName('psu')} 자리`, tone: t })
+    anchors.push({ cat: 'psu', x: W / 2 - 95 - 75, y: H / 2 - 57, z: -D / 2 + 12 + pd.b / 2, label: psu ? (layout !== 'tower' ? catName('psu') : `${catName('psu')} (아래 덮개 안)`) : `${catName('psu')} 자리`, tone: t })
   }
 
   // HDD — 앞 아래
   const hdd = get('hdd')
+  const frame: Frame = { W, H, D, trayX, face, boardTop, boardRear, boardH: bh, boardD: bd, form, cpuY, cpuZ, slotY, gpuRear, shroudTop: H / 2 - 14 - 86 - 10, layout }
   if (hdd) {
     const t = toneOf('hdd')
-    add({ cat: 'hdd', kind: 'drive', x: W / 2 - 30 - 51, y: H / 2 - 14 - 13, z: D / 2 - 30 - 74, w: 102, h: 26, d: 147, tone: t })
+    // 케이스 베이를 넘친 디스크는 빨갛게 — 판정(checkBuild)이 같은 수로 막는다
+    const bays = cs?.specs.drive_bays_35 != null ? Number(cs.specs.drive_bays_35) : null
+    for (let i = 0; i < nHdd; i++) {
+      const s = hddSpot(frame, i)
+      add({ cat: 'hdd', kind: 'drive', x: s.x, y: s.y, z: s.z, w: s.w, h: s.h, d: s.d, tone: bays != null && i >= bays ? 'bad' : t })
+    }
+    const s = hddSpot(frame, 0)
+    anchors.push({ cat: 'hdd', x: s.x - s.w / 2, y: s.y, z: s.z, label: nHdd > 1 ? `HDD × ${nHdd}` : 'HDD', tone: t })
   }
 
   const slots: Scene['slots'] = {}
@@ -460,8 +534,9 @@ export function sceneOf({ build, parts, models, focus, preview, catName }: Scene
     const p = get(c)
     if (p) slots[c] = { part: p, model: models[c] ?? null }
   }
-  const frame: Frame = { W, H, D, trayX, face, boardTop, boardRear, boardH: bh, boardD: bd, form, cpuY, cpuZ, slotY, gpuRear, shroudTop: H / 2 - 14 - 86 - 10 }
-  return { size: { w: W, h: H, d: D }, boxes, anchors, frame, slots }
+  // 랙은 world 가 장면을 -90° 돌려 눕힌다 — 이름표·카메라가 가리킬 점도 같이 돌린다((x, y) → (-y, x))
+  const shown = rack ? anchors.map((p) => ({ ...p, x: -p.y, y: p.x })) : anchors
+  return { size: rack ? { w: H, h: W, d: D } : { w: W, h: H, d: D }, boxes, anchors: shown, frame, slots, qty: { gpu: nGpu, hdd: nHdd } }
 }
 
 const shortName = (n: string) => n.replace('GeForce ', '').replace('Radeon ', '')

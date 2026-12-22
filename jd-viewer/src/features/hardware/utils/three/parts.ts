@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Frame } from '../assembly'
+import { hddSpot, type Frame } from '../assembly'
 import type { CaseShape, CoolerShape, GpuShape, PsuShape, RamShape, BoardShape } from '../shapes'
 import { meshPanel, type Materials } from './materials'
 
@@ -60,21 +60,24 @@ function fins(parent: THREE.Object3D, mat: THREE.Material, size: [number, number
 export interface FanOpts {
   /** 날개 수 — 제품 사진에서 센다(케이스·쿨러 팬 보통 9, 그래픽카드 팬 11) */
   blades?: number
-  /** 틀 안쪽 고리 불빛 */
-  light?: 'none' | 'rgb' | 'argb'
+  /** 틀 안쪽 고리 불빛 — white 는 무지개가 아닌 흰 단색 */
+  light?: 'none' | 'rgb' | 'argb' | 'white'
   /** 사각 틀 없이(그래픽카드 팬은 쉬라우드 구멍이 틀이다) */
   frameless?: boolean
+  /** 틀 네 모서리의 방진 패드(틀보다 도드라진 네모) */
+  pads?: boolean
 }
 
-/** 무지개 고리 — RGB 팬의 빛나는 테 */
-function rgbRing(r: number, tube: number): THREE.Mesh {
+/** 무지개 고리 — RGB 팬의 빛나는 테. mono 를 주면 그 한 색(흰 LED 팬). 정점 색으로 칠해 블렌더 렌더가 같은 길로 빛난다 */
+function rgbRing(r: number, tube: number, mono?: string): THREE.Mesh {
   const geo = new THREE.TorusGeometry(r, tube, 8, 96)
   const col = new THREE.Color()
   const colors: number[] = []
   const pos = geo.attributes.position
   for (let i = 0; i < pos.count; i++) {
     const a = Math.atan2(pos.getY(i), pos.getX(i))
-    col.setHSL((a / (Math.PI * 2) + 1) % 1, 0.9, 0.62)
+    if (mono) col.set(mono)
+    else col.setHSL((a / (Math.PI * 2) + 1) % 1, 0.9, 0.62)
     colors.push(col.r, col.g, col.b)
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
@@ -115,12 +118,26 @@ export function fan(mats: Materials, mm: number, depth = 25, opts: FanOpts = {})
     frame.position.z = -depth / 2
     frame.castShadow = true
     g.add(frame)
+    if (opts.pads) {
+      // 나사 구멍을 둘러싼 모서리 패드 — 앞뒤로 1mm 도드라지고 틀보다 밝은 고무색
+      const pad = s * 0.15
+      for (const [sx, sy] of [
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ]) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(pad, pad, depth + 2), mats.plasticHi)
+        m.position.set((sx * (s - pad)) / 2, (sy * (s - pad)) / 2, 0)
+        g.add(m)
+      }
+    }
   }
   const lit = !!opts.light && opts.light !== 'none'
   if (lit) {
     // 틀 앞뒤 면 위의 빛나는 테 — 틀에 가리지 않게 면 바로 위에 얹는다
     for (const z of [depth / 2 + 0.4, -depth / 2 - 0.4]) {
-      const ring = rgbRing(s * 0.47, 2.2)
+      const ring = rgbRing(s * 0.47, 2.2, opts.light === 'white' ? '#eef2ff' : undefined)
       ring.position.z = z
       g.add(ring)
     }
@@ -134,22 +151,24 @@ export function fan(mats: Materials, mm: number, depth = 25, opts: FanOpts = {})
     g.add(strut)
   }
   const rotor = new THREE.Group()
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.17, s * 0.17, depth * 0.82, 40), mats.fanFrame)
+  // 허브 지름은 팬의 약 30% — 34% 는 공식 사진보다 컸다(AG400 G2·XFX Swift 비교)
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.15, s * 0.15, depth * 0.82, 40), mats.fanFrame)
   hub.rotation.x = Math.PI / 2
   rotor.add(hub)
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.12, s * 0.12, 0.6, 32), mats.plasticHi)
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.11, s * 0.11, 0.6, 32), mats.fanFrame)
   cap.rotation.x = Math.PI / 2
   cap.position.z = depth * 0.41 + 0.3
   rotor.add(cap)
   // 허브 로고 — 가운데 밝은 원판(제조사 로고 자리)
   // 사진: 허브 가운데는 흰 원판이 아니라 어두운 판에 작은 로고 — 흰색으로 칠하면 눈에 튄다(3차 비교)
-  const logo = new THREE.Mesh(new THREE.CircleGeometry(s * 0.05, 24), mats.aluDark)
+  // 금속 재질로 두면 스튜디오 하늘빛을 비춰 밝은 하늘색 원판으로 보인다(실사 렌더 비교) — 무광 플라스틱
+  const logo = new THREE.Mesh(new THREE.CircleGeometry(s * 0.05, 24), mats.plastic)
   logo.position.z = depth * 0.41 + 0.65
   rotor.add(logo)
   const n = opts.blades ?? 9
   // RGB 팬 날개는 반투명 — 안쪽 LED 빛이 날개를 지나 퍼진다
   const litBlade = new THREE.MeshStandardMaterial({ color: '#dfe3ee', emissive: '#a9b8ff', emissiveIntensity: 0.55, transparent: true, opacity: 0.7, side: THREE.DoubleSide, name: 'lit-blade' })
-  const rIn = s * 0.16, rOut = s * 0.455
+  const rIn = s * 0.14, rOut = s * 0.455
   const span = (Math.PI * 2) / n
   // 날개 — 실물 팬처럼 휘어 넘어가는(스윕) 얇은 날개. 뿌리는 좁고 끝은 넓으며, 앞·뒷전이 곡선이다
   // (예전엔 부채꼴 조각이라 사진과 견주면 '피자 조각'처럼 보였다 — 실사 렌더 비교)
@@ -305,9 +324,20 @@ export function buildCase(f: Frame, mats: Materials, inp: CaseInput): Built {
 
   // 앞판
   if (front === 'mesh') {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(W - 6, H - 6), meshPanel('#202226', W, H))
-    m.position.copy(P(0, 0, D / 2 - 0.5))
+    // 메시를 감싼 앞판 테(front_frame mm) — 몸통보다 4mm 앞으로 나온다. 테가 없으면 납작한 판처럼 보인다(DAVEN D7 공식 사진 비교)
+    const fr = inp.shape?.front_frame ?? 0
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(W - 6 - fr * 2, H - 6 - fr * 2), meshPanel('#202226', W, H))
+    m.position.copy(P(0, 0, D / 2 + (fr ? 2 : -0.5)))
+    // 반투명 RGB 팬 날개보다 나중에 그린다 — 망은 깊이를 쓰지 않아 먼저 그려지면 날개가 망 위에 덧그려져 앞판이 없는 것처럼 보인다
+    m.renderOrder = 9
     g.add(m)
+    if (fr) {
+      const zf = D / 2 + 2
+      for (const s of [-1, 1]) {
+        box(g, mats.steel, fr, H, 6, s * (W / 2 - fr / 2), 0, zf)
+        box(g, mats.steel, W - fr * 2, fr, 6, 0, s * (H / 2 - fr / 2), zf)
+      }
+    }
   } else if (front === 'glass') {
     const m = new THREE.Mesh(new THREE.BoxGeometry(W - 6, H - 6, 4), mats.glass)
     m.position.copy(P(0, 0, D / 2 - 2))
@@ -435,7 +465,7 @@ export function buildBoard(f: Frame, mats: Materials, inp: { dimms: number; sock
   // 뒤 I/O 덮개 — 큰 덮개(tall)는 보드 뒤쪽 위를 x16 슬롯 바로 위까지 덮는다
   if (sh?.io_cover === 'tall') {
     const h = f.slotY - 10 - top
-    box(g, mats.plasticHi, 38, h, 34, fx - 19, top + h / 2, rear + 17)
+    box(g, sinkMat, 38, h, 34, fx - 19, top + h / 2, rear + 17) // 헤어라인 금속 덮개(공식 사진 — 검은 플라스틱 덩어리가 아니다)
     for (let i = 0; i < 5; i++) box(g, sinkMat, 2, h - 20, 2.2, fx - 38.5, top + h / 2, rear + 6 + i * 5.5) // 세로 홈
     box(g, accent, 0.6, h * 0.55, 8, fx - 38.4, top + h * 0.55, rear + 26) // 로고 띠
   } else {
@@ -472,7 +502,11 @@ export function buildBoard(f: Frame, mats: Materials, inp: { dimms: number; sock
   // 칩셋 방열판 — 아래 앞, 로고 판
   if (f.form !== 'Mini-ITX') {
     box(g, sinkMat, 10, 50, 62, fx - 5, f.slotY + 46, front - 46)
-    box(g, accent, 0.5, 18, 26, fx - 10.3, f.slotY + 46, front - 46)
+    // 로고 판 테두리 — 꽉 찬 색 사각형이 아니라 가는 테(공식 사진). 가운데는 글자(marks chipset)가 놓인다
+    for (const s of [-1, 1]) {
+      box(g, accent, 0.5, 1.2, 50, fx - 10.3, f.slotY + 46 + s * 20, front - 46)
+      box(g, accent, 0.5, 40, 1.2, fx - 10.3, f.slotY + 46, front - 46 + s * 25)
+    }
   }
 
   // 24핀 — 앞 가장자리, 위에서 ~38%. 세로형(-x 로 꽂는다)
@@ -565,7 +599,7 @@ export function buildAirCooler(f: Frame, mats: Materials, inp: { height: number;
   // 핀 묶음 깊이 — 공식 깊이에서 팬 두께(25mm)를 뺀다
   const stackD = inp.depth ? Math.max(30, (inp.depth - 25 * fanCount) / stacks) : inp.dual ? 48 : 52
   const topMat = inp.shape?.color ? new THREE.MeshStandardMaterial({ color: inp.shape.color, metalness: 0.4, roughness: 0.45 }) : mats.plasticHi
-  const fo: FanOpts = { blades: inp.shape?.fan_blades, light: inp.shape?.fan_light }
+  const fo: FanOpts = { blades: inp.shape?.fan_blades, light: inp.shape?.fan_light, pads: inp.shape?.fan_pads }
   const width = Math.max(fanMm, 120)
   // 베이스 + 고정 막대(나사 2개). 직접 접촉형은 히트파이프 구리가 CPU 에 그대로 닿는다
   if (inp.shape?.base === 'direct') {
@@ -702,7 +736,7 @@ export function buildGpu(f: Frame, mats: Materials, inp: GpuInput, limit: number
   const finY = y0 + 2 + (T - 14) / 2
   const pos: THREE.Vector3[] = []
   for (let z = z0 + 8; z < z1 - 6; z += 2.2) pos.push(P(xc, finY, z))
-  fins(g, mats.aluDark, [Hc - 6, T - 14, 0.35], pos)
+  fins(g, mats.finDark, [Hc - 6, T - 14, 0.35], pos)
   // 히트파이프 — 핀 묶음 안을 지나 쉬라우드 끝에서 U 자로 살짝 나온다(옆 모서리에는 핀만 보인다)
   for (let i = 0; i < 4; i++) {
     const yy = y0 + 6 + i * ((T - 18) / 4)
@@ -727,20 +761,48 @@ export function buildGpu(f: Frame, mats: Materials, inp: GpuInput, limit: number
   let zz = zStart
   const fanCenters: number[] = []
   for (const mm of fansMm) {
-    const c = zz + mm / 2
-    fanCenters.push(c)
-    const h = new THREE.Path()
-    h.absarc(c, xc, mm / 2 - 1, 0, Math.PI * 2, true)
-    shape.holes.push(h)
+    fanCenters.push(zz + mm / 2)
     zz += mm + 4
   }
-  const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 3, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1.2, bevelSegments: 2, curveSegments: 48 }), shroudMat)
-  // Shape 좌표 (u=z, v=x) → 장면: 판은 y 를 향한다
-  // 판 좌표 (u, v, 두께) → 장면 (z, x, 위) — 오른손 좌표계 그대로인 기저
-  plate.geometry.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)))
-  plate.position.set(0, -(y0 + T - 0.5), 0)
-  plate.castShadow = true
-  g.add(plate)
+  // 판 좌표 (u=z, v=x, 두께) → 장면 (z, x, 위) — 오른손 좌표계 그대로인 기저. 판은 y 를 향한다
+  const toPlate = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0))
+  const addPlate = (sh: THREE.Shape) => {
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 3, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1.2, bevelSegments: 2, curveSegments: 48 }), shroudMat)
+    m.geometry.applyMatrix4(toPlate)
+    m.position.set(0, -(y0 + T - 0.5), 0)
+    m.castShadow = true
+    g.add(m)
+  }
+  const circle = (c: number, rr: number) => {
+    const h = new THREE.Path()
+    h.absarc(c, xc, rr, 0, Math.PI * 2, true)
+    return h
+  }
+  if (inp.shape?.shroud === 'open') {
+    // 테만 남은 쉬라우드 — 팬마다 둥근 구멍 테(팬보다 6mm 크다) + 카드 바깥 테. 테 사이 틈으로 방열 핀이 보인다(XFX Swift 같은 설계)
+    const rim = 5
+    const inner = new THREE.Path()
+    inner.moveTo(z0 + rim + r, xOut + rim)
+    inner.lineTo(z1 - rim - r, xOut + rim)
+    inner.quadraticCurveTo(z1 - rim, xOut + rim, z1 - rim, xOut + rim + r)
+    inner.lineTo(z1 - rim, xIn - rim - r)
+    inner.quadraticCurveTo(z1 - rim, xIn - rim, z1 - rim - r, xIn - rim)
+    inner.lineTo(z0 + rim + r, xIn - rim)
+    inner.quadraticCurveTo(z0 + rim, xIn - rim, z0 + rim, xIn - rim - r)
+    inner.lineTo(z0 + rim, xOut + rim + r)
+    inner.quadraticCurveTo(z0 + rim, xOut + rim, z0 + rim + r, xOut + rim)
+    shape.holes.push(inner)
+    addPlate(shape)
+    fansMm.forEach((mm, i) => {
+      const ring = new THREE.Shape()
+      ring.absarc(fanCenters[i], xc, Math.min(mm / 2 + 6, Hc / 2 - 1), 0, Math.PI * 2, false)
+      ring.holes.push(circle(fanCenters[i], mm / 2 - 1))
+      addPlate(ring)
+    })
+  } else {
+    fansMm.forEach((mm, i) => shape.holes.push(circle(fanCenters[i], mm / 2 - 1)))
+    addPlate(shape)
+  }
   fansMm.forEach((mm, i) => {
     const fnn = fan(mats, mm - 4, 13, { blades: inp.shape?.fan_blades ?? 11, light: inp.shape?.fan_light, frameless: true })
     fnn.group.rotation.x = Math.PI / 2
@@ -810,13 +872,66 @@ export function buildSata25(f: Frame, mats: Materials): Built & { port: THREE.Ve
   return { group: g, rotors: [], port: P(x + 30, y, z - 50) }
 }
 
-export function buildHdd(f: Frame, mats: Materials): Built & { port: THREE.Vector3 } {
+/** i 번째 3.5인치 디스크 — 자리·눕힘은 hddSpot(타워·NAS 는 쌓기, 랙은 앞판을 따라 한 줄). 상표 면은 얇은 축의 바깥(유리·뚜껑 쪽) */
+export function buildHdd(f: Frame, mats: Materials, i = 0): Built & { port: THREE.Vector3 } {
   const g = new THREE.Group()
-  const x = f.W / 2 - 22 - 75, y = f.H / 2 - 14 - 60, z = f.D / 2 - 45 - 74
-  box(g, mats.hdd, 101.6, 26.1, 147, x, y, z)
-  box(g, mats.label, 70, 0.3, 90, x, y - 13.2, z + 10)
-  box(g, mats.pcbGreen, 90, 1, 100, x, y + 13.5, z)
-  return { group: g, rotors: [], port: P(x, y, z - 73.5) }
+  const { x, y, z, w, h, d } = hddSpot(f, i)
+  box(g, mats.hdd, w, h, d, x, y, z)
+  if (h <= w) {
+    box(g, mats.label, 70, 0.3, 90, x, y - h / 2 - 0.2, z + 10)
+    box(g, mats.pcbGreen, 90, 1, 100, x, y + h / 2 + 0.5, z)
+  } else {
+    box(g, mats.label, 0.3, 70, 90, x - w / 2 - 0.2, y, z + 10)
+    box(g, mats.pcbGreen, 1, 90, 100, x + w / 2 + 0.5, y, z)
+  }
+  return { group: g, rotors: [], port: P(x, y, z - d / 2) }
+}
+
+/**
+ * NAS 함 — 앞에서 꽂는 디스크 트레이가 베이 수만큼 보이는 작은 상자(Jonsbo N2·Fractal Node 804 같은 꼴).
+ * 트레이 자리는 디스크와 같은 hddSpot 이라 꽂힌 디스크 바로 앞에 트레이 얼굴이 온다. 꽂힌 칸은 초록 LED, 빈 칸은 꺼진 LED.
+ * 유리 쪽(-x)은 안이 보이게 유리로, 나머지 면은 철판.
+ */
+export function buildNas(f: Frame, mats: Materials, inp: { bays: number; filled: number }): Built {
+  const g = new THREE.Group()
+  const { W, H, D } = f
+  const t = 1.5
+  box(g, mats.steel, t, H, D, W / 2 - t / 2, 0, 0)
+  for (const sy of [-1, 1]) box(g, mats.steel, W, t, D, 0, (sy * (H - t)) / 2, 0)
+  box(g, mats.steelIn, W, H, t, 0, 0, -D / 2 + t / 2)
+  box(g, mats.glass, 4, H - 4, D - 4, -W / 2 + 2, 0, 0)
+  box(g, mats.steel, W, H, 2, 0, 0, D / 2 - 1)
+  const ledOn = new THREE.MeshStandardMaterial({ color: '#36d27a', emissive: '#36d27a', emissiveIntensity: 1.2, name: 'ledOn' })
+  for (let i = 0; i < inp.bays; i++) {
+    const s = hddSpot(f, i)
+    const z = D / 2 + 1.5
+    box(g, mats.plasticHi, s.w + 6, s.h + 2, 3, s.x, s.y, z)
+    box(g, mats.aluDark, s.w * 0.55, 4, 4, s.x - 6, s.y, z + 3)
+    box(g, i < inp.filled ? ledOn : mats.plastic, 4, 3, 1.5, s.x + s.w / 2 - 6, s.y, z + 2)
+  }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, mats.rubber, 22, 8, 22, (sx * (W - 40)) / 2, H / 2 + 4, (sz * (D - 50)) / 2)
+  return { group: g, rotors: [] }
+}
+
+/**
+ * 랙 섀시 — 세운 타워 좌표로 깎고 world 가 통째로 -90° 돌려 눕힌다. +x = 바닥판(보드가 앉는다), -x = 위(뚜껑을 연 채로
+ * 안을 보여 준다), ±y = 옆판, -z = 뒤판, +z = 앞(위아래 테두리 + 19인치 랙 귀·손잡이). 귀 폭은 EIA-310 의 482.6mm 에 맞춘다.
+ */
+export function buildRack(f: Frame, mats: Materials): Built {
+  const g = new THREE.Group()
+  const { W, H, D } = f
+  const t = 1.5
+  box(g, mats.steel, t, H, D, W / 2 - t / 2, 0, 0)
+  for (const sy of [-1, 1]) box(g, mats.steel, W, t, D, 0, (sy * (H - t)) / 2, 0)
+  box(g, mats.steelIn, W, H, t, 0, 0, -D / 2 + t / 2)
+  // 앞 — 디스크 베이가 보이게 위·아래 테두리만, 귀는 몸통 밖으로 (482.6 - 430) / 2 ≈ 26mm
+  const ear = (482.6 - H) / 2
+  for (const sx of [-1, 1]) box(g, mats.steel, 6, H, 3, (sx * (W - 6)) / 2, 0, D / 2 - 1.5)
+  for (const sy of [-1, 1]) {
+    box(g, mats.steel, W, ear, 3, 0, sy * (H / 2 + ear / 2), D / 2 - 1.5)
+    box(g, mats.accent, Math.min(W * 0.6, 70), 8, 22, 0, sy * (H / 2 + ear / 2), D / 2 + 11)
+  }
+  return { group: g, rotors: [] }
 }
 
 // ── 파워 ────────────────────────────────────────────────────────────

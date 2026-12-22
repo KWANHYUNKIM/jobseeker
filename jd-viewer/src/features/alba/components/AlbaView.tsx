@@ -11,6 +11,9 @@ import { paths, TAB_SEO } from '../../../utils/urls'
 import { useAlba } from '../hooks/useAlba'
 import {
   ALL_FILTER,
+  CONDITIONS,
+  MARKETING,
+  categoryTotal,
   countBy,
   dayLabel,
   deadlineLabel,
@@ -36,19 +39,23 @@ const NOINDEX = 'noindex, follow'
 
 export function AlbaView() {
   const { data, loading, error } = useAlba()
-  const [f, setF] = useState<AlbaFilter>(ALL_FILTER)
+  const route = useRoute()
+  const [f, setF] = useState<AlbaFilter>(() => route.query.get('category') === 'marketing'
+    ? { ...ALL_FILTER, status: 'open', category: MARKETING }
+    : ALL_FILTER)
 
   useSeo({ title: TAB_SEO.alba.title, description: TAB_SEO.alba.desc, robots: NOINDEX, canonical: absUrl(paths.alba()) })
 
   const posts = useMemo(() => data?.posts ?? [], [data])
   const shown = useMemo(() => filterPosts(posts, f), [posts, f])
   const catCount = useMemo(() => countBy(posts, 'category', f), [posts, f])
+  const taskCount = useMemo(() => countBy(posts, 'task', f), [posts, f])
+  const total = useMemo(() => categoryTotal(posts, f), [posts, f])
   const sidoCount = useMemo(() => countBy(posts, 'sido', f), [posts, f])
   const srcCount = useMemo(() => countBy(posts, 'source', f), [posts, f])
   const openN = useMemo(() => posts.filter((p) => p.status === 'open').length, [posts])
   const paged = usePaged(shown, PAGE_SIZE)
   // `/alba?id=<공고 id>` — 그 공고를 맨 위에 고정해 보여 준다(새 알바 알림·메시지함·직접 링크가 쓴다).
-  const route = useRoute()
   const setQuery = useSetQuery()
   const pinId = route.query.get('id')
   const pinned = useMemo(() => (pinId ? (posts.find((p) => p.id === pinId) ?? null) : null), [posts, pinId])
@@ -69,18 +76,37 @@ export function AlbaView() {
   if (!data) return null
 
   const sidos = [...sidoCount.entries()].sort((a, b) => b[1] - a[1])
-  const set = (patch: Partial<AlbaFilter>) => setF((x) => ({ ...x, ...patch }))
+  const selected = f.conditions ?? []
+  const set = (patch: Partial<AlbaFilter>) => setF((x) => ({
+    ...x, ...patch, ...('category' in patch ? { task: null } : {}),
+  }))
 
   return (
     <div data-scroll className="flex-1 min-h-0 overflow-auto bg-white">
       <div className="jd-container pt-[43px] pb-[40px]">
         <h1 className="text-[28px] font-bold leading-10 tracking-[-0.6px] text-[#272727]">컴퓨터 알바 모음</h1>
         <p className="mt-1 text-base leading-6 tracking-[-0.16px] text-[#666]">
-          당근·알바천국·알바몬·사람인·잡코리아의 알바 중 웹·앱 제작, 개발, 코딩 강사, 디자인·영상 편집, 엑셀·데이터 작업 같은 컴퓨터 일{' '}
+          개발, 디자인, 디지털 마케팅, AI 작업 등 현재 모집 중인 컴퓨터 알바{' '}
           <b className="font-bold text-(--color-accent)">{openN.toLocaleString()}건</b>을 모았어요. 자세한 내용과 지원은 원문에서 해요.
         </p>
 
         <section data-alba-top className="mt-[29px] scroll-mt-4">
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-[#f5f7fa] p-4">
+            <input type="search" aria-label="알바 제목 검색" placeholder="공고 제목 검색 (예: 엑셀, 숏폼)"
+              value={f.query ?? ''} onChange={e => set({ query: e.target.value })}
+              className="min-w-0 w-full sm:w-64 rounded-lg border border-[#d8dce3] bg-white px-3 py-2 text-sm" />
+            <div role="group" aria-label="근무 조건" className="flex flex-wrap gap-x-4 gap-y-2">
+              {CONDITIONS.map(condition => (
+                <label key={condition} className="flex cursor-pointer items-center gap-1.5 py-1 text-sm font-medium">
+                  <input type="checkbox" className="size-4 accent-(--color-accent)" checked={selected.includes(condition)}
+                    onChange={e => set({ conditions: e.target.checked
+                      ? [...selected, condition] : selected.filter(c => c !== condition) })} />
+                  {condition}
+                </label>
+              ))}
+            </div>
+            <button type="button" onClick={() => setF(ALL_FILTER)} className="ml-auto text-sm text-[#555] underline underline-offset-4">조건 초기화</button>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <div role="group" aria-label="모집 상태" className="inline-flex h-9 rounded-[18px] border border-[#d8d8d8] p-[3px]">
               {(['all', 'open', 'closed'] as const).map((s) => (
@@ -126,11 +152,23 @@ export function AlbaView() {
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <Chip on={!f.category} onClick={() => set({ category: null })} label="전체" n={[...catCount.values()].reduce((a, b) => a + b, 0)} />
+            <Chip on={!f.category} onClick={() => set({ category: null })} label="전체" n={total} />
             {data.categories.map((c) => (
               <Chip key={c} on={f.category === c} onClick={() => set({ category: c })} label={c} n={catCount.get(c) ?? 0} />
             ))}
           </div>
+
+          {f.category === MARKETING && (
+            <div role="group" aria-label="마케팅 세부 업무" className="mt-4 rounded-xl bg-[#f5f7fa] p-4">
+              <p className="mb-3 text-sm text-[#474747]">공고 제목에서 확인한 업무예요. 한 공고에 여러 업무가 포함될 수 있어요.</p>
+              <div className="flex flex-wrap gap-2">
+                <Chip on={!f.task} label="전체 업무" n={catCount.get(MARKETING) ?? 0} onClick={() => set({ task: null })} />
+                {[...new Set([...taskCount.keys(), ...(f.task ? [f.task] : [])])].map(task => (
+                  <Chip key={task} on={f.task === task} label={task} n={taskCount.get(task) ?? 0} onClick={() => set({ task })} />
+                ))}
+              </div>
+            </div>
+          )}
 
           {pinId && (
             <div className="mt-[23px] rounded-xl border-2 border-(--color-navy) px-3">
@@ -148,6 +186,11 @@ export function AlbaView() {
             </div>
           )}
 
+          <p className="mt-5 text-sm text-[#555]" aria-live="polite">
+            <strong className="text-[#272727]">{shown.length.toLocaleString()}건</strong>
+            {selected.length > 0 && ' · 공고 제목과 근무 시간에서 선택한 조건을 모두 확인했어요.'}
+            {shown.some(p => p.dup_of) && ' · 중복 표시된 공고 포함'}
+          </p>
           {shown.length === 0 ? (
             <EmptyState title="조건에 맞는 공고가 없습니다" hint="다른 분류나 지역을 골라 보세요." />
           ) : (
@@ -197,6 +240,8 @@ function AlbaRow({ p, labels }: { p: AlbaPost; labels?: AlbaData['source_labels'
         <div className="flex flex-wrap gap-1">
           <span className="rounded border border-[#e2e2e2] px-[6px] text-[12px] leading-[20px] text-[#666]">{sourceLabel(src, labels)}</span>
           <span className="rounded bg-[#f1efff] px-[7px] text-[13px] leading-[22px] text-[#5b4fd6]">{p.category}</span>
+          {p.marketing?.map(task => <span key={task} className="rounded bg-[#e9f6f3] px-2 text-[13px] leading-[22px] text-[#106456]">{task}</span>)}
+          {p.conditions?.map(condition => <span key={condition} className="rounded bg-[#eef4ff] px-2 text-[13px] leading-[22px] text-[#284c8c]">{condition}</span>)}
           {p.employment && <span className="rounded bg-[#f4f4f4] px-[7px] text-[13px] leading-[22px] text-[#474747]">{p.employment}</span>}
           {p.status === 'closed' && (
             <span className="rounded bg-[#fdecec] px-[7px] text-[13px] font-bold leading-[22px] text-[#b42318]" title={p.closed_reason}>
@@ -209,7 +254,7 @@ function AlbaRow({ p, labels }: { p: AlbaPost; labels?: AlbaData['source_labels'
             </span>
           )}
         </div>
-        <div className={`mt-2 truncate text-[17px] font-medium leading-[25px] tracking-[-0.16px] ${p.status === 'closed' ? 'text-[#999]' : 'text-[#272727]'}`}>{p.title}</div>
+        <div className={`mt-2 break-keep [overflow-wrap:anywhere] text-[17px] font-medium leading-[25px] tracking-[-0.16px] ${p.status === 'closed' ? 'text-[#999]' : 'text-[#272727]'}`}>{p.title}</div>
         <div className="mt-1 flex flex-wrap gap-x-[14px] text-[13px] leading-[19px] text-[#666]">
           {where && <span>{where}</span>}
           {p.hours && <span>{p.hours}</span>}

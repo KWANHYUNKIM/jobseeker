@@ -1,8 +1,7 @@
 import type { Preferences } from '../api'
 
 /**
- * 관심 분야를 공고에 맞춰 보는 규칙 — 잡 리스트(필터 씨앗)·홈(인기 TOP 걸러 보기)·모집 캘린더가 같이 쓴다.
- * 축마다 하나라도 맞으면 통과, 비어 있는 축은 따지지 않는다(잡 리스트 필터와 같은 뜻).
+ * 관심 분야의 허용 값과 한 줄 요약. 공고 순서는 서버의 맞춤순(/api/account/fit — 관심 분야 + 이력서, 임베딩)이 정한다.
  */
 
 export const PREF_ROLES = ['AI/ML', '백엔드', '프론트엔드', 'DevOps/인프라', '데이터', '모바일', '펌웨어/임베디드', '풀스택', '보안', 'QA', '게임'] as const
@@ -22,24 +21,4 @@ export function prefSummary(p: Preferences): string {
     .filter((a) => a.length)
     .map((a) => a.join('·'))
     .join(' · ')
-}
-
-export interface PrefTarget {
-  roles?: string[] | null
-  career_bucket?: string | null
-  size?: string | null
-  region?: string | null
-  tech_stack?: string[] | null
-}
-
-export function matchesPrefs(j: PrefTarget, p: Preferences): boolean {
-  const any = (want: string[], have: (string | null | undefined)[]) =>
-    !want.length || have.some((h) => !!h && want.includes(h))
-  return (
-    any(p.roles, j.roles ?? []) &&
-    any(p.careers, [j.career_bucket]) &&
-    any(p.sizes, [j.size]) &&
-    any(p.regions, [j.region]) &&
-    (!p.stacks.length || (j.tech_stack ?? []).some((t) => p.stacks.some((s) => s.toLowerCase() === t.toLowerCase())))
-  )
 }

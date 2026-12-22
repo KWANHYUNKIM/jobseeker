@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Job } from '../../../types'
-import { applyFilter, applyLocalFacets, computeFacets, emptyFilter } from './filter'
+import { applyFilter, applyLocalFacets, computeFacets, emptyFilter, setRoleKeySet } from './filter'
 
 function job(over: Partial<Job>): Job {
   return {
@@ -53,5 +53,25 @@ describe('applyLocalFacets', () => {
     expect(applyLocalFacets(hits, emptyFilter()).map((j) => j.pid)).toEqual(['1', '4', '2'])
     const f = { ...emptyFilter(), stacks: new Set(['java']), sites: new Set(['wanted' as const]) }
     expect(applyLocalFacets(hits, f).map((j) => j.pid)).toEqual(['1', '4'])
+  })
+})
+
+describe('직무 풀이만 (파일 모드)', () => {
+  it('풀이 키를 모르면 칩 건수가 없다(0 이라고 말하지 않는다)', () => {
+    setRoleKeySet(null)
+    expect(computeFacets(JOBS, emptyFilter()).readingCount).toBeUndefined()
+  })
+  it('키가 있으면 그 공고만 남고, 건수는 다른 조건을 건 채로 센다', () => {
+    setRoleKeySet(new Set(['wanted-1', 'wanted-3']))
+    const on = { ...emptyFilter(), reading: true }
+    expect(applyFilter(JOBS, on).map((j) => j.pid)).toEqual(['1'])
+    // 3 은 마감이라 기본(모집중만)에서는 세지 않는다
+    expect(computeFacets(JOBS, emptyFilter()).readingCount).toBe(1)
+    expect(computeFacets(JOBS, { ...emptyFilter(), closed: 'show' }).readingCount).toBe(2)
+    setRoleKeySet(null)
+  })
+  it('API 가 실어 준 reading 도 풀이로 본다', () => {
+    const withReading = [...JOBS, job({ pid: '9', reading: { id: 'x', oneline: null } })]
+    expect(applyFilter(withReading, { ...emptyFilter(), reading: true }).map((j) => j.pid)).toEqual(['9'])
   })
 })

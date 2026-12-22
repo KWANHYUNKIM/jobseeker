@@ -15,6 +15,8 @@ import { useJobBoardContext } from '../../features/jobs/hooks/useJobBoard'
 import { onLinkClick, useRoute, useSetQueries } from '../../utils/navigation'
 import { absUrl, useSeo } from '../../utils/seo'
 import { paths, TAB_SEO } from '../../utils/urls'
+import { byFit, usePreferences } from '../../features/account/hooks/usePreferences'
+import { useHasReading } from '../../features/jobs/hooks/useRoleReading'
 
 const PAGE = 16
 // 추천공고 줄(주목 회사 16곳 다음 회사들)까지 한 번에 받는다.
@@ -26,7 +28,7 @@ const KIND = ['intern', 'midsmall', 'overseas']
 type Where = 'cos' | 'sectors' | 'gems' | 'trend' | 'picks'
 
 /**
- * `/` — 회사별 메인(Penpot「JD Viewer」01 캐치형 1920). 위에서 아래로:
+ * `/` — 회사별 메인(Penpot「JD Viewer」01 캐치형 1920). 로그인한 사람의 플랜은 따로 `/plan`. 위에서 아래로:
  *   ① 바로가기 넷 + 남색 배너   ② 가장 주목받는 회사 카드(4열, 누르면 그 줄 아래로 공고가 펼쳐진다)
  *   ②-0 회사 유형별 — SI·컨설팅·금융·방산·공공… 유형 10개 + IT 스타트업 안의 하는 일(backend home/sectors.py)
  *   ②-1 숨은 알짜 — 덜 알려진 중소·중견 중 개발 문화·요즘 기술·급여가 갖춰진 곳(backend home/gems.py)
@@ -35,6 +37,9 @@ type Where = 'cos' | 'sectors' | 'gems' | 'trend' | 'picks'
  * 공고 하나하나를 거르는 화면은 `/jobs`.
  */
 export function HomePage() {
+  // 회사 카드의 직무 풀이 표시 — 카드가 아는 공고(대표 몇 건) 중 하나라도 풀이가 있으면
+  const hasReading = useHasReading()
+  const pref = usePreferences()
   const route = useRoute()
   const setQueries = useSetQueries()
   const [limit, setLimit] = useState(PAGE)
@@ -87,10 +92,13 @@ export function HomePage() {
   const industries = d.sections.filter((s) => s.key.startsWith('ind:'))
   const always = d.sections.find((s) => s.key === 'always')
   const cats = [...byKey(LEAD), ...byKey(KIND), ...(allCats ? industries : [])]
-  const shownCos = d.companies.slice(0, limit)
+  // 맞춤순이 켜져 있으면 회사 순서를 '그 회사 공고 중 나에게 가장 맞는 것' 순으로(숨기지 않는다)
+  const fitCos = pref.active ? byFit(d.companies, (c) => pref.rankOfCompany(c.slug)) : d.companies
+  const shownCos = fitCos.slice(0, limit)
   // 추천공고 — 주목 회사 16곳 다음부터, 이번 주 새 공고가 많은 순으로 여덟 곳.
-  const picks = [...d.companies.slice(PAGE)].sort((a, b) => b.new_7d - a.new_7d).slice(0, 8)
-  // 주소(?company=)로 바로 들어왔으면 누른 구역을 모른다 — 카드가 있는 구역, 없으면 주목 회사 아래.
+  const picksBase = [...d.companies.slice(PAGE)].sort((a, b) => b.new_7d - a.new_7d).slice(0, 8)
+  const picks = pref.active ? byFit(picksBase, (c) => pref.rankOfCompany(c.slug)) : picksBase
+  // 주소(?company=)로 바로 들어왔으면 누른 구역을 모른다 — from=sectors 면 회사 유형별, 아니면 카드가 있는 구역, 없으면 주목 회사 아래.
   const where: Where | null = !open
     ? null
     : (openIn ?? (route.query.get('from') === 'sectors' ? 'sectors' : shownCos.some((c) => c.slug === open) ? 'cos' : picks.some((c) => c.slug === open) ? 'picks' : 'cos'))
@@ -130,8 +138,9 @@ export function HomePage() {
                   logo={c.logo}
                   dday={c.soonest_dday}
                   // 순위를 만든 값 그대로 — 규모 → 모집중 공고 수 → 이번 주 새 공고(RankRule 이 규칙을 적는다)
-                  chip={`${i + 1}위 · ${SIZE_SHORT[c.size] ?? c.size} · 모집 ${c.active}건 · 이번 주 +${c.new_7d}`}
+                  chip={`${pref.active ? `맞춤 ${i + 1}` : `${i + 1}위`} · ${SIZE_SHORT[c.size] ?? c.size} · 모집 ${c.active}건 · 이번 주 +${c.new_7d}`}
                   title={c.titles[0]?.title ?? ''}
+                  reading={c.titles.some(hasReading)}
                   active={open === c.slug && where === 'cos'}
                   onOpen={() => openCompany(c.slug, 'cos')}
                 />
@@ -160,12 +169,12 @@ export function HomePage() {
         {/* ②-0 회사 유형별 — 유형 하나를 고르면 그 유형의 회사 칸(backend home/sectors.py) */}
         <SectorSection open={where === 'sectors' ? open : null} onOpen={(slug) => openCompany(slug, 'sectors')} unfold={() => unfold('sectors')} />
 
+        {/* ②-1 숨은 알짜 — 이름보다 문화와 기술로 고른 회사 */}
         <GemsSection open={where === 'gems' ? open : null} onOpen={(slug) => openCompany(slug, 'gems')} unfold={() => unfold('gems')} />
       </div>
 
       {/* ③ 오늘의 트렌드 Pick */}
       <section aria-label="트렌드 Pick" className="mt-[70px] bg-[#f3f6f8] pt-[51px] pb-[61px]">
-        {/* ②-1 숨은 알짜 — 이름보다 문화와 기술로 고른 회사 */}
         <div className="jd-container">
           <h2 className="text-[22px] font-bold leading-8 tracking-[-0.22px] text-[#272727]">회원님을 위한 오늘의 트렌드 Pick!</h2>
           <p className="text-base leading-6 tracking-[-0.16px] text-[#666]">이번 주 새로 뜬 공고를 기반으로 채용정보를 큐레이션 해드려요.</p>
@@ -215,6 +224,7 @@ export function HomePage() {
                     dday={c.soonest_dday}
                     chip={`${PICK_ICONS[(i + 1) % 4]} 이번 주 +${c.new_7d} · 모집 ${c.active}건${c.industry !== '기타' ? ` · ${c.industry}` : ''}`}
                     title={c.titles[0]?.title ?? ''}
+                  reading={c.titles.some(hasReading)}
                     active={open === c.slug && where === 'picks'}
                     onOpen={() => openCompany(c.slug, 'picks')}
                   />

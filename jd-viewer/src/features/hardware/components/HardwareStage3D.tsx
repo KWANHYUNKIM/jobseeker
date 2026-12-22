@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import type { Category } from '../utils/hardware'
@@ -11,6 +12,7 @@ import type { Scene, Tone } from '../utils/assembly'
 import { loadShapes, shapeOf, type ShapeFile, type ShapeSpec } from '../utils/shapes'
 import { buildPart, buildWorld, type World } from '../utils/three/world'
 import type { CableMode } from '../utils/three/cables'
+import { applyBaked, applyHandmade, bakedKeys } from '../utils/three/baked'
 import { P } from '../utils/three/parts'
 import { AssemblyStage } from './HardwareStage'
 
@@ -59,6 +61,13 @@ function webglOk(): boolean {
   } catch {
     return false
   }
+}
+
+/** 유리·타공판처럼 뒤가 비치는 판 — 틈새 그늘(AO)을 잴 때는 없는 것으로 본다(가리면 케이스 안에 그늘이 안 생긴다) */
+function seeThrough(o: THREE.Object3D): boolean {
+  const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
+  const mm = Array.isArray(m) ? m[0] : m
+  return !!(o as THREE.Mesh).isMesh && !!mm && mm.transparent && !mm.depthWrite
 }
 
 /** 카메라 방향 — yaw 0 = 앞(+z), 90 = 유리 옆판(-x). pitch + = 위에서 */
@@ -137,6 +146,8 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
     renderer.toneMappingExposure = 1.0
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    // 터치 기기(휴대폰·태블릿)는 틈새 그늘을 끄고 그림자 지도도 작게 — 발열·배터리
+    const light = window.matchMedia?.('(pointer: coarse)').matches ?? false
     el.appendChild(renderer.domElement)
     const sc = new THREE.Scene()
     const pmrem = new THREE.PMREMGenerator(renderer)
@@ -148,10 +159,12 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
     const sun = new THREE.DirectionalLight('#ffffff', 1.6)
     sun.position.set(-500, 900, 600)
     sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
+    sun.shadow.mapSize.set(light ? 2048 : 4096, light ? 2048 : 4096)
     sun.shadow.camera.left = sun.shadow.camera.bottom = -500
     sun.shadow.camera.right = sun.shadow.camera.top = 500
     sun.shadow.bias = -0.0004
+    sun.shadow.normalBias = 0.6
+    sun.shadow.radius = 3
     sc.add(sun)
     // 안쪽을 밝히는 빛 — 케이스 안(팬 LED 가 비추는 자리). 바깥에 두면 유리에 흰 점으로 비친다
     const fill = new THREE.PointLight('#e8ecff', 0.7, 0, 0)
@@ -169,8 +182,30 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
     controls.minPolarAngle = 0.05
     controls.maxPolarAngle = Math.PI / 2 + 0.25
     controls.addEventListener('start', () => setView(null))
-    const composer = new EffectComposer(renderer)
+    // 후처리 — 장면 → 틈새 그늘(GTAO) → 번짐(RGB 때만) → 톤매핑·색공간. 후처리 대상은 계단이 생기므로 MSAA 4배로 그린다
+    const target = new THREE.WebGLRenderTarget(el.clientWidth, el.clientHeight, { type: THREE.HalfFloatType, samples: 4 })
+    const composer = new EffectComposer(renderer, target)
     composer.addPass(new RenderPass(sc, camera))
+    const gtao = new GTAOPass(sc, camera, el.clientWidth, el.clientHeight)
+    // 장면은 mm 단위 — 부품 사이 틈(수 mm~수 cm)에 그늘이 지도록
+    gtao.updateGtaoMaterial({ radius: 38, distanceExponent: 1.6, thickness: 18, scale: 1, samples: 16 })
+    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, radiusExponent: 1, rings: 2, samples: 16 })
+    gtao.blendIntensity = 0.9
+    gtao.enabled = !light
+    // 비치는 판은 그늘 계산(깊이·법선)에서만 됌다 — 색 그림에는 그대로 남는다
+    const aoRender = gtao.render.bind(gtao)
+    gtao.render = (...args: Parameters<GTAOPass['render']>) => {
+      const hidden: THREE.Object3D[] = []
+      sc.traverse((o) => {
+        if (o.visible && seeThrough(o)) {
+          o.visible = false
+          hidden.push(o)
+        }
+      })
+      aoRender(...args)
+      for (const o of hidden) o.visible = true
+    }
+    composer.addPass(gtao)
     const bloom = new UnrealBloomPass(new THREE.Vector2(el.clientWidth, el.clientHeight), 0.7, 0.5, 0.78)
     composer.addPass(bloom)
     composer.addPass(new OutputPass())
@@ -233,8 +268,8 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
       if (T.mood === 'rgb') {
         // 팬 빛 색이 천천히 돈다(무지개 팬의 흐르는 효과)
         T.moodLights.children.forEach((l, i) => (l as THREE.PointLight).color.setHSL((now / 9000 + i / 5) % 1, 0.9, 0.6))
-        composer.render()
-      } else renderer.render(sc, camera)
+      }
+      composer.render()
       // 이름표 — 같은 카메라로 투영해 DOM 을 옮긴다(React 를 다시 그리지 않는다)
       const box = labelsRef.current
       if (box) {
@@ -303,6 +338,7 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
       three.current?.world?.dispose()
       controls.dispose()
       pmrem.dispose()
+      gtao.dispose()
       composer.dispose()
       renderer.dispose()
       el.removeChild(renderer.domElement)
@@ -321,7 +357,16 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
     const world = buildWorld(scene, shapes, cables)
     T.scene.add(world.root)
     T.world = world
-    const { W, H, D } = scene.frame
+    // 구운 정밀 메시가 있으면 형상만 바꿔 낀다(없으면 절차 모델 그대로). 개발 서버에서는 몇 개를 바꿨는지 남긴다(굽기 검수용)
+    void applyBaked(world.root, bakedKeys(scene)).then((n) => {
+      if (import.meta.env.DEV) console.debug(`[3d] baked meshes ${n}`)
+    })
+    // 직접 깎은 정밀 모델이 있는 제품은 통째로 바꿔 끼운다
+    void applyHandmade(world.root, scene).then((cats) => {
+      if (import.meta.env.DEV && cats.length) console.debug(`[3d] handmade ${cats.join(',')}`)
+    })
+    // 보이는 크기 — 랙은 눕혀 그리므로 frame(세운 좌표)이 아니라 size 로 바닥·거리를 잡는다
+    const { w: W, h: H, d: D } = scene.size
     const ground = T.scene.getObjectByName('ground')
     if (ground) ground.position.y = -H / 2 - 12
     // 고른 부품(눌러 봄·보는 중·호환 불가)이 있으면 그 부품을 가운데로
@@ -345,8 +390,10 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
     T.lights.sun.intensity = rgb ? 0.25 : 1.6
     T.lights.fill.intensity = rgb ? 0.15 : 0.7
     T.renderer.toneMappingExposure = rgb ? 1.15 : 1.0
-    // 번짐(bloom) 패스를 거치면 바탕이 투명하지 않다 — RGB 에서는 방 색(짙은 보라)을 직접 칠한다
+    // 번짐(bloom)을 거치면 바탕이 투명하지 않다 — RGB 에서는 방 색(짙은 보라)을 직접 칠한다.
+    // 밝게는 바탕을 비워 둔다(투명) — 장면 바탕을 칠하면 톤매핑을 거쳐 탁한 회색이 된다. 바깥 CSS 그라데이션이 비친다
     T.scene.background = rgb ? new THREE.Color('#150f22') : null
+    T.bloom.enabled = rgb
     T.moodLights.clear()
     if (rgb && T.world) {
       const spots = glowSpots(T.world.root).slice(0, 10)

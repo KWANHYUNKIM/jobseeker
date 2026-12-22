@@ -1,5 +1,6 @@
+import { accountTab, accountTabs, tabQuery } from '../utils/accountTabs'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { navigate, useRoute, useSetQuery } from '../../../utils/navigation'
+import { navigate, useRoute, useSetQueries } from '../../../utils/navigation'
 import { absUrl, useSeo } from '../../../utils/seo'
 import { fetchAlba } from '../../alba/api'
 import type { AlbaPost } from '../../alba/utils/alba'
@@ -8,12 +9,15 @@ import { useAccount } from '../hooks/useAccount'
 import { NO_FILTER, type ListFilter } from '../utils/myFormat'
 import { AccountSettings } from './AccountSettings'
 import { PreferencesPanel } from './PreferencesPanel'
+import { ResumeTab } from '../../resume-review/components/ResumeTab'
 import { APPS_EVENT, fetchUnread, MESSAGES_EVENT } from '../utils/messages'
 import { PendingApplies } from './ApplyConfirm'
 import { MessageInbox } from './MessageInbox'
 import { MyAppList } from './MyAppList'
 import { ResumeSection } from './MyForms'
 import { FunnelLine, MySummaryLine, ResumeResults } from './MySummary'
+import { AutoApplySection } from '../../home/components/plan/AutoApply'
+import { AUTO_APPLY } from '../utils/autoApply'
 
 /**
  * `/me` — 내 정보. 내가 지원한 공고·IT 알바·공모전·외주를 한곳에 모으고
@@ -25,12 +29,25 @@ import { FunnelLine, MySummaryLine, ResumeResults } from './MySummary'
  * 요약 한 줄(누르면 필터) → 지원 목록(주인공, 한 건 3줄, 행 안 select 없음) | 이력서별 결과 · 단계별 도달 · 내 이력서.
  * 1280 이상은 2단(오른쪽 392), 그 아래는 1단. 글자 24·16·14, 글자색 #272727·#666.
  */
+/** 선택한 탭이 보이게 하되, 왼쪽은 탭 경계에 맞춘다 — 앞 탭이 반쯤 잘려 '·야' 같은 조각이 남지 않게. */
+function alignTab(el: HTMLButtonElement | null) {
+  const box = el?.parentElement
+  if (!el || !box) return
+  const tabs = [...box.children] as HTMLElement[]
+  const base = tabs[0].offsetLeft
+  const end = el.offsetLeft + el.offsetWidth - base
+  const first = tabs.find((t) => end - (t.offsetLeft - base) <= box.clientWidth) ?? el
+  const target = first.offsetLeft - base
+  box.style.paddingInlineEnd = ''
+  box.style.paddingInlineEnd = `${Math.max(0, target + box.clientWidth - box.scrollWidth)}px`
+  box.scrollLeft = target
+}
+
 export function MyView() {
   const { user, ready, logout } = useAccount()
   const route = useRoute()
-  const setQuery = useSetQuery()
-  const qtab = route.query.get('tab')
-  const tab = qtab === 'account' ? 'account' : qtab === 'inbox' ? 'inbox' : qtab === 'prefs' ? 'prefs' : 'records'
+  const setQueries = useSetQueries()
+  const [tab, tabTitle] = accountTab(route.query.get('tab'))
   const [unread, setUnread] = useState(0)
   const [data, setData] = useState<MyPage | null>(null)
   const [error, setError] = useState('')
@@ -118,7 +135,7 @@ export function MyView() {
     <Shell white={white}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="break-keep text-2xl font-bold text-[#272727]">{user.name} 님의 {tab === 'account' ? '계정' : tab === 'inbox' ? '메시지함' : tab === 'prefs' ? '관심 분야' : '지원 기록'}</h1>
+          <h1 className="break-keep text-2xl font-bold text-[#272727]">{user.name} 님의 {tabTitle}</h1>
           {user.email && <p className="mt-1 truncate text-sm text-[#666]">{user.email}</p>}
         </div>
         <button
@@ -130,22 +147,17 @@ export function MyView() {
         </button>
       </div>
 
-      <div role="tablist" className="flex gap-1 border-b border-[#e4e4e4] text-base font-medium">
-        {(
-          [
-            ['records', '지원 기록'],
-            ['prefs', '관심 분야'],
-            ['inbox', '메시지함'],
-            ['account', '계정'],
-          ] as const
-        ).map(([k, label]) => (
+      {/* 탭이 여섯이라 360px 에서는 한 줄에 안 들어간다 — 탭 모양은 그대로 두고 줄만 옆으로 민다(이력서 탭 추가, 2026-12-09). */}
+      <div role="tablist" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[#e4e4e4] text-base font-medium [scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
+        {accountTabs.map(([k, label]) => (
           <button
             key={k}
             role="tab"
             type="button"
             aria-selected={tab === k}
-            onClick={() => setQuery('tab', k === 'records' ? null : k, { push: true })}
-            className={`-mb-px border-b-2 px-4 py-2 ${tab === k ? 'border-(--color-navy) text-(--color-navy)' : 'border-transparent text-[#666]'}`}
+            ref={tab === k ? alignTab : undefined}
+            onClick={() => setQueries(tabQuery(tab, k, route.query.get('id')), { push: true })}
+            className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 ${tab === k ? 'border-(--color-navy) text-(--color-navy)' : 'border-transparent text-[#666]'}`}
           >
             {label}
             {k === 'inbox' && unread > 0 && (
@@ -161,8 +173,12 @@ export function MyView() {
         <AccountSettings />
       ) : tab === 'prefs' ? (
         <PreferencesPanel />
+      ) : tab === 'resume' || tab === 'ai-check' ? (
+        <ResumeTab key={tab} aiCheck={tab === 'ai-check'} onChanged={() => void reload()} />
       ) : tab === 'inbox' ? (
         <MessageInbox apps={data.applications} onUnread={setUnread} />
+      ) : tab === 'auto' && AUTO_APPLY ? (
+        <AutoApplySection heading={false} />
       ) : (
         <div className="space-y-10 xl:grid xl:grid-cols-[minmax(0,1fr)_392px] xl:items-start xl:gap-x-12 xl:space-y-0">
           <div className="min-w-0 space-y-8">

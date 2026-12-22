@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { categoryTotal, MARKETING } from './alba'
 import { ALL_FILTER, countBy, dayLabel, deadlineLabel, filterPosts, payLabel, sourceLabel, sourceOf, type AlbaPost } from './alba'
 
 const post = (o: Partial<AlbaPost>): AlbaPost => ({
@@ -19,6 +20,29 @@ const post = (o: Partial<AlbaPost>): AlbaPost => ({
 })
 
 describe('alba', () => {
+  it('여러 근무 조건과 제목 검색을 동시에 적용하고 출처별 건수에도 반영한다', () => {
+    const rows = [
+      post({ source: 'work24', title: 'AI 답변 평가', conditions: ['재택근무', '주말 근무'] }),
+      post({ title: 'AI 답변 평가', conditions: ['재택근무'] }),
+      post({ conditions: ['재택근무', '주말 근무'] }),
+    ]
+    const f = { ...ALL_FILTER, query: ' ai ', conditions: ['재택근무', '주말 근무'] }
+    expect(filterPosts(rows, f)).toEqual([rows[0]])
+    expect(countBy(rows, 'source', f)).toEqual(new Map([['work24', 1]]))
+    expect(categoryTotal(rows, f)).toBe(1)
+  })
+  it('마케팅과 원래 직종에서 모두 찾되 전체 건수는 중복되지 않는다', () => {
+    const rows = [
+      post({ source: 'albamon', marketing: ['SNS·채널 운영', '콘텐츠·숏폼 제작'] }),
+      post({ source: 'albamon', category: MARKETING, marketing: ['콘텐츠·숏폼 제작'] }),
+      post({ source: 'jobkorea' }),
+    ]
+    const f = { ...ALL_FILTER, category: MARKETING, task: 'SNS·채널 운영' }
+    expect(categoryTotal(rows, f)).toBe(3)
+    expect(countBy(rows, 'category', f).get(MARKETING)).toBe(2)
+    expect(countBy(rows, 'task', f).get('콘텐츠·숏폼 제작')).toBe(2)
+    expect(filterPosts(rows, f)).toEqual([rows[0]])
+  })
   const rows = [
     post({ id: 'a', posted_at: '2026-11-18T00:00:00Z' }),
     post({ id: 'b', category: '코딩·IT 강사', sido: '부산' }),

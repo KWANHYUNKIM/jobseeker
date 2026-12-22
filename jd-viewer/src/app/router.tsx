@@ -1,36 +1,42 @@
-import { useEffect } from 'react'
-import { AccountPage } from '../pages/account/AccountPage'
-import { AlbaPage } from '../pages/alba/AlbaPage'
-import { BlogPage } from '../pages/blog/BlogPage'
-import { BookPage } from '../pages/book/BookPage'
-import { CalendarPage } from '../pages/calendar/CalendarPage'
-import { CareersPage } from '../pages/careers/CareersPage'
-import { CompaniesPage } from '../pages/companies/CompaniesPage'
-import { ContestsPage } from '../pages/contests/ContestsPage'
-import { FreelancePage } from '../pages/freelance/FreelancePage'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { HomePage } from '../pages/home/HomePage'
-import { HardwarePage } from '../pages/hardware/HardwarePage'
 import { JobsPage } from '../pages/jobs/JobsPage'
-import { MindmapPage } from '../pages/mindmap/MindmapPage'
-import { RepostsPage } from '../pages/reposts/RepostsPage'
-import { RevengPage } from '../pages/reveng/RevengPage'
-import { LecturesPage } from '../pages/lectures/LecturesPage'
-import { ResumeClinicPage } from '../pages/resume-clinic/ResumeClinicPage'
-import { TopPage } from '../pages/top/TopPage'
-import { TrendPage } from '../pages/trend/TrendPage'
 import { navigate, useRoute, type Route } from '../utils/navigation'
 import { useSeo, absUrl } from '../utils/seo'
 import { paths, TAB_SEO } from '../utils/urls'
 
+// 첫 화면(회사별 메인·잡 리스트)만 바로 싣고, 나머지 탭은 들어갈 때 불러온다 — 예전에는 사이트 전체(3D 하드웨어의
+// three.js 까지)가 한 덩어리(약 2.5 MB)라 어떤 화면을 열어도 전부 받아 실행해야 해서 느린 PC 에서 첫 화면이 늦었다
+const AccountPage = lazy(() => import('../pages/account/AccountPage').then(m => ({ default: m.AccountPage })))
+const AlbaPage = lazy(() => import('../pages/alba/AlbaPage').then(m => ({ default: m.AlbaPage })))
+const BlogPage = lazy(() => import('../pages/blog/BlogPage').then(m => ({ default: m.BlogPage })))
+const BookPage = lazy(() => import('../pages/book/BookPage').then(m => ({ default: m.BookPage })))
+const CalendarPage = lazy(() => import('../pages/calendar/CalendarPage').then(m => ({ default: m.CalendarPage })))
+const CareersPage = lazy(() => import('../pages/careers/CareersPage').then(m => ({ default: m.CareersPage })))
+const CompaniesPage = lazy(() => import('../pages/companies/CompaniesPage').then(m => ({ default: m.CompaniesPage })))
+const ContestsPage = lazy(() => import('../pages/contests/ContestsPage').then(m => ({ default: m.ContestsPage })))
+const FreelancePage = lazy(() => import('../pages/freelance/FreelancePage').then(m => ({ default: m.FreelancePage })))
+const HardwarePage = lazy(() => import('../pages/hardware/HardwarePage').then(m => ({ default: m.HardwarePage })))
+const JobMapPage = lazy(() => import('../pages/jobs/JobMapPage').then(m => ({ default: m.JobMapPage })))
+const PlanPage = lazy(() => import('../pages/plan/PlanPage').then(m => ({ default: m.PlanPage })))
+const MindmapPage = lazy(() => import('../pages/mindmap/MindmapPage').then(m => ({ default: m.MindmapPage })))
+const RepostsPage = lazy(() => import('../pages/reposts/RepostsPage').then(m => ({ default: m.RepostsPage })))
+const RevengPage = lazy(() => import('../pages/reveng/RevengPage').then(m => ({ default: m.RevengPage })))
+const LecturesPage = lazy(() => import('../pages/lectures/LecturesPage').then(m => ({ default: m.LecturesPage })))
+const ResumeClinicPage = lazy(() => import('../pages/resume-clinic/ResumeClinicPage').then(m => ({ default: m.ResumeClinicPage })))
+const TopPage = lazy(() => import('../pages/top/TopPage').then(m => ({ default: m.TopPage })))
+const TrendPage = lazy(() => import('../pages/trend/TrendPage').then(m => ({ default: m.TrendPage })))
+
 /** 페이지 경로 설정 — 경로 첫 세그먼트 → 탭 → 페이지. 루트(`/`)는 회사별 메인, `/jobs` 가 잡 리스트다. */
 export type Tab =
-  | 'home' | 'jobs' | 'companies' | 'mindmap' | 'blog' | 'radar' | 'calendar' | 'trend'
+  | 'home' | 'jobMap' | 'jobs' | 'companies' | 'mindmap' | 'blog' | 'radar' | 'calendar' | 'trend'
   | 'book' | 'careers' | 'resumeClinic' | 'reveng' | 'lectures' | 'reposts' | 'freelance' | 'alba' | 'contests' | 'hardware' | 'top'
-  | 'account'
+  | 'account' | 'plan'
 
 const TAB_BY_SEG: Record<string, Tab> = {
   '': 'home',
   jobs: 'jobs',
+  'job-map': 'jobMap',
   companies: 'companies',
   mindmap: 'mindmap',
   blog: 'blog',
@@ -57,6 +63,8 @@ const TAB_BY_SEG: Record<string, Tab> = {
   login: 'account',
   signup: 'account',
   me: 'account',
+  // 로그인한 사람의 '이번 주 서류 합격 플랜' — 홈에서 따로 뺀 화면(시안 v4). 혼자 보는 화면이라 색인하지 않는다.
+  plan: 'plan',
 }
 
 export function tabOf(route: Route): Tab {
@@ -100,6 +108,7 @@ function useTabSeo(route: Route, tab: Tab) {
     tab === 'top' ||
     // 회원 화면은 AuthView·MyView 가 noindex 를 단다.
     tab === 'account' ||
+    tab === 'plan' ||
     // 외주 프로젝트 한 건은 상세 화면이 제 제목·noindex 를 단다(남의 글을 옮긴 화면이다).
     (tab === 'freelance' && !!detail && detail !== 'rates') ||
     // 당근알바 IT 공고는 남의 목록을 다시 보여 주는 화면이라 AlbaView 가 noindex 를 단다.
@@ -112,13 +121,19 @@ function useTabSeo(route: Route, tab: Tab) {
   useSeo(own ? null : { title: t.title, description: t.desc, canonical: absUrl(route.path) })
 }
 
+/** 탭을 불러오는 동안 자리를 잡아 둔다 — 아래 바닥글이 위로 튀어 올라오지 않게 */
+const LOADING = <div aria-busy="true" style={{ minHeight: '70vh' }} />
+
 export function RouteView() {
   const route = useRoute()
   const tab = tabOf(route)
-  const detail = route.seg[1] ?? null
   useLegacyRedirects(route)
   useTabSeo(route, tab)
+  return <Suspense fallback={LOADING}>{pageOf(route, tab)}</Suspense>
+}
 
+function pageOf(route: Route, tab: Tab): ReactNode {
+  const detail = route.seg[1] ?? null
   switch (tab) {
     case 'companies':
       return <CompaniesPage slug={detail} />
@@ -151,12 +166,16 @@ export function RouteView() {
       return <HardwarePage seg={route.seg.slice(1)} />
     case 'mindmap':
       return <MindmapPage />
+    case 'jobMap':
+      return <JobMapPage />
     case 'jobs':
       return <JobsPage />
     case 'top':
       return <TopPage sectionKey={detail} />
     case 'account':
       return <AccountPage seg={route.seg[0] ?? ''} />
+    case 'plan':
+      return <PlanPage />
     case 'home':
       return <HomePage />
   }

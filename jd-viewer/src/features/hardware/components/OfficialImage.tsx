@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 // 제조사 공식 이미지 — 파일로 복사하지 않고 원본 주소에서 불러온다(hw-engine PROMPT 규칙 7).
 // 원본이 막히거나(일부 제조사 CDN 은 자동화 브라우저를 거른다) 주소가 바뀌면 깨진 그림 대신
@@ -10,8 +10,22 @@ export interface ImageRef {
   page: string
 }
 
-export function OfficialImage({ image, alt, className, caption = false }: { image: ImageRef; alt: string; className: string; caption?: boolean }) {
+export function OfficialImage({
+  image,
+  alt,
+  className,
+  caption = false,
+  fallback,
+}: {
+  image: ImageRef
+  alt: string
+  className: string
+  caption?: boolean
+  /** 원본이 막혔을 때 글자 대신 보일 것 — 작은 썸네일은 안내 문구가 들어갈 자리가 없다 */
+  fallback?: ReactNode
+}) {
   const [broken, setBroken] = useState(false)
+  if (broken && fallback) return <>{fallback}</>
   if (broken) {
     return (
       <a href={image.page} target="_blank" rel="noreferrer" className={`${className} grid place-items-center text-center text-[10px] text-(--color-faint) bg-(--color-band) hover:underline`}>

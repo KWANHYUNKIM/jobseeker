@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   RES_LABEL,
   SPEC_COLUMNS,
@@ -15,6 +15,7 @@ import {
   type Category,
   type HwData,
   type UseDef,
+  type Qty,
 } from '../utils/hardware'
 import { TABLE_ORDER, dimsOf, fitIssues, perfScore, powerOf, repModel, sceneOf, type Fit, type ModelsByCat, type Scene } from '../utils/assembly'
 import { AssemblyStage } from './HardwareStage'
@@ -24,28 +25,8 @@ const AssemblyStage3D = lazy(() => import('./HardwareStage3D'))
 const PartView3D = lazy(() => import('./HardwarePartView3D'))
 import { BuyRow } from './HardwareBuy'
 import { OfficialImage } from './OfficialImage'
-import { docFetch } from '../../../api/client'
+import { useRenders } from '../utils/renders'
 
-// 실사 렌더 — 블렌더로 미리 그려 둔 그림(hw-engine/blender/render_all.py). 우리 3D 모델을 우리가 그린 것이라 공개해도 된다.
-interface RenderIndex {
-  parts: Record<string, { views: string[]; name: string; rendered_at: string }>
-  builds: Record<string, { views: string[]; moods: string[]; cables: string; parts: Record<string, { part?: string; model?: string | null }>; rendered_at: string }>
-}
-let renderIndex: Promise<RenderIndex | null> | null = null
-function useRenders(): RenderIndex | null {
-  const [idx, setIdx] = useState<RenderIndex | null>(null)
-  useEffect(() => {
-    renderIndex ??= docFetch('/hardware/renders/index.json')
-      .then((r) => (r.ok ? (r.json() as Promise<RenderIndex>) : null))
-      .catch(() => null)
-    let alive = true
-    renderIndex.then((x) => alive && setIdx(x))
-    return () => {
-      alive = false
-    }
-  }, [])
-  return idx
-}
 const VIEW_LABEL: Record<string, string> = { hero: '대표', side: '옆', detail: '가까이', top: '위' }
 import { onLinkClick } from '../../../utils/navigation'
 import { paths } from '../../../utils/urls'
@@ -81,6 +62,40 @@ function useBuildModels(data: HwData, build: Build, previewId: string | null): {
   for (const c of TABLE_ORDER) models[c] = repModel(build[c] ? byId.get(build[c]!) : undefined, lists[c], data)
   const preview = previewId ? repModel(byId.get(previewId), previewList, data) : null
   return { models, preview }
+}
+
+/** 3D 무대만 — 조립 시안(인벤토리)이 같은 3D 를 쓴다. preview 를 주면 그 부품을 focus 칸에 먼저 넣어 본다 */
+export function BuildStage({
+  data,
+  build,
+  focus,
+  preview,
+  onPick,
+  topLeft,
+  banner,
+  height = 440,
+  qty,
+}: {
+  data: HwData
+  build: Build
+  focus: Category | null
+  preview: string | null
+  onPick: (c: Category) => void
+  topLeft?: ReactNode
+  banner?: ReactNode
+  height?: number
+  /** 같은 부품 개수 — 그래픽카드 장수(AI PC)·HDD 개수(NAS·서버) */
+  qty?: Qty
+}) {
+  const catName = (c: Category) => data.categories.find((d) => d.key === c)?.name ?? c
+  const { models, preview: previewModel } = useBuildModels(data, build, preview)
+  const live: ModelsByCat = focus && preview ? { ...models, [focus]: previewModel } : models
+  const scene = sceneOf({ build, parts: data.parts, models: live, focus, preview, catName, qty })
+  return (
+    <Suspense fallback={<AssemblyStage scene={scene} onPick={onPick} topLeft={topLeft} banner={banner} height={height} />}>
+      <AssemblyStage3D scene={scene} onPick={onPick} topLeft={topLeft} banner={banner} height={height} />
+    </Suspense>
+  )
 }
 
 export function Assembly({
@@ -206,8 +221,6 @@ export function Assembly({
           )}
         </div>
       </div>
-
-      <BuildRenders build={build} slots={scene.slots} />
 
       {/* 내 조합 */}
       <section className="rounded-[22px] border border-[#e2e8ec] bg-white px-5 sm:px-7 pt-5 pb-3">
@@ -760,7 +773,7 @@ function PhotoAnd3D({ scene, cat, image, name, page }: { scene: Scene; cat: Cate
         </div>
       </div>
       <div className="mt-2 flex flex-col gap-2">
-        {view === 'render' && render && <RenderGallery base={`/hardware/renders/parts/${rkey}`} views={render.views} alt={name} />}
+        {view === 'render' && render && <RenderGallery base={`/hardware/renders/parts/${rkey}`} views={render.views} turn={render.turn} alt={name} />}
         {view !== '3d' && view !== 'render' &&
           (image ? (
             <OfficialImage image={image} alt={name} className="w-full h-[180px] rounded-[14px] border border-[#eef1f3]" caption />
@@ -786,18 +799,73 @@ function PhotoAnd3D({ scene, cat, image, name, page }: { scene: Scene; cat: Cate
 }
 
 /** 렌더 그림 여러 장 — 큰 그림 하나 + 작은 보기 단추 */
-function RenderGallery({ base, views, alt, dark = false }: { base: string; views: string[]; alt: string; dark?: boolean }) {
+/**
+ * 360° 돌려보기 — 블렌더가 대표 높이에서 한 바퀴 돌며 그린 실사 그림(turn/000.webp …)을 끄는 대로 넘긴다.
+ * 실시간 3D 보다 사진에 가깝고, 돌리는 느낌은 같다. 8px 끌면 한 장(10°). 화살표 자판으로도 돈다.
+ */
+function TurnView({ base, n, alt, dark = false }: { base: string; n: number; alt: string; dark?: boolean }) {
+  const [i, setI] = useState(0)
+  const drag = useRef<{ x: number; i: number } | null>(null)
+  const frame = (k: number) => `${base}/turn/${String(k).padStart(3, '0')}.webp`
+  useEffect(() => {
+    // 끌 때 빈 그림이 안 보이게 미리 받는다
+    for (let k = 1; k < n; k++) new Image().src = frame(k)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [base, n])
+  const turn = (d: number) => setI((x) => (((x + d) % n) + n) % n)
+  return (
+    <div
+      role="slider"
+      tabIndex={0}
+      aria-label={`${alt} — 360° 돌려보기`}
+      aria-valuemin={0}
+      aria-valuemax={359}
+      aria-valuenow={Math.round((i * 360) / n)}
+      aria-valuetext={`${Math.round((i * 360) / n)}°`}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') turn(1)
+        else if (e.key === 'ArrowRight') turn(-1)
+      }}
+      onPointerDown={(e) => {
+        drag.current = { x: e.clientX, i }
+        e.currentTarget.setPointerCapture(e.pointerId)
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current
+        if (d) setI((((d.i - Math.round((e.clientX - d.x) / 8)) % n) + n) % n)
+      }}
+      onPointerUp={() => (drag.current = null)}
+      onPointerCancel={() => (drag.current = null)}
+      className="relative select-none touch-none cursor-grab active:cursor-grabbing outline-none focus-visible:ring-2 focus-visible:ring-(--color-accent) rounded-[14px]"
+    >
+      <img
+        src={frame(i)}
+        alt={`${alt} — 실사 렌더 ${Math.round((i * 360) / n)}°`}
+        draggable={false}
+        className={'w-full rounded-[14px] object-contain ' + (dark ? 'bg-[radial-gradient(ellipse_at_50%_40%,#2a1d3d_0%,#0d0a14_100%)]' : 'bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#eceef1_100%)]')}
+      />
+      <span className="pointer-events-none absolute left-2 bottom-2 inline-flex items-center h-6 rounded-full bg-white/90 px-2.5 text-[11px] font-bold text-[#474747] shadow-sm">⟷ 끌어서 360° 돌려 보기</span>
+    </div>
+  )
+}
+
+function RenderGallery({ base, views, turn, alt, dark = false }: { base: string; views: string[]; turn?: number; alt: string; dark?: boolean }) {
   const [cur, setCur] = useState(views[0])
+  const all = turn ? [...views, 'turn'] : views
   return (
     <div className="flex flex-col gap-1.5">
+      {cur === 'turn' && turn ? (
+        <TurnView base={base} n={turn} alt={alt} dark={dark} />
+      ) : (
       <img
         src={`${base}/${cur}.webp`}
         alt={`${alt} — 실사 렌더(${VIEW_LABEL[cur.replace('-rgb', '')] ?? cur})`}
         loading="lazy"
         className={'w-full rounded-[14px] object-contain ' + (dark || cur.endsWith('-rgb') ? 'bg-[radial-gradient(ellipse_at_50%_40%,#2a1d3d_0%,#0d0a14_100%)]' : 'bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#eceef1_100%)]')}
       />
+      )}
       <div className="flex flex-wrap gap-1">
-        {views.map((v) => (
+        {all.map((v) => (
           <button
             key={v}
             type="button"
@@ -805,7 +873,7 @@ function RenderGallery({ base, views, alt, dark = false }: { base: string; views
             onClick={() => setCur(v)}
             className={'h-6 px-2 rounded-md text-[11px] font-bold ' + (cur === v ? 'bg-[#272727] text-white' : 'bg-[#f1f4f8] text-[#666] hover:text-text')}
           >
-            {v.endsWith('-rgb') ? 'RGB 켬' : (VIEW_LABEL[v] ?? v)}
+            {v === 'turn' ? '360°' : v.endsWith('-rgb') ? 'RGB 켬' : (VIEW_LABEL[v] ?? v)}
           </button>
         ))}
       </div>
@@ -813,62 +881,3 @@ function RenderGallery({ base, views, alt, dark = false }: { base: string; views
   )
 }
 
-/** 지금 조합이 미리 그려 둔 조합과 같으면 그 실사 렌더를 보인다(부품마다 id 가 같아야 한다 — 다른 조합은 3D 로 본다) */
-function BuildRenders({ build, slots }: { build: Build; slots: Scene['slots'] }) {
-  const renders = useRenders()
-  if (!renders) return null
-  const same = (parts: Record<string, { part?: string; model?: string | null }>) =>
-    TABLE_ORDER.every((c) => (parts[c]?.part ?? undefined) === (build[c] ?? undefined) && (parts[c]?.model ?? null) === (slots[c]?.model?.id ?? null))
-  const hits = Object.entries(renders.builds).filter(([, b]) => same(b.parts))
-  if (!hits.length) return null
-  const views = hits.flatMap(([name, b]) => [
-    ...b.views.map((v) => `${name}/${v}`),
-    ...(b.moods.includes('rgb') ? [`${name}/hero-rgb`] : []),
-  ])
-  return (
-    <section className="rounded-[22px] border border-[#e2e8ec] bg-white px-5 sm:px-7 py-5">
-      <div className="flex flex-wrap items-baseline gap-x-3">
-        <h3 className="text-[19px] font-bold text-[#272727]">이 조합의 실사 렌더</h3>
-        <span className="text-[12px] text-[#888]">블렌더로 미리 그린 그림 · 선 정리 함/안 함 · RGB 켬</span>
-      </div>
-      <div className="mt-3 max-w-[760px]">
-        <BuildGallery views={views} />
-      </div>
-      <p className="mt-2 text-[11px] leading-4 text-[#999]">
-        우리 3D 모델(공식 치수·사진에서 읽은 모양)을 빛 따라 그리기(경로 추적)로 그린 그림이에요. 세부 모양이 단순한 부품은 실물보다 매끈해 보여요.
-      </p>
-    </section>
-  )
-}
-
-function BuildGallery({ views }: { views: string[] }) {
-  const [cur, setCur] = useState(views[0])
-  const label = (v: string) => {
-    const [name, view] = v.split('/')
-    const cab = name.endsWith('messy') ? '선 정리 안 함' : '선 정리 함'
-    return view.endsWith('-rgb') ? `${cab} · RGB 켬` : `${cab} · ${VIEW_LABEL[view] ?? view}`
-  }
-  return (
-    <div className="flex flex-col gap-2">
-      <img
-        src={`/hardware/renders/builds/${cur}.webp`}
-        alt={`조립 실사 렌더 — ${label(cur)}`}
-        loading="lazy"
-        className={'w-full rounded-[16px] object-contain ' + (cur.endsWith('-rgb') ? 'bg-[radial-gradient(ellipse_at_50%_40%,#2a1d3d_0%,#0d0a14_100%)]' : 'bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#eceef1_100%)]')}
-      />
-      <div className="flex flex-wrap gap-1">
-        {views.map((v) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={cur === v}
-            onClick={() => setCur(v)}
-            className={'h-7 px-2.5 rounded-md text-[12px] font-bold ' + (cur === v ? 'bg-[#272727] text-white' : 'bg-[#f1f4f8] text-[#666] hover:text-text')}
-          >
-            {label(v)}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}

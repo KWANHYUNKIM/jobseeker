@@ -226,6 +226,12 @@ html, body, #root {
 }
 .jd-slide-in { animation: jd-slide-in 0.2s ease both; }
 
+/* 조립 화면(/hardware) — 슬롯에서 빠진 부품이 옆으로 날아가는 잔상 */
+@keyframes hw-eject {
+  from { opacity: 0.95; transform: none; }
+  to { opacity: 0; transform: translateX(64px) rotate(10deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jd-fade-in, .jd-modal-in, .jd-slide-in, .jd-spinner { animation: none; }
 }

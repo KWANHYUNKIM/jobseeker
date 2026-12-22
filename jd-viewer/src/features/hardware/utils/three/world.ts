@@ -1,11 +1,12 @@
 import * as THREE from 'three'
-import { dimsOf, type Scene, type Tone } from '../assembly'
+import { dimsOf, gpuSlotsOf, type Scene, type Tone } from '../assembly'
 import type { Category } from '../hardware'
 import type { CaseShape, CoolerShape, GpuShape, PsuShape, RamShape, BoardShape, ShapeSpec } from '../shapes'
-import { makeMaterials, tint } from './materials'
-import { buildAio, buildAirCooler, buildBoard, buildCase, buildCpu, buildGpu, buildHdd, buildM2, buildPsu, buildRam, buildSata25, P, type CaseFanSpec } from './parts'
+import { makeMaterials, tint, worldUV } from './materials'
+import { buildAio, buildAirCooler, buildBoard, buildCase, buildCpu, buildGpu, buildHdd, buildM2, buildNas, buildPsu, buildRack, buildRam, buildSata25, P, type CaseFanSpec } from './parts'
 import { buildCables, trayStraps, type CableMode, type CablePorts } from './cables'
 import { addMarks } from './marks'
+import { nameMeshes } from './baked'
 
 // 장면(sceneOf 의 배치·치수) + 제품 사양(models) + 모양 사양(shapes) → three 장면 하나.
 // 부품마다 그룹을 하나씩 두고 userData.cat 을 달아 누르면 그 분류가 잡힌다.
@@ -51,9 +52,11 @@ export function buildWorld(scene: Scene, shapes: Partial<Record<Category, ShapeS
   const root = new THREE.Group()
   const rotors: THREE.Object3D[] = []
   const toneOf = (c: Category): Tone | undefined => scene.boxes.find((b) => b.cat === c && b.kind !== 'limit' && b.kind !== 'over')?.tone
-  const add = (cat: Category, built: { group: THREE.Group; rotors: THREE.Object3D[] }) => {
+  /** marks — 제품 글자는 frame 기준 자리에 찍힌다. 같은 부품의 둘째부터(옮겨 깎은 것)는 찍지 않는다 */
+  const add = (cat: Category, built: { group: THREE.Group; rotors: THREE.Object3D[] }, marks = true) => {
     built.group.userData.cat = cat
-    addMarks(built.group, cat, scene, shapes[cat] ?? null) // 제품에 찍힌 글자(상표·제품명)
+    if (marks) addMarks(built.group, cat, scene, shapes[cat] ?? null) // 제품에 찍힌 글자(상표·제품명)
+    nameMeshes(built.group, cat)
     const t = TONE_TINT[toneOf(cat) ?? 'part']
     if (t) tint(built.group, t[0], t[1])
     root.add(built.group)
@@ -63,7 +66,9 @@ export function buildWorld(scene: Scene, shapes: Partial<Record<Category, ShapeS
   // 케이스
   const csModel = s.case?.model ?? null
   const fans = (Array.isArray(csModel?.specs.fans_included) ? (csModel!.specs.fans_included as unknown as CaseFanSpec[]) : []).map((x) => ({ ...x, mm: Number(x.mm) || 120 }))
-  add('case', buildCase(f, mats, { fans, intake: (csModel?.specs.intake_panel as string | null) ?? null, shape: caseShape, hdd: !!s.hdd }))
+  if (f.layout === 'rack') add('case', buildRack(f, mats), false)
+  else if (f.layout === 'nas') add('case', buildNas(f, mats, { bays: Number(s.case?.part.specs.drive_bays_35 ?? 0), filled: s.hdd ? scene.qty.hdd : 0 }), false)
+  else add('case', buildCase(f, mats, { fans, intake: (csModel?.specs.intake_panel as string | null) ?? null, shape: caseShape, hdd: !!s.hdd }))
 
   const ports: CablePorts = { gpu: [] }
   const socket = String(s.cpu?.part.specs.socket ?? s.mainboard?.part.specs.socket ?? 'AM5')
@@ -109,24 +114,30 @@ export function buildWorld(scene: Scene, shapes: Partial<Record<Category, ShapeS
     const each = Math.min(Hc - 14, (L * 0.86 - (n - 1) * 4) / n)
     const over = scene.boxes.find((b) => b.kind === 'over')
     const limit = over ? over.z - over.d / 2 - f.gpuRear : null
-    const g = buildGpu(
-      f,
-      mats,
-      {
-        length: L,
-        height: Hc,
-        thickness: T,
-        fans: sh?.fans ?? Array.from({ length: n }, () => Math.round(each)),
-        slots: sh?.slots ?? num(gm?.specs.slots) ?? Math.max(2, Math.ceil(T / 20.32)),
-        backplate: sh?.backplate ?? (gm?.specs.backplate !== false),
-        power: sh?.power ?? parsePower(gm?.specs.power_connector, Number(gp.specs.tdp_w) || 200),
-        flowThrough: sh?.flow_through ?? false,
-        shape: sh,
-      },
-      limit,
-    )
-    add('gpu', g)
-    ports.gpu = g.power
+    const slots = gpuSlotsOf(T, sh?.slots ?? num(gm?.specs.slots))
+    // 여러 장(AI PC) — 같은 카드를 한 장이 차지하는 슬롯 칸만큼 아래로 옮겨 깎는다(sceneOf 의 상자와 같은 간격)
+    for (let i = 0; i < scene.qty.gpu; i++) {
+      const dy = i * slots * 20.32
+      const g = buildGpu(
+        { ...f, slotY: f.slotY + dy },
+        mats,
+        {
+          length: L,
+          height: Hc,
+          thickness: T,
+          fans: sh?.fans ?? Array.from({ length: n }, () => Math.round(each)),
+          slots,
+          backplate: sh?.backplate ?? (gm?.specs.backplate !== false),
+          power: sh?.power ?? parsePower(gm?.specs.power_connector, Number(gp.specs.tdp_w) || 200),
+          flowThrough: sh?.flow_through ?? false,
+          shape: sh,
+        },
+        limit,
+      )
+      g.group.userData.dy = dy // 정밀 모델(applyHandmade)이 같은 만큼 옮겨 끼운다
+      add('gpu', g, i === 0)
+      ports.gpu.push(...g.power)
+    }
   }
   if (s.ssd) {
     const d = dimsOf('ssd', s.ssd.part, null)!
@@ -137,9 +148,11 @@ export function buildWorld(scene: Scene, shapes: Partial<Record<Category, ShapeS
     } else add('ssd', buildM2(f, mats, (shapes.mainboard as BoardShape | null)?.m2_position === 'below'))
   }
   if (s.hdd) {
-    const b = buildHdd(f, mats)
-    add('hdd', b)
-    ports.sata = ports.sata ?? b.port
+    for (let i = 0; i < scene.qty.hdd; i++) {
+      const b = buildHdd(f, mats, i)
+      add('hdd', b, i === 0 && f.layout === 'tower')
+      ports.sata = ports.sata ?? b.port
+    }
   }
   if (s.psu) {
     const d = dimsOf('psu', s.psu.part, s.psu.model)!
@@ -183,6 +196,9 @@ export function buildWorld(scene: Scene, shapes: Partial<Record<Category, ShapeS
     grp.userData.cat = b.cat
     root.add(grp)
   }
+  worldUV(root)
+  // 랙 — 세운 타워 좌표로 깎은 것을 눕힌다: 보드 받침(+x)이 바닥, 유리 쪽(-x)이 위가 된다
+  if (f.layout === 'rack') root.rotation.z = -Math.PI / 2
 
   return {
     root,

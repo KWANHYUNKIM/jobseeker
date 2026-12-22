@@ -122,10 +122,10 @@ function MemorySlotsFor({ data, build, mb }: { data: HwData; build: Build; mb: P
         <div className="text-xs">
           {ram ? (
             <>
-              <b>
+              <b className="text-[13px]">
                 {per}GB × {STICKS}장 = {total}GB
-              </b>{' '}
-              — 듀얼 채널({STICKS}장)은 가장 빠른 구성이다. 보드 설명서의 권장 슬롯(보통 A2·B2)에 꽂는다.
+              </b>
+              <span className="block text-(--color-muted)">듀얼 채널 · 권장 슬롯(보통 A2·B2)에 꽂기</span>
             </>
           ) : (
             '메모리를 고르면 나온다'
@@ -133,7 +133,11 @@ function MemorySlotsFor({ data, build, mb }: { data: HwData; build: Build; mb: P
         </div>
       </div>
 
-      <ul className="text-xs flex flex-col gap-1">
+      <details className="group text-xs">
+        <summary className="cursor-pointer list-none text-(--color-muted) hover:text-(--color-text) [&::-webkit-details-marker]:hidden">
+          <span className="inline-block group-open:rotate-90 motion-safe:transition-transform">▸</span> 슬롯 수 · 늘릴 때 · 속도 자세히
+        </summary>
+      <ul className="mt-1.5 flex flex-col gap-1">
         <li>
           <span className="text-(--color-muted)">슬롯 수: </span>
           {known && board.cheapestModel ? (
@@ -202,7 +206,7 @@ function MemorySlotsFor({ data, build, mb }: { data: HwData; build: Build; mb: P
         )}
       </ul>
       {plat && (
-        <p className="text-[10px] text-(--color-faint)">
+        <p className="mt-1.5 text-[10px] text-(--color-faint)">
           {plat.basis} ·{' '}
           {plat.sources.map((s) => (
             <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="hover:underline">
@@ -211,6 +215,7 @@ function MemorySlotsFor({ data, build, mb }: { data: HwData; build: Build; mb: P
           ))}
         </p>
       )}
+      </details>
     </section>
   )
 }

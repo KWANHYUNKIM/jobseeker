@@ -28,6 +28,7 @@ export interface PreferencesState {
 }
 
 const NONE = () => undefined
+const FIT_REFRESH_GAP_MS = 30_000
 export const PreferencesContext = createContext<PreferencesState>({
   prefs: null,
   loaded: false,
@@ -81,7 +82,12 @@ export function usePreferencesState(): PreferencesState {
     }
   }, [ready, uid, tick])
   useEffect(() => {
-    const onFocus = () => setTick((t) => t + 1)
+    let at = Date.now()
+    const onFocus = () => {
+      if (Date.now() - at < FIT_REFRESH_GAP_MS) return                // 창을 오갈 때마다 3,000건을 다시 받지 않게
+      at = Date.now()
+      setTick((t) => t + 1)
+    }
     window.addEventListener('focus', onFocus)
     return () => window.removeEventListener('focus', onFocus)
   }, [])

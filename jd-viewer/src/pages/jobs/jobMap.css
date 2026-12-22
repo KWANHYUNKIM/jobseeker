@@ -1,0 +1,623 @@
+/* 채용 지도 — 지도가 화면을 채우고, 검색창은 왼쪽 위에 뜨며, 고른 회사·공고만 그 아래 창(모바일은 아래 시트)에 연다. 네이버 지도 PC·앱 구조를 따른다 */
+.jm{--jm-ink:#1d1e33;--jm-muted:#5f6270;--jm-line:#e6e7ec;--jm-brand:#3c377a;--jm-brand-wash:#efeefa;
+  position:relative;flex:1;min-height:0;overflow:hidden;color:var(--jm-ink);background:#eef1f4}
+.jm-canvas{position:absolute;inset:0}
+.jm-canvas>div{width:100%;height:100%}
+.jm-map-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--jm-muted);font-size:15px}
+.jm-status{position:absolute;top:14px;left:calc(16px + 392px + 16px);z-index:3;margin:0;padding:7px 12px;border-radius:999px;background:#fff;color:var(--jm-muted);font-size:13px;box-shadow:0 1px 4px #0002}
+
+.jm-side{position:absolute;z-index:4;top:76px;left:16px;bottom:16px;width:392px;display:flex;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 2px 12px #0000002a;overflow:hidden}
+.jm-handle{display:none}
+.jm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.jm-filters{display:flex;gap:6px;padding:0 14px 12px;border-bottom:1px solid var(--jm-line)}
+.jm-filters select{flex:1;min-width:0;height:38px;padding:0 10px;border:1px solid var(--jm-line);border-radius:8px;font-size:14px;background:#fff;color:var(--jm-ink)}
+.jm-filters select:disabled{color:#a3a6b0;background:#f6f7f9}
+.jm-reset{padding:0 10px;font-size:13px;color:var(--jm-muted)}
+.jm-reset:hover{color:var(--jm-ink)}
+.jm-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.jm-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:16px 16px 8px}
+.jm-head h1{font-size:17px;font-weight:700}
+.jm-head span{font-size:13px;color:var(--jm-muted);font-variant-numeric:tabular-nums}
+.jm-list{list-style:none;margin:0;padding:0}
+.jm-item{display:grid;gap:3px;width:100%;text-align:left;padding:13px 16px;border-top:1px solid var(--jm-line)}
+.jm-item:hover{background:#f7f8fa}
+.jm-item-co{font-size:13px;color:var(--jm-brand);font-weight:600}
+.jm-item-title{font-size:15px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jm-item-meta{font-size:13px;color:var(--jm-muted)}
+.jm-pad{padding:16px}
+.jm-note{margin:0;font-size:14px;line-height:1.6;color:var(--jm-muted)}
+.jm-link{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--jm-brand);font-weight:600}
+.jm :focus-visible{outline:2px solid var(--jm-brand);outline-offset:2px;border-radius:6px}
+
+.jm-office{padding:12px 16px 20px}
+.jm-back{display:inline-flex;align-items:center;gap:2px;height:36px;margin-left:-6px;padding-right:8px;font-size:14px;color:var(--jm-muted)}
+.jm-back:hover{color:var(--jm-ink)}
+.jm-company{margin:8px 0 2px;font-size:14px;font-weight:600;color:var(--jm-brand)}
+.jm-office h2{margin:0;font-size:20px;font-weight:700;line-height:1.4}
+.jm-meta{margin:6px 0 0;font-size:14px;color:var(--jm-muted)}
+.jm-actions{display:flex;gap:8px;margin:16px 0 4px}
+.jm-actions a{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:42px;padding:0 16px;border-radius:10px;font-size:15px;font-weight:600}
+.jm-primary{flex:1;background:var(--jm-brand);color:#fff}
+.jm-primary:hover{background:#2f2b63}
+.jm-secondary{border:1px solid var(--jm-line);color:var(--jm-ink)}
+.jm-secondary:hover{background:#f7f8fa}
+.jm-block{margin-top:24px}
+.jm-block h3,.jm-living h3{margin:0 0 8px;font-size:15px;font-weight:700}
+.jm-pay{margin:0;display:grid;gap:8px}
+.jm-pay div{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.jm-pay dt{color:var(--jm-muted)}
+.jm-pay dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.jm-pay small{display:block;font-weight:400;font-size:12px;color:var(--jm-muted)}
+.jm-block .jm-note+.jm-note{margin-top:4px}
+
+.jm-hood{margin-top:4px}
+.jm-block-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.jm-block-head h3{margin:0}
+.jm-block-head small{font-size:12px;color:var(--jm-muted)}
+.jm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.jm-chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--jm-line);border-radius:999px;font-size:14px;color:var(--jm-muted);background:#fff}
+.jm-chip i{width:9px;height:9px;border-radius:50%;opacity:.35}
+.jm-chip[aria-pressed=true]{color:var(--jm-ink);background:var(--jm-brand-wash);border-color:#cfcbef;font-weight:600}
+.jm-chip[aria-pressed=true] i{opacity:1}
+.jm-setting{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--jm-muted)}
+.jm-setting-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.jm-seg{display:inline-flex;padding:2px;background:#f1f2f5;border-radius:9px}
+.jm-seg button{height:30px;padding:0 11px;border-radius:7px;font-size:13px;color:var(--jm-muted)}
+.jm-seg button[aria-checked=true]{background:#fff;color:var(--jm-ink);font-weight:700;box-shadow:0 1px 2px #0002}
+.jm-hint{display:block;margin-top:6px;font-size:12px;line-height:1.55;color:var(--jm-muted)}
+.jm-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--jm-line)}
+.jm-rows button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 2px;border-bottom:1px solid var(--jm-line);text-align:left}
+.jm-rows button:hover{background:#f7f8fa}
+.jm-row-main{display:grid;gap:2px;min-width:0}
+.jm-row-main b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jm-row-main small{font-size:12px;color:var(--jm-muted)}
+.jm-row-side{flex:none;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.jm-big{margin:0 0 4px;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
+.jm-big small{display:block;font-size:12px;font-weight:400;color:var(--jm-muted)}
+.jm-share{margin:8px 0 12px;padding:10px 12px;background:var(--jm-brand-wash);border-radius:10px;font-size:14px}
+.jm-share small{color:var(--jm-muted);font-size:12px;margin-left:4px}
+.jm-source{margin-top:20px}
+.jm-skeleton{display:grid;gap:10px}
+.jm-skeleton span{height:16px;border-radius:6px;background:#eff0f3}
+.jm-skeleton span:nth-child(2){width:70%}.jm-skeleton span:nth-child(3){width:45%}
+/* 지도 위 이름표 — 검사(declutter)가 겹치는 낮은 우선순위를 .is-folded(점)로 접는다 */
+.jm-alley{display:inline-grid;transform:translate(-50%,calc(-100% - 4px));padding:4px 9px;background:#fff;border:1px solid #f0a46c;border-radius:8px;box-shadow:0 1px 3px #0002;white-space:nowrap;text-align:center;line-height:1.3;cursor:pointer}
+.jm-alley b{font-size:13px;color:#8a3405}
+.jm-alley span{font-size:12px;color:#6b4a35}
+.jm-alley.is-on{background:#e8590c;border-color:#e8590c}.jm-alley.is-on b,.jm-alley.is-on span{color:#fff}
+.jm-home{display:inline-grid;transform:translate(-50%,-100%);padding:4px 8px;background:#fff;border:1px solid #c9c6ea;border-radius:8px;box-shadow:0 1px 3px #0002;white-space:nowrap;text-align:center;line-height:1.3;cursor:pointer}
+.jm-home b{font-size:13px;color:#2f2b63}
+.jm-home span{font-size:12px;color:#5f6270}
+.jm-home-apt{border-color:#9fd5b5}.jm-home-apt b{color:#146c3c}
+.jm-home.is-on{background:#3c377a;border-color:#3c377a}.jm-home.is-on b,.jm-home.is-on span{color:#fff}
+.jm-layers{position:absolute;z-index:3;top:16px;left:calc(16px + 392px + 16px);display:flex;gap:6px;padding:4px;background:#fff;border-radius:999px;box-shadow:0 1px 6px #0003}
+.jm-layers .jm-chip{height:36px;border-color:transparent}
+.jm-home-btn{position:absolute;z-index:3;right:16px;top:16px;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;background:#fff;border-radius:999px;box-shadow:0 1px 6px #0003;font-size:14px;font-weight:600;color:var(--jm-brand)}
+.jm-home-btn:hover{background:#f7f8fa}
+.jm-where{margin:10px 0 0;padding:10px 12px;background:#f6f7f9;border-radius:10px;font-size:14px;line-height:1.5}
+.jm-where b{display:block;font-size:12px;color:var(--jm-brand)}
+.jm-where.is-rough b{color:#a1580e}
+.jm-where small{display:block;margin-top:2px;font-size:12px;color:var(--jm-muted)}
+.jm-summary{list-style:none;margin:20px 0 0;padding:0;border:1px solid var(--jm-line);border-radius:12px}
+.jm-summary li{display:grid;grid-template-columns:1fr auto;column-gap:8px;padding:10px 12px}
+.jm-summary li+li{border-top:1px solid var(--jm-line)}
+.jm-summary span{grid-column:1/3;font-size:12px;color:var(--jm-muted)}
+.jm-summary b{font-size:16px;font-variant-numeric:tabular-nums}
+.jm-summary em{align-self:end;font-style:normal;font-size:14px;font-weight:700;color:var(--jm-brand)}
+.jm-rows button[aria-current=true]{background:var(--jm-brand-wash)}
+.jm-retry{margin-top:8px;height:36px;padding:0 14px;border:1px solid var(--jm-line);border-radius:8px;font-size:14px}
+.jm-delivery b{color:var(--jm-ink)}
+.jm-pin{display:grid;gap:1px;max-width:170px;padding:5px 9px;background:#fff;color:var(--jm-ink,#1d1e33);border:1px solid #3c377a55;border-radius:10px 10px 10px 2px;box-shadow:0 1px 4px #0003;font-weight:600;font-size:12px;line-height:1.3;white-space:nowrap;cursor:pointer;position:relative;text-align:left}
+.jm-pin b{overflow:hidden;text-overflow:ellipsis}
+.jm-pin span{font-weight:500;font-size:11px;color:#5f6270}
+.jm-pin i{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;display:grid;place-items:center;background:#3c377a;color:#fff;font-style:normal;border-radius:9px;padding:0 5px;font-size:11px}
+.jm-pin.is-on{background:#3c377a;color:#fff;border-color:#3c377a}
+.jm-pin.is-on span{color:#d9d6ff}
+.jm-pin-rough{background:#f3f4f6;border-color:#d3d5db;border-style:dashed}
+
+@media(max-width:850px){
+  /* 지도는 시트 위까지만 — 핀·초점·이동 목표가 시트 밑에 깔리지 않는다 */
+  .jm[data-sheet=peek] .jm-canvas{bottom:196px}
+  .jm[data-sheet=half] .jm-canvas{bottom:calc(50% - 16px)}
+  .jm[data-sheet=full] .jm-canvas{bottom:calc(100% - 92px)}
+  .jm-status{left:12px;right:12px;top:10px;text-align:center}
+  .jm-side{top:auto;left:0;right:0;bottom:0;width:auto;border-radius:16px 16px 0 0;box-shadow:0 -2px 12px #0000002a;transition:height .25s ease}
+  .jm-side[data-sheet=peek]{height:212px}
+  .jm-side[data-sheet=half]{height:50%}
+  .jm-side[data-sheet=full]{height:calc(100% - 76px)}
+  .jm-handle{display:grid;place-items:center;height:44px;flex:none;touch-action:none;cursor:grab}
+  .jm-handle span{width:44px;height:5px;border-radius:3px;background:#c4c7cf}
+  .jm-filters{padding:0 12px 10px}
+  .jm-office{padding-top:0}
+  .jm-layers{left:8px;right:8px;top:8px;overflow-x:auto;scrollbar-width:none;border-radius:999px}
+  .jm-layers .jm-chip{flex:none;height:40px}
+  .jm-home-btn{top:60px;right:8px;height:40px}
+  .jm[data-sheet=full] .jm-home-btn,.jm[data-sheet=full] .jm-layers{display:none}
+  .jm-seg button{height:40px;padding:0 13px;font-size:14px}
+  .jm-rows button{padding:12px 2px}
+  .jm-back{height:44px}
+  .jm-chip{height:40px}
+}
+@media(prefers-reduced-motion:reduce){.jm-side{transition:none}}
+
+.jm-lbl.is-gone{display:none}
+.jm-cluster{display:inline-flex;align-items:center;gap:4px;height:44px;min-width:44px;padding:0 12px;border-radius:22px;background:#ffffffe6;border:1.5px solid #9aa0ad;color:#4b4f5c;font-size:13px;font-weight:600;box-shadow:0 1px 4px #0003;cursor:pointer;white-space:nowrap}
+.jm-cluster b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#6b6e7b;color:#fff;font-size:12px}
+.jm-cluster:hover{border-color:#3c377a}
+.jm-summary em small{display:block;font-size:11px;font-weight:400;color:var(--jm-muted);text-align:right}
+.jm-busy{font-size:12px;font-weight:400;color:var(--jm-muted)}
+.jm-more{width:100%;height:40px;margin-top:6px;border:1px solid var(--jm-line);border-radius:8px;font-size:14px;color:var(--jm-brand);font-weight:600}
+.jm-only{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--jm-muted);cursor:pointer}
+.jm-pad-x{padding:0 16px 10px}
+.jm-line{font-size:12px;font-weight:400;color:var(--jm-muted)}
+
+.jm-home.is-below{transform:translate(-50%,10px)}
+.jm-alley.is-below{transform:translate(-50%,8px)}
+@media(max-width:850px){
+  .jm-side[data-sheet=half]{height:56%}
+  .jm[data-sheet=half] .jm-canvas{bottom:calc(56% - 16px)}
+  .jm-office h2{font-size:18px}
+  .jm-company{margin-top:2px}
+  .jm-where{margin-top:8px;padding:8px 10px}
+  .jm-actions{margin:10px 0 2px}
+  .jm-summary{margin-top:12px}
+}
+
+/* ── 네이버 부동산 지도식(fin.land.naver.com/map) — 지도 위 필터 알약 · 오른쪽 도구 막대 · 개수 원 · 면적 탭이 달린 가격 말풍선 · 아래 개수 알약 ── */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nv-filters{position:absolute;z-index:5;top:14px;left:calc(16px + 392px + 14px);right:76px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.nv-filters>*{pointer-events:auto}
+.nv-pill{position:relative;display:inline-flex;align-items:center;height:36px;border-radius:18px;background:#fff;box-shadow:0 1px 4px #00000033;font-size:14px;font-weight:600;color:#222}
+.nv-pill select{appearance:none;height:100%;padding:0 30px 0 14px;border:0;border-radius:18px;background:transparent;font:inherit;color:inherit;cursor:pointer}
+.nv-pill::after{content:'';position:absolute;right:13px;top:14px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);pointer-events:none}
+.nv-pill.is-on{background:#222;color:#fff}
+.nv-pill select:disabled{color:#aaa;cursor:default}
+.nv-toggle{padding:0 14px}.nv-toggle::after{display:none}
+.nv-reset{height:36px;padding:0 12px;border-radius:18px;background:#ffffffd9;font-size:13px;color:#555;box-shadow:0 1px 4px #00000026}
+.nv-seg{display:inline-flex;height:36px;padding:3px;border-radius:18px;background:#fff;box-shadow:0 1px 4px #00000033}
+.nv-seg button{height:30px;padding:0 13px;border-radius:15px;font-size:14px;font-weight:600;color:#555}
+.nv-seg button[aria-checked=true]{background:#222;color:#fff}
+.nv-rail{position:absolute;z-index:5;top:14px;right:14px;display:flex;flex-direction:column;gap:8px}
+.nv-rail-group{display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 1px 5px #00000033;overflow:hidden}
+.nv-rail button{display:grid;place-items:center;gap:1px;width:52px;min-height:48px;padding:6px 0;font-size:11px;font-weight:600;color:#444}
+.nv-rail button+button{border-top:1px solid #eee}
+.nv-rail button:hover{background:#f5f6f8}
+.nv-rail button[aria-pressed=true]{color:#03a94d}
+.nv-rail button[aria-pressed=false] svg{opacity:.55}
+.nv-rail svg{width:20px;height:20px}
+.nv-count{position:absolute;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;margin:0;padding:10px 22px;border-radius:24px;background:#fff;border:1.5px solid #03c75a;box-shadow:0 2px 8px #0000002e;font-size:15px;font-weight:600;color:#222;white-space:nowrap}
+.nv-count:empty{display:none}
+.nv-count b{color:#03a94d;font-variant-numeric:tabular-nums}
+.nv-count i{width:1px;height:14px;background:#ddd}
+.nv-fold{position:absolute;z-index:5;top:50%;left:calc(16px + 392px);width:22px;height:56px;margin-top:-28px;border-radius:0 8px 8px 0;background:#fff;box-shadow:2px 0 4px #0000001f;font-size:18px;color:#666}
+.jm[data-folded] .jm-side{display:none}
+.jm[data-folded] .nv-fold{left:0}
+.jm-filter-note{margin:0 0 10px}
+
+
+
+
+/* 예전 '점으로 접기' 대신 위의 간단한 모양 — 일반 규칙은 겹친 간단한 모양만 뺀다 */
+.jm-lbl.is-folded{width:auto;height:auto;font-size:inherit;overflow:visible;box-shadow:inherit}
+
+/* 검색창 — 네이버 지도 PC 왼쪽 위 검색창처럼 떠 있고, 입력하면 바로 아래에 지역·회사 추천이 펼쳐진다 */
+.nv-search{position:absolute;z-index:6;top:16px;left:16px;width:392px}
+.nv-search form{display:flex;align-items:center;height:48px;padding:0 6px 0 14px;background:#fff;border:2px solid transparent;border-radius:10px;box-shadow:0 2px 8px #0000002e}
+.nv-search form:focus-within{border-color:#03c75a}
+.nv-search-ic{display:grid;color:#03c75a}
+.nv-search input{flex:1;min-width:0;height:100%;padding:0 10px;border:0;outline:0;background:transparent;font-size:15px;font-weight:600;color:var(--jm-ink)}
+.jm .nv-search input:focus-visible{outline:0}
+.nv-search input::placeholder{color:var(--jm-faint);font-weight:500}
+.nv-search-x{display:grid;place-items:center;width:36px;height:36px;border-radius:18px;color:var(--jm-faint)}
+.nv-search-x:hover{background:#f3f5f7;color:var(--jm-ink)}
+.nv-search-list{position:absolute;top:54px;left:0;right:0;max-height:min(60vh,520px);overflow:auto;margin:0;padding:6px 0;list-style:none;background:#fff;border-radius:10px;box-shadow:0 4px 16px #00000033}
+.nv-search-list li[role=option]{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer}
+.nv-search-list li[aria-selected=true]{background:#f3f5f7}
+.nv-search-list li>i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:16px;background:#f1f2f5;color:#767678}
+.nv-search-list li>i.is-co{background:#e6f8ee;color:#03a94d}
+.nv-search-list li>i.is-area{background:#eef1fb;color:#3c63c7}
+.nv-search-list li svg{width:16px;height:16px}
+.nv-search-list span{display:grid;gap:1px;min-width:0}
+.nv-search-list b{font-size:15px;font-weight:700;color:var(--jm-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv-search-list small{font-size:12.5px;font-weight:500;color:var(--jm-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv-search-list mark{background:none;color:#03a94d}
+.nv-search-recent{padding:6px 0 4px}
+.nv-search-recent p{margin:4px 16px 6px;font-size:12.5px;font-weight:700;color:var(--jm-muted)}
+.nv-search-recent ul{margin:0;padding:0;list-style:none}
+.nv-search-recent li{display:flex;align-items:center}
+.nv-search-recent-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:14.5px;font-weight:600;text-align:left;color:var(--jm-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv-search-recent-go:hover{background:#f3f5f7}
+.nv-search-recent-go i{display:grid;color:var(--jm-faint)}
+.nv-search-recent-x{display:grid;place-items:center;width:36px;height:36px;margin-right:6px;border-radius:18px;color:var(--jm-faint)}
+.nv-search-recent-x:hover{background:#f3f5f7;color:var(--jm-ink)}
+.nv-search-recent-x svg{width:14px;height:14px}
+
+@media(max-width:850px){
+  .nv-search{top:8px;left:8px;right:8px;width:auto}
+  .nv-search form{height:46px}
+  .nv-search input{font-size:16px}
+  .nv-filters{top:62px;left:8px;right:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  .nv-filters>*{flex:none}
+  .nv-rail{top:110px;right:8px}
+  .nv-rail button{width:46px;min-height:44px}
+  .nv-count{bottom:10px;padding:7px 14px;font-size:13px}
+  .nv-fold{display:none}
+  .jm[data-sheet=full] .nv-filters,.jm[data-sheet=full] .nv-rail,.jm[data-sheet=full] .nv-count{display:none}
+  .nv-count{bottom:calc(var(--sheet-pad,0px) + 10px)}
+}
+
+.jm-pad-top{padding:10px 0 0}
+.jm-pad-top>.jm-back{margin-left:10px}
+.nv-co-sheet header{padding:6px 16px 10px;border-bottom:1px solid var(--jm-line)}
+.nv-co-sheet h2{margin:0;font-size:19px;font-weight:700}
+.nv-co-sheet header p{margin:4px 0 0;font-size:14px;color:var(--jm-muted)}
+.nv-co-addr{padding:8px 10px;background:#f6f7f9;border-radius:8px;color:var(--jm-ink)!important}
+.nv-co-addr.is-rough{color:#a1580e!important}
+.nv-co-sheet .jm-head h3{font-size:15px;font-weight:700;margin:0}
+.nv-co-sheet+.nv-co-sheet{margin-top:14px;border-top:6px solid #f1f2f5}
+
+.nv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.nv-chips button{height:32px;padding:0 11px;border:1px solid var(--jm-line);border-radius:16px;font-size:13px;color:#333;background:#fff}
+.nv-chips button b{color:#03a94d;margin-left:2px}
+.nv-chips button[aria-pressed=true]{background:#222;border-color:#222;color:#fff}.nv-chips button[aria-pressed=true] b{color:#7ee2a8}
+.nv-deals{padding:4px 2px 12px;border-bottom:1px solid var(--jm-line)}
+.nv-deals table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.nv-deals th{position:sticky;top:0;background:#f6f7f9;color:#666;font-weight:600;text-align:left;padding:6px 4px}
+.nv-deals td{padding:6px 4px;border-top:1px solid #f0f1f4;white-space:nowrap}
+.nv-deals td:last-child{font-weight:700;white-space:normal}
+.nv-food{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--jm-line)}
+.nv-food:hover{background:#f7f8fa}
+.nv-food i{flex:none;min-width:44px;padding:3px 6px;border-radius:6px;font-style:normal;font-size:12px;font-weight:700;text-align:center;color:#fff;background:#f0703a}
+.nv-food-japanese{background:#e0465a!important}.nv-food-chinese{background:#d9480f!important}.nv-food-western{background:#7c5cf5!important}
+.nv-food-cafe{background:#8d6e63!important}.nv-food-bar{background:#c2185b!important}.nv-food-asian{background:#2e9e6b!important}.nv-food-snack{background:#f59f00!important}
+.jm-rows .nv-chips button{display:inline-flex;align-items:center;width:auto;padding:0 11px;border:1px solid var(--jm-line);border-radius:16px}
+.jm-rows .nv-chips button[aria-pressed=true]{border-color:#222}
+
+/* ── 글자 규칙 — 네이버 부동산(fin.land.naver.com) 실측값을 따른다(2026-12-16)
+   · 글꼴: 네이버는 시스템 글꼴(-apple-system·Apple SD Gothic Neo·나눔고딕)로 내려받기 없이 바로 그린다.
+     우리 사이트는 Pretendard(같은 계열의 산세리프, 운영체제마다 모양이 같다)를 그대로 쓴다.
+   · 자간: 본문·라벨 −0.3px, 제목 −0.5px — 한글은 기본 자간이 넓어 보여 조금 좁혀야 단단하고 읽기 좋다.
+   · 굵기: 이름·숫자 700, 보조 설명 500(400 은 지도 위에서 흐려 보인다).
+   · 색: 글자 #1e1e23, 보조 #767678, 더 흐린 것 #929294, 강조 숫자 #09ab49(초록).
+   · 크기·줄 높이: 제목 18/24·20/28, 본문 15/21·14/20, 라벨 12/18 */
+.jm{--jm-ink:#1e1e23;--jm-muted:#767678;--jm-faint:#929294;--nv-green:#09ab49;letter-spacing:-.3px}
+.jm h1,.jm h2,.nv-co-sheet h2{letter-spacing:-.5px}
+.jm-office h2{font-size:20px;line-height:28px}
+.jm-head h1{font-size:18px;line-height:24px}
+.jm-block h3,.jm-living h3,.jm-head h3{font-size:16px;line-height:22px;letter-spacing:-.5px}
+.jm-item-title,.jm-row-main b{font-weight:700;color:var(--jm-ink)}
+.jm-item-meta,.jm-row-main small,.jm-note,.jm-hint{color:var(--jm-muted);font-weight:500}
+.jm-item-co{color:var(--jm-faint);font-weight:700}
+.jm-summary b,.jm-big,.jm-row-side{color:var(--jm-ink)}
+.jm-summary em,.nv-count b,.nv-co span,.nv-chips button b{color:var(--nv-green)}
+.nv-pill,.nv-seg button,.nv-rail button,.nv-count{letter-spacing:-.3px}
+
+/* 단지 3D — 지도 자리를 덮는 창(데스크톱은 패널 오른쪽, 모바일은 시트 위) */
+.c3d{position:absolute;z-index:8;top:12px;right:12px;bottom:12px;left:calc(16px + 392px + 12px);display:flex;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 4px 20px #00000033;overflow:hidden}
+.jm[data-folded] .c3d{left:12px}
+.c3d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 8px}
+.c3d-head h2{margin:0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.5px}
+.c3d-head p{margin:2px 0 0;font-size:14px;color:var(--jm-muted);font-weight:500}
+.c3d-close{height:36px;padding:0 14px;border-radius:18px;background:#f1f2f5;font-size:14px;font-weight:700}
+.c3d-dongs{padding:0 18px;margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.c3d-dongs button{flex:none}
+.c3d-stage{position:relative;flex:1;min-height:0;background:linear-gradient(#eef3f8,#f7f9fb)}
+.c3d-stage canvas{display:block}
+.c3d-labels{position:absolute;inset:0;pointer-events:none}
+.c3d-tag{display:grid;justify-items:center;padding:3px 8px;background:#fff;border-radius:7px;box-shadow:0 1px 4px #0003;white-space:nowrap;line-height:1.25;letter-spacing:-.3px}
+.c3d-tag b{font-size:12px;color:#1e1e23}.c3d-tag span{font-size:11px;color:#767678}
+.c3d-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--jm-muted);font-size:14px}
+.c3d-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 18px 14px;font-size:13px;font-weight:600;border-top:1px solid var(--jm-line)}
+.c3d-foot small{flex-basis:100%;font-size:12px;font-weight:500;color:var(--jm-muted)}
+.c3d-key{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px;vertical-align:-1px}
+.c3d-key.is-hit{background:#03c75a}.c3d-key.is-near{background:#9fe3bb}
+.c3d-open{width:100%;height:40px;margin:4px 0 8px;border-radius:10px;background:#1e1e23;color:#fff;font-size:14px;font-weight:700}
+.nv-deals tr.is-link{cursor:pointer}.nv-deals tr.is-link:hover td{background:#f1fbf5}
+@media(max-width:850px){.c3d{left:8px;right:8px;top:8px;bottom:auto;height:min(78vh,620px)}}
+.c3d-close{flex:none;white-space:nowrap}
+.c3d-head>div{min-width:0}
+
+.c3d-actions{display:flex;gap:6px}
+.c3d-view{height:36px;padding:0 14px;border-radius:18px;background:#03c75a;color:#fff;font-size:14px;font-weight:700}
+.c3d-view.is-on{background:#1e1e23}
+.c3d-viewbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:0 18px 8px;font-size:14px;font-weight:600}
+.c3d-viewbar label{display:inline-flex;align-items:center;gap:8px}
+.c3d-viewbar select{height:34px;padding:0 10px;border:1px solid var(--jm-line);border-radius:8px;font:inherit}
+.c3d-viewbar input[type=range]{width:160px;accent-color:#03c75a}
+.c3d-sun{display:flex;align-items:center;gap:10px;padding:8px 18px 0;font-size:13px;font-weight:600}
+.c3d-sun input{flex:1;max-width:260px;accent-color:#f59f00}
+.c3d-sun small{color:var(--jm-muted);font-weight:500}
+@media(max-width:850px){.c3d-viewbar input[type=range]{width:120px}.c3d-head{flex-wrap:wrap}}
+
+.c3d-in{height:34px;padding:0 13px;border-radius:17px;background:#1e1e23;color:#fff;font-size:13px;font-weight:700}
+.c3d-in.is-on{background:#f1f2f5;color:#1e1e23}
+.c3d-rooms{margin:0}
+.c3d-rooms button{height:30px}
+.c3d-room{display:grid;justify-items:center;padding:2px 8px;background:#ffffffe0;border-radius:6px;box-shadow:0 1px 3px #0002;line-height:1.25;letter-spacing:-.3px;white-space:nowrap}
+.c3d-room b{font-size:12px;color:#1e1e23}.c3d-room span{font-size:11px;color:#767678}
+.c3d-naver{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:18px;border:1px solid #03c75a;color:#03a94d;font-size:13px;font-weight:700}
+
+/* ── VR 투어 — 네이버 부동산 VR투어(fin.land.naver.com/articles/…/tour)와 같은 배치 ── */
+.c3d.is-tour{position:fixed;inset:0;z-index:1000;border-radius:0;box-shadow:none}
+.c3d.is-tour>.c3d-head,.c3d.is-tour>.c3d-viewbar,.c3d.is-tour>.c3d-dongs,.c3d.is-tour>.c3d-sun,.c3d.is-tour>.c3d-foot{display:none}
+.vt{position:absolute;inset:0;z-index:2;pointer-events:none;letter-spacing:-.3px}
+.vt>*{pointer-events:auto}
+.vt-top{position:absolute;top:0;left:0;right:0;height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;background:#fff;border-bottom:1px solid #eee}
+.vt-brand{font-size:16px;font-weight:800;color:#1e1e23}
+.vt-top h2{margin:0;font-size:16px;font-weight:700;color:#1e1e23;letter-spacing:-.5px}
+.vt-top h2 b{font-weight:700}
+.vt-x{justify-self:end;width:36px;height:36px;border-radius:18px;font-size:18px;color:#444}
+.vt-x:hover{background:#f3f5f7}
+.vt-toggle{position:absolute;top:72px;left:50%;transform:translateX(-50%);display:flex;padding:4px;background:#fff;border-radius:22px;box-shadow:0 1px 6px #00000026}
+.vt-toggle button{height:34px;min-width:96px;padding:0 18px;border-radius:17px;font-size:14px;font-weight:700;color:#404048}
+.vt-toggle button[aria-selected=true]{background:#03c75a;color:#fff}
+.vt-mini{position:absolute;top:72px;left:16px;box-sizing:content-box;padding:6px;background:#ffffffeb;border:2px solid #fff;border-radius:4px;box-shadow:0 1px 6px #0003}
+.vt-mini-room{fill:#8a6a4a;stroke:#fff;stroke-width:.12;cursor:pointer}
+.vt-mini-room.is-on{fill:#6b4f33}
+.vt-mini-room:hover{fill:#a07b55}
+.vt-mini-win{stroke:#7cc4f0;stroke-width:.25}
+.vt-mini-cone{stroke:none;pointer-events:none}
+.vt-mini-dot{fill:#03c75a;stroke:#fff;stroke-width:.15;pointer-events:none}
+.vt-note{position:absolute;left:16px;bottom:14px;margin:0;max-width:420px;font-size:12px;line-height:18px;color:#fff;text-shadow:0 1px 3px #0009}
+.vt-card{position:absolute;right:16px;bottom:16px;width:280px;padding:16px 16px 12px;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0003}
+.vt-card h3{margin:0 0 10px;font-size:15px;font-weight:700;color:#1e1e23}
+.vt-card dl{margin:0;display:grid;gap:8px}
+.vt-card dl>div{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start;padding-top:8px;border-top:1px solid #f0f1f4}
+.vt-card dt{font-size:13px;color:#767678;font-weight:500}
+.vt-card dd{margin:0;display:grid;justify-items:end;gap:2px;font-size:14px;font-weight:700;color:#1e1e23;text-align:right}
+.vt-counts{display:flex!important;justify-content:flex-end;gap:8px}
+.vt-counts span{font-weight:500;color:#404048}.vt-counts b{color:#09ab49;font-weight:700}
+.vt-none{font-weight:500;color:#929294}
+.vt-card small{display:block;margin-top:8px;font-size:11px;color:#929294}
+.c3d.is-tour .c3d-stage{position:absolute;inset:56px 0 0 0}
+/* 바닥 이동 원 — 네이버 투어의 흰 고리 */
+.c3d-hot{display:grid;place-items:center;width:56px;height:28px;border:2.5px solid #ffffffe6;border-radius:50%;background:#ffffff26;box-shadow:0 0 6px #0004;cursor:pointer;transform:translateY(0)}
+.c3d-hot span{position:absolute;top:32px;padding:1px 6px;border-radius:8px;background:#000a;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .15s}
+.c3d-hot:hover{background:#ffffff59}.c3d-hot:hover span{opacity:1}
+.c3d-tour-btn{background:#03c75a!important;border-color:#03c75a!important;color:#fff!important;font-weight:700}
+@media(max-width:850px){
+  .vt-mini{top:116px;transform:scale(.65);transform-origin:top left}
+  .vt-toggle{top:66px}
+  .vt-card{left:12px;right:12px;width:auto;bottom:12px;padding:12px}
+  .vt-note{bottom:auto;top:66px;left:auto;right:12px;max-width:150px;font-size:11px;text-align:right}
+}
+
+.c3d.is-tour{top:0!important;left:0!important;right:0!important;bottom:0!important;height:auto!important}
+@media(max-width:850px){
+  .vt-top{grid-template-columns:auto 1fr auto;gap:8px;padding:0 12px}
+  .vt-top h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vt-mini{top:112px;left:10px}
+  .vt-note{top:auto;bottom:150px;left:12px;right:12px;max-width:none;text-align:left;pointer-events:none}
+  .vt-card dl>div{grid-template-columns:56px 1fr}
+}
+.vt-mini{stroke:none;stroke-width:0}
+
+/* 네이버 지도 안에 그린 것처럼 — 상자·말풍선·알약 없이 흰 테두리 글자. 장소는 작은 동그란 POI 아이콘 + 이름(오른쪽), 지역 묶음은 지명이 지도에 이미 있으므로 개수 아이콘만, 주거 구역은 지명처럼 글자만 */
+.jm{--halo:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 5px #fff}
+.nm{display:inline-flex;align-items:center;gap:4px;transform:translate(-10px,-50%);padding:0;border:0;background:none;cursor:pointer;white-space:nowrap;text-align:left;letter-spacing:-.3px}
+.nm-ic{flex:none;display:grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:10px;background:var(--c);box-shadow:0 0 0 1.5px #fff,0 1px 3px #0005}
+.nm-ic svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nm-ic em{font-style:normal;font-size:11px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.nm-t{display:grid;line-height:1.25;text-shadow:var(--halo)}
+.nm-t b{font-size:12.5px;font-weight:700;color:#1e1e23}
+.nm-t small{font-size:11px;font-weight:700;color:var(--c)}
+.nm:hover .nm-t b{text-decoration:underline}
+.nm.is-on .nm-ic{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+.nm.is-on .nm-t b{color:var(--c)}
+.nm.is-folded small{display:none}
+.nm.is-solo{transform:translate(-50%,-50%)}
+.nm.is-solo .nm-ic{height:24px;padding:0 8px;border-radius:12px}
+.nm.is-solo .nm-ic em{font-size:12.5px}
+.nm.is-region .nm-ic{height:28px;padding:0 10px;border-radius:14px}
+.nm.is-region .nm-ic em{font-size:14px}
+.nm.is-solo:hover .nm-ic{filter:brightness(.92)}
+.nv-zone{--z:#a0703c;display:grid;justify-items:center;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;letter-spacing:-.4px;line-height:1.25;text-shadow:var(--halo)}
+.nv-zone b{font-size:13.5px;font-weight:800;color:var(--z)}
+.nv-zone small{font-size:11px;font-weight:600;color:#55565e}
+.nv-zone.is-villa{--z:#7b47a8}.nv-zone.is-offi{--z:#2560c4}
+.nv-zone.is-folded small{display:none}
+.jm-work{display:inline-flex;align-items:center;gap:5px}
+.jm-work i{display:block;width:18px;height:18px;border-radius:50%;background:#3c377a;border:3px solid #fff;box-shadow:0 0 0 1px #3c377a,0 2px 6px #0005}
+.jm-work b{font-size:14px;font-weight:800;color:#3c377a;white-space:nowrap;letter-spacing:-.4px;text-shadow:var(--halo)}
+.jm-work.is-rough i{background:#8a8d98;box-shadow:0 0 0 1px #8a8d98,0 2px 6px #0004}
+.jm-work.is-rough b{color:#6b6e7b}
+.jm-station{display:inline-flex;align-items:center;gap:4px;transform:translate(-9px,-50%);font-size:12.5px;font-weight:800;color:#155d34;white-space:nowrap;letter-spacing:-.3px;text-shadow:var(--halo)}
+.jm-station i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#1f8f4e;color:#fff;font-style:normal;font-size:11px;text-shadow:none;box-shadow:0 0 0 1.5px #fff}
+.jm-station.is-folded span{display:none}
+
+/* ── 왼쪽 창 — 네이버 지도 장소 창(map.naver.com/p, 2026-12-16 화면 기준)에 맞춘다.
+   데스크톱: 떠 있는 카드가 아니라 왼쪽 끝에 붙은 392px 흰 기둥, 검색창이 창 맨 위에 붙는다.
+   내용: 제목 21/29 굵게 · 보조 14 회색 · 알약 버튼 36 · 정보 줄 15 · 테두리 상자 대신 줄 구분, 구역 사이는 8px 회색 띠 ── */
+@media(min-width:851px){
+  .jm[data-sheet]:not([data-folded]) .nv-search{top:0;left:0;width:392px;padding:12px 16px;background:#fff;border-right:1px solid #e5e5e5}
+  .jm[data-sheet]:not([data-folded]) .nv-search form{height:44px;box-shadow:none;border-color:#03c75a}
+  .jm[data-sheet]:not([data-folded]) .nv-search-list{top:62px;left:16px;right:16px}
+  .jm[data-sheet]:not([data-folded]) .nv-filters{left:calc(392px + 14px)}
+  .jm[data-sheet]:not([data-folded]) .c3d{left:calc(392px + 12px)}
+  .jm-side{top:68px;left:0;bottom:0;width:392px;border-radius:0;box-shadow:none;border-right:1px solid #e5e5e5}
+  .nv-fold{left:392px}
+}
+.jm-office{padding:4px 18px 0}
+.jm-back{height:34px;font-size:13.5px}
+.jm-company{margin:2px 0 2px;font-size:14px}
+.jm-office h2{font-size:21px;line-height:29px}
+.jm-meta{margin:4px 0 0;font-size:14px;line-height:20px}
+.jm-where{position:relative;margin:14px 0 0;padding:0 0 0 22px;background:none;border-radius:0;font-size:15px;line-height:22px}
+.jm-where::before{content:'';position:absolute;left:3px;top:5px;width:11px;height:11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#b4b6bc}
+.jm-where b{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;background:var(--jm-brand-wash);font-size:12px;line-height:20px;vertical-align:1px}
+.jm-where.is-rough b{background:#fdf1e4}
+.jm-actions{gap:6px;margin:16px 0 18px}
+.jm-actions a{height:36px;padding:0 16px;border-radius:18px;font-size:14px}
+.jm-primary{flex:none}
+.jm-hood{margin-top:0}
+.jm-summary,.jm-office>.jm-block,.jm-hood>.jm-block{margin:0 -18px;padding:16px 18px;border:0;border-top:8px solid #f5f6f7;border-radius:0}
+.jm-summary{padding-top:4px;padding-bottom:4px}
+.jm-summary li{padding:11px 0}
+.jm-summary li+li{border-top:1px solid #f0f1f4}
+.jm-summary span{font-size:12.5px}
+.jm-summary b{font-size:15px;line-height:22px}
+.jm-summary em{font-size:13px}
+.jm-big{font-size:20px;line-height:28px}
+.jm-source{display:block;margin:0 -18px;padding:12px 18px 18px;border-top:8px solid #f5f6f7}
+@media(max-width:850px){.jm-office h2{font-size:18px;line-height:25px}.jm-actions{margin:12px 0 14px}}
+/* 모바일에서 시트가 열리면 지도 칸이 짧다 — 도구 막대는 아이콘만, 확대·축소는 손가락으로 하므로 +/− 를 뺀다(시트 글자를 덮지 않게) */
+@media(max-width:850px){
+  .jm[data-sheet] .nv-rail{top:104px;gap:6px}
+  .jm[data-sheet] .nv-rail button{width:40px;min-height:34px;padding:3px 0}
+  .jm[data-sheet] .nv-rail button span{display:none}
+  .jm[data-sheet] .nv-rail button[aria-label="확대"],.jm[data-sheet] .nv-rail button[aria-label="축소"]{display:none}
+}
+/* 상권 업종 — 점·막대 대신 아이콘 타일(네이버 지도 카테고리 칩처럼). 끈 업종은 회색, 구역 줄 앞의 색 칸은 지도 구역 색 */
+.nv-kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.nv-kinds button{display:grid;justify-items:center;gap:3px;padding:10px 2px 8px;border:1px solid var(--jm-line);border-radius:10px;background:#fff;font-size:12px;font-weight:600;color:var(--jm-muted);letter-spacing:-.4px}
+.nv-kinds button:hover{background:#f7f8fa}
+.nv-kinds i{display:grid;place-items:center;width:30px;height:30px;border-radius:15px;background:var(--c)}
+.nv-kinds svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nv-kinds b{font-size:13.5px;color:var(--jm-ink);font-variant-numeric:tabular-nums}
+.nv-kinds button[aria-pressed=false]{background:#f7f8fa;color:#a3a6b0}
+.nv-kinds button[aria-pressed=false] i{background:#c9ccd3}
+.nv-kinds button[aria-pressed=false] b{color:#a3a6b0}
+.nv-zone-rows button{justify-content:flex-start}
+.nv-zone-rows .jm-row-main{flex:1}
+.nv-zone-sw{flex:none;width:12px;height:12px;border-radius:3px;opacity:.85}
+/* 이모지 핀 — 인스타 지도처럼 흰 알약 + 큰 이모지 + 이름. 랜드마크(백화점·시장)는 검정 알약으로 더 눈에 띄게. 아래 꼬리로 자리를 가리킨다 */
+.nv-spot{position:relative;display:inline-flex;align-items:center;gap:6px;transform:translate(-50%,calc(-100% - 8px));padding:4px 11px 4px 5px;background:#fff;border-radius:20px;box-shadow:0 2px 8px #0000003a;white-space:nowrap;pointer-events:none;letter-spacing:-.4px}
+.nv-spot::after{content:'';position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg);box-shadow:3px 3px 4px #0000001f;z-index:-1}
+.nv-spot>i{display:grid;place-items:center;width:28px;height:28px;border-radius:14px;background:#fff4e8;font-style:normal;font-size:17px;line-height:1}
+.nv-spot>span{display:grid;line-height:1.2}
+.nv-spot b{font-size:13px;font-weight:800;color:#1e1e23}
+.nv-spot small{font-size:11px;font-weight:600;color:#767678}
+.nv-spot.is-landmark{background:#1e1e23}
+.nv-spot.is-landmark>i{background:#ffffff26}
+.nv-spot.is-landmark b{color:#fff}.nv-spot.is-landmark small{color:#c9cad0}
+.nv-spot.is-folded small{display:none}
+/* 배달 — 원마다 붙는 칩(누르면 그 반경), 창의 반경 카드 셋, 메뉴 이모지 칩 */
+.nv-ring{display:inline-flex;align-items:center;gap:4px;transform:translate(-50%,-50%);padding:4px 10px 4px 6px;border:1.5px solid #ffb48c;border-radius:16px;background:#fff;font-size:12.5px;font-weight:700;color:#8a3d12;white-space:nowrap;box-shadow:0 1px 4px #0000002a;cursor:pointer;letter-spacing:-.3px}
+.nv-ring i{font-style:normal;font-size:14px}
+.nv-ring b{color:#e8590c}
+.nv-ring.is-on{background:#ff6b2c;border-color:#ff6b2c;color:#fff}.nv-ring.is-on b{color:#fff}
+.nv-rings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nv-rings button{display:grid;justify-items:center;gap:1px;padding:10px 4px;border:1px solid var(--jm-line);border-radius:10px;background:#fff}
+.nv-rings small{font-size:12px;font-weight:600;color:var(--jm-muted)}
+.nv-rings b{font-size:18px;font-weight:800;color:var(--jm-ink);font-variant-numeric:tabular-nums}
+.nv-rings span{font-size:11.5px;color:var(--jm-faint)}
+.nv-rings button[aria-checked=true]{border-color:#ff6b2c;background:#fff4ee}
+.nv-rings button[aria-checked=true] b{color:#e8590c}
+.nv-menu{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.nv-menu span{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 6px;border-radius:15px;background:#f5f6f7;font-size:13px;font-weight:600;color:#333}
+.nv-menu i{font-style:normal;font-size:15px}
+.nv-menu b{color:var(--nv-green);font-variant-numeric:tabular-nums}
+.jm-delivery .jm-hint{margin-top:10px}
+/* ── 회사 규모 — 대기업 남색 · 중견 하늘색 · 중소 초록. 숫자보다 '어떤 회사가 모였나'가 먼저 보이게 ──
+   도넛: 바깥 링이 규모 비율(conic-gradient), 가운데 흰 원에 수. 시·도는 도넛 + 이름 + 대·견·소 구성 카드, 구·회사 묶음은 도넛만 */
+.nv-donut{--s:34px;flex:none;display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;
+  background:conic-gradient(#4338ca 0 var(--a),#0ea5e9 var(--a) var(--b),#03c75a var(--b) 360deg);box-shadow:0 0 0 2px #fff,0 2px 6px #0004}
+.nv-donut em{display:grid;place-items:center;width:calc(100% - 9px);height:calc(100% - 9px);border-radius:50%;background:#fff;font-style:normal;font-size:11.5px;font-weight:800;color:#1e1e23;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.nv-region{display:inline-flex;align-items:center;gap:8px;transform:translate(-22px,-50%);padding:4px 12px 4px 4px;background:#fffffff2;border-radius:24px;box-shadow:0 2px 10px #0000002e;cursor:pointer;white-space:nowrap;letter-spacing:-.4px}
+.nv-region .nv-donut{--s:40px}
+.nv-region .nv-donut em{font-size:12px}
+.nv-region:hover{background:#fff;box-shadow:0 3px 14px #00000040}
+.nv-region-t{display:grid;gap:2px;text-align:left}
+.nv-region-t b{font-size:14px;font-weight:800;color:#1e1e23}
+.nv-region-t small{display:flex;gap:7px;font-size:11px;font-weight:700;color:#55565e}
+.nv-region-t small span{display:inline-flex;align-items:center;gap:3px}
+.nv-region-t i,.nv-legend i{display:inline-block;width:8px;height:8px;background:var(--c);border-radius:50%}
+.nv-region-t i.is-big,.nv-region-t i.is-mid,.nv-legend i.is-big,.nv-legend i.is-mid{border-radius:2px}
+.nv-region.is-folded{padding:0;background:none;box-shadow:none;transform:translate(-50%,-50%)}
+.nv-region.is-folded .nv-region-t{display:none}
+.nv-gu{display:inline-grid;justify-items:center;gap:2px;transform:translate(-50%,-50%);padding:0;background:none;border:0;cursor:pointer}
+.nv-gu:hover .nv-donut{box-shadow:0 0 0 2px #fff,0 0 0 4px #1e1e2333,0 2px 8px #0005}
+.nv-gu.is-co .nv-donut{--s:30px}
+.nv-gu-t{padding:0 6px;border-radius:8px;background:#fff;font-size:11px;font-weight:800;color:#1e1e23;box-shadow:0 1px 3px #0003;white-space:nowrap}
+.nv-gu.is-folded .nv-gu-t{display:none}
+/* 회사 하나 — 대기업은 남색 각진 배지에 테두리 한 겹 더, 중견은 하늘색 각진 배지, 중소는 초록 원 */
+.nm.is-big .nm-ic,.nm.is-mid .nm-ic{border-radius:6px}
+.nm.is-big .nm-ic{min-width:24px;height:24px;box-shadow:0 0 0 2px #fff,0 0 0 4px #4338ca55,0 2px 6px #0005}
+.nm.is-big .nm-ic svg{width:14px;height:14px}
+.nm.is-big .nm-t b{font-size:13.5px;font-weight:800;color:#312e81}
+.nm.is-mid .nm-t b{color:#075985}
+.nm.is-big .nm-t small,.nm.is-mid .nm-t small{font-weight:800}
+/* 범례 — 왼쪽 아래. 누르면 그 규모를 지도에서 숨긴다(위 거르기와 별개) */
+.nv-legend{position:absolute;z-index:5;left:16px;bottom:30px;display:flex;gap:4px;padding:4px;background:#fff;border-radius:20px;box-shadow:0 2px 8px #0000002e}
+.nv-legend button{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:15px;font-size:12.5px;font-weight:700;color:#1e1e23;letter-spacing:-.3px}
+.nv-legend button:hover{background:#f3f5f7}
+.nv-legend b{color:var(--c);font-variant-numeric:tabular-nums}
+.nv-legend button[aria-pressed=false]{color:#a3a6b0}
+.nv-legend button[aria-pressed=false] i{background:#d4d6dc}
+.nv-legend button[aria-pressed=false] b{color:#b6b8c0}
+.jm[data-sheet]:not([data-folded]) .nv-legend{left:calc(392px + 16px)}
+@media(max-width:850px){.nv-legend{left:8px;bottom:56px}.nv-legend button{padding:0 8px}.jm[data-sheet] .nv-legend{display:none}}
+/* '1.5천' 처럼 네 글자 이상이면 도넛을 키우고 한 줄로 */
+.nv-donut em{white-space:nowrap}
+.nv-donut.is-long{--s:42px}
+.nv-donut.is-long em{font-size:11px;letter-spacing:-.6px}
+.nv-region .nv-donut.is-long{--s:44px}
+/* ── 겹침 자리 찾기(declutter) — --nx·--ny 만큼 비켜 놓고, 시·도 카드는 왼쪽으로 뒤집을 수 있다 ── */
+.nv-region{transform:translate(calc(-18px + var(--nx,0px)),calc(-50% + var(--ny,0px)))}
+.nv-region.is-left{flex-direction:row-reverse;padding:3px 3px 3px 10px;transform:translate(calc(-100% + 18px + var(--nx,0px)),calc(-50% + var(--ny,0px)))}
+.nv-region.is-left .nv-region-t{text-align:right}
+.nv-region.is-left .nv-region-t small{justify-content:flex-end}
+.nv-region.is-folded{transform:translate(calc(-50% + var(--nx,0px)),calc(-50% + var(--ny,0px)))}
+.nv-gu{transform:translate(calc(-50% + var(--nx,0px)),calc(-50% + var(--ny,0px)))}
+/* ── 마커 크기 — 네이버 지도 실측(1배율): 장소 아이콘 지름 16~18px, 이름 12px, 보조 10.5px. 묶음 원은 28~32px ── */
+.nm-ic{min-width:18px;height:18px;border-radius:9px;padding:0 3px}
+.nm-ic svg{width:11px;height:11px}
+.nm-ic em{font-size:10.5px}
+.nm-t b{font-size:12px}
+.nm-t small{font-size:10.5px}
+.nm.is-solo .nm-ic{height:22px;padding:0 7px;border-radius:11px}
+.nm.is-solo .nm-ic em{font-size:11.5px}
+.nm.is-region .nm-ic{height:24px;padding:0 9px;border-radius:12px}
+.nm.is-region .nm-ic em{font-size:12.5px}
+.nm.is-big .nm-ic,.nm.is-mid .nm-ic{border-radius:5px}
+.nm.is-big .nm-ic{min-width:20px;height:20px;box-shadow:0 0 0 1.5px #fff,0 0 0 3px #4338ca55,0 1px 4px #0005}
+.nm.is-big .nm-ic svg{width:12px;height:12px}
+.nm.is-big .nm-t b{font-size:12.5px}
+.nv-donut{--s:28px;box-shadow:0 0 0 1.5px #fff,0 1px 4px #0004}
+.nv-donut em{width:calc(100% - 7px);height:calc(100% - 7px);font-size:10.5px}
+.nv-donut.is-long{--s:34px}
+.nv-donut.is-long em{font-size:10px}
+.nv-gu.is-co .nv-donut{--s:24px}
+.nv-gu.is-co .nv-donut.is-long{--s:30px}
+.nv-gu-t{font-size:10.5px;padding:0 5px}
+.nv-region{gap:6px;padding:3px 10px 3px 3px;border-radius:20px;box-shadow:0 1px 6px #00000029}
+.nv-region .nv-donut{--s:32px}
+.nv-region .nv-donut em{font-size:11px}
+.nv-region .nv-donut.is-long{--s:36px}
+.nv-region .nv-donut.is-long em{font-size:10.5px}
+.nv-region-t b{font-size:13px}
+.nv-region-t small{gap:5px;font-size:10.5px}
+.nv-region-t i,.nv-legend i{width:7px;height:7px}
+.nv-spot{gap:5px;padding:3px 9px 3px 3px;transform:translate(-50%,calc(-100% - 7px));box-shadow:0 1px 6px #00000033}
+.nv-spot::after{width:8px;height:8px;margin-left:-4px;bottom:-4px}
+.nv-spot>i{width:22px;height:22px;border-radius:11px;font-size:14px}
+.nv-spot b{font-size:12px}
+.nv-spot small{font-size:10.5px}
+.nv-zone b{font-size:12.5px}
+.nv-zone small{font-size:10.5px}
+.jm-station{font-size:12px}
+.jm-station i{width:16px;height:16px;font-size:10px}
+.jm-work i{width:16px;height:16px;border-width:2.5px}
+.jm-work b{font-size:13px}
+.nv-ring{padding:3px 9px 3px 5px;font-size:11.5px}
+.nv-ring i{font-size:12.5px}
+/* 주차장 — 핀은 요금 색 P, 글자는 '3면 · 무료' 가 먼저(접혀도 남는다), 이름은 작게. 창에는 같은 색 범례 */
+.nm.is-park .nm-ic{border-radius:5px}
+.nm.is-park .nm-t b{color:var(--c)}
+.nm.is-park .nm-t small{color:#55565e;font-weight:600}
+.nv-park-key{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0 0 8px;font-size:11.5px;font-weight:600;color:var(--jm-muted)}
+.nv-park-key span{display:inline-flex;align-items:center;gap:4px}
+.nv-park-key i{width:9px;height:9px;border-radius:2px}
+.nv-park-fee{display:grid;justify-items:end}
+.nv-park-fee small{font-size:11px;font-weight:500;color:var(--jm-faint)}
+.nm.is-park{transform:translate(calc(-10px + var(--nx,0px)),calc(-50% + var(--ny,0px)))}
+/* 성능 — 지도 칸과 왼쪽 창은 서로의 배치에 영향을 주지 않는다고 브라우저에 알린다.
+   겹침 정리가 이름표 위치를 잴 때 페이지 전체(긴 동네 정보 창 포함)를 다시 배치하지 않고 지도 칸 안만 다시 배치한다 */
+.jm-canvas{contain:strict}
+.jm-side{contain:layout style}  /* paint 는 넣지 않는다 — 모바일 시트 위쪽 그림자가 잘린다 */
+/* 성능 — 지도 글자의 흰 테두리를 흐린 그림자 5겹(--halo) 대신 글자 외곽선 한 번으로 그린다(확대·축소마다 다시 그리는 값이 크게 준다).
+   외곽선을 글자 뒤에 그리는(paint-order) 브라우저에서만 — 못 하면 외곽선이 글자를 덮으므로 그림자 2겹으로 줄여 쓴다 */
+.jm{--halo:0 0 2px #fff,0 0 3px #fff}
+@supports (paint-order: stroke fill){
+  .nm-t,.nv-zone,.jm-work b,.jm-station span{text-shadow:none;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
+}

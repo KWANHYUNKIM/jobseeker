@@ -46,6 +46,16 @@ function textPlane(text: string, w: number, h: number, color: string, vertical =
   return m
 }
 
+/**
+ * 빛나는 글자(로고 불빛, marks glow) — 스스로 빛나고 톤매핑을 더하지 않아 RGB 모드의 번짐(bloom)을 받는다.
+ * 재질 이름은 'mark-text' 그대로 — 'light' 로 바꾸면 블렌더 렌더가 글자 모양이 아닌 판 전체를 빛나게 한다
+ */
+function glowify(m: THREE.Mesh) {
+  const old = m.material as THREE.MeshStandardMaterial
+  m.material = new THREE.MeshBasicMaterial({ map: old.map, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, name: 'mark-text' })
+  old.dispose()
+}
+
 /** 판을 장면 좌표(mm)의 한 점에, 그 면이 바라보는 쪽으로 */
 function put(parent: THREE.Object3D, m: THREE.Mesh, x: number, y: number, z: number, face: Face) {
   if (face === '-x') m.rotation.y = -Math.PI / 2 // 유리 쪽에서 읽으면 뒤→앞으로 읽힌다
@@ -70,13 +80,14 @@ export function addMarks(group: THREE.Object3D, cat: Category, scene: Scene, sha
   const f: Frame = scene.frame
   const brand = slot.model?.brand
   const marks = shape?.marks?.length ? shape.marks : brand && DEFAULT_WHERE[cat] ? [{ text: brand.toUpperCase(), where: DEFAULT_WHERE[cat]! }] : []
-  const byWhere = new Map<MarkWhere, { text: string; color?: string }[]>()
+  const byWhere = new Map<MarkWhere, { text: string; color?: string; glow?: boolean }[]>()
   for (const mk of marks) byWhere.set(mk.where, [...(byWhere.get(mk.where) ?? []), mk])
   const ink = (c?: string) => c ?? '#e9eaec'
 
   for (const [where, list] of byWhere) {
     list.forEach((mk, i) => {
       const n = list.length
+      const before = group.children.length
       if (cat === 'gpu') {
         const d = dimsOf('gpu', slot.part, slot.model)!
         const L = d.a, Hc = d.b, T = d.c!
@@ -116,6 +127,7 @@ export function addMarks(group: THREE.Object3D, cat: Category, scene: Scene, sha
         if (where === 'front') put(group, textPlane(mk.text, f.W * 0.45, 9, ink(mk.color)), 0, f.H / 2 - 22 - i * 12, f.D / 2 + 0.8, '+z')
         else if (where === 'shroud') put(group, textPlane(mk.text, 90, 12, ink(mk.color)), -f.W / 2 - 0.2, (f.shroudTop + f.H / 2) / 2, f.D * 0.15 + i * 100, '-x')
       }
+      if (mk.glow) for (const o of group.children.slice(before)) glowify(o as THREE.Mesh)
     })
   }
 }

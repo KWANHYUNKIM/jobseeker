@@ -6,6 +6,7 @@ import { Providers } from './providers'
 import { RouteView, tabOf, type Tab } from './router'
 import { BrandLogo } from '../components/BrandLogo'
 import { useAccount } from '../features/account/hooks/useAccount'
+import { usePlan } from '../features/account/hooks/usePlan'
 import { MessageToaster } from '../features/account/components/MessageToaster'
 import { ReturnPrompt } from '../features/account/components/ApplyConfirm'
 
@@ -40,6 +41,10 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { tab: 'calendar', label: '모집 캘린더', to: paths.calendar },
       { tab: 'reposts', label: '재공고', to: paths.reposts },
     ],
+  },
+  {
+    label: '채용지도',
+    items: [{ tab: 'jobMap', label: '근무지 찾기', to: paths.jobMap }],
   },
   {
     label: '기업정보',
@@ -78,11 +83,16 @@ const GROUPS: { label: string; items: Item[] }[] = [
 ]
 
 const isOn = (it: Item, tab: Tab) => it.tab === tab || !!it.also?.includes(tab)
+// 로그인했을 때만 '채용공고' 아래 막대 맨 앞에 붙는다(시안 v4) — 위 막대는 1280~1920 에서 잘리지 않게 그대로 둔다.
+const PLAN_ITEM: Item = { tab: 'plan', label: '내 합격 플랜', to: () => '/plan' }
 
 function TopNav() {
   const tab = tabOf(useRoute())
   const { countsReady, totalCount, filteredCount, filter, setFilter } = useJobBoardContext()
   const group = GROUPS.find((g) => g.items.some((it) => isOn(it, tab))) ?? GROUPS[0]
+  const { user } = useAccount()
+  const badge = usePlan().plan?.badge ?? 0
+  const subItems = user && group === GROUPS[0] ? [PLAN_ITEM, ...group.items] : group.items
   const [menu, setMenu] = useState(false)
   const [q, setQ] = useState(filter.query)
   // 잡 리스트 안에서 검색어가 바뀌면 머리의 검색칸도 따라간다.
@@ -121,7 +131,7 @@ function TopNav() {
             <span className="block h-[2px] w-[13px] bg-[#272727]" />
           </button>
           {/* 묶음 메뉴는 1024 이상에서만 — 그보다 좁으면 다 안 들어가 잘린다(햄버거가 전체 메뉴를 연다).
-              위 막대 오른쪽(검색·건수·로그인)이 늘어서 간격을 39 → 28 로 줄였다 — 줄이지 않으면 1280~1920 에서 'PC 하드웨어'가 잘린다. */}
+              위 막대 오른쪽(검색·건수·로그인)이 늘어서 채용지도를 포함해 메뉴 간격을 조정했다 — 줄이지 않으면 1280~1920 에서 'PC 하드웨어'가 잘린다. */}
           <NavGroups active={group} />
           <form
             onSubmit={onSearch}
@@ -157,11 +167,20 @@ function TopNav() {
         <div className="jd-container h-full flex items-center overflow-x-auto no-scrollbar">
           {/* 아래 막대는 햄버거 오른쪽 줄에서 시작한다(디자인의 x=490). */}
           <div className="flex items-center lg:ml-[158px]">
-            {group.items.map((it, i) => (
+            {subItems.map((it, i) => (
               <span key={it.tab} className="flex items-center shrink-0">
                 {i > 0 && <span aria-hidden className="mx-[12px] w-[3px] h-[3px] rounded-full bg-[#c4c4c4]" />}
                 <SubLink active={isOn(it, tab)} to={it.to()}>
-                  {it.label}
+                  {it === PLAN_ITEM ? (
+                    <span className={`inline-flex items-center gap-1.5 ${isOn(it, tab) ? '' : 'text-(--color-navy)'} font-bold`}>
+                      {it.label}
+                      {badge > 0 && (
+                        <span className="min-w-[17px] rounded-full bg-(--color-accent) px-1.5 text-[11px] font-bold leading-[17px] text-white tabular-nums">{badge}</span>
+                      )}
+                    </span>
+                  ) : (
+                    it.label
+                  )}
                 </SubLink>
               </span>
             ))}
@@ -206,7 +225,7 @@ function NavGroups({ active }: { active: (typeof GROUPS)[number] }) {
       ref={box}
       onMouseLeave={home}
       onBlur={home}
-      className="relative hidden lg:flex items-center gap-[28px] lg:ml-[34px] py-[6px] min-w-0 overflow-x-auto no-scrollbar"
+      className="relative hidden lg:flex items-center gap-[17px] lg:ml-[22px] py-[6px] min-w-0 overflow-x-auto no-scrollbar"
     >
       {GROUPS.map((g) => (
         <a
@@ -232,7 +251,7 @@ function NavGroups({ active }: { active: (typeof GROUPS)[number] }) {
 function AllMenu({ tab, onClose }: { tab: Tab; onClose: () => void }) {
   return (
     <div className="absolute inset-x-0 top-full z-40 border-b border-[#dcdcdc] bg-white shadow-[0_8px_16px_rgba(0,0,0,0.06)]">
-      <div className="jd-container grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 py-6">
+      <div className="jd-container grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-6 py-6 max-h-[75vh] overflow-auto">
         {GROUPS.map((g) => (
           <div key={g.label}>
             <div className="text-[15px] font-bold text-[#272727] mb-2">{g.label}</div>
@@ -273,6 +292,8 @@ const PersonIcon = () => (
  */
 function AccountLink() {
   const { ready, user, logout } = useAccount()
+  // 마감 임박 찜 + 연락 없는 지원 — 홈 플랜과 같은 응답(usePlan)
+  const badge = usePlan().plan?.badge ?? 0
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const { path } = useRoute()
@@ -312,17 +333,22 @@ function AccountLink() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={`${user.name} 님 계정 메뉴`}
+        aria-label={`${user.name} 님 계정 메뉴${badge > 0 ? ` · 챙길 일 ${badge}개` : ''}`}
         className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium leading-[21px] text-[#272727] hover:text-(--color-accent) transition"
       >
         {/* 위 막대에는 이름 첫 글자 동그라미만 — 이름을 쓰면 묶음 메뉴가 잘린다. 이름·이메일은 펼친 메뉴 맨 위에. */}
-        <span aria-hidden className="hidden sm:grid place-items-center w-[26px] h-[26px] rounded-full bg-(--color-navy) text-white text-xs font-bold">
+        <span aria-hidden className="relative hidden sm:grid place-items-center w-[26px] h-[26px] rounded-full bg-(--color-navy) text-white text-xs font-bold">
           {user.name.slice(0, 1)}
+          {badge > 0 && (
+            <span className="absolute -top-1.5 -right-2 grid min-w-[17px] h-[17px] place-items-center rounded-full border-2 border-white bg-(--color-accent) px-1 text-[10.5px] font-bold leading-none tabular-nums">
+              {badge > 9 ? '9+' : badge}
+            </span>
+          )}
         </span>
         {/* 폰은 로그인 전과 같은 크기의 아이콘 + 로그인 표시 점 */}
         <span aria-hidden className="relative sm:hidden">
           <PersonIcon />
-          <span className="absolute -right-[3px] -top-[2px] w-[6px] h-[6px] rounded-full bg-(--color-navy)" />
+          <span className={`absolute -right-[3px] -top-[2px] w-[6px] h-[6px] rounded-full ${badge > 0 ? 'bg-(--color-accent)' : 'bg-(--color-navy)'}`} />
         </span>
         <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden className={'hidden sm:block transition-transform ' + (open ? 'rotate-180' : '')}>
           <path d="M1 1l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
@@ -334,8 +360,15 @@ function AccountLink() {
             <p className="truncate text-sm font-bold text-[#272727]">{user.name} 님</p>
             {user.email && <p className="truncate text-xs text-[#666]">{user.email}</p>}
           </div>
+          <a role="menuitem" href="/plan" onClick={onLinkClick('/plan')} className={item + ' justify-between font-bold text-(--color-navy)'}>
+            내 합격 플랜
+            {badge > 0 && <span className="text-xs font-bold text-(--color-accent)">챙길 일 {badge}</span>}
+          </a>
           <a role="menuitem" href="/me" onClick={onLinkClick('/me')} className={item}>
             내 지원 기록
+          </a>
+          <a role="menuitem" href="/me?tab=resume" onClick={onLinkClick('/me?tab=resume')} className={item}>
+            내 이력서
           </a>
           <a role="menuitem" href="/me?tab=account" onClick={onLinkClick('/me?tab=account')} className={item}>
             계정 설정

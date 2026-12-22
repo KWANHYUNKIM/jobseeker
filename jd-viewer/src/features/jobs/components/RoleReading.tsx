@@ -1,12 +1,13 @@
-import { Fragment, useState } from 'react'
+import { Component, Fragment, useState, type ReactNode } from 'react'
 import type { RoleLine, RolePay, RoleReading, RoleResource, RoleSource } from '../hooks/useRoleReading'
-import { roleTokens } from '../utils/roleText'
+import { plainRole, roleTokens, type RoleToken } from '../utils/roleText'
 
 // 공고 한 줄씩 읽기 — 읽는 순서를 세 겹으로 둔다(가독성 설계, 2026-11-23).
 //  ① 공고 줄 + 바로 밑에 늘 보이는 한 줄 답(short) — 공고만 훑어도 뜻이 잡힌다
 //  ② 누르면: 왜 필요한가 → 흐름(그림) → 실제로는 → 어디까지 (답 → 이유 → 그림 → 사례 → 기준)
 //  ③ 예시·코드는 그 안에서 한 번 더 접는다
-// 근거는 글 속 작은 번호(누르면 원문)로만 — 배지를 문장마다 붙이면 읽는 흐름이 끊긴다. 근거 없는 판단만 노란 '추론'.
+// 근거는 글 속 작은 번호(누르면 원문)로만 — 배지를 문장마다 붙이면 읽는 흐름이 끊긴다. 근거 없는 판단만 회색 '추론'
+// (노랑은 목록·홈의 '직무 풀이' 표시(형광펜 B)만 뜻한다 — R3 결정, R4 #19).
 
 const SRC_KIND: Record<RoleSource['kind'], string> = {
   company: '회사 발표',
@@ -16,56 +17,87 @@ const SRC_KIND: Record<RoleSource['kind'], string> = {
   community: '커뮤니티',
 }
 
-function RichText({ text, sources }: { text: string; sources: RoleSource[] }) {
-  return (
-    <>
-      {roleTokens(text).map((t, i, all) => {
-        if (t.kind === 'bold')
-          return (
-            <b key={i} className="font-semibold text-[#272727]">
-              {t.text}
-            </b>
-          )
-        if (t.kind === 'guess')
-          return (
-            <span key={i} className="mx-0.5 inline-block rounded-full bg-[#fff4d6] px-1.5 text-[11px] font-bold leading-[18px] text-[#8a5a00] align-[1px]" title="공개 근거 없이 정리한 판단">
-              추론
-            </span>
-          )
-        if (t.kind === 'ref') {
-          const s = sources.find((x) => x.n === t.n)
-          return (
-            <a
-              key={i}
-              href={s?.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={s ? `${s.n}. ${s.title}${s.date ? ` (${s.date})` : ''}` : undefined}
-              className="ml-px align-super text-[10px] font-semibold text-[#3657c8] no-underline hover:underline"
-            >
-              {all[i - 1]?.kind === 'ref' ? `,${t.n}` : t.n}
-            </a>
-          )
-        }
-        return <Fragment key={i}>{t.text}</Fragment>
-      })}
-    </>
-  )
+/** 칩·출처 번호 바로 뒤의 문장부호 — 줄 끝에서 떨어져 "." 만 다음 줄에 남지 않게 같이 묶는다. */
+const GLUE = /^\s*[.,)\]·:;!?…。、]+/
+
+/** [n]·{추론}·**굵게** 를 그린다. 글이 문자열이 아니어도 던지지 않는다(roleTokens 가 빈 목록). */
+export function RichText({ text, sources }: { text: unknown; sources: RoleSource[] }) {
+  const toks: RoleToken[] = roleTokens(text).map((t) => ({ ...t }))
+  const out: ReactNode[] = []
+  toks.forEach((t, i) => {
+    let el: ReactNode
+    if (t.kind === 'bold')
+      el = (
+        <b key={i} className="font-semibold text-[#272727]">
+          {t.text}
+        </b>
+      )
+    else if (t.kind === 'guess')
+      el = (
+        <span key={i} className="ml-1 inline-block rounded-full border border-[#cfd5dc] bg-[#f3f5f7] px-1.5 text-[11px] font-bold leading-[16px] text-[#4a5563] align-[1px]" title="공개 근거 없이 정리한 판단">
+          추론
+        </span>
+      )
+    else if (t.kind === 'ref') {
+      const s = sources.find((x) => x.n === t.n)
+      el = (
+        <a
+          key={i}
+          href={s?.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={s ? `${s.n}. ${s.title}${s.date ? ` (${s.date})` : ''}` : undefined}
+          className="relative -top-[0.45em] ml-px text-[10px] font-semibold leading-none text-[#3657c8] no-underline hover:underline"
+        >
+          {toks[i - 1]?.kind === 'ref' ? `,${t.n}` : t.n}
+        </a>
+      )
+    } else el = <Fragment key={i}>{t.text}</Fragment>
+    const next = toks[i + 1]
+    if (t.kind !== 'text' && next?.kind === 'text') {
+      const m = next.text.match(GLUE)
+      if (m) {
+        next.text = next.text.slice(m[0].length)
+        el = (
+          <span key={i} className="whitespace-nowrap">
+            {el}
+            {m[0].trim()}
+          </span>
+        )
+      }
+    }
+    out.push(el)
+  })
+  return <>{out}</>
+}
+
+/** 풀이 한 덩어리가 깨져도 화면 전체가 하얗게 죽지 않게 — 그 덩어리만 비운다. */
+export class ReadingBoundary extends Component<{ children: ReactNode }, { err: boolean }> {
+  state = { err: false }
+  static getDerivedStateFromError() {
+    return { err: true }
+  }
+  componentDidCatch(e: unknown) {
+    console.warn('[role-reading] 풀이를 그리다 멈췄다 — 이 칸만 숨긴다', e)
+  }
+  render() {
+    return this.state.err ? null : this.props.children
+  }
 }
 
 /** 공고 본문 맨 위 — 답부터. */
-export function RoleSummary({ r, allOpen, onToggleAll }: { r: RoleReading; allOpen: boolean; onToggleAll: () => void }) {
+export function RoleSummary({ r, allOpen, onToggleAll, shown = r.lines.length }: { r: RoleReading; allOpen: boolean; onToggleAll: () => void; shown?: number }) {
   const rows: [string, string][] = [
     ['무엇을', r.tldr.what],
     ['어떤 환경', r.tldr.env],
     ['한마디로', r.tldr.oneline],
   ]
   return (
-    <section className="rounded-2xl border border-[#dbe5ff] bg-[#f5f8ff] px-6 py-5">
+    <section className="rounded-2xl border border-[#dbe5ff] bg-[#f5f8ff] px-6 py-5 break-keep [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h3 className="text-[17px] font-bold text-[#272727]">이 자리, 30초 요약</h3>
         <span className="text-[13px] text-[#777]">
-          공고 줄마다 풀이 {r.lines.length}개 · 출처 {r.sources.length}곳 · {r.researched_at} 조사
+          공고 줄마다 풀이 {shown}개 · 출처 {r.sources.length}곳 · <span className="whitespace-nowrap">{r.researched_at} 조사</span>
         </span>
         <button
           type="button"
@@ -90,24 +122,69 @@ export function RoleSummary({ r, allOpen, onToggleAll }: { r: RoleReading; allOp
 }
 
 /** 공고 줄 하나 밑 — 늘 보이는 한 줄 + 펼치면 풀이. */
-export function RoleLineNote({ line, sources, resources = [], open, onToggle }: { line: RoleLine; sources: RoleSource[]; resources?: RoleResource[]; open: boolean; onToggle: () => void }) {
+export function RoleLineNote({ line, sources, resources = [], open, onToggle, inFold = false }: { line: RoleLine; sources: RoleSource[]; resources?: RoleResource[]; open: boolean; onToggle: () => void; inFold?: boolean }) {
   return (
-    <div className="mt-2">
+    // 폰에서는 공고 번호 칸(2.25rem + gap 0.5rem = 44px)을 벗어나 풀이가 화면 폭을 다 쓴다(R4 #1·#2)
+    <div className={'mt-2 break-keep [overflow-wrap:anywhere]' + (inFold ? '' : ' max-sm:-ml-11')}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="group flex w-full items-start gap-2 rounded-lg px-2.5 py-1.5 -mx-2.5 text-left hover:bg-[#f5f8ff]"
+        className="group flex w-full flex-wrap items-start gap-x-2 gap-y-0.5 rounded-lg px-2.5 py-1.5 -mx-2.5 text-left hover:bg-[#f5f8ff]"
       >
         <span className="mt-[3px] shrink-0 rounded bg-[#e7edff] px-1.5 text-[11px] font-bold leading-[18px] text-[#3657c8]">풀이</span>
         <span className="min-w-0 flex-1 text-[14.5px] leading-[22px] text-[#474747]">
           <RichText text={line.short} sources={sources} />
         </span>
-        <span className="mt-[2px] shrink-0 whitespace-nowrap text-[12.5px] text-[#999] group-hover:text-[#3657c8]">
+        <span className="shrink-0 whitespace-nowrap text-[13px] leading-[22px] text-[#6b6b6b] group-hover:text-[#3657c8] max-sm:basis-full max-sm:pl-[38px] max-sm:text-[12.5px] max-sm:leading-[18px]">
           {open ? '접기 ▴' : '자세히 ▾'}
         </span>
       </button>
-      {open && <LineDetail line={line} sources={sources} resources={resources} />}
+      {open && (
+        <ReadingBoundary>
+          <LineDetail line={line} sources={sources} resources={resources} />
+        </ReadingBoundary>
+      )}
+    </div>
+  )
+}
+
+/** 공고 문장과 맞춰 넣지 못한 풀이 — 같은 자리가 다른 사이트에 다른 줄 나눔으로 올라와 원문 줄에 못 붙은 것.
+ *  버리지 않고 절 끝에 접어 둔다(R4 #4). "풀이 모두 펼치기" 를 누르면 같이 펼친다. */
+export function RoleUnplacedFold({
+  lines,
+  sources,
+  resources,
+  isOpen,
+  onToggle,
+  forceOpen,
+}: {
+  lines: RoleLine[]
+  sources: RoleSource[]
+  resources?: RoleResource[]
+  isOpen: (l: RoleLine) => boolean
+  onToggle: (l: RoleLine) => void
+  forceOpen: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  if (!lines.length) return null
+  const shown = open || forceOpen
+  return (
+    <div className="mt-3 rounded-xl border border-dashed border-[#d5dce3] bg-[#fafbfc] px-4 py-2.5 break-keep [overflow-wrap:anywhere]">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={shown} className="flex w-full items-center gap-2 text-left text-[13.5px] font-semibold text-[#474747] hover:text-[#3657c8]">
+        <span className="flex-1">공고 문장과 맞춰 넣지 못한 풀이 {lines.length}개</span>
+        <span className="text-[12.5px] font-normal text-[#6b6b6b]">{shown ? '접기 ▴' : '보기 ▾'}</span>
+      </button>
+      {shown && (
+        <ul className="mt-1 divide-y divide-[#eef1f3]">
+          {lines.map((l, i) => (
+            <li key={i} className="py-2.5">
+              <div className="text-[14px] leading-[22px] text-[#666]">{l.quote}</div>
+              <RoleLineNote line={l} sources={sources} resources={resources} open={isOpen(l)} onToggle={() => onToggle(l)} inFold />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
@@ -116,11 +193,11 @@ function Label({ children }: { children: React.ReactNode }) {
   return <div className="pt-[2px] text-[13px] font-semibold text-[#777]">{children}</div>
 }
 
-function LineDetail({ line, sources, resources }: { line: RoleLine; sources: RoleSource[]; resources: RoleResource[] }) {
+export function LineDetail({ line, sources, resources, examplesOpen = false }: { line: RoleLine; sources: RoleSource[]; resources: RoleResource[]; examplesOpen?: boolean }) {
   const study = (line.study || []).map((id) => resources.find((x) => x.id === id)).filter((x): x is RoleResource => !!x)
-  const t = (s: string) => <RichText text={s} sources={sources} />
+  const t = (s: unknown) => <RichText text={s} sources={sources} />
   return (
-    <div className="mt-2 rounded-xl border border-[#e2e8ec] bg-white px-5 py-4 text-[15px] leading-[25px] text-[#3a3a3a]">
+    <div className="mt-2 rounded-xl border border-[#e2e8ec] bg-white px-5 py-4 text-[15px] leading-[25px] text-[#3a3a3a] break-keep [overflow-wrap:anywhere] max-sm:rounded-lg max-sm:px-3.5 max-sm:py-3">
       <div className="grid grid-cols-[92px_minmax(0,1fr)] gap-x-4 gap-y-4 max-sm:grid-cols-1 max-sm:gap-y-1 [&>*]:min-w-0">
         <Label>왜 필요한가</Label>
         <div>{t(line.why)}</div>
@@ -131,22 +208,29 @@ function LineDetail({ line, sources, resources }: { line: RoleLine; sources: Rol
             <div className="space-y-3">
               {line.flows.map((f, fi) => (
                 <div key={fi}>
-                  <div className="mb-1.5 text-[13px] text-[#666]">{t(f.caption)}</div>
-                  <div className="flex flex-wrap items-stretch gap-1.5">
+                  {f.caption && <div className="mb-1.5 text-[13px] text-[#666]">{t(f.caption)}</div>}
+                  {/* 화살표는 다음 칸과 같이 다닌다 — 줄 끝에 "→" 만 남지 않고, 폰에서는 아래(↓)를 가리킨다 */}
+                  <ol className="flex flex-wrap items-stretch gap-x-1.5 gap-y-2 max-sm:flex-col max-sm:gap-y-1">
                     {f.steps.map((s, si) => {
-                      const [name, desc] = s.split(' · ')
+                      const [name, ...rest] = s.split(' · ')
+                      const desc = rest.join(' · ')
                       const mine = f.mine_from != null && si >= f.mine_from
                       return (
-                        <Fragment key={si}>
-                          {si > 0 && <span className="self-center text-[#aaa]" aria-hidden>→</span>}
-                          <span className={'rounded-lg border px-2.5 py-1 text-[13.5px] leading-[19px] ' + (mine ? 'border-[#b9cdf7] bg-[#eef3ff]' : 'border-[#e2e8ec] bg-[#f7f9fa]')}>
-                            <b className="font-semibold">{name}</b>
-                            {desc && <span className="block text-[12px] text-[#777]">{desc}</span>}
+                        <li key={si} className="flex items-center gap-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-1">
+                          {si > 0 && (
+                            <span className="text-[#767676] max-sm:pl-3 max-sm:leading-[16px]" aria-hidden>
+                              <span className="max-sm:hidden">→</span>
+                              <span className="sm:hidden">↓</span>
+                            </span>
+                          )}
+                          <span className={'rounded-lg border px-2.5 py-1 text-[13.5px] leading-[19px] max-sm:w-full ' + (mine ? 'border-[#b9cdf7] bg-[#eef3ff]' : 'border-[#e2e8ec] bg-[#f7f9fa]')}>
+                            <b className="font-semibold">{t(name)}</b>
+                            {desc && <span className="block text-[12px] text-[#666]">{t(desc)}</span>}
                           </span>
-                        </Fragment>
+                        </li>
                       )
                     })}
-                  </div>
+                  </ol>
                   {f.mine_from != null && <div className="mt-1 text-[12px] text-[#777]">파란 칸이 이 자리가 맡는 부분</div>}
                 </div>
               ))}
@@ -154,7 +238,7 @@ function LineDetail({ line, sources, resources }: { line: RoleLine; sources: Rol
           </>
         )}
 
-        {line.actually && line.actually.items.length > 0 && (
+        {line.actually && (line.actually.intro || line.actually.items.length > 0) && (
           <>
             <Label>실제로는</Label>
             <div>
@@ -171,7 +255,14 @@ function LineDetail({ line, sources, resources }: { line: RoleLine; sources: Rol
           </>
         )}
 
-        {line.level && (
+        {typeof line.level === 'string' ? (
+          <>
+            <Label>필요한 수준</Label>
+            <div>
+              <span className="inline-block rounded-full bg-[#eef3ff] px-2.5 py-0.5 text-[13px] font-semibold leading-[20px] text-[#3657c8]">{plainRole(line.level)}</span>
+            </div>
+          </>
+        ) : line.level && (
           <>
             <Label>필요한 수준</Label>
             <div className="grid grid-cols-3 gap-2 max-sm:grid-cols-1">
@@ -184,7 +275,7 @@ function LineDetail({ line, sources, resources }: { line: RoleLine; sources: Rol
               ).map(([k, v, top]) => (
                 <div key={k} className={'rounded-lg px-3 py-2 text-[13.5px] leading-[20px] ' + (top ? 'bg-[#eef3ff] ring-1 ring-[#b9cdf7]' : 'bg-[#f7f9fa]')}>
                   <div className="mb-0.5 text-[12px] font-bold text-[#272727]">{k}</div>
-                  {v}
+                  {t(v)}
                 </div>
               ))}
             </div>
@@ -196,7 +287,7 @@ function LineDetail({ line, sources, resources }: { line: RoleLine; sources: Rol
             <Label>예시</Label>
             <div className="space-y-2">
               {line.examples.map((ex, i) => (
-                <Example key={i} ex={ex} sources={sources} />
+                <Example key={i} ex={ex} sources={sources} defaultOpen={examplesOpen} />
               ))}
             </div>
           </>
@@ -224,21 +315,29 @@ function LineDetail({ line, sources, resources }: { line: RoleLine; sources: Rol
   )
 }
 
-function Example({ ex, sources }: { ex: NonNullable<RoleLine['examples']>[number]; sources: RoleSource[] }) {
-  const [open, setOpen] = useState(false)
+function Example({ ex, sources, defaultOpen = false }: { ex: NonNullable<RoleLine['examples']>[number]; sources: RoleSource[]; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen)
   return (
     <div className="rounded-lg border border-[#e2e8ec]">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] font-semibold text-[#272727] hover:bg-hover-bg">
-        {ex.code && <span className="rounded bg-[#272727] px-1.5 text-[10.5px] font-bold leading-[17px] text-white">{ex.lang}</span>}
-        <span className="flex-1">{ex.title}</span>
-        <span className={'text-[12px] text-[#999] ' + (open ? 'rotate-180' : '')} aria-hidden>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-start gap-2 px-3 py-2 text-left text-[14px] font-semibold text-[#272727] hover:bg-hover-bg">
+        {ex.code && ex.lang && <span className="mt-[3px] shrink-0 rounded bg-[#272727] px-1.5 text-[10.5px] font-bold leading-[17px] text-white">{ex.lang}</span>}
+        <span className="min-w-0 flex-1">
+          <RichText text={ex.title} sources={sources} />
+        </span>
+        <span className={'mt-[3px] text-[12px] text-[#999] ' + (open ? 'rotate-180' : '')} aria-hidden>
           ▾
         </span>
       </button>
       {open && (
         <div className="border-t border-[#e2e8ec] px-3 py-2.5 text-[14px] leading-[23px]">
-          <RichText text={ex.body} sources={sources} />
-          {ex.code && <pre className="mt-2 overflow-x-auto rounded-lg bg-[#0f172a] px-3 py-2.5 text-[12.5px] leading-[19px] text-[#e2e8f0]">{ex.code}</pre>}
+          {ex.body && <RichText text={ex.body} sources={sources} />}
+          {ex.code && <pre className={(ex.body ? 'mt-2 ' : '') + 'overflow-x-auto rounded-lg bg-[#0f172a] px-3 py-2.5 text-[12.5px] leading-[19px] text-[#e2e8f0] [overflow-wrap:normal] break-normal'}>{ex.code}</pre>}
+          {ex.output && (
+            <pre className="mt-1 overflow-x-auto rounded-lg bg-[#f7f9fa] px-3 py-2 text-[12.5px] leading-[19px] text-[#3a3a3a] [overflow-wrap:normal] break-normal">
+              <span className="mb-1 block font-sans text-[11px] font-bold text-[#777]">출력</span>
+              {ex.output}
+            </pre>
+          )}
         </div>
       )}
     </div>
@@ -264,14 +363,14 @@ function ResourceCard({ x, compact = false }: { x: RoleResource; compact?: boole
     >
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
         <span className={'rounded px-1.5 text-[11px] font-bold leading-[18px] ' + k.tone}>{k.label}</span>
-        <span className={'font-semibold text-[#272727] group-hover:underline ' + (compact ? 'text-[14px]' : 'text-[15px]')}>{x.title}</span>
+        <span className={'font-semibold text-[#272727] group-hover:underline ' + (compact ? 'text-[14px]' : 'text-[15px]')}>{plainRole(x.title)}</span>
         <span className="text-[11.5px] text-[#999]">
           {x.lang === 'ko' ? '한국어' : '영어'} · {x.level}
           {x.free && ' · 무료'}
         </span>
       </div>
       {x.by && <div className="mt-0.5 text-[12px] text-[#999]">{x.by}</div>}
-      <div className={'mt-1 text-[#555] ' + (compact ? 'text-[13px] leading-[19px]' : 'text-[14px] leading-[21px]')}>{x.why}</div>
+      <div className={'mt-1 text-[#555] ' + (compact ? 'text-[13px] leading-[19px]' : 'text-[14px] leading-[21px]')}>{plainRole(x.why)}</div>
     </a>
   )
 }
@@ -282,7 +381,7 @@ export function RoleStudyPath({ r }: { r: RoleReading }) {
   const res = r.resources || []
   if (!steps.length) return null
   return (
-    <section>
+    <section className="break-keep [overflow-wrap:anywhere]">
       <h3 className="flex flex-wrap items-baseline gap-x-2 pb-3 mb-4 border-b-2 border-[#272727] text-xl font-bold leading-[29px] text-[#272727]">
         이 자리 준비 로드맵
         <span className="text-[13px] font-normal text-[#777]">위 자격요건을 공부 순서로 — 단계마다 목표 · 해 볼 과제 · 자료</span>
@@ -299,10 +398,10 @@ export function RoleStudyPath({ r }: { r: RoleReading }) {
                 {st.time && <span className="text-[13px] text-[#777]">{st.time}</span>}
               </div>
               <p className="mt-1 text-[15px] leading-[24px] text-[#3a3a3a]">
-                <b className="font-semibold text-[#272727]">목표</b> · {st.goal}
+                <b className="font-semibold text-[#272727]">목표</b> · <RichText text={st.goal} sources={r.sources} />
               </p>
               <div className="mt-2 rounded-lg bg-[#f5f8ff] px-3.5 py-2.5 text-[14.5px] leading-[23px] text-[#3a3a3a]">
-                <b className="font-semibold text-[#3657c8]">해 볼 과제</b> · {st.task}
+                <b className="font-semibold text-[#3657c8]">해 볼 과제</b> · <RichText text={st.task} sources={r.sources} />
               </div>
               {items.length > 0 && (
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -336,7 +435,7 @@ function PayChart({ rows, company, sources }: { rows: RolePay['rows']; company: 
   const max = Math.max(...rows.map((x) => x.amount || 0))
   const hasPeer = rows.some((x) => x.peer)
   return (
-    <div className="rounded-lg border border-[#e4e4e4] px-4 pt-4 pb-2">
+    <div className="rounded-lg border border-[#e4e4e4] px-4 pt-4 pb-2 break-keep [overflow-wrap:anywhere]">
       {hasPeer && (
         <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[#555]">
           <span className="inline-flex items-center gap-1.5">
@@ -419,7 +518,9 @@ export function RolePayBenefits({ r }: { r: RoleReading }) {
             {benefits.items.map((b, i) => (
               <li key={i} className="flex gap-2 text-[14.5px] leading-[22px]">
                 <span className="shrink-0 font-semibold text-[#272727]">{b.name}</span>
-                <span className="text-[#555]">{b.detail}</span>
+                <span className="text-[#555]">
+                  <RichText text={b.detail} sources={sources} />
+                </span>
               </li>
             ))}
           </ul>
@@ -474,10 +575,16 @@ export function RoleAside({ r }: { r: RoleReading }) {
   const [allSrc, setAllSrc] = useState(false)
   const shown = allSrc ? r.sources : r.sources.slice(0, 5)
   return (
-    <div className="rounded-[22px] border border-[#e2e8ec] bg-white px-6 py-6">
+    <div className="rounded-[22px] border border-[#e2e8ec] bg-white px-6 py-6 break-keep [overflow-wrap:anywhere]">
       <div className="text-[17px] font-bold text-[#272727]">이 자리 더 알아보기</div>
       <div className="mt-0.5 text-[13px] text-[#777]">
         {r.company} · {r.role}
+        {r.team && (
+          <>
+            {' · '}
+            <RichText text={r.team} sources={r.sources} />
+          </>
+        )}
       </div>
 
       {r.fit && (
@@ -494,7 +601,9 @@ export function RoleAside({ r }: { r: RoleReading }) {
           <ul className="space-y-2">
             {r.interview.map((q, i) => (
               <li key={i} className="rounded-lg bg-[#f7f9fa] px-3 py-2 text-[14px] leading-[21px]">
-                <div className="font-medium text-[#272727]">{q.q}</div>
+                <div className="font-medium text-[#272727]">
+                  <RichText text={q.q} sources={r.sources} />
+                </div>
                 <div className="mt-0.5 text-[12.5px] text-[#777]">
                   <RichText text={q.a} sources={r.sources} />
                 </div>
@@ -512,7 +621,7 @@ export function RoleAside({ r }: { r: RoleReading }) {
               <span className="tabular-nums text-[#999]">{s.n}</span>
               <span className="min-w-0">
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[#272727] hover:underline">
-                  {s.title}
+                  {plainRole(s.title) || s.title}
                 </a>
                 <span className="block text-[11.5px] text-[#999]">
                   {SRC_KIND[s.kind]}
@@ -528,7 +637,11 @@ export function RoleAside({ r }: { r: RoleReading }) {
             {allSrc ? '출처 줄이기' : `출처 ${r.sources.length}개 모두 보기`}
           </button>
         )}
-        {r.caveat && <p className="mt-3 text-[12px] leading-[18px] text-[#999]">{r.caveat}</p>}
+        {r.caveat && (
+          <p className="mt-3 text-[12px] leading-[18px] text-[#777]">
+            <RichText text={r.caveat} sources={r.sources} />
+          </p>
+        )}
       </div>
     </div>
   )

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  estimateBuildMin,
   estimateImageSec,
   estimateLlm,
   priceOf,
@@ -10,6 +9,7 @@ import {
   type Part,
   type VideoScore,
 } from '../utils/hardware'
+import { aiTiers, devTiers, DEV_TIERS, VIDEO_TIERS, videoTiers } from '../utils/tiers'
 import { onLinkClick } from '../../../utils/navigation'
 import { FieldNotes } from './HardwareNotes'
 import { paths } from '../../../utils/urls'
@@ -93,16 +93,6 @@ export function TierCard({ mine, title, why, badge = '지금 고른 급', childr
 
 // ── AI ─────────────────────────────────────────────────────────────
 
-/** 그래픽 메모리 급 — 로컬 AI 에서 '무엇을 올릴 수 있나'는 속도보다 이 값이 먼저 정한다 */
-const VRAM_TIERS: { min: number; label: string; why: string }[] = [
-  { min: 24, label: '24GB 이상', why: '큰 모델을 통째로 — 외부로 못 내보내는 문서를 다루는 사내 챗봇·연구용' },
-  { min: 16, label: '16GB', why: '로컬 AI 를 제대로 시작하는 기본값 — 코딩 도우미에 여유, 이미지·작은 모델 미세조정까지' },
-  { min: 12, label: '12GB', why: '코딩 도우미 크기(14B)를 통째로 올리는 최소선 — 게임이 주고 AI 는 곁들이는 사람' },
-  { min: 0, label: '8GB 이하', why: '게임이 먼저, AI 는 맛보기 — 작은 모델(8B)·이미지 생성까지' },
-]
-
-const tierOfVram = (v: number) => VRAM_TIERS.find((t) => v >= t.min)!
-
 export function AiUses({ data, gpu, ram }: { data: HwData; gpu: Part; ram?: Part }) {
   const b = data.bench
   const ramBw = ram ? Number(ram.specs.dual_bandwidth_gbs) || null : null
@@ -118,21 +108,14 @@ export function AiUses({ data, gpu, ram }: { data: HwData; gpu: Part; ram?: Part
   const big = e32?.fits ? e32 : e27?.fits ? e27 : null
   const bigModel = e32?.fits ? m('32b') : m('27b')
 
-  // 급별 카드 — 오늘 가격이 있는 현행 카드만
-  const cards = data.parts
-    .filter((p) => p.category === 'gpu' && p.status === 'current')
-    .map((p) => ({ p, price: priceOf(p, data.prices), vram: Number(p.specs.vram_gb) }))
-    .filter((x): x is { p: Part; price: number; vram: number } => x.price != null)
-  const myTier = tierOfVram(vram)
-  const tiers = [...VRAM_TIERS].reverse().map((t, i, all) => {
-    const upper = all[i + 1]?.min ?? Infinity
-    const xs = cards.filter((c) => c.vram >= t.min && c.vram < upper).sort((a, c) => a.price - c.price)
+  const { my: myTier, next: nextRaw, tiers: byTier } = aiTiers(data, gpu)
+  const tiers = byTier.map(({ t, xs }) => {
     // 급 안에서 VRAM 이 가장 큰 카드 기준(8GB 이하 급에 6GB 카드가 섞여 있다)
     const top = Math.max(t.min, ...xs.map((x) => x.vram))
     const fitMax = [...b.llm.models].reverse().find((x) => x.size_gb <= top - b.llm.overhead_gb)
     return { t, xs, fitMax, top }
   })
-  const nextTier = tiers.find((x) => x.t.min > myTier.min && x.xs.length)
+  const nextTier = tiers.find((x) => x.t === nextRaw?.t)
   const myPrice = priceOf(gpu, data.prices)
 
   return (
@@ -250,27 +233,12 @@ export function AiUses({ data, gpu, ram }: { data: HwData; gpu: Part; ram?: Part
 
 const BUILDS_PER_DAY = 10
 
-/** 개발 용도별 CPU 급 — 멀티 지수(9950X = 100) 문턱. X3D 는 게임 겸용으로 따로 본다 */
-const DEV_TIERS: { key: string; label: string; why: string; pick: (p: Part) => boolean }[] = [
-  { key: 'big', label: '대형 빌드 · 컴파일이 일인 사람', why: 'C++·게임 엔진·안드로이드 풀 빌드, 로컬에서 여러 서비스를 한꺼번에 — 기다리는 시간이 곧 돈이다', pick: (p) => (p.perf.multi ?? 0) >= 70 && !/X3D/.test(p.name) },
-  { key: 'mid', label: '일반 백엔드 · 풀스택', why: 'IDE 두어 개 + 도커 몇 개. 풀 빌드는 가끔이고 대부분 증분 빌드다', pick: (p) => (p.perf.multi ?? 0) >= 40 && (p.perf.multi ?? 0) < 70 && !/X3D/.test(p.name) },
-  { key: 'game', label: '게임도 같이 하는 개발자', why: 'X3D — 게임 지수가 가장 높고 빌드는 중간. 하나로 둘 다 할 때', pick: (p) => /X3D/.test(p.name) },
-  { key: 'light', label: '웹 · 가벼운 개발 · 공부', why: '프론트엔드·스크립트·강의 실습. 풀 빌드가 드물어 6코어로 충분하다', pick: (p) => (p.perf.multi ?? 0) < 40 && !/X3D/.test(p.name) },
-]
-
 export function DevUses({ data, cpu, ram }: { data: HwData; cpu: Part; ram?: Part }) {
   const b = data.bench
-  const mins = estimateBuildMin(b, cpu)
+  const { mins, cpus, step, my: myTier } = devTiers(data, cpu)
   const gb = ram ? Number(ram.specs.capacity_gb) * 2 : null
-  const cpus = data.parts
-    .filter((p) => p.category === 'cpu' && p.status === 'current')
-    .map((p) => ({ p, price: priceOf(p, data.prices), min: estimateBuildMin(b, p) }))
-    .filter((x): x is { p: Part; price: number; min: number } => x.price != null)
   const fastest = [...cpus].sort((a, c) => a.min - c.min)[0]
   const myPrice = priceOf(cpu, data.prices)
-  // 한 단계 위 — 빌드가 20% 넘게 줄어드는 CPU 중 가장 싼 것
-  const step = cpus.filter((x) => x.min <= mins * 0.8).sort((a, c) => a.price - c.price)[0]
-  const myTier = DEV_TIERS.find((t) => t.pick(cpu))
   const wait = (m: number) => m * BUILDS_PER_DAY
 
   return (
@@ -375,12 +343,6 @@ export function DevUses({ data, cpu, ram }: { data: HwData; cpu: Part; ram?: Par
 // 그래픽카드가 못 풀면 CPU 가 풀고, 그러면 빠른 카드도 4K 타임라인이 끊긴다.
 // 효과 점수 문턱(55·100)은 우리가 정한 구분이다.
 
-const VIDEO_TIERS: { key: string; label: string; why: string; min: number }[] = [
-  { key: 'pro', label: '편집이 본업 · 외주', why: '4K 멀티캠, 노이즈 제거·색보정 노드를 여러 겹 — 효과를 쌓아도 재생이 안 멈춘다', min: 100 },
-  { key: 'mid', label: '4K 유튜브 · 브이로그', why: '컷 편집 + 가벼운 색보정·자막. 무거운 효과는 렌더 캐시를 걸고 본다', min: 55 },
-  { key: 'entry', label: 'FHD 편집 · 컷 위주', why: '자르고 붙이고 자막. 4K 는 프록시(가벼운 사본)를 만들어 편집한다', min: 0 },
-]
-
 export function VideoSim({ data, gpu, cpu, ram }: { data: HwData; gpu: Part; cpu?: Part; ram?: Part }) {
   const [how, setHow] = useState(false)
   const vb = data.bench.video
@@ -394,14 +356,8 @@ export function VideoSim({ data, gpu, cpu, ram }: { data: HwData; gpu: Part; cpu
   const decV: Verdict = dec.has('h264') && dec.has('hevc') ? 'good' : dec.size ? 'ok' : 'bad'
   const pct = s ? Math.round((s.effects / vb.effects_top) * 100) : null
   const effV: Verdict = s == null ? 'ok' : s.effects >= 100 ? 'good' : s.effects >= 55 ? 'ok' : 'bad'
-  const cards = data.parts
-    .filter((p) => p.category === 'gpu' && p.status === 'current' && vb.gpu[p.id])
-    .map((p) => ({ p, price: priceOf(p, data.prices), v: vb.gpu[p.id] }))
-    .filter((x): x is { p: Part; price: number; v: VideoScore } => x.price != null)
-  const myTier = s ? VIDEO_TIERS.find((t) => s.effects >= t.min) : undefined
+  const { cards, step, my: myTier } = videoTiers(data, gpu)!
   const myPrice = priceOf(gpu, data.prices)
-  // 한 단계 위 — 효과 점수가 25% 넘게 오르는 카드 중 가장 싼 것
-  const step = s ? cards.filter((x) => x.v.effects >= s.effects * 1.25).sort((a, c) => a.price - c.price)[0] : undefined
 
   const chip = 'inline-flex items-center h-[30px] rounded-[15px] bg-[#f1f4f8] px-3 text-sm text-[#272727]'
   const card = 'rounded-[24px] border border-[#e2e8ec] bg-white px-[27px] pt-[24px] pb-[24px]'

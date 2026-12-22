@@ -1,3 +1,4 @@
+import { useRoleKeys } from './useRoleReading'
 import { createContext, useContext, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import type { Job } from '../../../types'
 import { navigate, useRoute, useSetQuery } from '../../../utils/navigation'
@@ -38,6 +39,7 @@ export function useJobBoard(opts: JobBoardOptions = {}) {
   const [filter, setFilter] = useState(() => ({
     ...emptyFilter(),
     query: new URLSearchParams(window.location.search).get('q') ?? '',
+    reading: new URLSearchParams(window.location.search).get('reading') === '1',
   }))
   // 검색 API 가 있으면 의미 검색을 기본으로 쓴다. 키워드 필터는 사전에 있는 단어가
   // 정확히 나와야만 잡아서, 문장으로 물으면 대개 0건이 된다 — 그게 기본값일 이유가 없다.
@@ -48,6 +50,10 @@ export function useJobBoard(opts: JobBoardOptions = {}) {
     if (!isJobList) return
     setQueryParam('q', filter.query || null)
   }, [filter.query, isJobList, setQueryParam])
+  useEffect(() => {
+    if (!isJobList) return
+    setQueryParam('reading', filter.reading ? '1' : null)
+  }, [filter.reading, isJobList, setQueryParam])
 
   // 선택된 공고는 상태가 아니라 주소에서 나온다 — 뒤로가기·새로고침·링크 공유가
   // 전부 같은 경로 하나로 해결된다.
@@ -91,13 +97,16 @@ export function useJobBoard(opts: JobBoardOptions = {}) {
   const remote = useJobPage(view, semanticOn, apiPage, apiMode, fitOn)
 
   const rankOf = opts.rankOf
+  // 파일 모드의 '직무 풀이만' — 풀이 키가 도착하면 목록·칩 건수를 다시 센다
+  const roleKeys = useRoleKeys()
   const localFiltered = useMemo(() => {
     if (apiMode) return []
     const list = applyFilter(jobs, view)
     if (!fitOn || !rankOf) return list
     const r = (j: Job) => rankOf(jobKey(j)) ?? Number.MAX_SAFE_INTEGER
     return [...list].sort((a, b) => r(a) - r(b))
-  }, [apiMode, jobs, view, fitOn, rankOf])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- roleKeys 는 filter.ts 가 모듈 값으로 읽는다(도착 신호로만 쓴다)
+  }, [apiMode, jobs, view, fitOn, rankOf, roleKeys])
 
   // 의미 검색이 돌 때는 API 가 매긴 관련도 순서가 결과의 핵심이라 그대로 따른다.
   // API 는 url 만 돌려주므로 여기서 실제 Job 으로 되돌린다.
@@ -111,7 +120,8 @@ export function useJobBoard(opts: JobBoardOptions = {}) {
   }, [apiMode, remote.items, hits, localFiltered, jobs, view])
   // 칩 건수는 필터를 타야 한다. 예전에는 jobs 전체로 셌더니, 목록은 '모집중만'
   // 3천 건인데 사이드바는 마감까지 합친 1만 건을 말하고 있었다.
-  const localFacets = useMemo(() => (apiMode ? EMPTY_FACETS : computeFacets(jobs, view)), [apiMode, jobs, view])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- roleKeys: 위와 같은 이유
+  const localFacets = useMemo(() => (apiMode ? EMPTY_FACETS : computeFacets(jobs, view)), [apiMode, jobs, view, roleKeys])
 
   return {
     api,

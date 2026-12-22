@@ -25,13 +25,15 @@ export interface FilterState {
   // 열어 뒀을 뿐, 열려 있다는 근거는 없다. 기본은 'show'(기존 동작 유지).
   // 'hide' 를 고르면 근거 있는 공고만 남는다.
   unverified: 'show' | 'hide'
+  // 직무 풀이(engine/roles)가 있는 공고만. 주소에는 ?reading=1 로 남는다.
+  reading: boolean
 }
 
 export function emptyFilter(): FilterState {
   return {
     sites: new Set(), careers: new Set(), stacks: new Set(), roles: new Set(),
     regions: new Set(), districts: new Set(), sizes: new Set(),
-    query: '', closed: 'hide', unverified: 'show',
+    query: '', closed: 'hide', unverified: 'show', reading: false,
   }
 }
 
@@ -72,8 +74,18 @@ function rolesOf(j: Job): string[] {
   return r
 }
 
+// 풀이가 있는 공고 키(site-pid) — 파일 모드에서 쓴다(API 모드는 서버가 j.reading 을 실어 준다).
+// useRoleKeys 가 roles/index.json 을 받으면 채운다. 받기 전(null)에는 '풀이만' 칩을 숨긴다.
+let roleKeySet: Set<string> | null = null
+export function setRoleKeySet(keys: Set<string> | null) {
+  roleKeySet = keys
+}
+export function hasReading(j: Job): boolean {
+  return j.reading != null || !!roleKeySet?.has(`${j.site}-${j.pid}`)
+}
+
 /** 고를 수 있는 필터 축. 칩 건수를 "자기 축만 빼고" 세기 위해 축별로 분리해 둔다. */
-export type FacetKey = 'sites' | 'regions' | 'districts' | 'sizes' | 'careers' | 'roles' | 'stacks'
+export type FacetKey = 'sites' | 'regions' | 'districts' | 'sizes' | 'careers' | 'roles' | 'stacks' | 'reading'
 
 const DIMENSIONS: Record<FacetKey, (j: Job, f: FilterState) => boolean> = {
   sites: (j, f) => !f.sites.size || f.sites.has(j.site),
@@ -94,6 +106,7 @@ const DIMENSIONS: Record<FacetKey, (j: Job, f: FilterState) => boolean> = {
     }
     return true
   },
+  reading: (j, f) => !f.reading || hasReading(j),
 }
 
 const FACET_KEYS = Object.keys(DIMENSIONS) as FacetKey[]
@@ -149,6 +162,11 @@ export interface Facets {
   sizes: { name: CompanySize; count: number }[]
   roles: { name: string; count: number }[]
   stacks: { name: string; count: number }[]
+  /**
+   * '직무 풀이만'을 켜면 나올 건수(다른 조건은 다 건 채).
+   * undefined = 풀이 목록을 모름(칩을 숨긴다) · null = 쓸 수는 있는데 숫자를 미리 셀 수 없음(의미 검색 중 — 숫자 없이 보인다).
+   */
+  readingCount?: number | null
 }
 
 /**
@@ -208,6 +226,7 @@ export function computeFacets(jobs: Job[], f: FilterState): Facets {
     })),
     roles: roleCounts(except('roles')),
     stacks: stackCounts(except('stacks')),
+    readingCount: roleKeySet ? except('reading').filter(hasReading).length : undefined,
   }
 }
 

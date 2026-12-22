@@ -20,6 +20,7 @@ interface FacetsWire {
   sizes: Facets['sizes']
   roles: Facets['roles']
   stacks: Facets['stacks']
+  readingCount?: number | null
 }
 
 interface JobsResponse {
@@ -80,6 +81,7 @@ export function toParams(f: FilterState, semantic: boolean, page: number): URLSe
   if (semantic && f.query.trim()) p.set('semantic', '1')
   p.set('closed', f.closed)
   p.set('unverified', f.unverified)
+  if (f.reading) p.set('reading', 'only')
   p.set('page', String(page + 1))
   p.set('limit', String(API_PAGE_SIZE))
   return p

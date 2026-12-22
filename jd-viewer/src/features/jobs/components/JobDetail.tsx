@@ -1,5 +1,7 @@
+import { useStars } from '../hooks/useStars'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ApplyButton } from '../../account/components/ApplyButton'
+import { GapPill } from '../../resume-review/gap/GapPill'
 import type { Job } from '../../../types'
 import { classifyRoles } from '../../../utils/classify'
 import { daysUntil, postedOf } from '../utils/recruit'
@@ -13,7 +15,7 @@ import {
   type StudyFrom,
 } from '../hooks/useGuide'
 import { goBack, onLinkClick } from '../../../utils/navigation'
-import { paths } from '../../../utils/urls'
+import { jobKey, paths } from '../../../utils/urls'
 import { CompanyMark } from '../../../components/ui'
 import { SiteFooter } from '../../../components/SiteFooter'
 import { plainCompany } from '../../../utils/companyName'
@@ -23,10 +25,10 @@ import { careerOf, ddayLabel } from '../../home/utils'
 import { JobGuide } from './JobGuide'
 import { HiringProcess } from './HiringProcess'
 import { parseJdText, type JdBlock } from '../utils/jdText'
-import { factsAsReading, useCompanyFacts, useRoleReading } from '../hooks/useRoleReading'
-import { matchRoleLine } from '../utils/roleText'
+import { factsAsReading, useCompanyFacts, useRoleReading, type RoleLine, type RoleSection } from '../hooks/useRoleReading'
+import { matchRoleLines } from '../utils/roleText'
 import { MarketWage } from './MarketWage'
-import { RoleAside, RoleLineNote, RoleLocation, RolePayBenefits, RoleStudyPath, RoleSummary } from './RoleReading'
+import { ReadingBoundary, RoleAside, RoleLineNote, RoleLocation, RolePayBenefits, RoleStudyPath, RoleSummary, RoleUnplacedFold } from './RoleReading'
 
 interface Props {
   job: Job
@@ -62,6 +64,7 @@ export function JobDetail({ job, onOpenUrl }: Props) {
   // 남는다. App 이 key={job.url} 로 이 컴포넌트를 통째로 다시 마운트해서 그걸 막는다 —
   // 상태 하나하나를 useEffect 로 되돌리는 것보다 지워야 할 것을 빠뜨릴 일이 없다.
   const roles = classifyRoles(job.title, job.tech_stack, job.qualifications || '')
+  const bodyOnly = bodyOnlyOf(job)
   const { items: similarItems } = useSimilarJobs(onOpenUrl ? job.url : null)
   const eng = useEngagement()
   // 유사도가 바닥을 잡고, 사람들이 실제로 그다음에 본 것이 순위를 조금 올린다.
@@ -100,12 +103,40 @@ export function JobDetail({ job, onOpenUrl }: Props) {
       return next
     })
   const toggleAll = () => setOpenLines(allOpen || !reading ? new Set() : new Set(reading.lines.map((l) => l.quote)))
-  const noteFor = reading
-    ? (text: string) => {
-        const line = matchRoleLine(reading.lines, text)
-        return line ? <RoleLineNote line={line} sources={reading.sources} resources={reading.resources} open={openLines.has(line.quote)} onToggle={() => toggleLine(line.quote)} /> : null
-      }
-    : undefined
+  // 공고 줄 ↔ 풀이 줄 맞추기는 화면 하나에 한 번 — 공고 줄 하나가 풀이 여럿을 받을 수 있고(사이트가 '항목 - 하위 항목'
+  // 을 한 줄로 합친 경우), 풀이 하나는 한 번만 놓인다. 못 붙인 풀이는 버리지 않고 그 절 끝에 접어 둔다(R4 #4).
+  const placement = useMemo(() => {
+    if (!reading) return null
+    const used = new Set<RoleLine>()
+    const byRow = new Map<string, RoleLine[]>()
+    for (const [field, text] of FIELDS.map(([f, k]) => [f, job[k]] as const))
+      groupBlocks(parseJdText((text || '').trim())).forEach((g, gi) => {
+        if (g.kind === 'list') g.rows.forEach((r, ri) => byRow.set(`${field}:${gi}:${ri}`, matchRoleLines(reading.lines, r.text, used)))
+      })
+    const unplaced: Record<RoleSection, RoleLine[]> = { task: [], qualification: [], preference: [] }
+    for (const l of reading.lines) if (!used.has(l)) unplaced[l.section in unplaced ? l.section : 'preference'].push(l)
+    return { byRow, unplaced }
+  }, [reading, job])
+  const noteFor =
+    reading && placement
+      ? (field: RoleSection) => (key: string) =>
+          (placement.byRow.get(`${field}:${key}`) ?? []).map((line, i) => (
+            <RoleLineNote key={i} line={line} sources={reading.sources} resources={reading.resources} open={openLines.has(line.quote)} onToggle={() => toggleLine(line.quote)} />
+          ))
+      : undefined
+  const foldFor = (field: RoleSection) =>
+    reading && placement ? (
+      <ReadingBoundary>
+        <RoleUnplacedFold
+          lines={placement.unplaced[field]}
+          sources={reading.sources}
+          resources={reading.resources}
+          isOpen={(l) => openLines.has(l.quote)}
+          onToggle={(l) => toggleLine(l.quote)}
+          forceOpen={allOpen}
+        />
+      </ReadingBoundary>
+    ) : null
 
   // 좁은 화면에서는 두 단이 안 들어간다. 가이드를 본문 아래로 흘리면 스크롤 두 화면
   // 아래로 밀려나 아무도 안 보므로, 탭으로 갈아끼운다.
@@ -125,6 +156,7 @@ export function JobDetail({ job, onOpenUrl }: Props) {
     ['근무지', job.location || '원문 확인', 'place'],
     ['마감', job.deadline_date ? `~${mdDay(job.deadline_date)} · ${ddayText}` : ddayText, 'deadline'],
   ]
+  const mapPath = paths.jobMap() + '?job=' + encodeURIComponent(jobKey(job))
   const co = useCompanyOf(job.company)
   const others = useOtherJobs(job)
   const tags = [
@@ -138,7 +170,8 @@ export function JobDetail({ job, onOpenUrl }: Props) {
     <div data-scroll className="flex-1 min-h-0 overflow-auto bg-white">
       <div className="jd-container pt-[45px] pb-[90px] lg:flex lg:items-start lg:gap-6">
         {/* 좁은 화면 전용 단 전환 */}
-        <div className="lg:hidden mb-3 inline-flex rounded-md border border-(--color-border) overflow-hidden bg-(--color-panel)">
+        {/* 읽다가도 맞는 사람·면접·출처로 갈 수 있게 탭 줄이 스크롤을 따라온다(R4 #14) */}
+        <div className="lg:hidden sticky top-2 z-10 mb-3 inline-flex rounded-md border border-(--color-border) overflow-hidden bg-(--color-panel) shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
           <PaneBtn active={pane === 'jd'} onClick={() => setPane('jd')}>
             공고
           </PaneBtn>
@@ -146,7 +179,7 @@ export function JobDetail({ job, onOpenUrl }: Props) {
             취업 가이드
           </PaneBtn>
         </div>
-        <article className={'w-full lg:flex-1 min-w-0 rounded-[30px] border border-[#e2e8ec] bg-white ' + (pane === 'jd' ? '' : 'hidden lg:block')}>
+        <article className={'w-full lg:flex-1 min-w-0 rounded-[30px] border border-[#e2e8ec] bg-white break-keep [overflow-wrap:anywhere] ' + (pane === 'jd' ? '' : 'hidden lg:block')}>
           {/* 머리 */}
           <div className="px-6 sm:px-10 pt-9 pb-[30px] border-b border-[#e2e8ec]">
             <div className="flex flex-wrap items-center gap-x-[10px] gap-y-2">
@@ -173,6 +206,7 @@ export function JobDetail({ job, onOpenUrl }: Props) {
               <StarToggle id={`${job.site}-${job.pid}`} />
               <ShareButton />
               <ApplyButton kind="job" refId={`${job.site}-${job.pid}`} title={job.title} company={job.company} url={job.url || null} />
+              <GapPill jobKey={`${job.site}-${job.pid}`} />
               <span className="text-base font-medium text-[#272727] tabular-nums">{ddayText}</span>
               {job.url && (
                 <a
@@ -199,6 +233,9 @@ export function JobDetail({ job, onOpenUrl }: Props) {
                   <div className="flex items-center gap-1.5 text-[13px] text-[#777]">
                     <FactIcon kind={icon} />
                     {k}
+                    {icon === 'place' && job.status === 'active' && job.status_source !== 'unknown' && (
+                      <a className="text-(--color-navy) underline" href={mapPath} onClick={onLinkClick(mapPath)}>채용지도</a>
+                    )}
                   </div>
                   <div className="mt-1.5 text-base font-medium text-[#272727] truncate" title={v}>
                     {v}
@@ -217,7 +254,11 @@ export function JobDetail({ job, onOpenUrl }: Props) {
             )}
 
             <div className="mt-[49px] space-y-[49px] text-base text-[#272727]">
-              {reading && <RoleSummary r={reading} allOpen={allOpen} onToggleAll={toggleAll} />}
+              {reading && (
+                <ReadingBoundary>
+                  <RoleSummary r={reading} allOpen={allOpen} onToggleAll={toggleAll} />
+                </ReadingBoundary>
+              )}
               {job.tech_stack && job.tech_stack.length > 0 && (
                 <Section title="기술 스택">
                   <div className="flex flex-wrap gap-2">
@@ -230,17 +271,38 @@ export function JobDetail({ job, onOpenUrl }: Props) {
                 </Section>
               )}
 
-              <Section title="주요 업무" marks={marksBySection.task.length}>
-                <FieldOrPlaceholder text={job.main_tasks} url={job.url} noteFor={noteFor} marks={marksBySection.task} activeQuote={activeQuote} onQuote={jumpToGuide} />
-              </Section>
+              {bodyOnly ? (
+                <Section title="공고 본문">
+                  {bodyOnly.ocr && (
+                    <p className="mb-3 text-sm text-[#666]">
+                      그림으로 올라온 공고를 글자로 읽은 내용이라 오탈자가 있을 수 있어요.{' '}
+                      {job.url && (
+                        <a href={job.url} target="_blank" rel="noopener noreferrer" className="text-(--color-accent)">
+                          <span className="ix-link">원본 공고에서 확인하기</span> <span className="ix-arrow">↗</span>
+                        </a>
+                      )}
+                    </p>
+                  )}
+                  <JdBody text={bodyOnly.text} />
+                </Section>
+              ) : (
+                <>
+                  <Section title="주요 업무" marks={marksBySection.task.length}>
+                    <FieldOrPlaceholder text={job.main_tasks} url={job.url} noteFor={noteFor?.('task')} marks={marksBySection.task} activeQuote={activeQuote} onQuote={jumpToGuide} />
+                    {foldFor('task')}
+                  </Section>
 
-              <Section title="자격 요건" marks={marksBySection.qualification.length}>
-                <FieldOrPlaceholder text={job.qualifications} url={job.url} noteFor={noteFor} marks={marksBySection.qualification} activeQuote={activeQuote} onQuote={jumpToGuide} />
-              </Section>
+                  <Section title="자격 요건" marks={marksBySection.qualification.length}>
+                    <FieldOrPlaceholder text={job.qualifications} url={job.url} noteFor={noteFor?.('qualification')} marks={marksBySection.qualification} activeQuote={activeQuote} onQuote={jumpToGuide} />
+                    {foldFor('qualification')}
+                  </Section>
 
-              <Section title="우대 사항" marks={marksBySection.preference.length}>
-                <FieldOrPlaceholder text={job.preferences} url={job.url} noteFor={noteFor} marks={marksBySection.preference} activeQuote={activeQuote} onQuote={jumpToGuide} />
-              </Section>
+                  <Section title="우대 사항" marks={marksBySection.preference.length}>
+                    <FieldOrPlaceholder text={job.preferences} url={job.url} noteFor={noteFor?.('preference')} marks={marksBySection.preference} activeQuote={activeQuote} onQuote={jumpToGuide} />
+                    {foldFor('preference')}
+                  </Section>
+                </>
+              )}
 
               {(job.hiring_process?.length || job.hiring_tests?.length) ? (
                 <Section title="채용 전형">
@@ -248,7 +310,11 @@ export function JobDetail({ job, onOpenUrl }: Props) {
                 </Section>
               ) : null}
 
-              {reading && <RoleStudyPath r={reading} />}
+              {reading && (
+                <ReadingBoundary>
+                  <RoleStudyPath r={reading} />
+                </ReadingBoundary>
+              )}
 
               {job.benefits && (
                 <Section title="복지 / 혜택">
@@ -256,12 +322,20 @@ export function JobDetail({ job, onOpenUrl }: Props) {
                 </Section>
               )}
 
-              {reading && <RolePayBenefits r={reading} />}
+              {reading && (
+                <ReadingBoundary>
+                  <RolePayBenefits r={reading} />
+                </ReadingBoundary>
+              )}
               {!reading && factsR && <RolePayBenefits r={factsR} />}
 
               <MarketWage title={job.title || ''} employees={coFacts?.employees} />
 
-              {reading && <RoleLocation r={reading} />}
+              {reading && (
+                <ReadingBoundary>
+                  <RoleLocation r={reading} />
+                </ReadingBoundary>
+              )}
               {!reading && factsR && <RoleLocation r={factsR} />}
 
               {co && <CompanyInfo co={co} location={job.location} />}
@@ -270,8 +344,12 @@ export function JobDetail({ job, onOpenUrl }: Props) {
         </article>
 
         {/* 오른쪽 칸 — 비슷한 공고 · 이 회사의 다른 공고 · 취업 브리핑 */}
-        <aside className={'w-full lg:w-[352px] lg:shrink-0 mt-6 lg:mt-0 flex flex-col gap-[30px] ' + (pane === 'guide' ? 'block' : 'hidden lg:flex')}>
-          {reading && <RoleAside r={reading} />}
+        <aside className={'w-full lg:w-[352px] lg:shrink-0 mt-6 lg:mt-0 flex flex-col gap-[30px] break-keep [overflow-wrap:anywhere] ' + (pane === 'guide' ? 'block' : 'hidden lg:flex') + (reading ? ' lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100dvh-32px)] lg:overflow-y-auto lg:overscroll-contain' : '')}>
+          {reading && (
+            <ReadingBoundary>
+              <RoleAside r={reading} />
+            </ReadingBoundary>
+          )}
           {similar.length > 0 && onOpenUrl && (
             <SideList title="비슷한 공고">
               {similar.slice(0, 5).map((s) => (
@@ -359,6 +437,17 @@ function Section({
   )
 }
 
+const OCR_MARK = '[이미지 OCR]'
+
+// 주요업무·자격요건·우대사항이 다 비었는데 본문은 있는 공고(그림 공고를 OCR 로 읽었거나 머리말 없는 줄글) —
+// 세 칸에 '비어 있어요'를 세 번 띄우면 받아 온 본문이 화면에 안 나온다. 그때는 본문을 한 절로 보여 준다.
+function bodyOnlyOf(job: Job): { text: string; ocr: boolean } | null {
+  const empty = [job.main_tasks, job.qualifications, job.preferences].every((t) => (t || '').trim().length < 10)
+  const full = (job.full_jd || '').trim()
+  if (!empty || full.length < 30) return null
+  return { text: full.replace(OCR_MARK, '').trim(), ocr: full.includes(OCR_MARK) }
+}
+
 function FieldOrPlaceholder({
   text,
   url,
@@ -372,7 +461,7 @@ function FieldOrPlaceholder({
   marks?: HighlightMark[]
   activeQuote?: string | null
   onQuote?: (q: string | null) => void
-  noteFor?: (text: string) => React.ReactNode
+  noteFor?: (rowKey: string) => React.ReactNode
 }) {
   const trimmed = (text || '').trim()
   if (trimmed.length < 10) {
@@ -400,6 +489,12 @@ function FieldOrPlaceholder({
 // 무게로 섞여 글자벽이 된다. parseJdText 가 가른 덩어리를 번호 붙은 줄(구분선으로
 // 나뉜) · 소제목 · 하위 항목 · ※ 안내로 각자 그린다. 번호는 소제목마다 01 부터.
 type Row = { no: number; text: string; subs: string[] }
+/** 풀이를 붙이는 세 절 — 공고 필드와 풀이 section 의 짝. */
+const FIELDS: [RoleSection, 'main_tasks' | 'qualifications' | 'preferences'][] = [
+  ['task', 'main_tasks'],
+  ['qualification', 'qualifications'],
+  ['preference', 'preferences'],
+]
 type Group =
   | { kind: 'list'; rows: Row[] }
   | { kind: 'heading' | 'note' | 'para'; text: string }
@@ -436,7 +531,8 @@ function JdBody({
   marks?: HighlightMark[]
   activeQuote?: string | null
   onQuote?: (q: string | null) => void
-  noteFor?: (text: string) => React.ReactNode
+  /** 줄 자리(`덩어리:줄`) → 그 줄 밑에 붙일 풀이. 자리로 찾아야 같은 글의 줄이 두 번 나와도 풀이가 한 번만 놓인다. */
+  noteFor?: (rowKey: string) => React.ReactNode
 }) {
   const groups = useMemo(() => groupBlocks(parseJdText(text)), [text])
   // 하이라이트는 덩어리마다 다시 찾는다. 인용이 줄을 넘나들면 못 찾는데, 그때는
@@ -487,7 +583,7 @@ function JdBody({
                 </span>
                 <div className="min-w-0">
                   <div>{t(r.text)}</div>
-                  {noteFor?.(r.text)}
+                  {noteFor?.(`${gi}:${ri}`)}
                   {r.subs.length > 0 && (
                     <ul className="mt-1.5 space-y-1 text-[13px] text-(--color-muted)">
                       {r.subs.map((sub, si) => (
@@ -634,7 +730,7 @@ function useOtherJobs(job: Job): HomeCompany['titles'] {
   useEffect(() => {
     const ctl = new AbortController()
     const key = plainCompany(job.company)
-    fetchHome({ size: '', industry: '', sort: 'popular', limit: 300 }, { signal: ctl.signal })
+    fetchHome({ size: '', industry: '', sort: 'popular', limit: 200 }, { signal: ctl.signal })
       .then((d) => {
         const c = d.companies.find((x) => x.name === job.company || plainCompany(x.name) === key)
         setList((c?.titles ?? []).filter((t) => !(t.site === job.site && t.pid === job.pid)))
@@ -676,37 +772,19 @@ function FactIcon({ kind }: { kind: 'career' | 'type' | 'place' | 'deadline' }) 
   )
 }
 
-const STAR_KEY = 'jd-stars'
-
-/** 관심 공고 별 — 잡 리스트의 별과 같은 저장소(이 브라우저에만 남는다). */
 function StarToggle({ id }: { id: string }) {
-  const read = (): string[] => {
-    try {
-      return JSON.parse(localStorage.getItem(STAR_KEY) || '[]') as string[]
-    } catch {
-      return []
-    }
-  }
-  const [on, setOn] = useState(() => read().includes(id))
-  const flip = () => {
-    const cur = new Set(read())
-    if (cur.has(id)) cur.delete(id)
-    else cur.add(id)
-    try {
-      localStorage.setItem(STAR_KEY, JSON.stringify([...cur]))
-    } catch {
-      /* 저장소가 막힌 브라우저 — 이번 화면에서만 바뀐다 */
-    }
-    setOn(cur.has(id))
-  }
-  return (
-    // 9px 패딩 + 같은 만큼 음수 여백 — 자리는 그대로, hover 원·누름 자리만 넓다
-    <button type="button" onClick={flip} aria-pressed={on} aria-label={on ? '관심 공고에서 빼기' : '관심 공고로 담기'} className="ix-icon box-content p-[7px] -m-[7px] rounded-full grid place-items-center">
+  const stars = useStars()
+  const on = stars.has(id)
+  const flip = () => void stars.toggle(id)
+  return <>
+    {stars.error && <small role="alert">{stars.error}</small>}
+    {/* 9px 패딩 + 같은 만큼 음수 여백 — 자리는 그대로, hover 원·누름 자리만 넓다 */}
+    <button type="button" disabled={stars.busy} onClick={flip} aria-pressed={on} aria-label={on ? '관심 공고에서 빼기' : '관심 공고로 담기'} className="ix-icon box-content p-[7px] -m-[7px] rounded-full grid place-items-center">
       <svg width="22" height="22" viewBox="0 0 24 24" fill={on ? '#f45757' : 'none'} stroke={on ? '#f45757' : '#999'} strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
         <path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />
       </svg>
     </button>
-  )
+  </>
 }
 
 /** 이 공고 주소를 복사한다(공유). */
@@ -750,7 +828,7 @@ function CompanyInfo({ co, location }: { co: { c: CompanyListItem; slug: string 
         <span className="grid place-items-center w-[72px] h-[72px] rounded-2xl overflow-hidden shrink-0">
           <CompanyMark name={c.name} size={72} />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-[12rem]">
           <div className="text-xl font-bold text-[#272727]">{c.name}</div>
           <div className="mt-0.5 text-sm text-[#666] truncate">{meta}</div>
         </div>

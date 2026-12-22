@@ -17,13 +17,15 @@ export interface ShapeBase {
   accent?: Hex
   /** 팬 날개 수(사진에서 센다)·팬 불빛 */
   fan_blades?: number
-  fan_light?: 'none' | 'rgb' | 'argb'
+  fan_light?: 'none' | 'rgb' | 'argb' | 'white'
+  /** 팬 틀 네 모서리에 도드라진 방진 패드가 있나(사진에서 모서리가 틀과 다른 색·두께) */
+  fan_pads?: boolean
   /**
    * 제품에 찍힌 글자(상표·제품명) — 공식 사진에서 읽은 '글자'와 자리. 로고 그림은 옮기지 않고 글자만 우리 글꼴로 쓴다
    * (어떤 제품인지 알아보게 하는 표시). 자리: edge(그래픽카드 바깥 모서리)·backplate·cover(쿨러 윗덮개)·io(보드 I/O 덮개)·
    * chipset(보드 칩셋 방열판)·front(케이스 앞판 아래)·shroud(케이스 파워 덮개 옆)·side(파워·메모리 옆면)
    */
-  marks?: { text: string; where: MarkWhere; color?: Hex }[]
+  marks?: { text: string; where: MarkWhere; color?: Hex; glow?: boolean }[]
   /** 근거 — 어느 공식 자료(도면·제품 페이지·설명서 쪽수)를 보고 적었나 */
   sources: { title: string; url: string }[]
   confidence: 'low' | 'medium' | 'high'
@@ -46,11 +48,15 @@ export interface GpuShape extends ShapeBase {
   power?: { type: '12v-2x6' | '8pin' | '6pin'; n: number; at: number }
   /** 방열판이 쉬라우드 끝을 지나 뚫려 있나(플로스루) */
   flow_through?: boolean
+  /** 쉬라우드 앞면 — 팬 구멍만 뚫린 막힌 판(closed, 기본) / 팬마다 둥근 테와 바깥 테만 남아 사이로 방열 핀이 보이는 판(open) */
+  shroud?: 'closed' | 'open'
 }
 
 export interface CaseShape extends ShapeBase {
   kind: 'case'
   front?: 'mesh' | 'glass' | 'solid'
+  /** 메시 앞판을 감싼 테의 너비(mm) — 테가 몸통보다 앞으로 나온다. 없으면 테 없는 판 */
+  front_frame?: number
   /** 옆판 강화유리 */
   glass_side?: boolean
   /** 앞+옆이 이어진 유리(어항형) */

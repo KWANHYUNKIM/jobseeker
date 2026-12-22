@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { RoleMark, RoleMarkSr } from '../../../components/RoleMark'
+import { useHasReading } from '../../jobs/hooks/useRoleReading'
 import { byFit, usePreferences } from '../../account/hooks/usePreferences'
 import { CompanyMark } from '../../../components/ui'
 import { onLinkClick } from '../../../utils/navigation'
@@ -88,12 +90,13 @@ export function RankSection({ s, ranked }: { s: HomeSection; ranked: boolean }) 
 /** 1위 — 로고가 먼저 보이는 큰 칸. */
 function Featured({ j }: { j: HomeJob }) {
   const to = paths.job(j)
+  const read = useHasReading()(j)
   return (
     <a
       href={to}
       onClick={onLinkClick(to)}
       title={scoreText(j.score, j.score_parts) || undefined}
-      className="ix-card group mt-[29px] flex gap-10 min-h-[130px] rounded-[30px] border border-[#e2e8ec] pl-[25px] pr-[19px] pt-[15px] pb-3"
+      className="ix-card group relative mt-[29px] flex gap-10 min-h-[130px] rounded-[30px] border border-[#e2e8ec] pl-[25px] pr-[19px] pt-[15px] pb-3"
     >
       <span className="ix-thumb mt-[19px] grid place-items-center w-16 h-16 shrink-0 rounded-sm">
         <CompanyMark name={j.company} logo={j.logo} size={64} />
@@ -101,10 +104,15 @@ function Featured({ j }: { j: HomeJob }) {
       <span className="min-w-0 flex-1">
         <span className="flex items-start gap-2">
           <span className="text-lg font-medium leading-[26px] tracking-[-0.09px] text-[#272727] truncate">{j.company}</span>
-          <Dday d={j.dday} className="ml-auto mt-0.5" />
+          {/* 표시는 D-day 왼쪽 — D-day 자리는 풀이가 있든 없든 그대로 */}
+          <span className="ml-auto mt-0.5 flex shrink-0 items-center gap-2">
+            {read && <RoleMark size="mini" />}
+            <Dday d={j.dday} />
+          </span>
         </span>
         <span className="mt-px text-base leading-[22px] tracking-[-0.16px] text-[#666] line-clamp-2 group-hover:underline underline-offset-2">
           {j.title}
+          {read && <RoleMarkSr />}
         </span>
         <span className="mt-2 inline-block rounded bg-(--color-accent-weak) px-1.5 text-sm leading-[22px] tracking-[-0.14px] text-(--color-accent)">
           {careerOf(j.career, j.career_bucket)}
@@ -116,17 +124,22 @@ function Featured({ j }: { j: HomeJob }) {
 
 function RankRow({ j, rank }: { j: HomeJob; rank: number }) {
   const to = paths.job(j)
+  const read = useHasReading()(j)
   return (
     <li>
-      <a href={to} onClick={onLinkClick(to)} title={scoreText(j.score, j.score_parts) || undefined} className="group flex items-center gap-[18px] h-[75.5px] pl-[18px] pr-0">
+      <a href={to} onClick={onLinkClick(to)} title={scoreText(j.score, j.score_parts) || undefined} className="group relative flex items-center gap-[18px] h-[75.5px] pl-[18px] pr-0">
         <span className="w-3 shrink-0 flex flex-col items-center text-[#272727]">
           <span className="text-lg font-medium leading-[26px] tabular-nums">{rank}</span>
           <span className="-mt-1 text-xs leading-[18px]">—</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-lg font-medium leading-[26px] tracking-[-0.09px] text-[#272727] truncate">{j.company}</span>
+          <span className="block text-lg font-medium leading-[26px] tracking-[-0.09px] text-[#272727] truncate">
+            {j.company}
+            {read && <RoleMarkSr />}
+          </span>
           <span className="block text-base leading-6 tracking-[-0.16px] text-[#666] truncate group-hover:text-text">{j.title}</span>
         </span>
+        {read && <RoleMark size="mini" className="-mr-2" />}
         <Dday d={j.dday} className="w-[50px] text-right" />
       </a>
     </li>

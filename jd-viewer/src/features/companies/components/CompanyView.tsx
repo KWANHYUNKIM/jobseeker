@@ -6,6 +6,7 @@ import { SiteFooter } from '../../../components/SiteFooter'
 import { HiringTestCounts, HiringTestLine } from '../../../components/HiringTests'
 import { classifyRoles } from '../../../utils/classify'
 import { navigate } from '../../../utils/navigation'
+import { GapCompanyPill } from '../../resume-review/gap/GapPill'
 import { paths } from '../../../utils/urls'
 import { absUrl, clip, useSeo } from '../../../utils/seo'
 import type { CompanyStack, CompanyPosting, CareerGuide } from '../../../types'
@@ -356,6 +357,7 @@ function CompanyProfile({ c, onStudyTech }: { c: CompanyStack; onStudyTech?: (te
                   </span>
                 ))}
               </span>
+              <GapCompanyPill norm={c.norm} />
             </div>
             <p className="mt-3 max-w-[650px] text-base leading-[26px] tracking-[-0.16px] text-[#474747]">
               <SummaryText text={c.summary} />

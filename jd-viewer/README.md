@@ -119,7 +119,7 @@ SITE_URL=https://staging.example.com npm run build   # 한 번만 덮을 때(CI 
 | 잡 리스트 | `JobList`/`JobDetail` | `all_jobs_enriched.json` |
 | 기업 기술스택 | `CompanyView` | `company_stacks.json` (채용공고 집계) |
 | 기술스택 확장 | `ExpansionView` | 〃 |
-| 커리어 마인드맵 | `CareerMap`/`MindmapView` | `mindmap_tree.json` |
+| 커리어 마인드맵 | `CareerMap`/`FieldMatrix`(분야 × 직군)·`PathwayView`(이동 경로) | `career_matrix.json`·`career_map.json` |
 | 기술 블로그 | `BlogView`/`BlogDetail` | `tech_blogs.json` |
 | **기술 스택 레이더** | `RadarView` | `company_tech_radar.json` |
 

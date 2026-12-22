@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import {
   CATEGORY_ORDER,
   RES_LABEL,
-  planBuild,
+  TIER_COLOR,
   buildTotal,
   checkBuild,
+  ramSticks,
   estimateBuildMin,
   estimateFps,
   estimateImageSec,
@@ -23,8 +24,6 @@ import {
 import { onLinkClick } from '../../../utils/navigation'
 import { absUrl, useSeo } from '../../../utils/seo'
 import { paths, TAB_SEO } from '../../../utils/urls'
-import { allowedBy, buildFacets, optionStates, type Picked } from '../utils/hwFacets'
-import { FacetPanel } from './HardwareFacets'
 import { HardwareParts } from './HardwareParts'
 import { PrebuiltPicks } from './HardwarePicks'
 import { HardwarePrebuilt } from './HardwarePrebuilt'
@@ -34,8 +33,8 @@ import { ErrorState, Loader } from '../../../components/ui'
 import { SiteFooter } from '../../../components/SiteFooter'
 import { AiUses, DevUses, VideoSim } from './HardwareWorkloads'
 import { MemorySlots } from './HardwareMemory'
-import { Assembly } from './HardwareAssembly'
 import { UseSection } from './HardwareUse'
+import { InventoryBuilder, type BuilderState } from './HardwareInventory'
 
 // PC 부품 — 기술 역설계가 "그 회사가 무엇으로 만들어졌나"라면 여기는 "내 책상 위 기계가 무엇으로
 // 만들어졌나"다. 화면 셋:
@@ -164,9 +163,6 @@ function storeSaved(xs: Saved[]) {
   }
 }
 
-// 조합은 고른 금액을 채운다(planBuild). 100만원 아래로는 지금 부품값으로 켜지는 조합이 안 나온다.
-const BUDGETS = [1_500_000, 2_000_000, 3_000_000, 4_000_000, 5_000_000, 6_000_000, 10_000_000, 12_000_000]
-
 /** 이 부품을 사러 갈 곳 — 가격을 매긴 그 매물(CPU 는 정품 최저가). 매물이 없으면 이름으로 검색한다 */
 function buyUrl(p: Part, data: HwData): string {
   const offers = data.prices[p.id]?.offers ?? []
@@ -177,286 +173,127 @@ function buyUrl(p: Part, data: HwData): string {
 
 function Builder({ data }: { data: HwData }) {
   useSeo({ title: TAB_SEO.hardware.title, description: TAB_SEO.hardware.desc, canonical: absUrl(paths.hardware()) })
-  const [useKey, setUseKey] = useState((data.uses.find((u) => u.key === 'game-qhd') ?? data.uses[0]).key)
-  const [budget, setBudget] = useState(3_000_000)
-  const use = data.uses.find((u) => u.key === useKey) ?? data.uses[0]
-  const [plan, setPlan] = useState(() => planBuild(budget, use, data))
-  const [build, setBuild] = useState<Build>(plan.build)
   const [copied, setCopied] = useState(false)
   const [saved, setSaved] = useState<Saved[]>(loadSaved)
-  // 왼쪽 조건 필터 — 체크한 조건 안에서만 조합을 짠다(hwFacets.ts 머리말).
-  const facets = useMemo(() => buildFacets(data), [data])
-  const [picked, setPicked] = useState<Picked>({})
-  const states = useMemo(() => optionStates(facets, picked, data), [facets, picked, data])
-  // 용도·예산·조건을 바꾸면 추천을 다시 짠다. 손으로 고친 부품은 그 뒤에 다시 고친다.
-  const replan = (nextUse: string, nextBudget: number, nextPicked: Picked) => {
-    setUseKey(nextUse)
-    setBudget(nextBudget)
-    setPicked(nextPicked)
-    const { allow, noGpu } = allowedBy(facets, nextPicked, data)
-    const next = planBuild(nextBudget, data.uses.find((u) => u.key === nextUse) ?? data.uses[0], data, { allow, noGpu })
-    setPlan(next)
-    setBuild(next.build)
-  }
-  const choose = (nextUse: string, nextBudget: number) => replan(nextUse, nextBudget, picked)
-  const toggle = (facet: string, value: string) => {
-    const cur = picked[facet] ?? []
-    replan(useKey, budget, { ...picked, [facet]: cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value] })
-  }
-
   const byId = useMemo(() => new Map(data.parts.map((p) => [p.id, p])), [data.parts])
-  const checks = checkBuild(build, data.parts)
-  const { total, missing } = buildTotal(build, data.parts, data.prices)
-  const gpu = build.gpu ? byId.get(build.gpu) : undefined
-  const cpu = build.cpu ? byId.get(build.cpu) : undefined
-  const ram = build.ram ? byId.get(build.ram) : undefined
-  const errors = checks.filter((c) => c.level === 'error').length
-  // 조건에 맞는 부품이 없어 비운 칸 — 조건끼리 부딪쳤거나 너무 좁게 골랐다
-  const noGpu = allowedBy(facets, picked, data).noGpu || !!use.no_gpu
-  const REQUIRED: Category[] = ['cpu', 'mainboard', 'ram', 'ssd', 'psu', 'cooler', 'case', ...(noGpu ? [] : (['gpu'] as Category[]))]
-  const empty = REQUIRED.filter((c) => !build[c]).map((c) => data.categories.find((d) => d.key === c)?.name ?? c)
 
-  const save = () => {
-    const name = `${use.name} · ${won(total)}`
-    const next = [{ name, build, at: new Date().toISOString().slice(0, 10) }, ...saved].slice(0, 12)
-    setSaved(next)
-    storeSaved(next)
-  }
-
-  const over = total - budget
-  const pickedCount = Object.values(picked).reduce((n, v) => n + v.length, 0)
-
-  return (
-    <div className="flex flex-col">
-      <h2 className="text-[22px] font-bold leading-8 tracking-[-0.22px] text-[#272727]">어디에 쓰실 건가요?</h2>
-      <div className="mt-[18px] grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-[10px]">
-        {data.uses.map((u) => {
-          const on = u.key === useKey
-          return (
-            <button
-              key={u.key}
-              type="button"
-              aria-pressed={on}
-              onClick={() => choose(u.key, u.budget ?? budget)}
-              className={'ix-card h-[132px] rounded-[20px] px-[17px] pt-[15px] text-left ' + (on ? 'bg-[#fff7f7] border-2 border-(--color-accent)' : 'bg-white border border-[#e2e8ec]')}
-            >
-              <span className="block text-[28px] leading-[41px]" aria-hidden>
-                {USE_EMOJI[u.key] ?? '🖥'}
-              </span>
-              <span className={'mt-2 block text-base font-bold leading-6 ' + (on ? 'text-(--color-accent)' : 'text-[#272727]')}>{u.name}</span>
-              <span className="mt-[3px] block text-[13px] leading-[19px] text-[#777] truncate" title={u.plain}>
-                {USE_SHORT[u.key] ?? u.plain}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      <div className="mt-[22px] flex flex-wrap items-center gap-2">
-        <span className="mr-[18px] text-base font-bold text-[#272727]">예산</span>
-        {BUDGETS.map((b) => (
-          <button
-            key={b}
-            type="button"
-            aria-pressed={b === budget}
-            onClick={() => choose(useKey, b)}
-            className={
-              'ix-chip ix-chip-fill h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] tabular-nums ' +
-              (b === budget ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
-            }
-          >
-            {won(b)}
-          </button>
-        ))}
-        <input
-          type="range"
-          min={1_000_000}
-          max={13_000_000}
-          step={100_000}
-          value={budget}
-          onChange={(e) => choose(useKey, Number(e.target.value))}
-          className="ml-4 flex-1 min-w-40 accent-(--color-accent)"
-          aria-label="예산"
-        />
-        <span className="w-[72px] text-right text-base font-bold text-(--color-accent) tabular-nums">{won(budget)}</span>
-      </div>
-
-      <details className="mt-[22px] rounded-[18px] border border-[#e2e8ec] bg-white px-5 py-3 group">
-        <summary className="cursor-pointer text-[15px] font-bold text-[#272727]">
-          <span className="ix-link">조건으로 거르기</span>
-          {pickedCount > 0 && <span className="ml-2 text-(--color-accent)">{pickedCount}개 골랐어요</span>}
-          <span className="ml-2 text-[13px] font-normal text-[#888]">제조사·소켓·메모리 같은 조건 안에서만 조합을 짜요</span>
-        </summary>
-        <div className="mt-3 max-w-[420px]">
-          <FacetPanel facets={facets} picked={picked} states={states} onToggle={toggle} onReset={() => replan(useKey, budget, {})} />
-        </div>
-      </details>
-
-      <div className="mt-[26px]">
-        <Assembly
-          data={data}
-          use={use}
-          build={build}
-          required={REQUIRED}
-          onBuild={setBuild}
-          totalExtra={
-            <>
-              <div className="text-[13px] text-[#ddd]">
-                {over > 0 ? (
-                  <>
-                    예산 {won(budget)}보다 <b className="font-bold text-[#ff9a9a]">{won(over)}</b> 많아요
-                  </>
-                ) : (
-                  <>
-                    예산 {won(budget)} 안 · <b className="font-bold text-[#9fe3be]">{won(-over)}</b> 남아요
-                  </>
-                )}
-                {missing.length > 0 && ` · 가격 모름 ${missing.length}개 제외`}
-              </div>
-              {build === plan.build && plan.stretched && (
-                <p className="text-[12px] leading-[18px] text-[#ccc]">
-                  예산 안에서는 {won(plan.stretched.within)}짜리까지만 짜져요(부품 급이 띄엄띄엄이에요) — {won(budget)}대로 보고 한 급 위를 넣었어요.
-                </p>
-              )}
-              {build === plan.build && !plan.stretched && total < budget * 0.9 && (
-                <p className="text-[12px] leading-[18px] text-[#ccc]">
-                  {plan.next
-                    ? `${won(budget - total)} 남겼어요 — 이 용도에서 더 빨라지는 다음 급은 ${won(plan.next.cost)}부터예요.`
-                    : '이 용도에서는 이보다 돈을 더 써도 빨라지지 않아요 — 가장 빠른 부품까지 다 넣었어요.'}
-                </p>
-              )}
-              {build === plan.build && plan.next && (
-                <button
-                  type="button"
-                  onClick={() => choose(useKey, Math.ceil(plan.next!.cost / 100_000) * 100_000)}
-                  // 어두운 칸 위 — 흰 링(ix-on-dark), hover 는 흰 테두리 선이 같이 선다
-                  className="ix-btn ix-on-dark self-start text-left rounded-[14px] bg-white/10 hover:bg-white/20 hover:ring-1 hover:ring-white/50 px-3 py-2 text-[12px] font-medium text-white"
-                >
-                  한 단계 위 ↑ {won(plan.next.cost)} — {[plan.next.gpu, plan.next.cpu].filter(Boolean).join(' + ')} · {use.key.startsWith('game') ? '예상 fps' : '성능'} +
-                  {Math.round(plan.next.gainPct)}% ›
+  // 위쪽(용도·예산·슬롯·인벤토리·성능)은 InventoryBuilder 가 그리고, 여기는 그 아래 — 사러 가기·저장·완제품·용도별 상세
+  const below = ({ use, budget, build, qty: counts, total, load }: BuilderState) => {
+    const checks = checkBuild(build, data.parts, counts)
+    const sticks = ramSticks(build.mainboard ? byId.get(build.mainboard) : undefined)
+    // 칸마다 사는 개수 — 메모리는 보드 채널 수만큼, 그래픽카드·HDD 는 고른 개수만큼
+    const qty = (c: Category) => (c === 'ram' ? sticks : c === 'gpu' ? (counts.gpu ?? 1) : c === 'hdd' ? (counts.hdd ?? 1) : 1)
+    const gpu = build.gpu ? byId.get(build.gpu) : undefined
+    const cpu = build.cpu ? byId.get(build.cpu) : undefined
+    const ram = build.ram ? byId.get(build.ram) : undefined
+    const required: Category[] = ['cpu', 'mainboard', 'ram', 'ssd', 'psu', 'cooler', 'case', ...(use.no_gpu ? [] : (['gpu'] as Category[]))]
+    const errors = checks.filter((c) => c.level === 'error').length + required.filter((c) => !build[c]).length
+    const save = () => {
+      const name = `${use.name} · ${won(total)}`
+      const next = [{ name, build, at: new Date().toISOString().slice(0, 10) }, ...saved].slice(0, 12)
+      setSaved(next)
+      storeSaved(next)
+    }
+    return (
+      <>
+          <div className="mt-6 grid gap-6 lg:grid-cols-2 items-start">
+            <section className="flex flex-col gap-4 min-w-0">
+              <MemorySlots data={data} build={build} />
+            </section>
+            <section className="flex flex-col gap-4 min-w-0">
+              <BuyList
+                data={data}
+                build={build}
+                qty={qty}
+                total={total}
+                copied={copied}
+                onCopy={() => {
+                  const lines = CATEGORY_ORDER.filter((c) => build[c]).map((c) => {
+                    const p = byId.get(build[c]!)!
+                    const pr = priceOf(p, data.prices)
+                    const name = data.categories.find((d) => d.key === c)?.name ?? c
+                    const price = pr != null ? won(pr * qty(c)) : '가격 모름'
+                    return [name, `${p.name}${qty(c) > 1 ? ` ×${qty(c)}` : ''}`, price, buyUrl(p, data)].join('\t')
+                  })
+                  const text = [`${use.name} 조합 · 합계 ${won(total)}`, ...lines].join('\n')
+                  navigator.clipboard?.writeText(text).then(() => {
+                    setCopied(true)
+                    setTimeout(() => setCopied(false), 1500)
+                  }, () => {})
+                }}
+              />
+              <div className="flex flex-wrap gap-2 items-center">
+                <button onClick={save} className="ix-btn ix-btn-primary px-3 py-1.5 text-sm rounded-md bg-(--color-accent) text-(--color-on-accent) font-semibold disabled:opacity-50" disabled={errors > 0}>
+                  이 조합 저장
                 </button>
+                <span className="text-[11px] text-(--color-muted)">이 브라우저에만 저장된다</span>
+              </div>
+              {saved.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <div className="text-xs font-semibold text-(--color-muted)">저장한 조합</div>
+                  {saved.map((s, i) => (
+                    <div key={i} className="flex items-center gap-2 text-sm">
+                      <button className="text-(--color-accent) hover:underline truncate" onClick={() => load(s.build)}>
+                        {s.name}
+                      </button>
+                      <span className="text-[11px] text-(--color-faint)">{s.at}</span>
+                      <span className="ml-auto text-xs tabular-nums" data-nosnippet>
+                        지금 {won(buildTotal(s.build, data.parts, data.prices).total)}
+                      </span>
+                      <button
+                        className="text-xs text-(--color-faint) hover:text-(--color-red-400)"
+                        onClick={() => {
+                          const next = saved.filter((_, j) => j !== i)
+                          setSaved(next)
+                          storeSaved(next)
+                        }}
+                        aria-label="삭제"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
               )}
-            </>
-          }
-        />
-      </div>
+              {/* 같은 용도·예산의 완제품 */}
+              <PrebuiltPicks data={data} use={use} budget={budget} build={build} buildCost={total} />
+              <p className="text-[13px] text-[#999]">등급 A·B·C는 같은 용도·예산에서 부품 급의 위치예요. 가격은 다나와 최저가 기준이고 매물이 바뀌면 달라져요.</p>
+            </section>
+          </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2 items-start">
-        <section className="flex flex-col gap-4 min-w-0">
-          {empty.length > 0 && (
-            <div role="alert" className="rounded-md border border-(--color-red-400) bg-(--color-red-400)/8 px-3 py-2 text-sm text-(--color-red-400)">
-              <b>{empty.join(' · ')} 을(를) 못 골랐다</b> — 고른 조건에 맞는 부품이 없다. '조건으로 거르기'에서 빨갛게 표시된 조건을 풀면 다시 짠다.
+          {/* 아래쪽 전체 — 이 조합으로 무엇을 할 수 있나(01 게임 · 02 AI · 03 개발 · 04 영상 편집) */}
+          {errors > 0 && (
+            <div className="mt-6 rounded-md border border-(--color-red-400) bg-(--color-panel) px-3 py-2 text-sm text-(--color-red-400)">
+              지금 조합은 조립이 안 된다 — 아래 숫자는 호환 문제를 고쳤다고 치고 계산한 값이다.
             </div>
           )}
-          <MemorySlots data={data} build={build} />
-          <ul className="flex flex-col gap-1 text-sm">
-            {checks.map((c, i) => (
-              <li key={i} className={c.level === 'error' ? 'text-(--color-red-400)' : c.level === 'warn' ? 'text-(--color-amber-400)' : 'text-(--color-muted)'}>
-                {c.level === 'error' ? '✕' : c.level === 'warn' ? '!' : '✓'} {c.text}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="flex flex-col gap-4 min-w-0">
-          <BuyList
+          <UseSection
             data={data}
-            build={build}
-            total={total}
-            copied={copied}
-            onCopy={() => {
-              const lines = CATEGORY_ORDER.filter((c) => build[c]).map((c) => {
-                const p = byId.get(build[c]!)!
-                const pr = priceOf(p, data.prices)
-                const name = data.categories.find((d) => d.key === c)?.name ?? c
-                const price = pr != null ? won(pr * (c === 'ram' ? 2 : 1)) : '가격 모름'
-                return [name, `${p.name}${c === 'ram' ? ' ×2' : ''}`, price, buyUrl(p, data)].join('\t')
-              })
-              const text = [`${use.name} 조합 · 합계 ${won(total)}`, ...lines].join('\n')
-              navigator.clipboard?.writeText(text).then(() => {
-                setCopied(true)
-                setTimeout(() => setCopied(false), 1500)
-              }, () => {})
+            useName={use.name}
+            budget={budget}
+            res={use.res}
+            gpu={gpu}
+            cpu={cpu}
+            ram={ram}
+            sections={{
+              game: gpu ? <GameSim key={use.res} data={data} gpu={gpu} cpu={cpu ?? null} defaultRes={use.res} /> : (
+                <div className="rounded-[22px] border border-[#e2e8ec] bg-white p-6 text-sm text-[#666]">그래픽카드가 없다(내장 그래픽) — 게임·AI·영상 예측은 그래픽카드를 고르면 나온다.</div>
+              ),
+              ai: gpu ? <AiSim data={data} gpu={gpu} ram={ram} /> : null,
+              dev: cpu ? <DevSim data={data} cpu={cpu} ram={ram} /> : null,
+              video: gpu ? <VideoSim data={data} gpu={gpu} cpu={cpu} ram={ram} /> : null,
             }}
           />
-          <div className="flex flex-wrap gap-2 items-center">
-            <button onClick={save} className="ix-btn ix-btn-primary px-3 py-1.5 text-sm rounded-md bg-(--color-accent) text-(--color-on-accent) font-semibold disabled:opacity-50" disabled={errors > 0 || empty.length > 0}>
-              이 조합 저장
-            </button>
-            <span className="text-[11px] text-(--color-muted)">이 브라우저에만 저장된다</span>
-          </div>
-          {saved.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <div className="text-xs font-semibold text-(--color-muted)">저장한 조합</div>
-              {saved.map((s, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm">
-                  <button className="text-(--color-accent) hover:underline truncate" onClick={() => setBuild(s.build)}>
-                    {s.name}
-                  </button>
-                  <span className="text-[11px] text-(--color-faint)">{s.at}</span>
-                  <span className="ml-auto text-xs tabular-nums" data-nosnippet>
-                    지금 {won(buildTotal(s.build, data.parts, data.prices).total)}
-                  </span>
-                  <button
-                    className="text-xs text-(--color-faint) hover:text-(--color-red-400)"
-                    onClick={() => {
-                      const next = saved.filter((_, j) => j !== i)
-                      setSaved(next)
-                      storeSaved(next)
-                    }}
-                    aria-label="삭제"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-          {/* 같은 용도·예산의 완제품 */}
-          <PrebuiltPicks data={data} use={use} budget={budget} build={build} buildCost={total} />
-          <p className="text-[13px] text-[#999]">등급 A·B·C는 같은 용도·예산에서 부품 급의 위치예요. 가격은 다나와 최저가 기준이고 매물이 바뀌면 달라져요.</p>
-        </section>
-      </div>
+      </>
+    )
+  }
 
-      {/* 아래쪽 전체 — 이 조합으로 무엇을 할 수 있나(01 게임 · 02 AI · 03 개발 · 04 영상 편집) */}
-      {errors > 0 && (
-        <div className="mt-6 rounded-md border border-(--color-red-400) bg-(--color-panel) px-3 py-2 text-sm text-(--color-red-400)">
-          지금 조합은 조립이 안 된다 — 아래 숫자는 호환 문제를 고쳤다고 치고 계산한 값이다.
-        </div>
-      )}
-      <UseSection
-        data={data}
-        useName={use.name}
-        budget={budget}
-        res={use.res}
-        gpu={gpu}
-        cpu={cpu}
-        ram={ram}
-        sections={{
-          game: gpu ? <GameSim key={use.res} data={data} gpu={gpu} cpu={cpu ?? null} defaultRes={use.res} /> : (
-            <div className="rounded-[22px] border border-[#e2e8ec] bg-white p-6 text-sm text-[#666]">그래픽카드가 없다(내장 그래픽) — 게임·AI·영상 예측은 그래픽카드를 고르면 나온다.</div>
-          ),
-          ai: gpu ? <AiSim data={data} gpu={gpu} ram={ram} /> : null,
-          dev: cpu ? <DevSim data={data} cpu={cpu} ram={ram} /> : null,
-          video: gpu ? <VideoSim data={data} gpu={gpu} cpu={cpu} ram={ram} /> : null,
-        }}
-      />
-    </div>
-  )
-}
-
-const USE_EMOJI: Record<string, string> = { office: '🗂', 'game-fhd': '🎮', 'game-qhd': '🖥', 'game-4k': '📺', dev: '💻', llm: '🧠', video: '🎬' }
-const USE_SHORT: Record<string, string> = {
-  office: '내장 그래픽으로',
-  'game-fhd': '1920×1080',
-  'game-qhd': '2560×1440 고옵션',
-  'game-4k': '3840×2160',
-  dev: 'IDE·도커·빌드',
-  llm: '모델을 내 PC에서',
-  video: '4K 편집·인코딩',
+  return <InventoryBuilder data={data} below={below} />
 }
 
 // 구입 목록 — 조합을 그대로 사러 간다. 각 줄은 가격을 매긴 그 매물(다나와)로 바로 간다.
 // 복사하면 '분류 · 부품 · 가격 · 링크' 가 탭으로 나뉘어 붙는다(스프레드시트·메신저에 그대로 붙는다).
-function BuyList({ data, build, total, copied, onCopy }: { data: HwData; build: Build; total: number; copied: boolean; onCopy: () => void }) {
+function BuyList({ data, build, qty, total, copied, onCopy }: { data: HwData; build: Build; qty: (c: Category) => number; total: number; copied: boolean; onCopy: () => void }) {
   const byId = new Map(data.parts.map((p) => [p.id, p]))
   const rows = CATEGORY_ORDER.filter((c) => build[c] && byId.has(build[c]!)).map((c) => ({ c, p: byId.get(build[c]!)! }))
   if (!rows.length) return null
@@ -474,10 +311,10 @@ function BuyList({ data, build, total, copied, onCopy }: { data: HwData; build: 
               <span className="w-14 shrink-0 text-(--color-muted)">{data.categories.find((d) => d.key === c)?.name ?? c}</span>
               <a href={buyUrl(p, data)} target="_blank" rel="noopener noreferrer nofollow" className="truncate text-(--color-accent) hover:underline">
                 {p.name}
-                {c === 'ram' && ' ×2'} ↗
+                {qty(c) > 1 && ` ×${qty(c)}`} ↗
               </a>
               <span className="ml-auto tabular-nums shrink-0" data-nosnippet>
-                {pr != null ? won(pr * (c === 'ram' ? 2 : 1)) : '—'}
+                {pr != null ? won(pr * qty(c)) : '—'}
               </span>
             </li>
           )
@@ -494,8 +331,6 @@ function BuyList({ data, build, total, copied, onCopy }: { data: HwData; build: 
     </details>
   )
 }
-
-export const TIER_COLOR: Record<string, string> = { S: '#8b5cf6', A: '#2bb673', B: '#4f7cf0', C: '#f2a93b', D: '#9aa1a8' }
 
 export function TierBadge({ tier, size = 24 }: { tier: string; size?: number }) {
   return (

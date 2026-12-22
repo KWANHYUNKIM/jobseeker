@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useStars } from '../hooks/useStars'
+import { useMemo, useRef, useState } from 'react'
 import type { Job } from '../../../types'
 import { classifyRoles } from '../../../utils/classify'
 import { OVERSEAS, placeOf, UNKNOWN_REGION } from '../utils/region'
@@ -11,6 +12,8 @@ import { plainCompany } from '../../../utils/companyName'
 import { daysUntil } from '../utils/recruit'
 import { HiringTestLine } from '../../../components/HiringTests'
 import { estimateWage, man, useWage } from '../utils/wage'
+import { RoleMark, RoleMarkSr } from '../../../components/RoleMark'
+import { useHasReading } from '../hooks/useRoleReading'
 
 interface Props {
   jobs: Job[]
@@ -41,6 +44,7 @@ export function JobList({ jobs, server, noData }: Props) {
   const slice = server ? jobs : local.slice
   const stars = useStars()
   const wage = useWage()
+  const hasReading = useHasReading()
   // 별을 누른 뒤 화면 읽기 프로그램에 한 줄 알린다(토스트 없음 — 줄을 훑는 눈을 가리지 않게)
   const [said, setSaid] = useState('')
 
@@ -72,6 +76,7 @@ export function JobList({ jobs, server, noData }: Props) {
           const to = paths.job(j)
           const hurry = left != null && left >= 0 && left <= HURRY_DAYS
           const key = `${j.site}-${j.pid}`
+          const read = hasReading(j)
           return (
             <li
               key={`${key}-${j.idx}`}
@@ -86,24 +91,39 @@ export function JobList({ jobs, server, noData }: Props) {
                 (j.status === 'closed' ? ' opacity-60' : '')
               }
             >
-              <div className="md:w-[226px] md:shrink-0 md:pl-5 min-w-0 pr-12 md:pr-0">
+              {/* 직무 풀이(형광펜) — 휴대폰은 별 왼쪽, 데스크톱은 제목 줄 오른쪽 끝(아래 제목 칸 안) */}
+              {read && (
+                <span className="md:hidden absolute right-[52px] top-[20px]">
+                  <RoleMark size="mini" />
+                </span>
+              )}
+              <div className={'md:w-[226px] md:shrink-0 md:pl-5 min-w-0 md:pr-0 ' + (read ? 'pr-[88px]' : 'pr-12')}>
                 <div className="text-lg leading-[26px] tracking-[-0.16px] text-[#272727] truncate">{plainCompany(j.company)}</div>
                 <div className="text-sm leading-[21px] tracking-[-0.16px] text-[#666]">{j.company_size ?? ''}</div>
                 {hurry && <div className="mt-[5px] text-[11px] leading-4 text-[#f89a9a]">마감 임박</div>}
               </div>
-              <div className="md:w-[640px] md:shrink-0 md:pl-5 md:pr-6 min-w-0">
+              <div className={'md:w-[640px] md:shrink-0 md:pl-5 min-w-0 ' + (read ? 'md:pr-[76px]' : 'md:pr-6')}>
                 {hurry && (
                   <span className="mb-[6px] inline-block rounded bg-[#f67979] px-[7px] text-[13px] leading-[22px] tracking-[-0.13px] text-white tabular-nums">
                     ⏰ {left === 0 ? '오늘 마감' : `D-${left} 마감`}
                   </span>
                 )}
-                <a
-                  href={to}
-                  onClick={onLinkClick(to)}
-                  className="block text-lg font-medium leading-[26px] tracking-[-0.16px] text-[#272727] line-clamp-1"
-                >
-                  <span className="ix-link">{j.title}</span>
-                </a>
+                <div className="relative">
+                  <a
+                    href={to}
+                    onClick={onLinkClick(to)}
+                    className="block text-lg font-medium leading-[26px] tracking-[-0.16px] text-[#272727] line-clamp-1"
+                  >
+                    <span className="ix-link">{j.title}</span>
+                    {read && <RoleMarkSr />}
+                  </a>
+                  {/* 제목 칸 오른쪽 76px 여백(풀이 있는 줄만) 안 — 제목 줄과 높이를 맞춘다 */}
+                  {read && (
+                    <span className="hidden md:block absolute -right-[60px] -top-px">
+                      <RoleMark />
+                    </span>
+                  )}
+                </div>
                 <div className="mt-1.5 text-[15px] leading-[21px] tracking-[-0.16px] truncate">
                   <span className="text-[#474747]">{roles.length ? roles.join(' · ') : '기타'}</span>
                   {j.tech_stack?.length > 0 && <span className="text-[#999]"> | {j.tech_stack.slice(0, 5).join(', ')}</span>}
@@ -129,10 +149,12 @@ export function JobList({ jobs, server, noData }: Props) {
               {/* 별 — 데스크톱은 맨 오른쪽 칸, 휴대폰은 줄 오른쪽 위(44×44). 회사 줄이 pr-12 로 자리를 비워 둔다 */}
               <div className="absolute right-1 top-2 md:static md:flex md:w-[50px] md:shrink-0 md:items-center">
                 <StarButton
+                  disabled={stars.busy}
                   on={stars.has(key)}
                   onClick={() => {
-                    setSaid(stars.has(key) ? '관심 공고에서 뺐어요' : '관심 공고에 담았어요')
-                    stars.toggle(key)
+                    void stars.toggle(key).then(ok => {
+                      if (ok) setSaid(stars.has(key) ? '관심 공고에서 뺐어요' : '관심 공고에 담았어요')
+                    })
                   }}
                 />
               </div>
@@ -211,11 +233,12 @@ function Deadline({ job, left, hurry }: { job: Job; left: number | null; hurry: 
  * 관심 별 — 누름 자리 40×40(휴대폰 44×44), 그림은 24 그대로. 담는 순간(꺼짐→켜짐)에만 한 번 튀어오르고
  * 코랄 점 네 개가 퍼진다(.ix-star.is-just-on). 뺄 때는 조용히. 줄 클릭으로 번지지 않는다.
  */
-function StarButton({ on, onClick }: { on: boolean; onClick: () => void }) {
+function StarButton({ on, onClick, disabled }: { on: boolean; onClick: () => void; disabled: boolean }) {
   const ref = useRef<HTMLButtonElement>(null)
   return (
     <button
       ref={ref}
+      disabled={disabled}
       type="button"
       aria-label={on ? '관심 공고에서 빼기' : '관심 공고로 담기'}
       aria-pressed={on}
@@ -242,36 +265,6 @@ function StarButton({ on, onClick }: { on: boolean; onClick: () => void }) {
       </svg>
     </button>
   )
-}
-
-const STAR_KEY = 'jd-stars'
-
-/** 관심 공고(별) — 이 브라우저에만 남는 편의 기능이다. 저장소가 막혀 있으면 이번 방문 동안만 기억한다. */
-function useStars() {
-  const [set, setSet] = useState<Set<string>>(() => {
-    try {
-      return new Set(JSON.parse(localStorage.getItem(STAR_KEY) || '[]') as string[])
-    } catch {
-      return new Set()
-    }
-  })
-  useEffect(() => {
-    try {
-      localStorage.setItem(STAR_KEY, JSON.stringify([...set]))
-    } catch {
-      /* 저장소가 막힌 브라우저 — 기억만 못 할 뿐 동작은 같다 */
-    }
-  }, [set])
-  return {
-    has: (k: string) => set.has(k),
-    toggle: (k: string) =>
-      setSet((s) => {
-        const n = new Set(s)
-        if (n.has(k)) n.delete(k)
-        else n.add(k)
-        return n
-      }),
-  }
 }
 
 // 출처 — 보드 이름만('gamejob:dev' → 'gamejob'), 보드가 없으면 사이트 이름.

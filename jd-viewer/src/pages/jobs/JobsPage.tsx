@@ -167,6 +167,11 @@ function JobListView() {
                 ['only', '마감만'],
               ]}
             />
+            <ReadingChip
+              on={filter.reading}
+              count={b.facets.readingCount}
+              onClick={() => setFilter({ ...filter, reading: !filter.reading })}
+            />
             <button
               type="button"
               onClick={() => setMore((v) => !v)}
@@ -230,6 +235,15 @@ function JobListView() {
                       {label}
                     </Pill>
                   ))}
+                </>
+              )}
+              {(b.facets.readingCount !== undefined || filter.reading) && (
+                <>
+                  <span className={'mr-1 font-bold text-[#272727] ' + (filter.closed !== 'only' ? 'ml-4' : '')}>직무 풀이</span>
+                  <Pill on={filter.reading} onClick={() => setFilter({ ...filter, reading: !filter.reading })}>
+                    풀이 있는 공고만{' '}
+                    {b.facets.readingCount != null && <span className="text-[#999] tabular-nums">{b.facets.readingCount.toLocaleString()}</span>}
+                  </Pill>
                 </>
               )}
               {onlyRegion && b.facets.districts.length > 0 && (
@@ -300,6 +314,36 @@ function Caret({ up, color }: { up?: boolean; color: string }) {
     <svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" aria-hidden>
       <path d={up ? 'M1.5 5.5 5 2l3.5 3.5' : 'M1.5 2.5 5 6l3.5-3.5'} />
     </svg>
+  )
+}
+
+/**
+ * '직무 풀이만' — 직무 역설계(engine/roles)가 줄마다 풀어 둔 공고만 남긴다. 목록의 형광펜 표시와 같은 노랑(R3 · B):
+ * 꺼짐 = 흰 칩에 형광펜 자국, 켜짐 = 먹색 칩 + 노란 ✓(.ix-chip-dark — 누른 채 hover 는 남색).
+ * 숫자는 "켜면 몇 건"(다른 조건은 다 건 채). 숫자를 모르면(풀이 목록을 못 받음) 칩을 숨긴다 — 0 이라고 말하지 않는다.
+ * 켜 둔 상태로 숫자를 잃으면 끌 수 있게 남긴다. 켜짐은 색만이 아니라 ✓ 와 aria-pressed 로도 말한다.
+ */
+function ReadingChip({ on, count, onClick }: { on: boolean; count?: number | null; onClick: () => void }) {
+  if (count === undefined && !on) return null
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      aria-label={`직무 풀이 있는 공고만 보기${count != null ? `, ${count.toLocaleString()}건` : ''}`}
+      className={
+        'ix-chip ix-chip-dark inline-flex items-center gap-[7px] h-10 px-4 rounded-[20px] border text-sm font-medium tracking-[-0.16px] ' +
+        (on ? 'border-[#272727] bg-[#272727] text-white' : 'border-[#d8d8d8] bg-white text-[#272727]')
+      }
+    >
+      {on ? (
+        <span aria-hidden className="font-bold text-[#ffd84d]">✓</span>
+      ) : (
+        <span aria-hidden className="inline-block w-3 h-2 -skew-x-12 -rotate-2 bg-[#ffd84d]" />
+      )}
+      직무 풀이만
+      {count != null && <span className={'tabular-nums ' + (on ? 'text-white/85' : 'text-[#999]')}>{count.toLocaleString()}</span>}
+    </button>
   )
 }
 

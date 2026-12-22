@@ -1,6 +1,8 @@
 export type Site = 'wanted' | 'jumpit' | 'jobkorea' | 'saramin' | 'dev' | 'remote' | 'ats' | 'boards'
 
 export interface Job {
+  /** 직무 풀이(engine/roles) — 목록 API 가 실어 준다. 없으면 null/없음. 파일 모드는 roles/index.json 으로 본다. */
+  reading?: { id: string; oneline: string | null } | null
   site: Site
   idx: number
   pid: string

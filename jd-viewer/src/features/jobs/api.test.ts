@@ -36,6 +36,11 @@ describe('toParams — /api/jobs 질의', () => {
     expect(p.get('page')).toBe('3')
   })
 
+  it('직무 풀이만은 켰을 때만 reading=only 를 보낸다', () => {
+    expect(toParams(emptyFilter(), false, 0).has('reading')).toBe(false)
+    expect(toParams({ ...emptyFilter(), reading: true }, false, 0).get('reading')).toBe('only')
+  })
+
   it('의미 검색은 검색어가 있을 때만', () => {
     expect(toParams(emptyFilter(), true, 0).has('semantic')).toBe(false)
   })
