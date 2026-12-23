@@ -58,7 +58,7 @@ DEFECT_HOW = {
 DEFECT_WEIGHTS = {"R-METRIC-01": 5, "R-VAGUE-01": 5, "R-ROLE-01": 4, "R-EVID-01": 4, "R-STACK-01": 2, "R-TYPO-01": 1}
 _DIGIT = re.compile(r"\d")
 _SENT_END = re.compile(r"(?<=[.!?])\s+")
-INTRO_RATE = 0.5
+INTRO_RATE = 1.0
 
 def _grams(text: str, n: int = 5) -> set[str]:
     t = "".join(text.split())
