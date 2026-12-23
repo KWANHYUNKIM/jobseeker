@@ -162,6 +162,23 @@ for i in $(seq 1 30); do
   sleep 2
 done
 
+# 뷰어 API(호스트 8771, nginx 의 /api/) — 화면만 떠도 이게 죽으면 지도·목록이 빈다(2026-12-22 에 기동하자마자
+# exit 1 로 죽고 있었다). 방금 다시 뛴울 수 있어 60초까지 기다리고, 안 되면 배포를 실패로 만들지는 않되(뷰어는
+# 정적 파일로 물러선다) 검색 API 로그 끝을 남긴다 — 서버는 SSH 가 막혀 있어 여기가 유일한 창이다.
+api_code=000
+for _ in $(seq 1 30); do
+  api_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:8080/api/jobs?limit=1" 2>/dev/null || true)
+  [ "$api_code" = "200" ] && break
+  sleep 2
+done
+if [ "$api_code" = "200" ]; then
+  log "뷰어 API 정상 (nginx /api/ → 8771)"
+else
+  warn "뷰어 API 가 60초 안에 답하지 않았습니다(HTTP $api_code) — 검색 API 로그 끝"
+  tail -30 "$HOME/Library/Logs/jobseeker-search.err.log" 2>/dev/null || true
+  tail -10 "$HOME/Library/Logs/jobseeker-search.out.log" 2>/dev/null || true
+fi
+
 # 터널 프로필을 켠 경우에만 검사한다. 여기가 죽으면 뷰어가 살아있어도
 # 외부에서는 502 만 보인다.
 case "${COMPOSE_PROFILES:-}" in
