@@ -121,7 +121,7 @@ function Process({ p }: { p: NonNullable<AiBuild['process']> }) {
       <p className="mt-[10px] text-[15px] leading-[25px] md:text-[16px] md:leading-[27px] text-[#474747]">
         <Md>{p.summary}</Md>
       </p>
-      <ol className="mt-[18px] grid gap-0 md:gap-0 md:grid-flow-col md:auto-cols-fr">
+      <ol className="mt-[18px] grid md:grid-flow-col md:auto-cols-[minmax(200px,1fr)] md:overflow-x-auto md:pb-2">
         {p.steps.map((s, i) => (
           <li key={s.name} className="flex flex-col md:flex-row min-w-0">
             <div className="flex-1 min-w-0 rounded-[16px] bg-[#f7f9fa] p-4 break-keep">
