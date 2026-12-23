@@ -80,6 +80,25 @@ RESCHEDULE=0
 
 [ -x "$VENV/bin/python" ] || die "venv 가 없습니다. 먼저 ./deploy/setup-crawler.sh 를 실행하세요."
 
+STAMPS="$HOME/Library/Caches/jobseeker-launchd"
+mkdir -p "$STAMPS"
+
+# 검색 API(backend/)는 크롤러 venv 로 돈다. setup-crawler.sh 는 catch_capture/requirements.txt 만 깔아서,
+# backend 가 FastAPI 로 바뀐 뒤 그 venv 에 fastapi 가 없어 검색 API 가 기동하자마자 죽고 뷰어 /api/ 가
+# 전부 502 였다(2026-12-23 배포 로그의 ModuleNotFoundError). 빠졌거나 pyproject 가 바뀌었으면 설치한다.
+deps_tree="$(git -C "$ROOT" rev-parse HEAD:backend/pyproject.toml 2>/dev/null || true)"
+if ! "$VENV/bin/python" -c 'import fastapi, uvicorn, psycopg' 2>/dev/null \
+   || [ "$deps_tree" != "$(cat "$STAMPS/backend-deps" 2>/dev/null)" ]; then
+  log "검색 API 의존성 설치 (backend/pyproject.toml)"
+  if "$VENV/bin/python" -m pip install --quiet -e "$ROOT/backend"; then
+    printf '%s\n' "$deps_tree" > "$STAMPS/backend-deps"
+    # 죽기를 되풀이하던 검색 API 를 바로 다시 띄운다(launchd 가 재시도 간격을 늘려 두었을 수 있다)
+    launchctl kickstart -k "gui/$UID_N/com.jobseeker.search" 2>/dev/null || true
+  else
+    warn "  검색 API 의존성 설치 실패 — 뷰어 /api/ 가 502 로 남는다"
+  fi
+fi
+
 # plist 본문을 파일이 아니라 표준출력으로 만든다. --reschedule 이 "지금 걸려 있는
 # 것과 같은가" 를 문자열 비교 한 번으로 판정할 수 있어야 하기 때문이다.
 render_plist() {  # label workdir argspec bindvar port extraenv
@@ -160,8 +179,6 @@ install_service() {  # label plist 본문
 # plist 가 같아도 그 서비스의 코드(작업 폴더)가 바뀌면 다시 띄운다 — launchd 는 떠 있는 프로세스를 그대로 두므로,
 # 예전에는 backend/ 를 고쳐 배포해도 누가 손으로 재시작하기 전까지 검색 API 가 옛 코드로 돌았다(2026-12-22).
 # 폴더의 git 트리 해시를 저장소 밖에 적어 두고 달라졌을 때만 kickstart -k 한다(안 바뀌면 끊지 않는다).
-STAMPS="$HOME/Library/Caches/jobseeker-launchd"
-mkdir -p "$STAMPS"
 code_tree() { git -C "$ROOT" rev-parse "HEAD:$1" 2>/dev/null || true; }
 
 for entry in "${SERVICES[@]}"; do
